@@ -201,11 +201,11 @@ if(SV_TESTS)
 
     set_project_warnings(sv_tests ${SV_MAKE_WARNINGS_AS_ERRORS} TRUE)
 
-    target_sources(sv_tests
-        PRIVATE
-            ${CMAKE_SOURCE_DIR}/server/server_protocol.cpp
-            ${CMAKE_SOURCE_DIR}/client/client_protocol.cpp
-    )
+    #target_sources(sv_tests
+    #    PRIVATE
+    #        ${CMAKE_SOURCE_DIR}/server/server_protocol.cpp
+    #        ${CMAKE_SOURCE_DIR}/client/client_protocol.cpp
+    #)
 
     target_include_directories(sv_tests
         PUBLIC

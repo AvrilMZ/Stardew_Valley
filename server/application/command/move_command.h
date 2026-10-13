@@ -23,7 +23,7 @@ public:
 	}
 
 private:
-	ports::IPlayerManager &players_; // CHECK
+	ports::IPlayerManager &players_;
 	core::PlayerId id_;
 	math::Coordinate target_;
 };

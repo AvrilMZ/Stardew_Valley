@@ -10,6 +10,7 @@ void MapView::setMap(Map& map){
 }
 
 void MapView::paintEvent(QPaintEvent* event){
+    (void) event;
     QPainter painter(this);
     const QVector<Zone>& zones = map.getZones();
 
@@ -17,7 +18,7 @@ void MapView::paintEvent(QPaintEvent* event){
         QRect area = zone.area;
         painter.drawRect(area);
         painter.drawText(area, Qt::AlignCenter, zone.name);
-        // ver de modificar esto después
+        // completar esto después
     }
 
 }

@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.24)
 
 set(PROJECT_SOURCES
 	main.cpp
+	asset_path.h
+	assets_manager.h
+	assets_manager.cpp
 	editor_window.h
 	editor_window.cpp
 	map.h

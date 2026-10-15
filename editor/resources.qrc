@@ -1,7 +1,7 @@
 <RCC>
     <qresource prefix="/assets">
-        <file>assets/Caverns/Enemies/Orcs/Orc_Attack_01.png</file>
-        <file>assets/Caverns/Enemies/Orcs/Orc_Attack_02.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Attack01.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Attack02.png</file>
         <file>assets/Caverns/Enemies/Orcs/Orc_Death.png</file>
         <file>assets/Caverns/Enemies/Orcs/Orc_Hurt.png</file>
         <file>assets/Caverns/Enemies/Orcs/Orc_Idle.png</file>

@@ -1,3 +1,9 @@
+#include <QApplication>
+#include "editor_window.h"
+
 int main(int argc, char* argv[]) {
-    return 0;
+    QApplication app(argc, argv);
+    EditorWindow window;
+    window.show();
+    return app.exec();
 }

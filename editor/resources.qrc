@@ -1,0 +1,119 @@
+<RCC>
+    <qresource prefix="/assets">
+        <file>assets/Caverns/Enemies/Orcs/Orc_Attack_01.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Attack_02.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Death.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Hurt.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Idle.png</file>
+        <file>assets/Caverns/Enemies/Orcs/Orc_Walk.png</file>
+        
+        <file>assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_attack.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_death.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_movement.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_take_damage.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_attack.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_death.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_death2.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_idle.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_movement.png</file>
+        <file>assets/Caverns/Enemies/Skeleton/V2/enemies-skeleton2_take_damage.png</file>
+        
+        <file>assets/Caverns/Enemies/Skull/fire/fire_skull.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_2.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_3.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_4.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v2/skull_v2_1.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v2/skull_v2_2.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v2/skull_v2_3.png</file>
+        <file>assets/Caverns/Enemies/Skull/Idle/v2/skull_v2_4.png</file>
+
+        <file>assets/Caverns/Enemies/Vampire/enemies-vampire_attack.png</file>
+        <file>assets/Caverns/Enemies/Vampire/enemies-vampire_death.png</file>
+        <file>assets/Caverns/Enemies/Vampire/enemies-vampire_idle.png</file>
+        <file>assets/Caverns/Enemies/Vampire/enemies-vampire_movement.png</file>
+        <file>assets/Caverns/Enemies/Vampire/enemies-vampire_take_damage.png</file>
+
+        <file>assets/Caverns/Environment/demonstration.png</file>
+        <file>assets/Caverns/Environment/Dungeon_Tileset.png</file>
+
+        <file>assets/Caverns/items and trap_animation/chest/chest_1.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_2.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_3.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_4.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_open_1.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_open_2.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_open_3.png</file>
+        <file>assets/Caverns/items and trap_animation/chest/chest_open_4.png</file>
+        <file>assets/Caverns/items and trap_animation/coin/coin_1.png</file>
+        <file>assets/Caverns/items and trap_animation/coin/coin_2.png</file>
+        <file>assets/Caverns/items and trap_animation/coin/coin_3.png</file>
+        <file>assets/Caverns/items and trap_animation/coin/coin_4.png</file>
+        <file>assets/Caverns/items and trap_animation/flag/flag_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flag/flag_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flag/flag_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flag/flag_4.png</file>
+
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_4.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_4.png</file>
+
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_1_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_1_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_1_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_1_4.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_2_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_2_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_2_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_2_4.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_3_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_3_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_3_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_3_4.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_4_1.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_4_2.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_4_3.png</file>
+        <file>assets/Caverns/items and trap_animation/flasks/flasks_4_4.png</file>
+
+        <file>assets/Caverns/items and trap_animation/keys/keys_1_1.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_1_2.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_1_3.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_1_4.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_2_1.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_2_2.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_2_3.png</file>
+        <file>assets/Caverns/items and trap_animation/keys/keys_2_4.png</file>
+
+        <file>assets/Caverns/items and trap_animation/peaks/peaks_1.png</file>
+        <file>assets/Caverns/items and trap_animation/peaks/peaks_2.png</file>
+        <file>assets/Caverns/items and trap_animation/peaks/peaks_3.png</file>
+        <file>assets/Caverns/items and trap_animation/peaks/peaks_4.png</file>
+
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_1_1.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_1_2.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_1_3.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_1_4.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_2_1.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_2_2.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_2_3.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/candlestick_2_4.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/side_torch_1.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/side_torch_2.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/side_torch_3.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/side_torch_4.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/torch_1.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/torch_2.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/torch_3.png</file>
+        <file>assets/Caverns/items and trap_animation/torch/torch_4.png</file>
+
+        <file>assets/Caverns/Mining/ore.png</file>
+
+
+    </qresource>
+</RCC>

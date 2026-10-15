@@ -4,10 +4,10 @@
 #include <cstdint>
 
 enum Direction : uint8_t {
-    UP,
-    DOWN,
-    LEFT,
-    RIGHT,
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT,
 };
 
 #endif // DIRECTION_H

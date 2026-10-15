@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "../socket.h"
+#include "common/socket.h"
 
 namespace Protocol
 {
@@ -42,8 +42,8 @@ void add_string_with_sz_to_buffer(std::vector<uint8_t> &buffer,
 void add_buffer_to_buffer(const std::vector<uint8_t> &src,
 			  std::vector<uint8_t> &dst);
 
-}
+} // namespace Helpers
 
-}
+} // namespace Protocol
 
 #endif // PROTOCOL_HELPERS_H

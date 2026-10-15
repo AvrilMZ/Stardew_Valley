@@ -1,13 +1,27 @@
 target_sources(sv_common
 	PRIVATE
-        net/protocol_helpers.cpp
+        protocol/protocol_helpers.cpp
+        protocol/client/message/message.cpp
+        protocol/client/message/msg_chat_private.cpp
+        protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_move.cpp
+        protocol/server/message/message.cpp
+        protocol/server/message/chat_update.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
         socket.cpp
 
 	PUBLIC
-        net/protocol_helpers.h
+        protocol/protocol_helpers.h
+        protocol/client/opcode.h
+        protocol/server/opcode.h
+        protocol/client/message/message.h
+        protocol/client/message/msg_chat_private.h
+        protocol/client/message/msg_chat_public.h
+        protocol/client/message/msg_move.h
+        protocol/server/message/message.h
+        protocol/server/message/chat_update.h        
         liberror.h
         queue.h
         resolver.h

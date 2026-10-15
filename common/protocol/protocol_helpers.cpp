@@ -6,7 +6,7 @@
 
 #include <netinet/in.h>
 
-#include "../socket.h"
+#include "common/socket.h"
 
 void Protocol::Helpers::sendall_or_throw(Socket &skt, const void *data,
 					 unsigned int sz)

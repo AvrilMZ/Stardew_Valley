@@ -114,6 +114,185 @@
 
         <file>assets/Caverns/Mining/ore.png</file>
 
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/base_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/bowlhair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/curlyhair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/longhair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/mophair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/shorthair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/spikeyhair_attack_strip10.png</file>
+        <file>assets/Characters/Generic/ATTACK_WITH_SWORD/tools_attack_strip10.png</file>
+
+        <file>assets/Characters/Generic/DEATH/base_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/bowlhair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/curlyhair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/longhair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/mophair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/shorthair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/spikeyhair_death_strip13.png</file>
+        <file>assets/Characters/Generic/DEATH/tools_death_strip13.png</file>
+
+        <file>assets/Characters/Generic/DIG/base_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/bowlhair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/curlyhair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/longhair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/mophair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/shorthair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/spikeyhair_dig_strip13.png</file>
+        <file>assets/Characters/Generic/DIG/tools_dig_strip13.png</file>
+
+        <file>assets/Characters/Generic/HURT/base_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/bowlhair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/curlyhair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/longhair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/mophair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/shorthair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/spikeyhair_hurt_strip8.png</file>
+        <file>assets/Characters/Generic/HURT/tools_hurt_strip8.png</file>
+
+        <file>assets/Characters/Generic/IDLE/base_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/bowlhair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/curlyhair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/longhair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/mophair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/shorthair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/spikeyhair_idle_strip9.png</file>
+        <file>assets/Characters/Generic/IDLE/tools_idle_strip9.png</file>
+
+        <file>assets/Characters/Generic/JUMP/base_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/bowlhair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/curlyhair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/longhair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/mophair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/shorthair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/spikeyhair_jump_strip9.png</file>
+        <file>assets/Characters/Generic/JUMP/tools_jump_strip9.png</file>
+
+        <file>assets/Characters/Generic/MINING/base_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/bowlhair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/curlyhair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/longhair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/mophair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/shorthair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/spikeyhair_mining_strip10.png</file>
+        <file>assets/Characters/Generic/MINING/tools_mining_strip10.png</file>
+
+        <file>assets/Characters/Generic/RUN/base_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/bowlhair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/curlyhair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/longhair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/mophair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/shorthair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/spikeyhair_run_strip8.png</file>
+        <file>assets/Characters/Generic/RUN/tools_run_strip8.png</file>
+
+        <file>assets/Characters/Generic/WAITING/base_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/bowlhair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/curlyhair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/longhair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/mophair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/shorthair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/spikeyhair_waiting_strip9.png</file>
+        <file>assets/Characters/Generic/WAITING/tools_waiting_strip9.png</file>
+
+        <file>assets/Characters/Generic/WALKING/base_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/bowlhair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/curlyhair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/longhair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/mophair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/shorthair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/spikeyhair_walk_strip8.png</file>
+        <file>assets/Characters/Generic/WALKING/tools_walk_strip8.png</file>
+
+        <file>assets/Characters/Generic/WATERING/base_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/bowlhair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/curlyhair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/longhair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/mophair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/shorthair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/spikeyhair_watering_strip5.png</file>
+        <file>assets/Characters/Generic/WATERING/tools_watering_strip5.png</file>
+
+        <file>assets/Characters/StardewValley/StardewValley_Character_Accessories.png</file>
+        <file>assets/Characters/StardewValley/StardewValley_Character_Farmer_Base.png</file>
+        <file>assets/Characters/StardewValley/StardewValley_Character_Hairstyles.png</file>
+        <file>assets/Characters/StardewValley/StardewValley_Character_Pants.png</file>
+        <file>assets/Characters/StardewValley/StardewValley_Character_Shirts.png</file>
+
+        <file>assets/Farm/Animals/Baby_Chicken_Yellow.png</file>
+        <file>assets/Farm/Animals/Chicken_Blonde_Green.png</file>
+        <file>assets/Farm/Animals/Chicken_Red.png</file>
+        <file>assets/Farm/Animals/egg.png</file>
+        <file>assets/Farm/Animals/Female_Cow_Brown.png</file>
+        <file>assets/Farm/Animals/milk.png</file>
+
+        <file>assets/Farm/Crops/Spring_Crops.png</file>
+
+        <file>assets/Farm/Environment/Fence.png</file>
+        <file>assets/Farm/Environment/ground_01_16x16.png</file>
+        <file>assets/Farm/Environment/House.png</file>
+        <file>assets/Farm/Environment/Interior.png</file>
+        <file>assets/Farm/Environment/objects_01_16x16.png</file>
+        <file>assets/Farm/Environment/Road.png</file>
+        <file>assets/Farm/Environment/Tilesets_Cabins.png</file>
+        <file>assets/Farm/Environment/Tilesets_Farmhouse.png</file>
+        <file>assets/Farm/Environment/Tilesets_Furniture.png</file>
+
+        <file>assets/Market/CommunityCenter/CommunityCenter_Offerings.png</file>
+        <file>assets/Market/NPCs/NPC_Clint.png</file>
+        <file>assets/Market/NPCs/NPC_Marnie.png</file>
+        <file>assets/Market/NPCs/NPC_Pierre.png</file>
+        <file>assets/Market/NPCs/NPC_Robin.png</file>
+
+        <file>assets/Market/World/Generic/free_overview.png</file>
+        <file>assets/Market/World/Generic/Interiors_free_48x48.png</file>
+        <file>assets/Market/World/Generic/Room_Builder_free_48x48.png</file>
+        <file>assets/Market/World/StardewValley/Map_Pierre's_General_Store.png</file>
+        <file>assets/Market/World/StardewValley/PelicanTown_Buildings.png</file>
+        <file>assets/Market/World/StardewValley/Tilesets_Town_Interiors.png</file>
+
+        <file>assets/Misc/tree1/tree1.png</file>
+        <file>assets/Misc/tree1/tree2.png</file>
+        <file>assets/Misc/tree1/tree3.png</file>
+        <file>assets/Misc/tree1/tree4.png</file>
+        <file>assets/Misc/tree2/tree1.png</file>
+        <file>assets/Misc/tree2/tree2.png</file>
+        <file>assets/Misc/tree2/tree3.png</file>
+        <file>assets/Misc/tree2/tree4.png</file>
+
+        <file>assets/Misc/axe.png</file>
+        <file>assets/Misc/basket.png</file>
+        <file>assets/Misc/cancel.png</file>
+        <file>assets/Misc/chest.png</file>
+        <file>assets/Misc/confirm.png</file>
+        <file>assets/Misc/expression_alerted.png</file>
+        <file>assets/Misc/expression_chat.png</file>
+        <file>assets/Misc/expression_confused.png</file>
+        <file>assets/Misc/expression_dazed.png</file>
+        <file>assets/Misc/expression_love.png</file>
+        <file>assets/Misc/pickaxe.png</file>
+        <file>assets/Misc/rock.png</file>
+        <file>assets/Misc/sandtimer.png</file>
+        <file>assets/Misc/shovel.png</file>
+        <file>assets/Misc/spr_deco_barrel_closed.png</file>
+        <file>assets/Misc/spr_deco_barrel_swords.png</file>
+        <file>assets/Misc/spr_deco_barrel_water.png</file>
+        <file>assets/Misc/spr_deco_beam.png</file>
+        <file>assets/Misc/spr_deco_chair_01.png</file>
+        <file>assets/Misc/spr_deco_crate_01.png</file>
+        <file>assets/Misc/spr_deco_crate_02.png</file>
+        <file>assets/Misc/spr_deco_flowers_house_01.png</file>
+        <file>assets/Misc/spr_deco_flowers_house_02.png</file>
+        <file>assets/Misc/spr_deco_picture_01.png</file>
+        <file>assets/Misc/spr_deco_picture_02.png</file>
+        <file>assets/Misc/spr_deco_well.png</file>
+
+        <file>assets/Misc/statue.png</file>
+        <file>assets/Misc/stopwatch.png</file>
+        <file>assets/Misc/sword.png</file>
+        <file>assets/Misc/tileset_forest.png</file>
+        <file>assets/Misc/town.png</file>
+        <file>assets/Misc/tree_01_16x16.png</file>
 
     </qresource>
 </RCC>

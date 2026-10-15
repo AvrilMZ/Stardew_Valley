@@ -6,20 +6,19 @@
 #include <map>
 
 class AssetsManager {
-private:
-    std::map<QString, QPixmap> assets;
+    private:
+	std::map<QString, QPixmap> assets;
 
-public:
-    /*
+    public:
+	/*
     * Creamos el gestor de los assets
     */
-    AssetsManager();
+	AssetsManager();
 
-    /*
+	/*
     * Obtiene la imagen optimizada del path pasado por parametro
     */
-    const QPixmap& getPixMap(const QString& path);
-
+	const QPixmap &getPixMap(const QString &path);
 };
 
 #endif

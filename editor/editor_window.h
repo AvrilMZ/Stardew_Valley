@@ -7,31 +7,30 @@
 #define HEIGHT_EDITOR_WINDOW 700
 
 class EditorWindow : public QMainWindow {
-    Q_OBJECT
-private:
-    QLabel* areaEdicion;
+	Q_OBJECT
+    private:
+	QLabel *areaEdicion;
 
-    /*
+	/*
     * Creamos la barra de menu
     */
-    void topBar();
+	void topBar();
 
-    /*
+	/*
     * Creamos la barra de herramientas
     */
-    void toolsBar();
+	void toolsBar();
 
-    /*
+	/*
     * Creamos el mapa pedido
     */
-    void createMap();
+	void createMap();
 
-public:
-    /*
+    public:
+	/*
     * Creamos el menu del editor de mapas
     */
-    explicit EditorWindow(QWidget* parent = nullptr);
-
+	explicit EditorWindow(QWidget *parent = nullptr);
 };
 
 #endif

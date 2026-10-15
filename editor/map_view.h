@@ -5,27 +5,26 @@
 #include "map.h"
 
 class MapView : public QWidget {
-    Q_OBJECT
-private:
-    Map& map;
+	Q_OBJECT
+    private:
+	Map &map;
 
-protected:
-    /*
+    protected:
+	/*
     * Dibujamos el mapa en pantalla
     */
-    void paintEvent(QPaintEvent* event) override;
+	void paintEvent(QPaintEvent *event) override;
 
-public:
-    /*
+    public:
+	/*
     * Creamos el mapa que se muestra en pantalla
     */
-    MapView(Map& map);
+	MapView(Map &map);
 
-    /*
+	/*
     * Seteamos al mapa
     */
-    void setMap(Map& map);
-
+	void setMap(Map &map);
 };
 
 #endif

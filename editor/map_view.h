@@ -1,5 +1,5 @@
-#ifndef MAP_VIEW_H
-#define MAP_VIEW_H
+#ifndef EDITOR_MAP_VIEW_H_
+#define EDITOR_MAP_VIEW_H_
 
 #include <QWidget>
 #include "map.h"
@@ -19,12 +19,12 @@ class MapView : public QWidget {
 	/*
     * Creamos el mapa que se muestra en pantalla
     */
-	MapView(Map &map);
+	explicit MapView(Map &map);
 
 	/*
     * Seteamos al mapa
     */
-	void setMap(Map &map);
+	void setMap(const Map &map);
 };
 
-#endif
+#endif // EDITOR_MAP_VIEW_H_

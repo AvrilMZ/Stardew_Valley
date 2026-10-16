@@ -1,5 +1,5 @@
-#ifndef ASSET_PATH_H
-#define ASSET_PATH_H
+#ifndef EDITOR_ASSET_PATH_H_
+#define EDITOR_ASSET_PATH_H_
 
 namespace AssetPaths
 {
@@ -600,14 +600,14 @@ namespace Misc
 {
 namespace Trees
 {
-namespace Variant1
+namespace V1
 {
 constexpr auto T1 = ":/assets/assets/Misc/tree1/tree1.png";
 constexpr auto T2 = ":/assets/assets/Misc/tree1/tree2.png";
 constexpr auto T3 = ":/assets/assets/Misc/tree1/tree3.png";
 constexpr auto T4 = ":/assets/assets/Misc/tree1/tree4.png";
 }
-namespace Variant2
+namespace V2
 {
 constexpr auto T1 = ":/assets/assets/Misc/tree2/tree1.png";
 constexpr auto T2 = ":/assets/assets/Misc/tree2/tree2.png";
@@ -674,4 +674,4 @@ constexpr auto Cancel = ":/assets/assets/Misc/cancel.png";
 }
 }
 
-#endif
+#endif // EDITOR_ASSET_PATH_H_

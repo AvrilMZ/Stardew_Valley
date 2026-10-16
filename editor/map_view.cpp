@@ -7,7 +7,7 @@ MapView::MapView(Map &map)
 {
 }
 
-void MapView::setMap(Map &map)
+void MapView::setMap(const Map &map)
 {
 	this->map = map;
 	update();

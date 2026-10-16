@@ -1,5 +1,5 @@
-#ifndef EDITOR_WINDOW_H
-#define EDITOR_WINDOW_H
+#ifndef EDITOR_WINDOW_H_
+#define EDITOR_WINDOW_H_
 #include <QMainWindow>
 #include <QLabel>
 
@@ -33,4 +33,4 @@ class EditorWindow : public QMainWindow {
 	explicit EditorWindow(QWidget *parent = nullptr);
 };
 
-#endif
+#endif //EDITOR_WINDOW_H_

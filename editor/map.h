@@ -1,5 +1,5 @@
-#ifndef MAP_H
-#define MAP_H
+#ifndef EDITOR_MAP_H_
+#define EDITOR_MAP_H_
 
 #include <QPoint>
 #include <QString>
@@ -52,4 +52,4 @@ class Map {
 	// ver posicion ?
 };
 
-#endif
+#endif // EDITOR_MAP_H_

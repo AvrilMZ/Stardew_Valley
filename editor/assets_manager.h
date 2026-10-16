@@ -1,5 +1,5 @@
-#ifndef ASSETS_MANAGER_H
-#define ASSETS_MANAGER_H
+#ifndef EDITOR_ASSETS_MANAGER_H_
+#define EDITOR_ASSETS_MANAGER_H_
 
 #include <QPixmap>
 #include <QString>
@@ -21,4 +21,4 @@ class AssetsManager {
 	const QPixmap &getPixMap(const QString &path);
 };
 
-#endif
+#endif // EDITOR_ASSETS_MANAGER_H_

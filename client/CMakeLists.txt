@@ -4,8 +4,10 @@ add_subdirectory(lobby)
 target_sources(sv_client
 	PRIVATE
         main.cpp
+        client_protocol.cpp
 
 	PUBLIC
+        client_protocol.h
 )
 
 target_link_libraries(sv_client connection lobby tomlplusplus::tomlplusplus)

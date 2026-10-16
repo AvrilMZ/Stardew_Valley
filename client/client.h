@@ -6,15 +6,15 @@
 
 class Client {
     private:
-	Socket socket;
+	// Socket socket;
 	// ClientProtocol protocol;
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;
-	bool connection_active();
 
     public:
-	Client(const char *hostname, const char *port);
+	// Client(const char *hostname, const char *port);
+	Client();
 
 	void run();
 

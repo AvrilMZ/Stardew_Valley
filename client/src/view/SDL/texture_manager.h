@@ -5,7 +5,6 @@ class TextureManager {
     private:
 	TextureManager(const TextureManager &) = delete;
 	TextureManager &operator=(const TextureManager &) = delete;
-	bool connection_active();
 
     public:
 	TextureManager();

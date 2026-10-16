@@ -19,7 +19,9 @@ target_sources(sv_common
         protocol/client/message/message.h
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
+        protocol/server/message/day_ok.h
         protocol/client/message/msg_move.h
+        protocol/client/message/msg_move_stop.h
         protocol/server/message/message.h
         protocol/server/message/chat_update.h        
         liberror.h

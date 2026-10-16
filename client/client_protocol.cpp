@@ -8,12 +8,16 @@
 #include "common/socket.h"
 #include "common/protocol/protocol_helpers.h"
 #include "common/protocol/server/opcode.h"
-#include "common/protocol/server/message/message.h"
 #include "common/protocol/client/message/message.h"
+#include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/msg_chat_update.h"
+
+using namespace Protocol::Server::Message;
 
 ClientProtocol::ClientProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
+		  { ServOpcode::CHAT, ChatUpdate::deserialize },
 		  // ...
 	  })
 {

@@ -1,8 +1,10 @@
 target_sources(sv_server
 	PRIVATE
 	main.cpp
+	server_protocol.cpp
 	
 	PUBLIC
+	server_protocol.h
 )
 
 target_link_libraries(sv_server tomlplusplus::tomlplusplus)

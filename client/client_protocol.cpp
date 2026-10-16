@@ -1,0 +1,43 @@
+#include <cstdint>
+#include <memory>
+#include <stdexcept>
+#include <unordered_map>
+#include <vector>
+
+#include "client_protocol.h"
+#include "common/socket.h"
+#include "common/protocol/protocol_helpers.h"
+#include "common/protocol/server/opcode.h"
+#include "common/protocol/client/message/message.h"
+#include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/msg_chat_update.h"
+
+using namespace Protocol::Server::Message;
+
+ClientProtocol::ClientProtocol(Socket &skt)
+	: socket(skt)
+	, deserializers({
+		  { ServOpcode::CHAT, ChatUpdate::deserialize },
+		  // ...
+	  })
+{
+}
+
+void ClientProtocol::send_message(const ClientMsg &msg)
+{
+	std::vector<uint8_t> serialized_msg = msg.serialize();
+	Protocol::Helpers::send_buffer(socket, serialized_msg);
+}
+
+std::unique_ptr<ClientProtocol::ServerMsg> ClientProtocol::recv_message()
+{
+	ServOpcode opcode =
+		static_cast<ServOpcode>(Protocol::Helpers::recv_uint8(socket));
+	auto it = deserializers.find(opcode);
+	if (it == deserializers.end()) {
+		throw std::runtime_error(
+			"Client does not identify Server message opcode");
+	}
+	auto message = it->second(socket);
+	return message;
+}

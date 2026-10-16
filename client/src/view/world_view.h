@@ -4,20 +4,24 @@
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2/SDL.h>
 
+#include "SDL/window_config.h"
+
 class WorldView {
     private:
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
 
+	SDL2pp::SDL sdl;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
 
     public:
-	WorldView();
+	WorldView(const WindowConfig &config);
 
+	void set_fullscreen(bool on);
 	void render();
 
-	~WorldView();
+	~WorldView() = default;
 };
 
 #endif //__WORLD_VIEW_H__

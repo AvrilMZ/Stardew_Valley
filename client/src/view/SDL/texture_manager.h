@@ -9,7 +9,7 @@ class TextureManager {
     public:
 	TextureManager();
 
-	~TextureManager();
+	~TextureManager() = default;
 };
 
 #endif //__TEXTURE_MANAGER_H__

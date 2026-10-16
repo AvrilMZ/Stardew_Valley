@@ -1,10 +1,10 @@
 #include "client.h"
-
-#include "../view/world_view.h"
+#include "view/world_view.h"
 
 void Client::run()
 {
-	WorldView world_view;
+	WorldView world_view(config);
+
 	bool exit = false;
 
 	while (not exit) {

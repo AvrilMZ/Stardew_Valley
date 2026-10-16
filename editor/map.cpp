@@ -1,17 +1,25 @@
 #include "map.h"
+#include <vector>
+#include <stdexcept>
 
 Map::Map(int width, int height)
 	: width(width)
 	, height(height)
 {
-	//temporalmente creo un mapa constante
-	zones.append(Zone{ "Granja", TypeZone::Farm, QRect(20, 70, 30, 80) });
-	zones.append(
-		Zone{ "Mercado", TypeZone::Market, QRect(10, 10, 30, 20) });
-	zones.append(Zone{ "Centro comunitario", TypeZone::CommunityCenter,
-			   QRect(65, 40, 15, 25) });
-	zones.append(Zone{ "Entrada a la mazmorra", TypeZone::Cavern,
-			   QRect(50, 10, 10, 20) });
+	if (width <= 0 || height <= 0) {
+		throw std::invalid_argument(
+			"Las dimensiones del mapa son inválidas.");
+	}
+	tiles = std::vector<std::vector<Tile> >(
+		width, std::vector<Tile>(height, Tile{}));
+}
+
+void Map::validPos(int x, int y) const
+{
+	bool isValid = (0 <= x && x < width) && (0 <= y && y < height);
+	if (!isValid) {
+		throw std::out_of_range("Posición fuera del mapa.");
+	}
 }
 
 int Map::getWidth() const
@@ -24,7 +32,14 @@ int Map::getHeight() const
 	return height;
 }
 
-const QVector<Zone> &Map::getZones() const
+Tile Map::getTile(int x, int y) const
 {
-	return zones;
+	validPos(x, y);
+	return tiles[y][x];
+}
+
+void Map::setTile(int x, int y, Tile tile)
+{
+	validPos(x, y);
+	tiles[y][x] = tile;
 }

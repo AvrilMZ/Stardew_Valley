@@ -1,35 +1,37 @@
 #ifndef EDITOR_MAP_H_
 #define EDITOR_MAP_H_
 
-#include <QPoint>
-#include <QString>
-#include <QVector>
-#include <QRect>
+#include <vector>
 
-enum class TileType { Ground, Grass, Path, Water };
+enum class GroundType { Ground, Grass, Road, Water };
 
+enum class EnemyType { None, Skeleton, Orc, Vampire, Skull };
+
+enum class ObjectType { None, Deco, Structure, Other };
+
+/*
+* Representa a una celda dentro del mapa
+*/
 struct Tile {
-	TileType type;
-	QPoint position;
-};
-
-enum class TypeZone { Farm, Market, CommunityCenter, Cavern };
-
-struct Zone {
-	QString name;
-	TypeZone type;
-	QRect area;
+	GroundType ground = GroundType::Ground;
+	EnemyType enemy = EnemyType::None;
+	ObjectType obj = ObjectType::None;
 };
 
 class Map {
     private:
 	int width;
 	int height;
-	QVector<Zone> zones;
+	std::vector<std::vector<Tile> > tiles;
+
+	/*
+	* Validamos la posición (x, y) dentro del mapa
+	*/
+	void validPos(int x, int y) const;
 
     public:
 	/*
-    * Creamos el mapa
+    * Creamos el mapa con las dimensiones dadas
     */
 	Map(int width, int heigth);
 
@@ -44,12 +46,14 @@ class Map {
 	int getHeight() const;
 
 	/*
-    * Devuelve las zonas del mapa
+    * Devuelve el tile de la posición (x,y)
     */
-	const QVector<Zone> &getZones() const;
+	Tile getTile(int x, int y) const;
 
-	// actualizarMapa ?
-	// ver posicion ?
+	/*
+	* Seteamos el nuevo valor del tile en la posición (x, y)
+	*/
+	void setTile(int x, int y, Tile tile);
 };
 
 #endif // EDITOR_MAP_H_

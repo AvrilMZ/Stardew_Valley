@@ -4,6 +4,8 @@
 #include <QWidget>
 #include "map.h"
 
+#define TILE_SIZE 32
+
 class MapView : public QWidget {
 	Q_OBJECT
     private:
@@ -22,9 +24,9 @@ class MapView : public QWidget {
 	explicit MapView(Map &map);
 
 	/*
-    * Seteamos al mapa
+    * Actualiza la representación visual del mapa.
     */
-	void setMap(const Map &map);
+	void refresh();
 };
 
 #endif // EDITOR_MAP_VIEW_H_

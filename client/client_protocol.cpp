@@ -12,7 +12,9 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 
-using namespace Protocol::Server::Message;
+using namespace Protocol:: // NOLINT(build/namespaces)
+	Server:: // NOLINT(build/namespaces)  // NOLINT(build/namespaces)
+	Message; // NOLINT(build/namespaces)  // NOLINT(build/namespaces)
 
 ClientProtocol::ClientProtocol(Socket &skt)
 	: socket(skt)

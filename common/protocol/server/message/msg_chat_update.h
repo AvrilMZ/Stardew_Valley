@@ -13,7 +13,7 @@ namespace Protocol::Server::Message
 
 class ChatUpdate : public IMessage {
     private:
-	// const Interactable sender; --> CAPAZ: Interactable sería algún enum o algo para indicar si es villager, player...
+	// const Interactable sender; --> CAPAZ: Interactable sería algún enum o algo para indicar si es villager, player...  // NOLINT(whitespace/line_length)  // NOLINT(whitespace/line_length)  // NOLINT(whitespace/line_length)  // NOLINT(whitespace/line_length)  // NOLINT(whitespace/line_length)
 	const std::string sender_name;
 	const std::string text;
 

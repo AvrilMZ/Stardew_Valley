@@ -10,7 +10,7 @@ target_sources(sv_client
         client_protocol.h
 )
 
-target_link_libraries(sv_client connection lobby tomlplusplus::tomlplusplus)
+target_link_libraries(sv_client connection lobbytomlplusplus::tomlplusplus)
 
 if(SV_USER_MODE)
     target_compile_definitions(sv_client PRIVATE USER_MODE)

@@ -15,7 +15,7 @@
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
 
-using namespace Protocol::Client::Message;
+using namespace Protocol::Client::Message; // NOLINT(build/namespaces)
 
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)

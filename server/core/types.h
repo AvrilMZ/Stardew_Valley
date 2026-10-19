@@ -11,8 +11,21 @@
 namespace core
 {
 struct PlayerTag {};
+struct MapTag{};
+struct VisualTileTag{};
+struct PlaceableTag{};
 
 using PlayerId = StrongId<PlayerTag, std::uint16_t>;
+using MapId = StrongId<MapTag, std::uint16_t>;
+using VisualTileId = StrongId<VisualTileTag, std::uint16_t>;
+using PlaceableId = StrongId<PlaceableTag, std::uint32_t>;
+
+enum class Direction : std::uint8_t {
+	North,
+	South,
+	East,
+	West,
+};
 } // namespace core
 
 #endif //STARDEW_VALLEY_TYPES_H

@@ -3,25 +3,25 @@
 
 #include <vector>
 
+enum class MapType { Farm, HomeInterior, Town, Cavern };
+
 enum class GroundType { Ground, Grass, Road, Water };
 
-enum class EnemyType { None, Skeleton, Orc, Vampire, Skull };
-
-enum class ObjectType { None, Deco, Structure, Other };
-
 /*
-* Representa a una celda dentro del mapa
+* Representa a una celda dentro del mapa, donde visualmente es el piso
 */
 struct Tile {
-	GroundType ground = GroundType::Ground;
-	EnemyType enemy = EnemyType::None;
-	ObjectType obj = ObjectType::None;
+	GroundType ground = GroundType::Grass;
+	bool isUsed = false;
+	int spriteX = 32;
+	int spriteY = 32;
 };
 
 class Map {
     private:
 	int width;
 	int height;
+	MapType type;
 	std::vector<std::vector<Tile> > tiles;
 
 	/*
@@ -33,7 +33,7 @@ class Map {
 	/*
     * Creamos el mapa con las dimensiones dadas
     */
-	Map(int width, int heigth);
+	Map(int width, int heigth, MapType type);
 
 	/*
     * Obtiene el ancho del mapa

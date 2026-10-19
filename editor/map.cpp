@@ -2,16 +2,17 @@
 #include <vector>
 #include <stdexcept>
 
-Map::Map(int width, int height)
+Map::Map(int width, int height, MapType type)
 	: width(width)
 	, height(height)
+	, type(type)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
 			"Las dimensiones del mapa son inválidas.");
 	}
 	tiles = std::vector<std::vector<Tile> >(
-		width, std::vector<Tile>(height, Tile{}));
+		height, std::vector<Tile>(width, Tile{}));
 }
 
 void Map::validPos(int x, int y) const

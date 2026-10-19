@@ -11,6 +11,8 @@ set(PROJECT_SOURCES
 	map.cpp
 	map_view.h
 	map_view.cpp
+	world.h
+	world.cpp
 	resources.qrc
 )
 

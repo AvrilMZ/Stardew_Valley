@@ -33,6 +33,11 @@ int Map::getHeight() const
 	return height;
 }
 
+MapType Map::getType() const
+{
+	return type;
+}
+
 Tile Map::getTile(int x, int y) const
 {
 	validPos(x, y);

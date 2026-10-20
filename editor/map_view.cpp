@@ -10,6 +10,11 @@ MapView::MapView(Map *map, AssetsManager &assetsManager)
 	: map(map)
 	, assetsManager(assetsManager)
 {
+	updateMapSize();
+}
+
+void MapView::updateMapSize()
+{
 	setFixedSize(map->getWidth() * TILE_SIZE, map->getHeight() * TILE_SIZE);
 }
 
@@ -57,6 +62,7 @@ void MapView::setSelectedTile(const Tile &tile)
 void MapView::setMap(Map &newMap)
 {
 	map = &newMap;
+	updateMapSize();
 	updateGeometry();
 	refresh();
 }

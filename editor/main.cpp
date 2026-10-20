@@ -11,10 +11,11 @@ int main(int argc, char *argv[])
 		EditorWindow window(name);
 		window.show();
 		return app.exec();
-	} catch(std::exception& e) {
-		std::cout << "Error dentro del editor: " << e.what() << std::endl;
+	} catch (std::exception &e) {
+		std::cout << "Error dentro del editor: " << e.what()
+			  << std::endl;
 		return 1;
 	} catch (...) {
-        return 1;
+		return 1;
 	}
 }

@@ -22,6 +22,11 @@ class MapView : public QWidget {
 	AssetsManager &assetsManager;
 	Tile selectedTile;
 
+	/*
+    * Actualizamos el tamaño del mapa
+    */
+	void updateMapSize();
+
     protected:
 	/*
     * Dibujamos el mapa en pantalla

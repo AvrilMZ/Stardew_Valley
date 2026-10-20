@@ -41,6 +41,11 @@ class Map {
 	int getWidth() const;
 
 	/*
+	* Obtiene el tipo de mapa
+	*/
+	MapType getType() const;
+
+	/*
     * Obtiene el alto del mapa
     */
 	int getHeight() const;

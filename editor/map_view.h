@@ -7,13 +7,13 @@
 #include <QString>
 #include <QRect>
 #include <QMouseEvent>
+#include <map>
+#include <tuple>
+#include <QPixmap>
 
 #define TILE_SIZE 32
 
-struct Sprite {
-	QString path;
-	QRect sourceRect;
-};
+using SpriteKey = std::tuple<TilesetType, int, int>;
 
 class MapView : public QWidget {
 	Q_OBJECT
@@ -21,6 +21,7 @@ class MapView : public QWidget {
 	Map *map;
 	AssetsManager &assetsManager;
 	Tile selectedTile;
+	std::map<std::tuple<TilesetType, int, int>, QPixmap> sprites;
 
 	/*
     * Actualizamos el tamaño del mapa
@@ -53,6 +54,16 @@ class MapView : public QWidget {
     * Cambia el tile que se colocará al hacer click
     */
 	void setSelectedTile(const Tile &tile);
+
+	/*
+    * Devuelve el sprite del tile
+    */
+	const QPixmap *getSprite(Tile &tile) const;
+
+	/*
+    * Agrega un tile asociado a su sprite
+    */
+	void addSprite(const Tile &tile, const QPixmap &pixMap);
 
 	/*
     * Actualiza la representación visual del mapa.

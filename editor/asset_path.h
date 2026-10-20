@@ -545,6 +545,8 @@ constexpr auto Milk = ":/assets/assets/Farm/Animals/milk.png";
 constexpr auto SpringCrops = ":/assets/assets/Farm/Crops/Spring_Crops.png";
 namespace Environment
 {
+constexpr auto Enviroment =
+	":/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png";
 constexpr auto Fence = ":/assets/assets/Farm/Environment/Fence.png";
 constexpr auto Ground = ":/assets/assets/Farm/Environment/ground_01_16x16.png";
 constexpr auto House = ":/assets/assets/Farm/Environment/House.png";

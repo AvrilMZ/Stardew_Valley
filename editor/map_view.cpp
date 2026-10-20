@@ -5,6 +5,7 @@
 #include <QPainter>
 #include <QPaintEvent>
 #include <QMouseEvent>
+#include <stdexcept>
 
 MapView::MapView(Map *map, AssetsManager &assetsManager)
 	: map(map)
@@ -39,17 +40,19 @@ void MapView::paintEvent(QPaintEvent *event)
 {
 	Q_UNUSED(event);
 	QPainter painter(this);
-	const QPixmap &ground =
-		assetsManager.getPixMap(AssetPaths::Farm::Environment::Ground);
 	for (int y = 0; y < map->getHeight(); y++) {
 		for (int x = 0; x < map->getWidth(); x++) {
 			Tile tile = map->getTile(x, y);
 			int pixelX = x * TILE_SIZE;
 			int pixelY = y * TILE_SIZE;
-			QPixmap sprite_ground =
-				ground.copy(tile.spriteX, tile.spriteY, 16, 16);
+			const QPixmap *sprite = getSprite(tile);
+			if (sprite == nullptr) {
+				painter.fillRect(pixelX, pixelY, TILE_SIZE,
+						 TILE_SIZE, Qt::green);
+				continue;
+			}
 			painter.drawPixmap(pixelX, pixelY, TILE_SIZE, TILE_SIZE,
-					   sprite_ground);
+					   *sprite);
 		}
 	}
 }
@@ -65,6 +68,22 @@ void MapView::setMap(Map &newMap)
 	updateMapSize();
 	updateGeometry();
 	refresh();
+}
+
+const QPixmap *MapView::getSprite(Tile &tile) const
+{
+	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
+	auto it = sprites.find(key);
+	if (it == sprites.end()) {
+		return nullptr;
+	}
+	return &it->second;
+}
+
+void MapView::addSprite(const Tile &tile, const QPixmap &pixMap)
+{
+	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
+	sprites.emplace(key, pixMap);
 }
 
 void MapView::refresh()

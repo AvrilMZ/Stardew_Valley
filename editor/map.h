@@ -7,14 +7,16 @@ enum class MapType { Farm, HomeInterior, Town, Cavern };
 
 enum class GroundType { Ground, Grass, Road, Water };
 
+enum class TilesetType { FarmGround, FarmEnvironment, Interior, Town, Cavern };
+
 /*
 * Representa a una celda dentro del mapa, donde visualmente es el piso
 */
 struct Tile {
 	GroundType ground = GroundType::Grass;
-	bool isUsed = false;
-	int spriteX = 32;
-	int spriteY = 32;
+	TilesetType tileset = TilesetType::FarmGround;
+	int spriteX;
+	int spriteY;
 };
 
 class Map {

@@ -11,6 +11,8 @@ set(PROJECT_SOURCES
 	map.cpp
 	map_view.h
 	map_view.cpp
+	options_panel.h
+	options_panel.cpp
 	world.h
 	world.cpp
 	resources.qrc

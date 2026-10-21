@@ -10,6 +10,7 @@
 #include "map.h"
 #include "map_view.h"
 #include "assets_manager.h"
+#include "options_panel.h"
 
 #define WIDTH_EDITOR_WINDOW 1000
 #define HEIGHT_EDITOR_WINDOW 600
@@ -20,9 +21,9 @@ class EditorWindow : public QMainWindow {
 	World world;
 	AssetsManager assetsManager;
 	MapType currentType;
+	OptionsPanel *optPanel;
 	MapView *mapView = nullptr;
 	QComboBox *zoneSelector = nullptr;
-	QWidget *optPanel = nullptr;
 
 	/*
     * Creamos la barra de menu
@@ -58,60 +59,6 @@ class EditorWindow : public QMainWindow {
     * Actualizamos la paleta de opciones por el cambio de zona
     */
 	void updateOptions(MapType type);
-
-	/*
-    * Mostramos las distintas paletas de la granja
-    */
-	void showFarmGroundOptions();
-	void showFarmObjectOptions();
-	void showFarmDecorationOptions();
-	void showFarmStructsOptions();
-
-	/*
-    * Mostramos las distintas paletas del interior de la cabaña
-    */
-	void showHouseInteriorFloorAndWallOptions();
-	void showHouseInteriorObjectOptions();
-	void showHouseInteriorDecorationOptions();
-
-	/*
-    * Mostramos las paletas del pueblo
-    */
-	void showTownGroundOptions();
-	void showTownObjectOptions();
-	void showTownDecorationOptions();
-	void showTownStructsOptions();
-
-	/*
-    * Mostramos las paletas de la caverna del nivel dado
-    */
-	void showCavernFloorAndWallOptions(int level);
-	void showCavernOreOptions(int level);
-	void showCavernTrapOptions(int level);
-	void showCavernEntranceAndExitOptions();
-
-	/*
-    * Mostramos las diferentes opciones
-    */
-	void showCategoryOptions(const QString &category);
-
-	/*
-    * Borramos la paleta de opciones 
-    */
-	void clearOptions();
-
-	/*
-    * Creamos un tile
-    */
-	void createTile(const QString &type, const QPixmap &tileset,
-			TilesetType tilesetType, GroundType groundType, int x,
-			int y, int width, int height);
-
-	/*
-    * Agregamos un tile a la paleta de opciones
-    */
-	void addTileOption(const QString &name, const QPixmap &sprite,
-			   const Tile &tile);
 
 	/*
     * Creamos el mundo pedido

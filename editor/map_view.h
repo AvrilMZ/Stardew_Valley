@@ -11,7 +11,7 @@
 #include <tuple>
 #include <QPixmap>
 
-#define TILE_SIZE 32
+#define TILE_SIZE 16
 
 using SpriteKey = std::tuple<TilesetType, int, int>;
 

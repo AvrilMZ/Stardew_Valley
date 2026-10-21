@@ -45,20 +45,22 @@ void EditorWindow::saveWorld()
 	return;
 }
 
-
 void EditorWindow::topBar()
 {
 	QMenu *menuArchivo = menuBar()->addMenu("Archivo");
-    QAction *accionCrear = menuArchivo->addAction("Crear mapa");
-    QAction *accionAbrir = menuArchivo->addAction("Abrir mapa");
-    QAction *accionGuardar = menuArchivo->addAction("Guardar mapa");
-    menuArchivo->addSeparator();
-    QAction *accionSalir = menuArchivo->addAction("Salir");
+	QAction *accionCrear = menuArchivo->addAction("Crear mapa");
+	QAction *accionAbrir = menuArchivo->addAction("Abrir mapa");
+	QAction *accionGuardar = menuArchivo->addAction("Guardar mapa");
+	menuArchivo->addSeparator();
+	QAction *accionSalir = menuArchivo->addAction("Salir");
 
-    connect(accionCrear, &QAction::triggered, this, &EditorWindow::createWorld);
-    connect(accionAbrir, &QAction::triggered, this, &EditorWindow::openWorld);
-    connect(accionGuardar, &QAction::triggered, this, &EditorWindow::saveWorld);
-    connect(accionSalir, &QAction::triggered, this, &QWidget::close);
+	connect(accionCrear, &QAction::triggered, this,
+		&EditorWindow::createWorld);
+	connect(accionAbrir, &QAction::triggered, this,
+		&EditorWindow::openWorld);
+	connect(accionGuardar, &QAction::triggered, this,
+		&EditorWindow::saveWorld);
+	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
 	// mas adelante completar esto
 }
 
@@ -131,16 +133,24 @@ void EditorWindow::createCentralPanel()
 	createZoneSelector();
 	mainLayout->addWidget(zoneSelector);
 	auto *contentLayout = new QHBoxLayout();
-	optPanel = new OptionsPanel(assetsManager, central);
-	optPanel->setFixedWidth(220);
-	contentLayout->addWidget(optPanel);
+
+	auto *optionsScroll = new QScrollArea(central);
+	optionsScroll->setFixedWidth(240);
+	optionsScroll->setWidgetResizable(true);
+	optionsScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	optPanel = new OptionsPanel(assetsManager, optionsScroll);
+	optionsScroll->setWidget(optPanel);
+	contentLayout->addWidget(optionsScroll);
+
 	mapView = new MapView(&world.getFarm(), assetsManager);
-	connect(optPanel, &OptionsPanel::tileSelected, mapView, &MapView::setSelectedTile);
-	connect(optPanel, &OptionsPanel::spriteAdded, mapView, &MapView::addSprite);
-	connect(optPanel, &OptionsPanel::categorySelected, this, 
+	connect(optPanel, &OptionsPanel::tileSelected, mapView,
+		&MapView::setSelectedTile);
+	connect(optPanel, &OptionsPanel::spriteAdded, mapView,
+		&MapView::addSprite);
+	connect(optPanel, &OptionsPanel::categorySelected, this,
 		[this](const QString &category) {
-            optPanel->showCategoryOptions(currentType, category);
-        });
+			optPanel->showCategoryOptions(currentType, category);
+		});
 	auto *scrollArea = new QScrollArea(central);
 	scrollArea->setWidget(mapView);
 	scrollArea->setWidgetResizable(false);

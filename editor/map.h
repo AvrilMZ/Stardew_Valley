@@ -9,12 +9,15 @@ enum class GroundType { Ground, Grass, Road, Water };
 
 enum class TilesetType { FarmGround, FarmEnvironment, Interior, Town, Cavern };
 
+enum class TileLayer { Ground, Overlay, Entity };
+
 /*
 * Representa a una celda dentro del mapa, donde visualmente es el piso
 */
 struct Tile {
 	GroundType ground = GroundType::Grass;
 	TilesetType tileset = TilesetType::FarmGround;
+	TileLayer layer = TileLayer::Ground;
 	int spriteX;
 	int spriteY;
 };
@@ -25,6 +28,8 @@ class Map {
 	int height;
 	MapType type;
 	std::vector<std::vector<Tile> > tiles;
+	std::vector<std::vector<Tile> > overlays;
+	std::vector<std::vector<bool> > hasOverlay;
 
 	/*
 	* Validamos la posición (x, y) dentro del mapa
@@ -61,6 +66,21 @@ class Map {
 	* Seteamos el nuevo valor del tile en la posición (x, y)
 	*/
 	void setTile(int x, int y, Tile tile);
+
+	/*
+	* Setamos la nueva capa superior del tile dado
+	*/
+	void setOverlay(int x, int y, Tile tile);
+
+	/*
+	* Devuelve true o false si un tile tiene una capa superior
+	*/
+	bool hasOverlayAt(int x, int y) const;
+
+	/*
+	* Obtiene la capa superior del tile
+	*/
+	Tile getOverlay(int x, int y) const;
 };
 
 #endif // EDITOR_MAP_H_

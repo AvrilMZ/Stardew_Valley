@@ -13,6 +13,10 @@ Map::Map(int width, int height, MapType type)
 	}
 	tiles = std::vector<std::vector<Tile> >(
 		height, std::vector<Tile>(width, Tile{}));
+	overlays = std::vector<std::vector<Tile> >(
+		height, std::vector<Tile>(width, Tile{}));
+	hasOverlay = std::vector<std::vector<bool> >(
+		height, std::vector<bool>(width, false));
 }
 
 void Map::validPos(int x, int y) const
@@ -47,5 +51,32 @@ Tile Map::getTile(int x, int y) const
 void Map::setTile(int x, int y, Tile tile)
 {
 	validPos(x, y);
+	if (tile.layer == TileLayer::Overlay) {
+		setOverlay(x, y, tile);
+		return;
+	}
 	tiles[y][x] = tile;
+}
+
+void Map::setOverlay(int x, int y, Tile tile)
+{
+	validPos(x, y);
+	tile.layer = TileLayer::Overlay;
+	overlays[y][x] = tile;
+	hasOverlay[y][x] = true;
+}
+
+bool Map::hasOverlayAt(int x, int y) const
+{
+	validPos(x, y);
+	return hasOverlay[y][x];
+}
+
+Tile Map::getOverlay(int x, int y) const
+{
+	validPos(x, y);
+	if (!hasOverlay[y][x]) {
+		throw std::logic_error("El tile no tiene una capa superior");
+	}
+	return overlays[y][x];
 }

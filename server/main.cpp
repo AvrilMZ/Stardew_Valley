@@ -1,11 +1,14 @@
+#include <exception>
 #include <iostream>
 
-#include "server.h"
+#include "server/server.h"
+#include "server/infrastructure/config/config_loader.h"
 
-#define ARGC_SERVER 2
-#define SERVNAME_INDEX 1
+constexpr int ARGC_SERVER = 2;
+constexpr int SERVNAME_INDEX = 1;
+constexpr const char *CONFIG_PATH = "server/config/game.toml";
 
-int main(const int argc, const char *argv[])
+int main(int argc, char *argv[])
 {
 	if (argc != ARGC_SERVER) {
 		std::cerr
@@ -14,7 +17,10 @@ int main(const int argc, const char *argv[])
 	}
 
 	try {
-		Server server(argv[SERVNAME_INDEX]);
+		infrastructure::config::TomlConfigLoader loader;
+		const auto config = loader.load(CONFIG_PATH);
+
+		Server server(argv[SERVNAME_INDEX], config);
 		server.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainServer: " << e.what() << std::endl;

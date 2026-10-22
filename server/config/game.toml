@@ -1,0 +1,179 @@
+# ============================================================
+#  Configuración general del juego
+#  Todos los valores numéricos tuneables viven acá.
+#  Los archivos en data/*.json definen qué existe.
+# ============================================================
+
+version = 1
+
+# ─── Jugador ────────────────────────────────────────────────
+[player]
+initial_health   = 100
+initial_energy   = 100
+initial_gold     = 500
+max_health       = 200
+max_energy       = 200
+
+# Daño que hace el arma básica del jugador
+weapon_damage    = 10
+
+
+# ─── Partida ────────────────────────────────────────────────
+[game]
+# Velocidad del día: "slow" | "medium" | "fast"
+day_speed = "medium"
+
+# Cantidad máxima de jugadores simultáneos
+max_players = 4
+
+# Tick rate del game loop (Hz)
+tick_rate        = 20
+
+
+# ─── Precios ────────────────────────────────────────────────
+# buy  = precio que paga el jugador al comprar
+# sell = precio que recibe el jugador al vender
+
+[prices.materials.coal]
+buy  = 10
+sell = 5
+
+[prices.materials.lapis_lazuli]
+buy  = 40
+sell = 20
+
+[prices.materials.silver]
+buy  = 50
+sell = 25
+
+[prices.materials.gold]
+buy  = 80
+sell = 40
+
+[prices.crops.strawberry]
+buy  = 25
+sell = 12
+
+[prices.crops.green_onion]
+buy  = 12
+sell = 6
+
+[prices.crops.potato]
+buy  = 18
+sell = 9
+
+[prices.crops.pumpkin]
+buy  = 50
+sell = 25
+
+[prices.animal_products.milk]
+buy  = 30
+sell = 15
+
+[prices.animal_products.egg]
+buy  = 3
+sell = 1
+
+[prices.animals.cow]
+buy  = 80
+sell = 40
+
+[prices.animals.chicken]
+buy  = 20
+sell = 10
+
+[prices.seeds.strawberry_seed]
+buy  = 15
+sell = 7
+
+[prices.seeds.green_onion_seed]
+buy  = 8
+sell = 4
+
+[prices.seeds.potato_seed]
+buy  = 10
+sell = 5
+
+[prices.seeds.pumpkin_seed]
+buy  = 30
+sell = 15
+
+
+# ─── Enemigos ───────────────────────────────────────────────
+[enemies.skeleton]
+health           = 50
+damage           = 5
+
+[enemies.orc]
+health           = 100
+damage           = 10
+
+[enemies.vampire_female]
+health           = 80
+damage           = 8
+speed_multiplier = 1.5
+
+[enemies.vampire_male]
+health           = 120
+damage           = 15
+speed_multiplier = 1.0
+
+# Frenesí: al morir la pareja, se multiplica la especialidad
+[enemies.frenzy]
+female_speed_multiplier = 3.0
+male_damage_multiplier  = 2.0
+
+[enemies.skull]
+health           = 99999 # no puede morir
+damage_flame_blue  = 5
+damage_flame_green = 10 # el doble
+speed_flame_blue   = 1.0
+speed_flame_green  = 0.5 # la mitad de rápida
+
+
+# ─── Trampas ────────────────────────────────────────────────
+[traps.spikes]
+damage           = 8
+activation_ms    = 2000
+cooldown_ms      = 1000
+
+[traps.flamethrower]
+damage           = 12
+activation_ms    = 1500
+cooldown_ms      = 800
+
+
+# ─── Calidad ────────────────────────────────────────────────
+[quality_multipliers]
+base             = 1.0
+good             = 1.25
+excellent        = 2.0
+amazing          = 4.0
+perfect          = 8.0
+
+
+# ─── Animales ───────────────────────────────────────────────
+[animals.cow]
+max_per_farm     = 5
+production_days  = 2
+
+[animals.chicken]
+max_per_farm     = 10
+production_days  = 1
+
+
+# ─── Mercado ────────────────────────────────────────────────
+[market]
+robin_catalog_size   = 7 # productos distintos por día
+
+
+# ─── Centro comunitario ─────────────────────────────────────
+[community_center]
+# Recompensas
+crops_reward_seeds_each  = 5
+metals_reward_gold       = 500
+combat_reward_health_pct = 0.25
+combat_reward_energy_pct = 0.25
+money_reward_donation    = 10000
+money_reward_discount    = 0.50
+money_reward_sell_bonus  = 2.00

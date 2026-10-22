@@ -31,7 +31,7 @@ void Client::run()
 
 	GameController controller(commands);
 
-	while (not exit) {
+	while (not exit && receiver.is_alive()) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) { // se moverá a handle_events();
 			if (!controller.handle_event(event))

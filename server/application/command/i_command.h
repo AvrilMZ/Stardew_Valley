@@ -1,0 +1,21 @@
+//
+// Created by avril on 25/9/26.
+//
+
+#ifndef STARDEW_VALLEY_ICOMMAND_H
+#define STARDEW_VALLEY_ICOMMAND_H
+
+namespace application::command
+{
+class ICommand {
+public:
+	virtual ~ICommand() = default;
+
+	/**
+	 * @brief Executes the command.
+	 */
+	virtual void execute() = 0;
+};
+} // namespace application::command
+
+#endif //STARDEW_VALLEY_ICOMMAND_H

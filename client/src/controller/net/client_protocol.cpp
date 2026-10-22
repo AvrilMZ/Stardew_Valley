@@ -12,7 +12,7 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 
-using namespace Protocol::Server::Message;
+using Protocol::Server::Message::ChatUpdate;
 
 ClientProtocol::ClientProtocol(Socket &skt)
 	: socket(skt)

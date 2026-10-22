@@ -7,6 +7,8 @@ target_sources(sv_client
         src/client.cpp
 
         src/view/world_view.cpp
+        
+        src/view/animation/animation.cpp
 
         src/view/SDL/texture_manager.cpp
 
@@ -15,6 +17,9 @@ target_sources(sv_client
         src/asset_paths.h
 
         src/view/world_view.h
+
+        src/view/animation/animation.cpp
+
         src/view/SDL/window_config.h
 
         src/view/SDL/texture_manager.h

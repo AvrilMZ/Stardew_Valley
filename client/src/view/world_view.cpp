@@ -3,6 +3,8 @@
 #include "sprite_layout.h"
 #include "SDL/texture_manager.h"
 
+static const SpriteLayout farmer_layout;
+
 static Uint32 window_flags(const WindowConfig &config)
 {
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;
@@ -17,9 +19,10 @@ WorldView::WorldView(const WindowConfig &config)
 		 config.width, config.height, window_flags(config))
 	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
 	, texture_manager(renderer)
+	, farmer_walk(farmer_layout.walk_sequence, farmer_layout.step_ms, FPS)
 {
 	texture_manager.get(FARMER_SHEET);
-	render();
+	render(0, false);
 	window.Show();
 }
 
@@ -28,24 +31,35 @@ void WorldView::set_fullscreen(bool on)
 	window.SetFullscreen(on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 }
 
-static const SpriteLayout farmer_layout;
+void WorldView::draw_farmer(int x, int y, int col, int row)
+{
+	const SpriteLayout &l = farmer_layout;
 
-void WorldView::render()
+	int src_x = l.x_offset + col * l.frame_w;
+	int src_y = l.y_offset + row * l.frame_h;
+
+	SDL2pp::Texture &farmer = texture_manager.get(FARMER_SHEET);
+	SDL2pp::Rect dst(x, y, l.frame_w * l.scale, l.frame_h * l.scale);
+
+	SDL2pp::Rect body(src_x, src_y, l.frame_w, l.frame_h);
+	renderer.Copy(farmer, body, dst);
+
+	SDL2pp::Rect arms(src_x + l.arms_offset, src_y, l.frame_w, l.frame_h);
+	renderer.Copy(farmer, arms, dst);
+}
+
+void WorldView::render(uint64_t it, bool moving)
 {
 	renderer.SetDrawColor(52, 92, 36, 255);
 	renderer.Clear();
 
-	const SpriteLayout &l = farmer_layout;
-	SDL2pp::Texture &farmer = texture_manager.get(FARMER_SHEET);
+	if (moving)
+		farmer_walk.update(it);
+	else
+		farmer_walk.reset();
 
-	SDL2pp::Rect dst(100, 100, l.frame_w * l.scale, l.frame_h * l.scale);
-
-	SDL2pp::Rect body(l.x_offset, l.y_offset, l.frame_w, l.frame_h);
-	renderer.Copy(farmer, body, dst);
-
-	SDL2pp::Rect arms(l.x_offset + l.arms_offset, l.y_offset, l.frame_w,
-			  l.frame_h);
-	renderer.Copy(farmer, arms, dst);
+	int col = moving ? farmer_walk.current_frame() : 0;
+	draw_farmer(100, 100, col, 0); // X, Y RANDOM POS
 
 	renderer.Present();
 }

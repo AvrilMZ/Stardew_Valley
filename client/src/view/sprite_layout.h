@@ -1,6 +1,11 @@
 #ifndef __SPRITE_LAYOUT_H__
 #define __SPRITE_LAYOUT_H__
 
+#include <array>
+#include <vector>
+
+#include "common/config.h"
+
 #define FARMER_SHEET "farmer/farmer_base.png"
 
 struct SpriteLayout {
@@ -10,6 +15,8 @@ struct SpriteLayout {
 	int y_offset = 0;
 	int arms_offset = 96;
 	int scale = 3;
+	std::vector<int> walk_sequence = { 0, 1, 0, 2 };
+	uint32_t step_ms = 133;
 };
 
 #endif //__SPRITE_LAYOUT_H__

@@ -1,5 +1,5 @@
-add_subdirectory(connection)
-add_subdirectory(lobby)
+#add_subdirectory(connection)
+#add_subdirectory(lobby)
 
 target_sources(sv_client
 	PRIVATE

@@ -17,7 +17,12 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		application::ClientRequest request;
 		while (match_requests.try_pop(request)) {
-			// execute request
+			// BORRAR DESPUÉS ESTE BLOQUE !!!!!! Es de prueba
+			std::cout << "Llegó opcode "
+				  << int(request.msg->get_opcode()) << " de "
+				  << request.player_id << std::endl;
+			std::this_thread::sleep_for(
+				std::chrono::milliseconds(33));
 		}
 	}
 }

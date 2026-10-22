@@ -6,10 +6,10 @@ target_sources(sv_server
 	infrastructure/network/acceptor.cpp
 	infrastructure/network/clients_monitor.cpp
 	infrastructure/network/server_protocol.cpp
-	infrastructur/network/client_handler/client_handler.cpp
-	infrastructur/network/client_handler/client_handler.cpp
-	infrastructur/network/client_handler/server_sender.cpp
-	infrastructur/network/client_handler/server_receiver.cpp
+	infrastructure/network/client_handler/client_handler.cpp
+	infrastructure/network/client_handler/client_handler.cpp
+	infrastructure/network/client_handler/server_sender.cpp
+	infrastructure/network/client_handler/server_receiver.cpp
 
 	PUBLIC
 	server.h
@@ -17,10 +17,10 @@ target_sources(sv_server
 	infrastructure/network/acceptor.h
 	infrastructure/network/clients_monitor.h
 	infrastructure/network/server_protocol.h
-	infrastructur/network/client_handler/client_handler.h
-	infrastructur/network/client_handler/client_handler.h
-	infrastructur/network/client_handler/server_sender.h
-	infrastructur/network/client_handler/server_receiver.h
+	infrastructure/network/client_handler/client_handler.h
+	infrastructure/network/client_handler/client_handler.h
+	infrastructure/network/client_handler/server_sender.h
+	infrastructure/network/client_handler/server_receiver.h
 )
 
 target_link_libraries(sv_server tomlplusplus::tomlplusplus)

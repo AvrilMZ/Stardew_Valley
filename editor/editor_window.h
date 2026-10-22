@@ -1,0 +1,86 @@
+#ifndef EDITOR_WINDOW_H_
+#define EDITOR_WINDOW_H_
+#include <QMainWindow>
+#include <QWidget>
+#include <QComboBox>
+#include <QStringList>
+#include <QPixmap>
+#include <string>
+#include "world.h"
+#include "map.h"
+#include "map_view.h"
+#include "assets_manager.h"
+#include "options_panel.h"
+
+#define WIDTH_EDITOR_WINDOW 1000
+#define HEIGHT_EDITOR_WINDOW 600
+
+class EditorWindow : public QMainWindow {
+	Q_OBJECT
+    private:
+	World world;
+	AssetsManager assetsManager;
+	MapType currentType;
+	OptionsPanel *optPanel;
+	MapView *mapView = nullptr;
+	QComboBox *zoneSelector = nullptr;
+
+	/*
+    * Creamos la barra de menu
+    */
+	void topBar();
+
+	/*
+    * Creamos la barra de herramientas
+    */
+	void toolsBar();
+
+	/*
+    * Creamos la selección de las zonas del mundo
+    */
+	void createZoneSelector();
+
+	/*
+    * Creamos el panel central del editor
+    */
+	void createCentralPanel();
+
+	/*
+    * Cambiamos la zona por otra seleccionada
+    */
+	void changeZone(MapType type);
+
+	/*
+    * Obtenemos las distintas categorias segun la zona
+    */
+	QStringList getCategories(MapType type);
+
+	/*
+    * Actualizamos la paleta de opciones por el cambio de zona
+    */
+	void updateOptions(MapType type);
+
+	/*
+    * Creamos el mundo pedido
+    */
+	void createWorld();
+
+	/*
+    * Guardarmos el mundo editado
+    */
+	void saveWorld();
+
+	/*
+    * Abrimos el mundo dado
+    */
+	void openWorld();
+
+    public:
+	/*
+    * Creamos el menu del editor de mapas
+    */
+	explicit EditorWindow(const std::string &nameWorld,
+			      QWidget *parent = nullptr);
+};
+
+#endif //EDITOR_WINDOW_H_

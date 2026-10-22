@@ -2,6 +2,20 @@ cmake_minimum_required(VERSION 3.24)
 
 set(PROJECT_SOURCES
 	main.cpp
+	asset_path.h
+	assets_manager.h
+	assets_manager.cpp
+	editor_window.h
+	editor_window.cpp
+	map.h
+	map.cpp
+	map_view.h
+	map_view.cpp
+	options_panel.h
+	options_panel.cpp
+	world.h
+	world.cpp
+	resources.qrc
 )
 
 target_sources(sv_editor PRIVATE ${PROJECT_SOURCES})

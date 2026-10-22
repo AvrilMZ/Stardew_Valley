@@ -11,6 +11,7 @@ target_sources(sv_common
         resolver.cpp
         resolvererror.cpp
         socket.cpp
+        constant_rate_loop.cpp
 
 	PUBLIC
         protocol/protocol_helpers.h
@@ -23,11 +24,12 @@ target_sources(sv_common
         protocol/client/message/msg_move.h
         protocol/client/message/msg_move_stop.h
         protocol/server/message/message.h
-        protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_chat_update.h        
         liberror.h
         queue.h
         resolver.h
         resolvererror.h
         socket.h
         thread.h
+        constant_rate_loop.h
 )

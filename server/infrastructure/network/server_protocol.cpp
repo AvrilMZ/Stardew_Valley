@@ -15,7 +15,11 @@
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
 
-using namespace Protocol::Client::Message;
+using Protocol::Client::Message::DayOK;
+using Protocol::Client::Message::Move;
+using Protocol::Client::Message::StopMove;
+using Protocol::Client::Message::ChatPrivate;
+using Protocol::Client::Message::ChatPublic;
 
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)

@@ -1,7 +1,14 @@
 #include "movement_controller.h"
 
+#include <memory>
 #include <algorithm>
 #include <unordered_map>
+
+#include "common/protocol/client/message/msg_move.h"
+#include "common/protocol/client/message/msg_move_stop.h"
+
+using Protocol::Client::Message::Move;
+using Protocol::Client::Message::StopMove;
 
 static const std::unordered_map<SDL_Scancode, Direction> KEY_TO_DIRECTION = {
 	{ SDL_SCANCODE_W, UP },
@@ -10,7 +17,8 @@ static const std::unordered_map<SDL_Scancode, Direction> KEY_TO_DIRECTION = {
 	{ SDL_SCANCODE_D, RIGHT },
 };
 
-MovementController::MovementController(Queue<MoveCommand> &commands)
+MovementController::MovementController(
+	Queue<std::shared_ptr<ClientMsg> > &commands)
 	: command_queue(commands)
 {
 }
@@ -71,5 +79,9 @@ void MovementController::push_if_changed()
 
 	sent_moving = moving;
 	sent_direction = last_pressed;
-	command_queue.push(MoveCommand{ moving, last_pressed });
+	if (moving) {
+		command_queue.push(std::make_unique<Move>(last_pressed));
+	} else {
+		command_queue.push(std::make_unique<StopMove>());
+	}
 }

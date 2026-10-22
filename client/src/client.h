@@ -1,15 +1,29 @@
-#ifndef __CLIENT_H__
-#define __CLIENT_H__
+#ifndef CLIENT_H
+#define CLIENT_H
+
+#include <memory>
 
 #include "common/queue.h"
-// #include "../common/socket.h"
+#include "common/socket.h"
+#include "client/src/controller/net/client_protocol.h"
+#include "client/src/controller/net/client_sender.h"
+#include "client/src/controller/net/client_receiver.h"
 
 #include "view/SDL/window_config.h"
 
 class Client {
     private:
-	// Socket socket;
-	// ClientProtocol protocol;
+	using ClientMsg = ClientProtocol::ClientMsg;
+	using ServerMsg = ClientProtocol::ServerMsg;
+
+	Socket socket;
+	ClientProtocol protocol;
+
+	Queue<std::shared_ptr<ClientMsg> > commands;
+	Queue<std::shared_ptr<ServerMsg> > server_messages;
+
+	ClientSender sender;
+	ClientReceiver receiver;
 
 	WindowConfig config;
 
@@ -17,12 +31,11 @@ class Client {
 	Client &operator=(const Client &) = delete;
 
     public:
-	// Client(const char *hostname, const char *port);
-	Client() = default;
+	Client(const char *hostname, const char *port);
 
 	void run();
 
-	~Client() = default;
+	~Client();
 };
 
-#endif //__CLIENT_H__
+#endif // CLIENT_H

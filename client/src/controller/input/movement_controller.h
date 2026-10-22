@@ -1,18 +1,21 @@
 #ifndef __MOVEMENT_CONTROLLER_H__
 #define __MOVEMENT_CONTROLLER_H__
 
+#include <memory>
 #include <vector>
 
 #include <SDL2/SDL.h>
 
 #include "common/direction.h"
 #include "common/queue.h"
-#include "controller/commands.h"
+#include "client/src/controller/net/client_protocol.h"
 
 // Turns the movement keys into MoveCommands and pushes them to the queue.
 class MovementController {
     private:
-	Queue<MoveCommand> &command_queue;
+	using ClientMsg = ClientProtocol::ClientMsg;
+
+	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 
 	std::vector<Direction> held;
 	Direction last_pressed = DOWN;
@@ -28,7 +31,8 @@ class MovementController {
 	MovementController &operator=(const MovementController &) = delete;
 
     public:
-	explicit MovementController(Queue<MoveCommand> &command_queue);
+	explicit MovementController(
+		Queue<std::shared_ptr<ClientMsg> > &command_queue);
 
 	bool handle_event(const SDL_Event &event);
 

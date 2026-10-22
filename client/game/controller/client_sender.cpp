@@ -6,9 +6,9 @@
 #include "common/protocol/protocol_helpers.h"
 
 ClientSender::ClientSender(ClientProtocol &client_protocol,
-			   Queue<std::unique_ptr<ClientMsg> > &command_queue)
+			   Queue<std::shared_ptr<ClientMsg> > &request_queue)
 	: protocol(client_protocol)
-	, commands(command_queue)
+	, requests(request_queue)
 {
 }
 
@@ -16,8 +16,8 @@ void ClientSender::run()
 {
 	try {
 		while (should_keep_running()) {
-			std::unique_ptr<ClientMsg> cmd = commands.pop();
-			protocol.send_message(*cmd);
+			std::shared_ptr<ClientMsg> request = requests.pop();
+			protocol.send_message(*request);
 		}
 	} catch (const ClosedQueue &) {
 		// ...

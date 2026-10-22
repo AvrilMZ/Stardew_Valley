@@ -8,7 +8,7 @@
 #include "common/queue.h"
 
 ClientReceiver::ClientReceiver(ClientProtocol &client_protocol,
-			       Queue<std::unique_ptr<ServerMsg> > &msg_queue)
+			       Queue<std::shared_ptr<ServerMsg> > &msg_queue)
 	: protocol(client_protocol)
 	, server_messages(msg_queue)
 {

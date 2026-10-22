@@ -1,5 +1,5 @@
-#ifndef RECEIVER_H
-#define RECEIVER_H
+#ifndef CLIENT_RECEIVER_H
+#define CLIENT_RECEIVER_H
 
 #include <memory>
 
@@ -12,15 +12,15 @@ class ClientReceiver : public Thread {
 	using ServerMsg = ClientProtocol::ServerMsg;
 
 	ClientProtocol &protocol;
-	Queue<std::unique_ptr<ServerMsg> > &server_messages;
+	Queue<std::shared_ptr<ServerMsg> > &server_messages;
 
 	ClientReceiver(const ClientReceiver &) = delete;
 	ClientReceiver &operator=(const ClientReceiver &) = delete;
 
     public:
 	ClientReceiver(ClientProtocol &client_protocol,
-		       Queue<std::unique_ptr<ServerMsg> > &msg_queue);
+		       Queue<std::shared_ptr<ServerMsg> > &msg_queue);
 	void run() override;
 };
 
-#endif // RECEIVER_H
+#endif // CLIENT_RECEIVER_H

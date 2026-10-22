@@ -6,7 +6,8 @@
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(ClientsMonitor &monitor, const domain::world::World &world, const uint32_t tick_rate)
+GameLoop::GameLoop(ClientsMonitor &monitor, const domain::world::World &world,
+		   const uint32_t tick_rate)
 	: match_requests()
 	, monitor(monitor)
 	, loop_(tick_rate)
@@ -23,8 +24,7 @@ void GameLoop::run()
 			std::cout << "Llegó opcode "
 				  << int(request.msg->get_opcode()) << " de "
 				  << request.player_id << std::endl;
-			std::this_thread::sleep_for(
-				std::chrono::milliseconds(33));
+			loop_.sleep_until_next_frame();
 		}
 	}
 }

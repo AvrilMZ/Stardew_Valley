@@ -7,9 +7,10 @@
 
 #define QUIT "q"
 
-Server::Server(const char *servname)
+Server::Server(const char *servname, const domain::config::GameConfig &config)
 	: monitor()
-	, loop(monitor)
+	, world()
+	, loop(monitor, world, config.game.tick_rate)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 }

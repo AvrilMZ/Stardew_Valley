@@ -1,7 +1,7 @@
 #ifndef __CLIENT_H__
 #define __CLIENT_H__
 
-// #include "../common/queue.h"
+#include "common/queue.h"
 // #include "../common/socket.h"
 
 #include "view/SDL/window_config.h"

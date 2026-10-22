@@ -3,10 +3,12 @@
 
 #include <array>
 #include <vector>
+#include <string>
 
 #include "common/config.h"
 
-#define FARMER_SHEET "farmer/farmer_base.png"
+inline const std::string FARMER_SHEET = "farmer/farmer_base.png";
+inline constexpr int TILE_PX = 16;
 
 struct SpriteLayout {
 	int frame_w = 16;

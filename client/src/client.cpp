@@ -4,6 +4,8 @@
 
 #include "common/config.h"
 #include "common/constant_rate_loop.h"
+#include "controller/game_controller.h"
+#include "controller/commands.h"
 #include "view/world_view.h"
 
 void Client::run()
@@ -13,10 +15,13 @@ void Client::run()
 	uint64_t it = 1;
 	bool exit = false;
 
+	Queue<MoveCommand> command_queue; // Mel :D
+	GameController controller(command_queue);
+
 	while (not exit) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) { // se moverá a handle_events();
-			if (event.type == SDL_QUIT)
+			if (!controller.handle_event(event))
 				exit = true;
 		}
 

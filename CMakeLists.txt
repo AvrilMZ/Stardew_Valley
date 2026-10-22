@@ -109,7 +109,7 @@ if(SV_CLIENT OR SV_EDITOR)
 endif()
 
 # tomlplusplus
-if(SV_EDITOR OR SV_CLIENT OR SV_SERVER)
+if(SV_EDITOR OR SV_CLIENT OR SV_SERVER OR SV_TESTS)
     include(FetchContent)
 
     FetchContent_Declare(
@@ -120,6 +120,26 @@ if(SV_EDITOR OR SV_CLIENT OR SV_SERVER)
     )
 
     FetchContent_MakeAvailable(tomlplusplus)
+endif()
+
+# Configuración del juego (modelo de dominio + loader TOML)
+if(SV_SERVER OR SV_TESTS)
+    add_library(sv_config STATIC)
+
+    target_sources(sv_config
+        PRIVATE
+            server/infrastructure/config/config_loader.cpp
+
+        PUBLIC
+            server/application/ports/i_config_loader.h
+            server/domain/config/game_config.h
+            server/infrastructure/config/config_loader.h
+    )
+
+    target_include_directories(sv_config PUBLIC .)
+    target_link_libraries(sv_config PUBLIC tomlplusplus::tomlplusplus)
+
+    set_project_warnings(sv_config ${SV_MAKE_WARNINGS_AS_ERRORS} FALSE)
 endif()
 
 # Client
@@ -160,6 +180,7 @@ if(SV_SERVER)
 
     target_link_libraries(sv_server
         sv_common
+        sv_config
     )
 endif()
 
@@ -197,11 +218,15 @@ if(SV_TESTS)
 
     add_executable(sv_tests)
 
+    enable_testing()
+
     add_dependencies(sv_tests sv_common)
 
     target_include_directories(sv_tests PUBLIC .)
 
     add_subdirectory(tests/)
+
+    gtest_discover_tests(sv_tests)
 
     set_project_warnings(sv_tests ${SV_MAKE_WARNINGS_AS_ERRORS} TRUE)
 
@@ -219,7 +244,8 @@ if(SV_TESTS)
 
     target_link_libraries(sv_tests
         sv_common
-        GTest::gtest_main
+        sv_config
+        GTest::gtest
     )
 endif()
 
@@ -236,7 +262,7 @@ endif()
 
 if(SV_SERVER)
     install(TARGETS sv_server RUNTIME DESTINATION bin)
-    install(FILES ${CMAKE_SOURCE_DIR}/server/config/game_config.toml
+    install(FILES ${CMAKE_SOURCE_DIR}/server/config/game.toml
         DESTINATION $ENV{HOME}/.config/stardew_valley)
 endif()
 

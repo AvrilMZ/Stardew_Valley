@@ -6,7 +6,7 @@ target_sources(sv_common
         protocol/client/message/msg_chat_public.cpp
         protocol/client/message/msg_move.cpp
         protocol/server/message/message.cpp
-        protocol/server/message/chat_update.cpp
+        protocol/server/message/msg_chat_update.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
@@ -19,11 +19,11 @@ target_sources(sv_common
         protocol/client/message/message.h
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
-        protocol/server/message/day_ok.h
+        protocol/client/message/msg_day_ok.h
         protocol/client/message/msg_move.h
         protocol/client/message/msg_move_stop.h
         protocol/server/message/message.h
-        protocol/server/message/chat_update.h        
+        protocol/server/message/msg_chat_update.h
         liberror.h
         queue.h
         resolver.h

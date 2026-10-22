@@ -1,0 +1,30 @@
+#include "game_loop.h"
+
+#include "server/application/client_request.h"
+#include "server/infrastructure/network/clients_monitor.h"
+#include "server/infrastructure/network/server_protocol.h"
+
+namespace infrastructure::game
+{
+GameLoop::GameLoop(ClientsMonitor &monitor)
+	: match_requests()
+	, monitor(monitor)
+{
+}
+
+void GameLoop::run()
+{
+	while (should_keep_running()) {
+		application::ClientRequest request;
+		while (match_requests.try_pop(request)) {
+			// execute request
+		}
+	}
+}
+
+Queue<application::ClientRequest> &GameLoop::get_requests_queue()
+{
+	return match_requests;
+}
+
+} // namespace infrastructure::game

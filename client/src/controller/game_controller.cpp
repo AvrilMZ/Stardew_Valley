@@ -1,6 +1,8 @@
 #include "game_controller.h"
 
-GameController::GameController(Queue<MoveCommand> &command_queue)
+#include <memory>
+
+GameController::GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue)
 	: movement(command_queue)
 {
 }

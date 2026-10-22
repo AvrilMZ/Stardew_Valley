@@ -5,7 +5,7 @@
 
 #include "common/queue.h"
 #include "common/thread.h"
-#include "client/client_protocol.h"
+#include "client_protocol.h"
 
 class ClientSender : public Thread {
     private:

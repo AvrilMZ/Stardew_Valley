@@ -11,9 +11,6 @@
 
 class WorldView {
     private:
-	WorldView(const WorldView &) = delete;
-	WorldView &operator=(const WorldView &) = delete;
-
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
 	SDL2pp::Window window;
@@ -21,6 +18,9 @@ class WorldView {
 
 	TextureManager texture_manager;
 	Animation farmer_walk;
+
+	WorldView(const WorldView &) = delete;
+	WorldView &operator=(const WorldView &) = delete;
 
     public:
 	explicit WorldView(const WindowConfig &config);

@@ -1,0 +1,280 @@
+#include "config_loader.h"
+
+#include <toml++/toml.hpp>
+
+#include <string>
+#include <string_view>
+
+namespace infrastructure::config
+{
+domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
+{
+	toml::table root;
+	try {
+		root = toml::parse_file(path);
+	} catch (const toml::parse_error &error) {
+		throw ConfigError(path + ": " +
+				  std::string{ error.description() });
+	}
+
+	domain::config::GameConfig config;
+
+	config.version =
+		root["version"].value<std::int32_t>().value_or(config.version);
+	if (config.version != 1) {
+		throw ConfigError(path + ": sólo se soporta la versión 1");
+	}
+
+	if (const auto *player = root["player"].as_table()) {
+		auto &values = config.player;
+		values.initial_health =
+			(*player)["initial_health"]
+				.value<std::int32_t>()
+				.value_or(values.initial_health);
+		values.initial_energy =
+			(*player)["initial_energy"]
+				.value<std::int32_t>()
+				.value_or(values.initial_energy);
+		values.initial_gold =
+			(*player)["initial_gold"].value<std::int32_t>().value_or(
+				values.initial_gold);
+		values.max_health =
+			(*player)["max_health"].value<std::int32_t>().value_or(
+				values.max_health);
+		values.max_energy =
+			(*player)["max_energy"].value<std::int32_t>().value_or(
+				values.max_energy);
+		values.weapon_damage = (*player)["weapon_damage"]
+					       .value<std::int32_t>()
+					       .value_or(values.weapon_damage);
+	}
+
+	if (const auto *game = root["game"].as_table()) {
+		auto &values = config.game;
+		values.max_players =
+			(*game)["max_players"].value<std::uint32_t>().value_or(
+				values.max_players);
+		values.tick_rate =
+			(*game)["tick_rate"].value<std::uint32_t>().value_or(
+				values.tick_rate);
+
+		const auto day_speed =
+			(*game)["day_speed"].value<std::string>().value_or(
+				"medium");
+		if (day_speed == "slow") {
+			values.day_speed = domain::config::DaySpeed::Slow;
+		} else if (day_speed == "medium") {
+			values.day_speed = domain::config::DaySpeed::Medium;
+		} else if (day_speed == "fast") {
+			values.day_speed = domain::config::DaySpeed::Fast;
+		} else {
+			throw ConfigError(
+				path +
+				": 'game.day_speed' debe ser 'slow', 'medium' o 'fast'");
+		}
+	}
+
+	const auto load_prices = [&path](const toml::table &prices,
+					 const std::string_view category,
+					 domain::config::PriceTable &target) {
+		const auto *table = prices[category].as_table();
+		if (table == nullptr) {
+			return;
+		}
+
+		for (const auto &[key, node] : *table) {
+			const auto *product = node.as_table();
+			if (product == nullptr) {
+				throw ConfigError(path + ": 'prices." +
+						  std::string{ category } +
+						  "." +
+						  std::string{ key.str() } +
+						  "' debe ser una tabla");
+			}
+
+			domain::config::ProductPrice price;
+			price.buy =
+				(*product)["buy"].value<std::int32_t>().value_or(
+					0);
+			price.sell = (*product)["sell"]
+					     .value<std::int32_t>()
+					     .value_or(0);
+			target.emplace(std::string{ key.str() }, price);
+		}
+	};
+
+	if (const auto *prices = root["prices"].as_table()) {
+		load_prices(*prices, "materials", config.prices.materials);
+		load_prices(*prices, "crops", config.prices.crops);
+		load_prices(*prices, "animal_products",
+			    config.prices.animal_products);
+		load_prices(*prices, "animals", config.prices.animals);
+		load_prices(*prices, "seeds", config.prices.seeds);
+	}
+
+	if (const auto *enemies = root["enemies"].as_table()) {
+		for (const auto &[key, node] : *enemies) {
+			const auto name = std::string{ key.str() };
+			const auto *enemy = node.as_table();
+			if (enemy == nullptr) {
+				throw ConfigError(path + ": 'enemies." + name +
+						  "' debe ser una tabla");
+			}
+
+			if (name == "skull") {
+				auto &values = config.skull;
+				values.health =
+					(*enemy)["health"]
+						.value<std::int32_t>()
+						.value_or(values.health);
+				values.damage_flame_blue =
+					(*enemy)["damage_flame_blue"]
+						.value<std::int32_t>()
+						.value_or(
+							values.damage_flame_blue);
+				values.damage_flame_green =
+					(*enemy)["damage_flame_green"]
+						.value<std::int32_t>()
+						.value_or(
+							values.damage_flame_green);
+				values.speed_flame_blue =
+					(*enemy)["speed_flame_blue"]
+						.value<double>()
+						.value_or(
+							values.speed_flame_blue);
+				values.speed_flame_green =
+					(*enemy)["speed_flame_green"]
+						.value<double>()
+						.value_or(
+							values.speed_flame_green);
+				continue;
+			}
+
+			if (name == "frenzy") {
+				auto &values = config.frenzy;
+				values.female_speed_multiplier =
+					(*enemy)["female_speed_multiplier"]
+						.value<double>()
+						.value_or(
+							values.female_speed_multiplier);
+				values.male_damage_multiplier =
+					(*enemy)["male_damage_multiplier"]
+						.value<double>()
+						.value_or(
+							values.male_damage_multiplier);
+				continue;
+			}
+
+			domain::config::GameConfig::EnemyStats values;
+			values.health = (*enemy)["health"]
+						.value<std::int32_t>()
+						.value_or(values.health);
+			values.damage = (*enemy)["damage"]
+						.value<std::int32_t>()
+						.value_or(values.damage);
+			values.speed_multiplier =
+				(*enemy)["speed_multiplier"]
+					.value<double>()
+					.value_or(values.speed_multiplier);
+			config.enemies.emplace(name, values);
+		}
+	}
+
+	if (const auto *traps = root["traps"].as_table()) {
+		for (const auto &[key, node] : *traps) {
+			const auto *trap = node.as_table();
+			if (trap == nullptr) {
+				throw ConfigError(path + ": 'traps." +
+						  std::string{ key.str() } +
+						  "' debe ser una tabla");
+			}
+
+			domain::config::GameConfig::TrapStats values;
+			values.damage =
+				(*trap)["damage"].value<std::int32_t>().value_or(
+					values.damage);
+			values.activation_ms =
+				(*trap)["activation_ms"]
+					.value<std::uint32_t>()
+					.value_or(values.activation_ms);
+			values.cooldown_ms =
+				(*trap)["cooldown_ms"]
+					.value<std::uint32_t>()
+					.value_or(values.cooldown_ms);
+			config.traps.emplace(std::string{ key.str() }, values);
+		}
+	}
+
+	if (const auto *qualities = root["quality_multipliers"].as_table()) {
+		for (const auto &[key, node] : *qualities) {
+			config.quality_multipliers.emplace(
+				std::string{ key.str() },
+				node.value<double>().value_or(1.0));
+		}
+	}
+
+	if (const auto *animals = root["animals"].as_table()) {
+		for (const auto &[key, node] : *animals) {
+			const auto *animal = node.as_table();
+			if (animal == nullptr) {
+				throw ConfigError(path + ": 'animals." +
+						  std::string{ key.str() } +
+						  "' debe ser una tabla");
+			}
+
+			domain::config::GameConfig::AnimalStats values;
+			values.max_per_farm =
+				(*animal)["max_per_farm"]
+					.value<std::uint32_t>()
+					.value_or(values.max_per_farm);
+			values.production_days =
+				(*animal)["production_days"]
+					.value<std::uint32_t>()
+					.value_or(values.production_days);
+			config.animals.emplace(std::string{ key.str() },
+					       values);
+		}
+	}
+
+	if (const auto *market = root["market"].as_table()) {
+		config.market.robin_catalog_size =
+			(*market)["robin_catalog_size"]
+				.value<std::uint32_t>()
+				.value_or(config.market.robin_catalog_size);
+	}
+
+	if (const auto *center = root["community_center"].as_table()) {
+		auto &values = config.community_center;
+		values.crops_reward_seeds_each =
+			(*center)["crops_reward_seeds_each"]
+				.value<std::uint32_t>()
+				.value_or(values.crops_reward_seeds_each);
+		values.metals_reward_gold =
+			(*center)["metals_reward_gold"]
+				.value<std::int32_t>()
+				.value_or(values.metals_reward_gold);
+		values.combat_reward_health_pct =
+			(*center)["combat_reward_health_pct"]
+				.value<double>()
+				.value_or(values.combat_reward_health_pct);
+		values.combat_reward_energy_pct =
+			(*center)["combat_reward_energy_pct"]
+				.value<double>()
+				.value_or(values.combat_reward_energy_pct);
+		values.money_reward_donation =
+			(*center)["money_reward_donation"]
+				.value<std::int32_t>()
+				.value_or(values.money_reward_donation);
+		values.money_reward_discount =
+			(*center)["money_reward_discount"]
+				.value<double>()
+				.value_or(values.money_reward_discount);
+		values.money_reward_sell_bonus =
+			(*center)["money_reward_sell_bonus"]
+				.value<double>()
+				.value_or(values.money_reward_sell_bonus);
+	}
+
+	return config;
+}
+} // namespace infrastructure::config

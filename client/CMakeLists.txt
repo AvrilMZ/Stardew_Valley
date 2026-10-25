@@ -1,15 +1,41 @@
-add_subdirectory(connection)
-add_subdirectory(lobby)
+# add_subdirectory(connection)
+# add_subdirectory(lobby)
 
 target_sources(sv_client
 	PRIVATE
-        main.cpp
+        src/main.cpp
+        src/client.cpp
+        src/view/world_view.cpp
+        src/view/animation/animation.cpp
+        src/view/SDL/texture_manager.cpp
+        src/controller/game_controller.cpp
+        src/controller/input/movement_controller.cpp
+        src/controller/net/client_protocol.cpp
+        src/controller/net/client_sender.cpp
+        src/controller/net/client_receiver.cpp
 
 	PUBLIC
+        src/client.h
+        src/asset_paths.h
+        src/view/world_view.h
+        src/view/animation/animation.cpp
+        src/view/SDL/window_config.h
+        src/view/SDL/texture_manager.h
+        src/view/sprite_layout.h
+        src/controller/game_controller.h
+        src/controller/input/movement_controller.h
+        src/controller/net/client_protocol.h
+        src/controller/net/client_sender.h
+        src/controller/net/client_receiver.h
 )
 
-target_link_libraries(sv_client connection lobby tomlplusplus::tomlplusplus)
+target_link_libraries(sv_client
+        # connection
+        # lobby
+        tomlplusplus::tomlplusplus)
 
+target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
 if(SV_USER_MODE)
     target_compile_definitions(sv_client PRIVATE USER_MODE)
 endif()
+

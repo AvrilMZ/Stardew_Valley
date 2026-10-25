@@ -1,0 +1,130 @@
+#include "server/infrastructure/config/config_loader.h"
+
+#include <gtest/gtest.h>
+
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+namespace
+{
+class TempConfig {
+    public:
+	TempConfig(std::string filename, const std::string &contents)
+		: path_(std::filesystem::path{ testing::TempDir() } /
+			std::move(filename))
+	{
+		std::ofstream file{ path_ };
+		if (!file) {
+			throw std::runtime_error{
+				"No se pudo crear el archivo temporal"
+			};
+		}
+		file << contents;
+	}
+
+	~TempConfig()
+	{
+		std::error_code error;
+		std::filesystem::remove(path_, error);
+	}
+
+	TempConfig(const TempConfig &) = delete;
+	TempConfig &operator=(const TempConfig &) = delete;
+
+	[[nodiscard]] std::string path() const
+	{
+		return path_.string();
+	}
+
+    private:
+	std::filesystem::path path_;
+};
+} // namespace
+
+TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
+{
+	infrastructure::config::TomlConfigLoader loader;
+	const auto config = loader.load(SV_TEST_CONFIG_FILE);
+
+	EXPECT_EQ(config.version, 1);
+	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
+	EXPECT_EQ(config.game.max_players, 4U);
+	EXPECT_EQ(config.game.tick_rate, 20U);
+
+	EXPECT_EQ(config.player.initial_health, 100);
+	EXPECT_EQ(config.player.initial_energy, 100);
+	EXPECT_EQ(config.player.weapon_damage, 10);
+
+	const auto coal = config.prices.materials.at("coal");
+	EXPECT_EQ(coal.buy, 10);
+	EXPECT_EQ(coal.sell, 5);
+
+	const auto strawberry = config.prices.crops.at("strawberry");
+	EXPECT_EQ(strawberry.buy, 25);
+	EXPECT_EQ(strawberry.sell, 12);
+
+	const auto skeleton = config.enemies.at("skeleton");
+	EXPECT_EQ(skeleton.health, 50);
+	EXPECT_EQ(skeleton.damage, 5);
+	EXPECT_DOUBLE_EQ(skeleton.speed_multiplier, 1.0);
+
+	const auto vampire = config.enemies.at("vampire_female");
+	EXPECT_EQ(vampire.health, 80);
+	EXPECT_EQ(vampire.damage, 8);
+	EXPECT_DOUBLE_EQ(vampire.speed_multiplier, 1.5);
+
+	EXPECT_EQ(config.skull.health, 99999);
+	EXPECT_EQ(config.skull.damage_flame_green, 10);
+	EXPECT_DOUBLE_EQ(config.skull.speed_flame_green, 0.5);
+
+	const auto spikes = config.traps.at("spikes");
+	EXPECT_EQ(spikes.damage, 8);
+	EXPECT_EQ(spikes.activation_ms, 2000U);
+	EXPECT_EQ(spikes.cooldown_ms, 1000U);
+
+	EXPECT_DOUBLE_EQ(config.quality_multipliers.at("perfect"), 8.0);
+	EXPECT_EQ(config.animals.at("cow").max_per_farm, 5U);
+	EXPECT_EQ(config.market.robin_catalog_size, 7U);
+	EXPECT_EQ(config.community_center.money_reward_donation, 10000);
+}
+
+TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
+{
+	const TempConfig file{ "sv_config_defaults.toml", "version = 1\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	const auto config = loader.load(file.path());
+
+	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
+	EXPECT_EQ(config.game.max_players, 4U);
+	EXPECT_EQ(config.game.tick_rate, 20U);
+	EXPECT_EQ(config.player.initial_health, 100);
+	EXPECT_EQ(config.player.weapon_damage, 10);
+	EXPECT_TRUE(config.prices.materials.empty());
+	EXPECT_TRUE(config.enemies.empty());
+}
+
+TEST(TomlConfigLoaderTest, RejectsInvalidDaySpeed)
+{
+	const TempConfig file{ "sv_config_invalid_speed.toml",
+			       "version = 1\n"
+			       "[game]\n"
+			       "day_speed = \"turbo\"\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()),
+		     infrastructure::config::ConfigError);
+}
+
+TEST(TomlConfigLoaderTest, RejectsMalformedToml)
+{
+	const TempConfig file{ "sv_config_malformed.toml", "version = 1\n"
+							   "[player\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()),
+		     infrastructure::config::ConfigError);
+}

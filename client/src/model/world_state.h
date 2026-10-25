@@ -13,7 +13,7 @@ class WorldState {
 	WorldState &operator=(const WorldState &) = delete;
 
     public:
-	WorldState();
+	WorldState() = default;
 
 	const PlayerManager &players() const;
 

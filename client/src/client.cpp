@@ -2,14 +2,21 @@
 
 #include <memory>
 #include <cstdint>
+#include <vector>
 
 #include "common/constants.h"
 #include "common/config.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "controller/commands.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
+#include "common/protocol/server/message/msg_snapshot.h"
+
+using Protocol::Server::Message::Opcode;
+using Protocol::Server::Message::Snapshot;
+using Protocol::Server::Message::SnapDTO::PlayerState;
 
 Client::Client(const char *hostname, const char *servname)
 	: socket(hostname, servname)
@@ -38,8 +45,16 @@ void Client::run()
 				exit = true;
 		}
 
-		// update(); --> actualizar el estado que llega por snapshot.
-		world_view.render(it, true);
+		std::shared_ptr<ServerMsg> msg;
+		std::vector<PlayerState> players;
+		while (server_messages.try_pop(msg)) {
+			if (msg->get_opcode() == Opcode::SNAPSHOT) {
+				Snapshot &snapshot =
+					static_cast<Snapshot &>(*msg);
+				players = snapshot.get_players();
+			}
+		}
+		world_view.render(it, true, players);
 		it = loop.sleep_until_next_frame();
 	}
 }

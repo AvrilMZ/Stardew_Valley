@@ -3,22 +3,28 @@
 
 #include <cstdint>
 #include <memory>
-#include <string>
 #include <vector>
 
+#include "common/socket.h"
 #include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
 
 namespace Protocol::Server::Message
 {
 
 class Snapshot : public IMessage {
     private:
+	using PlayerState = SnapDTO::PlayerState;
+	std::vector<PlayerState> match_players;
+
     public:
-	Snapshot(const std::string &sender_name, const std::string &text);
+	explicit Snapshot(const std::vector<PlayerState> &players);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<Snapshot> deserialize(Socket &skt);
+
+	const std::vector<PlayerState> &get_players() const;
 };
 
 } // namespace Protocol::Server::Message

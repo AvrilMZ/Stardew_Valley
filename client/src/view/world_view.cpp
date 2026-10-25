@@ -22,7 +22,6 @@ WorldView::WorldView(const WindowConfig &config)
 	, farmer_walk(farmer_layout.walk_sequence, farmer_layout.step_ms, FPS)
 {
 	texture_manager.get(FARMER_SHEET);
-	render(0, false, {});
 	window.Show();
 }
 
@@ -46,22 +45,4 @@ void WorldView::draw_farmer(int x, int y, int col, int row)
 
 	SDL2pp::Rect arms(src_x + l.arms_offset, src_y, l.frame_w, l.frame_h);
 	renderer.Copy(farmer, arms, dst);
-}
-
-void WorldView::render(uint64_t it, bool moving,
-		       const std::vector<PlayerState> &players)
-{
-	renderer.SetDrawColor(52, 92, 36, 255);
-	renderer.Clear();
-
-	if (moving)
-		farmer_walk.update(it);
-	else
-		farmer_walk.reset();
-
-	int col = moving ? farmer_walk.current_frame() : 0;
-	for (const auto &player : players) {
-		draw_farmer(player.x, player.y, col, 0);
-	}
-	renderer.Present();
 }

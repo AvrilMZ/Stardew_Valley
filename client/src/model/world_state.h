@@ -15,6 +15,7 @@ class WorldState {
     public:
 	WorldState() = default;
 
+	PlayerManager &players();
 	const PlayerManager &players() const;
 
 	~WorldState() = default;

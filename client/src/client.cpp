@@ -12,10 +12,10 @@
 #include "controller/commands.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
-#include "common/protocol/server/message/msg_snapshot.h"
+#include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
-using Protocol::Server::Message::Snapshot;
+using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::SnapDTO::PlayerState;
 
 Client::Client(const char *hostname, const char *servname)
@@ -48,10 +48,10 @@ void Client::run()
 
 		std::shared_ptr<ServerMsg> msg;
 		while (server_messages.try_pop(msg)) {
-			if (msg->get_opcode() == Opcode::SNAPSHOT) {
-				Snapshot &snapshot =
-					static_cast<Snapshot &>(*msg);
-				players = snapshot.get_players();
+			if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
+				WorldSnapshot &world_snapshot =
+					static_cast<WorldSnapshot &>(*msg);
+				players = world_snapshot.get_players();
 			}
 		}
 		world_view.render(it, true, players);

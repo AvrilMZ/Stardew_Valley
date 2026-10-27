@@ -12,17 +12,17 @@
 namespace Protocol::Server::Message
 {
 
-class Snapshot : public IMessage {
+class WorldSnapshot : public IMessage {
     private:
 	using PlayerState = SnapDTO::PlayerState;
 	std::vector<PlayerState> match_players;
 
     public:
-	explicit Snapshot(const std::vector<PlayerState> &players);
+	explicit WorldSnapshot(const std::vector<PlayerState> &players);
 
 	std::vector<uint8_t> serialize() const override;
 
-	static std::unique_ptr<Snapshot> deserialize(Socket &skt);
+	static std::unique_ptr<WorldSnapshot> deserialize(Socket &skt);
 
 	const std::vector<PlayerState> &get_players() const;
 };

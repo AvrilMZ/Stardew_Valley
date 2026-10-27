@@ -18,8 +18,6 @@ class Move : public IMessage {
     public:
 	explicit Move(Direction direction);
 
-	[[nodiscard]] Direction get_direction() const noexcept;
-
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<Move> deserialize(Socket &skt);

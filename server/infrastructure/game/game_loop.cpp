@@ -1,9 +1,14 @@
 #include "game_loop.h"
 
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
+
+using Protocol::Server::Message::SnapDTO::PlayerState;
 
 namespace infrastructure::game
 {
@@ -26,8 +31,11 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		process_requests();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
+
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+
+		send_world_snapshot_to_all_players();
 	}
 }
 
@@ -54,4 +62,21 @@ void GameLoop::process_requests()
 		}
 	}
 }
+
+void GameLoop::send_world_snapshot_to_all_players() const
+{
+	std::vector<PlayerState> player_states;
+	for (const auto *player : players_.all()) {
+		PlayerState player_state{
+			player->get_id().value(),
+			static_cast<uint16_t>(
+				player->get_position().coordinate.x),
+			static_cast<uint16_t>(
+				player->get_position().coordinate.y)
+		};
+		player_states.push_back(player_state);
+	}
+	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
+}
+
 } // namespace infrastructure::game

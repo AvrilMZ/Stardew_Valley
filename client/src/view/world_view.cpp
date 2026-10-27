@@ -61,7 +61,7 @@ void WorldView::render(uint64_t it, bool moving,
 
 	int col = moving ? farmer_walk.current_frame() : 0;
 	for (const auto &player : players) {
-		draw_farmer(player.x, player.y, col, 0);
+		draw_farmer(player.x * TILE_PX, player.y * TILE_PX, col, 0);
 	}
 	renderer.Present();
 }

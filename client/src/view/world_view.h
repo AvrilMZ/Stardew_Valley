@@ -4,15 +4,19 @@
 #include <cstdlib>
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2/SDL.h>
+#include <vector>
 
 #include "animation/animation.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
+#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
 
 class WorldView {
     private:
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
+
+	using PlayerState = Protocol::Server::Message::SnapDTO::PlayerState;
 
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
@@ -28,7 +32,8 @@ class WorldView {
 	void set_fullscreen(bool on);
 
 	void draw_farmer(int x, int y, int col, int row);
-	void render(uint64_t it, bool moving);
+	void render(uint64_t it, bool moving,
+		    const std::vector<PlayerState> &players);
 
 	~WorldView() = default;
 };

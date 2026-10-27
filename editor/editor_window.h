@@ -11,6 +11,7 @@
 #include "map_view.h"
 #include "assets_manager.h"
 #include "options_panel.h"
+#include "world_serializer.h"
 
 #define WIDTH_EDITOR_WINDOW 1000
 #define HEIGHT_EDITOR_WINDOW 600
@@ -59,11 +60,6 @@ class EditorWindow : public QMainWindow {
     * Actualizamos la paleta de opciones por el cambio de zona
     */
 	void updateOptions(MapType type);
-
-	/*
-    * Creamos el mundo pedido
-    */
-	void createWorld();
 
 	/*
     * Guardarmos el mundo editado

@@ -80,3 +80,8 @@ Tile Map::getOverlay(int x, int y) const
 	}
 	return overlays[y][x];
 }
+
+const std::vector<std::vector<Tile> > &Map::getTiles() const
+{
+	return tiles;
+}

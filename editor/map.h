@@ -81,6 +81,11 @@ class Map {
 	* Obtiene la capa superior del tile
 	*/
 	Tile getOverlay(int x, int y) const;
+
+	/*
+	* Obtiene a los tiles del mapa
+	*/
+	const std::vector<std::vector<Tile> > &getTiles() const;
 };
 
 #endif // EDITOR_MAP_H_

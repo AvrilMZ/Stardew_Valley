@@ -8,22 +8,30 @@
 #include "common/queue.h"
 #include "common/constant_rate_loop.h"
 #include "common/thread.h"
-#include "common/constant_rate_loop.h"
 #include "server/application/client_request.h"
-#include "server/infrastructure/network/clients_monitor.h"
+#include "server/application/ports/i_player_manager.h"
 #include "server/domain/world/world.h"
+#include "server/infrastructure/game/command_handler.h"
+
+#include <chrono>
+#include <cstdint>
 
 namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
 	Queue<application::ClientRequest> match_requests;
-	ClientsMonitor &monitor;
 	ConstantRateLoop loop_;
-	const domain::world::World &world_;
+	std::chrono::duration<double> frame_time_;
+	domain::world::World &world_;
+	application::ports::IPlayerManager &players_;
+	CommandHandler command_handler_;
+
+	void process_requests();
 
     public:
-	GameLoop(ClientsMonitor &monitor, const domain::world::World &world,
+	GameLoop(domain::world::World &world,
+		 application::ports::IPlayerManager &players,
 		 uint32_t tick_rate);
 
 	void run() override;

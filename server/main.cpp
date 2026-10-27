@@ -20,22 +20,6 @@ int main(int argc, char *argv[])
 		infrastructure::config::TomlConfigLoader loader;
 		const auto config = loader.load(CONFIG_PATH);
 
-		std::cout
-			<< "Configuración cargada: " << config.game.max_players
-			<< " jugadores máximo, tick rate "
-			<< config.game.tick_rate << " Hz\n";
-		return 0;
-	} catch (const std::exception &error) {
-		std::cerr
-			<< "Error al cargar la configuración: " << error.what()
-			<< '\n';
-		return 1;
-	}
-
-	try {
-		infrastructure::config::TomlConfigLoader loader;
-		const auto config = loader.load(CONFIG_PATH);
-
 		Server server(argv[SERVNAME_INDEX], config);
 		server.run();
 	} catch (const std::exception &e) {

@@ -9,13 +9,18 @@
 #include "server/domain/player/player.h"
 
 #include <chrono>
+#include <cstddef>
 #include <memory>
+#include <optional>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace domain::world
 {
 class World {
 public:
-	World() = default;
+	explicit World(double move_speed_tiles_per_second = 4.0);
 
 	void add_map(std::unique_ptr<Map> map);
 
@@ -25,15 +30,26 @@ public:
 
 	[[nodiscard]] bool is_walkable(const MapPosition& position) const noexcept;
 
-	void add_player(core::PlayerId id, std::string_view name);
+	[[nodiscard]] player::Player* add_player(core::PlayerId id,
+						 std::string_view name);
+	void remove_player(core::PlayerId id);
+	[[nodiscard]] player::Player* find_player(core::PlayerId id) noexcept;
+	[[nodiscard]] const player::Player*
+	find_player(core::PlayerId id) const noexcept;
+	[[nodiscard]] std::vector<player::Player*> all_players();
 
-	void update(std::chrono::milliseconds dt);
+	void update(std::chrono::duration<double> dt);
 
 private:
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player>> players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map>> maps_;
+	std::unordered_map<core::PlayerId, double> move_accumulators_;
+	double seconds_per_tile_{ 1.0 };
 
-	std::optional<MapPosition> find_spawn_for(core::PlayerId id) const;
+	[[nodiscard]] std::optional<MapPosition>
+	find_spawn_for(core::PlayerId id) const;
+	[[nodiscard]] static math::Coordinate
+	direction_offset(core::Direction direction) noexcept;
 };
 } // namespace domain::world
 

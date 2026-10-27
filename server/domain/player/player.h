@@ -6,7 +6,9 @@
 #define STARDEW_VALLEY_PLAYER_H
 #include "movement_state.h"
 
+#include <string>
 #include <string_view>
+
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_locatable.h"
 #include "server/domain/capabilities/i_nameable.h"
@@ -15,12 +17,12 @@
 
 namespace domain::player
 {
-class Player :
-public capabilities::ILocatable,
-public capabilities::INameable,
-public capabilities::IDamageable {
-public:
-	Player(core::PlayerId id, std::string_view name, world::MapPosition spawn);
+class Player : public capabilities::ILocatable,
+	       public capabilities::INameable,
+	       public capabilities::IDamageable {
+    public:
+	Player(core::PlayerId id, std::string_view name,
+	       world::MapPosition spawn);
 
 	/**
 	 * @return The ID of the player.
@@ -34,9 +36,11 @@ public:
 	/**
 	 * @return The current movement state of the player.
 	 */
-	[[nodiscard]] const MovementState& get_movement() const noexcept;
+	[[nodiscard]] const MovementState &get_movement() const noexcept;
 
 	[[nodiscard]] int get_health() const noexcept override;
+
+	void take_damage(int amount) override;
 
 	void set_position(world::MapPosition p) override;
 
@@ -54,9 +58,9 @@ public:
 	 */
 	void set_direction(core::Direction d) noexcept;
 
-private:
+    private:
 	const core::PlayerId id_;
-	const std::string_view name_;
+	const std::string name_;
 	world::MapPosition pos_;
 	MovementState movement_{};
 	int health_;

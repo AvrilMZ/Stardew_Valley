@@ -7,6 +7,9 @@
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
 
+#include <string>
+#include <vector>
+
 namespace application::ports
 {
 class IPlayerManager {

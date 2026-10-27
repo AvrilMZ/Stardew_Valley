@@ -2,19 +2,20 @@
 // Created by avril on 13/10/26.
 //
 
-#include "stop_move_command.h"
+#include "stop_movement_command.h"
 
 namespace application::command
 {
-StopMoveCommand::StopMoveCommand(ports::IPlayerManager &players, const core::PlayerId id)
+StopMovementCommand::StopMovementCommand(ports::IPlayerManager &players,
+					 const core::PlayerId id)
 	: players_(players)
 	, id_(id)
 {
 }
 
-void StopMoveCommand::execute()
+void StopMovementCommand::execute()
 {
-	auto* player = players_.find(id_);
+	auto *player = players_.find(id_);
 	if (!player) {
 		return;
 	}

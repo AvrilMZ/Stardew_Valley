@@ -1,4 +1,3 @@
-#include <cstdint>
 #include <memory>
 #include <utility>
 
@@ -11,7 +10,7 @@
 ServerReceiver::ServerReceiver(ServerProtocol &protocol,
 			       Queue<application::ClientRequest> &queue,
 			       ClientsMonitor &clients_monitor,
-			       uint16_t client_id)
+			       core::PlayerId client_id)
 	: protocol(protocol)
 	, match_requests(queue)
 	, monitor(clients_monitor)
@@ -26,13 +25,16 @@ void ServerReceiver::run()
 			std::unique_ptr<ClientMsg> msg =
 				protocol.recv_message();
 			match_requests.push(application::ClientRequest{
+				application::ClientRequest::Type::Message,
 				client_id, std::move(msg) });
 		}
 	} catch (...) {
 	}
-	// crear un mensaje para anunciar la desconexión (faltaría implementar un nuevo tipo de mensaje)
 	try {
-	} catch (ClosedQueue &) {
+		match_requests.push(application::ClientRequest{
+			application::ClientRequest::Type::Disconnected,
+			client_id, nullptr });
+	} catch (const ClosedQueue &) {
 	} // El server se cerró
 	monitor.remove_client_queue(client_id);
 }

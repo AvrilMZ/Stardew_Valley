@@ -15,6 +15,11 @@ Move::Move(Direction direction)
 {
 }
 
+Direction Move::get_direction() const noexcept
+{
+	return direction;
+}
+
 std::vector<uint8_t> Move::serialize() const
 {
 	std::vector<uint8_t> buffer = IMessage::serialize();

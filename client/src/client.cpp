@@ -38,6 +38,7 @@ void Client::run()
 
 	GameController controller(commands);
 
+	std::vector<PlayerState> players;
 	while (not exit && receiver.is_alive()) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) { // se moverá a handle_events();
@@ -46,7 +47,6 @@ void Client::run()
 		}
 
 		std::shared_ptr<ServerMsg> msg;
-		std::vector<PlayerState> players;
 		while (server_messages.try_pop(msg)) {
 			if (msg->get_opcode() == Opcode::SNAPSHOT) {
 				Snapshot &snapshot =

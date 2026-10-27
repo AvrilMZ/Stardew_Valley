@@ -26,9 +26,6 @@ void Acceptor::run()
 			clients.emplace_back(std::move(peer), match_requests,
 					     client_id, monitor);
 			ClientHandler &new_client = clients.back();
-			match_requests.push(application::ClientRequest{
-				application::ClientRequest::Type::Connected,
-				client_id, nullptr });
 			new_client.start();
 			++next_id;
 		}

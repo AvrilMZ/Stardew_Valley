@@ -7,10 +7,11 @@
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(domain::world::World &world,
+GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const uint32_t tick_rate)
-	: match_requests()
+	: monitor(monitor)
+	, match_requests()
 	, loop_(tick_rate)
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
@@ -24,8 +25,7 @@ void GameLoop::run()
 {
 	while (should_keep_running()) {
 		process_requests();
-		const uint64_t elapsed_frames =
-			loop_.sleep_until_next_frame();
+		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
 	}

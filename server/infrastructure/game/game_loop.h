@@ -12,6 +12,7 @@
 #include "server/application/ports/i_player_manager.h"
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/network/clients_monitor.h"
 
 #include <chrono>
 #include <cstdint>
@@ -20,6 +21,7 @@ namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
+	ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
@@ -30,7 +32,7 @@ class GameLoop : public Thread {
 	void process_requests();
 
     public:
-	GameLoop(domain::world::World &world,
+	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 uint32_t tick_rate);
 

@@ -3,6 +3,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "server/domain/world/map.h"
 #include "server/domain/world/tile.h"
@@ -20,7 +21,7 @@ Server::Server(const char *servname, const domain::config::GameConfig &config)
 	: monitor()
 	, world(config.player.move_speed_tiles_per_second)
 	, players(world)
-	, loop(world, players, config.game.tick_rate)
+	, loop(monitor, world, players, config.game.tick_rate)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 	setup_world();

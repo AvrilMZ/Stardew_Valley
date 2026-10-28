@@ -17,11 +17,14 @@ constexpr int DEFAULT_MAP_WIDTH = 32;
 constexpr int DEFAULT_MAP_HEIGHT = 32;
 } // namespace
 
-Server::Server(const char *servname, const domain::config::GameConfig &config)
+Server::Server(const char *servname, const domain::config::GameConfig &config,
+	       domain::config::GameData loaded_game_data)
 	: monitor()
 	, world(config.player.move_speed_tiles_per_second)
 	, players(world)
-	, loop(monitor, world, players, config.game.tick_rate)
+	, game_data(std::move(loaded_game_data))
+	, items(game_data.items)
+	, loop(monitor, world, players, items, config.game.tick_rate)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 	setup_world();

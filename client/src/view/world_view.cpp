@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include <SDL2/SDL_image.h>
+
 #include "sprite_layout.h"
 
 static Uint32 window_flags(const WindowConfig &config)
@@ -22,6 +24,8 @@ WorldView::WorldView(const WindowConfig &config)
 	, z_renderer(renderer, texture_manager)
 	, camera(config.width, config.height)
 {
+	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
+
 	texture_manager.get(FARMER_SHEET);
 	window.Show();
 }
@@ -33,7 +37,7 @@ void WorldView::set_fullscreen(bool on)
 
 void WorldView::follow_local_player(const WorldState &state)
 {
-	// TODO: Se podría corregir para no tener que hacer este checkeo (VER)
+	// TODO: ver como hacer el refactor para evitar este checkeo
 	if (!state.players().has_local())
 		return;
 

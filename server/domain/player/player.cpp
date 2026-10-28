@@ -3,9 +3,12 @@
 //
 #include "player.h"
 
+#include <algorithm>
+
 namespace domain::player
 {
-Player::Player(const core::PlayerId id, const std::string_view name, world::MapPosition spawn)
+Player::Player(const core::PlayerId id, const std::string_view name,
+	       world::MapPosition spawn)
 	: id_(id)
 	, name_(name)
 	, pos_(spawn)
@@ -28,7 +31,7 @@ world::MapPosition Player::get_position() const noexcept
 	return pos_;
 }
 
-const MovementState& Player::get_movement() const noexcept
+const MovementState &Player::get_movement() const noexcept
 {
 	return movement_;
 }
@@ -36,6 +39,11 @@ const MovementState& Player::get_movement() const noexcept
 int Player::get_health() const noexcept
 {
 	return health_;
+}
+
+void Player::take_damage(const int amount)
+{
+	health_ = std::max(health_ - std::max(amount, 0), 0);
 }
 
 void Player::set_position(const world::MapPosition p)

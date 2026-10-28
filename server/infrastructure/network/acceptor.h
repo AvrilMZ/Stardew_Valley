@@ -20,7 +20,7 @@ class Acceptor : public Thread {
 	ClientsMonitor &monitor;
 	Queue<application::ClientRequest> &match_requests;
 	std::list<ClientHandler> clients;
-	uint16_t next_id = 0;
+	core::PlayerId next_id = core::PlayerId{ 0 };
 
 	void reap();
 

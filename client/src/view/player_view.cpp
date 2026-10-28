@@ -73,7 +73,7 @@ RenderItem PlayerView::make_item(uint16_t id, const Player &player,
 	SDL2pp::Rect arms = body;
 	arms.x += farmer_layout.arms_offset;
 
-	bool flip = player.get_direction() == LEFT;
+	bool flip = player.get_direction() == RIGHT;
 	int feet_y = dst.y + dst.h;
 
 	RenderItem item{ feet_y, {} };

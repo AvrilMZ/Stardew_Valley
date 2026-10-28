@@ -47,6 +47,11 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.weapon_damage = (*player)["weapon_damage"]
 					       .value<std::int32_t>()
 					       .value_or(values.weapon_damage);
+		values.move_speed_tiles_per_second =
+			(*player)["move_speed_tiles_per_second"]
+				.value<double>()
+				.value_or(
+					values.move_speed_tiles_per_second);
 	}
 
 	if (const auto *game = root["game"].as_table()) {

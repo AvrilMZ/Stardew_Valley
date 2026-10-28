@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/network/acceptor.h"
@@ -16,8 +17,11 @@ class Server {
 
 	ClientsMonitor monitor;
 	domain::world::World world;
+	application::player::PlayerManager players;
 	GameLoop loop;
 	Acceptor acceptor;
+
+	void setup_world();
 
     public:
 	Server(const char *servname, const domain::config::GameConfig &config);

@@ -17,12 +17,13 @@ class ServerReceiver : public Thread {
 	ServerProtocol &protocol;
 	Queue<application::ClientRequest> &match_requests;
 	ClientsMonitor &monitor;
-	uint16_t client_id;
+	core::PlayerId client_id;
 
     public:
 	ServerReceiver(ServerProtocol &protocol,
 		       Queue<application::ClientRequest> &queue,
-		       ClientsMonitor &clients_monitor, uint16_t client_id);
+		       ClientsMonitor &clients_monitor,
+		       core::PlayerId client_id);
 	void run() override;
 };
 

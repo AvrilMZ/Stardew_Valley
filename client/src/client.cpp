@@ -9,16 +9,14 @@
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
-#include "controller/commands.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
-#include "common/protocol/server/message/msg_snapshot.h"
+#include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
-using Protocol::Server::Message::Snapshot;
-using Protocol::Server::Message::SnapDTO::PlayerState;
+using Protocol::Server::Message::WorldSnapshot;
 
-static float to_tiles(uint16_t server_units)
+static float to_tiles(int server_units)
 {
 	return static_cast<float>(server_units);
 }
@@ -35,15 +33,15 @@ void Client::process_server_messages()
 {
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
-		if (msg->get_opcode() != Opcode::SNAPSHOT)
+		if (msg->get_opcode() != Opcode::WORLD_SNAPSHOT)
 			continue;
 
-		const auto &snapshot = static_cast<const Snapshot &>(*msg);
+		const auto &snapshot = static_cast<const WorldSnapshot &>(*msg);
 		for (const auto &p : snapshot.get_players()) {
-			// TODO: dir / moving
-			world_state.players().update(p.id, to_tiles(p.x),
-						     to_tiles(p.y), DOWN,
-						     false);
+			world_state.players().update(p.id,
+						     to_tiles(p.coordinate.x),
+						     to_tiles(p.coordinate.y),
+						     p.direction, p.is_moving);
 		}
 	}
 }

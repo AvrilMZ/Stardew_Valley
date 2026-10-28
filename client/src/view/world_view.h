@@ -1,11 +1,9 @@
 #ifndef __WORLD_VIEW_H__
 #define __WORLD_VIEW_H__
 
-#include <SDL2pp/SDL2pp.hh>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL.h>
 #include <cstdint>
-#include <vector>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"

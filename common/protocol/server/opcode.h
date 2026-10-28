@@ -7,7 +7,7 @@ namespace Protocol::Server::Message
 {
 
 enum class Opcode : uint8_t {
-	SNAPSHOT = 0x01,
+	WORLD_SNAPSHOT = 0x01,
 	SOUND_EVENT = 0x02,
 	CHAT = 0x03,
 	// ...

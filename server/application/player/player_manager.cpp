@@ -3,32 +3,38 @@
 //
 #include "player_manager.h"
 
+#include <stdexcept>
+
 namespace application::player
 {
-domain::player::Player& PlayerManager::add(core::PlayerId id, std::string name) {
-	auto player = std::make_unique<domain::player::Player>(id, std::move(name));
-	auto* raw = player.get();
-	players_[id] = std::move(player);
-	return *raw;
+PlayerManager::PlayerManager(domain::world::World& world)
+	: world_(world)
+{
 }
 
-void PlayerManager::remove(const core::PlayerId id) {
-	players_.erase(id);
-}
-
-domain::player::Player* PlayerManager::find(const core::PlayerId id) {
-	if (const auto it = players_.find(id); it != players_.end()) {
-		return it->second.get();
+domain::player::Player& PlayerManager::add(const core::PlayerId id,
+					   std::string name)
+{
+	auto* player = world_.add_player(id, name);
+	if (player == nullptr) {
+		throw std::runtime_error(
+			"No hay una posición de spawn disponible para el jugador");
 	}
-	return nullptr;
+	return *player;
 }
 
-std::vector<domain::player::Player*> PlayerManager::all() {
-	std::vector<domain::player::Player*> out;
-	out.reserve(players_.size());
-	for (const auto& [id, p] : players_) {
-		out.push_back(p.get());
-	}
-	return out;
+void PlayerManager::remove(const core::PlayerId id)
+{
+	world_.remove_player(id);
+}
+
+domain::player::Player* PlayerManager::find(const core::PlayerId id)
+{
+	return world_.find_player(id);
+}
+
+std::vector<domain::player::Player*> PlayerManager::all()
+{
+	return world_.all_players();
 }
 } // namespace application::player

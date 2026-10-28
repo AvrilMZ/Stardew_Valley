@@ -9,14 +9,17 @@
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
-#include "controller/commands.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
 using Protocol::Server::Message::WorldSnapshot;
-using Protocol::Server::Message::SnapDTO::PlayerState;
+
+static float to_tiles(int server_units)
+{
+	return static_cast<float>(server_units);
+}
 
 Client::Client(const char *hostname, const char *servname)
 	: socket(hostname, servname)
@@ -26,35 +29,43 @@ Client::Client(const char *hostname, const char *servname)
 {
 }
 
+void Client::process_server_messages()
+{
+	std::shared_ptr<ServerMsg> msg;
+	while (server_messages.try_pop(msg)) {
+		if (msg->get_opcode() != Opcode::WORLD_SNAPSHOT)
+			continue;
+
+		const auto &snapshot = static_cast<const WorldSnapshot &>(*msg);
+		for (const auto &p : snapshot.get_players()) {
+			world_state.players().update(p.id,
+						     to_tiles(p.coordinate.x),
+						     to_tiles(p.coordinate.y),
+						     p.direction, p.is_moving);
+		}
+	}
+}
+
 void Client::run()
 {
 	sender.start();
 	receiver.start();
 
 	WorldView world_view(config);
-	ConstantRateLoop loop(FPS);
-	uint64_t it = 1;
-	bool exit = false;
-
 	GameController controller(commands);
+	ConstantRateLoop loop(FPS);
+	bool exit = false;
+	uint64_t it = 1;
 
-	std::vector<PlayerState> players;
 	while (not exit && receiver.is_alive()) {
 		SDL_Event event;
-		while (SDL_PollEvent(&event)) { // se moverá a handle_events();
+		while (SDL_PollEvent(&event)) {
 			if (!controller.handle_event(event))
 				exit = true;
 		}
 
-		std::shared_ptr<ServerMsg> msg;
-		while (server_messages.try_pop(msg)) {
-			if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
-				WorldSnapshot &world_snapshot =
-					static_cast<WorldSnapshot &>(*msg);
-				players = world_snapshot.get_players();
-			}
-		}
-		world_view.render(it, players);
+		process_server_messages(); // update_state_from_server()
+		world_view.render(world_state, it);
 		it = loop.sleep_until_next_frame();
 	}
 }

@@ -7,6 +7,7 @@
 #include "movement_state.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -45,6 +46,9 @@ class Player : public capabilities::ILocatable,
 	[[nodiscard]] int get_health() const noexcept override;
 
 	void take_damage(int amount) override;
+
+	[[nodiscard]] std::int32_t get_gold() const noexcept;
+	void set_gold(std::int32_t gold) noexcept;
 
 	void set_position(world::MapPosition p) override;
 
@@ -86,6 +90,7 @@ class Player : public capabilities::ILocatable,
 	world::MapPosition pos_;
 	MovementState movement_{};
 	int health_;
+	std::int32_t gold_{ 0 };
 	inventory::Inventory inventory_{ inventory::HOTBAR_SLOTS };
 	std::size_t selected_slot_{ 0 };
 };

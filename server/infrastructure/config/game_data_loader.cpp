@@ -6,6 +6,7 @@
 
 #include <toml++/toml.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -41,6 +42,32 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 					": cada entrada de 'items' debe ser una tabla");
 			}
 			data.items.push_back(parse_item(*table, path));
+		}
+	}
+
+	if (const auto *starting_items = root["starting_items"].as_array()) {
+		for (const auto &node : *starting_items) {
+			const auto item_id = node.value<std::string>();
+			if (!item_id || item_id->empty()) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'starting_items' debe ser un ID de item");
+			}
+			data.starting_items.push_back(core::ItemId{ *item_id });
+		}
+	}
+
+	for (const auto &item_id : data.starting_items) {
+		const bool exists =
+			std::any_of(data.items.begin(), data.items.end(),
+				    [&item_id](const domain::item::Item &item) {
+					    return item.id == item_id;
+				    });
+		if (!exists) {
+			throw ConfigError(
+				path +
+				": 'starting_items' referencia al item desconocido '" +
+				item_id.value() + "'");
 		}
 	}
 

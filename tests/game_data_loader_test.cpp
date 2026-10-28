@@ -87,9 +87,15 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	EXPECT_EQ(data.version, 1);
-	EXPECT_EQ(data.items.size(), 20U);
+	EXPECT_EQ(data.items.size(), 21U);
 	EXPECT_EQ(data.crops.size(), 4U);
 	EXPECT_EQ(data.animals.size(), 2U);
+
+	ASSERT_EQ(data.starting_items.size(), 4U);
+	EXPECT_EQ(data.starting_items[0].value(), "pickaxe");
+	EXPECT_EQ(data.starting_items[1].value(), "watering_can");
+	EXPECT_EQ(data.starting_items[2].value(), "shovel");
+	EXPECT_EQ(data.starting_items[3].value(), "sword");
 
 	const auto *hoe = find_item("hoe");
 	ASSERT_NE(hoe, nullptr);
@@ -119,6 +125,16 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(bed->max_stack, 1);
 	EXPECT_FALSE(bed->is_sellable());
 	EXPECT_FALSE(bed->is_discardable());
+
+	const auto *shovel = find_item("shovel");
+	ASSERT_NE(shovel, nullptr);
+	EXPECT_EQ(shovel->name, "Shovel");
+	EXPECT_EQ(shovel->category, ItemCategory::Tool);
+	EXPECT_EQ(shovel->max_stack, 1);
+	EXPECT_FALSE(shovel->is_sellable());
+	EXPECT_FALSE(shovel->is_discardable());
+	ASSERT_TRUE(shovel->tool_kind.has_value());
+	EXPECT_EQ(*shovel->tool_kind, "shovel");
 
 	const auto *strawberry = find_crop("strawberry");
 	ASSERT_NE(strawberry, nullptr);
@@ -165,6 +181,20 @@ TEST(TomlGameDataLoaderTest, RejectsMissingRequiredItemFields)
 				 "version = 1\n"
 				 "[[items]]\n"
 				 "name = \"No ID\"\n" };
+	TomlGameDataLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
+}
+
+TEST(TomlGameDataLoaderTest, RejectsUnknownStartingItem)
+{
+	const TempGameData file{ "sv_game_data_unknown_starting_item.toml",
+				 "version = 1\n"
+				 "starting_items = [\"missing\"]\n"
+				 "[[items]]\n"
+				 "id = \"known\"\n"
+				 "name = \"Known\"\n"
+				 "category = \"material\"\n" };
 	TomlGameDataLoader loader;
 
 	EXPECT_THROW((void)loader.load(file.path()), ConfigError);

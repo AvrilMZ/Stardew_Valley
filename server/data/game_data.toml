@@ -7,6 +7,9 @@
 version = 1
 
 
+starting_items = ["pickaxe", "watering_can", "shovel", "sword"]
+
+
 # ─── Items ──────────────────────────────────────────────────
 # maxStack es opcional, default 50 en el loader.
 
@@ -117,6 +120,15 @@ name = "Sword"
 category = "tool"
 maxStack = 1
 toolKind = "sword"
+sellable = false
+discardable = false
+
+[[items]]
+id = "shovel"
+name = "Shovel"
+category = "tool"
+maxStack = 1
+toolKind = "shovel"
 sellable = false
 discardable = false
 

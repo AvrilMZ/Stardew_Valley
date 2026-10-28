@@ -5,6 +5,7 @@
 #include <string>
 
 #include "server/application/item/item_registry.h"
+#include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
 #include "server/infrastructure/network/clients_monitor.h"
@@ -19,9 +20,10 @@ class Server {
 
 	ClientsMonitor monitor;
 	domain::world::World world;
-	application::player::PlayerManager players;
 	domain::config::GameData game_data;
 	application::item::ItemRegistry items;
+	application::player::PlayerInitializer initializer;
+	application::player::PlayerManager players;
 	GameLoop loop;
 	Acceptor acceptor;
 

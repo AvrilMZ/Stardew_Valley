@@ -13,6 +13,9 @@ enum class Opcode : uint8_t {
 	CHAT_PRIVATE = 0x04,
 	CHAT_PUBLIC = 0x05,
 	INTERACT = 0x06,
+	SELECT_SLOT = 0x07,
+	MOVE_ITEM = 0x08,
+	USE_ITEM = 0x09,
 	// ...
 };
 

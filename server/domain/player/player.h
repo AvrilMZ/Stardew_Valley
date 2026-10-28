@@ -6,20 +6,24 @@
 #define STARDEW_VALLEY_PLAYER_H
 #include "movement_state.h"
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 
 #include "server/core/types.h"
+#include "server/domain/capabilities/i_container.h"
 #include "server/domain/capabilities/i_locatable.h"
 #include "server/domain/capabilities/i_nameable.h"
 #include "server/domain/capabilities/i_damageable.h"
+#include "server/domain/inventory/inventory.h"
 #include "server/domain/world/map_position.h"
 
 namespace domain::player
 {
 class Player : public capabilities::ILocatable,
 	       public capabilities::INameable,
-	       public capabilities::IDamageable {
+	       public capabilities::IDamageable,
+	       public capabilities::IContainer {
     public:
 	Player(core::PlayerId id, std::string_view name,
 	       world::MapPosition spawn);
@@ -58,12 +62,32 @@ class Player : public capabilities::ILocatable,
 	 */
 	void set_direction(core::Direction d) noexcept;
 
+	[[nodiscard]] inventory::Inventory &get_inventory() noexcept override;
+	[[nodiscard]] const inventory::Inventory &
+	get_inventory() const noexcept override;
+
+	/**
+	 * @brief Selecciona un slot del inventario.
+	 *
+	 * @return false si el slot no pertenece al inventario.
+	 */
+	[[nodiscard]] bool select_slot(std::size_t slot) noexcept;
+	[[nodiscard]] std::size_t get_selected_slot() const noexcept;
+
+	/**
+	 * @return El item seleccionado, o nullptr si el slot está vacío.
+	 */
+	[[nodiscard]] const inventory::InventorySlot *
+	get_selected_item() const noexcept;
+
     private:
 	const core::PlayerId id_;
 	const std::string name_;
 	world::MapPosition pos_;
 	MovementState movement_{};
 	int health_;
+	inventory::Inventory inventory_{ inventory::HOTBAR_SLOTS };
+	std::size_t selected_slot_{ 0 };
 };
 } // namespace domain::player
 

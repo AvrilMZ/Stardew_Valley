@@ -2,8 +2,8 @@
 // Created by avril on 25/9/26.
 //
 
-#ifndef STARDEW_VALLEY_INVENTORY_CMD_H
-#define STARDEW_VALLEY_INVENTORY_CMD_H
+#ifndef STARDEW_VALLEY_SELECT_SLOT_CMD_H
+#define STARDEW_VALLEY_SELECT_SLOT_CMD_H
 
 #include <cstddef>
 
@@ -13,9 +13,6 @@
 
 namespace application::command
 {
-/**
- * @brief Cambia el slot seleccionado de la hotbar.
- */
 class SelectSlotCommand final : public ICommand {
     public:
 	SelectSlotCommand(inventory::InventoryService &inventory,
@@ -30,4 +27,4 @@ class SelectSlotCommand final : public ICommand {
 };
 } // namespace application::command
 
-#endif //STARDEW_VALLEY_INVENTORY_CMD_H
+#endif //STARDEW_VALLEY_SELECT_SLOT_CMD_H

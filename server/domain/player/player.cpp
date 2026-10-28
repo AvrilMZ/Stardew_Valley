@@ -60,4 +60,37 @@ void Player::set_direction(const core::Direction d) noexcept
 {
 	movement_.direction = d;
 }
+
+inventory::Inventory &Player::get_inventory() noexcept
+{
+	return inventory_;
+}
+
+const inventory::Inventory &Player::get_inventory() const noexcept
+{
+	return inventory_;
+}
+
+bool Player::select_slot(const std::size_t slot) noexcept
+{
+	if (slot >= inventory_.capacity()) {
+		return false;
+	}
+	selected_slot_ = slot;
+	return true;
+}
+
+std::size_t Player::get_selected_slot() const noexcept
+{
+	return selected_slot_;
+}
+
+const inventory::InventorySlot *Player::get_selected_item() const noexcept
+{
+	if (selected_slot_ >= inventory_.capacity()) {
+		return nullptr;
+	}
+	const auto &slot = inventory_.at(selected_slot_);
+	return slot.empty() ? nullptr : &slot;
+}
 } // namespace domain

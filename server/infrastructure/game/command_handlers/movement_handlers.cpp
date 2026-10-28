@@ -7,12 +7,12 @@
 #include "common/direction.h"
 #include "common/protocol/client/message/msg_move.h"
 #include "common/protocol/client/message/msg_move_stop.h"
-#include "server/application/command/start_movement_command.h"
-#include "server/application/command/stop_movement_command.h"
+#include "server/application/command/start_movement_cmd.h"
+#include "server/application/command/stop_movement_cmd.h"
 
-namespace
+namespace infrastructure::game
 {
-core::Direction to_domain_direction(const Direction direction)
+core::Direction MovementHandlers::to_domain_direction(const Direction direction)
 {
 	switch (direction) {
 	case UP:
@@ -27,7 +27,7 @@ core::Direction to_domain_direction(const Direction direction)
 	return core::Direction::South;
 }
 
-void handle_start_movement(application::ports::IPlayerManager &players,
+void MovementHandlers::handle_start_movement(application::ports::IPlayerManager &players,
 			   const application::ClientRequest &request)
 {
 	const auto *move =
@@ -43,11 +43,12 @@ void handle_start_movement(application::ports::IPlayerManager &players,
 	command.execute();
 }
 
-void handle_stop_movement(application::ports::IPlayerManager &players,
+void MovementHandlers::handle_stop_movement(application::ports::IPlayerManager &players,
 			  const application::ClientRequest &request)
 {
 	if (dynamic_cast<const Protocol::Client::Message::StopMove *>(
-		    request.msg.get()) == nullptr) {
+		    request.msg.get()) == nullptr)
+	{
 		return;
 	}
 
@@ -55,10 +56,7 @@ void handle_stop_movement(application::ports::IPlayerManager &players,
 							  request.player_id);
 	command.execute();
 }
-} // namespace
 
-namespace infrastructure::game
-{
 void MovementHandlers::register_handlers(
 	CommandHandler &handler, application::ports::IPlayerManager &players)
 {

@@ -1,0 +1,205 @@
+//
+// Created by avril on 28/10/26.
+//
+
+#include "inventory.h"
+
+#include <algorithm>
+#include <limits>
+#include <stdexcept>
+
+namespace domain::inventory
+{
+Inventory::Inventory(const std::size_t capacity)
+	: slots_(capacity)
+{
+	if (capacity == 0) {
+		throw std::invalid_argument(
+			"El inventario debe tener al menos un slot");
+	}
+}
+
+std::size_t Inventory::capacity() const noexcept
+{
+	return slots_.size();
+}
+
+const InventorySlot &Inventory::at(const std::size_t slot) const
+{
+	if (!valid_slot(slot)) {
+		throw std::out_of_range("Slot de inventario fuera de rango");
+	}
+	return slots_[slot];
+}
+
+InventorySlot &Inventory::at(const std::size_t slot)
+{
+	if (!valid_slot(slot)) {
+		throw std::out_of_range("Slot de inventario fuera de rango");
+	}
+	return slots_[slot];
+}
+
+bool Inventory::is_full() const noexcept
+{
+	return std::all_of(slots_.begin(), slots_.end(),
+			   [](const InventorySlot &slot) {
+				   return !slot.empty();
+			   });
+}
+
+std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
+{
+	std::uint32_t total = 0;
+	for (const auto &slot : slots_) {
+		if (!slot.empty() && slot.id == id) {
+			total += slot.quantity;
+		}
+	}
+
+	constexpr std::uint32_t max_value =
+		std::numeric_limits<std::uint16_t>::max();
+	return static_cast<std::uint16_t>(std::min(total, max_value));
+}
+
+std::uint16_t Inventory::add(const item::ItemStack stack,
+			     const std::uint16_t max_stack)
+{
+	if (stack.empty() || max_stack == 0 || stack.id.value().empty()) {
+		return stack.quantity;
+	}
+
+	std::uint32_t remaining = stack.quantity;
+
+	for (auto &slot : slots_) {
+		if (remaining == 0) {
+			break;
+		}
+		if (slot.empty() || slot.id != stack.id ||
+		    slot.quantity >= slot.max_stack) {
+			continue;
+		}
+
+		const std::uint32_t free_space =
+			static_cast<std::uint32_t>(slot.max_stack) -
+			slot.quantity;
+		const auto amount = static_cast<std::uint16_t>(
+			std::min(free_space, remaining));
+		slot.quantity =
+			static_cast<std::uint16_t>(slot.quantity + amount);
+		remaining -= amount;
+	}
+
+	for (auto &slot : slots_) {
+		if (remaining == 0) {
+			break;
+		}
+		if (!slot.empty()) {
+			continue;
+		}
+
+		const auto amount = static_cast<std::uint16_t>(std::min(
+			static_cast<std::uint32_t>(max_stack), remaining));
+		slot.id = stack.id;
+		slot.quantity = amount;
+		slot.max_stack = max_stack;
+		remaining -= amount;
+	}
+
+	return static_cast<std::uint16_t>(remaining);
+}
+
+std::uint16_t Inventory::remove(const std::size_t slot,
+				const std::uint16_t quantity)
+{
+	if (!valid_slot(slot) || quantity == 0) {
+		return 0;
+	}
+
+	auto &target = slots_[slot];
+	if (target.empty()) {
+		return 0;
+	}
+
+	const auto removed =
+		static_cast<std::uint16_t>(std::min(quantity, target.quantity));
+	target.quantity = static_cast<std::uint16_t>(target.quantity - removed);
+	if (target.empty()) {
+		target.id = core::ItemId{};
+		target.max_stack = 1;
+	}
+	return removed;
+}
+
+bool Inventory::move(const std::size_t from, const std::size_t to)
+{
+	if (!valid_slot(from) || !valid_slot(to)) {
+		return false;
+	}
+	if (from == to) {
+		return true;
+	}
+
+	return move_slot(slots_[from], slots_[to]);
+}
+
+bool Inventory::move_to(Inventory &destination, const std::size_t from,
+			const std::size_t to)
+{
+	if (this == &destination) {
+		return move(from, to);
+	}
+	if (!valid_slot(from) || !destination.valid_slot(to)) {
+		return false;
+	}
+
+	return move_slot(slots_[from], destination.slots_[to]);
+}
+
+void Inventory::clear() noexcept
+{
+	std::fill(slots_.begin(), slots_.end(), InventorySlot{});
+}
+
+bool Inventory::valid_slot(const std::size_t slot) const noexcept
+{
+	return slot < slots_.size();
+}
+
+bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
+{
+	if (source.empty()) {
+		return false;
+	}
+
+	if (destination.empty()) {
+		destination = source;
+		source = InventorySlot{};
+		return true;
+	}
+
+	if (source.id == destination.id) {
+		if (destination.quantity >= destination.max_stack) {
+			return false;
+		}
+
+		const std::uint32_t free_space =
+			static_cast<std::uint32_t>(destination.max_stack) -
+			destination.quantity;
+		const auto amount = static_cast<std::uint16_t>(
+			std::min(free_space,
+				 static_cast<std::uint32_t>(source.quantity)));
+		destination.quantity = static_cast<std::uint16_t>(
+			destination.quantity + amount);
+		source.quantity =
+			static_cast<std::uint16_t>(source.quantity - amount);
+		if (source.empty()) {
+			source = InventorySlot{};
+		}
+		return true;
+	}
+
+	std::swap(source, destination);
+	return true;
+}
+} // namespace domain::inventory

@@ -2,15 +2,24 @@ target_sources(sv_server
 	PRIVATE
 	main.cpp
 	server.cpp
-	application/command/start_movement_command.cpp
-	application/command/stop_movement_command.cpp
+	application/command/start_movement_cmd.cpp
+	application/command/stop_movement_cmd.cpp
+	application/command/select_slot_cmd.cpp
+	application/command/move_item_cmd.cpp
+	application/command/use_item_cmd.cpp
+	application/inventory/inventory_service.cpp
+	application/item/item_registry.cpp
 	application/player/player_manager.cpp
 	domain/decoration/bed.cpp
+	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
+	domain/inventory/inventory.cpp
+	domain/inventory/inventory_slot.cpp
 	domain/player/player.cpp
 	domain/world/map.cpp
 	domain/world/world.cpp
 	infrastructure/game/command_handler.cpp
+	infrastructure/game/command_handlers/inventory_handlers.cpp
 	infrastructure/game/command_handlers/movement_handlers.cpp
 	infrastructure/game/game_loop.cpp
 	infrastructure/network/acceptor.cpp
@@ -24,15 +33,25 @@ target_sources(sv_server
 	server.h
 	application/client_request.h
 	application/command/i_command.h
-	application/command/start_movement_command.h
-	application/command/stop_movement_command.h
+	application/command/start_movement_cmd.h
+	application/command/stop_movement_cmd.h
+	application/command/select_slot_cmd.h
+	application/command/move_item_cmd.h
+	application/command/use_item_cmd.h
+	application/inventory/inventory_service.h
+	application/item/item_registry.h
 	application/player/player_manager.h
 	application/ports/i_player_manager.h
 	core/strong_id.h
 	core/types.h
+	domain/capabilities/i_container.h
+	domain/inventory/inventory.h
+	domain/inventory/inventory_slot.h
+	domain/item/item.h
 	domain/player/movement_state.h
 	domain/player/player.h
 	domain/decoration/bed.h
+	domain/decoration/chest.h
 	domain/decoration/placeable.h
 	domain/world/map.h
 	domain/world/map_position.h
@@ -40,6 +59,7 @@ target_sources(sv_server
 	domain/world/tile_properties.h
 	domain/world/world.h
 	infrastructure/game/command_handler.h
+	infrastructure/game/command_handlers/inventory_handlers.h
 	infrastructure/game/command_handlers/movement_handlers.h
 	infrastructure/game/game_loop.h
 	infrastructure/network/acceptor.h

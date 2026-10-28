@@ -2,9 +2,11 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "server/application/client_request.h"
+#include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 #include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
 
@@ -14,6 +16,7 @@ namespace infrastructure::game
 {
 GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   application::ports::IPlayerManager &players,
+		   const application::item::ItemRegistry &items,
 		   const uint32_t tick_rate)
 	: monitor(monitor)
 	, match_requests()
@@ -21,9 +24,12 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
 	, players_(players)
+	, inventory_service_(players_, items)
 	, command_handler_()
 {
 	MovementHandlers::register_handlers(command_handler_, players_);
+	InventoryHandlers::register_handlers(command_handler_,
+					     inventory_service_);
 }
 
 void GameLoop::run()

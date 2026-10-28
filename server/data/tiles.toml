@@ -1,0 +1,123 @@
+# ============================================================
+#  Catálogo de tiles.
+#  Cada tile declara sus propiedades lógicas y su visualId
+# ============================================================
+
+version = 1
+
+[[tiles]]
+id = "grass"
+visualId = 1
+walkable = true
+tillable = true
+plantable = true
+water = false
+interactable = false
+
+[[tiles]]
+id = "dirt"
+visualId = 2
+walkable = true
+tillable = true
+plantable = true
+water = false
+interactable = false
+
+[[tiles]]
+id = "tilled_soil"
+visualId = 3
+walkable = true
+tillable = false
+plantable = true
+water = false
+interactable = false
+
+[[tiles]]
+id = "water"
+visualId = 4
+walkable = false
+tillable = false
+plantable = false
+water = true
+interactable = false
+
+[[tiles]]
+id = "stone"
+visualId = 5
+walkable = false
+tillable = false
+plantable = false
+water = false
+interactable = false
+
+[[tiles]]
+id = "wall"
+visualId = 6
+walkable = false
+tillable = false
+plantable = false
+water = false
+interactable = false
+
+[[tiles]]
+id = "wood_floor"
+visualId = 7
+walkable = true
+tillable = false
+plantable = false
+water = false
+interactable = false
+
+[[tiles]]
+id = "sand"
+visualId = 8
+walkable = true
+tillable = false
+plantable = false
+water = false
+interactable = false
+
+[[tiles]]
+id = "snow"
+visualId = 9
+walkable = true
+tillable = true
+plantable = true
+water = false
+interactable = false
+
+[[tiles]]
+id = "ice"
+visualId = 10
+walkable = true
+tillable = false
+plantable = false
+water = false
+interactable = false
+
+[[tiles]]
+id = "chest"
+visualId = 20
+walkable = false
+tillable = false
+plantable = false
+water = false
+interactable = true
+
+[[tiles]]
+id = "bed"
+visualId = 21
+walkable = false
+tillable = false
+plantable = false
+water = false
+interactable = true
+
+[[tiles]]
+id = "sign"
+visualId = 22
+walkable = false
+tillable = false
+plantable = false
+water = false
+interactable = true

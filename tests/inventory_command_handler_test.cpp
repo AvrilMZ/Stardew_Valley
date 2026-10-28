@@ -1,0 +1,100 @@
+#include <gtest/gtest.h>
+
+#include <memory>
+#include <vector>
+
+#include "common/protocol/client/message/message.h"
+#include "server/application/inventory/inventory_service.h"
+#include "server/application/item/item_registry.h"
+#include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/game/command_handlers/inventory_handlers.h"
+#include "tests/fake_player_manager.h"
+
+using application::inventory::InventoryService;
+using application::item::ItemRegistry;
+using Protocol::Client::Message::IMessage;
+using Protocol::Client::Message::Opcode;
+
+namespace
+{
+const core::ItemId CONSUMABLE{ "food" };
+
+ItemRegistry make_registry()
+{
+	return ItemRegistry{ std::vector<domain::item::Item>{
+		{ CONSUMABLE, "Food", domain::item::ItemCategory::Crop, 10,
+		  true, true },
+	} };
+}
+
+std::shared_ptr<IMessage> make_message(const Opcode opcode)
+{
+	return std::make_shared<IMessage>(opcode);
+}
+} // namespace
+
+TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 7 }, "Player");
+	ItemRegistry items = make_registry();
+	InventoryService inventory{ players, items };
+
+	infrastructure::game::CommandHandler handler;
+	infrastructure::game::InventoryHandlers::register_handlers(handler,
+								   inventory);
+
+	(void)inventory.add_item(player.get_id(), CONSUMABLE, 2);
+	ASSERT_TRUE(inventory.select_slot(player.get_id(), 0));
+
+	handler.handle(application::ClientRequest{
+		application::ClientRequest::Type::Message,
+		player.get_id(),
+		make_message(Opcode::USE_ITEM),
+	});
+
+	EXPECT_EQ(player.get_inventory().count(CONSUMABLE), 1);
+}
+
+TEST(InventoryCommandHandlerTest, IgnoresMessagesWithoutAvailablePayload)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 7 }, "Player");
+	ItemRegistry items = make_registry();
+	InventoryService inventory{ players, items };
+
+	infrastructure::game::CommandHandler handler;
+	infrastructure::game::InventoryHandlers::register_handlers(handler,
+								   inventory);
+
+	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
+		application::ClientRequest::Type::Message,
+		player.get_id(),
+		make_message(Opcode::SELECT_SLOT),
+	}));
+
+	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
+		application::ClientRequest::Type::Message,
+		player.get_id(),
+		make_message(Opcode::MOVE_ITEM),
+	}));
+
+	EXPECT_EQ(player.get_selected_slot(), 0U);
+}
+
+TEST(InventoryCommandHandlerTest, IgnoresUnknownPlayers)
+{
+	tests::FakePlayerManager players;
+	ItemRegistry items = make_registry();
+	InventoryService inventory{ players, items };
+
+	infrastructure::game::CommandHandler handler;
+	infrastructure::game::InventoryHandlers::register_handlers(handler,
+								   inventory);
+
+	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
+		application::ClientRequest::Type::Message,
+		core::PlayerId{ 99 },
+		make_message(Opcode::USE_ITEM),
+	}));
+}

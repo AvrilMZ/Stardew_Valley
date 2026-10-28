@@ -1,7 +1,7 @@
 # ============================================================
 #  Configuración general del juego
 #  Todos los valores numéricos tuneables viven acá.
-#  Los archivos en data/*.json definen qué existe.
+#  Los archivos en data/*.toml definen qué existe.
 # ============================================================
 
 version = 1

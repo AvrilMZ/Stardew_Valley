@@ -10,14 +10,17 @@
 namespace domain::decoration
 {
 class Bed : public Placeable, public capabilities::ISleepable {
-public:
-	Bed(const core::PlaceableId &id, PlaceableTypeId type, const world::MapPosition &position, const math::Coordinate &spawn_position, const core::PlayerId &owner);
+    public:
+	Bed(const core::PlaceableId &id, const core::ItemId &type,
+	    const world::MapPosition &position,
+	    const math::Coordinate &spawn_position,
+	    const core::PlayerId &owner);
 
 	[[nodiscard]] core::PlayerId get_owner() const noexcept;
 	[[nodiscard]] math::Coordinate get_spawn_position() const noexcept;
 	void sleep(player::Player &player) override;
 
-private:
+    private:
 	math::Coordinate spawn_position_;
 	core::PlayerId owner_;
 };

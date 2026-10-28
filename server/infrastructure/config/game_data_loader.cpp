@@ -1,0 +1,214 @@
+//
+// Created by avril on 28/10/26.
+//
+
+#include "game_data_loader.h"
+
+#include <toml++/toml.hpp>
+
+#include <cstdint>
+#include <limits>
+#include <string>
+#include <string_view>
+#include <utility>
+
+#include "server/infrastructure/config/config_loader.h"
+
+namespace infrastructure::config
+{
+domain::config::GameData
+TomlGameDataLoader::load(const std::string &path) const
+{
+	toml::table root;
+	try {
+		root = toml::parse_file(path);
+	} catch (const toml::parse_error &error) {
+		throw ConfigError(path + ": " +
+				  std::string{ error.description() });
+	}
+
+	domain::config::GameData data;
+	data.version =
+		root["version"].value<std::int32_t>().value_or(data.version);
+	if (data.version != 1) {
+		throw ConfigError(path + ": sólo se soporta la versión 1");
+	}
+
+	if (const auto *items = root["items"].as_array()) {
+		for (const auto &node : *items) {
+			const auto *table = node.as_table();
+			if (table == nullptr) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'items' debe ser una tabla");
+			}
+			data.items.push_back(parse_item(*table, path));
+		}
+	}
+
+	if (const auto *crops = root["crops"].as_array()) {
+		for (const auto &node : *crops) {
+			const auto *table = node.as_table();
+			if (table == nullptr) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'crops' debe ser una tabla");
+			}
+			data.crops.push_back(parse_crop(*table, path));
+		}
+	}
+
+	if (const auto *animals = root["animals"].as_array()) {
+		for (const auto &node : *animals) {
+			const auto *table = node.as_table();
+			if (table == nullptr) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'animals' debe ser una tabla");
+			}
+			data.animals.push_back(parse_animal(*table, path));
+		}
+	}
+
+	return data;
+}
+
+domain::item::Item
+TomlGameDataLoader::parse_item(const toml::table &table,
+			       const std::string &path) const
+{
+	domain::item::Item item;
+	item.id = core::ItemId{
+		require_string(table, "id", path, "items")
+	};
+	item.name = table["name"].value<std::string>().value_or(
+		item.id.value());
+
+	const auto category =
+		table["category"].value<std::string>().value_or("misc");
+	item.category = parse_category(category, path);
+
+	const auto max_stack =
+		table["maxStack"].value<std::int64_t>().value_or(99);
+	if (max_stack <= 0 ||
+	    max_stack > std::numeric_limits<std::uint16_t>::max()) {
+		throw ConfigError(path + ": 'items." + item.id.value() +
+				  ".maxStack' debe estar entre 1 y " +
+				  std::to_string(
+					  std::numeric_limits<std::uint16_t>::max()));
+	}
+	item.max_stack = static_cast<std::uint16_t>(max_stack);
+
+	if (const auto plant_id = table["plantId"].value<std::string>()) {
+		item.plant_id = core::ItemId{ *plant_id };
+	}
+	if (const auto tool_kind = table["toolKind"].value<std::string>()) {
+		item.tool_kind = *tool_kind;
+	}
+
+	item.usable = table["usable"].value<bool>().value_or(false);
+	item.consumable = table["consumable"].value<bool>().value_or(false);
+
+	return item;
+}
+
+domain::config::Crop
+TomlGameDataLoader::parse_crop(const toml::table &table,
+			       const std::string &path) const
+{
+	domain::config::Crop crop;
+	crop.id = require_string(table, "id", path, "crops");
+	crop.seed_id =
+		core::ItemId{ require_string(table, "seedId", path,
+					     "crops." + crop.id) };
+	crop.product_id =
+		core::ItemId{ require_string(table, "productId", path,
+					     "crops." + crop.id) };
+	crop.growth_days =
+		static_cast<std::int32_t>(
+			table["growthDays"].value<std::int64_t>().value_or(0));
+	crop.waterings_per_day = static_cast<std::int32_t>(
+		table["wateringsPerDay"].value<std::int64_t>().value_or(0));
+	crop.regrow_days =
+		static_cast<std::int32_t>(
+			table["regrowDays"].value<std::int64_t>().value_or(0));
+	crop.regrow_yield =
+		static_cast<std::int32_t>(
+			table["regrowYield"].value<std::int64_t>().value_or(0));
+	crop.tolerates_skipped_watering =
+		table["toleratesSkippedWatering"].value<bool>().value_or(
+			false);
+	crop.notes = table["notes"].value<std::string>().value_or("");
+	return crop;
+}
+
+domain::config::Animal
+TomlGameDataLoader::parse_animal(const toml::table &table,
+				 const std::string &path) const
+{
+	domain::config::Animal animal;
+	animal.id = require_string(table, "id", path, "animals");
+	animal.name = require_string(table, "name", path,
+				     "animals." + animal.id);
+	animal.product_id =
+		core::ItemId{ require_string(table, "productId", path,
+					     "animals." + animal.id) };
+	animal.requires_interaction =
+		table["requiresInteraction"].value<bool>().value_or(false);
+	animal.interaction_name =
+		table["interactionName"].value<std::string>().value_or("");
+	animal.notes = table["notes"].value<std::string>().value_or("");
+	return animal;
+}
+
+domain::item::ItemCategory
+TomlGameDataLoader::parse_category(const std::string_view value,
+				   const std::string &path) const
+{
+	if (value == "tool") {
+		return domain::item::ItemCategory::Tool;
+	}
+	if (value == "weapon") {
+		return domain::item::ItemCategory::Weapon;
+	}
+	if (value == "seed") {
+		return domain::item::ItemCategory::Seed;
+	}
+	if (value == "crop") {
+		return domain::item::ItemCategory::Crop;
+	}
+	if (value == "material") {
+		return domain::item::ItemCategory::Material;
+	}
+	if (value == "animal_product") {
+		return domain::item::ItemCategory::AnimalProduct;
+	}
+	if (value == "animal") {
+		return domain::item::ItemCategory::Animal;
+	}
+	if (value == "decoration") {
+		return domain::item::ItemCategory::Decoration;
+	}
+	if (value == "misc") {
+		return domain::item::ItemCategory::Misc;
+	}
+
+	throw ConfigError(path + ": categoría de item desconocida '" +
+			  std::string{ value } + "'");
+}
+
+std::string
+TomlGameDataLoader::require_string(const toml::table &table,
+				   const std::string_view key,
+				   const std::string &path,
+				   const std::string_view context) const
+{
+	const auto value = table[key].value<std::string>();
+	if (!value || value->empty()) {
+		throw ConfigError(path + ": '" + std::string{ context } +
+				  "." + std::string{ key } +
+				  "' es obligatorio");
+	}
+	return *value;
+}
+} // namespace infrastructure::config

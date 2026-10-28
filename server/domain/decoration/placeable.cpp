@@ -4,10 +4,15 @@
 
 #include "placeable.h"
 
+#include <utility>
+
 namespace domain::decoration
 {
-Placeable::Placeable(core::PlaceableId id, PlaceableTypeId type, world::MapPosition position)
-	: id_(id), type_(type), position_(position)
+Placeable::Placeable(core::PlaceableId id, core::ItemId type,
+		     world::MapPosition position)
+	: id_(id)
+	, type_(std::move(type))
+	, position_(position)
 {
 }
 
@@ -16,7 +21,7 @@ core::PlaceableId Placeable::get_id() const noexcept
 	return id_;
 }
 
-PlaceableTypeId Placeable::get_type() const noexcept
+core::ItemId Placeable::get_type() const noexcept
 {
 	return type_;
 }

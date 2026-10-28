@@ -1,37 +1,82 @@
 #include "game_loop.h"
 
+#include <memory>
+#include <string>
+#include <vector>
+
 #include "server/application/client_request.h"
-#include "server/infrastructure/network/clients_monitor.h"
-#include "server/infrastructure/network/server_protocol.h"
+#include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
+
+using Protocol::Server::Message::SnapDTO::PlayerState;
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(ClientsMonitor &monitor, const domain::world::World &world,
+GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+		   application::ports::IPlayerManager &players,
 		   const uint32_t tick_rate)
-	: match_requests()
-	, monitor(monitor)
+	: monitor(monitor)
+	, match_requests()
 	, loop_(tick_rate)
+	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
+	, players_(players)
+	, command_handler_()
 {
+	MovementHandlers::register_handlers(command_handler_, players_);
 }
 
 void GameLoop::run()
 {
 	while (should_keep_running()) {
-		application::ClientRequest request;
-		while (match_requests.try_pop(request)) {
-			// BORRAR DESPUÉS ESTE BLOQUE !!!!!! Es de prueba
-			std::cout << "Llegó opcode "
-				  << int(request.msg->get_opcode()) << " de "
-				  << request.player_id << std::endl;
-			loop_.sleep_until_next_frame();
-		}
+		process_requests();
+		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
+
+		world_.update(frame_time_ *
+			      static_cast<double>(elapsed_frames));
+
+		send_world_snapshot_to_all_players();
 	}
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 {
 	return match_requests;
+}
+
+void GameLoop::process_requests()
+{
+	application::ClientRequest request;
+	while (match_requests.try_pop(request)) {
+		switch (request.type) {
+		case application::ClientRequest::Type::Connected:
+			players_.add(core::PlayerId{ request.player_id },
+				     "pepe"); // FIXME: cambiar nombre
+			break;
+		case application::ClientRequest::Type::Disconnected:
+			players_.remove(request.player_id);
+			break;
+		case application::ClientRequest::Type::Message:
+			command_handler_.handle(request);
+			break;
+		}
+	}
+}
+
+void GameLoop::send_world_snapshot_to_all_players() const
+{
+	std::vector<PlayerState> player_states;
+	for (const auto *player : players_.all()) {
+		core::Direction serv_direction =
+			player->get_movement().direction;
+		PlayerState player_state{ player->get_id().value(),
+					  player->get_position().coordinate,
+					  static_cast<Direction>(
+						  serv_direction),
+					  player->get_movement().is_moving };
+		player_states.push_back(player_state);
+	}
+	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
 }
 
 } // namespace infrastructure::game

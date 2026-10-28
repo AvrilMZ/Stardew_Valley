@@ -23,15 +23,16 @@ class ClientHandler {
 	Queue<std::shared_ptr<ServerMsg> > server_messages;
 	ServerReceiver receiver;
 	ServerSender sender;
-	uint16_t client_id;
+	core::PlayerId client_id;
 
     public:
 	ClientHandler(Socket &&skt,
 		      Queue<application::ClientRequest> &match_requests,
-		      uint16_t client_id, ClientsMonitor &clients_monitor);
+		      core::PlayerId client_id,
+		      ClientsMonitor &clients_monitor);
 	void start();
 	bool is_dead() const;
-	uint16_t get_client_id() const;
+	core::PlayerId get_client_id() const;
 
 	~ClientHandler();
 

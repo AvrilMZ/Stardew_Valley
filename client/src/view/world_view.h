@@ -26,14 +26,15 @@ class WorldView {
 	TextureManager texture_manager;
 	Animation farmer_walk;
 
+	int get_row_from_direction(Direction direction) const;
+
     public:
 	explicit WorldView(const WindowConfig &config);
 
 	void set_fullscreen(bool on);
 
 	void draw_farmer(int x, int y, int col, int row);
-	void render(uint64_t it, bool moving,
-		    const std::vector<PlayerState> &players);
+	void render(uint64_t it, const std::vector<PlayerState> &players);
 
 	~WorldView() = default;
 };

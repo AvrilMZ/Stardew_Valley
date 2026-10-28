@@ -9,9 +9,13 @@
 #include "server/core/types.h"
 #include "server/domain/decoration/bed.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace domain::world
 {
@@ -30,6 +34,7 @@ class Map {
 
 	void set_tile(math::Coordinate c, Tile t);
 	std::optional<math::Coordinate> get_spawn_position(core::PlayerId id) const noexcept;
+	[[nodiscard]] std::optional<math::Coordinate> find_default_spawn() const noexcept;
 
     private:
 	core::MapId id_;

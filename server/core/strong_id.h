@@ -9,40 +9,55 @@
 
 namespace core
 {
-template <typename EntityTag, typename UnderlyingType>
-class StrongId {
-public:
+template <typename EntityTag, typename UnderlyingType> class StrongId {
+    public:
 	StrongId() = default;
-	constexpr explicit StrongId(UnderlyingType v) : value_(v) {}
+	constexpr explicit StrongId(UnderlyingType v)
+		: value_(v)
+	{
+	}
 
 	[[nodiscard]] constexpr UnderlyingType value() const noexcept
 	{
 		return value_;
 	}
 
-	friend constexpr bool operator==(const StrongId a, const StrongId b) noexcept
+	constexpr StrongId &operator++() noexcept
+	{
+		++value_;
+		return *this;
+	}
+
+	friend constexpr bool operator==(const StrongId a,
+					 const StrongId b) noexcept
 	{
 		return a.value_ == b.value_;
 	}
 
-	friend constexpr bool operator!=(const StrongId a, const StrongId b) noexcept
+	friend constexpr bool operator!=(const StrongId a,
+					 const StrongId b) noexcept
 	{
 		return a.value_ != b.value_;
 	}
 
-	friend constexpr bool operator<(const StrongId a, const StrongId b) noexcept {
+	friend constexpr bool operator<(const StrongId a,
+					const StrongId b) noexcept
+	{
 		return a.value_ < b.value_;
 	}
 
-private:
+    private:
 	UnderlyingType value_{};
 };
 } // namespace core
 
-namespace std {
+namespace std
+{
 template <typename EntityTag, typename UnderlyingType>
-struct hash<core::StrongId<EntityTag, UnderlyingType>> {
-	std::size_t operator()(core::StrongId<EntityTag, UnderlyingType> id) const noexcept {
+struct hash<core::StrongId<EntityTag, UnderlyingType> > {
+	std::size_t
+	operator()(core::StrongId<EntityTag, UnderlyingType> id) const noexcept
+	{
 		return std::hash<UnderlyingType>{}(id.value());
 	}
 };

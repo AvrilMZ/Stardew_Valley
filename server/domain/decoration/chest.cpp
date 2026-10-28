@@ -4,13 +4,10 @@
 
 #include "chest.h"
 
-namespace
-{
-const core::ItemId CHEST_ITEM_ID{ "chest" };
-}
-
 namespace domain::decoration
 {
+const core::ItemId CHEST_ITEM_ID{ "chest" };
+
 Chest::Chest(const core::PlaceableId id, const world::MapPosition position,
 	     const std::size_t capacity)
 	: Placeable(id, CHEST_ITEM_ID, position)

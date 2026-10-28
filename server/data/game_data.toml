@@ -8,7 +8,7 @@ version = 1
 
 
 # ─── Items ──────────────────────────────────────────────────
-# maxStack es opcional, default 99 en el loader.
+# maxStack es opcional, default 50 en el loader.
 
 [[items]]
 id = "coal"
@@ -90,6 +90,8 @@ name = "Hoe"
 category = "tool"
 maxStack = 1
 toolKind = "hoe"
+sellable = false
+discardable = false
 
 [[items]]
 id = "watering_can"
@@ -97,6 +99,8 @@ name = "Watering Can"
 category = "tool"
 maxStack = 1
 toolKind = "watering_can"
+sellable = false
+discardable = false
 
 [[items]]
 id = "pickaxe"
@@ -104,6 +108,8 @@ name = "Pickaxe"
 category = "tool"
 maxStack = 1
 toolKind = "pickaxe"
+sellable = false
+discardable = false
 
 [[items]]
 id = "sword"
@@ -111,11 +117,21 @@ name = "Sword"
 category = "tool"
 maxStack = 1
 toolKind = "sword"
+sellable = false
+discardable = false
 
 [[items]]
 id = "chest"
 name = "Chest"
 category = "decoration"
+
+[[items]]
+id = "bed"
+name = "Bed"
+category = "decoration"
+maxStack = 1
+sellable = false
+discardable = false
 
 
 # ─── Quality levels ────────────────────────────────────────

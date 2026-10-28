@@ -87,7 +87,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	EXPECT_EQ(data.version, 1);
-	EXPECT_EQ(data.items.size(), 19U);
+	EXPECT_EQ(data.items.size(), 20U);
 	EXPECT_EQ(data.crops.size(), 4U);
 	EXPECT_EQ(data.animals.size(), 2U);
 
@@ -96,20 +96,29 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(hoe->name, "Hoe");
 	EXPECT_EQ(hoe->category, ItemCategory::Tool);
 	EXPECT_EQ(hoe->max_stack, 1);
+	EXPECT_FALSE(hoe->is_sellable());
+	EXPECT_FALSE(hoe->is_discardable());
 	ASSERT_TRUE(hoe->tool_kind.has_value());
 	EXPECT_EQ(*hoe->tool_kind, "hoe");
 
 	const auto *seed = find_item("strawberry_seed");
 	ASSERT_NE(seed, nullptr);
 	EXPECT_EQ(seed->category, ItemCategory::Seed);
-	EXPECT_EQ(seed->max_stack, 99);
+	EXPECT_EQ(seed->max_stack, domain::item::MAX_STACK_SIZE);
 	ASSERT_TRUE(seed->plant_id.has_value());
 	EXPECT_EQ(seed->plant_id->value(), "strawberry");
 
 	const auto *chest = find_item("chest");
 	ASSERT_NE(chest, nullptr);
 	EXPECT_EQ(chest->category, ItemCategory::Decoration);
-	EXPECT_EQ(chest->max_stack, 99);
+	EXPECT_EQ(chest->max_stack, domain::item::MAX_STACK_SIZE);
+
+	const auto *bed = find_item("bed");
+	ASSERT_NE(bed, nullptr);
+	EXPECT_EQ(bed->category, ItemCategory::Decoration);
+	EXPECT_EQ(bed->max_stack, 1);
+	EXPECT_FALSE(bed->is_sellable());
+	EXPECT_FALSE(bed->is_discardable());
 
 	const auto *strawberry = find_crop("strawberry");
 	ASSERT_NE(strawberry, nullptr);
@@ -139,14 +148,12 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 
 TEST(TomlGameDataLoaderTest, RejectsUnknownItemCategories)
 {
-	const TempGameData file{
-		"sv_game_data_bad_category.toml",
-		"version = 1\n"
-		"[[items]]\n"
-		"id = \"bad\"\n"
-		"name = \"Bad\"\n"
-		"category = \"unknown\"\n"
-	};
+	const TempGameData file{ "sv_game_data_bad_category.toml",
+				 "version = 1\n"
+				 "[[items]]\n"
+				 "id = \"bad\"\n"
+				 "name = \"Bad\"\n"
+				 "category = \"unknown\"\n" };
 	TomlGameDataLoader loader;
 
 	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
@@ -154,12 +161,10 @@ TEST(TomlGameDataLoaderTest, RejectsUnknownItemCategories)
 
 TEST(TomlGameDataLoaderTest, RejectsMissingRequiredItemFields)
 {
-	const TempGameData file{
-		"sv_game_data_missing_id.toml",
-		"version = 1\n"
-		"[[items]]\n"
-		"name = \"No ID\"\n"
-	};
+	const TempGameData file{ "sv_game_data_missing_id.toml",
+				 "version = 1\n"
+				 "[[items]]\n"
+				 "name = \"No ID\"\n" };
 	TomlGameDataLoader loader;
 
 	EXPECT_THROW((void)loader.load(file.path()), ConfigError);

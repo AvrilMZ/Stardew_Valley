@@ -7,7 +7,6 @@
 #include <toml++/toml.hpp>
 
 #include <cstdint>
-#include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -16,8 +15,7 @@
 
 namespace infrastructure::config
 {
-domain::config::GameData
-TomlGameDataLoader::load(const std::string &path) const
+domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 {
 	toml::table root;
 	try {
@@ -73,29 +71,24 @@ TomlGameDataLoader::load(const std::string &path) const
 	return data;
 }
 
-domain::item::Item
-TomlGameDataLoader::parse_item(const toml::table &table,
-			       const std::string &path) const
+domain::item::Item TomlGameDataLoader::parse_item(const toml::table &table,
+						  const std::string &path) const
 {
 	domain::item::Item item;
-	item.id = core::ItemId{
-		require_string(table, "id", path, "items")
-	};
-	item.name = table["name"].value<std::string>().value_or(
-		item.id.value());
+	item.id = core::ItemId{ require_string(table, "id", path, "items") };
+	item.name =
+		table["name"].value<std::string>().value_or(item.id.value());
 
 	const auto category =
 		table["category"].value<std::string>().value_or("misc");
 	item.category = parse_category(category, path);
 
-	const auto max_stack =
-		table["maxStack"].value<std::int64_t>().value_or(99);
-	if (max_stack <= 0 ||
-	    max_stack > std::numeric_limits<std::uint16_t>::max()) {
+	const auto max_stack = table["maxStack"].value<std::int64_t>().value_or(
+		domain::item::MAX_STACK_SIZE);
+	if (max_stack <= 0 || max_stack > domain::item::MAX_STACK_SIZE) {
 		throw ConfigError(path + ": 'items." + item.id.value() +
 				  ".maxStack' debe estar entre 1 y " +
-				  std::to_string(
-					  std::numeric_limits<std::uint16_t>::max()));
+				  std::to_string(domain::item::MAX_STACK_SIZE));
 	}
 	item.max_stack = static_cast<std::uint16_t>(max_stack);
 
@@ -108,6 +101,8 @@ TomlGameDataLoader::parse_item(const toml::table &table,
 
 	item.usable = table["usable"].value<bool>().value_or(false);
 	item.consumable = table["consumable"].value<bool>().value_or(false);
+	item.sellable = table["sellable"].value<bool>().value_or(true);
+	item.discardable = table["discardable"].value<bool>().value_or(true);
 
 	return item;
 }
@@ -118,26 +113,20 @@ TomlGameDataLoader::parse_crop(const toml::table &table,
 {
 	domain::config::Crop crop;
 	crop.id = require_string(table, "id", path, "crops");
-	crop.seed_id =
-		core::ItemId{ require_string(table, "seedId", path,
-					     "crops." + crop.id) };
-	crop.product_id =
-		core::ItemId{ require_string(table, "productId", path,
-					     "crops." + crop.id) };
-	crop.growth_days =
-		static_cast<std::int32_t>(
-			table["growthDays"].value<std::int64_t>().value_or(0));
+	crop.seed_id = core::ItemId{ require_string(table, "seedId", path,
+						    "crops." + crop.id) };
+	crop.product_id = core::ItemId{ require_string(table, "productId", path,
+						       "crops." + crop.id) };
+	crop.growth_days = static_cast<std::int32_t>(
+		table["growthDays"].value<std::int64_t>().value_or(0));
 	crop.waterings_per_day = static_cast<std::int32_t>(
 		table["wateringsPerDay"].value<std::int64_t>().value_or(0));
-	crop.regrow_days =
-		static_cast<std::int32_t>(
-			table["regrowDays"].value<std::int64_t>().value_or(0));
-	crop.regrow_yield =
-		static_cast<std::int32_t>(
-			table["regrowYield"].value<std::int64_t>().value_or(0));
+	crop.regrow_days = static_cast<std::int32_t>(
+		table["regrowDays"].value<std::int64_t>().value_or(0));
+	crop.regrow_yield = static_cast<std::int32_t>(
+		table["regrowYield"].value<std::int64_t>().value_or(0));
 	crop.tolerates_skipped_watering =
-		table["toleratesSkippedWatering"].value<bool>().value_or(
-			false);
+		table["toleratesSkippedWatering"].value<bool>().value_or(false);
 	crop.notes = table["notes"].value<std::string>().value_or("");
 	return crop;
 }
@@ -148,11 +137,10 @@ TomlGameDataLoader::parse_animal(const toml::table &table,
 {
 	domain::config::Animal animal;
 	animal.id = require_string(table, "id", path, "animals");
-	animal.name = require_string(table, "name", path,
-				     "animals." + animal.id);
-	animal.product_id =
-		core::ItemId{ require_string(table, "productId", path,
-					     "animals." + animal.id) };
+	animal.name =
+		require_string(table, "name", path, "animals." + animal.id);
+	animal.product_id = core::ItemId{ require_string(
+		table, "productId", path, "animals." + animal.id) };
 	animal.requires_interaction =
 		table["requiresInteraction"].value<bool>().value_or(false);
 	animal.interaction_name =
@@ -197,17 +185,14 @@ TomlGameDataLoader::parse_category(const std::string_view value,
 			  std::string{ value } + "'");
 }
 
-std::string
-TomlGameDataLoader::require_string(const toml::table &table,
-				   const std::string_view key,
-				   const std::string &path,
-				   const std::string_view context) const
+std::string TomlGameDataLoader::require_string(
+	const toml::table &table, const std::string_view key,
+	const std::string &path, const std::string_view context) const
 {
 	const auto value = table[key].value<std::string>();
 	if (!value || value->empty()) {
-		throw ConfigError(path + ": '" + std::string{ context } +
-				  "." + std::string{ key } +
-				  "' es obligatorio");
+		throw ConfigError(path + ": '" + std::string{ context } + "." +
+				  std::string{ key } + "' es obligatorio");
 	}
 	return *value;
 }

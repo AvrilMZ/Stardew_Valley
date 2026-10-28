@@ -22,6 +22,11 @@ const std::unordered_map<uint16_t, Player> &PlayerManager::get_all() const
 	return players;
 }
 
+bool PlayerManager::has_local() const
+{
+	return players.find(local_id) != players.end();
+}
+
 const Player &PlayerManager::get_local() const
 {
 	return players.at(local_id);

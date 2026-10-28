@@ -1,28 +1,33 @@
 #ifndef __WORLD_VIEW_H__
 #define __WORLD_VIEW_H__
 
-#include <cstdlib>
 #include <SDL2pp/SDL2pp.hh>
+#include <SDL2/SDL_image.h>
 #include <SDL2/SDL.h>
+#include <cstdint>
 #include <vector>
 
-#include "../model/world_state.h"
-#include "animation/animation.h"
+#include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
-#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
+
+#include "player_view.h"
+#include "render/camera.h"
+#include "render/z_renderer.h"
 
 class WorldView {
     private:
-	using PlayerState = Protocol::Server::Message::SnapDTO::PlayerState;
-
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
 
 	TextureManager texture_manager;
-	Animation farmer_walk;
+	ZRenderer z_renderer;
+	Camera camera;
+	PlayerView player_view;
+
+	void follow_local_player(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
@@ -31,8 +36,7 @@ class WorldView {
 	explicit WorldView(const WindowConfig &config);
 
 	void set_fullscreen(bool on);
-
-	void draw_farmer(int x, int y, int col, int row);
+	void render(const WorldState &state, uint64_t it);
 
 	~WorldView() = default;
 };

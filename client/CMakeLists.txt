@@ -19,6 +19,10 @@ target_sources(sv_client
         src/controller/net/client_sender.cpp
         src/controller/net/client_receiver.cpp
 
+        src/view/player_view.cpp
+        src/view/render/camera.cpp
+        src/view/render/z_renderer.cpp
+
 	PUBLIC
         src/client.h
         src/asset_paths.h
@@ -37,6 +41,10 @@ target_sources(sv_client
         src/controller/net/client_protocol.h
         src/controller/net/client_sender.h
         src/controller/net/client_receiver.h
+
+        src/view/player_view.h
+        src/view/render/camera.h
+        src/view/render/z_renderer.h
 )
 
 target_link_libraries(sv_client

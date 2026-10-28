@@ -57,7 +57,7 @@ void Client::run()
 	GameController controller(commands);
 	ConstantRateLoop loop(FPS);
 	bool exit = false;
-	// uint64_t it = 1;
+	uint64_t it = 1;
 
 	while (not exit && receiver.is_alive()) {
 		SDL_Event event;
@@ -67,7 +67,8 @@ void Client::run()
 		}
 
 		process_server_messages(); // update_state_from_server()
-		// it = loop.sleep_until_next_frame();
+		world_view.render(world_state, it);
+		it = loop.sleep_until_next_frame();
 	}
 }
 

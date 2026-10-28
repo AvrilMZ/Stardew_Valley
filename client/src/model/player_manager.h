@@ -18,6 +18,7 @@ class PlayerManager {
     public:
 	PlayerManager() = default;
 
+	bool has_local() const;
 	void set_local(uint16_t id);
 
 	void update(uint16_t id, float x, float y, Direction dir, bool moving);

@@ -67,13 +67,13 @@ void GameLoop::send_world_snapshot_to_all_players() const
 {
 	std::vector<PlayerState> player_states;
 	for (const auto *player : players_.all()) {
-		PlayerState player_state{
-			player->get_id().value(),
-			static_cast<uint16_t>(
-				player->get_position().coordinate.x),
-			static_cast<uint16_t>(
-				player->get_position().coordinate.y)
-		};
+		core::Direction serv_direction =
+			player->get_movement().direction;
+		PlayerState player_state{ player->get_id().value(),
+					  player->get_position().coordinate,
+					  static_cast<Direction>(
+						  serv_direction),
+					  player->get_movement().is_moving };
 		player_states.push_back(player_state);
 	}
 	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));

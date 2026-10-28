@@ -54,7 +54,7 @@ void Client::run()
 				players = world_snapshot.get_players();
 			}
 		}
-		world_view.render(it, true, players);
+		world_view.render(it, players);
 		it = loop.sleep_until_next_frame();
 	}
 }

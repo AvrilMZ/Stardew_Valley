@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "player_manager.h"
 
 void PlayerManager::set_local(uint16_t id)
@@ -15,6 +17,18 @@ void PlayerManager::update(uint16_t id, float x, float y, Direction dir,
 void PlayerManager::remove(uint16_t id)
 {
 	players.erase(id);
+}
+
+void PlayerManager::remove_missing(const std::vector<uint16_t> &present)
+{
+	for (auto it = players.begin(); it != players.end();) {
+		bool still_connected = std::find(present.begin(), present.end(),
+						 it->first) != present.end();
+		if (still_connected)
+			++it;
+		else
+			it = players.erase(it);
+	}
 }
 
 const std::unordered_map<uint16_t, Player> &PlayerManager::get_all() const

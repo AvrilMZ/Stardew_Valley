@@ -31,6 +31,7 @@ Client::Client(const char *hostname, const char *servname)
 {
 }
 
+// TODO: Mudar a un handler
 void Client::process_server_messages()
 {
 	std::shared_ptr<ServerMsg> msg;
@@ -39,17 +40,25 @@ void Client::process_server_messages()
 		    Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);
+
+			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {
 				world_state.players().update(
 					p.id, to_tiles(p.coordinate.x),
 					to_tiles(p.coordinate.y), p.direction,
 					p.is_moving);
+				present.push_back(p.id);
 			}
 		} else if (msg->get_opcode() == Opcode::PLAYER_INVENTORY) {
-			const auto &inv =
+			const auto &message =
 				static_cast<const PlayerInventory &>(*msg);
-			(void)inv; // BORRAR DESPUÉS !!! lo dejo para que no falle la compilación
-			// TODO: manejo correcto de inventario
+			Inventory &inventory = world_state.inventory();
+			const auto &slots = message.get_inventory();
+			for (std::size_t i = 0;
+			     i < slots.size() && i < inventory.size(); ++i)
+				inventory.set_slot(i, slots[i].name,
+						   slots[i].quantity);
+			inventory.select(message.get_selected_slot());
 		}
 	}
 }

@@ -51,8 +51,7 @@ void WorldView::follow_local_player(const WorldState &state)
 
 void WorldView::render(const WorldState &state, uint64_t it)
 {
-	renderer.SetDrawColor(52, 92, 36, 255);
-	renderer.Clear(); // clear_display
+	renderer.Clear();
 
 	player_view.update(state.players(), it);
 	follow_local_player(state);

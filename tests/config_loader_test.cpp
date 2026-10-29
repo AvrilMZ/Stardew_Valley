@@ -52,11 +52,14 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(config.version, 1);
 	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
 	EXPECT_EQ(config.game.max_players, 4U);
-	EXPECT_EQ(config.game.tick_rate, 20U);
+	EXPECT_EQ(config.game.tick_rate, 30U);
 
 	EXPECT_EQ(config.player.initial_health, 100);
 	EXPECT_EQ(config.player.initial_energy, 100);
+	EXPECT_EQ(config.player.initial_gold_min, 0);
+	EXPECT_EQ(config.player.initial_gold_max, 100);
 	EXPECT_EQ(config.player.weapon_damage, 10);
+	EXPECT_DOUBLE_EQ(config.player.move_speed_tiles_per_second, 4.0);
 
 	const auto coal = config.prices.materials.at("coal");
 	EXPECT_EQ(coal.buy, 10);
@@ -100,11 +103,27 @@ TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
 
 	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
 	EXPECT_EQ(config.game.max_players, 4U);
-	EXPECT_EQ(config.game.tick_rate, 20U);
+	EXPECT_EQ(config.game.tick_rate, 30U);
 	EXPECT_EQ(config.player.initial_health, 100);
+	EXPECT_EQ(config.player.initial_gold_min, 0);
+	EXPECT_EQ(config.player.initial_gold_max, 100);
 	EXPECT_EQ(config.player.weapon_damage, 10);
+	EXPECT_DOUBLE_EQ(config.player.move_speed_tiles_per_second, 4.0);
 	EXPECT_TRUE(config.prices.materials.empty());
 	EXPECT_TRUE(config.enemies.empty());
+}
+
+TEST(TomlConfigLoaderTest, RejectsInvalidInitialGoldRange)
+{
+	const TempConfig file{ "sv_config_invalid_gold_range.toml",
+			       "version = 1\n"
+			       "[player]\n"
+			       "initial_gold_min = 10\n"
+			       "initial_gold_max = 5\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()),
+		     infrastructure::config::ConfigError);
 }
 
 TEST(TomlConfigLoaderTest, RejectsInvalidDaySpeed)

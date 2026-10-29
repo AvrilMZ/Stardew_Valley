@@ -15,6 +15,8 @@ set(PROJECT_SOURCES
 	options_panel.cpp
 	world.h
 	world.cpp
+	world_serializer.h
+	world_serializer.cpp
 	resources.qrc
 )
 

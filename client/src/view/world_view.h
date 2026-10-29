@@ -1,34 +1,44 @@
 #ifndef __WORLD_VIEW_H__
 #define __WORLD_VIEW_H__
 
-#include <cstdlib>
-#include <SDL2pp/SDL2pp.hh>
-#include <SDL2/SDL.h>
+#include <cstdint>
 
-#include "animation/animation.h"
+#include <SDL2pp/SDL2pp.hh>
+
+#include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
 
+#include "HUD/hotbar_view.h"
+#include "map_view.h"
+#include "player_view.h"
+#include "render/camera.h"
+#include "render/z_renderer.h"
+
 class WorldView {
     private:
-	WorldView(const WorldView &) = delete;
-	WorldView &operator=(const WorldView &) = delete;
-
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
 
 	TextureManager texture_manager;
-	Animation farmer_walk;
+	ZRenderer z_renderer;
+	Camera camera;
+	MapView map_view;
+	PlayerView player_view;
+	HotbarView hotbar_view;
+
+	void follow_local_player(const WorldState &state);
+
+	WorldView(const WorldView &) = delete;
+	WorldView &operator=(const WorldView &) = delete;
 
     public:
 	explicit WorldView(const WindowConfig &config);
 
 	void set_fullscreen(bool on);
-
-	void draw_farmer(int x, int y, int col, int row);
-	void render(uint64_t it, bool moving);
+	void render(const WorldState &state, uint64_t it);
 
 	~WorldView() = default;
 };

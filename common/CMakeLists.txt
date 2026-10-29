@@ -7,6 +7,8 @@ target_sources(sv_common
         protocol/client/message/msg_move.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
+        protocol/server/message/msg_player_inventory.cpp
+        protocol/server/message/msg_world_snapshot.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
@@ -24,7 +26,9 @@ target_sources(sv_common
         protocol/client/message/msg_move.h
         protocol/client/message/msg_move_stop.h
         protocol/server/message/message.h
-        protocol/server/message/msg_chat_update.h        
+        protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_player_inventory.h
+        protocol/server/message/msg_world_snapshot.h
         liberror.h
         queue.h
         resolver.h

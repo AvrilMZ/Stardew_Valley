@@ -21,6 +21,8 @@ class Move : public IMessage {
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<Move> deserialize(Socket &skt);
+
+	Direction get_direction() const;
 };
 
 } // namespace Protocol::Client::Message

@@ -7,19 +7,19 @@
 #include "common/queue.h"
 
 void ClientsMonitor::add_client_queue(
-	uint16_t client_id, Queue<std::shared_ptr<ServerMsg> > &new_queue)
+	core::PlayerId client_id, Queue<std::shared_ptr<ServerMsg> > &new_queue)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	client_queues[client_id] = &new_queue;
 }
 
-void ClientsMonitor::remove_client_queue(uint16_t client_id)
+void ClientsMonitor::remove_client_queue(core::PlayerId client_id)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	client_queues.erase(client_id);
 }
 
-void ClientsMonitor::send_to(uint16_t client_id,
+void ClientsMonitor::send_to(core::PlayerId client_id,
 			     const std::shared_ptr<ServerMsg> &msg)
 {
 	std::lock_guard<std::mutex> lock(mtx);

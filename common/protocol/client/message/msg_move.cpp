@@ -29,4 +29,9 @@ std::unique_ptr<Move> Move::deserialize(Socket &skt)
 	return std::make_unique<Move>(direction);
 }
 
+Direction Move::get_direction() const
+{
+	return direction;
+}
+
 }

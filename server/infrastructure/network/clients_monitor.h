@@ -9,6 +9,7 @@
 #include "server_protocol.h"
 #include "common/queue.h"
 #include "common/protocol/server/message/message.h"
+#include "server/core/types.h"
 
 class ClientsMonitor {
     public:
@@ -18,19 +19,20 @@ class ClientsMonitor {
 	 * Registra la cola de mensajes de un cliente.
 	 * Asocia el ID del cliente con su cola de mensajes correspondiente.
 	 */
-	void add_client_queue(uint16_t client_id,
+	void add_client_queue(core::PlayerId client_id,
 			      Queue<std::shared_ptr<ServerMsg> > &new_queue);
 
 	/*
 	 * Elimina el registro de la cola de mensajes de un cliente.
 	 */
-	void remove_client_queue(uint16_t client_id);
+	void remove_client_queue(core::PlayerId client_id);
 
 	/*
 	 * Envía un mensaje específico a un cliente determinado.
 	 * El mensaje se encola en la cola asociada al ID del cliente.
 	 */
-	void send_to(uint16_t client_id, const std::shared_ptr<ServerMsg> &msg);
+	void send_to(core::PlayerId client_id,
+		     const std::shared_ptr<ServerMsg> &msg);
 
 	/*
 	 * Envía un mensaje a todos los clientes conectados actualmente.
@@ -43,11 +45,11 @@ class ClientsMonitor {
 	 *
 	 * Devuelve una lista con los IDs de los clientes conectados.
 	 */
-	// std::list<uint16_t> get_connected_clients_ids();    TO-DO (si se necesita)
+	// std::list<core::PlayerId> get_connected_clients_ids();    TO-DO (si se necesita)
 
     private:
 	std::mutex mtx;
-	std::unordered_map<uint16_t, Queue<std::shared_ptr<ServerMsg> > *>
+	std::unordered_map<core::PlayerId, Queue<std::shared_ptr<ServerMsg> > *>
 		client_queues; // client_id, client queues
 };
 

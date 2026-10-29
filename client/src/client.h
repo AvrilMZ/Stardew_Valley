@@ -5,10 +5,11 @@
 
 #include "common/queue.h"
 #include "common/socket.h"
-#include "client/src/controller/net/client_protocol.h"
-#include "client/src/controller/net/client_sender.h"
-#include "client/src/controller/net/client_receiver.h"
+#include "controller/net/client_protocol.h"
+#include "controller/net/client_sender.h"
+#include "controller/net/client_receiver.h"
 
+#include "model/world_state.h"
 #include "view/SDL/window_config.h"
 
 class Client {
@@ -26,6 +27,9 @@ class Client {
 	ClientReceiver receiver;
 
 	WindowConfig config;
+	WorldState world_state;
+
+	void process_server_messages();
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;

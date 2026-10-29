@@ -4,21 +4,30 @@
 
 #ifndef STARDEW_VALLEY_PLAYER_MANAGER_H
 #define STARDEW_VALLEY_PLAYER_MANAGER_H
+#include "server/application/player/player_initializer.h"
 #include "server/application/ports/i_player_manager.h"
-
-#include <memory>
+#include "server/core/types.h"
+#include "server/domain/world/world.h"
 
 namespace application::player
 {
-class PlayerManager final : public ports::IPlayerManager{
-public:
-	domain::player::Player& add(core::PlayerId id, std::string name) override;
-	void remove(core::PlayerId id) override;
-	domain::player::Player* find(core::PlayerId id) override;
-	std::vector<domain::player::Player*> all() override;
+class PlayerManager final : public ports::IPlayerManager {
+    public:
+	PlayerManager(domain::world::World &world,
+		      PlayerInitializer &initializer);
 
-private:
-	std::unordered_map<core::PlayerId, std::unique_ptr<domain::player::Player>> players_;
+	domain::player::Player &add(core::PlayerId id,
+				    std::string name) override;
+	void remove(core::PlayerId id) override;
+	domain::player::Player *find(core::PlayerId id) override;
+	std::vector<domain::player::Player *> all() override;
+
+    private:
+	void place_starting_bed(domain::player::Player &player);
+
+	domain::world::World &world_;
+	PlayerInitializer &initializer_;
+	core::PlaceableId next_placeable_id_{ 1 };
 };
 } // namespace application::player
 

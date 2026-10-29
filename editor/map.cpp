@@ -85,3 +85,22 @@ const std::vector<std::vector<Tile> > &Map::getTiles() const
 {
 	return tiles;
 }
+
+void Map::addEntity(int x, int y, Tile tile)
+{
+	validPos(x, y);
+	int entityWidth = tile.spriteWidth / 16;
+	int entityHeight = tile.spriteHeight / 16;
+	if (entityWidth <= 0 || entityHeight <= 0 || x + entityWidth > width ||
+	    y + entityHeight > height) {
+		throw std::out_of_range(
+			"La entidad excede los límites del mapa.");
+	}
+	tile.layer = TileLayer::Entity;
+	entities.push_back({ tile, x, y });
+}
+
+const std::vector<MapEntity> &Map::getEntities() const
+{
+	return entities;
+}

@@ -48,6 +48,8 @@ std::string tilesetToString(TilesetType value)
 		return "FarmGround";
 	case TilesetType::FarmEnvironment:
 		return "FarmEnvironment";
+	case TilesetType::Cabins:
+		return "Cabins";
 	case TilesetType::Interior:
 		return "Interior";
 	case TilesetType::Town:
@@ -65,6 +67,9 @@ TilesetType stringToTileset(const std::string &value)
 	}
 	if (value == "FarmEnvironment") {
 		return TilesetType::FarmEnvironment;
+	}
+	if (value == "Cabins") {
+		return TilesetType::Cabins;
 	}
 	if (value == "Interior") {
 		return TilesetType::Interior;

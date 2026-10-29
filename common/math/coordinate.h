@@ -15,8 +15,13 @@ struct Coordinate {
 
 	Coordinate(const int coord_x, const int coord_y)
 		: x(coord_x)
-		, y(coord_y) {};
+		, y(coord_y)
+	{
+	}
+
+	bool operator==(const Coordinate &) const = default;
 };
+
 } // namespace math
 
 #endif //STARDEW_VALLEY_COORDINATE_H

@@ -8,9 +8,9 @@
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
-#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
+#include "common/protocol/server/message/dto/player_state_dto.h"
 
-using Protocol::Server::Message::SnapDTO::PlayerState;
+using Protocol::Server::Message::DTO::PlayerState;
 
 namespace infrastructure::game
 {

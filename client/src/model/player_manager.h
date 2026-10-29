@@ -23,6 +23,7 @@ class PlayerManager {
 
 	void update(uint16_t id, float x, float y, Direction dir, bool moving);
 	void remove(uint16_t id);
+	void remove_missing(const std::vector<uint16_t> &present);
 
 	const std::unordered_map<uint16_t, Player> &get_all() const;
 	const Player &get_local() const;

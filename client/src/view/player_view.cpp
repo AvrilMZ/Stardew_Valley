@@ -24,8 +24,8 @@ static SDL2pp::Rect world_rect(const Player &player)
 	const SpriteLayout &l = farmer_layout;
 	int w = l.frame_w * SCALE;
 	int h = l.frame_h * SCALE;
-	int feet_x = tiles_to_px(player.get_x());
-	int feet_y = tiles_to_px(player.get_y());
+	int feet_x = feet_x_px(player.get_x());
+	int feet_y = feet_y_px(player.get_y());
 	return SDL2pp::Rect(feet_x - w / 2, feet_y - h, w, h);
 }
 

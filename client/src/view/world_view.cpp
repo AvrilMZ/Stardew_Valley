@@ -23,10 +23,14 @@ WorldView::WorldView(const WindowConfig &config)
 	, texture_manager(renderer)
 	, z_renderer(renderer, texture_manager)
 	, camera(config.width, config.height)
+	, map_view(renderer, texture_manager)
+	, hotbar_view(renderer, texture_manager, config.width, config.height)
 {
-	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
-
 	texture_manager.get(FARMER_SHEET);
+	texture_manager.get(GROUND_TILESET);
+	texture_manager.get(TOOLS_SHEET);
+
+	camera.set_map_size(map_view.width_px(), map_view.height_px());
 	window.Show();
 }
 
@@ -37,25 +41,27 @@ void WorldView::set_fullscreen(bool on)
 
 void WorldView::follow_local_player(const WorldState &state)
 {
-	// TODO: ver como hacer el refactor para evitar este checkeo
+	// TODO: corregir para evitar este checkeo
 	if (!state.players().has_local())
 		return;
 
 	const Player &me = state.players().get_local();
-	camera.follow(tiles_to_px(me.get_x()), tiles_to_px(me.get_y()));
+	camera.follow(feet_x_px(me.get_x()), feet_y_px(me.get_y()));
 }
 
 void WorldView::render(const WorldState &state, uint64_t it)
 {
-	renderer.SetDrawColor(52, 92, 36, 255);
 	renderer.Clear();
 
 	player_view.update(state.players(), it);
 	follow_local_player(state);
+	map_view.draw(camera);
 
 	std::vector<RenderItem> items;
 	player_view.collect(state.players(), camera, items);
 	z_renderer.render_in_z_order(items, camera);
+
+	hotbar_view.draw(state.inventory()); // HUD last
 
 	renderer.Present();
 }

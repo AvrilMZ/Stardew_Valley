@@ -10,7 +10,7 @@
 #include "common/queue.h"
 #include "client/src/controller/net/client_protocol.h"
 
-// Turns the movement keys into MoveCommands and pushes them to the queue.
+// Turns the movement keys into Move and StopMove commands and pushes them into the queue.
 class MovementController {
     private:
 	using ClientMsg = ClientProtocol::ClientMsg;

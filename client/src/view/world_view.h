@@ -9,6 +9,8 @@
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
 
+#include "HUD/hotbar_view.h"
+#include "map_view.h"
 #include "player_view.h"
 #include "render/camera.h"
 #include "render/z_renderer.h"
@@ -23,7 +25,9 @@ class WorldView {
 	TextureManager texture_manager;
 	ZRenderer z_renderer;
 	Camera camera;
+	MapView map_view;
 	PlayerView player_view;
+	HotbarView hotbar_view;
 
 	void follow_local_player(const WorldState &state);
 

@@ -8,6 +8,7 @@ target_sources(sv_client
 
         src/model/world_state.cpp
         src/model/player_manager.cpp
+        src/model/inventory.cpp
 
         src/view/world_view.cpp
         src/view/animation/animation.cpp
@@ -20,6 +21,8 @@ target_sources(sv_client
         src/controller/net/client_receiver.cpp
 
         src/view/player_view.cpp
+        src/view/map_view.cpp
+        src/view/HUD/hotbar_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
 
@@ -29,6 +32,7 @@ target_sources(sv_client
 
         src/model/world_state.h
         src/model/player_manager.h
+        src/model/inventory.h
 
         src/view/world_view.h
         src/view/animation/animation.h
@@ -43,6 +47,8 @@ target_sources(sv_client
         src/controller/net/client_receiver.h
 
         src/view/player_view.h
+        src/view/map_view.h
+        src/view/HUD/hotbar_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
 )
@@ -56,4 +62,3 @@ target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOUR
 if(SV_USER_MODE)
     target_compile_definitions(sv_client PRIVATE USER_MODE)
 endif()
-

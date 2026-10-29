@@ -28,8 +28,8 @@ struct Tile {
 	GroundType ground = GroundType::Grass;
 	TilesetType tileset = TilesetType::FarmGround;
 	TileLayer layer = TileLayer::Ground;
-	int spriteX;
-	int spriteY;
+	int spriteX = 0;
+	int spriteY = 0;
 	int spriteWidth = 16;
 	int spriteHeight = 16;
 };

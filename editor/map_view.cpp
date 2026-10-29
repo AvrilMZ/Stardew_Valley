@@ -111,7 +111,8 @@ const QPixmap *MapView::getSprite(Tile &tile) const
 void MapView::addSprite(const Tile &tile, const QPixmap &pixMap)
 {
 	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
-	sprites.emplace(key, pixMap);
+	sprites.insert_or_assign(key, pixMap);
+	refresh();
 }
 
 void MapView::refresh()

@@ -1,0 +1,33 @@
+#include "player_manager.h"
+
+void PlayerManager::set_local(uint16_t id)
+{
+	local_id = id;
+}
+
+void PlayerManager::update(uint16_t id, float x, float y, Direction dir,
+			   bool moving)
+{
+	auto [it, inserted] = players.try_emplace(id, x, y);
+	it->second.update(x, y, dir, moving);
+}
+
+void PlayerManager::remove(uint16_t id)
+{
+	players.erase(id);
+}
+
+const std::unordered_map<uint16_t, Player> &PlayerManager::get_all() const
+{
+	return players;
+}
+
+bool PlayerManager::has_local() const
+{
+	return players.find(local_id) != players.end();
+}
+
+const Player &PlayerManager::get_local() const
+{
+	return players.at(local_id);
+}

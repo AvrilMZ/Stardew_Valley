@@ -3,7 +3,7 @@
 
 #include "common/direction.h"
 
-// Client-side of a player's state, as the server sent it.
+// Client-side of a player's state received from the server.
 // Stores what has to be drawn.
 class Player {
     private:

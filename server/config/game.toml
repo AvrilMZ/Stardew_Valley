@@ -30,7 +30,7 @@ day_speed = "medium"
 max_players = 4
 
 # Tick rate del game loop (Hz)
-tick_rate        = 20
+tick_rate        = 30
 
 
 # ─── Precios ────────────────────────────────────────────────

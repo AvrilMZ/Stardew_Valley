@@ -11,10 +11,12 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
+#include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::PlayerInventory;
 
 static float to_tiles(int server_units)
 {
@@ -33,15 +35,21 @@ void Client::process_server_messages()
 {
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
-		if (msg->get_opcode() != Opcode::WORLD_SNAPSHOT)
-			continue;
-
-		const auto &snapshot = static_cast<const WorldSnapshot &>(*msg);
-		for (const auto &p : snapshot.get_players()) {
-			world_state.players().update(p.id,
-						     to_tiles(p.coordinate.x),
-						     to_tiles(p.coordinate.y),
-						     p.direction, p.is_moving);
+		if (msg->get_opcode() ==
+		    Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
+			const auto &snapshot =
+				static_cast<const WorldSnapshot &>(*msg);
+			for (const auto &p : snapshot.get_players()) {
+				world_state.players().update(
+					p.id, to_tiles(p.coordinate.x),
+					to_tiles(p.coordinate.y), p.direction,
+					p.is_moving);
+			}
+		} else if (msg->get_opcode() == Opcode::PLAYER_INVENTORY) {
+			const auto &inv =
+				static_cast<const PlayerInventory &>(*msg);
+			(void)inv; // BORRAR DESPUÉS !!! lo dejo para que no falle la compilación
+			// TODO: manejo correcto de inventario
 		}
 	}
 }

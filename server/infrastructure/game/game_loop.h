@@ -8,7 +8,7 @@
 #include "common/queue.h"
 #include "common/constant_rate_loop.h"
 #include "common/thread.h"
-#include "common/protocol/server/message/msg_world_snapshot.h"
+#include "server/domain/player/player.h"
 #include "server/application/client_request.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
@@ -24,7 +24,7 @@ namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
-	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
+	using Player = domain::player::Player;
 
 	ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
@@ -37,6 +37,7 @@ class GameLoop : public Thread {
 
 	void process_requests();
 	void send_world_snapshot_to_all_players() const;
+	void send_inventory_update(const Player &player) const;
 
     public:
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,

@@ -38,7 +38,7 @@ struct GameConfig {
 	struct Game {
 		DaySpeed day_speed{ DaySpeed::Medium };
 		std::uint32_t max_players{ 4 };
-		std::uint32_t tick_rate{ 20 };
+		std::uint32_t tick_rate{ 30 };
 	} game;
 
 	struct Prices {

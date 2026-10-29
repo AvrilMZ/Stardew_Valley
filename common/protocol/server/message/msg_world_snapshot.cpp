@@ -33,7 +33,7 @@ std::unique_ptr<WorldSnapshot> WorldSnapshot::deserialize(Socket &skt)
 	return std::make_unique<WorldSnapshot>(match_players);
 }
 
-const std::vector<SnapDTO::PlayerState> &WorldSnapshot::get_players() const
+const std::vector<DTO::PlayerState> &WorldSnapshot::get_players() const
 {
 	return match_players;
 }

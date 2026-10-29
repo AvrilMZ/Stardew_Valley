@@ -21,9 +21,12 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 	       domain::config::GameData loaded_game_data)
 	: monitor()
 	, world(config.player.move_speed_tiles_per_second)
-	, players(world)
 	, game_data(std::move(loaded_game_data))
 	, items(game_data.items)
+	, initializer(items, game_data.starting_items,
+		      config.player.initial_gold_min,
+		      config.player.initial_gold_max)
+	, players(world, initializer)
 	, loop(monitor, world, players, items, config.game.tick_rate)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {

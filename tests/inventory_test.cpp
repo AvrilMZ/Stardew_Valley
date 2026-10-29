@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
+#include <string>
 
 using domain::inventory::Inventory;
 using domain::inventory::InventorySlot;
@@ -89,6 +90,31 @@ TEST(InventoryTest, MergesSameItemRespectingMaxStack)
 
 	EXPECT_FALSE(inventory.move(1, 0));
 	EXPECT_EQ(inventory.at(1).quantity, 4);
+}
+
+TEST(InventoryTest, HoldsAtMostNineDistinctStacks)
+{
+	Inventory inventory{ domain::inventory::HOTBAR_SLOTS };
+
+	for (std::size_t i = 0; i < domain::inventory::HOTBAR_SLOTS; ++i) {
+		const core::ItemId id{ "item_" + std::to_string(i) };
+		EXPECT_EQ(inventory.add(ItemStack{ id, 1 }, 1), 0);
+	}
+
+	const core::ItemId extra{ "item_extra" };
+	EXPECT_EQ(inventory.add(ItemStack{ extra, 1 }, 1), 1);
+	EXPECT_EQ(inventory.count(extra), 0);
+}
+
+TEST(InventoryTest, CapsStacksAtFiftyUnits)
+{
+	Inventory inventory{ 2 };
+
+	EXPECT_EQ(inventory.add(ItemStack{ ITEM_A, 51 }, 99), 0);
+	EXPECT_EQ(inventory.at(0).quantity, domain::item::MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(0).max_stack, domain::item::MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(1).quantity, 1);
+	EXPECT_EQ(inventory.count(ITEM_A), 51);
 }
 
 TEST(InventoryTest, RejectsInvalidCapacityAndSlots)

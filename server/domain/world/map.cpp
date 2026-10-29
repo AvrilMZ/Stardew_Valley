@@ -15,10 +15,10 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 	, name_(name)
 	, width_(width)
 	, height_(height)
-	, tiles_(width > 0 && height > 0
-			 ? static_cast<std::size_t>(width) *
-				   static_cast<std::size_t>(height)
-			 : 0)
+	, tiles_(width > 0 && height > 0 ?
+			 static_cast<std::size_t>(width) *
+				 static_cast<std::size_t>(height) :
+			 0)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
@@ -26,59 +26,137 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 	}
 }
 
-core::MapId Map::get_id() const noexcept {
+core::MapId Map::get_id() const noexcept
+{
 	return id_;
 }
 
-std::string_view Map::get_name() const noexcept {
+std::string_view Map::get_name() const noexcept
+{
 	return name_;
 }
 
-int Map::get_width() const noexcept {
+int Map::get_width() const noexcept
+{
 	return width_;
 }
 
-int Map::get_height() const noexcept {
+int Map::get_height() const noexcept
+{
 	return height_;
 }
 
-bool Map::in_bounds(const math::Coordinate c) const noexcept {
+bool Map::in_bounds(const math::Coordinate c) const noexcept
+{
 	return c.x >= 0 && c.x < width_ && c.y >= 0 && c.y < height_;
 }
 
-const Tile* Map::tile_at(const math::Coordinate c) const noexcept {
+const Tile *Map::tile_at(const math::Coordinate c) const noexcept
+{
 	if (!in_bounds(c)) {
 		return nullptr;
 	}
 	return &tiles_[index(c)];
 }
 
-bool Map::is_walkable(const math::Coordinate c) const noexcept {
-	const auto* t = tile_at(c);
+bool Map::is_walkable(const math::Coordinate c) const noexcept
+{
+	const auto *t = tile_at(c);
 	return t != nullptr && t->properties.walkable;
 }
 
-void Map::set_tile(const math::Coordinate c, const Tile t) {
+void Map::set_tile(const math::Coordinate c, const Tile t)
+{
 	if (!in_bounds(c)) {
 		return;
 	}
 	tiles_[index(c)] = t;
 }
 
-std::optional<math::Coordinate> Map::get_spawn_position(const core::PlayerId id) const noexcept
+bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 {
-	if (const auto it = bed_of_player_.find(id); it != bed_of_player_.end()) {
-		const auto placeable_it = placeables_.find(it->second);
-		if (placeable_it == placeables_.end()) {
-			return std::nullopt;
-		}
-		// Si es `Bed` tengo get_spawn_position; si no no hay spawn
-		if (const auto* bed =
-			    dynamic_cast<const decoration::Bed*>(placeable_it->second.get())) {
-			return bed->get_spawn_position();
-		}
+	if (placeable == nullptr) {
+		return false;
 	}
-	return std::nullopt;
+
+	const auto id = placeable->get_id();
+	if (placeables_.find(id) != placeables_.end()) {
+		return false;
+	}
+
+	placeables_.emplace(id, std::move(placeable));
+	return true;
+}
+
+decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
+{
+	const auto it = placeables_.find(id);
+	return it == placeables_.end() ? nullptr : it->second.get();
+}
+
+const decoration::Placeable *
+Map::find_placeable(const core::PlaceableId id) const noexcept
+{
+	const auto it = placeables_.find(id);
+	return it == placeables_.end() ? nullptr : it->second.get();
+}
+
+std::size_t Map::placeable_count() const noexcept
+{
+	return placeables_.size();
+}
+
+bool Map::assign_bed(const core::PlayerId player_id,
+		     const core::PlaceableId bed_id)
+{
+	const auto it = placeables_.find(bed_id);
+	if (it == placeables_.end() || dynamic_cast<const decoration::Bed *>(
+					       it->second.get()) == nullptr) {
+		return false;
+	}
+
+	bed_of_player_[player_id] = bed_id;
+	return true;
+}
+
+decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
+{
+	const auto bed_it = bed_of_player_.find(player_id);
+	if (bed_it == bed_of_player_.end()) {
+		return nullptr;
+	}
+
+	const auto placeable_it = placeables_.find(bed_it->second);
+	if (placeable_it == placeables_.end()) {
+		return nullptr;
+	}
+	return dynamic_cast<decoration::Bed *>(placeable_it->second.get());
+}
+
+const decoration::Bed *
+Map::find_bed(const core::PlayerId player_id) const noexcept
+{
+	const auto bed_it = bed_of_player_.find(player_id);
+	if (bed_it == bed_of_player_.end()) {
+		return nullptr;
+	}
+
+	const auto placeable_it = placeables_.find(bed_it->second);
+	if (placeable_it == placeables_.end()) {
+		return nullptr;
+	}
+	return dynamic_cast<const decoration::Bed *>(
+		placeable_it->second.get());
+}
+
+std::optional<math::Coordinate>
+Map::get_spawn_position(const core::PlayerId id) const noexcept
+{
+	const auto *bed = find_bed(id);
+	if (bed == nullptr) {
+		return std::nullopt;
+	}
+	return bed->get_spawn_position();
 }
 
 std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
@@ -103,7 +181,8 @@ std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
 	return std::nullopt;
 }
 
-std::size_t Map::index(const math::Coordinate c) const noexcept {
+std::size_t Map::index(const math::Coordinate c) const noexcept
+{
 	return static_cast<std::size_t>(c.y) * width_ + c.x;
 }
 } // namespace domain::world

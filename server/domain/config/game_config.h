@@ -28,7 +28,8 @@ struct GameConfig {
 	struct Player {
 		std::int32_t initial_health{ 100 };
 		std::int32_t initial_energy{ 100 };
-		std::int32_t initial_gold{ 500 };
+		std::int32_t initial_gold_min{ 0 };
+		std::int32_t initial_gold_max{ 100 };
 		std::int32_t max_health{ 200 };
 		std::int32_t max_energy{ 200 };
 		std::int32_t weapon_damage{ 10 };

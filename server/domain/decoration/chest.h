@@ -12,7 +12,7 @@
 
 namespace domain::decoration
 {
-inline constexpr std::size_t CHEST_SLOTS = 27;
+inline constexpr std::size_t CHEST_SLOTS = 30;
 
 class Chest : public Placeable, public capabilities::IContainer {
     public:

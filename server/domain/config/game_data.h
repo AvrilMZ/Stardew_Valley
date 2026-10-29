@@ -48,6 +48,7 @@ struct Animal {
 struct GameData {
 	std::int32_t version{ 1 };
 	std::vector<domain::item::Item> items;
+	std::vector<core::ItemId> starting_items;
 	std::vector<Crop> crops;
 	std::vector<Animal> animals;
 };

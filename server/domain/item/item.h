@@ -12,6 +12,8 @@
 
 namespace domain::item
 {
+inline constexpr std::uint16_t MAX_STACK_SIZE = 50;
+
 enum class ItemCategory : std::uint8_t {
 	Tool,
 	Weapon,
@@ -28,9 +30,11 @@ struct Item {
 	core::ItemId id{};
 	std::string name;
 	ItemCategory category{ ItemCategory::Misc };
-	std::uint16_t max_stack{ 1 };
+	std::uint16_t max_stack{ MAX_STACK_SIZE };
 	bool usable{ false };
 	bool consumable{ false };
+	bool sellable{ true };
+	bool discardable{ true };
 
 	/**
 	 * @brief Item que crece a partir de una semilla.
@@ -45,6 +49,16 @@ struct Item {
 	[[nodiscard]] bool is_tool() const noexcept
 	{
 		return category == ItemCategory::Tool;
+	}
+
+	[[nodiscard]] bool is_sellable() const noexcept
+	{
+		return sellable && !is_tool();
+	}
+
+	[[nodiscard]] bool is_discardable() const noexcept
+	{
+		return discardable && !is_tool();
 	}
 
 	[[nodiscard]] bool is_stackable() const noexcept

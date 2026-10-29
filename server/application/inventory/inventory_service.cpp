@@ -44,7 +44,22 @@ std::uint16_t InventoryService::remove_item(const core::PlayerId player_id,
 		return 0;
 	}
 
-	return player->get_inventory().remove(slot, quantity);
+	auto &inventory = player->get_inventory();
+	if (slot >= inventory.capacity() || quantity == 0) {
+		return 0;
+	}
+
+	const auto &source = inventory.at(slot);
+	if (source.empty()) {
+		return 0;
+	}
+
+	const auto *definition = items_.find(source.id);
+	if (definition != nullptr && !definition->is_discardable()) {
+		return 0;
+	}
+
+	return inventory.remove(slot, quantity);
 }
 
 bool InventoryService::move_item(const core::PlayerId player_id,
@@ -147,6 +162,11 @@ InventoryService::drop_item(const core::PlayerId player_id,
 		return std::nullopt;
 	}
 
+	const auto *definition = items_.find(source.id);
+	if (definition != nullptr && !definition->is_discardable()) {
+		return std::nullopt;
+	}
+
 	const auto item_id = source.id;
 	const auto removed = inventory.remove(slot, quantity);
 	if (removed == 0) {
@@ -198,7 +218,7 @@ UseItemResult InventoryService::use_selected(const core::PlayerId player_id)
 	const auto quantity_before = selected->quantity;
 	result.remaining = quantity_before;
 
-	if (definition->consumable) {
+	if (definition->consumable && definition->is_discardable()) {
 		const auto consumed = player->get_inventory().remove(
 			player->get_selected_slot(), 1);
 		result.consumed = consumed == 1;

@@ -21,9 +21,11 @@ ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
 			throw std::invalid_argument(
 				"Un item no puede tener nombre vacío");
 		}
-		if (item.max_stack == 0) {
+		if (item.max_stack == 0 ||
+		    item.max_stack > domain::item::MAX_STACK_SIZE) {
 			throw std::invalid_argument(
-				"El stack máximo de un item debe ser mayor que cero");
+				"El stack máximo de un item debe estar entre 1 y " +
+				std::to_string(domain::item::MAX_STACK_SIZE));
 		}
 		if (items_.contains(item.id)) {
 			throw std::invalid_argument(

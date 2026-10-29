@@ -69,20 +69,25 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		return stack.quantity;
 	}
 
+	const auto stack_limit = std::min(max_stack, item::MAX_STACK_SIZE);
 	std::uint32_t remaining = stack.quantity;
 
 	for (auto &slot : slots_) {
 		if (remaining == 0) {
 			break;
 		}
-		if (slot.empty() || slot.id != stack.id ||
-		    slot.quantity >= slot.max_stack) {
+		if (slot.empty() || slot.id != stack.id) {
+			continue;
+		}
+
+		const auto slot_limit =
+			std::min(slot.max_stack, item::MAX_STACK_SIZE);
+		if (slot.quantity >= slot_limit) {
 			continue;
 		}
 
 		const std::uint32_t free_space =
-			static_cast<std::uint32_t>(slot.max_stack) -
-			slot.quantity;
+			static_cast<std::uint32_t>(slot_limit) - slot.quantity;
 		const auto amount = static_cast<std::uint16_t>(
 			std::min(free_space, remaining));
 		slot.quantity =
@@ -99,10 +104,10 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		}
 
 		const auto amount = static_cast<std::uint16_t>(std::min(
-			static_cast<std::uint32_t>(max_stack), remaining));
+			static_cast<std::uint32_t>(stack_limit), remaining));
 		slot.id = stack.id;
 		slot.quantity = amount;
-		slot.max_stack = max_stack;
+		slot.max_stack = stack_limit;
 		remaining -= amount;
 	}
 
@@ -179,12 +184,14 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 	}
 
 	if (source.id == destination.id) {
-		if (destination.quantity >= destination.max_stack) {
+		const auto destination_limit =
+			std::min(destination.max_stack, item::MAX_STACK_SIZE);
+		if (destination.quantity >= destination_limit) {
 			return false;
 		}
 
 		const std::uint32_t free_space =
-			static_cast<std::uint32_t>(destination.max_stack) -
+			static_cast<std::uint32_t>(destination_limit) -
 			destination.quantity;
 		const auto amount = static_cast<std::uint16_t>(
 			std::min(free_space,

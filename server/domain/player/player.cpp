@@ -51,6 +51,16 @@ void Player::set_position(const world::MapPosition p)
 	pos_ = p;
 }
 
+std::int32_t Player::get_gold() const noexcept
+{
+	return gold_;
+}
+
+void Player::set_gold(const std::int32_t gold) noexcept
+{
+	gold_ = gold;
+}
+
 void Player::set_moving(const bool moving) noexcept
 {
 	movement_.is_moving = moving;

@@ -9,6 +9,7 @@ target_sources(sv_server
 	application/command/use_item_cmd.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
+	application/player/player_initializer.cpp
 	application/player/player_manager.cpp
 	domain/decoration/bed.cpp
 	domain/decoration/chest.cpp
@@ -40,6 +41,7 @@ target_sources(sv_server
 	application/command/use_item_cmd.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
+	application/player/player_initializer.h
 	application/player/player_manager.h
 	application/ports/i_player_manager.h
 	core/strong_id.h

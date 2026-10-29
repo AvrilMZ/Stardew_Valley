@@ -19,7 +19,7 @@ const core::ItemId HOE{ "hoe" };
 TEST(ItemRegistryTest, FindsItemsByIdAndName)
 {
 	const ItemRegistry registry{ std::vector<Item>{
-		{ POTATO, "Potato", ItemCategory::Crop, 99, false, false },
+		{ POTATO, "Potato", ItemCategory::Crop, 50, false, false },
 		{ HOE, "Hoe", ItemCategory::Tool, 1, true, false },
 	} };
 
@@ -40,31 +40,32 @@ TEST(ItemRegistryTest, FindsItemsByIdAndName)
 
 TEST(ItemRegistryTest, RejectsInvalidDefinitions)
 {
-	EXPECT_THROW(
-		(ItemRegistry{ std::vector<Item>{
-			{ core::ItemId{}, "No ID", ItemCategory::Misc, 1 },
-		} }),
-		std::invalid_argument);
+	EXPECT_THROW((ItemRegistry{ std::vector<Item>{
+			     { core::ItemId{}, "No ID", ItemCategory::Misc, 1 },
+		     } }),
+		     std::invalid_argument);
 
-	EXPECT_THROW(
-		(ItemRegistry{ std::vector<Item>{
-			{ POTATO, "", ItemCategory::Crop, 99 },
-		} }),
-		std::invalid_argument);
+	EXPECT_THROW((ItemRegistry{ std::vector<Item>{
+			     { POTATO, "", ItemCategory::Crop, 50 },
+		     } }),
+		     std::invalid_argument);
 
-	EXPECT_THROW(
-		(ItemRegistry{ std::vector<Item>{
-			{ POTATO, "Potato", ItemCategory::Crop, 0 },
-		} }),
-		std::invalid_argument);
+	EXPECT_THROW((ItemRegistry{ std::vector<Item>{
+			     { POTATO, "Potato", ItemCategory::Crop, 0 },
+		     } }),
+		     std::invalid_argument);
+
+	EXPECT_THROW((ItemRegistry{ std::vector<Item>{
+			     { POTATO, "Potato", ItemCategory::Crop, 51 },
+		     } }),
+		     std::invalid_argument);
 }
 
 TEST(ItemRegistryTest, RejectsDuplicatedIds)
 {
-	EXPECT_THROW(
-		(ItemRegistry{ std::vector<Item>{
-			{ POTATO, "Potato", ItemCategory::Crop, 99 },
-			{ POTATO, "Other Potato", ItemCategory::Crop, 99 },
-		} }),
-		std::invalid_argument);
+	EXPECT_THROW((ItemRegistry{ std::vector<Item>{
+			     { POTATO, "Potato", ItemCategory::Crop, 50 },
+			     { POTATO, "Other Potato", ItemCategory::Crop, 50 },
+		     } }),
+		     std::invalid_argument);
 }

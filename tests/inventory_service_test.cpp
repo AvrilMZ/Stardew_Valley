@@ -19,6 +19,9 @@ namespace
 const core::ItemId ITEM_A{ "item_a" };
 const core::ItemId ITEM_B{ "item_b" };
 const core::ItemId CONSUMABLE{ "food" };
+const core::ItemId STACKABLE{ "stackable" };
+const core::ItemId TOOL{ "tool" };
+const core::ItemId BED{ "bed" };
 
 ItemRegistry make_registry()
 {
@@ -26,6 +29,11 @@ ItemRegistry make_registry()
 		{ ITEM_A, "A", ItemCategory::Material, 5, false, false },
 		{ ITEM_B, "B", ItemCategory::Material, 1, false, false },
 		{ CONSUMABLE, "Food", ItemCategory::Crop, 10, true, true },
+		{ STACKABLE, "Stackable", ItemCategory::Material },
+		{ TOOL, "Tool", ItemCategory::Tool, 1, false, false, false,
+		  false },
+		{ BED, "Bed", ItemCategory::Decoration, 1, false, false, false,
+		  false },
 	} };
 }
 } // namespace
@@ -46,6 +54,31 @@ TEST(InventoryServiceTest, AddsItemsAndReportsOverflow)
 				   3),
 		  3);
 	EXPECT_EQ(service.add_item(core::PlayerId{ 999 }, ITEM_A, 3), 3);
+}
+
+TEST(InventoryServiceTest, AddsFiftyOneIdenticalItemsAcrossTwoSlots)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	ItemRegistry items = make_registry();
+	InventoryService service{ players, items };
+
+	EXPECT_EQ(service.add_item(player.get_id(), STACKABLE, 51), 0);
+
+	const auto &inventory = player.get_inventory();
+	EXPECT_EQ(inventory.capacity(), domain::inventory::HOTBAR_SLOTS);
+	EXPECT_EQ(inventory.count(STACKABLE), 51);
+	EXPECT_EQ(inventory.at(0).quantity, domain::item::MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(0).max_stack, domain::item::MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(1).quantity, 1);
+
+	std::size_t used_slots = 0;
+	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
+		if (!inventory.at(slot).empty()) {
+			++used_slots;
+		}
+	}
+	EXPECT_EQ(used_slots, 2U);
 }
 
 TEST(InventoryServiceTest, SelectsAndMovesItems)
@@ -87,6 +120,32 @@ TEST(InventoryServiceTest, RemovesAndDropsItems)
 	EXPECT_TRUE(player.get_inventory().at(0).empty());
 
 	EXPECT_FALSE(service.drop_item(player.get_id(), 0, 1).has_value());
+}
+
+TEST(InventoryServiceTest, ProtectsToolsAndBedFromRemoval)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	ItemRegistry items = make_registry();
+	InventoryService service{ players, items };
+
+	(void)service.add_item(player.get_id(), TOOL, 1);
+	(void)service.add_item(player.get_id(), BED, 1);
+	(void)service.add_item(player.get_id(), ITEM_A, 2);
+
+	EXPECT_EQ(service.remove_item(player.get_id(), 0, 1), 0);
+	EXPECT_FALSE(service.drop_item(player.get_id(), 0, 1).has_value());
+	EXPECT_EQ(player.get_inventory().count(TOOL), 1);
+
+	EXPECT_EQ(service.remove_item(player.get_id(), 1, 1), 0);
+	EXPECT_FALSE(service.drop_item(player.get_id(), 1, 1).has_value());
+	EXPECT_EQ(player.get_inventory().count(BED), 1);
+
+	EXPECT_EQ(service.remove_item(player.get_id(), 2, 1), 1);
+	EXPECT_EQ(player.get_inventory().count(ITEM_A), 1);
+
+	EXPECT_TRUE(service.move_item(player.get_id(), 0, 8));
+	EXPECT_EQ(player.get_inventory().at(8).id, TOOL);
 }
 
 TEST(InventoryServiceTest, TransfersItemsBetweenPlayers)

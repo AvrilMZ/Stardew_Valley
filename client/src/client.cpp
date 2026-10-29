@@ -11,6 +11,7 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/controller/net/client_protocol.h"
+#include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
@@ -34,6 +35,8 @@ Client::Client(const char *hostname, const char *servname)
 // TODO: Mudar a un handler
 void Client::process_server_messages()
 {
+	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
+
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
 		if (msg->get_opcode() ==
@@ -50,15 +53,17 @@ void Client::process_server_messages()
 				present.push_back(p.id);
 			}
 		} else if (msg->get_opcode() == Opcode::PLAYER_INVENTORY) {
-			const auto &message =
+			const auto &inv_msg =
 				static_cast<const PlayerInventory &>(*msg);
-			Inventory &inventory = world_state.inventory();
-			const auto &slots = message.get_inventory();
-			for (std::size_t i = 0;
-			     i < slots.size() && i < inventory.size(); ++i)
-				inventory.set_slot(i, slots[i].name,
-						   slots[i].quantity);
-			inventory.select(message.get_selected_slot());
+			world_state.inventory().select(
+				inv_msg.get_selected_slot());
+			const std::vector<ItemSlot> inventory =
+				inv_msg.get_inventory();
+			for (size_t i = 0; i < inventory.size(); i++) {
+				ItemSlot slot = inventory[i];
+				world_state.inventory().set_slot(i, slot.name,
+								 slot.quantity);
+			}
 		}
 	}
 }

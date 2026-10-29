@@ -1,13 +1,15 @@
 #ifndef EDITOR_WORLD_H_
 #define EDITOR_WORLD_H
+#pragma once
 #include "map.h"
 #include <string>
 #include <vector>
+#include <utility>
 
-#define MAP_WIDTH 25
-#define MAP_HEIGHT 20
-#define HOME_INTERIOR_WIDTH 20
-#define HOME_INTERIOR_HEIGTH 15
+#define MAP_WIDTH 35
+#define MAP_HEIGHT 30
+#define HOME_INTERIOR_WIDTH 25
+#define HOME_INTERIOR_HEIGTH 20
 
 class World {
     private:
@@ -22,6 +24,11 @@ class World {
     * Creamos el mundo del juego con el nombre 'name'
     */
 	explicit World(const std::string &name);
+
+	/*
+	* Intercambia la información de un mundo por otro
+	*/
+	void swap(World &other) noexcept;
 
 	/*
     * Devuelve el nombre del mundo
@@ -47,6 +54,11 @@ class World {
     * Devuelve el mapa de la caverna del nivel indicado
     */
 	Map &getCavernLevel(int level);
+
+	/*
+	* Obtiene la cantidad de niveles
+	*/
+	int getCountCavernLevels() const;
 
 	// validar que el mundo esté completo.
 

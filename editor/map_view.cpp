@@ -32,7 +32,15 @@ void MapView::mousePressEvent(QMouseEvent *event)
 	    tileY >= map->getHeight()) {
 		return;
 	}
-	map->setTile(tileX, tileY, selectedTile);
+	if (selectedTile.layer == TileLayer::Entity) {
+		try {
+			map->addEntity(tileX, tileY, selectedTile);
+		} catch (const std::out_of_range &) {
+			return;
+		}
+	} else {
+		map->setTile(tileX, tileY, selectedTile);
+	}
 	refresh();
 }
 
@@ -64,6 +72,16 @@ void MapView::paintEvent(QPaintEvent *event)
 				}
 			}
 		}
+	}
+	for (const MapEntity &entity : map->getEntities()) {
+		const QPixmap *sprite =
+			getSprite(const_cast<Tile &>(entity.tile));
+		if (sprite == nullptr) {
+			continue;
+		}
+		painter.drawPixmap(entity.x * TILE_SIZE, entity.y * TILE_SIZE,
+				   entity.tile.spriteWidth,
+				   entity.tile.spriteHeight, *sprite);
 	}
 }
 

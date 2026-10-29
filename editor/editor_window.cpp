@@ -15,6 +15,10 @@
 #include <QLayoutItem>
 #include <QIcon>
 #include <QSize>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QFile>
+#include <QInputDialog>
 
 EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	: QMainWindow(parent)
@@ -30,38 +34,65 @@ EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	statusBar()->showMessage("Editor listo");
 }
 
-void EditorWindow::createWorld()
-{
-	return;
-}
-
 void EditorWindow::openWorld()
 {
+	QString path = QFileDialog::getOpenFileName(
+		this, "Abrir mundo", QString(), "Archivos TOML (*.toml)");
+	if (path.isEmpty()) {
+		return;
+	}
+	try {
+		World loadedWorld = WorldSerializer::load(path.toStdString());
+		world.swap(loadedWorld);
+		changeZone(currentType);
+		setWindowTitle(
+			QString("Stardew Valley - Editor de mapas - %1")
+				.arg(QString::fromStdString(world.getName())));
+		statusBar()->showMessage("Mundo cargado correctamente");
+		QMessageBox::information(this, "Mundo cargado",
+					 "El mundo se cargó correctamente.");
+	} catch (const std::exception &error) {
+		QMessageBox::critical(this, "Error al abrir el mundo",
+				      QString::fromUtf8(error.what()));
+	}
 	return;
 }
 
 void EditorWindow::saveWorld()
 {
+	QString path = QFileDialog::getSaveFileName(
+		this, "Guardar mundo",
+		QString::fromStdString(world.getName()) + ".toml",
+		"Archivos TOML (*.toml)");
+	if (path.isEmpty()) {
+		return;
+	}
+	if (!path.endsWith(".toml", Qt::CaseInsensitive)) {
+		path += ".toml";
+	}
+	try {
+		WorldSerializer::save(world, path.toStdString());
+		QMessageBox::information(this, "Mundo guardado",
+					 "El mundo se guardó correctamente.");
+	} catch (const std::exception &error) {
+		QMessageBox::critical(this, "Error al guardar",
+				      QString::fromUtf8(error.what()));
+	}
 	return;
 }
 
 void EditorWindow::topBar()
 {
 	QMenu *menuArchivo = menuBar()->addMenu("Archivo");
-	QAction *accionCrear = menuArchivo->addAction("Crear mapa");
 	QAction *accionAbrir = menuArchivo->addAction("Abrir mapa");
 	QAction *accionGuardar = menuArchivo->addAction("Guardar mapa");
 	menuArchivo->addSeparator();
 	QAction *accionSalir = menuArchivo->addAction("Salir");
-
-	connect(accionCrear, &QAction::triggered, this,
-		&EditorWindow::createWorld);
 	connect(accionAbrir, &QAction::triggered, this,
 		&EditorWindow::openWorld);
 	connect(accionGuardar, &QAction::triggered, this,
 		&EditorWindow::saveWorld);
 	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
-	// mas adelante completar esto
 }
 
 void EditorWindow::toolsBar()

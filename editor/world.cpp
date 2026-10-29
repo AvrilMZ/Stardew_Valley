@@ -1,6 +1,7 @@
 #include "world.h"
 #include <string>
 #include <vector>
+#include <utility>
 #include <stdexcept>
 
 World::World(const std::string &name)
@@ -14,6 +15,16 @@ World::World(const std::string &name)
 		cavernLevels.emplace_back(MAP_WIDTH, MAP_HEIGHT,
 					  MapType::Cavern);
 	}
+}
+
+void World::swap(World &other) noexcept
+{
+	using std::swap;
+	swap(name, other.name);
+	swap(farm, other.farm);
+	swap(town, other.town);
+	swap(homeInterior, other.homeInterior);
+	swap(cavernLevels, other.cavernLevels);
 }
 
 const std::string &World::getName() const
@@ -42,4 +53,9 @@ Map &World::getCavernLevel(int level)
 		throw std::out_of_range("No existe ese nivel de caverna");
 	}
 	return cavernLevels[level - 1];
+}
+
+int World::getCountCavernLevels() const
+{
+	return static_cast<int>(cavernLevels.size());
 }

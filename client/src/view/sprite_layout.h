@@ -18,6 +18,16 @@ inline int tiles_to_px(float tiles)
 	return static_cast<int>(tiles * TILE_PX * SCALE);
 }
 
+inline int feet_x_px(float tile_x)
+{
+	return tiles_to_px(tile_x + 0.5f);
+}
+
+inline int feet_y_px(float tile_y)
+{
+	return tiles_to_px(tile_y + 1.0f);
+}
+
 struct SpriteLayout {
 	int frame_w = 16;
 	int frame_h = 32;

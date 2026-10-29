@@ -46,7 +46,7 @@ void WorldView::follow_local_player(const WorldState &state)
 		return;
 
 	const Player &me = state.players().get_local();
-	camera.follow(tiles_to_px(me.get_x()), tiles_to_px(me.get_y()));
+	camera.follow(feet_x_px(me.get_x()), feet_y_px(me.get_y()));
 }
 
 void WorldView::render(const WorldState &state, uint64_t it)

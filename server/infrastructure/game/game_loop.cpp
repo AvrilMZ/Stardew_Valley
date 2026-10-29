@@ -63,20 +63,6 @@ void GameLoop::process_requests()
 			const Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				"pepe"); // FIXME: cambiar nombre
-
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-			// SACAR ESTE BLOQUE CUANDO SE CARGUEN LOS ITEMS AL JUGADOR
-			const std::vector<std::string> starting_items = {
-				"pickaxe", "hoe", "watering_can", "sword"
-			};
-			for (const auto &item : starting_items) {
-				(void)inventory_service_.add_item(
-					request.player_id, core::ItemId{ item },
-					1);
-			}
-			// SACAR ESTE BLOQUE CUANDO SE CARGUEN LOS ITEMS AL JUGADOR
-			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
 			send_inventory_update(player);
 			break;
 		}

@@ -17,10 +17,9 @@ static const SDL2pp::Color SLOT_SHADOW(206, 162, 104);
 static const SDL2pp::Color SELECTED(220, 40, 40);
 
 static const std::unordered_map<std::string, SDL2pp::Rect> ITEM_ICONS = {
-	{ "hoe", SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) },
+	{ "shovel", SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) },
 	{ "watering_can", SDL2pp::Rect(32, 224, TILE_PX, TILE_PX) },
 	{ "pickaxe", SDL2pp::Rect(80, 96, TILE_PX, TILE_PX) },
-	{ "axe", SDL2pp::Rect(80, 160, TILE_PX, TILE_PX) },
 };
 
 HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,

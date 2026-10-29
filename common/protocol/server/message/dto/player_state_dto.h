@@ -8,7 +8,8 @@
 #include "common/direction.h"
 #include "common/math/coordinate.h"
 #include "common/protocol/protocol_helpers.h"
-namespace Protocol::Server::Message::SnapDTO
+
+namespace Protocol::Server::Message::DTO
 {
 
 struct PlayerState {
@@ -42,8 +43,10 @@ struct PlayerState {
 		state.is_moving = static_cast<bool>(is_moving);
 		return state;
 	}
+
+	bool operator==(const PlayerState &) const = default;
 };
 
-} // namespace Protocol::Server::Message::SnapDTO
+} // namespace Protocol::Server::Message::DTO
 
 #endif // PLAYER_STATE_DTO_H

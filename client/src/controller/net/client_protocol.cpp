@@ -11,15 +11,19 @@
 #include "common/protocol/client/message/message.h"
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::ChatUpdate;
 
 ClientProtocol::ClientProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
 		  { ServOpcode::WORLD_SNAPSHOT, WorldSnapshot::deserialize },
+		  { ServOpcode::PLAYER_INVENTORY,
+		    PlayerInventory::deserialize },
 		  { ServOpcode::CHAT, ChatUpdate::deserialize },
 		  // ...
 	  })

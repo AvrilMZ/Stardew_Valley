@@ -7,14 +7,14 @@
 
 #include "common/socket.h"
 #include "common/protocol/server/message/message.h"
-#include "common/protocol/server/message/snapshot_dtos/player_state_dto.h"
+#include "common/protocol/server/message/dto/player_state_dto.h"
 
 namespace Protocol::Server::Message
 {
 
 class WorldSnapshot : public IMessage {
     private:
-	using PlayerState = SnapDTO::PlayerState;
+	using PlayerState = DTO::PlayerState;
 	std::vector<PlayerState> match_players;
 
     public:

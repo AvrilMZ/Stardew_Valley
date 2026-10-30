@@ -21,6 +21,17 @@ weapon_damage    = 10
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 
+# ─── Tiempo ─────────────────────────────────────────────────
+[time]
+minutes_per_day = 1200     # 20 h × 60 min
+day_start_hour  = 6
+day_end_hour    = 2
+
+[time.day_speeds]
+# Duración en minutos reales de un día completo
+slow   = 21
+medium = 14
+fast   = 7
 
 # ─── Partida ────────────────────────────────────────────────
 [game]

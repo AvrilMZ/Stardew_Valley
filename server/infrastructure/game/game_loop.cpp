@@ -17,6 +17,7 @@ namespace infrastructure::game
 GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
+		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate)
 	: monitor(monitor)
 	, match_requests()
@@ -25,6 +26,10 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items)
+	, time_events_()
+	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
+						 game_minutes_per_real_second },
+			time_events_)
 	, command_handler_()
 {
 	MovementHandlers::register_handlers(command_handler_, players_);
@@ -34,12 +39,18 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 
 void GameLoop::run()
 {
+	const auto frame_duration =
+		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		// Incluir los ticks perdidos para que el reloj no se atrase si el
+		// bucle tarda más que el intervalo objetivo de un frame.
+		time_service_.update(frame_duration *
+				     static_cast<double>(elapsed_frames));
 
 		send_world_snapshot_to_all_players();
 	}
@@ -48,6 +59,11 @@ void GameLoop::run()
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 {
 	return match_requests;
+}
+
+application::time::TimeEvents &GameLoop::time_events() noexcept
+{
+	return time_events_;
 }
 
 void GameLoop::process_requests()
@@ -84,5 +100,4 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	}
 	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
 }
-
 } // namespace infrastructure::game

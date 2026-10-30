@@ -11,12 +11,14 @@ target_sources(sv_server
 	application/item/item_registry.cpp
 	application/player/player_initializer.cpp
 	application/player/player_manager.cpp
+	application/time/time_service.cpp
 	domain/decoration/bed.cpp
 	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
 	domain/inventory/inventory.cpp
 	domain/inventory/inventory_slot.cpp
 	domain/player/player.cpp
+	domain/time/game_clock.cpp
 	domain/world/map.cpp
 	domain/world/world.cpp
 	infrastructure/game/command_handler.cpp
@@ -44,6 +46,8 @@ target_sources(sv_server
 	application/player/player_initializer.h
 	application/player/player_manager.h
 	application/ports/i_player_manager.h
+	application/time/time_service.h
+	application/time/time_events.h
 	core/strong_id.h
 	core/types.h
 	domain/capabilities/i_container.h
@@ -52,6 +56,8 @@ target_sources(sv_server
 	domain/item/item.h
 	domain/player/movement_state.h
 	domain/player/player.h
+	domain/time/game_clock.h
+	domain/time/game_time.h
 	domain/decoration/bed.h
 	domain/decoration/chest.h
 	domain/decoration/placeable.h

@@ -19,6 +19,11 @@ class ConstantRateLoop {
 	// longer than a frame, it does not sleep and skips the lost frames.
 	// Returns how many frames passed since the previous call (1 if on time).
 	uint64_t sleep_until_next_frame();
+
+	[[nodiscard]] Clock::duration get_frame_duration() const noexcept
+	{
+		return frame_duration;
+	};
 };
 
 #endif // __CONSTANT_RATE_LOOP_H__

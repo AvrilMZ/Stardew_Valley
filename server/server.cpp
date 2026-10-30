@@ -27,7 +27,9 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 		      config.player.initial_gold_min,
 		      config.player.initial_gold_max)
 	, players(world, initializer)
-	, loop(monitor, world, players, items, config.game.tick_rate)
+	, loop(monitor, world, players, items,
+	       config.time.game_minutes_per_real_second(),
+	       config.game.tick_rate)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 	setup_world();

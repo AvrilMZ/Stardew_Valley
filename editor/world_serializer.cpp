@@ -5,14 +5,15 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <QString>
 
 namespace
 {
 std::string groundToString(GroundType value)
 {
 	switch (value) {
-	case GroundType::Ground:
-		return "Ground";
+	case GroundType::Dirt:
+		return "Dirt";
 	case GroundType::Grass:
 		return "Grass";
 	case GroundType::Road:
@@ -26,8 +27,8 @@ std::string groundToString(GroundType value)
 
 GroundType stringToGround(const std::string &value)
 {
-	if (value == "Ground") {
-		return GroundType::Ground;
+	if (value == "Dirt") {
+		return GroundType::Dirt;
 	}
 	if (value == "Grass") {
 		return GroundType::Grass;
@@ -39,48 +40,6 @@ GroundType stringToGround(const std::string &value)
 		return GroundType::Water;
 	}
 	throw std::runtime_error("Tipo de suelo desconocido");
-}
-
-std::string tilesetToString(TilesetType value)
-{
-	switch (value) {
-	case TilesetType::FarmGround:
-		return "FarmGround";
-	case TilesetType::FarmEnvironment:
-		return "FarmEnvironment";
-	case TilesetType::Cabins:
-		return "Cabins";
-	case TilesetType::Interior:
-		return "Interior";
-	case TilesetType::Town:
-		return "Town";
-	case TilesetType::Cavern:
-		return "Cavern";
-	}
-	throw std::runtime_error("TilesetType inválido");
-}
-
-TilesetType stringToTileset(const std::string &value)
-{
-	if (value == "FarmGround") {
-		return TilesetType::FarmGround;
-	}
-	if (value == "FarmEnvironment") {
-		return TilesetType::FarmEnvironment;
-	}
-	if (value == "Cabins") {
-		return TilesetType::Cabins;
-	}
-	if (value == "Interior") {
-		return TilesetType::Interior;
-	}
-	if (value == "Town") {
-		return TilesetType::Town;
-	}
-	if (value == "Cavern") {
-		return TilesetType::Cavern;
-	}
-	throw std::runtime_error("Tileset desconocido");
 }
 
 std::string layerToString(TileLayer value)
@@ -115,7 +74,7 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 	return toml::table{ { "x", x },
 			    { "y", y },
 			    { "ground", groundToString(tile.ground) },
-			    { "tileset", tilesetToString(tile.tileset) },
+				{ "asset_path", tile.assetPath.toStdString() },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
@@ -133,7 +92,7 @@ Tile tileFromToml(const toml::table &data)
 	auto ground = data["ground"].value<std::string>();
 	auto tileset = data["tileset"].value<std::string>();
 	auto layer = data["layer"].value<std::string>();
-	if (!x || !y || !ground || !tileset || !layer) {
+	if (!x || !y || !ground || !layer) {
 		throw std::runtime_error(
 			"Hay un tile incompleto en el archivo TOML");
 	}
@@ -145,7 +104,11 @@ Tile tileFromToml(const toml::table &data)
         throw std::runtime_error("Dimensiones de sprite inválidas");
     }
 	tile.ground = stringToGround(*ground);
-	tile.tileset = stringToTileset(*tileset);
+	auto assetPath = data["asset_path"].value<std::string>();
+	if (!assetPath) {
+		throw std::runtime_error("Falta la ruta del asset en el tile");
+	}
+	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
 	return tile;
 }
@@ -230,7 +193,6 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de overlay inválidas");
 		}
 		Tile tile = tileFromToml(*tileData);
-		tile.layer = TileLayer::Overlay;
 		map.setOverlay(*x, *y, tile);
 	}
 	auto entities = data["entities"].as_array();

@@ -2,19 +2,11 @@
 #define EDITOR_MAP_H_
 
 #include <vector>
+#include <QString>
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
-enum class GroundType { Ground, Grass, Road, Water };
-
-enum class TilesetType {
-	FarmGround,
-	FarmEnvironment,
-	Cabins,
-	Interior,
-	Town,
-	Cavern
-};
+enum class GroundType { Dirt, Grass, Road, Water };
 
 enum class TileLayer { Ground, Overlay, Entity };
 
@@ -26,8 +18,8 @@ enum class TileLayer { Ground, Overlay, Entity };
 */
 struct Tile {
 	GroundType ground = GroundType::Grass;
-	TilesetType tileset = TilesetType::FarmGround;
 	TileLayer layer = TileLayer::Ground;
+	QString assetPath;
 	int spriteX = 0;
 	int spriteY = 0;
 	int spriteWidth = 16;

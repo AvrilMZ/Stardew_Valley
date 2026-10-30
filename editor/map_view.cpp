@@ -7,9 +7,9 @@
 #include <QMouseEvent>
 #include <stdexcept>
 
-MapView::MapView(Map *map, AssetsManager &assetsManager)
+MapView::MapView(Map *map, SpriteSheet &sheet)
 	: map(map)
-	, assetsManager(assetsManager)
+	, sheet(sheet)
 {
 	updateMapSize();
 }
@@ -53,7 +53,7 @@ void MapView::paintEvent(QPaintEvent *event)
 			Tile tile = map->getTile(x, y);
 			int pixelX = x * TILE_SIZE;
 			int pixelY = y * TILE_SIZE;
-			const QPixmap *sprite = getSprite(tile);
+			const QPixmap *sprite = sheet.getSprite(tile);
 			if (sprite == nullptr) {
 				painter.fillRect(pixelX, pixelY, TILE_SIZE,
 						 TILE_SIZE, Qt::green);
@@ -63,8 +63,7 @@ void MapView::paintEvent(QPaintEvent *event)
 					   *sprite);
 			if (map->hasOverlayAt(x, y)) {
 				Tile overlay = map->getOverlay(x, y);
-				const QPixmap *overlaySprite =
-					getSprite(overlay);
+				const QPixmap *overlaySprite = sheet.getSprite(overlay);
 				if (overlaySprite != nullptr) {
 					painter.drawPixmap(pixelX, pixelY,
 							   TILE_SIZE, TILE_SIZE,
@@ -74,8 +73,7 @@ void MapView::paintEvent(QPaintEvent *event)
 		}
 	}
 	for (const MapEntity &entity : map->getEntities()) {
-		const QPixmap *sprite =
-			getSprite(const_cast<Tile &>(entity.tile));
+		const QPixmap *sprite = sheet.getSprite(entity.tile);
 		if (sprite == nullptr) {
 			continue;
 		}
@@ -95,23 +93,6 @@ void MapView::setMap(Map &newMap)
 	map = &newMap;
 	updateMapSize();
 	updateGeometry();
-	refresh();
-}
-
-const QPixmap *MapView::getSprite(Tile &tile) const
-{
-	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
-	auto it = sprites.find(key);
-	if (it == sprites.end()) {
-		return nullptr;
-	}
-	return &it->second;
-}
-
-void MapView::addSprite(const Tile &tile, const QPixmap &pixMap)
-{
-	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
-	sprites.insert_or_assign(key, pixMap);
 	refresh();
 }
 

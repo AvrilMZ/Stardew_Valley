@@ -1,31 +1,25 @@
 #include "editor_window.h"
-#include "asset_path.h"
 #include <QAction>
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QStatusBar>
 #include <QToolBar>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QStringList>
-#include <QLayoutItem>
-#include <QIcon>
-#include <QSize>
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QFile>
-#include <QInputDialog>
 
 EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
-	: QMainWindow(parent)
-	, world(nameWorld)
-	, assetsManager()
-	, currentType(MapType::Farm)
+	: QMainWindow(parent), 
+	world(nameWorld), 
+	assetsManager(),
+	sheet(assetsManager), 
+	currentType(MapType::Farm)
 {
+	sheet.preloadSprites();
 	setWindowTitle("Stardew Valley - Editor de mapas");
 	resize(WIDTH_EDITOR_WINDOW, HEIGHT_EDITOR_WINDOW);
 	topBar();
@@ -101,6 +95,7 @@ void EditorWindow::toolsBar()
 	herramientas->addAction("Seleccionar");
 	herramientas->addAction("Terreno");
 	herramientas->addAction("Objetos");
+	herramientas->addAction("Borrar");
 }
 
 void EditorWindow::createZoneSelector()
@@ -169,22 +164,19 @@ void EditorWindow::createCentralPanel()
 	optionsScroll->setFixedWidth(240);
 	optionsScroll->setWidgetResizable(true);
 	optionsScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-	optPanel = new OptionsPanel(assetsManager, optionsScroll);
+	optPanel = new OptionsPanel(sheet, optionsScroll);
 	optionsScroll->setWidget(optPanel);
 	contentLayout->addWidget(optionsScroll);
 
-	mapView = new MapView(&world.getFarm(), assetsManager);
+	mapView = new MapView(&world.getFarm(), sheet);
 	connect(optPanel, &OptionsPanel::tileSelected, mapView,
 		&MapView::setSelectedTile);
-	connect(optPanel, &OptionsPanel::spriteAdded, mapView,
-		&MapView::addSprite);
 	connect(optPanel, &OptionsPanel::categorySelected, this,
 		[this](const QString &category) {
 			optPanel->showCategoryOptions(currentType, category);
 		});
 	auto *scrollArea = new QScrollArea(central);
 	scrollArea->setWidget(mapView);
-	scrollArea->setWidgetResizable(false);
 	scrollArea->setAlignment(Qt::AlignCenter);
 	contentLayout->addWidget(scrollArea, 1);
 	mainLayout->addLayout(contentLayout);

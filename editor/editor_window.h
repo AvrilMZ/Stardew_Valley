@@ -12,6 +12,7 @@
 #include "assets_manager.h"
 #include "options_panel.h"
 #include "world_serializer.h"
+#include "sprite_sheet.h"
 
 #define WIDTH_EDITOR_WINDOW 1000
 #define HEIGHT_EDITOR_WINDOW 600
@@ -21,6 +22,7 @@ class EditorWindow : public QMainWindow {
     private:
 	World world;
 	AssetsManager assetsManager;
+	SpriteSheet sheet;
 	MapType currentType;
 	OptionsPanel *optPanel;
 	MapView *mapView = nullptr;

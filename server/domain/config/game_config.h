@@ -36,6 +36,25 @@ struct GameConfig {
 		double move_speed_tiles_per_second{ 4.0 };
 	} player;
 
+	struct TimeConfig {
+		std::uint32_t minutes_per_day = 1200;
+		std::uint32_t day_start_hour = 6;
+		std::uint32_t day_end_hour = 2;
+		std::uint32_t real_minutes_per_day = 14;
+
+		/**
+		 * @brief Convierte la duración del día a velocidad del reloj.
+		 *
+		 * @return Minutos de juego que transcurren por segundo real.
+		 */
+		[[nodiscard]] double
+		game_minutes_per_real_second() const noexcept
+		{
+			return static_cast<double>(minutes_per_day) /
+			       (real_minutes_per_day * 60.0);
+		}
+	} time;
+
 	struct Game {
 		DaySpeed day_speed{ DaySpeed::Medium };
 		std::uint32_t max_players{ 4 };

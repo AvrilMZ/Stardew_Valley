@@ -7,9 +7,11 @@
 namespace application::inventory
 {
 InventoryService::InventoryService(ports::IPlayerManager &players,
-				   const item::ItemRegistry &items)
+				   const item::ItemRegistry &items,
+				   const int action_energy_cost)
 	: players_(players)
 	, items_(items)
+	, action_energy_cost_(action_energy_cost)
 {
 }
 
@@ -210,6 +212,11 @@ UseItemResult InventoryService::use_selected(const core::PlayerId player_id)
 
 	const auto *definition = items_.find(selected->id);
 	if (definition == nullptr || !definition->usable) {
+		return result;
+	}
+
+	// Usar un item consume energía.
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 

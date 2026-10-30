@@ -33,6 +33,7 @@ struct GameConfig {
 		std::int32_t max_health{ 200 };
 		std::int32_t max_energy{ 200 };
 		std::int32_t weapon_damage{ 10 };
+		std::int32_t action_energy_cost{ 5 };
 		double move_speed_tiles_per_second{ 4.0 };
 	} player;
 

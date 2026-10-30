@@ -11,6 +11,7 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "server/application/client_request.h"
+#include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
@@ -22,23 +23,25 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
 		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate)
+		   const uint32_t tick_rate, const int action_energy_cost)
 	: monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
 	, players_(players)
-	, inventory_service_(players_, items)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
 			time_events_)
+	, day_service_(time_service_, time_events_, players_, world_)
+	, inventory_service_(players_, items, action_energy_cost)
 	, command_handler_()
 {
 	MovementHandlers::register_handlers(command_handler_, players_);
 	InventoryHandlers::register_handlers(command_handler_,
 					     inventory_service_);
+	DayHandlers::register_handlers(command_handler_, day_service_);
 }
 
 void GameLoop::run()
@@ -55,6 +58,7 @@ void GameLoop::run()
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
 				     static_cast<double>(elapsed_frames));
+		day_service_.update();
 
 		send_world_snapshot_to_all_players();
 	}

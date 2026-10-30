@@ -18,6 +18,9 @@ max_energy       = 200
 # Daño que hace el arma básica del jugador
 weapon_damage    = 10
 
+# Energía que consume cada acción (usar herramienta, atacar, hablar, etc.)
+action_energy_cost = 5
+
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 

@@ -10,6 +10,7 @@
 #include "common/thread.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
+#include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
@@ -34,9 +35,10 @@ class GameLoop : public Thread {
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
 	application::ports::IPlayerManager &players_;
-	application::inventory::InventoryService inventory_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
+	application::day::DayService day_service_;
+	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
 	/**
@@ -54,7 +56,8 @@ class GameLoop : public Thread {
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
-		 double game_minutes_per_real_second, uint32_t tick_rate);
+		 double game_minutes_per_real_second, uint32_t tick_rate,
+		 int action_energy_cost = 0);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego

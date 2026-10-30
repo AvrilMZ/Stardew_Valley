@@ -29,7 +29,8 @@ struct UseItemResult {
 class InventoryService {
     public:
 	InventoryService(ports::IPlayerManager &players,
-			 const item::ItemRegistry &items);
+			 const item::ItemRegistry &items,
+			 int action_energy_cost = 0);
 
 	/**
 	 * @brief Agrega un item al inventario del jugador.
@@ -128,6 +129,7 @@ class InventoryService {
     private:
 	ports::IPlayerManager &players_;
 	const item::ItemRegistry &items_;
+	int action_energy_cost_;
 
 	[[nodiscard]] domain::player::Player *
 	find_player(core::PlayerId id) const;

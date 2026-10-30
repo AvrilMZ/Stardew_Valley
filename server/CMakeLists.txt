@@ -7,6 +7,7 @@ target_sources(sv_server
 	application/command/select_slot_cmd.cpp
 	application/command/move_item_cmd.cpp
 	application/command/use_item_cmd.cpp
+	application/day/day_service.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
 	application/player/player_initializer.cpp
@@ -22,6 +23,7 @@ target_sources(sv_server
 	domain/world/map.cpp
 	domain/world/world.cpp
 	infrastructure/game/command_handler.cpp
+	infrastructure/game/command_handlers/day_handlers.cpp
 	infrastructure/game/command_handlers/inventory_handlers.cpp
 	infrastructure/game/command_handlers/movement_handlers.cpp
 	infrastructure/game/game_loop.cpp
@@ -41,6 +43,7 @@ target_sources(sv_server
 	application/command/select_slot_cmd.h
 	application/command/move_item_cmd.h
 	application/command/use_item_cmd.h
+	application/day/day_service.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
 	application/player/player_initializer.h
@@ -67,6 +70,7 @@ target_sources(sv_server
 	domain/world/tile_properties.h
 	domain/world/world.h
 	infrastructure/game/command_handler.h
+	infrastructure/game/command_handlers/day_handlers.h
 	infrastructure/game/command_handlers/inventory_handlers.h
 	infrastructure/game/command_handlers/movement_handlers.h
 	infrastructure/game/game_loop.h

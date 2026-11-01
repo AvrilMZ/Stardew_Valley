@@ -22,6 +22,9 @@ class PlayerManager final : public ports::IPlayerManager {
 	domain::player::Player *find(core::PlayerId id) override;
 	std::vector<domain::player::Player *> all() override;
 
+	PlayerManager(const PlayerManager &) = delete;
+	PlayerManager &operator=(const PlayerManager &) = delete;
+
     private:
 	void place_starting_bed(domain::player::Player &player);
 

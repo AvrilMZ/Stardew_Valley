@@ -68,6 +68,9 @@ class Map {
 	[[nodiscard]] std::optional<math::Coordinate>
 	find_default_spawn() const noexcept;
 
+	Map(const Map &) = delete;
+	Map &operator=(const Map &) = delete;
+
     private:
 	core::MapId id_;
 	std::string name_;

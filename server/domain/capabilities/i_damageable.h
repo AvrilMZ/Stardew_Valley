@@ -9,6 +9,7 @@ namespace domain::capabilities
 {
 class IDamageable {
 public:
+	IDamageable() = default;
 	virtual ~IDamageable() = default;
 
 	/**
@@ -22,6 +23,9 @@ public:
 	 * @return The current health value.
 	 */
 	[[nodiscard]] virtual int get_health() const noexcept = 0;
+
+	IDamageable(const IDamageable &) = delete;
+	IDamageable &operator=(const IDamageable &) = delete;
 };
 } // namespace domain::capabilities
 

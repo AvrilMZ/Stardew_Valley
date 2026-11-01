@@ -20,6 +20,9 @@ class MoveItemCommand final : public ICommand {
 
 	void execute() override;
 
+	MoveItemCommand(const MoveItemCommand &) = delete;
+	MoveItemCommand &operator=(const MoveItemCommand &) = delete;
+
     private:
 	inventory::InventoryService &inventory_;
 	core::PlayerId id_;

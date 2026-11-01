@@ -16,7 +16,7 @@ StartMovementCommand::StartMovementCommand(ports::IPlayerManager &players,
 
 void StartMovementCommand::execute()
 {
-	auto *player = players_.find(id_);
+	domain::player::Player *player = players_.find(id_);
 	if (!player) {
 		return;
 	}

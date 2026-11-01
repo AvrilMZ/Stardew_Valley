@@ -26,7 +26,12 @@ class ConfigError final : public std::runtime_error {
  */
 class TomlConfigLoader final : public application::ports::IConfigLoader {
     public:
+	TomlConfigLoader() = default;
+
 	[[nodiscard]] domain::config::GameConfig load(const std::string &path) const override;
+
+	TomlConfigLoader(const TomlConfigLoader &) = delete;
+	TomlConfigLoader &operator=(const TomlConfigLoader &) = delete;
 };
 } // namespace infrastructure::config
 

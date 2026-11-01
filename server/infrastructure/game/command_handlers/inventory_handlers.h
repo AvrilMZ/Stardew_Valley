@@ -12,9 +12,14 @@ namespace infrastructure::game
 {
 class InventoryHandlers final {
     public:
+	InventoryHandlers() = default;
+
 	static void
 	register_handlers(CommandHandler &handler,
 			  application::inventory::InventoryService &inventory);
+
+	InventoryHandlers(const InventoryHandlers &) = delete;
+	InventoryHandlers &operator=(const InventoryHandlers &) = delete;
 
     private:
 	static void

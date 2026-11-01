@@ -11,8 +11,12 @@ namespace domain::capabilities
 {
 class ISleepable {
 public:
+	ISleepable() = default;
 	virtual ~ISleepable() = default;
 	virtual void sleep(player::Player& player) = 0;
+
+	ISleepable(const ISleepable &) = delete;
+	ISleepable &operator=(const ISleepable &) = delete;
 };
 } // namespace domain::capabilities
 

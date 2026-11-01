@@ -22,7 +22,7 @@ domain::player::Player &PlayerManager::add(const core::PlayerId id,
 					   std::string name)
 {
 	const bool exists = world_.find_player(id) != nullptr;
-	auto *player = world_.add_player(id, name);
+	domain::player::Player *player = world_.add_player(id, name);
 	if (player == nullptr) {
 		throw std::runtime_error(
 			"No hay una posición de spawn disponible para el jugador");
@@ -37,8 +37,8 @@ domain::player::Player &PlayerManager::add(const core::PlayerId id,
 
 void PlayerManager::place_starting_bed(domain::player::Player &player)
 {
-	const auto position = player.get_position();
-	auto *map = world_.find_map(position.map_id);
+	const domain::world::MapPosition position = player.get_position();
+	domain::world::Map *map = world_.find_map(position.map_id);
 	if (map == nullptr) {
 		throw std::runtime_error(
 			"No se encontró el mapa del jugador para colocar la cama");
@@ -49,9 +49,10 @@ void PlayerManager::place_starting_bed(domain::player::Player &player)
 	}
 
 	// FIXME: la posición hay que sacarla del TOML que exporta el editor del mapa.
-	const auto bed_id = next_placeable_id_;
+	const core::PlaceableId bed_id = next_placeable_id_;
 	++next_placeable_id_;
-	auto bed = std::make_unique<domain::decoration::Bed>(
+	std::unique_ptr<domain::decoration::Bed> bed =
+		std::make_unique<domain::decoration::Bed>(
 		bed_id, core::ItemId{ "bed" }, position, position.coordinate,
 		player.get_id());
 

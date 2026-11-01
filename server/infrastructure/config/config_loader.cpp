@@ -2,6 +2,7 @@
 
 #include <toml++/toml.hpp>
 
+#include <functional>
 #include <string>
 #include <string_view>
 
@@ -25,8 +26,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		throw ConfigError(path + ": sólo se soporta la versión 1");
 	}
 
-	if (const auto *player = root["player"].as_table()) {
-		auto &values = config.player;
+	if (const toml::table *player = root["player"].as_table()) {
+		domain::config::GameConfig::Player &values = config.player;
 		values.initial_health =
 			(*player)["initial_health"]
 				.value<std::int32_t>()
@@ -64,8 +65,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				.value_or(values.move_speed_tiles_per_second);
 	}
 
-	if (const auto *game = root["game"].as_table()) {
-		auto &values = config.game;
+	if (const toml::table *game = root["game"].as_table()) {
+		domain::config::GameConfig::Game &values = config.game;
 		values.max_players =
 			(*game)["max_players"].value<std::uint32_t>().value_or(
 				values.max_players);
@@ -73,7 +74,7 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			(*game)["tick_rate"].value<std::uint32_t>().value_or(
 				values.tick_rate);
 
-		const auto day_speed =
+		const std::string day_speed =
 			(*game)["day_speed"].value<std::string>().value_or(
 				"medium");
 		if (day_speed == "slow") {
@@ -89,8 +90,9 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *time = root["time"].as_table()) {
-		if (const auto *day_speeds = (*time)["day_speeds"].as_table()) {
+	if (const toml::table *time = root["time"].as_table()) {
+		if (const toml::table *day_speeds =
+			    (*time)["day_speeds"].as_table()) {
 			std::string_view selected_speed;
 			switch (config.game.day_speed) {
 			case domain::config::DaySpeed::Slow:
@@ -104,7 +106,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				break;
 			}
 
-			auto &real_minutes = config.time.real_minutes_per_day;
+			std::uint32_t &real_minutes =
+				config.time.real_minutes_per_day;
 			real_minutes = (*day_speeds)[selected_speed]
 					       .value<std::uint32_t>()
 					       .value_or(real_minutes);
@@ -116,16 +119,21 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	}
 
-	const auto load_prices = [&path](const toml::table &prices,
-					 const std::string_view category,
-					 domain::config::PriceTable &target) {
-		const auto *table = prices[category].as_table();
+	const std::function<void(const toml::table &, std::string_view,
+				 domain::config::PriceTable &)>
+		load_prices = [&path](const toml::table &prices,
+				      const std::string_view category,
+				      domain::config::PriceTable &target) {
+		const toml::table *table = prices[category].as_table();
 		if (table == nullptr) {
 			return;
 		}
 
-		for (const auto &[key, node] : *table) {
-			const auto *product = node.as_table();
+		for (const toml::const_table_iterator::value_type &entry :
+		     *table) {
+			const toml::key &key = entry.first;
+			const toml::node &node = entry.second;
+			const toml::table *product = node.as_table();
 			if (product == nullptr) {
 				throw ConfigError(path + ": 'prices." +
 						  std::string{ category } +
@@ -145,7 +153,7 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	};
 
-	if (const auto *prices = root["prices"].as_table()) {
+	if (const toml::table *prices = root["prices"].as_table()) {
 		load_prices(*prices, "materials", config.prices.materials);
 		load_prices(*prices, "crops", config.prices.crops);
 		load_prices(*prices, "animal_products",
@@ -154,17 +162,21 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		load_prices(*prices, "seeds", config.prices.seeds);
 	}
 
-	if (const auto *enemies = root["enemies"].as_table()) {
-		for (const auto &[key, node] : *enemies) {
-			const auto name = std::string{ key.str() };
-			const auto *enemy = node.as_table();
+	if (const toml::table *enemies = root["enemies"].as_table()) {
+		for (const toml::const_table_iterator::value_type &entry :
+		     *enemies) {
+			const toml::key &key = entry.first;
+			const toml::node &node = entry.second;
+			const std::string name = std::string{ key.str() };
+			const toml::table *enemy = node.as_table();
 			if (enemy == nullptr) {
 				throw ConfigError(path + ": 'enemies." + name +
 						  "' debe ser una tabla");
 			}
 
 			if (name == "skull") {
-				auto &values = config.skull;
+				domain::config::GameConfig::SkullStats &values =
+					config.skull;
 				values.health =
 					(*enemy)["health"]
 						.value<std::int32_t>()
@@ -193,7 +205,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			}
 
 			if (name == "frenzy") {
-				auto &values = config.frenzy;
+				domain::config::GameConfig::Frenzy &values =
+					config.frenzy;
 				values.female_speed_multiplier =
 					(*enemy)["female_speed_multiplier"]
 						.value<double>()
@@ -222,9 +235,12 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *traps = root["traps"].as_table()) {
-		for (const auto &[key, node] : *traps) {
-			const auto *trap = node.as_table();
+	if (const toml::table *traps = root["traps"].as_table()) {
+		for (const toml::const_table_iterator::value_type &entry :
+		     *traps) {
+			const toml::key &key = entry.first;
+			const toml::node &node = entry.second;
+			const toml::table *trap = node.as_table();
 			if (trap == nullptr) {
 				throw ConfigError(path + ": 'traps." +
 						  std::string{ key.str() } +
@@ -247,17 +263,24 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *qualities = root["quality_multipliers"].as_table()) {
-		for (const auto &[key, node] : *qualities) {
+	if (const toml::table *qualities =
+		    root["quality_multipliers"].as_table()) {
+		for (const toml::const_table_iterator::value_type &entry :
+		     *qualities) {
+			const toml::key &key = entry.first;
+			const toml::node &node = entry.second;
 			config.quality_multipliers.emplace(
 				std::string{ key.str() },
 				node.value<double>().value_or(1.0));
 		}
 	}
 
-	if (const auto *animals = root["animals"].as_table()) {
-		for (const auto &[key, node] : *animals) {
-			const auto *animal = node.as_table();
+	if (const toml::table *animals = root["animals"].as_table()) {
+		for (const toml::const_table_iterator::value_type &entry :
+		     *animals) {
+			const toml::key &key = entry.first;
+			const toml::node &node = entry.second;
+			const toml::table *animal = node.as_table();
 			if (animal == nullptr) {
 				throw ConfigError(path + ": 'animals." +
 						  std::string{ key.str() } +
@@ -278,15 +301,17 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *market = root["market"].as_table()) {
+	if (const toml::table *market = root["market"].as_table()) {
 		config.market.robin_catalog_size =
 			(*market)["robin_catalog_size"]
 				.value<std::uint32_t>()
 				.value_or(config.market.robin_catalog_size);
 	}
 
-	if (const auto *center = root["community_center"].as_table()) {
-		auto &values = config.community_center;
+	if (const toml::table *center =
+		    root["community_center"].as_table()) {
+		domain::config::GameConfig::CommunityCenter &values =
+			config.community_center;
 		values.crops_reward_seeds_each =
 			(*center)["crops_reward_seeds_each"]
 				.value<std::uint32_t>()

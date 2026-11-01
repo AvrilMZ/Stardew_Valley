@@ -43,7 +43,7 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 
 void GameLoop::run()
 {
-	const auto frame_duration =
+	const std::chrono::duration<double> frame_duration =
 		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
@@ -97,7 +97,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 
 	std::vector<PlayerState> player_states;
-	for (const auto *player : players_.all()) {
+	for (const domain::player::Player *player : players_.all()) {
 		core::Direction serv_direction =
 			player->get_movement().direction;
 		PlayerState player_state{ player->get_id().value(),

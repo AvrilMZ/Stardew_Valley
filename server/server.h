@@ -35,6 +35,9 @@ class Server {
 	~Server();
 
 	void run();
+
+	Server(const Server &) = delete;
+	Server &operator=(const Server &) = delete;
 };
 
 #endif // SERVER_H

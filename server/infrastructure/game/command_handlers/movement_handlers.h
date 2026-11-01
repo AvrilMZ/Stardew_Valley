@@ -16,9 +16,14 @@ namespace infrastructure::game
  */
 class MovementHandlers final {
     public:
+	MovementHandlers() = default;
+
 	static void
 	register_handlers(CommandHandler &handler,
 			  application::ports::IPlayerManager &players);
+
+	MovementHandlers(const MovementHandlers &) = delete;
+	MovementHandlers &operator=(const MovementHandlers &) = delete;
 
     private:
 	static core::Direction to_domain_direction(Direction direction);

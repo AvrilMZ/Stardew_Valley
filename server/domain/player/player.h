@@ -84,6 +84,9 @@ class Player : public capabilities::ILocatable,
 	[[nodiscard]] const inventory::InventorySlot *
 	get_selected_item() const noexcept;
 
+	Player(const Player &) = delete;
+	Player &operator=(const Player &) = delete;
+
     private:
 	const core::PlayerId id_;
 	const std::string name_;

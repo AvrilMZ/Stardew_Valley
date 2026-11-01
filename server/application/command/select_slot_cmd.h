@@ -20,6 +20,9 @@ class SelectSlotCommand final : public ICommand {
 
 	void execute() override;
 
+	SelectSlotCommand(const SelectSlotCommand &) = delete;
+	SelectSlotCommand &operator=(const SelectSlotCommand &) = delete;
+
     private:
 	inventory::InventoryService &inventory_;
 	core::PlayerId id_;

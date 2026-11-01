@@ -21,12 +21,12 @@ std::uint16_t InventoryService::add_item(const core::PlayerId player_id,
 		return 0;
 	}
 
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return quantity;
 	}
 
-	const auto *definition = items_.find(item_id);
+	const domain::item::Item *definition = items_.find(item_id);
 	if (definition == nullptr) {
 		return quantity;
 	}
@@ -39,22 +39,22 @@ std::uint16_t InventoryService::remove_item(const core::PlayerId player_id,
 					    const std::size_t slot,
 					    const std::uint16_t quantity)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return 0;
 	}
 
-	auto &inventory = player->get_inventory();
+	domain::inventory::Inventory &inventory = player->get_inventory();
 	if (slot >= inventory.capacity() || quantity == 0) {
 		return 0;
 	}
 
-	const auto &source = inventory.at(slot);
+	const domain::inventory::InventorySlot &source = inventory.at(slot);
 	if (source.empty()) {
 		return 0;
 	}
 
-	const auto *definition = items_.find(source.id);
+	const domain::item::Item *definition = items_.find(source.id);
 	if (definition != nullptr && !definition->is_discardable()) {
 		return 0;
 	}
@@ -65,7 +65,7 @@ std::uint16_t InventoryService::remove_item(const core::PlayerId player_id,
 bool InventoryService::move_item(const core::PlayerId player_id,
 				 const std::size_t from, const std::size_t to)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -78,7 +78,7 @@ bool InventoryService::move_to_container(
 	domain::capabilities::IContainer &container,
 	const std::size_t container_slot)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -92,7 +92,7 @@ bool InventoryService::move_from_container(
 	domain::capabilities::IContainer &container,
 	const std::size_t container_slot, const std::size_t player_slot)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -107,7 +107,7 @@ InventoryService::store_item(const core::PlayerId player_id,
 			     domain::capabilities::IContainer &container,
 			     const std::uint16_t quantity)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return 0;
 	}
@@ -122,7 +122,7 @@ InventoryService::take_item(const core::PlayerId player_id,
 			    const std::size_t container_slot,
 			    const std::uint16_t quantity)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return 0;
 	}
@@ -134,7 +134,7 @@ InventoryService::take_item(const core::PlayerId player_id,
 bool InventoryService::select_slot(const core::PlayerId player_id,
 				   const std::size_t slot)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -147,28 +147,28 @@ InventoryService::drop_item(const core::PlayerId player_id,
 			    const std::size_t slot,
 			    const std::uint16_t quantity)
 {
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return std::nullopt;
 	}
 
-	auto &inventory = player->get_inventory();
+	domain::inventory::Inventory &inventory = player->get_inventory();
 	if (slot >= inventory.capacity() || quantity == 0) {
 		return std::nullopt;
 	}
 
-	const auto &source = inventory.at(slot);
+	const domain::inventory::InventorySlot &source = inventory.at(slot);
 	if (source.empty()) {
 		return std::nullopt;
 	}
 
-	const auto *definition = items_.find(source.id);
+	const domain::item::Item *definition = items_.find(source.id);
 	if (definition != nullptr && !definition->is_discardable()) {
 		return std::nullopt;
 	}
 
-	const auto item_id = source.id;
-	const auto removed = inventory.remove(slot, quantity);
+	const core::ItemId item_id = source.id;
+	const std::uint16_t removed = inventory.remove(slot, quantity);
 	if (removed == 0) {
 		return std::nullopt;
 	}
@@ -185,8 +185,8 @@ std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 		return 0;
 	}
 
-	auto *source_player = find_player(from);
-	auto *target_player = find_player(to);
+	domain::player::Player *source_player = find_player(from);
+	domain::player::Player *target_player = find_player(to);
 	if (source_player == nullptr || target_player == nullptr) {
 		return 0;
 	}
@@ -198,28 +198,29 @@ std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 UseItemResult InventoryService::use_selected(const core::PlayerId player_id)
 {
 	UseItemResult result;
-	auto *player = find_player(player_id);
+	domain::player::Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return result;
 	}
 
-	const auto *selected = player->get_selected_item();
+	const domain::inventory::InventorySlot *selected =
+		player->get_selected_item();
 	if (selected == nullptr) {
 		return result;
 	}
 
-	const auto *definition = items_.find(selected->id);
+	const domain::item::Item *definition = items_.find(selected->id);
 	if (definition == nullptr || !definition->usable) {
 		return result;
 	}
 
 	result.used = true;
 	result.item_id = selected->id;
-	const auto quantity_before = selected->quantity;
+	const std::uint16_t quantity_before = selected->quantity;
 	result.remaining = quantity_before;
 
 	if (definition->consumable && definition->is_discardable()) {
-		const auto consumed = player->get_inventory().remove(
+		const std::uint16_t consumed = player->get_inventory().remove(
 			player->get_selected_slot(), 1);
 		result.consumed = consumed == 1;
 		result.remaining =
@@ -238,19 +239,21 @@ std::uint16_t InventoryService::transfer_between(
 		return 0;
 	}
 
-	const auto &source_slot = source.at(from);
+	const domain::inventory::InventorySlot &source_slot =
+		source.at(from);
 	if (source_slot.empty()) {
 		return 0;
 	}
 
-	const auto item_id = source_slot.id;
-	const auto max_stack = source_slot.max_stack;
-	const auto removed = source.remove(from, quantity);
+	const core::ItemId item_id = source_slot.id;
+	const std::uint16_t max_stack = source_slot.max_stack;
+	const std::uint16_t removed = source.remove(from, quantity);
 	if (removed == 0) {
 		return 0;
 	}
 
-	const auto remaining = destination.add({ item_id, removed }, max_stack);
+	const std::uint16_t remaining =
+		destination.add({ item_id, removed }, max_stack);
 	if (remaining > 0) {
 		// Devolver el remanente al origen para no perder items.
 		(void)source.add({ item_id, remaining }, max_stack);

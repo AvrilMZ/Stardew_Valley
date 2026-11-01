@@ -51,7 +51,7 @@ bool Inventory::is_full() const noexcept
 std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
 {
 	std::uint32_t total = 0;
-	for (const auto &slot : slots_) {
+	for (const InventorySlot &slot : slots_) {
 		if (!slot.empty() && slot.id == id) {
 			total += slot.quantity;
 		}
@@ -69,10 +69,11 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		return stack.quantity;
 	}
 
-	const auto stack_limit = std::min(max_stack, item::MAX_STACK_SIZE);
+	const std::uint16_t stack_limit =
+		std::min(max_stack, item::MAX_STACK_SIZE);
 	std::uint32_t remaining = stack.quantity;
 
-	for (auto &slot : slots_) {
+	for (InventorySlot &slot : slots_) {
 		if (remaining == 0) {
 			break;
 		}
@@ -80,7 +81,7 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 			continue;
 		}
 
-		const auto slot_limit =
+		const std::uint16_t slot_limit =
 			std::min(slot.max_stack, item::MAX_STACK_SIZE);
 		if (slot.quantity >= slot_limit) {
 			continue;
@@ -88,14 +89,14 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 
 		const std::uint32_t free_space =
 			static_cast<std::uint32_t>(slot_limit) - slot.quantity;
-		const auto amount = static_cast<std::uint16_t>(
+		const std::uint16_t amount = static_cast<std::uint16_t>(
 			std::min(free_space, remaining));
 		slot.quantity =
 			static_cast<std::uint16_t>(slot.quantity + amount);
 		remaining -= amount;
 	}
 
-	for (auto &slot : slots_) {
+	for (InventorySlot &slot : slots_) {
 		if (remaining == 0) {
 			break;
 		}
@@ -103,7 +104,7 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 			continue;
 		}
 
-		const auto amount = static_cast<std::uint16_t>(std::min(
+		const std::uint16_t amount = static_cast<std::uint16_t>(std::min(
 			static_cast<std::uint32_t>(stack_limit), remaining));
 		slot.id = stack.id;
 		slot.quantity = amount;
@@ -121,12 +122,12 @@ std::uint16_t Inventory::remove(const std::size_t slot,
 		return 0;
 	}
 
-	auto &target = slots_[slot];
+	InventorySlot &target = slots_[slot];
 	if (target.empty()) {
 		return 0;
 	}
 
-	const auto removed =
+	const std::uint16_t removed =
 		static_cast<std::uint16_t>(std::min(quantity, target.quantity));
 	target.quantity = static_cast<std::uint16_t>(target.quantity - removed);
 	if (target.empty()) {
@@ -184,7 +185,7 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 	}
 
 	if (source.id == destination.id) {
-		const auto destination_limit =
+		const std::uint16_t destination_limit =
 			std::min(destination.max_stack, item::MAX_STACK_SIZE);
 		if (destination.quantity >= destination_limit) {
 			return false;
@@ -193,7 +194,7 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 		const std::uint32_t free_space =
 			static_cast<std::uint32_t>(destination_limit) -
 			destination.quantity;
-		const auto amount = static_cast<std::uint16_t>(
+		const std::uint16_t amount = static_cast<std::uint16_t>(
 			std::min(free_space,
 				 static_cast<std::uint32_t>(source.quantity)));
 		destination.quantity = static_cast<std::uint16_t>(

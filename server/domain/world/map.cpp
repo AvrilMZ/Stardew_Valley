@@ -15,15 +15,14 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 	, name_(name)
 	, width_(width)
 	, height_(height)
-	, tiles_(width > 0 && height > 0 ?
-			 static_cast<std::size_t>(width) *
-				 static_cast<std::size_t>(height) :
-			 0)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
 			"Las dimensiones del mapa deben ser mayores que cero");
 	}
+
+	tiles_.resize(static_cast<std::size_t>(width) *
+		      static_cast<std::size_t>(height));
 }
 
 core::MapId Map::get_id() const noexcept
@@ -61,7 +60,7 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
-	const auto *t = tile_at(c);
+	const Tile *t = tile_at(c);
 	return t != nullptr && t->properties.walkable;
 }
 
@@ -79,7 +78,7 @@ bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 		return false;
 	}
 
-	const auto id = placeable->get_id();
+	const core::PlaceableId id = placeable->get_id();
 	if (placeables_.find(id) != placeables_.end()) {
 		return false;
 	}
@@ -90,15 +89,27 @@ bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 
 decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 {
-	const auto it = placeables_.find(id);
-	return it == placeables_.end() ? nullptr : it->second.get();
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator it =
+		placeables_.find(id);
+	if (it == placeables_.end()) {
+		return nullptr;
+	}
+	return it->second.get();
 }
 
 const decoration::Placeable *
 Map::find_placeable(const core::PlaceableId id) const noexcept
 {
-	const auto it = placeables_.find(id);
-	return it == placeables_.end() ? nullptr : it->second.get();
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::const_iterator it =
+		placeables_.find(id);
+	if (it == placeables_.end()) {
+		return nullptr;
+	}
+	return it->second.get();
 }
 
 std::size_t Map::placeable_count() const noexcept
@@ -109,7 +120,10 @@ std::size_t Map::placeable_count() const noexcept
 bool Map::assign_bed(const core::PlayerId player_id,
 		     const core::PlaceableId bed_id)
 {
-	const auto it = placeables_.find(bed_id);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator it =
+		placeables_.find(bed_id);
 	if (it == placeables_.end() || dynamic_cast<const decoration::Bed *>(
 					       it->second.get()) == nullptr) {
 		return false;
@@ -121,12 +135,17 @@ bool Map::assign_bed(const core::PlayerId player_id,
 
 decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
+	const std::unordered_map<core::PlayerId,
+				 core::PlaceableId>::iterator bed_it =
+		bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const auto placeable_it = placeables_.find(bed_it->second);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator placeable_it =
+		placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}
@@ -136,12 +155,17 @@ decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 const decoration::Bed *
 Map::find_bed(const core::PlayerId player_id) const noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
+	const std::unordered_map<core::PlayerId,
+				 core::PlaceableId>::const_iterator bed_it =
+		bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const auto placeable_it = placeables_.find(bed_it->second);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::const_iterator placeable_it =
+		placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}
@@ -152,7 +176,7 @@ Map::find_bed(const core::PlayerId player_id) const noexcept
 std::optional<math::Coordinate>
 Map::get_spawn_position(const core::PlayerId id) const noexcept
 {
-	const auto *bed = find_bed(id);
+	const decoration::Bed *bed = find_bed(id);
 	if (bed == nullptr) {
 		return std::nullopt;
 	}

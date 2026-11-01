@@ -40,6 +40,9 @@ public:
 
 	void update(std::chrono::duration<double> dt);
 
+	World(const World &) = delete;
+	World &operator=(const World &) = delete;
+
 private:
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player>> players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map>> maps_;

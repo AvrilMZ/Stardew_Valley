@@ -38,10 +38,11 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 // FIXME: mundo hardcodeado para probar
 void Server::setup_world()
 {
-	auto map = std::make_unique<domain::world::Map>(core::MapId{ 0 },
-							"Farm",
-							DEFAULT_MAP_WIDTH,
-							DEFAULT_MAP_HEIGHT);
+	std::unique_ptr<domain::world::Map> map =
+		std::make_unique<domain::world::Map>(core::MapId{ 0 },
+						     "Farm",
+						     DEFAULT_MAP_WIDTH,
+						     DEFAULT_MAP_HEIGHT);
 
 	for (int y = 0; y < DEFAULT_MAP_HEIGHT; ++y) {
 		for (int x = 0; x < DEFAULT_MAP_WIDTH; ++x) {

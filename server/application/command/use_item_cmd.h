@@ -18,6 +18,9 @@ class UseItemCommand final : public ICommand {
 
 	void execute() override;
 
+	UseItemCommand(const UseItemCommand &) = delete;
+	UseItemCommand &operator=(const UseItemCommand &) = delete;
+
     private:
 	inventory::InventoryService &inventory_;
 	core::PlayerId id_;

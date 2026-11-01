@@ -125,6 +125,9 @@ class InventoryService {
 	 */
 	[[nodiscard]] UseItemResult use_selected(core::PlayerId player_id);
 
+	InventoryService(const InventoryService &) = delete;
+	InventoryService &operator=(const InventoryService &) = delete;
+
     private:
 	ports::IPlayerManager &players_;
 	const item::ItemRegistry &items_;

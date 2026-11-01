@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -33,9 +34,9 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		throw ConfigError(path + ": sólo se soporta la versión 1");
 	}
 
-	if (const auto *items = root["items"].as_array()) {
-		for (const auto &node : *items) {
-			const auto *table = node.as_table();
+	if (const toml::array *items = root["items"].as_array()) {
+		for (const toml::node &node : *items) {
+			const toml::table *table = node.as_table();
 			if (table == nullptr) {
 				throw ConfigError(
 					path +
@@ -45,9 +46,11 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *starting_items = root["starting_items"].as_array()) {
-		for (const auto &node : *starting_items) {
-			const auto item_id = node.value<std::string>();
+	if (const toml::array *starting_items =
+		    root["starting_items"].as_array()) {
+		for (const toml::node &node : *starting_items) {
+			const std::optional<std::string> item_id =
+				node.value<std::string>();
 			if (!item_id || item_id->empty()) {
 				throw ConfigError(
 					path +
@@ -57,7 +60,7 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		}
 	}
 
-	for (const auto &item_id : data.starting_items) {
+	for (const core::ItemId &item_id : data.starting_items) {
 		const bool exists =
 			std::any_of(data.items.begin(), data.items.end(),
 				    [&item_id](const domain::item::Item &item) {
@@ -71,9 +74,9 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *crops = root["crops"].as_array()) {
-		for (const auto &node : *crops) {
-			const auto *table = node.as_table();
+	if (const toml::array *crops = root["crops"].as_array()) {
+		for (const toml::node &node : *crops) {
+			const toml::table *table = node.as_table();
 			if (table == nullptr) {
 				throw ConfigError(
 					path +
@@ -83,9 +86,9 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		}
 	}
 
-	if (const auto *animals = root["animals"].as_array()) {
-		for (const auto &node : *animals) {
-			const auto *table = node.as_table();
+	if (const toml::array *animals = root["animals"].as_array()) {
+		for (const toml::node &node : *animals) {
+			const toml::table *table = node.as_table();
 			if (table == nullptr) {
 				throw ConfigError(
 					path +
@@ -106,11 +109,12 @@ domain::item::Item TomlGameDataLoader::parse_item(const toml::table &table,
 	item.name =
 		table["name"].value<std::string>().value_or(item.id.value());
 
-	const auto category =
+	const std::string category =
 		table["category"].value<std::string>().value_or("misc");
 	item.category = parse_category(category, path);
 
-	const auto max_stack = table["maxStack"].value<std::int64_t>().value_or(
+	const std::int64_t max_stack =
+		table["maxStack"].value<std::int64_t>().value_or(
 		domain::item::MAX_STACK_SIZE);
 	if (max_stack <= 0 || max_stack > domain::item::MAX_STACK_SIZE) {
 		throw ConfigError(path + ": 'items." + item.id.value() +
@@ -119,10 +123,12 @@ domain::item::Item TomlGameDataLoader::parse_item(const toml::table &table,
 	}
 	item.max_stack = static_cast<std::uint16_t>(max_stack);
 
-	if (const auto plant_id = table["plantId"].value<std::string>()) {
+	if (const std::optional<std::string> plant_id =
+		    table["plantId"].value<std::string>()) {
 		item.plant_id = core::ItemId{ *plant_id };
 	}
-	if (const auto tool_kind = table["toolKind"].value<std::string>()) {
+	if (const std::optional<std::string> tool_kind =
+		    table["toolKind"].value<std::string>()) {
 		item.tool_kind = *tool_kind;
 	}
 
@@ -216,7 +222,8 @@ std::string TomlGameDataLoader::require_string(
 	const toml::table &table, const std::string_view key,
 	const std::string &path, const std::string_view context) const
 {
-	const auto value = table[key].value<std::string>();
+	const std::optional<std::string> value =
+		table[key].value<std::string>();
 	if (!value || value->empty()) {
 		throw ConfigError(path + ": '" + std::string{ context } + "." +
 				  std::string{ key } + "' es obligatorio");

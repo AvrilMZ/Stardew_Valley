@@ -100,7 +100,10 @@ const inventory::InventorySlot *Player::get_selected_item() const noexcept
 	if (selected_slot_ >= inventory_.capacity()) {
 		return nullptr;
 	}
-	const auto &slot = inventory_.at(selected_slot_);
-	return slot.empty() ? nullptr : &slot;
+	const inventory::InventorySlot &slot = inventory_.at(selected_slot_);
+	if (slot.empty()) {
+		return nullptr;
+	}
+	return &slot;
 }
 } // namespace domain

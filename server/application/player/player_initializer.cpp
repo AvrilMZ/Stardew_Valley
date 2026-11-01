@@ -24,7 +24,7 @@ PlayerInitializer::PlayerInitializer(const item::ItemRegistry &items,
 			"El oro inicial debe cumplir 0 <= min <= max");
 	}
 
-	for (const auto &item_id : starting_items_) {
+	for (const core::ItemId &item_id : starting_items_) {
 		if (items_.find(item_id) == nullptr) {
 			throw std::invalid_argument(
 				"El item inicial '" + item_id.value() +
@@ -35,8 +35,8 @@ PlayerInitializer::PlayerInitializer(const item::ItemRegistry &items,
 
 void PlayerInitializer::initialize(domain::player::Player &player)
 {
-	for (const auto &item_id : starting_items_) {
-		const auto *definition = items_.find(item_id);
+	for (const core::ItemId &item_id : starting_items_) {
+		const domain::item::Item *definition = items_.find(item_id);
 		if (definition == nullptr) {
 			throw std::logic_error("El item inicial '" +
 					       item_id.value() +

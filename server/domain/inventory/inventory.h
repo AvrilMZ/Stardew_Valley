@@ -69,6 +69,9 @@ class Inventory {
 
 	void clear() noexcept;
 
+	Inventory(const Inventory &) = delete;
+	Inventory &operator=(const Inventory &) = delete;
+
     private:
 	std::vector<InventorySlot> slots_;
 

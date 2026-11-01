@@ -75,6 +75,9 @@ class GameLoop : public Thread {
 	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
 	 */
 	application::time::TimeEvents &time_events() noexcept;
+
+	GameLoop(const GameLoop &) = delete;
+	GameLoop &operator=(const GameLoop &) = delete;
 };
 } // namespace infrastructure::game
 

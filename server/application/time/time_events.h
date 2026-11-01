@@ -29,6 +29,8 @@ struct DayChanged {
  */
 class TimeEvents {
     public:
+	TimeEvents() = default;
+
 	/**
 	 * @brief Registra un handler para cambios de hora.
 	 * 
@@ -61,24 +63,30 @@ class TimeEvents {
 
 	void publish(const HourChanged &event) const
 	{
-		for (const auto &handler : hour_changed_) {
+		for (const std::function<void(const HourChanged &)> &handler :
+		     hour_changed_) {
 			handler(event);
 		}
 	}
 
 	void publish(const DayEnding &event) const
 	{
-		for (const auto &handler : day_ending_) {
+		for (const std::function<void(const DayEnding &)> &handler :
+		     day_ending_) {
 			handler(event);
 		}
 	}
 
 	void publish(const DayChanged &event) const
 	{
-		for (const auto &handler : day_changed_) {
+		for (const std::function<void(const DayChanged &)> &handler :
+		     day_changed_) {
 			handler(event);
 		}
 	}
+
+	TimeEvents(const TimeEvents &) = delete;
+	TimeEvents &operator=(const TimeEvents &) = delete;
 
     private:
 	std::vector<std::function<void(const HourChanged &)> > hour_changed_;

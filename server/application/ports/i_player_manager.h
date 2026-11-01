@@ -14,6 +14,7 @@ namespace application::ports
 {
 class IPlayerManager {
 public:
+	IPlayerManager() = default;
 	virtual ~IPlayerManager() = default;
 
 	/**
@@ -46,6 +47,9 @@ public:
 	 * @return A vector of pointers to the players in the collection.
 	 */
 	[[nodiscard]] virtual std::vector<domain::player::Player*> all() = 0;
+
+	IPlayerManager(const IPlayerManager &) = delete;
+	IPlayerManager &operator=(const IPlayerManager &) = delete;
 };
 } // namespace application::ports
 

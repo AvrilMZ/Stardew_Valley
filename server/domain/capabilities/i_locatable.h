@@ -10,6 +10,7 @@ namespace domain::capabilities
 {
 class ILocatable {
 public:
+	ILocatable() = default;
 	virtual ~ILocatable() = default;
 
 	/**
@@ -25,6 +26,9 @@ public:
 	 * @param pos The new map position of the entity.
 	 */
 	virtual void set_position(world::MapPosition pos) = 0;
+
+	ILocatable(const ILocatable &) = delete;
+	ILocatable &operator=(const ILocatable &) = delete;
 };
 } // namespace domain::capabilities
 

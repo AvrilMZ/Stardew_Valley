@@ -58,6 +58,9 @@ class TimeService {
 	 */
 	[[nodiscard]] domain::time::GameTime now() const noexcept;
 
+	TimeService(const TimeService &) = delete;
+	TimeService &operator=(const TimeService &) = delete;
+
     private:
 	domain::time::GameClock clock_;
 	TimeEvents &events_;

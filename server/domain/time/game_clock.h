@@ -55,6 +55,11 @@ class GameClock {
 	 */
 	void set_rate(double game_minutes_per_real_second) noexcept;
 
+	GameClock(const GameClock &) = delete;
+	GameClock &operator=(const GameClock &) = delete;
+	GameClock(GameClock &&) = default;
+	GameClock &operator=(GameClock &&) = default;
+
     private:
 	GameTime current_;
 	double accumulator_{ 0.0 };

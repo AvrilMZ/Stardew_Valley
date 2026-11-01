@@ -7,7 +7,7 @@
 version = 1
 
 
-starting_items = ["pickaxe", "watering_can", "shovel", "sword"]
+starting_items = ["pickaxe", "watering_can", "shovel", "sword", "bed"]
 
 
 # ─── Items ──────────────────────────────────────────────────

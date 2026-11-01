@@ -8,6 +8,7 @@
 
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
+#include "server/domain/decoration/bed.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
@@ -37,12 +38,14 @@ ItemRegistry make_registry()
 		  false },
 		{ SWORD, "Sword", ItemCategory::Tool, 1, false, false, false,
 		  false },
+		{ BED, "Bed", ItemCategory::Decoration, 1, false, false, false,
+		  false },
 	} };
 }
 
 std::vector<core::ItemId> make_starting_items()
 {
-	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD };
+	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD, BED };
 }
 
 std::unique_ptr<domain::world::Map> make_farm()
@@ -82,22 +85,13 @@ TEST(PlayerManagerTest, SpawnsNewPlayerOnFarmWithStartingState)
 	EXPECT_EQ(player.get_inventory().count(WATERING_CAN), 1);
 	EXPECT_EQ(player.get_inventory().count(SHOVEL), 1);
 	EXPECT_EQ(player.get_inventory().count(SWORD), 1);
-	EXPECT_EQ(player.get_inventory().count(BED), 0);
+	EXPECT_EQ(player.get_inventory().count(BED), 1);
 	EXPECT_GE(player.get_gold(), 0);
 	EXPECT_LE(player.get_gold(), 100);
 
-	const auto *bed = farm->find_bed(player.get_id());
-	ASSERT_NE(bed, nullptr);
-	EXPECT_EQ(bed->get_type(), BED);
-	EXPECT_EQ(bed->get_owner(), player.get_id());
-	EXPECT_EQ(bed->get_position().map_id, farm->get_id());
-	EXPECT_EQ(bed->get_position().coordinate.x, 2);
-	EXPECT_EQ(bed->get_position().coordinate.y, 2);
-
-	const auto spawn = farm->get_spawn_position(player.get_id());
-	ASSERT_TRUE(spawn.has_value());
-	EXPECT_EQ(spawn->x, 2);
-	EXPECT_EQ(spawn->y, 2);
+	EXPECT_EQ(farm->placeable_count(), 0U);
+	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
+	EXPECT_FALSE(farm->get_spawn_position(player.get_id()).has_value());
 }
 
 TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
@@ -113,21 +107,20 @@ TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 	const auto gold = player.get_gold();
 	const auto *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
-	ASSERT_EQ(farm->placeable_count(), 1U);
-	const auto bed_id = farm->find_bed(player.get_id())->get_id();
+	ASSERT_EQ(farm->placeable_count(), 0U);
+	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
 
 	auto &same_player = players.add(core::PlayerId{ 1 }, "Other Name");
 
 	EXPECT_EQ(&same_player, &player);
 	EXPECT_EQ(same_player.get_gold(), gold);
 	EXPECT_EQ(same_player.get_inventory().count(PICKAXE), 1);
-	EXPECT_EQ(same_player.get_inventory().count(BED), 0);
-	EXPECT_EQ(farm->placeable_count(), 1U);
-	ASSERT_NE(farm->find_bed(player.get_id()), nullptr);
-	EXPECT_EQ(farm->find_bed(player.get_id())->get_id(), bed_id);
+	EXPECT_EQ(same_player.get_inventory().count(BED), 1);
+	EXPECT_EQ(farm->placeable_count(), 0U);
+	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
 }
 
-TEST(PlayerManagerTest, ReusesBedWhenPlayerRejoins)
+TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
 {
 	domain::world::World world{ 4.0 };
 	world.add_map(make_farm());
@@ -136,17 +129,30 @@ TEST(PlayerManagerTest, ReusesBedWhenPlayerRejoins)
 				       100 };
 	PlayerManager players{ world, initializer };
 
-	(void)players.add(core::PlayerId{ 1 }, "Player");
+	const core::PlayerId player_id{ 1 };
+	(void)players.add(player_id, "Player");
 	const auto *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
-	ASSERT_EQ(farm->placeable_count(), 1U);
+	ASSERT_EQ(farm->placeable_count(), 0U);
 
-	players.remove(core::PlayerId{ 1 });
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	const core::PlaceableId bed_id{ 1 };
+	const math::Coordinate bed_spawn{ 4, 4 };
+	ASSERT_TRUE(farm->add_placeable(
+		std::make_unique<domain::decoration::Bed>(
+			bed_id, BED,
+			domain::world::MapPosition{ farm->get_id(), bed_spawn },
+			bed_spawn, player_id)));
+	ASSERT_TRUE(farm->assign_bed(player_id, bed_id));
 
+	players.remove(player_id);
+	auto &player = players.add(player_id, "Player");
+
+	EXPECT_EQ(player.get_position().map_id, farm->get_id());
+	EXPECT_EQ(player.get_position().coordinate.x, bed_spawn.x);
+	EXPECT_EQ(player.get_position().coordinate.y, bed_spawn.y);
 	EXPECT_EQ(farm->placeable_count(), 1U);
 	EXPECT_EQ(player.get_inventory().count(PICKAXE), 1);
-	EXPECT_EQ(player.get_inventory().count(BED), 0);
+	EXPECT_EQ(player.get_inventory().count(BED), 1);
 	ASSERT_NE(farm->find_bed(player.get_id()), nullptr);
 }
 

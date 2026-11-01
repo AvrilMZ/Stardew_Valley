@@ -26,11 +26,8 @@ class PlayerManager final : public ports::IPlayerManager {
 	PlayerManager &operator=(const PlayerManager &) = delete;
 
     private:
-	void place_starting_bed(domain::player::Player &player);
-
 	domain::world::World &world_;
 	PlayerInitializer &initializer_;
-	core::PlaceableId next_placeable_id_{ 1 };
 };
 } // namespace application::player
 

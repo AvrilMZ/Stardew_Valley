@@ -87,7 +87,7 @@ Por qué esta forma:
 ## Servicios, puertos y composición
 
 - `IPlayerManager` es el puerto que usan los comandos para buscar, agregar, quitar y listar jugadores. `PlayerManager` lo implementa sobre `World`.
-- `PlayerManager::add` es idempotente: si el jugador ya existe, lo devuelve sin reinicializarlo. Una reconexión no duplica inventario ni oro. Para uno nuevo asigna una cama (si el jugador no tiene una) y ejecuta `PlayerInitializer`.
+- `PlayerManager::add` es idempotente: si el jugador ya existe, lo devuelve sin reinicializarlo. Una reconexión no duplica inventario ni oro. Para uno nuevo ejecuta `PlayerInitializer`, que agrega las herramientas y la cama al inventario; no coloca ninguna cama en el mapa.
 - `PlayerInitializer` valida al construirse que el rango de oro sea válido y que todos los items iniciales existan; después `initialize` agrega los items y sortea el oro. Fallar temprano evita dejar un jugador a medio inicializar.
 - `ItemRegistry` es un catálogo inmutable construido una vez desde `GameData`. Rechaza IDs vacíos o duplicados, nombres vacíos y stacks fuera de rango. Las búsquedas devuelven `const Item*` o `nullptr`.
 - `InventoryService` orquesta operaciones que involucran al jugador, el catálogo y opcionalmente un `IContainer`. Devuelve cantidades realmente movidas (o un `UseItemResult`) en vez de lanzar excepciones por fallos esperables: inventario lleno, slot inválido, item no usable. `transfer_between` quita del origen, agrega al destino y devuelve el remanente al origen si el destino se llenó, para no perder items.
@@ -102,7 +102,7 @@ Composición: `main` carga `GameConfig` y `GameData` con los loaders TOML y cons
 
 - `World` posee mapas (`unique_ptr<Map>` por `MapId`) y jugadores (`unique_ptr<Player>` por `PlayerId`), más un acumulador de movimiento por jugador.
 - `Map` posee un `vector<Tile>` plano indexado por `y * width + x`, un mapa de placeables por `PlaceableId` y `bed_of_player`, que asocia cada jugador con su cama. `tile_at` devuelve `nullptr` fuera de rango; `is_walkable` devuelve `false` fuera de rango, así las comprobaciones de movimiento no repiten el chequeo de límites.
-- Resolución de spawn: primero la cama asignada al jugador, después el spawn por defecto del mapa (el centro si es caminable, si no el primer tile caminable) y, si no hay ninguno, `nullopt`. `World::add_player` devuelve `nullptr` si no hay spawn.
+- Resolución de spawn: si el jugador ya colocó una cama y esta fue asignada, se usa la posición de esa cama; si no, se usa el spawn por defecto del mapa (el centro si es caminable, si no el primer tile caminable) y, si no hay ninguno, `nullopt`. Al iniciar la partida no hay cama asignada: la cama se entrega en el inventario y solo pasa a ser el punto de reaparición cuando el jugador la coloca en su granja. `World::add_player` devuelve `nullptr` si no hay spawn.
 - `World::update(dt)` avanza el movimiento. Cada jugador acumula segundos reales; cuando el acumulador llega a `seconds_per_tile` (el inverso de los tiles por segundo configurados), intenta moverse un tile en su dirección. Si el destino no es caminable, el movimiento se detiene y el acumulador se reinicia. Así la velocidad no depende del tick y no se atraviesan paredes.
 - Los placeables son `unique_ptr<Placeable>` para que los objetos polimórficos tengan dirección estable. `Map` usa `dynamic_cast` solo cuando necesita el `Bed` concreto (asignar/buscar cama); el resto del código usa la interfaz `Placeable`.
 
@@ -190,7 +190,7 @@ La separación permite ajustar balance sin tocar contenido, y reemplazar conteni
 ## Decisiones transversales
 
 - Ownership: `unique_ptr` para objetos polimórficos o de vida larga (mapas, jugadores, placeables); referencias para colaboradores obligatorios; punteros crudos solo como observadores no propietarios que devuelven los `find`.
-- Errores: los errores de construcción o configuración lanzan (`std::invalid_argument`, `ConfigError`, `std::runtime_error` si falta spawn o cama); los fallos esperables del juego devuelven `false`, `0`, `nullopt` o un struct de resultado. Así el bucle no usa excepciones para el juego normal.
+- Errores: los errores de construcción o configuración lanzan (`std::invalid_argument`, `ConfigError`, `std::runtime_error` si falta spawn); los fallos esperables del juego devuelven `false`, `0`, `nullopt` o un struct de resultado. Así el bucle no usa excepciones para el juego normal.
 - `noexcept` en getters y búsquedas que no reservan ni lanzan; `[[nodiscard]]` en consultas cuyo resultado no debería ignorarse.
 - 
 

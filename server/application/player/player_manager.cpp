@@ -3,11 +3,7 @@
 //
 #include "player_manager.h"
 
-#include <memory>
 #include <stdexcept>
-
-#include "server/domain/decoration/bed.h"
-#include "server/domain/world/map.h"
 
 namespace application::player
 {
@@ -29,38 +25,9 @@ domain::player::Player &PlayerManager::add(const core::PlayerId id,
 	}
 
 	if (!exists) {
-		place_starting_bed(*player);
 		initializer_.initialize(*player);
 	}
 	return *player;
-}
-
-void PlayerManager::place_starting_bed(domain::player::Player &player)
-{
-	const domain::world::MapPosition position = player.get_position();
-	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr) {
-		throw std::runtime_error(
-			"No se encontró el mapa del jugador para colocar la cama");
-	}
-
-	if (map->find_bed(player.get_id()) != nullptr) {
-		return;
-	}
-
-	// FIXME: la posición hay que sacarla del TOML que exporta el editor del mapa.
-	const core::PlaceableId bed_id = next_placeable_id_;
-	++next_placeable_id_;
-	std::unique_ptr<domain::decoration::Bed> bed =
-		std::make_unique<domain::decoration::Bed>(
-		bed_id, core::ItemId{ "bed" }, position, position.coordinate,
-		player.get_id());
-
-	if (!map->add_placeable(std::move(bed)) ||
-	    !map->assign_bed(player.get_id(), bed_id)) {
-		throw std::runtime_error(
-			"No se pudo colocar la cama inicial del jugador");
-	}
 }
 
 void PlayerManager::remove(const core::PlayerId id)

@@ -562,6 +562,7 @@ constexpr auto TilesetsFarmhouse =
 	":/assets/assets/Farm/Environment/Tilesets_Farmhouse.png";
 constexpr auto TilesetsFurniture =
 	":/assets/assets/Farm/Environment/Tilesets_Furniture.png";
+constexpr auto TilesetsFloorAndWalls = ":/assets/assets/Farm/Environment/Tilesets-Walls&Floors.png";
 }
 }
 namespace Market

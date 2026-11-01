@@ -91,16 +91,27 @@ void SpriteSheet::preloadFarm()
 		   TILE_SIZE, TILE_SIZE);
 
 	QString asset_fence = AssetPaths::Farm::Environment::Fence;
-	int num_fence = 1;
-	for (int y = 0; y < 80; y += 16) {
-		for (int x = 0; x < 48; x += 16) {
-			createTile(QString("Cerca %1").arg(num_fence), farm,
-				   TileCategory::Object, asset_fence,
-				   GroundType::Dirt, TileLayer::Overlay, x, y,
-				   TILE_SIZE, TILE_SIZE);
-			num_fence++;
-		}
-	}
+	createTile("Cerca esquina superior izquierda", farm,
+		   TileCategory::Object, asset_fence, GroundType::Dirt,
+		   TileLayer::Overlay, 0, 0, TILE_SIZE, TILE_SIZE);
+	createTile("Cerca esquina superior derecha", farm, TileCategory::Object,
+		   asset_fence, GroundType::Dirt, TileLayer::Overlay, 32, 0,
+		   TILE_SIZE, TILE_SIZE);
+	createTile("Cerca conectada horizontal", farm, TileCategory::Object,
+		   asset_fence, GroundType::Dirt, TileLayer::Overlay, 16, 32,
+		   TILE_SIZE, TILE_SIZE);
+	createTile("Cerca conectada vertical", farm, TileCategory::Object,
+		   asset_fence, GroundType::Dirt, TileLayer::Overlay, 0, 16,
+		   TILE_SIZE, TILE_SIZE);
+	createTile("Cerca esquina inferior izquierda", farm,
+		   TileCategory::Object, asset_fence, GroundType::Dirt,
+		   TileLayer::Overlay, 0, 32, TILE_SIZE, TILE_SIZE);
+	createTile("Cerca esquina inferior derecha", farm, TileCategory::Object,
+		   asset_fence, GroundType::Dirt, TileLayer::Overlay, 32, 32,
+		   TILE_SIZE, TILE_SIZE);
+	createTile("Cerca desconectada", farm, TileCategory::Object,
+		   asset_fence, GroundType::Dirt, TileLayer::Overlay, 16, 64,
+		   TILE_SIZE, TILE_SIZE);
 
 	QString asset_trees = AssetPaths::Farm::Environment::Trees;
 	createTile("Árbol", farm, TileCategory::Structure, asset_trees,

@@ -37,7 +37,7 @@ Direction to_protocol_direction(const core::Direction direction)
 	return DOWN;
 }
 
-}
+} // namespace
 
 namespace infrastructure::game
 {
@@ -83,6 +83,7 @@ void GameLoop::run()
 		day_service_.update();
 
 		send_world_snapshot_to_all_players();
+		send_changed_inventories();
 	}
 }
 
@@ -108,7 +109,6 @@ void GameLoop::process_requests()
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));
-			send_inventory_update(player);
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
@@ -137,15 +137,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
 }
 
-void GameLoop::send_inventory_update(const Player &player) const
+void GameLoop::send_inventory_update(Player &player)
 {
 	using Inventory = domain::inventory::Inventory;
 	using InventorySlot = domain::inventory::InventorySlot;
 	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
 	using PlayerInventory = Protocol::Server::Message::PlayerInventory;
 
-	size_t selected_slot = player.get_selected_slot();
-	const Inventory &player_inv = player.get_inventory();
+	Inventory &player_inv = player.get_inventory();
 	std::vector<ItemSlot> inventory;
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
@@ -155,10 +154,21 @@ void GameLoop::send_inventory_update(const Player &player) const
 		});
 	}
 
-	monitor.send_to(player.get_id(),
-			std::make_shared<PlayerInventory>(
-				static_cast<uint8_t>(selected_slot),
-				inventory));
+	player_inv.set_changed(false);
+	monitor.send_to(
+		player.get_id(),
+		std::make_shared<PlayerInventory>(
+			static_cast<uint8_t>(player.get_selected_slot()),
+			inventory));
+}
+
+void GameLoop::send_changed_inventories()
+{
+	for (auto *player : players_.all()) {
+		if (player->get_inventory().has_changed()) {
+			send_inventory_update(*player);
+		}
+	}
 }
 
 } // namespace infrastructure::game

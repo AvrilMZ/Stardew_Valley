@@ -231,6 +231,7 @@ bool Player::select_slot(const std::size_t slot) noexcept
 		return false;
 	}
 	selected_slot_ = slot;
+	inventory_.set_changed(true);
 	return true;
 }
 

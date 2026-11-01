@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "server/domain/item/item.h"
@@ -28,6 +29,17 @@ class Inventory {
 	[[nodiscard]] bool is_full() const noexcept;
 	[[nodiscard]] std::uint16_t
 	count(const core::ItemId &id) const noexcept;
+
+	/**
+	 * @brief Indica si el inventario fue modificado respecto a la versión
+	 * que tiene el cliente.
+	 */
+	[[nodiscard]] bool has_changed() const noexcept;
+
+	/**
+	 * @brief Actualiza el flag que indica si el inventario fue modificado.
+	 */
+	void set_changed(bool inventory_changed) noexcept;
 
 	/**
 	 * @brief Agrega unidades de un item, primero completando stacks
@@ -71,6 +83,8 @@ class Inventory {
 
     private:
 	std::vector<InventorySlot> slots_;
+	bool changed =
+		true; // la inicialización del inventario se considera una modificación del mismo
 
 	[[nodiscard]] bool valid_slot(std::size_t slot) const noexcept;
 	[[nodiscard]] bool move_slot(InventorySlot &source,

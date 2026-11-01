@@ -4,8 +4,29 @@ file(GLOB CPP_SRC
 
 target_sources(sv_tests
 	PRIVATE ${CPP_SRC}
+		${CMAKE_SOURCE_DIR}/server/application/command/start_movement_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/stop_movement_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/select_slot_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/move_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
+		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
+		${CMAKE_SOURCE_DIR}/server/application/player/player_manager.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory_slot.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
 )
 
 target_compile_definitions(sv_tests PRIVATE
 	SV_TEST_CONFIG_FILE="${CMAKE_SOURCE_DIR}/server/config/game.toml"
+	SV_TEST_GAME_DATA_FILE="${CMAKE_SOURCE_DIR}/server/data/game_data.toml"
 )

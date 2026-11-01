@@ -122,18 +122,21 @@ if(SV_EDITOR OR SV_CLIENT OR SV_SERVER OR SV_TESTS)
     FetchContent_MakeAvailable(tomlplusplus)
 endif()
 
-# Configuración del juego (modelo de dominio + loader TOML)
+# Configuración y contenido del juego (modelos de dominio + loaders TOML)
 if(SV_SERVER OR SV_TESTS)
     add_library(sv_config STATIC)
 
     target_sources(sv_config
         PRIVATE
             server/infrastructure/config/config_loader.cpp
+            server/infrastructure/config/game_data_loader.cpp
 
         PUBLIC
             server/application/ports/i_config_loader.h
             server/domain/config/game_config.h
+            server/domain/config/game_data.h
             server/infrastructure/config/config_loader.h
+            server/infrastructure/config/game_data_loader.h
     )
 
     target_include_directories(sv_config PUBLIC .)

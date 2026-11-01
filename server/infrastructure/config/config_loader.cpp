@@ -35,9 +35,20 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			(*player)["initial_energy"]
 				.value<std::int32_t>()
 				.value_or(values.initial_energy);
-		values.initial_gold =
-			(*player)["initial_gold"].value<std::int32_t>().value_or(
-				values.initial_gold);
+		values.initial_gold_min =
+			(*player)["initial_gold_min"]
+				.value<std::int32_t>()
+				.value_or(values.initial_gold_min);
+		values.initial_gold_max =
+			(*player)["initial_gold_max"]
+				.value<std::int32_t>()
+				.value_or(values.initial_gold_max);
+		if (values.initial_gold_min < 0 ||
+		    values.initial_gold_max < values.initial_gold_min) {
+			throw ConfigError(
+				path +
+				": 'player.initial_gold_min' y 'player.initial_gold_max' deben cumplir 0 <= min <= max");
+		}
 		values.max_health =
 			(*player)["max_health"].value<std::int32_t>().value_or(
 				values.max_health);
@@ -47,6 +58,11 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.weapon_damage = (*player)["weapon_damage"]
 					       .value<std::int32_t>()
 					       .value_or(values.weapon_damage);
+		values.move_speed_tiles_per_second =
+			(*player)["move_speed_tiles_per_second"]
+				.value<double>()
+				.value_or(
+					values.move_speed_tiles_per_second);
 	}
 
 	if (const auto *game = root["game"].as_table()) {

@@ -1,12 +1,15 @@
 #include <exception>
 #include <iostream>
+#include <utility>
 
 #include "server/server.h"
 #include "server/infrastructure/config/config_loader.h"
+#include "server/infrastructure/config/game_data_loader.h"
 
 constexpr int ARGC_SERVER = 2;
 constexpr int SERVNAME_INDEX = 1;
 constexpr const char *CONFIG_PATH = "server/config/game.toml";
+constexpr const char *GAME_DATA_PATH = "server/data/game_data.toml";
 
 int main(int argc, char *argv[])
 {
@@ -20,7 +23,11 @@ int main(int argc, char *argv[])
 		infrastructure::config::TomlConfigLoader loader;
 		const auto config = loader.load(CONFIG_PATH);
 
-		Server server(argv[SERVNAME_INDEX], config);
+		infrastructure::config::TomlGameDataLoader game_data_loader;
+		auto game_data = game_data_loader.load(GAME_DATA_PATH);
+
+		Server server(argv[SERVNAME_INDEX], config,
+			      std::move(game_data));
 		server.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainServer: " << e.what() << std::endl;

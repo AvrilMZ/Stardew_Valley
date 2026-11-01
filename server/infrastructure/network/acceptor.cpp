@@ -22,11 +22,12 @@ void Acceptor::run()
 		while (should_keep_running()) {
 			reap();
 			Socket peer = socket_acceptor.accept();
+			const core::PlayerId client_id = next_id;
 			clients.emplace_back(std::move(peer), match_requests,
-					     next_id, monitor);
+					     client_id, monitor);
 			ClientHandler &new_client = clients.back();
 			new_client.start();
-			next_id++;
+			++next_id;
 		}
 	} catch (...) {
 	}

@@ -1,9 +1,10 @@
 #include "world_view.h"
 
-#include "sprite_layout.h"
-#include "SDL/texture_manager.h"
+#include <vector>
 
-static const SpriteLayout farmer_layout;
+#include <SDL2/SDL_image.h>
+
+#include "sprite_layout.h"
 
 static Uint32 window_flags(const WindowConfig &config)
 {
@@ -15,14 +16,21 @@ static Uint32 window_flags(const WindowConfig &config)
 
 WorldView::WorldView(const WindowConfig &config)
 	: sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO)
+	, image(IMG_INIT_PNG)
 	, window(config.title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 		 config.width, config.height, window_flags(config))
 	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
 	, texture_manager(renderer)
-	, farmer_walk(farmer_layout.walk_sequence, farmer_layout.step_ms, FPS)
+	, z_renderer(renderer, texture_manager)
+	, camera(config.width, config.height)
+	, map_view(renderer, texture_manager)
+	, hotbar_view(renderer, texture_manager, config.width, config.height)
 {
 	texture_manager.get(FARMER_SHEET);
-	render(0, false);
+	texture_manager.get(GROUND_TILESET);
+	texture_manager.get(TOOLS_SHEET);
+
+	camera.set_map_size(map_view.width_px(), map_view.height_px());
 	window.Show();
 }
 
@@ -31,35 +39,29 @@ void WorldView::set_fullscreen(bool on)
 	window.SetFullscreen(on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 }
 
-void WorldView::draw_farmer(int x, int y, int col, int row)
+void WorldView::follow_local_player(const WorldState &state)
 {
-	const SpriteLayout &l = farmer_layout;
+	// TODO: corregir para evitar este checkeo
+	if (!state.players().has_local())
+		return;
 
-	int src_x = l.x_offset + col * l.frame_w;
-	int src_y = l.y_offset + row * l.frame_h;
-
-	SDL2pp::Texture &farmer = texture_manager.get(FARMER_SHEET);
-	SDL2pp::Rect dst(x, y, l.frame_w * l.scale, l.frame_h * l.scale);
-
-	SDL2pp::Rect body(src_x, src_y, l.frame_w, l.frame_h);
-	renderer.Copy(farmer, body, dst);
-
-	SDL2pp::Rect arms(src_x + l.arms_offset, src_y, l.frame_w, l.frame_h);
-	renderer.Copy(farmer, arms, dst);
+	const Player &me = state.players().get_local();
+	camera.follow(feet_x_px(me.get_x()), feet_y_px(me.get_y()));
 }
 
-void WorldView::render(uint64_t it, bool moving)
+void WorldView::render(const WorldState &state, uint64_t it)
 {
-	renderer.SetDrawColor(52, 92, 36, 255);
 	renderer.Clear();
 
-	if (moving)
-		farmer_walk.update(it);
-	else
-		farmer_walk.reset();
+	player_view.update(state.players(), it);
+	follow_local_player(state);
+	map_view.draw(camera);
 
-	int col = moving ? farmer_walk.current_frame() : 0;
-	draw_farmer(100, 100, col, 0); // X, Y RANDOM POS
+	std::vector<RenderItem> items;
+	player_view.collect(state.players(), camera, items);
+	z_renderer.render_in_z_order(items, camera);
+
+	hotbar_view.draw(state.inventory()); // HUD last
 
 	renderer.Present();
 }

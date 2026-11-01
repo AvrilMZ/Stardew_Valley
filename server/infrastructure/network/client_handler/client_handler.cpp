@@ -13,7 +13,7 @@
 
 ClientHandler::ClientHandler(Socket &&skt,
 			     Queue<application::ClientRequest> &commands,
-			     uint16_t client_id,
+			     core::PlayerId client_id,
 			     ClientsMonitor &clients_monitor)
 	: socket(std::move(skt))
 	, protocol(socket)
@@ -37,7 +37,7 @@ bool ClientHandler::is_dead() const
 	return !receiver.is_alive() || !sender.is_alive();
 }
 
-uint16_t ClientHandler::get_client_id() const
+core::PlayerId ClientHandler::get_client_id() const
 {
 	return client_id;
 }

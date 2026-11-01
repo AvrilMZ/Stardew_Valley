@@ -1,0 +1,464 @@
+# ============================================================
+#  Game data (Contenido del juego)
+#  Los valores numéricos tuneables (precios, daños, vidas,
+#  velocidad del día, etc.) viven en config/game.toml.
+# ============================================================
+
+version = 1
+
+
+starting_items = ["pickaxe", "watering_can", "shovel", "sword"]
+
+
+# ─── Items ──────────────────────────────────────────────────
+# maxStack es opcional, default 50 en el loader.
+
+[[items]]
+id = "coal"
+name = "Coal"
+category = "material"
+
+[[items]]
+id = "lapis_lazuli"
+name = "Lapis Lazuli"
+category = "material"
+
+[[items]]
+id = "silver"
+name = "Silver"
+category = "material"
+
+[[items]]
+id = "gold"
+name = "Gold"
+category = "material"
+
+[[items]]
+id = "strawberry"
+name = "Strawberry"
+category = "crop"
+
+[[items]]
+id = "green_onion"
+name = "Green Onion"
+category = "crop"
+
+[[items]]
+id = "potato"
+name = "Potato"
+category = "crop"
+
+[[items]]
+id = "pumpkin"
+name = "Pumpkin"
+category = "crop"
+
+[[items]]
+id = "strawberry_seed"
+name = "Strawberry Seed"
+category = "seed"
+plantId = "strawberry"
+
+[[items]]
+id = "green_onion_seed"
+name = "Green Onion Seed"
+category = "seed"
+plantId = "green_onion"
+
+[[items]]
+id = "potato_seed"
+name = "Potato Seed"
+category = "seed"
+plantId = "potato"
+
+[[items]]
+id = "pumpkin_seed"
+name = "Pumpkin Seed"
+category = "seed"
+plantId = "pumpkin"
+
+[[items]]
+id = "milk"
+name = "Milk"
+category = "animal_product"
+
+[[items]]
+id = "egg"
+name = "Egg"
+category = "animal_product"
+
+[[items]]
+id = "hoe"
+name = "Hoe"
+category = "tool"
+maxStack = 1
+toolKind = "hoe"
+sellable = false
+discardable = false
+
+[[items]]
+id = "watering_can"
+name = "Watering Can"
+category = "tool"
+maxStack = 1
+toolKind = "watering_can"
+sellable = false
+discardable = false
+
+[[items]]
+id = "pickaxe"
+name = "Pickaxe"
+category = "tool"
+maxStack = 1
+toolKind = "pickaxe"
+sellable = false
+discardable = false
+
+[[items]]
+id = "sword"
+name = "Sword"
+category = "tool"
+maxStack = 1
+toolKind = "sword"
+sellable = false
+discardable = false
+
+[[items]]
+id = "shovel"
+name = "Shovel"
+category = "tool"
+maxStack = 1
+toolKind = "shovel"
+sellable = false
+discardable = false
+
+[[items]]
+id = "chest"
+name = "Chest"
+category = "decoration"
+
+[[items]]
+id = "bed"
+name = "Bed"
+category = "decoration"
+maxStack = 1
+sellable = false
+discardable = false
+
+
+# ─── Quality levels ────────────────────────────────────────
+# Los multiplicadores de precio viven en config/game.toml.
+
+[[quality_levels]]
+id = "base"
+name = "Base"
+order = 0
+
+[[quality_levels]]
+id = "good"
+name = "Good"
+order = 1
+
+[[quality_levels]]
+id = "excellent"
+name = "Excellent"
+order = 2
+
+[[quality_levels]]
+id = "amazing"
+name = "Amazing"
+order = 3
+
+[[quality_levels]]
+id = "perfect"
+name = "Perfect"
+order = 4
+
+
+# ─── Crops ─────────────────────────────────────────────────
+
+[[crops]]
+id = "strawberry"
+seedId = "strawberry_seed"
+productId = "strawberry"
+growthDays = 4
+wateringsPerDay = 2
+regrowDays = 2
+regrowYield = 1
+notes = "Yields an extra harvest every 2 days without replanting."
+
+[[crops]]
+id = "green_onion"
+seedId = "green_onion_seed"
+productId = "green_onion"
+growthDays = 2
+wateringsPerDay = 3
+notes = "Must be replanted after harvest."
+
+[[crops]]
+id = "potato"
+seedId = "potato_seed"
+productId = "potato"
+growthDays = 3
+wateringsPerDay = 2
+toleratesSkippedWatering = true
+
+[[crops]]
+id = "pumpkin"
+seedId = "pumpkin_seed"
+productId = "pumpkin"
+growthDays = 7
+wateringsPerDay = 1
+
+
+# ─── Animals ───────────────────────────────────────────────
+# max_per_farm y production_days viven en config/game.toml.
+
+[[animals]]
+id = "cow"
+name = "Cow"
+productId = "milk"
+requiresInteraction = true
+interactionName = "Milk"
+notes = "Notify the player when ready to be milked."
+
+[[animals]]
+id = "chicken"
+name = "Chicken"
+productId = "egg"
+requiresInteraction = false
+notes = "Produces eggs automatically every day."
+
+
+# ─── Enemies ───────────────────────────────────────────────
+# Vida, daño y multiplicadores viven en config/game.toml.
+
+[[enemies]]
+id = "skeleton"
+name = "Skeleton"
+combatType = "melee"
+difficulty = "low"
+spawnPattern = "single"
+special = { kind = "revive_after_death", reviveDelaySeconds = 5 }
+
+[[enemies]]
+id = "orc"
+name = "Orc"
+combatType = "melee"
+difficulty = "medium"
+spawnPattern = "group"
+spawnGroupMin = 3
+spawnGroupMax = 6
+special = { kind = "drop_on_death", dropId = "silver", dropChance = 0.20 }
+
+[[enemies]]
+id = "vampire_female"
+name = "Vampire (Female)"
+combatType = "melee"
+difficulty = "high"
+spawnPattern = "pair"
+pairWith = "vampire_male"
+special = { kind = "frenzy_on_pair_death", frenzyMultiplier = "speed" }
+
+[[enemies]]
+id = "vampire_male"
+name = "Vampire (Male)"
+combatType = "melee"
+difficulty = "high"
+spawnPattern = "pair"
+pairWith = "vampire_female"
+special = { kind = "frenzy_on_pair_death", frenzyMultiplier = "damage" }
+
+[[enemies]]
+id = "skull"
+name = "Skull"
+combatType = "ranged"
+difficulty = "invincible"
+spawnPattern = "single_per_room"
+notes = "Cannot be killed; the player must flee."
+projectiles = [
+    { id = "flame_blue",  name = "Blue Flame",  damageKind = "basic" },
+    { id = "flame_green", name = "Green Flame", damageKind = "double_damage_half_speed" }
+]
+
+
+# ─── Traps ─────────────────────────────────────────────────
+# Daños y timings viven en config/game.toml.
+
+[[traps]]
+id = "floor_spikes"
+name = "Floor Spikes"
+trigger = "timed"
+location = "floor"
+
+[[traps]]
+id = "wall_flamethrower"
+name = "Wall Flamethrower"
+trigger = "timed"
+location = "wall"
+
+
+# ─── Market vendors ────────────────────────────────────────
+
+[[vendors]]
+id = "marnie"
+name = "Marnie"
+role = "rancher"
+buys = []
+sells = ["cow", "chicken"]
+
+[[vendors]]
+id = "clint"
+name = "Clint"
+role = "blacksmith"
+buys = ["coal", "lapis_lazuli", "silver", "gold"]
+sells = []
+
+[[vendors]]
+id = "pierre"
+name = "Pierre"
+role = "general_store"
+buys = ["strawberry", "green_onion", "potato", "pumpkin", "milk", "egg"]
+sells = ["strawberry_seed", "green_onion_seed", "potato_seed", "pumpkin_seed"]
+
+[[vendors]]
+id = "robin"
+name = "Robin"
+role = "carpenter"
+buys = []
+sells = ["chest"]
+catalogRotation = "daily"
+
+
+# ─── Community center ──────────────────────────────────────
+# Recompensas numéricas (multiplicadores, montos) viven en config/game.toml.
+# Acá se declara que pide cada set y que tipo de recompensa da.
+
+[[community_sets]]
+id = "crops_set"
+name = "Crops Set"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "strawberry"
+quantity = 3
+minQuality = "excellent"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "green_onion"
+quantity = 3
+minQuality = "excellent"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "potato"
+quantity = 3
+minQuality = "excellent"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "pumpkin"
+quantity = 3
+minQuality = "excellent"
+
+[community_sets.reward]
+kind = "seeds"
+seedsEach = 5
+seeds = ["strawberry_seed", "green_onion_seed", "potato_seed", "pumpkin_seed"]
+
+[[community_sets]]
+id = "metals_set"
+name = "Metals Set"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "coal"
+quantity = 10
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "lapis_lazuli"
+quantity = 7
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "silver"
+quantity = 5
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "gold"
+quantity = 3
+
+[community_sets.reward]
+kind = "gold"
+amount = 500
+
+[[community_sets]]
+id = "animal_products_set"
+name = "Animal Products Set"
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "milk"
+quantity = 5
+
+[[community_sets.requirements]]
+kind = "item"
+itemId = "egg"
+quantity = 10
+
+[community_sets.reward]
+kind = "animals"
+fallbackToGoldIfAtCap = true
+animals = [
+    { id = "cow",     quantity = 1 },
+    { id = "chicken", quantity = 2 }
+]
+
+[[community_sets]]
+id = "combat_set"
+name = "Combat Set"
+
+[[community_sets.requirements]]
+kind = "kill"
+enemyId = "skeleton"
+quantity = 3
+condition = "consecutive_rooms"
+
+[[community_sets.requirements]]
+kind = "kill"
+enemyId = "vampire_female"
+quantity = 2
+condition = "same_pair"
+
+[[community_sets.requirements]]
+kind = "kill"
+enemyId = "orc"
+quantity = 4
+condition = "same_group"
+
+[[community_sets.requirements]]
+kind = "survive"
+enemyId = "skull"
+quantity = 1
+condition = "no_damage_taken_in_room"
+
+[community_sets.reward]
+kind = "stats"
+healthPct = 0.25
+energyPct = 0.25
+
+[[community_sets]]
+id = "money_set"
+name = "Money Set"
+
+[[community_sets.requirements]]
+kind = "donate_gold"
+amount = 10000
+
+[community_sets.reward]
+kind = "market_bonus"
+nextDayDiscount = 0.50
+nextDaySellBonus = 2.00

@@ -6,12 +6,12 @@
 
 namespace domain::decoration
 {
-Bed::Bed(const core::PlaceableId &id, const PlaceableTypeId type,
-	    const world::MapPosition &position,
-	    const math::Coordinate &spawn_position, const core::PlayerId &owner)
-		: Placeable(id, type, position)
-		, spawn_position_(spawn_position)
-		, owner_(owner)
+Bed::Bed(const core::PlaceableId &id, const core::ItemId &type,
+	 const world::MapPosition &position,
+	 const math::Coordinate &spawn_position, const core::PlayerId &owner)
+	: Placeable(id, type, position)
+	, spawn_position_(spawn_position)
+	, owner_(owner)
 {
 }
 
@@ -27,7 +27,7 @@ math::Coordinate Bed::get_spawn_position() const noexcept
 
 void Bed::sleep(player::Player &player)
 {
-	(void) player;
+	(void)player;
 	// TODO
 }
 

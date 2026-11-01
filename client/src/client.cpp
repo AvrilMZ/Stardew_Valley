@@ -13,9 +13,11 @@
 #include "client/src/controller/net/client_protocol.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 
@@ -39,8 +41,13 @@ void Client::process_server_messages()
 
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
-		if (msg->get_opcode() ==
-		    Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
+		if (msg->get_opcode() == Opcode::WELCOME) {
+			const auto &welcome =
+				static_cast<const Welcome &>(*msg);
+			world_state.players().set_local(
+				welcome.get_player_id());
+		} else if (msg->get_opcode() ==
+			   Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);
 

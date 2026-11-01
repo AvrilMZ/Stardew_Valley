@@ -8,6 +8,7 @@
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "server/application/client_request.h"
@@ -15,6 +16,7 @@
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
 
 namespace infrastructure::game
@@ -83,6 +85,9 @@ void GameLoop::process_requests()
 			const Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				"pepe"); // FIXME: cambiar nombre
+			monitor.send_to(player.get_id(),
+					std::make_shared<Welcome>(
+						player.get_id().value()));
 			send_inventory_update(player);
 			break;
 		}

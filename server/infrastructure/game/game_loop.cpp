@@ -19,6 +19,26 @@
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
 
+namespace
+{
+
+Direction to_protocol_direction(const core::Direction direction)
+{
+	switch (direction) {
+	case core::Direction::North:
+		return UP;
+	case core::Direction::South:
+		return DOWN;
+	case core::Direction::West:
+		return LEFT;
+	case core::Direction::East:
+		return RIGHT;
+	}
+	return DOWN;
+}
+
+}
+
 namespace infrastructure::game
 {
 GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
@@ -107,12 +127,10 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 	std::vector<PlayerState> player_states;
 	for (const auto *player : players_.all()) {
-		core::Direction serv_direction =
-			player->get_movement().direction;
+		core::Direction serv_dir = player->get_movement().direction;
 		PlayerState player_state{ player->get_id().value(),
 					  player->get_position().coordinate,
-					  static_cast<Direction>(
-						  serv_direction),
+					  to_protocol_direction(serv_dir),
 					  player->get_movement().is_moving };
 		player_states.push_back(player_state);
 	}

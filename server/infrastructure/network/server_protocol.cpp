@@ -13,18 +13,18 @@
 #include "common/protocol/client/message/msg_move_stop.h"
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
-// #include "common/protocol/client/message/msg_move_item.h"
-// #include "common/protocol/client/message/msg_select_slot.h"
-// #include "common/protocol/client/message/msg_use_item.h"
+#include "common/protocol/client/message/msg_move_item.h"
+#include "common/protocol/client/message/msg_select_slot.h"
+#include "common/protocol/client/message/msg_use_item.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
 using Protocol::Client::Message::ChatPrivate;
 using Protocol::Client::Message::ChatPublic;
-// using Protocol::Client::Message::MoveItem;
-// using Protocol::Client::Message::SelectSlot;
-// using Protocol::Client::Message::UseItem;
+using Protocol::Client::Message::MoveItem;
+using Protocol::Client::Message::SelectSlot;
+using Protocol::Client::Message::UseItem;
 
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
@@ -34,9 +34,9 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::STOP_MOVE, StopMove::deserialize },
 		  { ClientOpcode::CHAT_PRIVATE, ChatPrivate::deserialize },
 		  { ClientOpcode::CHAT_PUBLIC, ChatPublic::deserialize },
-		  // { ClientOpcode::SELECT_SLOT, SelectSlot::deserialize },
-		  // { ClientOpcode::MOVE_ITEM, MoveItem::deserialize },
-		  // { ClientOpcode::USE_ITEM, UseItem::deserialize },
+		  { ClientOpcode::SELECT_SLOT, SelectSlot::deserialize },
+		  { ClientOpcode::MOVE_ITEM, MoveItem::deserialize },
+		  { ClientOpcode::USE_ITEM, UseItem::deserialize },
 		  // ...
 	  })
 {

@@ -118,3 +118,51 @@ TEST(PlayerInitializerTest, RejectsInvalidGoldRanges)
 	EXPECT_THROW((PlayerInitializer{ registry, {}, 10, 5 }),
 		     std::invalid_argument);
 }
+
+TEST(PlayerInitializerTest, AppliesConfiguredVitals)
+{
+	const ItemRegistry registry = make_registry();
+	PlayerInitializer initializer{ registry,
+				       {},
+				       0,
+				       100,
+				       domain::player::Vitals{
+					       .health = 40,
+					       .max_health = 200,
+					       .energy = 30,
+					       .max_energy = 150 } };
+	auto player = make_player();
+
+	initializer.initialize(player);
+
+	EXPECT_EQ(player.get_health(), 40);
+	EXPECT_EQ(player.get_max_health(), 200);
+	EXPECT_EQ(player.get_energy(), 30);
+	EXPECT_EQ(player.get_max_energy(), 150);
+}
+
+TEST(PlayerInitializerTest, RejectsInvalidVitals)
+{
+	const ItemRegistry registry = make_registry();
+
+	EXPECT_THROW((PlayerInitializer{
+			     registry,
+			     {},
+			     0,
+			     100,
+			     domain::player::Vitals{ .health = 10,
+						     .max_health = 5,
+						     .energy = 10,
+						     .max_energy = 10 } }),
+		     std::invalid_argument);
+	EXPECT_THROW((PlayerInitializer{
+			     registry,
+			     {},
+			     0,
+			     100,
+			     domain::player::Vitals{ .health = 10,
+						     .max_health = 10,
+						     .energy = 10,
+						     .max_energy = 0 } }),
+		     std::invalid_argument);
+}

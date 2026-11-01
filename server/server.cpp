@@ -25,9 +25,16 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 	, items(game_data.items)
 	, initializer(items, game_data.starting_items,
 		      config.player.initial_gold_min,
-		      config.player.initial_gold_max)
+		      config.player.initial_gold_max,
+		      domain::player::Vitals{
+			      .health = config.player.initial_health,
+			      .max_health = config.player.max_health,
+			      .energy = config.player.initial_energy,
+			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
-	, loop(monitor, world, players, items, config.game.tick_rate)
+	, loop(monitor, world, players, items,
+	       config.time.game_minutes_per_real_second(),
+	       config.game.tick_rate, config.player.action_energy_cost)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 	setup_world();

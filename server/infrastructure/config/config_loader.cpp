@@ -58,11 +58,19 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.weapon_damage = (*player)["weapon_damage"]
 					       .value<std::int32_t>()
 					       .value_or(values.weapon_damage);
+		values.action_energy_cost =
+			(*player)["action_energy_cost"]
+				.value<std::int32_t>()
+				.value_or(values.action_energy_cost);
+		if (values.action_energy_cost < 0) {
+			throw ConfigError(
+				path +
+				": 'player.action_energy_cost' no puede ser negativo");
+		}
 		values.move_speed_tiles_per_second =
 			(*player)["move_speed_tiles_per_second"]
 				.value<double>()
-				.value_or(
-					values.move_speed_tiles_per_second);
+				.value_or(values.move_speed_tiles_per_second);
 	}
 
 	if (const auto *game = root["game"].as_table()) {
@@ -87,6 +95,33 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			throw ConfigError(
 				path +
 				": 'game.day_speed' debe ser 'slow', 'medium' o 'fast'");
+		}
+	}
+
+	if (const auto *time = root["time"].as_table()) {
+		if (const auto *day_speeds = (*time)["day_speeds"].as_table()) {
+			std::string_view selected_speed;
+			switch (config.game.day_speed) {
+			case domain::config::DaySpeed::Slow:
+				selected_speed = "slow";
+				break;
+			case domain::config::DaySpeed::Medium:
+				selected_speed = "medium";
+				break;
+			case domain::config::DaySpeed::Fast:
+				selected_speed = "fast";
+				break;
+			}
+
+			auto &real_minutes = config.time.real_minutes_per_day;
+			real_minutes = (*day_speeds)[selected_speed]
+					       .value<std::uint32_t>()
+					       .value_or(real_minutes);
+			if (real_minutes == 0) {
+				throw ConfigError(
+					path +
+					": la duración real de un día debe ser mayor que cero");
+			}
 		}
 	}
 

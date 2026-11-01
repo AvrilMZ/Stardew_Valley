@@ -26,7 +26,8 @@ class PlayerInitializer final {
 	 */
 	PlayerInitializer(const item::ItemRegistry &items,
 			  std::vector<core::ItemId> starting_items,
-			  std::int32_t gold_min, std::int32_t gold_max);
+			  std::int32_t gold_min, std::int32_t gold_max,
+			  domain::player::Vitals vitals = {});
 
 	/**
 	 * @brief Agrega los items iniciales y asigna el oro inicial.
@@ -38,6 +39,7 @@ class PlayerInitializer final {
 	std::vector<core::ItemId> starting_items_;
 	std::int32_t gold_min_;
 	std::int32_t gold_max_;
+	domain::player::Vitals vitals_;
 	std::mt19937 rng_;
 };
 } // namespace application::player

@@ -1,0 +1,163 @@
+//
+// Created by avril on 29/10/26.
+//
+
+#include "day_service.h"
+
+#include <utility>
+
+namespace application::day
+{
+DayService::DayService(time::TimeService &time, time::TimeEvents &events,
+		       ports::IPlayerManager &players,
+		       domain::world::World &world)
+	: time_(time)
+	, players_(players)
+	, world_(world)
+{
+	events.on_day_ending(
+		[this](const time::DayEnding &) { process_day_end(true); });
+}
+
+void DayService::update()
+{
+	// Caso que el día finaliza automáticamente
+	if (all_players_unconscious()) {
+		process_day_end(true);
+		time_.sleep_until_next_day();
+		return;
+	}
+
+	// Caso que el día finaliza anticipadamente
+	if (waiting_ && all_players_ready()) {
+		finish_early_day();
+	}
+}
+
+void DayService::request_day_ok(const core::PlayerId id)
+{
+	if (!waiting_) {
+		return;
+	}
+
+	auto *player = players_.find(id);
+	if (player == nullptr || !player->is_sleeping()) {
+		return;
+	}
+
+	ready_players_.insert(id);
+	update();
+}
+
+bool DayService::sleep(const core::PlayerId id)
+{
+	auto *player = players_.find(id);
+	if (player == nullptr || player->is_unconscious()) {
+		return false;
+	}
+
+	auto *bed = world_.find_bed(id);
+	if (bed == nullptr || bed->get_owner() != id) {
+		return false;
+	}
+
+	const auto position = player->get_position();
+	const auto bed_position = bed->get_position();
+
+	// Verifico que el jugador este en su cama para dormir
+	if (position.map_id != bed_position.map_id ||
+	    position.coordinate != bed_position.coordinate) {
+		return false;
+	}
+
+	bed->sleep(*player);
+
+	if (!waiting_) {
+		waiting_ = true;
+		ready_players_.clear();
+	}
+
+	// Si es el único conectado update() termina el día inmediatamente.
+	ready_players_.insert(id);
+	update();
+
+	return true;
+}
+
+void DayService::on_day_end(DayEndHandler handler)
+{
+	day_end_handlers_.push_back(std::move(handler));
+}
+
+bool DayService::is_waiting_for_day() const noexcept
+{
+	return waiting_;
+}
+
+void DayService::process_day_end(const bool forced)
+{
+	if (forced) {
+		// Quien no estaba durmiendo esperando a los demás se desmaya.
+		for (auto *player : players_.all()) {
+			if (!player->is_sleeping()) {
+				player->collapse();
+			}
+		}
+	}
+
+	// Actualizo los eventos del final del dia (cultivos, animales, etc.)
+	for (const auto &handler : day_end_handlers_) {
+		handler();
+	}
+
+	for (auto *player : players_.all()) {
+		// Me fijo si el jugador llegó a dormir
+		const bool rested = player->is_sleeping();
+
+		// Todos los jugadores reaparecen en la cama asignada,
+		// independientemente de cómo haya terminado el día.
+		if (auto *bed = world_.find_bed(player->get_id())) {
+			player->set_position(domain::world::MapPosition{
+				bed->get_position().map_id,
+				bed->get_spawn_position() });
+		}
+		player->wake_up(rested);
+	}
+
+	// Reinicio la votación para el dia siguiente
+	ready_players_.clear();
+	waiting_ = false;
+}
+
+void DayService::finish_early_day()
+{
+	process_day_end(false);
+	time_.sleep_until_next_day();
+}
+
+bool DayService::all_players_ready() const
+{
+	for (const auto *player : players_.all()) {
+		if (ready_players_.find(player->get_id()) ==
+		    ready_players_.end()) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool DayService::all_players_unconscious() const
+{
+	const auto players = players_.all();
+	if (players.empty()) {
+		return false;
+	}
+
+	for (const auto *player : players) {
+		if (!player->is_unconscious()) {
+			return false;
+		}
+	}
+	return true;
+}
+} // namespace application::day

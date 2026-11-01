@@ -21,65 +21,241 @@
 
 namespace domain::player
 {
+struct Vitals {
+	int health{ 100 };
+	int max_health{ 100 };
+	int energy{ 100 };
+	int max_energy{ 100 };
+};
+
 class Player : public capabilities::ILocatable,
 	       public capabilities::INameable,
 	       public capabilities::IDamageable,
 	       public capabilities::IContainer {
     public:
 	Player(core::PlayerId id, std::string_view name,
-	       world::MapPosition spawn);
+	       world::MapPosition spawn, Vitals vitals = {});
 
 	/**
-	 * @return The ID of the player.
+	 * @brief Obtiene el identificador del jugador.
+	 *
+	 * @return Identificador único del jugador.
 	 */
 	[[nodiscard]] core::PlayerId get_id() const noexcept;
 
+	/**
+	 * @brief Obtiene el nombre del jugador.
+	 *
+	 * @return Vista del nombre almacenado por el jugador.
+	 */
 	[[nodiscard]] std::string_view get_name() const noexcept override;
 
+	/**
+	 * @brief Obtiene la posición actual del jugador.
+	 *
+	 * @return Mapa y coordenadas actuales.
+	 */
 	[[nodiscard]] world::MapPosition get_position() const noexcept override;
 
 	/**
-	 * @return The current movement state of the player.
+	 * @brief Consulta el estado de movimiento actual.
+	 *
+	 * @return Referencia constante al estado de movimiento.
 	 */
 	[[nodiscard]] const MovementState &get_movement() const noexcept;
 
+	/**
+	 * @brief Obtiene la vida actual del jugador.
+	 *
+	 * @return Puntos de vida actuales.
+	 */
 	[[nodiscard]] int get_health() const noexcept override;
 
+	/**
+	 * @brief Obtiene la vida máxima del jugador.
+	 *
+	 * @return Puntos de vida máximos.
+	 */
+	[[nodiscard]] int get_max_health() const noexcept;
+
+	/**
+	 * @brief Aplica daño al jugador; si la vida llega a cero, lo hace colapsar.
+	 *
+	 * @param amount Cantidad de daño. Los valores no positivos se ignoran.
+	 */
 	void take_damage(int amount) override;
 
+	/**
+	 * @brief Obtiene la energía actual del jugador.
+	 *
+	 * @return Puntos de energía actuales.
+	 */
+	[[nodiscard]] int get_energy() const noexcept;
+
+	/**
+	 * @brief Obtiene la energía máxima del jugador.
+	 *
+	 * @return Puntos de energía máximos.
+	 */
+	[[nodiscard]] int get_max_energy() const noexcept;
+
+	/**
+	 * @brief Indica si el jugador está inconsciente.
+	 *
+	 * @return `true` si colapsó; de lo contrario, `false`.
+	 */
+	[[nodiscard]] bool is_unconscious() const noexcept;
+
+	/**
+	 * @brief Indica si el jugador está durmiendo.
+	 *
+	 * @return `true` si está durmiendo; de lo contrario, `false`.
+	 */
+	[[nodiscard]] bool is_sleeping() const noexcept;
+
+	/**
+	 * @brief Comprueba si el jugador puede actuar.
+	 *
+	 * @return `true` si no está inconsciente ni durmiendo.
+	 */
+	[[nodiscard]] bool can_act() const noexcept;
+
+	/**
+	 * @brief Calcula el multiplicador de velocidad según la energía actual.
+	 *
+	 * @return `0.5` si la energía es como máximo el 10% de su máximo; `1.0`
+	 * en caso contrario.
+	 */
+	[[nodiscard]] double get_speed_multiplier() const noexcept;
+
+	/**
+	 * @brief Calcula el multiplicador de efectividad según la vida actual.
+	 *
+	 * @return `0.5` si la vida es como máximo el 20% de su máximo; `1.0`
+	 * en caso contrario.
+	 */
+	[[nodiscard]] double get_effectiveness_multiplier() const noexcept;
+
+	/**
+	 * @brief Aplica el multiplicador de efectividad a un valor base.
+	 *
+	 * @param base_value Valor original de la acción.
+	 * @return El valor efectivo de la acción.
+	 */
+	[[nodiscard]] int effective_value(int base_value) const noexcept;
+
+	/**
+	 * @brief Reemplaza los valores de vida y energía y actualiza la consciencia.
+	 *
+	 * @param vitals Nuevos valores; los máximos se limitan a un mínimo de uno
+	 * y los valores actuales al rango entre cero y su máximo.
+	 */
+	void set_vitals(const Vitals &vitals) noexcept;
+
+	/**
+	 * @brief Descuenta energía y hace colapsar al jugador si llega a cero.
+	 *
+	 * @param amount Energía a descontar. Se ignora si no es positiva o si el
+	 * jugador ya está inconsciente.
+	 */
+	void consume_energy(int amount) noexcept;
+
+	/**
+	 * @brief Intenta realizar una acción que consume energía.
+	 *
+	 * @param energy_cost Energía que consume la acción.
+	 * @return `false` si no puede actuar; de lo contrario, `true`.
+	 */
+	[[nodiscard]] bool perform_action(int energy_cost) noexcept;
+
+	/**
+	 * @brief Restaura vida y energía al máximo y marca al jugador como dormido.
+	 */
+	void sleep() noexcept;
+
+	/**
+	 * @brief Despierta al inicio de un nuevo día.
+	 *
+	 * @param rested `true` para restaurar vida y energía al máximo; `false`
+	 * para restaurar la mitad de cada máximo.
+	 */
+	void wake_up(bool rested) noexcept;
+
+	/**
+	 * @brief Deja al jugador inconsciente y detiene su movimiento.
+	 */
+	void collapse() noexcept;
+
+	/**
+	 * @brief Obtiene el oro actual del jugador.
+	 *
+	 * @return Cantidad de oro.
+	 */
 	[[nodiscard]] std::int32_t get_gold() const noexcept;
+
+	/**
+	 * @brief Establece la cantidad de oro del jugador.
+	 *
+	 * @param gold Nueva cantidad de oro.
+	 */
 	void set_gold(std::int32_t gold) noexcept;
 
+	/**
+	 * @brief Cambia la posición actual del jugador.
+	 *
+	 * @param p Nueva posición en el mundo.
+	 */
 	void set_position(world::MapPosition p) override;
 
 	/**
-	 * @brief
+	 * @brief Indica si el jugador está en movimiento.
 	 *
-	 * @param moving
+	 * @param moving `true` para marcarlo en movimiento; `false` para detenerlo.
 	 */
 	void set_moving(bool moving) noexcept;
 
 	/**
-	 * @brief
+	 * @brief Establece la dirección de movimiento del jugador.
 	 *
-	 * @param d
+	 * @param d Nueva dirección.
 	 */
 	void set_direction(core::Direction d) noexcept;
 
+	/**
+	 * @brief Obtiene el inventario modificable del jugador.
+	 *
+	 * @return Referencia al inventario del jugador.
+	 */
 	[[nodiscard]] inventory::Inventory &get_inventory() noexcept override;
+
+	/**
+	 * @brief Obtiene el inventario sin permitir modificarlo.
+	 *
+	 * @return Referencia constante al inventario del jugador.
+	 */
 	[[nodiscard]] const inventory::Inventory &
 	get_inventory() const noexcept override;
 
 	/**
 	 * @brief Selecciona un slot del inventario.
 	 *
-	 * @return false si el slot no pertenece al inventario.
+	 * @param slot Índice del slot que se quiere seleccionar.
+	 * @return `true` si el índice pertenece al inventario; de lo contrario,
+	 * `false` y la selección no cambia.
 	 */
 	[[nodiscard]] bool select_slot(std::size_t slot) noexcept;
+
+	/**
+	 * @brief Obtiene el índice del slot seleccionado.
+	 *
+	 * @return Índice del slot seleccionado.
+	 */
 	[[nodiscard]] std::size_t get_selected_slot() const noexcept;
 
 	/**
-	 * @return El item seleccionado, o nullptr si el slot está vacío.
+	 * @brief Obtiene el item del slot seleccionado.
+	 *
+	 * @return Puntero al slot seleccionado, o `nullptr` si está vacío.
 	 */
 	[[nodiscard]] const inventory::InventorySlot *
 	get_selected_item() const noexcept;
@@ -90,9 +266,28 @@ class Player : public capabilities::ILocatable,
 	world::MapPosition pos_;
 	MovementState movement_{};
 	int health_;
+	int max_health_;
+	int energy_;
+	int max_energy_;
+	bool unconscious_{ false };
+	bool sleeping_{ false };
 	std::int32_t gold_{ 0 };
 	inventory::Inventory inventory_{ inventory::HOTBAR_SLOTS };
 	std::size_t selected_slot_{ 0 };
+
+	/**
+	 * @brief Comprueba si la energía está en el umbral bajo.
+	 *
+	 * @return `true` si es como máximo el 10% de la energía máxima.
+	 */
+	[[nodiscard]] bool is_low_energy() const noexcept;
+
+	/**
+	 * @brief Comprueba si la vida está en el umbral bajo.
+	 *
+	 * @return `true` si es como máximo el 20% de la vida máxima.
+	 */
+	[[nodiscard]] bool is_low_health() const noexcept;
 };
 } // namespace domain::player
 

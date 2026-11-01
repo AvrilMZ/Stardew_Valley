@@ -53,12 +53,18 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
 	EXPECT_EQ(config.game.max_players, 4U);
 	EXPECT_EQ(config.game.tick_rate, 30U);
+	EXPECT_EQ(config.time.real_minutes_per_day, 14U);
+	EXPECT_DOUBLE_EQ(config.time.game_minutes_per_real_second(),
+			 1200.0 / (14.0 * 60.0));
 
 	EXPECT_EQ(config.player.initial_health, 100);
 	EXPECT_EQ(config.player.initial_energy, 100);
+	EXPECT_EQ(config.player.max_health, 200);
+	EXPECT_EQ(config.player.max_energy, 200);
 	EXPECT_EQ(config.player.initial_gold_min, 0);
 	EXPECT_EQ(config.player.initial_gold_max, 100);
 	EXPECT_EQ(config.player.weapon_damage, 10);
+	EXPECT_EQ(config.player.action_energy_cost, 5);
 	EXPECT_DOUBLE_EQ(config.player.move_speed_tiles_per_second, 4.0);
 
 	const auto coal = config.prices.materials.at("coal");
@@ -132,6 +138,37 @@ TEST(TomlConfigLoaderTest, RejectsInvalidDaySpeed)
 			       "version = 1\n"
 			       "[game]\n"
 			       "day_speed = \"turbo\"\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()),
+		     infrastructure::config::ConfigError);
+}
+
+TEST(TomlConfigLoaderTest, UsesDurationForSelectedDaySpeed)
+{
+	const TempConfig file{ "sv_config_slow_day.toml",
+			       "version = 1\n"
+			       "[game]\n"
+			       "day_speed = \"slow\"\n"
+			       "[time.day_speeds]\n"
+			       "slow = 21\n"
+			       "medium = 14\n"
+			       "fast = 7\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	const auto config = loader.load(file.path());
+
+	EXPECT_EQ(config.time.real_minutes_per_day, 21U);
+	EXPECT_DOUBLE_EQ(config.time.game_minutes_per_real_second(),
+			 1200.0 / (21.0 * 60.0));
+}
+
+TEST(TomlConfigLoaderTest, RejectsZeroRealDayDuration)
+{
+	const TempConfig file{ "sv_config_zero_day_duration.toml",
+			       "version = 1\n"
+			       "[time.day_speeds]\n"
+			       "medium = 0\n" };
 	infrastructure::config::TomlConfigLoader loader;
 
 	EXPECT_THROW((void)loader.load(file.path()),

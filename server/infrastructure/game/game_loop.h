@@ -10,9 +10,12 @@
 #include "common/thread.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
+#include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
+#include "server/application/time/time_service.h"
+#include "server/application/time/time_events.h"
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
@@ -32,10 +35,20 @@ class GameLoop : public Thread {
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
 	application::ports::IPlayerManager &players_;
+	application::time::TimeEvents time_events_;
+	application::time::TimeService time_service_;
+	application::day::DayService day_service_;
 	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
+	/**
+	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
+	 */
 	void process_requests();
+
+	/**
+	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
+	 */
 	void send_world_snapshot_to_all_players() const;
 	void send_inventory_update(const Player &player) const;
 
@@ -43,11 +56,28 @@ class GameLoop : public Thread {
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
-		 uint32_t tick_rate);
+		 double game_minutes_per_real_second, uint32_t tick_rate,
+		 int action_energy_cost = 0);
 
+	/**
+	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego
+	 * siguiendo el ritmo de ticks configurado.
+	 */
 	void run() override;
 
+	/**
+	 * @brief Devuelve la cola usada para entregar solicitudes al bucle.
+	 *
+	 * @return Referencia a la cola compartida de solicitudes de clientes.
+	 */
 	Queue<application::ClientRequest> &get_requests_queue();
+
+	/**
+	 * @brief Devuelve los eventos de tiempo para registrar sus handlers.
+	 *
+	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
+	 */
+	application::time::TimeEvents &time_events() noexcept;
 };
 } // namespace infrastructure::game
 

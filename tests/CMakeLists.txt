@@ -9,19 +9,23 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/select_slot_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/move_item_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_manager.cpp
+		${CMAKE_SOURCE_DIR}/server/application/time/time_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory_slot.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
 )

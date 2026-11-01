@@ -27,8 +27,13 @@ math::Coordinate Bed::get_spawn_position() const noexcept
 
 void Bed::sleep(player::Player &player)
 {
-	(void)player;
-	// TODO
+	if (player.get_id() != owner_) {
+		return;
+	}
+
+	player.sleep();
+	player.set_position(
+		world::MapPosition{ get_position().map_id, spawn_position_ });
 }
 
 } // namespace domain::decoration

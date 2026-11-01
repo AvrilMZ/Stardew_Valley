@@ -6,6 +6,9 @@
 #include <string>
 #include <utility>
 #include <QString>
+#include <vector>
+#include <algorithm>
+#include <iterator>
 
 namespace
 {
@@ -74,12 +77,12 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 	return toml::table{ { "x", x },
 			    { "y", y },
 			    { "ground", groundToString(tile.ground) },
-				{ "asset_path", tile.assetPath.toStdString() },
+			    { "asset_path", tile.assetPath.toStdString() },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
-				{ "sprite_width", tile.spriteWidth },
-        		{ "sprite_height", tile.spriteHeight }};
+			    { "sprite_width", tile.spriteWidth },
+			    { "sprite_height", tile.spriteHeight } };
 }
 
 Tile tileFromToml(const toml::table &data)
@@ -87,8 +90,8 @@ Tile tileFromToml(const toml::table &data)
 	Tile tile{};
 	auto x = data["sprite_x"].value<int>();
 	auto y = data["sprite_y"].value<int>();
-    auto width = data["sprite_width"].value<int>();
-    auto height = data["sprite_height"].value<int>();
+	auto width = data["sprite_width"].value<int>();
+	auto height = data["sprite_height"].value<int>();
 	auto ground = data["ground"].value<std::string>();
 	auto tileset = data["tileset"].value<std::string>();
 	auto layer = data["layer"].value<std::string>();
@@ -98,11 +101,12 @@ Tile tileFromToml(const toml::table &data)
 	}
 	tile.spriteX = *x;
 	tile.spriteY = *y;
-    tile.spriteWidth = width.value_or(16);
-    tile.spriteHeight = height.value_or(16);
-	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0 || tile.spriteWidth % 16 != 0 || tile.spriteHeight % 16 != 0) {
-        throw std::runtime_error("Dimensiones de sprite inválidas");
-    }
+	tile.spriteWidth = width.value_or(16);
+	tile.spriteHeight = height.value_or(16);
+	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0 ||
+	    tile.spriteWidth % 16 != 0 || tile.spriteHeight % 16 != 0) {
+		throw std::runtime_error("Dimensiones de sprite inválidas");
+	}
 	tile.ground = stringToGround(*ground);
 	auto assetPath = data["asset_path"].value<std::string>();
 	if (!assetPath) {
@@ -126,17 +130,18 @@ toml::table mapToToml(const Map &map)
 			}
 		}
 	}
+	const std::vector<MapEntity> mapEntities = map.getEntities();
 	toml::array entities;
-	for (const MapEntity &entity : map.getEntities()) {
-		entities.push_back(
-			tileToToml(entity.tile, entity.x, entity.y)
-		);
-	}
+	std::transform((mapEntities).begin(), (mapEntities).end(),
+		       std::back_inserter(entities), [](const auto &entity) {
+			       return tileToToml(entity.tile, entity.x,
+						 entity.y);
+		       });
 	return toml::table{ { "width", map.getWidth() },
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
-			    { "overlays", std::move(overlays) }, 
-				{ "entities", std::move(entities)} };
+			    { "overlays", std::move(overlays) },
+			    { "entities", std::move(entities) } };
 }
 
 void loadMap(const toml::table &data, Map &map)
@@ -207,11 +212,13 @@ void loadMap(const toml::table &data, Map &map)
 		auto x = (*entityData)["x"].value<int>();
 		auto y = (*entityData)["y"].value<int>();
 		if (!x || !y) {
-			throw std::runtime_error("Coordenadas de entidad inválidas");
+			throw std::runtime_error(
+				"Coordenadas de entidad inválidas");
 		}
 		Tile tile = tileFromToml(*entityData);
 		if (tile.layer != TileLayer::Entity) {
-			throw std::runtime_error("Una entidad debe tener la capa Entity");
+			throw std::runtime_error(
+				"Una entidad debe tener la capa Entity");
 		}
 		map.addEntity(*x, *y, tile);
 	}

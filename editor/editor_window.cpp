@@ -13,11 +13,11 @@
 #include <QMessageBox>
 
 EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
-	: QMainWindow(parent), 
-	world(nameWorld), 
-	assetsManager(),
-	sheet(assetsManager), 
-	currentType(MapType::Farm)
+	: QMainWindow(parent)
+	, world(nameWorld)
+	, assetsManager()
+	, sheet(assetsManager)
+	, currentType(MapType::Farm)
 {
 	sheet.preloadSprites();
 	setWindowTitle("Stardew Valley - Editor de mapas");

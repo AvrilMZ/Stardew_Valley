@@ -6,6 +6,7 @@
 #include <QPixmap>
 #include <QLayout>
 #include <QVBoxLayout>
+#include <vector>
 #include "map.h"
 #include "sprite_sheet.h"
 

@@ -63,7 +63,8 @@ void MapView::paintEvent(QPaintEvent *event)
 					   *sprite);
 			if (map->hasOverlayAt(x, y)) {
 				Tile overlay = map->getOverlay(x, y);
-				const QPixmap *overlaySprite = sheet.getSprite(overlay);
+				const QPixmap *overlaySprite =
+					sheet.getSprite(overlay);
 				if (overlaySprite != nullptr) {
 					painter.drawPixmap(pixelX, pixelY,
 							   TILE_SIZE, TILE_SIZE,

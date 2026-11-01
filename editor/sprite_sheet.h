@@ -7,6 +7,7 @@
 #include <map>
 #include <tuple>
 #include <QPixmap>
+#include <vector>
 
 #define TILE_SIZE 16
 #define CABIN_WIDTH 80
@@ -15,80 +16,83 @@
 using SpriteKey = std::tuple<QString, int, int>;
 
 enum class TileCategory {
-    Ground,
-    Object,
-    Decoration,
-    Structure,
-    FloorAndWall,
-    Mineral,
-    Trap,
-    EntranceAndExit
+	Ground,
+	Object,
+	Decoration,
+	Structure,
+	FloorAndWall,
+	Mineral,
+	Trap,
+	EntranceAndExit
 };
 
 struct TileOption {
-    QString name;
-    MapType mapType;
-    Tile tile;
-    TileCategory category;
+	QString name;
+	MapType mapType;
+	Tile tile;
+	TileCategory category;
 };
 
 class SpriteSheet {
-private:
-    AssetsManager &assetsManager;
+    private:
+	AssetsManager &assetsManager;
 	std::map<SpriteKey, QPixmap> sprites;
-    std::vector<TileOption> tiles;
+	std::vector<TileOption> tiles;
 
-    /*
+	/*
     * Creamos un tile
     */
-    void createTile(const QString &name, MapType mapType, TileCategory category, const QString &asset, GroundType groundType, TileLayer layer, int x, int y, int width, int height);
+	void createTile(const QString &name, MapType mapType,
+			TileCategory category, const QString &asset,
+			GroundType groundType, TileLayer layer, int x, int y,
+			int width, int height);
 
-    /*
+	/*
     * Precarga los sprites de la granja
     */
-    void preloadFarm();
+	void preloadFarm();
 
-    /*
+	/*
     * Precarga los sprites del interior de la casa
     */
-    void preloadHomeInterior();
+	void preloadHomeInterior();
 
-    /*
+	/*
     * Precarga los sprites del pueblo
     */
-    void preloadTown();
+	void preloadTown();
 
-    /*
+	/*
     * Precarga los sprites del nivel pasado
     */
-    void preloadCavernLevel(int level);
+	void preloadCavernLevel(int level);
 
-    /*
+	/*
     * Precarga los diferentes niveles de las cavernas
     */
-    void preloadCaverns();
+	void preloadCaverns();
 
-
-public: 
-    /*
+    public:
+	/*
     * Representa al catálogo de sprites
     */
-    explicit SpriteSheet(AssetsManager &assetsManager);
+	explicit SpriteSheet(AssetsManager &assetsManager);
 
-    /*
+	/*
     * Precarga los sprites
     */
-    void preloadSprites();
+	void preloadSprites();
 
-    /*
+	/*
     * Devuelve el sprite del tile
     */
-    const QPixmap *getSprite(const Tile &tile) const;
+	const QPixmap *getSprite(const Tile &tile) const;
 
-    /*
+	/*
     * Devuelve las opciones de la categoría y el mapa dado
     */
-    std::vector<TileOption> getOptions(MapType mapType, TileCategory category) const;
+	std::vector<TileOption> getOptions(MapType mapType,
+					   TileCategory category) const;
 };
 
 #endif // EDITOR_SPRITE_SHEET_H_

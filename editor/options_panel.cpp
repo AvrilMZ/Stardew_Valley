@@ -8,10 +8,11 @@
 #include <QToolButton>
 #include <QSizePolicy>
 #include <QString>
+#include <vector>
 
 OptionsPanel::OptionsPanel(SpriteSheet &sheet, QWidget *parent)
-	: QWidget(parent),
-	sheet(sheet)
+	: QWidget(parent)
+	, sheet(sheet)
 {
 	optionsLayout = new QVBoxLayout(this);
 	optionsLayout->setSizeConstraint(QLayout::SetMinimumSize);
@@ -20,14 +21,14 @@ OptionsPanel::OptionsPanel(SpriteSheet &sheet, QWidget *parent)
 void OptionsPanel::addTileOption(const QString &name, const Tile &tile)
 {
 	const QPixmap *sprite = sheet.getSprite(tile);
-    if (sprite == nullptr) {
-        return;
-    }
+	if (sprite == nullptr) {
+		return;
+	}
 	auto *button = new QToolButton(this);
 	button->setText(name);
 	button->setIcon(QIcon(sprite->scaled(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON,
-					    Qt::KeepAspectRatio,
-					    Qt::FastTransformation)));
+					     Qt::KeepAspectRatio,
+					     Qt::FastTransformation)));
 	button->setIconSize(QSize(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON));
 	button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 	button->setMinimumSize(MIN_WIDTH, MIN_HEIGHT);
@@ -52,11 +53,11 @@ void OptionsPanel::addTileOption(const QString &name, const Tile &tile)
 
 void OptionsPanel::showTileOptions(const std::vector<TileOption> &options)
 {
-    clear();
-    for (const TileOption &option : options) {
-        addTileOption(option.name, option.tile);
-    }
-    optionsLayout->addStretch();
+	clear();
+	for (const TileOption &option : options) {
+		addTileOption(option.name, option.tile);
+	}
+	optionsLayout->addStretch();
 }
 
 void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
@@ -66,46 +67,62 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 	switch (type) {
 	case MapType::Farm:
 		if (category == "Terreno") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Ground));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Ground));
 		} else if (category == "Objetos") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Object));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		} else if (category == "Estructuras") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Structure));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Structure));
 		} else {
-			showTileOptions(sheet.getOptions(type, TileCategory::Decoration));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::HomeInterior:
 		if (category == "Pisos y paredes") {
-			showTileOptions(sheet.getOptions(type, TileCategory::FloorAndWall));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::FloorAndWall));
 		} else if (category == "Objetos") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Object));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		} else {
-			showTileOptions(sheet.getOptions(type, TileCategory::Decoration));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::Town:
 		if (category == "Terreno") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Ground));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Ground));
 		} else if (category == "Objetos") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Object));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		} else if (category == "Estructuras") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Structure));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Structure));
 		} else {
-			showTileOptions(sheet.getOptions(type, TileCategory::Decoration));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::Cavern:
 		if (category == "Pisos y paredes") {
-			showTileOptions(sheet.getOptions(type, TileCategory::FloorAndWall));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::FloorAndWall));
 		} else if (category == "Trampas") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Trap));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Trap));
 		} else if (category == "Minerales") {
-			showTileOptions(sheet.getOptions(type, TileCategory::Mineral));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Mineral));
 		} else if (category == "Entradas y salidas") {
-			showTileOptions(sheet.getOptions(type, TileCategory::EntranceAndExit));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::EntranceAndExit));
 		} else {
-			showTileOptions(sheet.getOptions(type, TileCategory::Object));
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		}
 		break;
 	default:

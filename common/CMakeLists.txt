@@ -4,6 +4,7 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_interact.cpp
         protocol/client/message/msg_move_item.cpp
         protocol/client/message/msg_move.cpp
         protocol/client/message/msg_select_slot.cpp
@@ -27,6 +28,7 @@ target_sources(sv_common
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
         protocol/client/message/msg_day_ok.h
+        protocol/client/message/msg_interact.h
         protocol/client/message/msg_move_item.h
         protocol/client/message/msg_move.h
         protocol/client/message/msg_move_stop.h

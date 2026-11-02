@@ -6,8 +6,9 @@
 #include <vector>
 
 #include "common/quality.h"
-#include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -124,6 +125,12 @@ void GameLoop::process_requests()
 void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
+	using GameTime = Protocol::Server::Message::DTO::GameTime;
+
+	domain::time::GameTime sv_game_time = time_service_.now();
+	GameTime game_time{ sv_game_time.day,
+			    static_cast<uint8_t>(sv_game_time.hour),
+			    static_cast<uint8_t>(sv_game_time.minute) };
 
 	std::vector<PlayerState> player_states;
 	for (const auto *player : players_.all()) {
@@ -134,7 +141,8 @@ void GameLoop::send_world_snapshot_to_all_players() const
 					  player->get_movement().is_moving };
 		player_states.push_back(player_state);
 	}
-	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
+	monitor.broadcast(
+		std::make_shared<WorldSnapshot>(game_time, player_states));
 }
 
 void GameLoop::send_inventory_update(Player &player)

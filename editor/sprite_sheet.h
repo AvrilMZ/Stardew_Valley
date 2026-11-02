@@ -10,8 +10,13 @@
 #include <vector>
 
 #define TILE_SIZE 16
+#define DOUBLE_SIZE 32
+#define TRIPLE_SIZE 48
 #define CABIN_WIDTH 80
 #define CABIN_HEIGHT 112
+#define WALL_WIDTH 16
+#define WALL_HEIGHT 48
+#define WALLS_LIMIT 139
 
 using SpriteKey = std::tuple<QString, int, int>;
 
@@ -44,8 +49,7 @@ class SpriteSheet {
     */
 	void createTile(const QString &name, MapType mapType,
 			TileCategory category, const QString &asset,
-			GroundType groundType, TileLayer layer, int x, int y,
-			int width, int height);
+			TileLayer layer, int x, int y, int width, int height);
 
 	/*
     * Precarga los sprites de la granja

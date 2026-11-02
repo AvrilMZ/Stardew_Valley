@@ -32,14 +32,19 @@ void MapView::mousePressEvent(QMouseEvent *event)
 	    tileY >= map->getHeight()) {
 		return;
 	}
-	if (selectedTile.layer == TileLayer::Entity) {
-		try {
-			map->addEntity(tileX, tileY, selectedTile);
-		} catch (const std::out_of_range &) {
-			return;
-		}
-	} else {
+	switch (selectedTile.layer) {
+	case TileLayer::Ground:
 		map->setTile(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Overlay:
+		map->setOverlay(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Wall:
+		map->addWall(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Entity:
+		map->addEntity(tileX, tileY, selectedTile);
+		break;
 	}
 	refresh();
 }
@@ -72,6 +77,15 @@ void MapView::paintEvent(QPaintEvent *event)
 				}
 			}
 		}
+	}
+	for (const MapEntity &wall : map->getWalls()) {
+		const QPixmap *sprite = sheet.getSprite(wall.tile);
+		if (sprite == nullptr) {
+			continue;
+		}
+		painter.drawPixmap(wall.x * TILE_SIZE, wall.y * TILE_SIZE,
+				   wall.tile.spriteWidth,
+				   wall.tile.spriteHeight, *sprite);
 	}
 	for (const MapEntity &entity : map->getEntities()) {
 		const QPixmap *sprite = sheet.getSprite(entity.tile);

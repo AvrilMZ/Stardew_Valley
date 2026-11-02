@@ -12,39 +12,6 @@
 
 namespace
 {
-std::string groundToString(GroundType value)
-{
-	switch (value) {
-	case GroundType::Dirt:
-		return "Dirt";
-	case GroundType::Grass:
-		return "Grass";
-	case GroundType::Road:
-		return "Road";
-	case GroundType::Water:
-		return "Water";
-	}
-
-	throw std::runtime_error("GroundType inválido");
-}
-
-GroundType stringToGround(const std::string &value)
-{
-	if (value == "Dirt") {
-		return GroundType::Dirt;
-	}
-	if (value == "Grass") {
-		return GroundType::Grass;
-	}
-	if (value == "Road") {
-		return GroundType::Road;
-	}
-	if (value == "Water") {
-		return GroundType::Water;
-	}
-	throw std::runtime_error("Tipo de suelo desconocido");
-}
-
 std::string layerToString(TileLayer value)
 {
 	switch (value) {
@@ -52,6 +19,8 @@ std::string layerToString(TileLayer value)
 		return "Ground";
 	case TileLayer::Overlay:
 		return "Overlay";
+	case TileLayer::Wall:
+		return "Wall";
 	case TileLayer::Entity:
 		return "Entity";
 	}
@@ -66,6 +35,9 @@ TileLayer stringToLayer(const std::string &value)
 	if (value == "Overlay") {
 		return TileLayer::Overlay;
 	}
+	if (value == "Wall") {
+		return TileLayer::Wall;
+	}
 	if (value == "Entity") {
 		return TileLayer::Entity;
 	}
@@ -76,7 +48,6 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
 			    { "y", y },
-			    { "ground", groundToString(tile.ground) },
 			    { "asset_path", tile.assetPath.toStdString() },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
@@ -92,10 +63,9 @@ Tile tileFromToml(const toml::table &data)
 	auto y = data["sprite_y"].value<int>();
 	auto width = data["sprite_width"].value<int>();
 	auto height = data["sprite_height"].value<int>();
-	auto ground = data["ground"].value<std::string>();
 	auto tileset = data["tileset"].value<std::string>();
 	auto layer = data["layer"].value<std::string>();
-	if (!x || !y || !ground || !layer) {
+	if (!x || !y || !layer) {
 		throw std::runtime_error(
 			"Hay un tile incompleto en el archivo TOML");
 	}
@@ -107,7 +77,6 @@ Tile tileFromToml(const toml::table &data)
 	    tile.spriteWidth % 16 != 0 || tile.spriteHeight % 16 != 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
-	tile.ground = stringToGround(*ground);
 	auto assetPath = data["asset_path"].value<std::string>();
 	if (!assetPath) {
 		throw std::runtime_error("Falta la ruta del asset en el tile");

@@ -22,24 +22,9 @@ class OptionsPanel : public QWidget {
 	QVBoxLayout *optionsLayout = nullptr;
 
 	/*
-    * Creamos un tile
-    */
-	void createTile(const QString &name, const QPixmap &tileset,
-			const QString asset, GroundType groundType,
-			TileLayer layer, int x, int y, int width, int height);
-
-	/*
     * Agregamos un tile a la paleta de opciones
     */
 	void addTileOption(const QString &name, const Tile &tile);
-
-	/*
-    * Mostramos las paletas de la caverna del nivel dado
-    */
-	void showCavernFloorAndWallOptions(int level);
-	void showCavernOreOptions(int level);
-	void showCavernTrapOptions(int level);
-	void showCavernEntranceAndExitOptions();
 
     public:
 	/*

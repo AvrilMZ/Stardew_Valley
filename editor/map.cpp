@@ -86,6 +86,17 @@ const std::vector<std::vector<Tile> > &Map::getTiles() const
 	return tiles;
 }
 
+void Map::addWall(int x, int y, Tile tile)
+{
+	validPos(x, y);
+	walls.erase(std::remove_if(walls.begin(), walls.end(),
+				   [x, y](const MapEntity &wall) {
+					   return wall.x == x && wall.y == y;
+				   }),
+		    walls.end());
+	walls.push_back(MapEntity{ tile, x, y });
+}
+
 void Map::addEntity(int x, int y, Tile tile)
 {
 	validPos(x, y);
@@ -98,6 +109,11 @@ void Map::addEntity(int x, int y, Tile tile)
 	}
 	tile.layer = TileLayer::Entity;
 	entities.push_back({ tile, x, y });
+}
+
+const std::vector<MapEntity> &Map::getWalls() const
+{
+	return walls;
 }
 
 const std::vector<MapEntity> &Map::getEntities() const

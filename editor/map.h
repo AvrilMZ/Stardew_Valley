@@ -6,18 +6,15 @@
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
-enum class GroundType { Dirt, Grass, Road, Water };
-
-enum class TileLayer { Ground, Overlay, Entity };
+enum class TileLayer { Ground, Overlay, Wall, Entity };
 
 /*
 * Representa a una celda dentro del mapa con tres capas:
 * 1) El piso
 * 2) La capa superior del piso
-* 3) Las entidades que irían por encima de ambas capas
+* 3) Las entidades y paredes que irían por encima de ambas capas
 */
 struct Tile {
-	GroundType ground = GroundType::Grass;
 	TileLayer layer = TileLayer::Ground;
 	QString assetPath;
 	int spriteX = 0;
@@ -43,6 +40,7 @@ class Map {
 	std::vector<std::vector<Tile> > tiles;
 	std::vector<std::vector<Tile> > overlays;
 	std::vector<std::vector<bool> > hasOverlay;
+	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
 
 	/*
@@ -102,9 +100,19 @@ class Map {
 	const std::vector<std::vector<Tile> > &getTiles() const;
 
 	/*
+	* Agregamos una pared al mapa
+	*/
+	void addWall(int x, int y, Tile tile);
+
+	/*
 	* Agregamos una entidad al mapa
 	*/
 	void addEntity(int x, int y, Tile tile);
+
+	/*
+	* Obtenemos las paredes del mapa
+	*/
+	const std::vector<MapEntity> &getWalls() const;
 
 	/*
 	* Obtenemos las entidades del mapa

@@ -73,8 +73,7 @@ Tile tileFromToml(const toml::table &data)
 	tile.spriteY = *y;
 	tile.spriteWidth = width.value_or(16);
 	tile.spriteHeight = height.value_or(16);
-	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0 ||
-	    tile.spriteWidth % 16 != 0 || tile.spriteHeight % 16 != 0) {
+	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
 	auto assetPath = data["asset_path"].value<std::string>();

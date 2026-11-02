@@ -9,8 +9,8 @@
 namespace infrastructure::game
 {
 void InventoryHandlers::handle_select_slot(
-	application::inventory::InventoryService &inventory,
-	const application::ClientRequest &request)
+	const application::ClientRequest &request,
+	application::inventory::InventoryService &inventory)
 {
 	// TODO: cuando SELECT_SLOT este en el protocolo.
 	(void)inventory;
@@ -18,8 +18,8 @@ void InventoryHandlers::handle_select_slot(
 }
 
 void InventoryHandlers::handle_move_item(
-	application::inventory::InventoryService &inventory,
-	const application::ClientRequest &request)
+	const application::ClientRequest &request,
+	application::inventory::InventoryService &inventory)
 {
 	// TODO: cuando MOVE_ITEM este en el protocolo.
 	(void)inventory;
@@ -27,34 +27,37 @@ void InventoryHandlers::handle_move_item(
 }
 
 void InventoryHandlers::handle_use_item(
+	const application::ClientRequest &request,
 	application::inventory::InventoryService &inventory,
-	const application::ClientRequest &request)
+	application::farming::FarmService *farm)
 {
-	application::command::UseItemCommand command{ inventory,
-						      request.player_id };
+	application::command::UseItemCommand command{
+		request.player_id, inventory, farm
+	};
 	command.execute();
 }
 
 void InventoryHandlers::register_handlers(
 	CommandHandler &handler,
-	application::inventory::InventoryService &inventory)
+	application::inventory::InventoryService &inventory,
+	application::farming::FarmService *farm)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::SELECT_SLOT,
 		[&inventory](const application::ClientRequest &request) {
-			handle_select_slot(inventory, request);
+			handle_select_slot(request, inventory);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::MOVE_ITEM,
 		[&inventory](const application::ClientRequest &request) {
-			handle_move_item(inventory, request);
+			handle_move_item(request, inventory);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::USE_ITEM,
-		[&inventory](const application::ClientRequest &request) {
-			handle_use_item(inventory, request);
+		[&inventory, farm](const application::ClientRequest &request) {
+			handle_use_item(request, inventory, farm);
 		});
 }
 } // namespace infrastructure::game

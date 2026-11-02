@@ -140,24 +140,36 @@ void World::update(const std::chrono::duration<double> dt)
 		const core::PlayerId &id = entry.first;
 		std::unique_ptr<player::Player> &player_ptr = entry.second;
 		player::Player *current_player = player_ptr.get();
+
+		// Cada jugador conserva su propio tiempo acumulado de movimiento,
+		// independientemente de la frecuencia con la que se actualice el mundo.
 		double &accumulator = move_accumulators_[id];
 		const player::MovementState &movement =
 			current_player->get_movement();
 
 		if (!movement.is_moving) {
+			// Descarta el tiempo acumulado cuando el jugador deja de moverse,
+			// evitando que se traslade inmediatamente al volver a caminar.
 			accumulator = 0.0;
 			continue;
 		}
 
+		// Acumula el tiempo transcurrido hasta alcanzar el necesario
+		// para desplazarse una posición en el mapa.
 		accumulator += elapsed_seconds;
+
+		// Permite realizar varios desplazamientos si transcurrió
+		// suficiente tiempo entre actualizaciones.
 		while (accumulator >= seconds_per_tile_) {
 			const math::Coordinate offset =
-				direction_offset(movement.direction);
+				core::DirectionUtils::offset(movement.direction);
 			MapPosition next_position =
 				current_player->get_position();
 			next_position.coordinate.x += offset.x;
 			next_position.coordinate.y += offset.y;
 
+			// Si la siguiente posición no es transitable, detiene
+			// el movimiento y descarta el tiempo acumulado.
 			if (!is_walkable(next_position)) {
 				current_player->set_moving(false);
 				accumulator = 0.0;
@@ -165,6 +177,8 @@ void World::update(const std::chrono::duration<double> dt)
 			}
 
 			current_player->set_position(next_position);
+
+			// Conserva el tiempo sobrante para la siguiente actualización.
 			accumulator -= seconds_per_tile_;
 		}
 	}
@@ -198,20 +212,5 @@ World::find_spawn_for(const core::PlayerId id) const
 		}
 	}
 	return std::nullopt;
-}
-
-math::Coordinate World::direction_offset(const core::Direction direction) noexcept
-{
-	switch (direction) {
-	case core::Direction::North:
-		return math::Coordinate{ 0, -1 };
-	case core::Direction::South:
-		return math::Coordinate{ 0, 1 };
-	case core::Direction::East:
-		return math::Coordinate{ 1, 0 };
-	case core::Direction::West:
-		return math::Coordinate{ -1, 0 };
-	}
-	return math::Coordinate{};
 }
 } // namespace domain::world

@@ -7,6 +7,7 @@ target_sources(sv_server
 	application/command/select_slot_cmd.cpp
 	application/command/move_item_cmd.cpp
 	application/command/use_item_cmd.cpp
+	application/farming/farm_service.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
 	application/player/player_initializer.cpp
@@ -41,6 +42,7 @@ target_sources(sv_server
 	application/command/select_slot_cmd.h
 	application/command/move_item_cmd.h
 	application/command/use_item_cmd.h
+	application/farming/farm_service.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
 	application/player/player_initializer.h

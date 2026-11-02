@@ -30,6 +30,7 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items)
+	, farm_service_(players_, items, world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
@@ -37,8 +38,8 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, command_handler_()
 {
 	MovementHandlers::register_handlers(command_handler_, players_);
-	InventoryHandlers::register_handlers(command_handler_,
-					     inventory_service_);
+	InventoryHandlers::register_handlers(
+		command_handler_, inventory_service_, &farm_service_);
 }
 
 void GameLoop::run()

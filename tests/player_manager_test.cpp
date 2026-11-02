@@ -131,7 +131,7 @@ TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
 
 	const core::PlayerId player_id{ 1 };
 	(void)players.add(player_id, "Player");
-	const auto *farm = world.find_map(core::MapId{ 0 });
+	auto *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
 	ASSERT_EQ(farm->placeable_count(), 0U);
 

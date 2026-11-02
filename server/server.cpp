@@ -48,6 +48,8 @@ void Server::setup_world()
 		for (int x = 0; x < DEFAULT_MAP_WIDTH; ++x) {
 			domain::world::Tile tile{};
 			tile.properties.walkable = true;
+			tile.properties.tillable = true;
+			tile.properties.plantable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
 	}

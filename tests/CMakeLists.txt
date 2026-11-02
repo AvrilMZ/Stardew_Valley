@@ -9,6 +9,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/select_slot_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/move_item_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp

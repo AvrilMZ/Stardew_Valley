@@ -10,11 +10,12 @@
 namespace domain::world
 {
 Map::Map(const core::MapId &id, const std::string &name, const int width,
-	 const int height)
+	 const int height, const MapType type)
 	: id_(id)
 	, name_(name)
 	, width_(width)
 	, height_(height)
+	, type_(type)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
@@ -45,6 +46,16 @@ int Map::get_height() const noexcept
 	return height_;
 }
 
+MapType Map::get_type() const noexcept
+{
+	return type_;
+}
+
+bool Map::is_farm() const noexcept
+{
+	return type_ == MapType::Farm;
+}
+
 bool Map::in_bounds(const math::Coordinate c) const noexcept
 {
 	return c.x >= 0 && c.x < width_ && c.y >= 0 && c.y < height_;
@@ -62,6 +73,37 @@ bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
 	return t != nullptr && t->properties.walkable;
+}
+
+bool Map::can_till(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return is_farm() && t != nullptr && t->properties.tillable && !t->tilled;
+}
+
+bool Map::till(const math::Coordinate c) noexcept
+{
+	if (!can_till(c)) {
+		return false;
+	}
+
+	Tile &tile = tiles_[index(c)];
+	tile.tilled = true;
+	tile.properties.tillable = false;
+	tile.properties.plantable = true;
+	return true;
+}
+
+bool Map::is_tilled(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return t != nullptr && t->tilled;
+}
+
+bool Map::can_plant(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return t != nullptr && t->tilled && t->properties.plantable;
 }
 
 void Map::set_tile(const math::Coordinate c, const Tile t)

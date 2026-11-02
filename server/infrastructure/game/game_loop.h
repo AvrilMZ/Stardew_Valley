@@ -10,6 +10,7 @@
 #include "common/thread.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
+#include "server/application/farming/farm_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
@@ -35,6 +36,7 @@ class GameLoop : public Thread {
 	domain::world::World &world_;
 	application::ports::IPlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
+	application::farming::FarmService farm_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	CommandHandler command_handler_;

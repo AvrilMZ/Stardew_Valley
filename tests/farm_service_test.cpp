@@ -1,0 +1,217 @@
+#include "server/application/farming/farm_service.h"
+
+#include <gtest/gtest.h>
+
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "server/application/command/use_item_cmd.h"
+#include "server/application/inventory/inventory_service.h"
+#include "server/application/item/item_registry.h"
+#include "server/domain/world/map.h"
+#include "server/domain/world/tile.h"
+#include "server/domain/world/world.h"
+#include "tests/fake_player_manager.h"
+
+using application::command::UseItemCommand;
+using application::farming::FarmService;
+using application::farming::ToolUseResult;
+using application::inventory::InventoryService;
+using application::item::ItemRegistry;
+using domain::item::Item;
+using domain::item::ItemCategory;
+using domain::world::Map;
+using domain::world::MapType;
+using domain::world::Tile;
+using domain::world::World;
+
+namespace
+{
+const core::ItemId SHOVEL{ "shovel" };
+const core::ItemId PICKAXE{ "pickaxe" };
+const core::MapId FARM_ID{ 0 };
+
+Item make_tool(const core::ItemId &id, const std::string_view name,
+	       std::string tool_kind)
+{
+	Item item;
+	item.id = id;
+	item.name = name;
+	item.category = ItemCategory::Tool;
+	item.max_stack = 1;
+	item.sellable = false;
+	item.discardable = false;
+	item.tool_kind = std::move(tool_kind);
+	return item;
+}
+
+ItemRegistry make_registry()
+{
+	return ItemRegistry{ std::vector<Item>{
+		make_tool(SHOVEL, "Shovel", "shovel"),
+		make_tool(PICKAXE, "Pickaxe", "pickaxe"),
+	} };
+}
+
+std::unique_ptr<Map> make_map(const MapType type)
+{
+	auto map = std::make_unique<Map>(
+		FARM_ID, type == MapType::Farm ? "Farm" : "Town", 5, 5, type);
+
+	for (int y = 0; y < map->get_height(); ++y) {
+		for (int x = 0; x < map->get_width(); ++x) {
+			Tile tile{};
+			tile.properties.walkable = true;
+			tile.properties.tillable = true;
+			tile.properties.plantable = true;
+			map->set_tile(math::Coordinate{ x, y }, tile);
+		}
+	}
+	return map;
+}
+
+void give_selected(InventoryService &inventory, const core::PlayerId id,
+		   const core::ItemId &item_id)
+{
+	EXPECT_EQ(inventory.add_item(id, item_id, 1), 0);
+	EXPECT_TRUE(inventory.select_slot(id, 0));
+}
+} // namespace
+
+TEST(FarmServiceTest, TillsTheTileInFrontWhenShovelIsSelected)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::East);
+
+	const ItemRegistry items = make_registry();
+	World world{ 4.0 };
+	world.add_map(make_map(MapType::Farm));
+
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world };
+	give_selected(inventory, player.get_id(), SHOVEL);
+
+	const ToolUseResult result = farm.use_selected_tool(player.get_id());
+
+	EXPECT_TRUE(result.handled);
+	EXPECT_TRUE(result.success);
+
+	const Map *map = world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_TRUE(map->is_tilled(math::Coordinate{ 3, 2 }));
+	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(map->can_till(math::Coordinate{ 3, 2 }));
+}
+
+TEST(FarmServiceTest, CannotTillOutsideTheFarm)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::East);
+
+	const ItemRegistry items = make_registry();
+	World world{ 4.0 };
+	world.add_map(make_map(MapType::Town));
+
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world };
+	give_selected(inventory, player.get_id(), SHOVEL);
+
+	const ToolUseResult result = farm.use_selected_tool(player.get_id());
+
+	EXPECT_TRUE(result.handled);
+	EXPECT_FALSE(result.success);
+
+	const Map *map = world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 3, 2 }));
+}
+
+TEST(FarmServiceTest, DoesNotTillWithAnotherTool)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::North);
+
+	const ItemRegistry items = make_registry();
+	World world{ 4.0 };
+	world.add_map(make_map(MapType::Farm));
+
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world };
+	give_selected(inventory, player.get_id(), PICKAXE);
+
+	const ToolUseResult result = farm.use_selected_tool(player.get_id());
+
+	EXPECT_FALSE(result.handled);
+	EXPECT_FALSE(result.success);
+
+	const Map *map = world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 2, 1 }));
+}
+
+TEST(FarmServiceTest, DoesNotTillATileThatIsNotTillable)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::South);
+
+	const ItemRegistry items = make_registry();
+	World world{ 4.0 };
+	auto map = make_map(MapType::Farm);
+	Tile blocked{};
+	blocked.properties.walkable = true;
+	blocked.properties.tillable = false;
+	map->set_tile(math::Coordinate{ 2, 3 }, blocked);
+	world.add_map(std::move(map));
+
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world };
+	give_selected(inventory, player.get_id(), SHOVEL);
+
+	EXPECT_FALSE(farm.till(player.get_id()));
+	EXPECT_FALSE(
+		world.find_map(FARM_ID)->is_tilled(math::Coordinate{ 2, 3 }));
+}
+
+TEST(FarmServiceTest, UntilledSoilCannotBePlanted)
+{
+	auto map = make_map(MapType::Farm);
+
+	EXPECT_FALSE(map->can_plant(math::Coordinate{ 2, 2 }));
+
+	ASSERT_TRUE(map->till(math::Coordinate{ 2, 2 }));
+	EXPECT_TRUE(map->can_plant(math::Coordinate{ 2, 2 }));
+}
+
+TEST(FarmServiceTest, UseItemCommandTillsWithTheSelectedShovel)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::West);
+
+	const ItemRegistry items = make_registry();
+	World world{ 4.0 };
+	world.add_map(make_map(MapType::Farm));
+
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world };
+	give_selected(inventory, player.get_id(), SHOVEL);
+
+	UseItemCommand command{ inventory, farm, player.get_id() };
+	command.execute();
+
+	const Map *map = world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_TRUE(map->is_tilled(math::Coordinate{ 1, 2 }));
+}

@@ -12,6 +12,14 @@ namespace domain::world
 struct Tile {
 	core::VisualTileId id{0}; // 'opaque data type' para el server
 	TileProperties properties{};
+
+	/**
+	 * @brief Indica si el suelo ya fue labrado.
+	 *
+	 * El flag describe su estado actual. Un tile no labrado no puede
+	 * cultivarse aunque su tipo sea plantable.
+	 */
+	bool tilled{ false };
 };
 } // namespace domain::world
 

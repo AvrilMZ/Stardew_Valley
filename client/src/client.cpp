@@ -41,15 +41,17 @@ void Client::process_server_messages()
 
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
+		// TODO: Reemplazar después por un diccionario
 		if (msg->get_opcode() == Opcode::WELCOME) {
 			const auto &welcome =
 				static_cast<const Welcome &>(*msg);
 			world_state.players().set_local(
 				welcome.get_player_id());
-		} else if (msg->get_opcode() ==
-			   Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
+		} else if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);
+
+			world_state.update_game_time(snapshot.get_game_time());
 
 			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {

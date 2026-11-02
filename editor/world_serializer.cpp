@@ -63,7 +63,6 @@ Tile tileFromToml(const toml::table &data)
 	auto y = data["sprite_y"].value<int>();
 	auto width = data["sprite_width"].value<int>();
 	auto height = data["sprite_height"].value<int>();
-	auto tileset = data["tileset"].value<std::string>();
 	auto layer = data["layer"].value<std::string>();
 	if (!x || !y || !layer) {
 		throw std::runtime_error(
@@ -98,6 +97,12 @@ toml::table mapToToml(const Map &map)
 			}
 		}
 	}
+	const std::vector<MapEntity> mapWalls = map.getWalls();
+	toml::array walls;
+	std::transform((mapWalls).begin(), (mapWalls).end(),
+		       std::back_inserter(walls), [](const auto &wall) {
+			       return tileToToml(wall.tile, wall.x, wall.y);
+		       });
 	const std::vector<MapEntity> mapEntities = map.getEntities();
 	toml::array entities;
 	std::transform((mapEntities).begin(), (mapEntities).end(),
@@ -109,6 +114,7 @@ toml::table mapToToml(const Map &map)
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
 			    { "overlays", std::move(overlays) },
+			    { "walls", std::move(walls) },
 			    { "entities", std::move(entities) } };
 }
 
@@ -146,10 +152,6 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de tile inválidas");
 		}
 		Tile tile = tileFromToml(*tileData);
-		if (tile.layer == TileLayer::Overlay) {
-			throw std::runtime_error(
-				"Un tile base no puede ser un overlay");
-		}
 		map.setTile(*x, *y, tile);
 	}
 
@@ -168,6 +170,24 @@ void loadMap(const toml::table &data, Map &map)
 		Tile tile = tileFromToml(*tileData);
 		map.setOverlay(*x, *y, tile);
 	}
+	auto walls = data["walls"].as_array();
+	if (walls) {
+		for (const auto &wall : *walls) {
+			auto wallData = wall.as_table();
+			if (!wallData) {
+				throw std::runtime_error(
+					"Formato de pared inválido");
+			}
+			auto x = (*wallData)["x"].value<int>();
+			auto y = (*wallData)["y"].value<int>();
+			if (!x || !y) {
+				throw std::runtime_error(
+					"Coordenadas de la pared inválidas");
+			}
+			Tile tile = tileFromToml(*wallData);
+			map.addWall(*x, *y, tile);
+		}
+	}
 	auto entities = data["entities"].as_array();
 	if (!entities) {
 		throw std::runtime_error("Faltan las entidades en el mapa");
@@ -184,10 +204,6 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de entidad inválidas");
 		}
 		Tile tile = tileFromToml(*entityData);
-		if (tile.layer != TileLayer::Entity) {
-			throw std::runtime_error(
-				"Una entidad debe tener la capa Entity");
-		}
 		map.addEntity(*x, *y, tile);
 	}
 }

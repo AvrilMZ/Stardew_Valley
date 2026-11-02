@@ -13,6 +13,7 @@
 #include "client/src/controller/net/client_protocol.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
@@ -20,6 +21,7 @@ using Protocol::Server::Message::Opcode;
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerStats;
 
 static float to_tiles(int server_units)
 {
@@ -73,6 +75,10 @@ void Client::process_server_messages()
 				world_state.inventory().set_slot(i, slot.name,
 								 slot.quantity);
 			}
+		} else if (msg->get_opcode() == Opcode::PLAYER_STATS) {
+			const auto &stats_msg =
+				static_cast<const PlayerStats &>(*msg);
+			world_state.update_stats(stats_msg.get_stats());
 		}
 	}
 }

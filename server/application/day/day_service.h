@@ -20,14 +20,16 @@ namespace application::day
 /**
  * @brief Coordina el final del día y el descanso de los jugadores.
  *
- * Hay dos formas de terminar el día:
+ * Hay tres formas de terminar el día:
  * - Al llegar a las 2:00 el final es forzado: el reloj no se pausa y los
  *   jugadores que no estén durmiendo se desmayan.
  * - Si un jugador se acuesta antes, comienza una espera de confirmaciones.
  *   El reloj sigue avanzando y el día termina cuando todos los jugadores
  *   conectados están durmiendo o confirmaron que están listos.
+ * - Si todos los jugadores están durmiendo o inconscientes (por falta de
+ *   energía o vida) antes de las 2:00, el día termina anticipadamente.
  *
- * En ambos casos, quien durmió despierta con toda su vida y energía; quien
+ * En cualquier caso, quien durmió despierta con toda su vida y energía; quien
  * no lo hizo despierta con la mitad.
  */
 class DayService {
@@ -99,10 +101,10 @@ class DayService {
 	void finish_early_day();
 
 	/**
-	 * @brief Comprueba si todos los jugadores confirmaron que están listos.
+	 * @brief Comprueba si todos los jugadores están listos.
 	 *
-	 * @return true si todos los jugadores registraron su confirmación;
-	 * false en caso contrario.
+	 * @return true si todos los jugadores registraron su confirmación o
+	 * están inconscientes; false en caso contrario.
 	 */
 	[[nodiscard]] bool all_players_ready() const;
 
@@ -113,6 +115,12 @@ class DayService {
 	 * false en caso contrario.
 	 */
 	[[nodiscard]] bool all_players_unconscious() const;
+
+	/**
+	 * @brief Actualiza el set de jugadores que ya terminaron su día, agregando
+	 * a aquellos que están inconscientes.
+	 */
+	void mark_unconscious_players_ready();
 
 	time::TimeService &time_;
 	ports::IPlayerManager &players_;

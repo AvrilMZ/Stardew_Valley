@@ -28,6 +28,7 @@ void DayService::update()
 		return;
 	}
 
+	mark_unconscious_players_ready();
 	// Caso que el día finaliza anticipadamente
 	if (waiting_ && all_players_ready()) {
 		finish_early_day();
@@ -74,7 +75,6 @@ bool DayService::sleep(const core::PlayerId id)
 
 	if (!waiting_) {
 		waiting_ = true;
-		ready_players_.clear();
 	}
 
 	// Si es el único conectado update() termina el día inmediatamente.
@@ -159,5 +159,14 @@ bool DayService::all_players_unconscious() const
 		}
 	}
 	return true;
+}
+
+void DayService::mark_unconscious_players_ready()
+{
+	for (const auto *player : players_.all()) {
+		if (player->is_unconscious()) {
+			ready_players_.insert(player->get_id());
+		}
+	}
 }
 } // namespace application::day

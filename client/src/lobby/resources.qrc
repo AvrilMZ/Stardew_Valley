@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>img/Stardew-Valley-Fondo-Lobby.png</file>
+        <file>img/fondo_lobby.png</file>
+        <file>sound/free_sound_786273__sergequadrado__menu-music.mp3</file>
+    </qresource>
+</RCC>

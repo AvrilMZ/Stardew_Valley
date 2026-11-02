@@ -9,9 +9,11 @@
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
@@ -177,6 +179,22 @@ void GameLoop::send_changed_inventories()
 			send_inventory_update(*player);
 		}
 	}
+}
+
+void GameLoop::send_player_stats_update(Player &player)
+{
+	using Stats = Protocol::Server::Message::DTO::Stats;
+	using PlayerStats = Protocol::Server::Message::PlayerStats;
+
+	Stats stats{
+		static_cast<uint32_t>(player.get_gold()),
+		static_cast<uint32_t>(player.get_health()),
+		static_cast<uint32_t>(player.get_max_health()),
+		static_cast<uint32_t>(player.get_energy()),
+		static_cast<uint32_t>(player.get_max_energy()),
+	};
+
+	monitor.send_to(player.get_id(), std::make_shared<PlayerStats>(stats));
 }
 
 } // namespace infrastructure::game

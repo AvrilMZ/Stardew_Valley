@@ -64,6 +64,11 @@ class GameLoop : public Thread {
 	 */
 	void send_changed_inventories();
 
+	/**
+	 * @brief Envía las estadísticas actualizadas a un jugador específico.
+	 */
+	void send_player_stats_update(Player &player);
+
     public:
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		 application::ports::IPlayerManager &players,

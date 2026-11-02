@@ -66,12 +66,12 @@ std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
 
 bool Inventory::has_changed() const noexcept
 {
-	return changed;
+	return changed_;
 }
 
 void Inventory::set_changed(bool inventory_changed) noexcept
 {
-	changed = inventory_changed;
+	changed_ = inventory_changed;
 }
 
 std::uint16_t Inventory::add(const item::ItemStack stack,

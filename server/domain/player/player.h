@@ -260,6 +260,17 @@ class Player : public capabilities::ILocatable,
 	[[nodiscard]] const inventory::InventorySlot *
 	get_selected_item() const noexcept;
 
+	/**
+	 * @brief Indica si al menos una estadística del jugador fue modificada
+	 * respecto a la versión que tiene el cliente.
+	 */
+	[[nodiscard]] bool stats_have_changed() const noexcept;
+
+	/**
+	 * @brief Actualiza el flag que indica si las stats fueron modificadas.
+	 */
+	void set_stats_changed(bool new_stats_changed) noexcept;
+
     private:
 	const core::PlayerId id_;
 	const std::string name_;
@@ -274,6 +285,7 @@ class Player : public capabilities::ILocatable,
 	std::int32_t gold_{ 0 };
 	inventory::Inventory inventory_{ inventory::HOTBAR_SLOTS };
 	std::size_t selected_slot_{ 0 };
+	bool stats_changed_{ true };
 
 	/**
 	 * @brief Comprueba si la energía está en el umbral bajo.

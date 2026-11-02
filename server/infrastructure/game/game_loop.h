@@ -54,7 +54,7 @@ class GameLoop : public Thread {
 	/**
 	 * @brief Envía el nuevo estado del inventario a un jugador específico.
 	 * 
-	 * Vuelve a establecer el flag 'changed' del inventario en false.
+	 * Vuelve a establecer el flag 'changed_' del inventario en false.
 	 */
 	void send_inventory_update(Player &player);
 
@@ -66,8 +66,16 @@ class GameLoop : public Thread {
 
 	/**
 	 * @brief Envía las estadísticas actualizadas a un jugador específico.
+	 * 
+	 * Vuelve a establecer el flag 'stats_changed_' del jugador en false.
 	 */
 	void send_player_stats_update(Player &player);
+
+	/**
+	 * @brief Chequea si las estadísticas de cada jugador fueron modificadas y
+	 * envía las nuevas al cliente correspondiente en caso de que haya ocurrido.
+	 */
+	void send_changed_stats();
 
     public:
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,

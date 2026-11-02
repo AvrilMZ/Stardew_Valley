@@ -83,8 +83,7 @@ class Inventory {
 
     private:
 	std::vector<InventorySlot> slots_;
-	bool changed =
-		true; // la inicialización del inventario se considera una modificación del mismo
+	bool changed_{ true };
 
 	[[nodiscard]] bool valid_slot(std::size_t slot) const noexcept;
 	[[nodiscard]] bool move_slot(InventorySlot &source,

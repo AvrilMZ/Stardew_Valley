@@ -87,6 +87,7 @@ void GameLoop::run()
 
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
+		send_changed_stats();
 	}
 }
 
@@ -194,7 +195,17 @@ void GameLoop::send_player_stats_update(Player &player)
 		static_cast<uint32_t>(player.get_max_energy()),
 	};
 
+	player.set_stats_changed(false);
 	monitor.send_to(player.get_id(), std::make_shared<PlayerStats>(stats));
+}
+
+void GameLoop::send_changed_stats()
+{
+	for (auto *player : players_.all()) {
+		if (player->stats_have_changed()) {
+			send_player_stats_update(*player);
+		}
+	}
 }
 
 } // namespace infrastructure::game

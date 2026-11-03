@@ -16,6 +16,7 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
@@ -67,6 +68,8 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	InventoryHandlers::register_handlers(command_handler_,
 					     inventory_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
+	InteractionHandlers::register_handlers(command_handler_, day_service_,
+					       world);
 }
 
 void GameLoop::run()

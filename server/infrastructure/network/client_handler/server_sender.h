@@ -9,6 +9,9 @@
 
 #include "../server_protocol.h"
 
+namespace infrastructure::net
+{
+
 class ServerSender : public Thread {
     private:
 	using ServerMsg = ServerProtocol::ServerMsg;
@@ -21,5 +24,7 @@ class ServerSender : public Thread {
 		     Queue<std::shared_ptr<ServerMsg> > &msg_queue);
 	void run() override;
 };
+
+} // namespace infrastructure::net
 
 #endif // SERVER_SENDER_H

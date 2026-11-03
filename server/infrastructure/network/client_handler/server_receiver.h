@@ -1,14 +1,14 @@
 #ifndef SERVER_RECEIVER_H
 #define SERVER_RECEIVER_H
 
-#include <cstdint>
-#include <memory>
-
 #include "common/queue.h"
 #include "common/thread.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/network/server_protocol.h"
+
+namespace infrastructure::net
+{
 
 class ServerReceiver : public Thread {
     private:
@@ -26,5 +26,7 @@ class ServerReceiver : public Thread {
 		       core::PlayerId client_id);
 	void run() override;
 };
+
+} // namespace infrastructure::net
 
 #endif // SERVER_RECEIVER_H

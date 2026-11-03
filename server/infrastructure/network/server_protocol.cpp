@@ -28,6 +28,9 @@ using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::SelectSlot;
 using Protocol::Client::Message::UseItem;
 
+namespace infrastructure::net
+{
+
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
@@ -63,3 +66,5 @@ std::unique_ptr<ServerProtocol::ClientMsg> ServerProtocol::recv_message()
 	auto message = it->second(socket);
 	return message;
 }
+
+} // namespace infrastructure::net

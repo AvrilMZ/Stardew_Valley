@@ -2,7 +2,6 @@
 #define CLIENT_HANDLER_H
 
 #include <memory>
-#include <optional>
 
 #include "server_receiver.h"
 #include "server_sender.h"
@@ -11,6 +10,9 @@
 #include "server/application/client_request.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/clients_monitor.h"
+
+namespace infrastructure::net
+{
 
 class ClientHandler {
     public:
@@ -39,5 +41,7 @@ class ClientHandler {
 	ClientHandler(const ClientHandler &) = delete;
 	ClientHandler &operator=(const ClientHandler &) = delete;
 };
+
+} // namespace infrastructure::net
 
 #endif // CLIENT_HANDLER_H

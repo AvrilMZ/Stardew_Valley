@@ -8,6 +8,9 @@
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
+namespace infrastructure::net
+{
+
 ServerReceiver::ServerReceiver(ServerProtocol &protocol,
 			       Queue<application::ClientRequest> &queue,
 			       ClientsMonitor &clients_monitor,
@@ -43,3 +46,5 @@ void ServerReceiver::run()
 	} // El server se cerró
 	monitor.remove_client_queue(client_id);
 }
+
+} // namespace infrastructure::net

@@ -1,15 +1,16 @@
 #ifndef CLIENTS_MONITOR_H
 #define CLIENTS_MONITOR_H
 
-#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
 
 #include "server_protocol.h"
 #include "common/queue.h"
-#include "common/protocol/server/message/message.h"
 #include "server/core/types.h"
+
+namespace infrastructure::net
+{
 
 class ClientsMonitor {
     public:
@@ -52,5 +53,7 @@ class ClientsMonitor {
 	std::unordered_map<core::PlayerId, Queue<std::shared_ptr<ServerMsg> > *>
 		client_queues; // client_id, client queues
 };
+
+} // namespace infrastructure::net
 
 #endif // CLIENTS_MONITOR_H

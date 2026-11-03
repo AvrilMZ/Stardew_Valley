@@ -4,12 +4,16 @@
 #include <utility>
 #include <iostream>
 
-#include "common/constants.h"
 #include "common/socket.h"
 #include "common/queue.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/clients_monitor.h"
+
+#define RDWR 2
+
+namespace infrastructure::net
+{
 
 ClientHandler::ClientHandler(Socket &&skt,
 			     Queue<application::ClientRequest> &commands,
@@ -45,8 +49,7 @@ core::PlayerId ClientHandler::get_client_id() const
 ClientHandler::~ClientHandler()
 {
 	if (!is_dead())
-		socket.shutdown(
-			2); // CAMBIAR POR CONSTANTE (me tira error usando la de constants.h ns por qué)
+		socket.shutdown(RDWR); // TODO: CAMBIAR POR CONSTANTE
 	socket.close();
 	server_messages.close();
 	receiver.stop();
@@ -54,3 +57,5 @@ ClientHandler::~ClientHandler()
 	receiver.join();
 	sender.join();
 }
+
+} // namespace infrastructure::net

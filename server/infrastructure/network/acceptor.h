@@ -1,7 +1,6 @@
 #ifndef ACCEPTOR_H
 #define ACCEPTOR_H
 
-#include <cstdint>
 #include <list>
 #include <string>
 
@@ -14,6 +13,8 @@
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/client_handler/client_handler.h"
 
+namespace infrastructure::net
+{
 class Acceptor : public Thread {
     private:
 	Socket socket_acceptor;
@@ -31,5 +32,7 @@ class Acceptor : public Thread {
 	void stop() override;
 	~Acceptor();
 };
+
+} // namespace infrastructure::net
 
 #endif // ACCEPTOR_H

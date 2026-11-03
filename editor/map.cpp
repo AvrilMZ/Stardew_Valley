@@ -1,6 +1,7 @@
 #include "map.h"
 #include <vector>
 #include <stdexcept>
+#include <algorithm>
 
 Map::Map(int width, int height, MapType type)
 	: width(width)
@@ -72,6 +73,13 @@ bool Map::hasOverlayAt(int x, int y) const
 	return hasOverlay[y][x];
 }
 
+void Map::removeOverlay(int x, int y)
+{
+	validPos(x, y);
+	hasOverlay[y][x] = false;
+	overlays[y][x] = Tile{};
+}
+
 Tile Map::getOverlay(int x, int y) const
 {
 	validPos(x, y);
@@ -86,6 +94,17 @@ const std::vector<std::vector<Tile> > &Map::getTiles() const
 	return tiles;
 }
 
+void Map::addWall(int x, int y, Tile tile)
+{
+	validPos(x, y);
+	walls.erase(std::remove_if(walls.begin(), walls.end(),
+				   [x, y](const MapEntity &wall) {
+					   return wall.x == x && wall.y == y;
+				   }),
+		    walls.end());
+	walls.push_back(MapEntity{ tile, x, y });
+}
+
 void Map::addEntity(int x, int y, Tile tile)
 {
 	validPos(x, y);
@@ -98,6 +117,29 @@ void Map::addEntity(int x, int y, Tile tile)
 	}
 	tile.layer = TileLayer::Entity;
 	entities.push_back({ tile, x, y });
+}
+
+bool Map::removeEntity(int x, int y)
+{
+	validPos(x, y);
+	auto it = std::find_if(
+		entities.begin(), entities.end(),
+		[x, y](const MapEntity &entity) {
+			int entityWidth = entity.tile.spriteWidth / 16;
+			int entityHeight = entity.tile.spriteHeight / 16;
+			return x >= entity.x && x < entity.x + entityWidth &&
+			       y >= entity.y && y < entity.y + entityHeight;
+		});
+	if (it == entities.end()) {
+		return false;
+	}
+	entities.erase(it);
+	return true;
+}
+
+const std::vector<MapEntity> &Map::getWalls() const
+{
+	return walls;
 }
 
 const std::vector<MapEntity> &Map::getEntities() const

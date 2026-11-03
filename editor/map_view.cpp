@@ -6,17 +6,20 @@
 #include <QPaintEvent>
 #include <QMouseEvent>
 #include <stdexcept>
+#include <algorithm>
+#include <cmath>
 
-MapView::MapView(Map *map, AssetsManager &assetsManager)
+MapView::MapView(Map *map, SpriteSheet &sheet)
 	: map(map)
-	, assetsManager(assetsManager)
+	, sheet(sheet)
 {
 	updateMapSize();
 }
 
 void MapView::updateMapSize()
 {
-	setFixedSize(map->getWidth() * TILE_SIZE, map->getHeight() * TILE_SIZE);
+	setFixedSize(map->getWidth() * TILE_SIZE * zoom,
+		     map->getHeight() * TILE_SIZE * zoom);
 }
 
 void MapView::mousePressEvent(QMouseEvent *event)
@@ -26,20 +29,34 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		return;
 	}
 	const QPoint position = event->position().toPoint();
-	int tileX = position.x() / TILE_SIZE;
-	int tileY = position.y() / TILE_SIZE;
+	int tileX = position.x() / (TILE_SIZE * zoom);
+	int tileY = position.y() / (TILE_SIZE * zoom);
 	if (tileX < 0 || tileX >= map->getWidth() || tileY < 0 ||
 	    tileY >= map->getHeight()) {
 		return;
 	}
-	if (selectedTile.layer == TileLayer::Entity) {
-		try {
-			map->addEntity(tileX, tileY, selectedTile);
-		} catch (const std::out_of_range &) {
+	if (eraseMode) {
+		if (map->removeEntity(tileX, tileY)) {
+			refresh();
 			return;
 		}
-	} else {
+		map->removeOverlay(tileX, tileY);
+		refresh();
+		return;
+	}
+	switch (selectedTile.layer) {
+	case TileLayer::Ground:
 		map->setTile(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Overlay:
+		map->setOverlay(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Wall:
+		map->addWall(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Entity:
+		map->addEntity(tileX, tileY, selectedTile);
+		break;
 	}
 	refresh();
 }
@@ -48,12 +65,14 @@ void MapView::paintEvent(QPaintEvent *event)
 {
 	Q_UNUSED(event);
 	QPainter painter(this);
+	painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+	painter.scale(zoom, zoom);
 	for (int y = 0; y < map->getHeight(); y++) {
 		for (int x = 0; x < map->getWidth(); x++) {
 			Tile tile = map->getTile(x, y);
 			int pixelX = x * TILE_SIZE;
 			int pixelY = y * TILE_SIZE;
-			const QPixmap *sprite = getSprite(tile);
+			const QPixmap *sprite = sheet.getSprite(tile);
 			if (sprite == nullptr) {
 				painter.fillRect(pixelX, pixelY, TILE_SIZE,
 						 TILE_SIZE, Qt::green);
@@ -64,7 +83,7 @@ void MapView::paintEvent(QPaintEvent *event)
 			if (map->hasOverlayAt(x, y)) {
 				Tile overlay = map->getOverlay(x, y);
 				const QPixmap *overlaySprite =
-					getSprite(overlay);
+					sheet.getSprite(overlay);
 				if (overlaySprite != nullptr) {
 					painter.drawPixmap(pixelX, pixelY,
 							   TILE_SIZE, TILE_SIZE,
@@ -73,9 +92,17 @@ void MapView::paintEvent(QPaintEvent *event)
 			}
 		}
 	}
+	for (const MapEntity &wall : map->getWalls()) {
+		const QPixmap *sprite = sheet.getSprite(wall.tile);
+		if (sprite == nullptr) {
+			continue;
+		}
+		painter.drawPixmap(wall.x * TILE_SIZE, wall.y * TILE_SIZE,
+				   wall.tile.spriteWidth,
+				   wall.tile.spriteHeight, *sprite);
+	}
 	for (const MapEntity &entity : map->getEntities()) {
-		const QPixmap *sprite =
-			getSprite(const_cast<Tile &>(entity.tile));
+		const QPixmap *sprite = sheet.getSprite(entity.tile);
 		if (sprite == nullptr) {
 			continue;
 		}
@@ -98,23 +125,40 @@ void MapView::setMap(Map &newMap)
 	refresh();
 }
 
-const QPixmap *MapView::getSprite(Tile &tile) const
-{
-	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
-	auto it = sprites.find(key);
-	if (it == sprites.end()) {
-		return nullptr;
-	}
-	return &it->second;
-}
-
-void MapView::addSprite(const Tile &tile, const QPixmap &pixMap)
-{
-	SpriteKey key{ tile.tileset, tile.spriteX, tile.spriteY };
-	sprites.emplace(key, pixMap);
-}
-
 void MapView::refresh()
 {
 	update();
+}
+
+void MapView::setEraseMode(bool enabled)
+{
+	eraseMode = enabled;
+	if (enabled) {
+		setCursor(Qt::CrossCursor);
+	} else {
+		setCursor(Qt::ArrowCursor);
+	}
+}
+
+void MapView::setZoom(double value)
+{
+	zoom = std::clamp(value, 0.5, 3.0);
+	updateMapSize();
+	updateGeometry();
+	refresh();
+}
+
+void MapView::zoomIn()
+{
+	setZoom(zoom + 0.25);
+}
+
+void MapView::zoomOut()
+{
+	setZoom(zoom - 0.25);
+}
+
+double MapView::getZoom() const
+{
+	return zoom;
 }

@@ -5,84 +5,13 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <QString>
+#include <vector>
+#include <algorithm>
+#include <iterator>
 
 namespace
 {
-std::string groundToString(GroundType value)
-{
-	switch (value) {
-	case GroundType::Ground:
-		return "Ground";
-	case GroundType::Grass:
-		return "Grass";
-	case GroundType::Road:
-		return "Road";
-	case GroundType::Water:
-		return "Water";
-	}
-
-	throw std::runtime_error("GroundType inválido");
-}
-
-GroundType stringToGround(const std::string &value)
-{
-	if (value == "Ground") {
-		return GroundType::Ground;
-	}
-	if (value == "Grass") {
-		return GroundType::Grass;
-	}
-	if (value == "Road") {
-		return GroundType::Road;
-	}
-	if (value == "Water") {
-		return GroundType::Water;
-	}
-	throw std::runtime_error("Tipo de suelo desconocido");
-}
-
-std::string tilesetToString(TilesetType value)
-{
-	switch (value) {
-	case TilesetType::FarmGround:
-		return "FarmGround";
-	case TilesetType::FarmEnvironment:
-		return "FarmEnvironment";
-	case TilesetType::Cabins:
-		return "Cabins";
-	case TilesetType::Interior:
-		return "Interior";
-	case TilesetType::Town:
-		return "Town";
-	case TilesetType::Cavern:
-		return "Cavern";
-	}
-	throw std::runtime_error("TilesetType inválido");
-}
-
-TilesetType stringToTileset(const std::string &value)
-{
-	if (value == "FarmGround") {
-		return TilesetType::FarmGround;
-	}
-	if (value == "FarmEnvironment") {
-		return TilesetType::FarmEnvironment;
-	}
-	if (value == "Cabins") {
-		return TilesetType::Cabins;
-	}
-	if (value == "Interior") {
-		return TilesetType::Interior;
-	}
-	if (value == "Town") {
-		return TilesetType::Town;
-	}
-	if (value == "Cavern") {
-		return TilesetType::Cavern;
-	}
-	throw std::runtime_error("Tileset desconocido");
-}
-
 std::string layerToString(TileLayer value)
 {
 	switch (value) {
@@ -90,6 +19,8 @@ std::string layerToString(TileLayer value)
 		return "Ground";
 	case TileLayer::Overlay:
 		return "Overlay";
+	case TileLayer::Wall:
+		return "Wall";
 	case TileLayer::Entity:
 		return "Entity";
 	}
@@ -104,6 +35,9 @@ TileLayer stringToLayer(const std::string &value)
 	if (value == "Overlay") {
 		return TileLayer::Overlay;
 	}
+	if (value == "Wall") {
+		return TileLayer::Wall;
+	}
 	if (value == "Entity") {
 		return TileLayer::Entity;
 	}
@@ -114,11 +48,12 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
 			    { "y", y },
-			    { "ground", groundToString(tile.ground) },
-			    { "tileset", tilesetToString(tile.tileset) },
+			    { "asset_path", tile.assetPath.toStdString() },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
-			    { "sprite_y", tile.spriteY } };
+			    { "sprite_y", tile.spriteY },
+			    { "sprite_width", tile.spriteWidth },
+			    { "sprite_height", tile.spriteHeight } };
 }
 
 Tile tileFromToml(const toml::table &data)
@@ -126,17 +61,25 @@ Tile tileFromToml(const toml::table &data)
 	Tile tile{};
 	auto x = data["sprite_x"].value<int>();
 	auto y = data["sprite_y"].value<int>();
-	auto ground = data["ground"].value<std::string>();
-	auto tileset = data["tileset"].value<std::string>();
+	auto width = data["sprite_width"].value<int>();
+	auto height = data["sprite_height"].value<int>();
 	auto layer = data["layer"].value<std::string>();
-	if (!x || !y || !ground || !tileset || !layer) {
+	if (!x || !y || !layer) {
 		throw std::runtime_error(
 			"Hay un tile incompleto en el archivo TOML");
 	}
 	tile.spriteX = *x;
 	tile.spriteY = *y;
-	tile.ground = stringToGround(*ground);
-	tile.tileset = stringToTileset(*tileset);
+	tile.spriteWidth = width.value_or(16);
+	tile.spriteHeight = height.value_or(16);
+	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
+		throw std::runtime_error("Dimensiones de sprite inválidas");
+	}
+	auto assetPath = data["asset_path"].value<std::string>();
+	if (!assetPath) {
+		throw std::runtime_error("Falta la ruta del asset en el tile");
+	}
+	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
 	return tile;
 }
@@ -154,10 +97,25 @@ toml::table mapToToml(const Map &map)
 			}
 		}
 	}
+	const std::vector<MapEntity> mapWalls = map.getWalls();
+	toml::array walls;
+	std::transform((mapWalls).begin(), (mapWalls).end(),
+		       std::back_inserter(walls), [](const auto &wall) {
+			       return tileToToml(wall.tile, wall.x, wall.y);
+		       });
+	const std::vector<MapEntity> mapEntities = map.getEntities();
+	toml::array entities;
+	std::transform((mapEntities).begin(), (mapEntities).end(),
+		       std::back_inserter(entities), [](const auto &entity) {
+			       return tileToToml(entity.tile, entity.x,
+						 entity.y);
+		       });
 	return toml::table{ { "width", map.getWidth() },
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
-			    { "overlays", std::move(overlays) } };
+			    { "overlays", std::move(overlays) },
+			    { "walls", std::move(walls) },
+			    { "entities", std::move(entities) } };
 }
 
 void loadMap(const toml::table &data, Map &map)
@@ -194,10 +152,6 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de tile inválidas");
 		}
 		Tile tile = tileFromToml(*tileData);
-		if (tile.layer == TileLayer::Overlay) {
-			throw std::runtime_error(
-				"Un tile base no puede ser un overlay");
-		}
 		map.setTile(*x, *y, tile);
 	}
 
@@ -214,8 +168,43 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de overlay inválidas");
 		}
 		Tile tile = tileFromToml(*tileData);
-		tile.layer = TileLayer::Overlay;
 		map.setOverlay(*x, *y, tile);
+	}
+	auto walls = data["walls"].as_array();
+	if (walls) {
+		for (const auto &wall : *walls) {
+			auto wallData = wall.as_table();
+			if (!wallData) {
+				throw std::runtime_error(
+					"Formato de pared inválido");
+			}
+			auto x = (*wallData)["x"].value<int>();
+			auto y = (*wallData)["y"].value<int>();
+			if (!x || !y) {
+				throw std::runtime_error(
+					"Coordenadas de la pared inválidas");
+			}
+			Tile tile = tileFromToml(*wallData);
+			map.addWall(*x, *y, tile);
+		}
+	}
+	auto entities = data["entities"].as_array();
+	if (!entities) {
+		throw std::runtime_error("Faltan las entidades en el mapa");
+	}
+	for (const auto &node : *entities) {
+		auto entityData = node.as_table();
+		if (!entityData) {
+			throw std::runtime_error("Formato de entidad inválido");
+		}
+		auto x = (*entityData)["x"].value<int>();
+		auto y = (*entityData)["y"].value<int>();
+		if (!x || !y) {
+			throw std::runtime_error(
+				"Coordenadas de entidad inválidas");
+		}
+		Tile tile = tileFromToml(*entityData);
+		map.addEntity(*x, *y, tile);
 	}
 }
 }

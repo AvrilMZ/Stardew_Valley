@@ -6,6 +6,8 @@
 
 #include <utility>
 
+const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
+
 namespace application::day
 {
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
@@ -65,9 +67,10 @@ bool DayService::sleep(const core::PlayerId id)
 	const auto position = player->get_position();
 	const auto bed_position = bed->get_position();
 
-	// Verifico que el jugador este en su cama para dormir
+	// Verifico que el jugador esté cerca de su cama para dormir
 	if (position.map_id != bed_position.map_id ||
-	    position.coordinate != bed_position.coordinate) {
+	    position.coordinate.distance_to(bed_position.coordinate) >
+		    INTERACTION_RADIUS) {
 		return false;
 	}
 

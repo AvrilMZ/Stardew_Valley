@@ -9,7 +9,7 @@ enum class MapType { Farm, HomeInterior, Town, Cavern };
 enum class TileLayer { Ground, Overlay, Wall, Entity };
 
 /*
-* Representa a una celda dentro del mapa con tres capas:
+* Representa a una celda dentro del mapa con hasta cuatro capas:
 * 1) El piso
 * 2) La capa superior del piso
 * 3) Las entidades y paredes que irían por encima de ambas capas
@@ -90,6 +90,11 @@ class Map {
 	bool hasOverlayAt(int x, int y) const;
 
 	/*
+	* Eliminamos el overlay de una posición.
+	*/
+	void removeOverlay(int x, int y);
+
+	/*
 	* Obtiene la capa superior del tile
 	*/
 	Tile getOverlay(int x, int y) const;
@@ -108,6 +113,12 @@ class Map {
 	* Agregamos una entidad al mapa
 	*/
 	void addEntity(int x, int y, Tile tile);
+
+	/*
+	* Eliminamos la entidad que ocupa la posición.
+	* Devuelve true si encontró y eliminó una entidad.
+	*/
+	bool removeEntity(int x, int y);
 
 	/*
 	* Obtenemos las paredes del mapa

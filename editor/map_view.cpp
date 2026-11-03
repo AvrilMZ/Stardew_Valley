@@ -6,6 +6,8 @@
 #include <QPaintEvent>
 #include <QMouseEvent>
 #include <stdexcept>
+#include <algorithm>
+#include <cmath>
 
 MapView::MapView(Map *map, SpriteSheet &sheet)
 	: map(map)
@@ -16,7 +18,8 @@ MapView::MapView(Map *map, SpriteSheet &sheet)
 
 void MapView::updateMapSize()
 {
-	setFixedSize(map->getWidth() * TILE_SIZE, map->getHeight() * TILE_SIZE);
+	setFixedSize(map->getWidth() * TILE_SIZE * zoom,
+		     map->getHeight() * TILE_SIZE * zoom);
 }
 
 void MapView::mousePressEvent(QMouseEvent *event)
@@ -26,10 +29,19 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		return;
 	}
 	const QPoint position = event->position().toPoint();
-	int tileX = position.x() / TILE_SIZE;
-	int tileY = position.y() / TILE_SIZE;
+	int tileX = position.x() / (TILE_SIZE * zoom);
+	int tileY = position.y() / (TILE_SIZE * zoom);
 	if (tileX < 0 || tileX >= map->getWidth() || tileY < 0 ||
 	    tileY >= map->getHeight()) {
+		return;
+	}
+	if (eraseMode) {
+		if (map->removeEntity(tileX, tileY)) {
+			refresh();
+			return;
+		}
+		map->removeOverlay(tileX, tileY);
+		refresh();
 		return;
 	}
 	switch (selectedTile.layer) {
@@ -53,6 +65,8 @@ void MapView::paintEvent(QPaintEvent *event)
 {
 	Q_UNUSED(event);
 	QPainter painter(this);
+	painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+	painter.scale(zoom, zoom);
 	for (int y = 0; y < map->getHeight(); y++) {
 		for (int x = 0; x < map->getWidth(); x++) {
 			Tile tile = map->getTile(x, y);
@@ -114,4 +128,37 @@ void MapView::setMap(Map &newMap)
 void MapView::refresh()
 {
 	update();
+}
+
+void MapView::setEraseMode(bool enabled)
+{
+	eraseMode = enabled;
+	if (enabled) {
+		setCursor(Qt::CrossCursor);
+	} else {
+		setCursor(Qt::ArrowCursor);
+	}
+}
+
+void MapView::setZoom(double value)
+{
+	zoom = std::clamp(value, 0.5, 3.0);
+	updateMapSize();
+	updateGeometry();
+	refresh();
+}
+
+void MapView::zoomIn()
+{
+	setZoom(zoom + 0.25);
+}
+
+void MapView::zoomOut()
+{
+	setZoom(zoom - 0.25);
+}
+
+double MapView::getZoom() const
+{
+	return zoom;
 }

@@ -54,7 +54,6 @@ class OptionsPanel : public QWidget {
 
     signals:
 	void tileSelected(const Tile &tile);
-	void spriteAdded(const Tile &tile, const QPixmap &sprite);
 	void categorySelected(const QString &category);
 };
 

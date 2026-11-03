@@ -11,6 +11,9 @@
 #include <QStringList>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QActionGroup>
+#include <QLabel>
+#include <QPushButton>
 
 EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	: QMainWindow(parent)
@@ -22,7 +25,6 @@ EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	sheet.preloadSprites();
 	setWindowTitle("Stardew Valley - Editor de mapas");
 	resize(WIDTH_EDITOR_WINDOW, HEIGHT_EDITOR_WINDOW);
-	topBar();
 	toolsBar();
 	createCentralPanel();
 	statusBar()->showMessage("Editor listo");
@@ -75,27 +77,34 @@ void EditorWindow::saveWorld()
 	return;
 }
 
-void EditorWindow::topBar()
+void EditorWindow::toolsBar()
 {
-	QMenu *menuArchivo = menuBar()->addMenu("Archivo");
-	QAction *accionAbrir = menuArchivo->addAction("Abrir mapa");
-	QAction *accionGuardar = menuArchivo->addAction("Guardar mapa");
-	menuArchivo->addSeparator();
-	QAction *accionSalir = menuArchivo->addAction("Salir");
+	QToolBar *herramientas = addToolBar("Herramientas");
+	herramientas->setMovable(false);
+	herramientas->setIconSize(QSize(20, 20));
+	QAction *accionSalir = herramientas->addAction("Salir");
+	QAction *accionAbrir = herramientas->addAction("Abrir mapa");
+	QAction *accionGuardar = herramientas->addAction("Guardar mapa");
+	herramientas->addSeparator();
+
+	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
 	connect(accionAbrir, &QAction::triggered, this,
 		&EditorWindow::openWorld);
 	connect(accionGuardar, &QAction::triggered, this,
 		&EditorWindow::saveWorld);
-	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
-}
 
-void EditorWindow::toolsBar()
-{
-	QToolBar *herramientas = addToolBar("Herramientas");
-	herramientas->addAction("Seleccionar");
-	herramientas->addAction("Terreno");
-	herramientas->addAction("Objetos");
-	herramientas->addAction("Borrar");
+	QAction *select = herramientas->addAction("Seleccionar");
+	eraseAction = herramientas->addAction("Borrar");
+
+	select->setCheckable(true);
+	eraseAction->setCheckable(true);
+
+	auto *group = new QActionGroup(this);
+	group->setExclusive(true);
+	group->addAction(select);
+	group->addAction(eraseAction);
+	select->setChecked(true);
+	herramientas->addSeparator();
 }
 
 void EditorWindow::createZoneSelector()
@@ -107,6 +116,38 @@ void EditorWindow::createZoneSelector()
 	zoneSelector->addItem("Caverna");
 	connect(zoneSelector, &QComboBox::currentIndexChanged, this,
 		[this](int index) { changeZone(static_cast<MapType>(index)); });
+}
+
+void EditorWindow::createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout)
+{
+	auto *zoomLayout = new QHBoxLayout();
+	auto *zoomOutButton = new QPushButton("-", mapContainer);
+	auto *zoomInButton = new QPushButton("+", mapContainer);
+	auto *resetZoomButton = new QPushButton("Restablecer", mapContainer);
+
+	zoomLabel = new QLabel("100%", mapContainer);
+	zoomOutButton->setFixedSize(32, 30);
+	zoomInButton->setFixedSize(32, 30);
+	zoomLayout->addStretch();
+	zoomLayout->addWidget(zoomOutButton);
+	zoomLayout->addWidget(zoomLabel);
+	zoomLayout->addWidget(zoomInButton);
+	zoomLayout->addWidget(resetZoomButton);
+	mapLayout->addLayout(zoomLayout);
+	connect(zoomInButton, &QPushButton::clicked, this, [this]() {
+		mapView->zoomIn();
+		zoomLabel->setText(QString("%1%").arg(
+			static_cast<int>(mapView->getZoom() * 100)));
+	});
+	connect(zoomOutButton, &QPushButton::clicked, this, [this]() {
+		mapView->zoomOut();
+		zoomLabel->setText(QString("%1%").arg(
+			static_cast<int>(mapView->getZoom() * 100)));
+	});
+	connect(resetZoomButton, &QPushButton::clicked, this, [this]() {
+		mapView->setZoom(1.0);
+		zoomLabel->setText("100%");
+	});
 }
 
 void EditorWindow::changeZone(MapType type)
@@ -127,6 +168,13 @@ void EditorWindow::changeZone(MapType type)
 		mapView->setMap(world.getCavernLevel(1));
 		break;
 	}
+	double initialZoom = 1.0;
+	if (type == MapType::HomeInterior) {
+		initialZoom = 1.5;
+	}
+	mapView->setZoom(initialZoom);
+	zoomLabel->setText(
+		QString("%1%").arg(static_cast<int>(initialZoom * 100)));
 	updateOptions(type);
 	statusBar()->showMessage("Zona cambiada");
 }
@@ -175,10 +223,23 @@ void EditorWindow::createCentralPanel()
 		[this](const QString &category) {
 			optPanel->showCategoryOptions(currentType, category);
 		});
-	auto *scrollArea = new QScrollArea(central);
+	connect(eraseAction, &QAction::toggled, mapView,
+		&MapView::setEraseMode);
+	auto *mapContainer = new QWidget(central);
+	auto *mapLayout = new QVBoxLayout(mapContainer);
+
+	mapLayout->setContentsMargins(0, 0, 0, 0);
+	mapLayout->setSpacing(6);
+
+	createZoom(mapContainer, mapLayout);
+
+	auto *scrollArea = new QScrollArea(mapContainer);
 	scrollArea->setWidget(mapView);
 	scrollArea->setAlignment(Qt::AlignCenter);
-	contentLayout->addWidget(scrollArea, 1);
+	scrollArea->setWidgetResizable(false);
+	mapLayout->addWidget(scrollArea, 1);
+	contentLayout->addWidget(mapContainer, 1);
+
 	mainLayout->addLayout(contentLayout);
 	setCentralWidget(central);
 	updateOptions(currentType);

@@ -17,6 +17,8 @@ class MapView : public QWidget {
 	Map *map;
 	SpriteSheet &sheet;
 	Tile selectedTile;
+	double zoom;
+	bool eraseMode = false;
 
 	/*
     * Actualizamos el tamaño del mapa
@@ -54,6 +56,31 @@ class MapView : public QWidget {
     * Actualiza la representación visual del mapa.
     */
 	void refresh();
+
+	/*
+	* Setea el modo de borrar
+	*/
+	void setEraseMode(bool enabled);
+
+	/*
+	* Setea el zoom
+	*/
+	void setZoom(double value);
+
+	/*
+	* Se hace un acercamiento del mapa con el zoom
+	*/
+	void zoomIn();
+
+	/*
+	* Se hace un alejamiento del mapa con el zoom
+	*/
+	void zoomOut();
+
+	/*
+	* Obtiene el zoom actual
+	*/
+	double getZoom() const;
 };
 
 #endif // EDITOR_MAP_VIEW_H_

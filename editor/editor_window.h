@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QPixmap>
 #include <string>
+#include <QLabel>
 #include "world.h"
 #include "map.h"
 #include "map_view.h"
@@ -26,12 +27,9 @@ class EditorWindow : public QMainWindow {
 	MapType currentType;
 	OptionsPanel *optPanel;
 	MapView *mapView = nullptr;
+	QLabel *zoomLabel = nullptr;
+	QAction *eraseAction = nullptr;
 	QComboBox *zoneSelector = nullptr;
-
-	/*
-    * Creamos la barra de menu
-    */
-	void topBar();
 
 	/*
     * Creamos la barra de herramientas
@@ -42,6 +40,11 @@ class EditorWindow : public QMainWindow {
     * Creamos la selección de las zonas del mundo
     */
 	void createZoneSelector();
+
+	/*
+	* Creamos los botones de zoom y conectarlos con mapView
+	*/
+	void createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout);
 
 	/*
     * Creamos el panel central del editor

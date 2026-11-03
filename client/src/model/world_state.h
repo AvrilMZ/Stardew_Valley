@@ -13,8 +13,8 @@ class WorldState {
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
 	PlayerManager player_manager;
-	GameTime game_time;
-	Inventory local_inventory{};
+	GameTime game_time{};
+	Inventory local_inventory;
 	PlayerStats local_stats{};
 	// TileMap map;  -> render map
 

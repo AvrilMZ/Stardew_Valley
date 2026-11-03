@@ -5,9 +5,9 @@
 
 #include "common/queue.h"
 #include "common/socket.h"
-#include "controller/net/client_protocol.h"
-#include "controller/net/client_sender.h"
-#include "controller/net/client_receiver.h"
+#include "net/client_protocol.h"
+#include "net/client_sender.h"
+#include "net/client_receiver.h"
 
 #include "model/world_state.h"
 #include "view/SDL/window_config.h"

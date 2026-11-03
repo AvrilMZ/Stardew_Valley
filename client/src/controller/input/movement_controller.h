@@ -8,7 +8,7 @@
 
 #include "common/direction.h"
 #include "common/queue.h"
-#include "client/src/controller/net/client_protocol.h"
+#include "client/src/net/client_protocol.h"
 
 // Turns the movement keys into Move and StopMove commands and pushes them into the queue.
 class MovementController {

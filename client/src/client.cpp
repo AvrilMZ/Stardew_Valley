@@ -10,7 +10,7 @@
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "view/world_view.h"
-#include "client/src/controller/net/client_protocol.h"
+#include "client/src/net/client_protocol.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"

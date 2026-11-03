@@ -3,6 +3,9 @@
 
 #include "client.h"
 
+#include <QApplication>
+#include "lobby/lobby_window.h"
+
 #define ARGC_CLIENT 3
 #define HOSTNAME_INDEX 1
 #define SERVNAME_INDEX 2
@@ -13,6 +16,15 @@ int main(int argc, char *argv[])
 		std::cerr
 			<< "Invalid call: incorrect number of arguments. Expected: <hostname> <servicename/port>\n";
 		return 1;
+	}
+
+	QApplication app(argc, argv);
+	LobbyWindow lobby;
+	lobby.show();
+	app.exec();
+	GameMode mode = lobby.getSelectedMode();
+	if (mode == GameMode::NONE) {
+		return 0;
 	}
 
 	try {

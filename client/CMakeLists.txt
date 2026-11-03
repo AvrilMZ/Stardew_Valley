@@ -1,5 +1,4 @@
 # add_subdirectory(connection)
-# add_subdirectory(lobby)
 
 target_sources(sv_client
 	PRIVATE
@@ -26,6 +25,11 @@ target_sources(sv_client
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
 
+        src/lobby/lobby_window.cpp
+        src/lobby/customize_window.cpp
+        src/lobby/settings_window.cpp
+        src/lobby/resources.qrc
+
 	PUBLIC
         src/client.h
         src/asset_paths.h
@@ -51,11 +55,15 @@ target_sources(sv_client
         src/view/HUD/hotbar_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
+
+        src/lobby/lobby_window.h
+        src/lobby/customize_window.h
+        src/lobby/settings_window.h
 )
 
 target_link_libraries(sv_client
         # connection
-        # lobby
+        Qt${QT_VERSION_MAJOR}::Widgets
         tomlplusplus::tomlplusplus)
 
 target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")

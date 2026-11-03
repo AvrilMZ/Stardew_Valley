@@ -10,14 +10,18 @@
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "view/world_view.h"
-#include "client/src/controller/net/client_protocol.h"
+#include "client/src/net/client_protocol.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
 using Protocol::Server::Message::Opcode;
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerStats;
 
 static float to_tiles(int server_units)
 {
@@ -39,10 +43,17 @@ void Client::process_server_messages()
 
 	std::shared_ptr<ServerMsg> msg;
 	while (server_messages.try_pop(msg)) {
-		if (msg->get_opcode() ==
-		    Opcode::WORLD_SNAPSHOT) { // TODO: Reemplazar después por un diccionario
+		// TODO: Reemplazar después por un diccionario
+		if (msg->get_opcode() == Opcode::WELCOME) {
+			const auto &welcome =
+				static_cast<const Welcome &>(*msg);
+			world_state.players().set_local(
+				welcome.get_player_id());
+		} else if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);
+
+			world_state.update_game_time(snapshot.get_game_time());
 
 			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {
@@ -64,6 +75,10 @@ void Client::process_server_messages()
 				world_state.inventory().set_slot(i, slot.name,
 								 slot.quantity);
 			}
+		} else if (msg->get_opcode() == Opcode::PLAYER_STATS) {
+			const auto &stats_msg =
+				static_cast<const PlayerStats &>(*msg);
+			world_state.update_stats(stats_msg.get_stats());
 		}
 	}
 }

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 namespace domain::inventory
 {
@@ -53,6 +54,7 @@ std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
 	std::uint32_t total = 0;
 	for (const auto &slot : slots_) {
 		if (!slot.empty() && slot.id == id) {
+			// cppcheck-suppress useStlAlgorithm
 			total += slot.quantity;
 		}
 	}
@@ -60,6 +62,16 @@ std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
 	constexpr std::uint32_t max_value =
 		std::numeric_limits<std::uint16_t>::max();
 	return static_cast<std::uint16_t>(std::min(total, max_value));
+}
+
+bool Inventory::has_changed() const noexcept
+{
+	return changed_;
+}
+
+void Inventory::set_changed(bool inventory_changed) noexcept
+{
+	changed_ = inventory_changed;
 }
 
 std::uint16_t Inventory::add(const item::ItemStack stack,
@@ -111,6 +123,10 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		remaining -= amount;
 	}
 
+	if (remaining != stack.quantity) {
+		set_changed(true);
+	}
+
 	return static_cast<std::uint16_t>(remaining);
 }
 
@@ -133,6 +149,7 @@ std::uint16_t Inventory::remove(const std::size_t slot,
 		target.id = core::ItemId{};
 		target.max_stack = 1;
 	}
+	set_changed(true);
 	return removed;
 }
 
@@ -145,7 +162,12 @@ bool Inventory::move(const std::size_t from, const std::size_t to)
 		return true;
 	}
 
-	return move_slot(slots_[from], slots_[to]);
+	bool slot_moved = move_slot(slots_[from], slots_[to]);
+	if (slot_moved) {
+		set_changed(true);
+	}
+
+	return slot_moved;
 }
 
 bool Inventory::move_to(Inventory &destination, const std::size_t from,
@@ -158,11 +180,17 @@ bool Inventory::move_to(Inventory &destination, const std::size_t from,
 		return false;
 	}
 
-	return move_slot(slots_[from], destination.slots_[to]);
+	bool slot_moved = move_slot(slots_[from], destination.slots_[to]);
+	if (slot_moved) {
+		set_changed(true);
+		destination.set_changed(true);
+	}
+	return slot_moved;
 }
 
 void Inventory::clear() noexcept
 {
+	set_changed(true);
 	std::fill(slots_.begin(), slots_.end(), InventorySlot{});
 }
 

@@ -74,6 +74,7 @@ void Player::take_damage(const int amount)
 	if (health_ == 0) {
 		collapse();
 	}
+	set_stats_changed(true);
 }
 
 int Player::get_energy() const noexcept
@@ -125,6 +126,7 @@ void Player::set_vitals(const Vitals &vitals) noexcept
 	health_ = clamp_to_max(vitals.health, max_health_);
 	energy_ = clamp_to_max(vitals.energy, max_energy_);
 	unconscious_ = health_ == 0 || energy_ == 0;
+	set_stats_changed(true);
 }
 
 void Player::consume_energy(const int amount) noexcept
@@ -137,6 +139,7 @@ void Player::consume_energy(const int amount) noexcept
 	if (energy_ == 0) {
 		collapse();
 	}
+	set_stats_changed(true);
 }
 
 bool Player::perform_action(const int energy_cost) noexcept
@@ -156,6 +159,7 @@ void Player::sleep() noexcept
 	unconscious_ = false;
 	sleeping_ = true;
 	movement_.is_moving = false;
+	set_stats_changed(true);
 }
 
 void Player::wake_up(const bool rested) noexcept
@@ -170,6 +174,7 @@ void Player::wake_up(const bool rested) noexcept
 	unconscious_ = false;
 	sleeping_ = false;
 	movement_.is_moving = false;
+	set_stats_changed(true);
 }
 
 void Player::collapse() noexcept
@@ -203,6 +208,7 @@ std::int32_t Player::get_gold() const noexcept
 void Player::set_gold(const std::int32_t gold) noexcept
 {
 	gold_ = gold;
+	set_stats_changed(true);
 }
 
 void Player::set_moving(const bool moving) noexcept
@@ -230,7 +236,10 @@ bool Player::select_slot(const std::size_t slot) noexcept
 	if (slot >= inventory_.capacity()) {
 		return false;
 	}
-	selected_slot_ = slot;
+	if (slot != selected_slot_) {
+		selected_slot_ = slot;
+		inventory_.set_changed(true);
+	}
 	return true;
 }
 
@@ -246,6 +255,16 @@ const inventory::InventorySlot *Player::get_selected_item() const noexcept
 	}
 	const auto &slot = inventory_.at(selected_slot_);
 	return slot.empty() ? nullptr : &slot;
+}
+
+bool Player::stats_have_changed() const noexcept
+{
+	return stats_changed_;
+}
+
+void Player::set_stats_changed(bool new_stats_changed) noexcept
+{
+	stats_changed_ = new_stats_changed;
 }
 
 } // namespace domain::player

@@ -50,7 +50,32 @@ class GameLoop : public Thread {
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
 	 */
 	void send_world_snapshot_to_all_players() const;
-	void send_inventory_update(const Player &player) const;
+
+	/**
+	 * @brief Envía el nuevo estado del inventario a un jugador específico.
+	 * 
+	 * Vuelve a establecer el flag 'changed_' del inventario en false.
+	 */
+	void send_inventory_update(Player &player);
+
+	/**
+	 * @brief Chequea si el inventario de cada jugador fue modificado y envía
+	 * el nuevo estado al cliente correspondiente en caso de que haya ocurrido.
+	 */
+	void send_changed_inventories();
+
+	/**
+	 * @brief Envía las estadísticas actualizadas a un jugador específico.
+	 * 
+	 * Vuelve a establecer el flag 'stats_changed_' del jugador en false.
+	 */
+	void send_player_stats_update(Player &player);
+
+	/**
+	 * @brief Chequea si las estadísticas de cada jugador fueron modificadas y
+	 * envía las nuevas al cliente correspondiente en caso de que haya ocurrido.
+	 */
+	void send_changed_stats();
 
     public:
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,

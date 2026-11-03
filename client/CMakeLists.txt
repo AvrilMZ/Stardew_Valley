@@ -15,9 +15,9 @@ target_sources(sv_client
 
         src/controller/game_controller.cpp
         src/controller/input/movement_controller.cpp
-        src/controller/net/client_protocol.cpp
-        src/controller/net/client_sender.cpp
-        src/controller/net/client_receiver.cpp
+        src/net/client_protocol.cpp
+        src/net/client_sender.cpp
+        src/net/client_receiver.cpp
 
         src/view/player_view.cpp
         src/view/map_view.cpp
@@ -46,9 +46,9 @@ target_sources(sv_client
 
         src/controller/game_controller.h
         src/controller/input/movement_controller.h
-        src/controller/net/client_protocol.h
-        src/controller/net/client_sender.h
-        src/controller/net/client_receiver.h
+        src/net/client_protocol.h
+        src/net/client_sender.h
+        src/net/client_receiver.h
 
         src/view/player_view.h
         src/view/map_view.h

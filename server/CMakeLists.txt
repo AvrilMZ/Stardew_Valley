@@ -24,6 +24,7 @@ target_sources(sv_server
 	domain/world/world.cpp
 	infrastructure/game/command_handler.cpp
 	infrastructure/game/command_handlers/day_handlers.cpp
+	infrastructure/game/command_handlers/interaction_handlers.cpp
 	infrastructure/game/command_handlers/inventory_handlers.cpp
 	infrastructure/game/command_handlers/movement_handlers.cpp
 	infrastructure/game/game_loop.cpp
@@ -71,6 +72,7 @@ target_sources(sv_server
 	domain/world/world.h
 	infrastructure/game/command_handler.h
 	infrastructure/game/command_handlers/day_handlers.h
+	infrastructure/game/command_handlers/interaction_handlers.h
 	infrastructure/game/command_handlers/inventory_handlers.h
 	infrastructure/game/command_handlers/movement_handlers.h
 	infrastructure/game/game_loop.h

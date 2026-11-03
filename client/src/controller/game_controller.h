@@ -6,7 +6,7 @@
 
 #include "common/queue.h"
 #include "client/src/controller/input/movement_controller.h"
-#include "client/src/controller/net/client_protocol.h"
+#include "client/src/net/client_protocol.h"
 
 // Receives SDL events and hands it to the input controller
 class GameController {

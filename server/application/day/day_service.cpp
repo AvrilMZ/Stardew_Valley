@@ -6,6 +6,8 @@
 
 #include <utility>
 
+const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
+
 namespace application::day
 {
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
@@ -28,6 +30,7 @@ void DayService::update()
 		return;
 	}
 
+	mark_unconscious_players_ready();
 	// Caso que el día finaliza anticipadamente
 	if (waiting_ && all_players_ready()) {
 		finish_early_day();
@@ -64,9 +67,10 @@ bool DayService::sleep(const core::PlayerId id)
 	const auto position = player->get_position();
 	const auto bed_position = bed->get_position();
 
-	// Verifico que el jugador este en su cama para dormir
+	// Verifico que el jugador esté cerca de su cama para dormir
 	if (position.map_id != bed_position.map_id ||
-	    position.coordinate != bed_position.coordinate) {
+	    position.coordinate.distance_to(bed_position.coordinate) >
+		    INTERACTION_RADIUS) {
 		return false;
 	}
 
@@ -74,7 +78,6 @@ bool DayService::sleep(const core::PlayerId id)
 
 	if (!waiting_) {
 		waiting_ = true;
-		ready_players_.clear();
 	}
 
 	// Si es el único conectado update() termina el día inmediatamente.
@@ -159,5 +162,14 @@ bool DayService::all_players_unconscious() const
 		}
 	}
 	return true;
+}
+
+void DayService::mark_unconscious_players_ready()
+{
+	for (const auto *player : players_.all()) {
+		if (player->is_unconscious()) {
+			ready_players_.insert(player->get_id());
+		}
+	}
 }
 } // namespace application::day

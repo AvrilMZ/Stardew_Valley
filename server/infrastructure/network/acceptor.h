@@ -28,8 +28,11 @@ class Acceptor : public Thread {
     public:
 	Acceptor(const std::string &servname, ClientsMonitor &m,
 		 Queue<application::ClientRequest> &queue);
+
 	void run() override;
+
 	void stop() override;
+
 	~Acceptor();
 };
 

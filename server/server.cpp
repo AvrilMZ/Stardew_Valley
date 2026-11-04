@@ -28,9 +28,3 @@ void Server::run()
 		getline(std::cin, line);
 	} while (line != QUIT);
 }
-
-Server::~Server()
-{
-	acceptor.stop();
-	acceptor.join();
-}

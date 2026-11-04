@@ -59,6 +59,8 @@ void Acceptor::stop()
 
 Acceptor::~Acceptor()
 {
+	Acceptor::stop();
+	Acceptor::join();
 	clients.clear(); // se llama el destructor de cada ClientHandler
 }
 

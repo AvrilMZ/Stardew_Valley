@@ -18,7 +18,6 @@ class Server {
     public:
 	Server(const char *servname, const domain::config::GameConfig &config,
 	       domain::config::GameData loaded_game_data);
-	~Server();
 
 	void run();
 };

@@ -6,6 +6,7 @@
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
+#include "server/infrastructure/game/match_info.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/domain/world/world.h"
 #include "server/domain/config/game_config.h"
@@ -16,6 +17,7 @@ namespace infrastructure::game
 
 class Match {
     private:
+	const MatchInfo info;
 	infrastructure::net::ClientsMonitor clients_monitor;
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
@@ -26,12 +28,14 @@ class Match {
 	void setup_world();
 
     public:
-	Match(const domain::config::GameConfig &config,
+	Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items);
 	~Match();
 
 	void start();
+
+	const MatchInfo &get_info() const;
 
 	infrastructure::net::ClientsMonitor &get_clients_monitor();
 

@@ -21,10 +21,11 @@ constexpr int DEFAULT_MAP_HEIGHT = 32;
 namespace infrastructure::game
 {
 
-Match::Match(const domain::config::GameConfig &config,
+Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	     const domain::config::GameData &game_data,
 	     const application::item::ItemRegistry &items)
-	: clients_monitor()
+	: info(info)
+	, clients_monitor()
 	, world(config.player.move_speed_tiles_per_second)
 	, initializer(items, game_data.starting_items,
 		      config.player.initial_gold_min,
@@ -59,6 +60,11 @@ void Match::setup_world()
 	}
 
 	world.add_map(std::move(map));
+}
+
+const MatchInfo &Match::get_info() const
+{
+	return info;
 }
 
 Queue<application::ClientRequest> &Match::get_requests_queue()

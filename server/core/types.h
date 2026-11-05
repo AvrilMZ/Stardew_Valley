@@ -11,12 +11,14 @@
 
 namespace core
 {
+struct MatchTag {};
 struct PlayerTag {};
 struct MapTag {};
 struct VisualTileTag {};
 struct PlaceableTag {};
 struct ItemTag {};
 
+using MatchId = StrongId<MatchTag, std::uint32_t>;
 using PlayerId = StrongId<PlayerTag, std::uint16_t>;
 using MapId = StrongId<MapTag, std::uint16_t>;
 using VisualTileId = StrongId<VisualTileTag, std::uint16_t>;

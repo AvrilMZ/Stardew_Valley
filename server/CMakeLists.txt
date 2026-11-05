@@ -77,6 +77,7 @@ target_sources(sv_server
 	infrastructure/game/command_handlers/inventory_handlers.h
 	infrastructure/game/command_handlers/movement_handlers.h
 	infrastructure/game/game_loop.h
+	infrastructure/game/match_info.h
 	infrastructure/game/match.h
 	infrastructure/network/acceptor.h
 	infrastructure/network/clients_monitor.h

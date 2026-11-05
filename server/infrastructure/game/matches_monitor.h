@@ -16,6 +16,7 @@
 #include "server/infrastructure/game/match_info.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
+#include "server/infrastructure/network/client_handler/player_handle.h"
 
 namespace infrastructure::game
 {
@@ -30,12 +31,12 @@ struct MatchNotFound : public std::runtime_error {
 class MatchesMonitor {
     private:
 	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
+	using PlayerHandle = infrastructure::net::PlayerHandle;
 
 	std::mutex mtx;
 	std::unordered_map<core::MatchId, Match> matches;
-	core::MatchId next_id{
-		0
-	}; // TODO: Ver si se genera un código más seguro
+	core::MatchId next_id{ 0 };
+	// TODO: Ver si se genera un código más seguro
 
 	// Data necesaria para crear una partida
 	const domain::config::GameConfig &config;
@@ -71,9 +72,8 @@ class MatchesMonitor {
      * 
      * @return Devuelve una referencia a la partida creada.
      */
-	Match &
-	create_and_join(const std::string &name, core::PlayerId player_id,
-			Queue<std::shared_ptr<ServerMsg> > &client_queue);
+	Match &create_and_join(const std::string &name,
+			       const PlayerHandle &player_handle);
 
 	/**
      * @brief Une al usuario solicitante a una partida ya existente
@@ -81,8 +81,7 @@ class MatchesMonitor {
      * 
      * @return Devuelve una referencia a la partida a la que se unió.
      */
-	Match &join(core::MatchId match_id, core::PlayerId player_id,
-		    Queue<std::shared_ptr<ServerMsg> > &client_queue);
+	Match &join(core::MatchId match_id, const PlayerHandle &player_handle);
 
 	/**
      * @brief Devuelve un listado de la información asociada a las

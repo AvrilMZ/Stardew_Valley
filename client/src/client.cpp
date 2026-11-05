@@ -83,7 +83,7 @@ void Client::run()
 	receiver.start();
 
 	WorldView world_view(config);
-	GameController controller(commands);
+	GameController controller(commands, world_state.inventory());
 	ConstantRateLoop loop(FPS);
 	bool exit = false;
 	uint64_t it = 1;

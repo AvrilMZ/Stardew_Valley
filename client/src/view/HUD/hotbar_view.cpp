@@ -6,6 +6,7 @@
 #include "../sprite_layout.h"
 
 static const int SLOT_PX = TILE_PX * SCALE; // 48
+static const int SLOT_SHADOW_PX = 2;
 static const int GAP_PX = 6;
 static const int BOTTOM_MARGIN_PX = 10;
 static const int SELECTED_BORDER_PX = 3;
@@ -88,8 +89,9 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 	renderer.SetDrawColor(SLOT_SHADOW);
 	renderer.FillRect(cell);
 	renderer.SetDrawColor(SLOT);
-	renderer.FillRect(
-		SDL2pp::Rect(cell.x + 2, cell.y + 2, cell.w - 2, cell.h - 2));
+	renderer.FillRect(SDL2pp::Rect(cell.x + SLOT_SHADOW_PX,
+				       cell.y + SLOT_SHADOW_PX,
+				       cell.w - SLOT_SHADOW_PX, cell.h - 2));
 
 	if (!slot.empty())
 		draw_icon(slot, cell);
@@ -97,9 +99,10 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 	if (selected) {
 		renderer.SetDrawColor(SELECTED);
 		for (int b = 0; b < SELECTED_BORDER_PX; ++b)
-			renderer.DrawRect(SDL2pp::Rect(cell.x - b, cell.y - b,
-						       cell.w + 2 * b,
-						       cell.h + 2 * b));
+			renderer.DrawRect(
+				SDL2pp::Rect(cell.x - b, cell.y - b,
+					     cell.w + SLOT_SHADOW_PX * b,
+					     cell.h + SLOT_SHADOW_PX * b));
 	}
 }
 
@@ -107,7 +110,7 @@ void HotbarView::draw_icon(const InventorySlot &slot, const SDL2pp::Rect &cell)
 {
 	auto icon = ITEM_ICONS.find(slot.item_id);
 	if (icon == ITEM_ICONS.end())
-		return; // TODO: resto de iconos
+		return;
 
 	const ItemIcon &found = icon->second;
 	renderer.Copy(textures.get(found.sheet), found.src, cell);

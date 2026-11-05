@@ -3,7 +3,11 @@
 //
 #include "world.h"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
+
+#include "common/config.h"
 #include <stdexcept>
 #include <utility>
 
@@ -56,6 +60,29 @@ bool World::is_walkable(const MapPosition &position) const noexcept
 	return tile != nullptr && tile->properties.walkable;
 }
 
+bool World::is_area_walkable(const core::MapId map_id,
+			     const math::Coordinate &units) const noexcept
+{
+	if (units.x < 0 || units.y < 0) {
+		return false;
+	}
+
+	const int first_x = units.x / UNITS_PER_TILE;
+	const int first_y = units.y / UNITS_PER_TILE;
+	const int last_x = (units.x + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+	const int last_y = (units.y + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+
+	for (int y = first_y; y <= last_y; ++y) {
+		for (int x = first_x; x <= last_x; ++x) {
+			if (!is_walkable(MapPosition{
+				    map_id, math::Coordinate{ x, y } })) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
 player::Player *World::add_player(const core::PlayerId id,
 				  const std::string_view name)
 {
@@ -101,9 +128,9 @@ std::vector<player::Player *> World::all_players()
 {
 	std::vector<player::Player *> result;
 	result.reserve(players_.size());
-	for (const auto &entry : players_) {
-		result.push_back(entry.second.get());
-	}
+	std::transform(players_.begin(), players_.end(),
+		       std::back_inserter(result),
+		       [](const auto &entry) { return entry.second.get(); });
 	return result;
 }
 
@@ -139,43 +166,35 @@ void World::update(const std::chrono::duration<double> dt)
 		auto &accumulator = move_accumulators_[id];
 		const auto &movement = current_player->get_movement();
 
-		// Si el jugador no puede actuar o no está en movimiento, se
-		// detiene su desplazamiento y se reinicia el tiempo acumulado.
 		if (!current_player->can_act() || !movement.is_moving) {
 			current_player->set_moving(false);
 			accumulator = 0.0;
 			continue;
 		}
 
-		// A baja energía el jugador tarda el doble en recorrer cada tile.
-		const double seconds_per_tile =
-			seconds_per_tile_ /
+		// A baja energía el jugador camina a la mitad de velocidad.
+		const double units_per_second =
+			UNITS_PER_TILE / seconds_per_tile_ *
 			current_player->get_speed_multiplier();
 
-		// Se acumula el tiempo transcurrido para determinar cuántos
-		// desplazamientos puede realizar el jugador.
-		accumulator += elapsed_seconds;
+		accumulator += elapsed_seconds * units_per_second;
 
-		// Se procesan los desplazamientos pendientes mientras el
-		// tiempo acumulado sea suficiente.
-		while (accumulator >= seconds_per_tile) {
-			const auto offset =
-				direction_offset(movement.direction);
-			auto next_position = current_player->get_position();
-			next_position.coordinate.x += offset.x;
-			next_position.coordinate.y += offset.y;
+		const auto offset = direction_offset(movement.direction);
+		const auto map_id = current_player->get_position().map_id;
+		while (accumulator >= 1.0) {
+			auto next = current_player->get_units();
+			next.x += offset.x;
+			next.y += offset.y;
 
-			if (!is_walkable(next_position)) {
+			// Contra una pared se frena justo en el borde.
+			if (!is_area_walkable(map_id, next)) {
 				current_player->set_moving(false);
 				accumulator = 0.0;
 				break;
 			}
 
-			current_player->set_position(next_position);
-
-			// Se descuenta el tiempo utilizado para el desplazamiento,
-			// conservando el excedente para futuras actualizaciones.
-			accumulator -= seconds_per_tile;
+			current_player->set_units(next);
+			accumulator -= 1.0;
 		}
 	}
 }

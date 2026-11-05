@@ -60,8 +60,7 @@ void StatusView::draw_box(const SDL2pp::Rect &box)
 
 void StatusView::draw(const GameTime &game_time, const PlayerStats &stats)
 {
-	// The time is shown as the server sends it (hour 0-23). The minutes
-	// always use two digits, so 6:05 does not look like 6:5.
+	// The minutes always use two digits.
 	std::string minutes = std::to_string(game_time.minute);
 	if (minutes.size() < 2)
 		minutes = "0" + minutes;

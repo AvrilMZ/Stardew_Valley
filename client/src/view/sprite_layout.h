@@ -14,7 +14,7 @@ inline const std::string GROUND_TILESET = "map/ground_01_16x16.png";
 inline constexpr int TILE_PX = 16; // size of a tile in the sprite sheets
 inline constexpr int SCALE = 3;
 
-// Size on screen of one tile (one world unit).
+// Size on screen of one tile.
 inline constexpr int PX_PER_TILE = TILE_PX * SCALE;
 
 inline int tile_to_px(int tile)
@@ -22,15 +22,20 @@ inline int tile_to_px(int tile)
 	return tile * PX_PER_TILE;
 }
 
-// Feet of a character standing on a tile-
-inline int feet_x_px(int tile_x)
+// Player positions come from the server in world units
+inline int units_to_px(int units)
 {
-	return tile_to_px(tile_x) + PX_PER_TILE / 2;
+	return units * PX_PER_TILE / UNITS_PER_TILE;
 }
 
-inline int feet_y_px(int tile_y)
+inline int feet_x_px(int x_units)
 {
-	return tile_to_px(tile_y + 1);
+	return units_to_px(x_units) + PX_PER_TILE / 2;
+}
+
+inline int feet_y_px(int y_units)
+{
+	return units_to_px(y_units) + PX_PER_TILE;
 }
 
 struct SpriteLayout {

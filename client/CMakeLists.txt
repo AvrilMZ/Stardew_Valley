@@ -13,7 +13,6 @@ target_sources(sv_client
 
         src/view/world_view.cpp
         src/view/animation/animation.cpp
-        src/view/animation/walk_interpolator.cpp
         src/view/SDL/texture_manager.cpp
 
         src/controller/game_controller.cpp
@@ -45,7 +44,6 @@ target_sources(sv_client
 
         src/view/world_view.h
         src/view/animation/animation.h
-        src/view/animation/walk_interpolator.h
         src/view/SDL/window_config.h
         src/view/SDL/texture_manager.h
         src/view/sprite_layout.h

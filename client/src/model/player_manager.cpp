@@ -9,11 +9,6 @@ void PlayerManager::set_local(uint16_t id)
 	local_id = id;
 }
 
-uint16_t PlayerManager::get_local_id() const
-{
-	return local_id;
-}
-
 void PlayerManager::update(uint16_t id, int x, int y, Direction dir,
 			   bool moving)
 {

@@ -20,7 +20,6 @@ class PlayerManager {
 
 	bool has_local() const;
 	void set_local(uint16_t id);
-	uint16_t get_local_id() const;
 
 	void update(uint16_t id, int x, int y, Direction dir, bool moving);
 	void remove(uint16_t id);

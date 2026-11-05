@@ -16,10 +16,18 @@ static const SDL2pp::Color SLOT(240, 206, 150);
 static const SDL2pp::Color SLOT_SHADOW(206, 162, 104);
 static const SDL2pp::Color SELECTED(220, 40, 40);
 
-static const std::unordered_map<std::string, SDL2pp::Rect> ITEM_ICONS = {
-	{ "shovel", SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) },
-	{ "watering_can", SDL2pp::Rect(32, 224, TILE_PX, TILE_PX) },
-	{ "pickaxe", SDL2pp::Rect(80, 96, TILE_PX, TILE_PX) },
+// Where the icon of an item is: which sheet and which part of it.
+struct ItemIcon {
+	std::string sheet;
+	SDL2pp::Rect src;
+};
+
+static const std::unordered_map<std::string, ItemIcon> ITEM_ICONS = {
+	{ "shovel", { TOOLS_SHEET, SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) } },
+	{ "watering_can",
+	  { TOOLS_SHEET, SDL2pp::Rect(32, 224, TILE_PX, TILE_PX) } },
+	{ "pickaxe", { TOOLS_SHEET, SDL2pp::Rect(80, 96, TILE_PX, TILE_PX) } },
+	{ "sword", { WEAPONS_SHEET, SDL2pp::Rect(0, 0, TILE_PX, TILE_PX) } },
 };
 
 HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
@@ -101,5 +109,6 @@ void HotbarView::draw_icon(const InventorySlot &slot, const SDL2pp::Rect &cell)
 	if (icon == ITEM_ICONS.end())
 		return; // TODO: resto de iconos
 
-	renderer.Copy(textures.get(TOOLS_SHEET), icon->second, cell);
+	const ItemIcon &found = icon->second;
+	renderer.Copy(textures.get(found.sheet), found.src, cell);
 }

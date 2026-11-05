@@ -34,6 +34,7 @@ WorldView::WorldView(const WindowConfig &config)
 	texture_manager.get(FARMER_SHEET);
 	texture_manager.get(GROUND_TILESET);
 	texture_manager.get(TOOLS_SHEET);
+	texture_manager.get(WEAPONS_SHEET);
 
 	window.Show();
 }

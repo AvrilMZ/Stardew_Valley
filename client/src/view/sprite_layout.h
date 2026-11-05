@@ -9,6 +9,7 @@
 
 inline const std::string FARMER_SHEET = "farmer/farmer_base.png";
 inline const std::string TOOLS_SHEET = "tools/tools.png";
+inline const std::string WEAPONS_SHEET = "tools/weapons.png";
 inline const std::string GROUND_TILESET = "map/ground_01_16x16.png";
 inline constexpr int TILE_PX = 16; // size of a tile in the sprite sheets
 inline constexpr int SCALE = 3;

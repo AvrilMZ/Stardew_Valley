@@ -22,15 +22,12 @@ inline int tile_to_px(int tile)
 	return tile * PX_PER_TILE;
 }
 
-// Player positions come from the server in world units (UNITS_PER_TILE per
-// tile), so a player can be between two tiles.
+// Player positions come from the server in world units
 inline int units_to_px(int units)
 {
 	return units * PX_PER_TILE / UNITS_PER_TILE;
 }
 
-// Feet of a character: horizontal center and bottom edge of the square it
-// stands on, given its position in world units.
 inline int feet_x_px(int x_units)
 {
 	return units_to_px(x_units) + PX_PER_TILE / 2;

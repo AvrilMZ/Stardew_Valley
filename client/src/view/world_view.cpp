@@ -23,6 +23,7 @@ WorldView::WorldView(const WindowConfig &config)
 		 map_view.height_px(), tile_to_px(SEARCH_MARGIN_TILES))
 	, hotbar_view(renderer, texture_manager, config.width, config.height)
 	, status_view(renderer, config.width)
+	, vitals_view(renderer, config.width, config.height)
 {
 	texture_manager.get(FARMER_SHEET);
 	texture_manager.get(GROUND_TILESET);
@@ -54,6 +55,7 @@ void WorldView::update_screen_size()
 	camera.set_screen_size(size.x, size.y);
 	hotbar_view.set_screen_size(size.x, size.y);
 	status_view.set_screen_width(size.x);
+	vitals_view.set_screen_size(size.x, size.y);
 }
 
 void WorldView::follow_local_player(const WorldState &state)
@@ -81,6 +83,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 
 	hotbar_view.draw(state.inventory());
 	status_view.draw(state.get_game_time(), state.get_stats());
+	vitals_view.draw(state.get_stats());
 
 	renderer.Present();
 }

@@ -27,6 +27,7 @@ target_sources(sv_client
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/status_view.cpp
         src/view/HUD/text_label.cpp
+        src/view/HUD/vitals_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
 
@@ -64,6 +65,7 @@ target_sources(sv_client
         src/view/HUD/hud_style.h
         src/view/HUD/status_view.h
         src/view/HUD/text_label.h
+        src/view/HUD/vitals_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
 

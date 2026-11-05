@@ -32,6 +32,12 @@ HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
 {
 }
 
+void HotbarView::set_screen_size(int screen_w, int screen_h)
+{
+	screen_width = screen_w;
+	screen_height = screen_h;
+}
+
 void HotbarView::draw(const Inventory &inventory)
 {
 	draw_background();

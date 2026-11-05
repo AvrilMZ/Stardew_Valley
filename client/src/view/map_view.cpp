@@ -23,8 +23,9 @@ int MapView::height_px() const
 
 void MapView::draw(const Camera &camera)
 {
-	for (int ty = 0; ty < MAP_H_TILES; ++ty)
-		for (int tx = 0; tx < MAP_W_TILES; ++tx)
+	TileRange range = camera.tiles_in_search_area(TILE_PX * SCALE);
+	for (int ty = range.first_y; ty <= range.last_y; ++ty)
+		for (int tx = range.first_x; tx <= range.last_x; ++tx)
 			draw_tile(tx, ty, camera);
 }
 

@@ -6,6 +6,10 @@
 
 #include "sprite_layout.h"
 
+// How far (in tiles) beyond the view the camera looks for things to draw.
+// !!! Must be at least as big as the largest map entity (in tiles). !!!
+static constexpr int SEARCH_MARGIN_TILES = 2;
+
 static Uint32 window_flags(const WindowConfig &config)
 {
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;
@@ -22,21 +26,29 @@ WorldView::WorldView(const WindowConfig &config)
 	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
 	, texture_manager(renderer)
 	, z_renderer(renderer, texture_manager)
-	, camera(config.width, config.height)
 	, map_view(renderer, texture_manager)
+	, camera(config.width, config.height, map_view.width_px(),
+		 map_view.height_px(), SEARCH_MARGIN_TILES * TILE_PX * SCALE)
 	, hotbar_view(renderer, texture_manager, config.width, config.height)
 {
 	texture_manager.get(FARMER_SHEET);
 	texture_manager.get(GROUND_TILESET);
 	texture_manager.get(TOOLS_SHEET);
 
-	camera.set_map_size(map_view.width_px(), map_view.height_px());
 	window.Show();
 }
 
 void WorldView::set_fullscreen(bool on)
 {
 	window.SetFullscreen(on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+}
+
+// The window is resizable, so the size is read every frame.
+void WorldView::update_screen_size()
+{
+	SDL2pp::Point size = renderer.GetOutputSize();
+	camera.set_screen_size(size.x, size.y);
+	hotbar_view.set_screen_size(size.x, size.y);
 }
 
 void WorldView::follow_local_player(const WorldState &state)
@@ -54,6 +66,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	renderer.Clear();
 
 	player_view.update(state.players(), it);
+	update_screen_size();
 	follow_local_player(state);
 	map_view.draw(camera);
 

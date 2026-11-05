@@ -24,11 +24,12 @@ class WorldView {
 
 	TextureManager texture_manager;
 	ZRenderer z_renderer;
-	Camera camera;
 	MapView map_view;
+	Camera camera;
 	PlayerView player_view;
 	HotbarView hotbar_view;
 
+	void update_screen_size();
 	void follow_local_player(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;

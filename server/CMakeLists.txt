@@ -29,6 +29,7 @@ target_sources(sv_server
 	infrastructure/game/command_handlers/movement_handlers.cpp
 	infrastructure/game/game_loop.cpp
 	infrastructure/game/match.cpp
+	infrastructure/game/matches_monitor.cpp
 	infrastructure/network/acceptor.cpp
 	infrastructure/network/clients_monitor.cpp
 	infrastructure/network/server_protocol.cpp
@@ -79,6 +80,7 @@ target_sources(sv_server
 	infrastructure/game/game_loop.h
 	infrastructure/game/match_info.h
 	infrastructure/game/match.h
+	infrastructure/game/matches_monitor.h
 	infrastructure/network/acceptor.h
 	infrastructure/network/clients_monitor.h
 	infrastructure/network/server_protocol.h

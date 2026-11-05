@@ -23,11 +23,6 @@ using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 
-static float to_tiles(int server_units)
-{
-	return static_cast<float>(server_units);
-}
-
 Client::Client(const char *hostname, const char *servname)
 	: socket(hostname, servname)
 	, protocol(socket)
@@ -58,9 +53,8 @@ void Client::process_server_messages()
 			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {
 				world_state.players().update(
-					p.id, to_tiles(p.coordinate.x),
-					to_tiles(p.coordinate.y), p.direction,
-					p.is_moving);
+					p.id, p.coordinate.x, p.coordinate.y,
+					p.direction, p.is_moving);
 				present.push_back(p.id);
 			}
 		} else if (msg->get_opcode() == Opcode::PLAYER_INVENTORY) {

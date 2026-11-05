@@ -28,7 +28,7 @@ WorldView::WorldView(const WindowConfig &config)
 	, z_renderer(renderer, texture_manager)
 	, map_view(renderer, texture_manager)
 	, camera(config.width, config.height, map_view.width_px(),
-		 map_view.height_px(), SEARCH_MARGIN_TILES * TILE_PX * SCALE)
+		 map_view.height_px(), tile_to_px(SEARCH_MARGIN_TILES))
 	, hotbar_view(renderer, texture_manager, config.width, config.height)
 {
 	texture_manager.get(FARMER_SHEET);
@@ -54,11 +54,14 @@ void WorldView::update_screen_size()
 void WorldView::follow_local_player(const WorldState &state)
 {
 	// TODO: corregir para evitar este checkeo
-	if (!state.players().has_local())
+	const PlayerManager &players = state.players();
+	if (!players.has_local())
 		return;
 
-	const Player &me = state.players().get_local();
-	camera.follow(feet_x_px(me.get_x()), feet_y_px(me.get_y()));
+	// Follows the drawn position.
+	SDL2pp::Point feet = player_view.drawn_feet(players.get_local_id(),
+						    players.get_local());
+	camera.follow(feet.x, feet.y);
 }
 
 void WorldView::render(const WorldState &state, uint64_t it)

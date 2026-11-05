@@ -19,6 +19,7 @@ class Camera {
 	int map_width;
 	int map_height;
 
+	int clamp_axis(int position, int map_size, int screen_size) const;
 	void clamp_to_map();
 
     public:

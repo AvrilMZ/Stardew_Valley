@@ -10,6 +10,7 @@
 #include "SDL/window_config.h"
 
 #include "HUD/hotbar_view.h"
+#include "HUD/status_view.h"
 #include "map_view.h"
 #include "player_view.h"
 #include "render/camera.h"
@@ -19,6 +20,7 @@ class WorldView {
     private:
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
+	SDL2pp::SDLTTF ttf;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
 
@@ -28,7 +30,9 @@ class WorldView {
 	Camera camera;
 	PlayerView player_view;
 	HotbarView hotbar_view;
+	StatusView status_view;
 
+	Uint32 window_flags(const WindowConfig &config) const;
 	void update_screen_size();
 	void follow_local_player(const WorldState &state);
 

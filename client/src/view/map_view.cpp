@@ -2,7 +2,7 @@
 
 #include "sprite_layout.h"
 
-static const SDL2pp::Rect GRASS_SRC(32, 32, TILE_PX, TILE_PX);
+const SDL2pp::Rect GRASS_SRC(32, 32, TILE_PX, TILE_PX);
 
 MapView::MapView(SDL2pp::Renderer &sdl_renderer,
 		 TextureManager &texture_manager)

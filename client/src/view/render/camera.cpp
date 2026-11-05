@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 // Keeps one axis of the view inside the map.
-static int clamp_axis(int position, int map_size, int screen_size)
+int Camera::clamp_axis(int position, int map_size, int screen_size) const
 {
 	if (map_size <= screen_size)
 		return 0;

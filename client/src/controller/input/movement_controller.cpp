@@ -10,7 +10,7 @@
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
 
-static const std::unordered_map<SDL_Scancode, Direction> KEY_TO_DIRECTION = {
+const std::unordered_map<SDL_Scancode, Direction> KEY_TO_DIRECTION = {
 	{ SDL_SCANCODE_W, UP },
 	{ SDL_SCANCODE_S, DOWN },
 	{ SDL_SCANCODE_A, LEFT },

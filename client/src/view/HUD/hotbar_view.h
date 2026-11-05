@@ -29,6 +29,7 @@ class HotbarView {
 	HotbarView(SDL2pp::Renderer &sdl_renderer,
 		   TextureManager &texture_manager, int screen_w, int screen_h);
 
+	void set_screen_size(int screen_w, int screen_h);
 	void draw(const Inventory &inventory);
 };
 

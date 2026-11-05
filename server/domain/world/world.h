@@ -131,8 +131,20 @@ class World {
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
 		players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
+	// Avance pendiente de cada jugador, en unidades (menos de una unidad).
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
+
+	/**
+	 * @brief Comprueba si el jugador puede estar en una posición exacta.
+	 *
+	 * @param map_id Mapa en el que está.
+	 * @param units Posición en unidades del mundo.
+	 * @return `true` si todos los tiles que toca el jugador son transitables.
+	 */
+	[[nodiscard]] bool
+	is_area_walkable(core::MapId map_id,
+			 const math::Coordinate &units) const noexcept;
 
 	/**
 	 * @brief Busca primero el punto de aparición del jugador y luego uno por defecto.

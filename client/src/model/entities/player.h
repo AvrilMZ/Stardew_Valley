@@ -4,7 +4,7 @@
 #include "common/direction.h"
 
 // Client-side of a player's state received from the server.
-// Position is in tiles.
+// Position is in world units (UNITS_PER_TILE per tile), as the server sends.
 class Player {
     private:
 	int x;

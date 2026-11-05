@@ -53,9 +53,22 @@ class Player : public capabilities::ILocatable,
 	/**
 	 * @brief Obtiene la posición actual del jugador.
 	 *
-	 * @return Mapa y coordenadas actuales.
+	 * @return Mapa y último tile al que llegó por completo (mientras camina
+	 * entre dos tiles, sigue siendo el de partida).
 	 */
 	[[nodiscard]] world::MapPosition get_position() const noexcept override;
+
+	/**
+	 * @brief Posición exacta del jugador en unidades del mundo
+	 * (UNITS_PER_TILE unidades por tile). Es la que cambia al caminar.
+	 */
+	[[nodiscard]] math::Coordinate get_units() const noexcept;
+
+	/**
+	 * @brief Mueve al jugador a una posición exacta en unidades del mundo,
+	 * dentro del mismo mapa. Actualiza también el tile en el que está.
+	 */
+	void set_units(math::Coordinate units) noexcept;
 
 	/**
 	 * @brief Consulta el estado de movimiento actual.
@@ -203,7 +216,8 @@ class Player : public capabilities::ILocatable,
 	/**
 	 * @brief Cambia la posición actual del jugador.
 	 *
-	 * @param p Nueva posición en el mundo.
+	 * @param p Nueva posición en el mundo, en tiles. El jugador queda
+	 * parado justo sobre ese tile.
 	 */
 	void set_position(world::MapPosition p) override;
 
@@ -274,7 +288,8 @@ class Player : public capabilities::ILocatable,
     private:
 	const core::PlayerId id_;
 	const std::string name_;
-	world::MapPosition pos_;
+	world::MapPosition pos_; // tiles
+	math::Coordinate units_; // pos exacta
 	MovementState movement_{};
 	int health_;
 	int max_health_;

@@ -89,9 +89,9 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 	renderer.SetDrawColor(SLOT_SHADOW);
 	renderer.FillRect(cell);
 	renderer.SetDrawColor(SLOT);
-	renderer.FillRect(SDL2pp::Rect(cell.x + SLOT_SHADOW_PX,
-				       cell.y + SLOT_SHADOW_PX,
-				       cell.w - SLOT_SHADOW_PX, cell.h - 2));
+	renderer.FillRect(
+		SDL2pp::Rect(cell.x + SLOT_SHADOW_PX, cell.y + SLOT_SHADOW_PX,
+			     cell.w - SLOT_SHADOW_PX, cell.h - SLOT_SHADOW_PX));
 
 	if (!slot.empty())
 		draw_icon(slot, cell);
@@ -99,10 +99,9 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 	if (selected) {
 		renderer.SetDrawColor(SELECTED);
 		for (int b = 0; b < SELECTED_BORDER_PX; ++b)
-			renderer.DrawRect(
-				SDL2pp::Rect(cell.x - b, cell.y - b,
-					     cell.w + SLOT_SHADOW_PX * b,
-					     cell.h + SLOT_SHADOW_PX * b));
+			renderer.DrawRect(SDL2pp::Rect(cell.x - b, cell.y - b,
+						       cell.w + 2 * b,
+						       cell.h + 2 * b));
 	}
 }
 

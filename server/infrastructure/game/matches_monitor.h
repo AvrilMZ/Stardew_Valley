@@ -56,8 +56,8 @@ class MatchesMonitor {
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id recibido.
      * 
-     * @return Devuelve una referencia a la partida buscada; lanza excepción
-     * en caso de que no exista.
+     * @return Devuelve una referencia a la partida buscada.
+	 * @throws MatchNotFound si no existe la partida buscada.
      */
 	Match &find_match(core::MatchId match_id);
 

@@ -12,11 +12,9 @@
 namespace infrastructure::net
 {
 
-Acceptor::Acceptor(const std::string &servname, ClientsMonitor &m,
-		   Queue<application::ClientRequest> &queue)
+Acceptor::Acceptor(const std::string &servname, MatchesMonitor &m)
 	: socket_acceptor(servname.c_str())
-	, monitor(m)
-	, match_requests(queue)
+	, matches_monitor(m)
 {
 }
 
@@ -27,8 +25,8 @@ void Acceptor::run()
 			reap();
 			Socket peer = socket_acceptor.accept();
 			const core::PlayerId client_id = next_id;
-			clients.emplace_back(std::move(peer), match_requests,
-					     client_id, monitor);
+			clients.emplace_back(std::move(peer), client_id,
+					     matches_monitor);
 			ClientHandler &new_client = clients.back();
 			new_client.start();
 			++next_id;

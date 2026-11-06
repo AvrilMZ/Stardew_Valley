@@ -59,6 +59,7 @@ Match &MatchesMonitor::create_and_join(const std::string &name,
 Match &MatchesMonitor::join(core::MatchId match_id,
 			    const PlayerHandle &player_handle)
 {
+	// TODO: Validar cantidad máxima de jugadores
 	Match &match = find_match(match_id);
 	match.get_clients_monitor().add_client_queue(
 		player_handle.player_id, player_handle.client_queue);

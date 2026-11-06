@@ -6,32 +6,28 @@
 
 #include "common/socket.h"
 #include "common/queue.h"
-#include "server/application/client_request.h"
 #include "server/infrastructure/network/server_protocol.h"
-#include "server/infrastructure/network/clients_monitor.h"
 
 #define RDWR 2
 
 namespace infrastructure::net
 {
 
-ClientHandler::ClientHandler(Socket &&skt,
-			     Queue<application::ClientRequest> &commands,
-			     core::PlayerId client_id,
-			     ClientsMonitor &clients_monitor)
+ClientHandler::ClientHandler(
+	Socket &&skt, core::PlayerId client_id,
+	infrastructure::game::MatchesMonitor &matches_monitor)
 	: socket(std::move(skt))
-	, protocol(socket)
-	, monitor(clients_monitor)
-	, server_messages()
-	, receiver(protocol, commands, monitor, client_id)
-	, sender(protocol, server_messages)
 	, client_id(client_id)
+	, protocol(socket)
+	, server_messages()
+	, lobby(matches_monitor, PlayerHandle{ client_id, server_messages })
+	, receiver(client_id, protocol, lobby)
+	, sender(protocol, server_messages)
 {
 }
 
 void ClientHandler::start()
 {
-	monitor.add_client_queue(client_id, server_messages);
 	receiver.start();
 	sender.start();
 }

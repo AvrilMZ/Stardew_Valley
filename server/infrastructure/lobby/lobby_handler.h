@@ -15,7 +15,7 @@ class LobbyHandler {
 	using MatchHandle = infrastructure::game::MatchHandle;
 
 	infrastructure::game::MatchesMonitor &matches;
-	const infrastructure::net::PlayerHandle &player;
+	const infrastructure::net::PlayerHandle player;
 
     public:
 	LobbyHandler(infrastructure::game::MatchesMonitor &matches_monitor,

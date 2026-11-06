@@ -102,10 +102,10 @@ void Map::addWall(int x, int y, Tile tile)
 					   return wall.x == x && wall.y == y;
 				   }),
 		    walls.end());
-	walls.push_back(MapEntity{ tile, x, y });
+	walls.push_back(MapEntity{ tile, x, y, EntityType::Generic });
 }
 
-void Map::addEntity(int x, int y, Tile tile)
+void Map::addEntity(int x, int y, Tile tile, EntityType type)
 {
 	validPos(x, y);
 	int entityWidth = tile.spriteWidth / 16;
@@ -116,7 +116,7 @@ void Map::addEntity(int x, int y, Tile tile)
 			"La entidad excede los límites del mapa.");
 	}
 	tile.layer = TileLayer::Entity;
-	entities.push_back({ tile, x, y });
+	entities.push_back({ tile, x, y, type });
 }
 
 bool Map::removeEntity(int x, int y)
@@ -145,4 +145,13 @@ const std::vector<MapEntity> &Map::getWalls() const
 const std::vector<MapEntity> &Map::getEntities() const
 {
 	return entities;
+}
+
+int Map::getCabinCount() const
+{
+	int count = std::count_if(
+		entities.begin(), entities.end(), [](const auto &entity) {
+			return entity.type == EntityType::Cabin;
+		});
+	return count;
 }

@@ -44,6 +44,34 @@ TileLayer stringToLayer(const std::string &value)
 	throw std::runtime_error("Capa desconocida");
 }
 
+std::string entityTypeToString(EntityType type)
+{
+	switch (type) {
+	case EntityType::Generic:
+		return "Generic";
+	case EntityType::Cabin:
+		return "Cabin";
+	case EntityType::Bed:
+		return "Bed";
+	default:
+		throw std::runtime_error("Tipo de entidad inválido");
+	}
+}
+
+EntityType stringToEntityType(const std::string &value)
+{
+	if (value == "Generic") {
+		return EntityType::Generic;
+	}
+	if (value == "Cabin") {
+		return EntityType::Cabin;
+	}
+	if (value == "Bed") {
+		return EntityType::Bed;
+	}
+	throw std::runtime_error("Tipo de entidad inválido");
+}
+
 toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
@@ -97,19 +125,20 @@ toml::table mapToToml(const Map &map)
 			}
 		}
 	}
-	const std::vector<MapEntity> mapWalls = map.getWalls();
+	const auto &mapWalls = map.getWalls();
 	toml::array walls;
 	std::transform((mapWalls).begin(), (mapWalls).end(),
 		       std::back_inserter(walls), [](const auto &wall) {
 			       return tileToToml(wall.tile, wall.x, wall.y);
 		       });
-	const std::vector<MapEntity> mapEntities = map.getEntities();
+	const auto &mapEntities = map.getEntities();
 	toml::array entities;
-	std::transform((mapEntities).begin(), (mapEntities).end(),
-		       std::back_inserter(entities), [](const auto &entity) {
-			       return tileToToml(entity.tile, entity.x,
-						 entity.y);
-		       });
+	for (const MapEntity &entity : mapEntities) {
+		toml::table entityData =
+			tileToToml(entity.tile, entity.x, entity.y);
+		entityData.insert("type", entityTypeToString(entity.type));
+		entities.push_back(std::move(entityData));
+	}
 	return toml::table{ { "width", map.getWidth() },
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
@@ -204,7 +233,13 @@ void loadMap(const toml::table &data, Map &map)
 				"Coordenadas de entidad inválidas");
 		}
 		Tile tile = tileFromToml(*entityData);
-		map.addEntity(*x, *y, tile);
+		auto type = (*entityData)["type"].value<std::string>();
+		if (!type) {
+			throw std::runtime_error(
+				"Falta el tipo de entidad en el TOML");
+		}
+		EntityType entityType = stringToEntityType(*type);
+		map.addEntity(*x, *y, tile, entityType);
 	}
 }
 }
@@ -212,8 +247,10 @@ void loadMap(const toml::table &data, Map &map)
 void WorldSerializer::save(World &world, const std::string &path)
 {
 	toml::table root;
-	root.insert("world", toml::table{ { "name", world.getName() },
-					  { "version", 1 } });
+	root.insert("world",
+		    toml::table{ { "name", world.getName() },
+				 { "version", 1 },
+				 { "max_players", world.getMaxPlayers() } });
 	root.insert("farm", mapToToml(world.getFarm()));
 	root.insert("town", mapToToml(world.getTown()));
 	root.insert("home_interior", mapToToml(world.getHomeInterior()));
@@ -249,7 +286,9 @@ World WorldSerializer::load(const std::string &path)
 	}
 	auto name = (*worldData)["name"].value<std::string>();
 	auto version = (*worldData)["version"].value<int>();
-	if (!name || name->empty() || !version || *version != 1) {
+	auto maxPlayers = (*worldData)["max_players"].value<int>();
+	if (!name || name->empty() || !version || *version != 1 ||
+	    !maxPlayers || maxPlayers < 0) {
 		throw std::runtime_error("Nombre o versión de mundo inválidos");
 	}
 	World world(*name);
@@ -278,6 +317,10 @@ World WorldSerializer::load(const std::string &path)
 				"Numeración de niveles inválida");
 		}
 		loadMap(*level, world.getCavernLevel(static_cast<int>(i + 1)));
+	}
+	if (world.getMaxPlayers() != *maxPlayers) {
+		throw std::runtime_error(
+			"La cantidad máxima de jugadores no coincide con la cantidad de cabañas");
 	}
 	return world;
 }

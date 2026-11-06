@@ -55,7 +55,7 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		map->addWall(tileX, tileY, selectedTile);
 		break;
 	case TileLayer::Entity:
-		map->addEntity(tileX, tileY, selectedTile);
+		map->addEntity(tileX, tileY, selectedTile, selectedEntityType);
 		break;
 	}
 	refresh();
@@ -112,9 +112,10 @@ void MapView::paintEvent(QPaintEvent *event)
 	}
 }
 
-void MapView::setSelectedTile(const Tile &tile)
+void MapView::setSelectedTile(const Tile &tile, EntityType type)
 {
 	selectedTile = tile;
+	selectedEntityType = type;
 }
 
 void MapView::setMap(Map &newMap)

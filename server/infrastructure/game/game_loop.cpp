@@ -143,7 +143,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	for (const auto *player : players_.all()) {
 		core::Direction serv_dir = player->get_movement().direction;
 		PlayerState player_state{ player->get_id().value(),
-					  player->get_position().coordinate,
+					  player->get_units(),
 					  to_protocol_direction(serv_dir),
 					  player->get_movement().is_moving };
 		player_states.push_back(player_state);

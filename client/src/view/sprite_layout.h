@@ -9,23 +9,33 @@
 
 inline const std::string FARMER_SHEET = "farmer/farmer_base.png";
 inline const std::string TOOLS_SHEET = "tools/tools.png";
+inline const std::string WEAPONS_SHEET = "tools/weapons.png";
 inline const std::string GROUND_TILESET = "map/ground_01_16x16.png";
-inline constexpr int TILE_PX = 16;
+inline constexpr int TILE_PX = 16; // size of a tile in the sprite sheets
 inline constexpr int SCALE = 3;
 
-inline int tiles_to_px(float tiles)
+// Size on screen of one tile.
+inline constexpr int PX_PER_TILE = TILE_PX * SCALE;
+
+inline int tile_to_px(int tile)
 {
-	return static_cast<int>(tiles * TILE_PX * SCALE);
+	return tile * PX_PER_TILE;
 }
 
-inline int feet_x_px(float tile_x)
+// Player positions come from the server in world units
+inline int units_to_px(int units)
 {
-	return tiles_to_px(tile_x + 0.5f);
+	return units * PX_PER_TILE / UNITS_PER_TILE;
 }
 
-inline int feet_y_px(float tile_y)
+inline int feet_x_px(int x_units)
 {
-	return tiles_to_px(tile_y + 1.0f);
+	return units_to_px(x_units) + PX_PER_TILE / 2;
+}
+
+inline int feet_y_px(int y_units)
+{
+	return units_to_px(y_units) + PX_PER_TILE;
 }
 
 struct SpriteLayout {

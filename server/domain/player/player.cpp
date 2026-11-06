@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include "common/config.h"
+
 namespace domain::player
 {
 namespace
@@ -23,6 +25,8 @@ Player::Player(const core::PlayerId id, const std::string_view name,
 	: id_(id)
 	, name_(name)
 	, pos_(spawn)
+	, units_(spawn.coordinate.x * UNITS_PER_TILE,
+		 spawn.coordinate.y * UNITS_PER_TILE)
 	, health_(std::max(vitals.health, 0))
 	, max_health_(std::max(vitals.max_health, 1))
 	, energy_(std::max(vitals.energy, 0))
@@ -47,6 +51,22 @@ std::string_view Player::get_name() const noexcept
 world::MapPosition Player::get_position() const noexcept
 {
 	return pos_;
+}
+
+math::Coordinate Player::get_units() const noexcept
+{
+	return units_;
+}
+
+void Player::set_units(const math::Coordinate units) noexcept
+{
+	units_ = units;
+	// El tile cambia recién cuando el jugador llega por completo al
+	// siguiente, igual que cuando se movía de a un tile.
+	if (units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0) {
+		pos_.coordinate = math::Coordinate{ units.x / UNITS_PER_TILE,
+						    units.y / UNITS_PER_TILE };
+	}
 }
 
 const MovementState &Player::get_movement() const noexcept
@@ -198,6 +218,8 @@ bool Player::is_low_health() const noexcept
 void Player::set_position(const world::MapPosition p)
 {
 	pos_ = p;
+	units_ = math::Coordinate{ p.coordinate.x * UNITS_PER_TILE,
+				   p.coordinate.y * UNITS_PER_TILE };
 }
 
 std::int32_t Player::get_gold() const noexcept

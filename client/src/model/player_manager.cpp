@@ -1,4 +1,6 @@
 #include <algorithm>
+#include <unordered_map>
+#include <vector>
 
 #include "player_manager.h"
 
@@ -7,7 +9,7 @@ void PlayerManager::set_local(uint16_t id)
 	local_id = id;
 }
 
-void PlayerManager::update(uint16_t id, float x, float y, Direction dir,
+void PlayerManager::update(uint16_t id, int x, int y, Direction dir,
 			   bool moving)
 {
 	auto [it, inserted] = players.try_emplace(id, x, y);

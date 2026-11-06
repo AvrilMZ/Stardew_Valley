@@ -1,17 +1,21 @@
 #include "player_view.h"
+
+#include <map>
+#include <vector>
+
 #include "sprite_layout.h"
 #include "common/config.h"
 
-static const SpriteLayout farmer_layout;
+const SpriteLayout farmer_layout;
 
-static const std::map<Direction, int> DIRECTION_TO_ROW = {
+const std::map<Direction, int> DIRECTION_TO_ROW = {
 	{ DOWN, 0 },
 	{ RIGHT, 1 },
 	{ LEFT, 1 },
 	{ UP, 2 },
 };
 
-static SDL2pp::Rect sheet_frame(int col, Direction dir)
+SDL2pp::Rect PlayerView::sheet_frame(int col, Direction dir) const
 {
 	const SpriteLayout &l = farmer_layout;
 	int row = DIRECTION_TO_ROW.at(dir);
@@ -19,7 +23,7 @@ static SDL2pp::Rect sheet_frame(int col, Direction dir)
 			    l.y_offset + row * l.frame_h, l.frame_w, l.frame_h);
 }
 
-static SDL2pp::Rect world_rect(const Player &player)
+SDL2pp::Rect PlayerView::world_rect(const Player &player) const
 {
 	const SpriteLayout &l = farmer_layout;
 	int w = l.frame_w * SCALE;

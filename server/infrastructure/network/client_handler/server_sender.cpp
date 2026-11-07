@@ -4,6 +4,9 @@
 #include "server_sender.h"
 #include "server/infrastructure/network/server_protocol.h"
 
+namespace infrastructure::net
+{
+
 ServerSender::ServerSender(ServerProtocol &protocol,
 			   Queue<std::shared_ptr<ServerMsg> > &msg_queue)
 	: protocol(protocol)
@@ -21,3 +24,5 @@ void ServerSender::run()
 	} catch (...) {
 	}
 }
+
+} // namespace infrastructure::net

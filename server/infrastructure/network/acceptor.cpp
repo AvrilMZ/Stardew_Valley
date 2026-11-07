@@ -3,16 +3,18 @@
 #include <string>
 #include <utility>
 
-#include "common/constants.h"
 #include "common/queue.h"
 #include "common/socket.h"
 #include "server/application/client_request.h"
 
-Acceptor::Acceptor(const std::string &servname, ClientsMonitor &m,
-		   Queue<application::ClientRequest> &queue)
+#define RDWR 2
+
+namespace infrastructure::net
+{
+
+Acceptor::Acceptor(const std::string &servname, MatchesMonitor &m)
 	: socket_acceptor(servname.c_str())
-	, monitor(m)
-	, match_requests(queue)
+	, matches_monitor(m)
 {
 }
 
@@ -23,8 +25,8 @@ void Acceptor::run()
 			reap();
 			Socket peer = socket_acceptor.accept();
 			const core::PlayerId client_id = next_id;
-			clients.emplace_back(std::move(peer), match_requests,
-					     client_id, monitor);
+			clients.emplace_back(std::move(peer), client_id,
+					     matches_monitor);
 			ClientHandler &new_client = clients.back();
 			new_client.start();
 			++next_id;
@@ -48,12 +50,16 @@ void Acceptor::stop()
 {
 	// Se hace un override al stop() porque resulta necesario
 	// cerrar el socket primero para luego poder hacer el join.
-	socket_acceptor.shutdown(2); // VER CONSTANTES
+	socket_acceptor.shutdown(RDWR); // TODO: VER CONSTANTES
 	socket_acceptor.close();
 	Thread::stop(); // _keep_running = false
 }
 
 Acceptor::~Acceptor()
 {
+	Acceptor::stop();
+	Acceptor::join();
 	clients.clear(); // se llama el destructor de cada ClientHandler
 }
+
+} // namespace infrastructure::net

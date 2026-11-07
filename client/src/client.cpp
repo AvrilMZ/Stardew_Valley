@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <vector>
 
-#include "common/constants.h"
 #include "common/config.h"
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/opcode.h"
@@ -16,6 +15,8 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+
+#define RDWR 2
 
 using Protocol::Server::Message::Opcode;
 using Protocol::Server::Message::Welcome;
@@ -104,7 +105,7 @@ void Client::run()
 Client::~Client()
 {
 	if (!socket.is_stream_recv_closed())
-		socket.shutdown(2); // VER CONSTANTE
+		socket.shutdown(RDWR); // TODO: VER CONSTANTE
 	socket.close();
 	commands.close();
 	server_messages.close();

@@ -2,36 +2,40 @@
 #define CLIENT_HANDLER_H
 
 #include <memory>
-#include <optional>
 
-#include "server_receiver.h"
-#include "server_sender.h"
 #include "common/queue.h"
 #include "common/socket.h"
-#include "server/application/client_request.h"
+#include "server_receiver.h"
+#include "server_sender.h"
+#include "server/infrastructure/lobby/lobby_handler.h"
+#include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/network/server_protocol.h"
-#include "server/infrastructure/network/clients_monitor.h"
+
+namespace infrastructure::net
+{
 
 class ClientHandler {
     public:
 	using ServerMsg = ServerProtocol::ServerMsg;
+	using LobbyHandler = infrastructure::lobby::LobbyHandler;
 
     private:
 	Socket socket;
+	core::PlayerId client_id;
 	ServerProtocol protocol;
-	ClientsMonitor &monitor;
 	Queue<std::shared_ptr<ServerMsg> > server_messages;
+	LobbyHandler lobby;
 	ServerReceiver receiver;
 	ServerSender sender;
-	core::PlayerId client_id;
 
     public:
-	ClientHandler(Socket &&skt,
-		      Queue<application::ClientRequest> &match_requests,
-		      core::PlayerId client_id,
-		      ClientsMonitor &clients_monitor);
+	ClientHandler(Socket &&skt, core::PlayerId client_id,
+		      infrastructure::game::MatchesMonitor &matches_monitor);
+
 	void start();
+
 	bool is_dead() const;
+
 	core::PlayerId get_client_id() const;
 
 	~ClientHandler();
@@ -39,5 +43,7 @@ class ClientHandler {
 	ClientHandler(const ClientHandler &) = delete;
 	ClientHandler &operator=(const ClientHandler &) = delete;
 };
+
+} // namespace infrastructure::net
 
 #endif // CLIENT_HANDLER_H

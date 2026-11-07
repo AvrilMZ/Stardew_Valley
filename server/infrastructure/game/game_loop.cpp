@@ -45,7 +45,8 @@ Direction to_protocol_direction(const core::Direction direction)
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
+		   domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
 		   const double game_minutes_per_real_second,

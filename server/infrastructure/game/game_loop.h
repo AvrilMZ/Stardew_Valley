@@ -29,7 +29,7 @@ class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
 
-	ClientsMonitor &monitor;
+	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
@@ -78,7 +78,8 @@ class GameLoop : public Thread {
 	void send_changed_stats();
 
     public:
-	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+	GameLoop(infrastructure::net::ClientsMonitor &monitor,
+		 domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 double game_minutes_per_real_second, uint32_t tick_rate,

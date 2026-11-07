@@ -1,0 +1,28 @@
+#ifndef COMMON_LIST_MATCHES_MSG_H
+#define COMMON_LIST_MATCHES_MSG_H
+
+#include <memory>
+
+#include "common/socket.h"
+#include "common/protocol/client/opcode.h"
+#include "common/protocol/client/message/message.h"
+
+namespace Protocol::Client::Message::Lobby
+{
+
+class ListMatches : public IMessage {
+    public:
+	ListMatches()
+		: IMessage(Opcode::LIST_MATCHES)
+	{
+	}
+
+	static std::unique_ptr<ListMatches> deserialize(Socket &)
+	{
+		return std::make_unique<ListMatches>();
+	}
+};
+
+} // namespace Protocol::Client::Message::Lobby
+
+#endif // COMMON_LIST_MATCHES_MSG_H

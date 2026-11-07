@@ -8,6 +8,8 @@ target_sources(sv_common
         protocol/client/message/msg_move_item.cpp
         protocol/client/message/msg_move.cpp
         protocol/client/message/msg_select_slot.cpp
+        protocol/client/message/lobby/msg_create_match.cpp
+        protocol/client/message/lobby/msg_join_match.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_player_inventory.cpp
@@ -34,6 +36,9 @@ target_sources(sv_common
         protocol/client/message/msg_move_stop.h
         protocol/client/message/msg_select_slot.h
         protocol/client/message/msg_use_item.h
+        protocol/client/message/lobby/msg_create_match.h
+        protocol/client/message/lobby/msg_join_match.h
+        protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/message.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_player_inventory.h

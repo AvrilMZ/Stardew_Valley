@@ -19,9 +19,9 @@ MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
 
 core::MatchId MatchesMonitor::generate_id()
 {
-	core::MatchId id = next_id;
-	next_id.operator++();
-	return id;
+	uint32_t id = match_counter;
+	match_counter++;
+	return core::MatchId{ std::to_string(id) };
 }
 
 Match &MatchesMonitor::create_match(const std::string &name)

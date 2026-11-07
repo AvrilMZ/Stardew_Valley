@@ -55,7 +55,7 @@ void ServerReceiver::wait_for_match()
 {
 	// TODO: Cambiar cuando se implementen mensajes con el lobby
 	try {
-		match = lobby.join(core::MatchId{ 0 });
+		match = lobby.join(core::MatchId{ "0" });
 		// Hardcodeado id=0 para poder seguir testeando varios
 		// jugadores en misma partida.
 	} catch (const infrastructure::game::MatchNotFound &) {

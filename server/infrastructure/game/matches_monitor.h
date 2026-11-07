@@ -35,8 +35,8 @@ class MatchesMonitor {
 
 	std::mutex mtx;
 	std::unordered_map<core::MatchId, Match> matches;
-	core::MatchId next_id{ 0 };
-	// TODO: Ver si se genera un código más seguro
+	uint32_t match_counter{ 0 };
+	// TODO: Cambiar cuando se genere código más seguro
 
 	// Data necesaria para crear una partida
 	const domain::config::GameConfig &config;

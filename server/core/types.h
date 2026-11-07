@@ -18,7 +18,7 @@ struct VisualTileTag {};
 struct PlaceableTag {};
 struct ItemTag {};
 
-using MatchId = StrongId<MatchTag, std::uint32_t>;
+using MatchId = StrongId<MatchTag, std::string>;
 using PlayerId = StrongId<PlayerTag, std::uint16_t>;
 using MapId = StrongId<MapTag, std::uint16_t>;
 using VisualTileId = StrongId<VisualTileTag, std::uint16_t>;

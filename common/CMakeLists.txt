@@ -16,6 +16,7 @@ target_sources(sv_common
         protocol/server/message/msg_player_stats.cpp
         protocol/server/message/msg_welcome.cpp
         protocol/server/message/msg_world_snapshot.cpp
+        protocol/server/message/lobby/msg_join_match_result.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
@@ -45,6 +46,8 @@ target_sources(sv_common
         protocol/server/message/msg_player_stats.h
         protocol/server/message/msg_welcome.h
         protocol/server/message/msg_world_snapshot.h
+        protocol/server/message/lobby/join_match_status.h
+        protocol/server/message/lobby/msg_join_match_result.h
         liberror.h
         queue.h
         resolver.h

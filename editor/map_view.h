@@ -17,6 +17,7 @@ class MapView : public QWidget {
 	Map *map;
 	SpriteSheet &sheet;
 	Tile selectedTile;
+	EntityType selectedEntityType = EntityType::Generic;
 	double zoom;
 	bool eraseMode = false;
 
@@ -50,7 +51,7 @@ class MapView : public QWidget {
 	/*
     * Cambia el tile que se colocará al hacer click
     */
-	void setSelectedTile(const Tile &tile);
+	void setSelectedTile(const Tile &tile, EntityType type);
 
 	/*
     * Actualiza la representación visual del mapa.

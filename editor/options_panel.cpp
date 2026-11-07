@@ -18,21 +18,21 @@ OptionsPanel::OptionsPanel(SpriteSheet &sheet, QWidget *parent)
 	optionsLayout->setSizeConstraint(QLayout::SetMinimumSize);
 }
 
-void OptionsPanel::addTileOption(const QString &name, const Tile &tile)
+void OptionsPanel::addTileOption(const TileOption &option)
 {
-	const QPixmap *sprite = sheet.getSprite(tile);
+	const QPixmap *sprite = sheet.getSprite(option.tile);
 	if (sprite == nullptr) {
 		return;
 	}
 	auto *button = new QToolButton(this);
-	button->setText(name);
+	button->setText(option.name);
 	button->setIcon(QIcon(sprite->scaled(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON,
 					     Qt::KeepAspectRatio,
 					     Qt::FastTransformation)));
 	button->setIconSize(QSize(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON));
 	button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 	button->setMinimumSize(MIN_WIDTH, MIN_HEIGHT);
-	button->setToolTip(name);
+	button->setToolTip(option.name);
 	// clang-format off
 	button->setStyleSheet(R"(
 		QToolButton {
@@ -47,15 +47,16 @@ void OptionsPanel::addTileOption(const QString &name, const Tile &tile)
 	)");
 		// clang-format on
 		optionsLayout->addWidget(button);
-	connect(button, &QToolButton::clicked, this,
-		[this, tile]() { emit tileSelected(tile); });
+	connect(button, &QToolButton::clicked, this, [this, option]() {
+		emit tileSelected(option.tile, option.entityType);
+	});
 }
 
 void OptionsPanel::showTileOptions(const std::vector<TileOption> &options)
 {
 	clear();
 	for (const TileOption &option : options) {
-		addTileOption(option.name, option.tile);
+		addTileOption(option);
 	}
 	optionsLayout->addStretch();
 }

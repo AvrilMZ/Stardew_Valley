@@ -8,30 +8,11 @@ width = 35
     layer = 'Entity'
     sprite_height = 112
     sprite_width = 80
-    sprite_x = 160
+    sprite_x = 80
     sprite_y = 0
-    x = 7
-    y = 2
-
-    [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Trees.png'
-    layer = 'Entity'
-    sprite_height = 96
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 0
-    x = 1
-    y = 6
-
-    [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Cabins.png'
-    layer = 'Entity'
-    sprite_height = 112
-    sprite_width = 80
-    sprite_x = 160
-    sprite_y = 560
-    x = 21
-    y = 2
+    type = 'Cabin'
+    x = 4
+    y = 3
 
     [[farm.entities]]
     asset_path = ':/assets/assets/Farm/Environment/Tilesets_Cabins.png'
@@ -39,49 +20,21 @@ width = 35
     sprite_height = 112
     sprite_width = 80
     sprite_x = 80
-    sprite_y = 336
-    x = 21
-    y = 18
+    sprite_y = 448
+    type = 'Cabin'
+    x = 12
+    y = 3
 
     [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Trees.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Cabins.png'
     layer = 'Entity'
-    sprite_height = 96
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 0
-    x = 12
-    y = 2
-
-    [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Trees.png'
-    layer = 'Entity'
-    sprite_height = 96
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 0
-    x = 17
-    y = 2
-
-    [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Trees.png'
-    layer = 'Entity'
-    sprite_height = 96
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 0
-    x = 15
-    y = 6
-
-    [[farm.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Trees.png'
-    layer = 'Entity'
-    sprite_height = 96
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 0
-    x = 26
-    y = 2
+    sprite_height = 112
+    sprite_width = 80
+    sprite_x = 80
+    sprite_y = 560
+    type = 'Cabin'
+    x = 21
+    y = 3
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -91,7 +44,7 @@ width = 35
     sprite_x = 0
     sprite_y = 0
     x = 12
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -101,7 +54,7 @@ width = 35
     sprite_x = 16
     sprite_y = 32
     x = 13
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -111,7 +64,7 @@ width = 35
     sprite_x = 16
     sprite_y = 32
     x = 14
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -121,7 +74,7 @@ width = 35
     sprite_x = 16
     sprite_y = 32
     x = 15
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -131,7 +84,7 @@ width = 35
     sprite_x = 16
     sprite_y = 32
     x = 16
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -141,7 +94,7 @@ width = 35
     sprite_x = 16
     sprite_y = 32
     x = 17
-    y = 16
+    y = 15
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -150,6 +103,26 @@ width = 35
     sprite_width = 16
     sprite_x = 32
     sprite_y = 0
+    x = 18
+    y = 15
+
+    [[farm.overlays]]
+    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
+    layer = 'Overlay'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 16
+    x = 12
+    y = 16
+
+    [[farm.overlays]]
+    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
+    layer = 'Overlay'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 16
     x = 18
     y = 16
 
@@ -198,76 +171,6 @@ width = 35
     layer = 'Overlay'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 16
-    sprite_y = 64
-    x = 5
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 0
-    x = 6
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 7
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 8
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 9
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 10
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 32
-    sprite_y = 0
-    x = 11
-    y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
     sprite_x = 0
     sprite_y = 16
     x = 12
@@ -282,26 +185,6 @@ width = 35
     sprite_y = 16
     x = 18
     y = 19
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
-    x = 6
-    y = 20
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
-    x = 11
-    y = 20
 
     [[farm.overlays]]
     asset_path = ':/assets/assets/Farm/Environment/Fence.png'
@@ -330,26 +213,6 @@ width = 35
     sprite_width = 16
     sprite_x = 0
     sprite_y = 16
-    x = 6
-    y = 21
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
-    x = 11
-    y = 21
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
     x = 12
     y = 21
 
@@ -369,27 +232,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 16
-    x = 6
-    y = 22
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
-    x = 11
-    y = 22
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
+    sprite_y = 32
     x = 12
     y = 22
 
@@ -398,91 +241,11 @@ width = 35
     layer = 'Overlay'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 0
-    sprite_y = 16
+    sprite_x = 32
+    sprite_y = 32
     x = 18
     y = 22
 
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 32
-    x = 6
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 7
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 8
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 9
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 16
-    sprite_y = 32
-    x = 10
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
-    x = 11
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 32
-    x = 12
-    y = 23
-
-    [[farm.overlays]]
-    asset_path = ':/assets/assets/Farm/Environment/Fence.png'
-    layer = 'Overlay'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
-    x = 18
-    y = 23
-
     [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
@@ -1614,22 +1377,22 @@ width = 35
     y = 3
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 8
     y = 3
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 9
     y = 3
 
@@ -1954,52 +1717,52 @@ width = 35
     y = 4
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 4
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 8
     y = 4
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 9
     y = 4
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
-    x = 10
-    y = 4
-
-    [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
+    x = 10
+    y = 4
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 11
     y = 4
 
@@ -2304,32 +2067,32 @@ width = 35
     y = 5
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 5
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 8
     y = 5
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 9
     y = 5
 
@@ -2654,32 +2417,32 @@ width = 35
     y = 6
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 6
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 8
     y = 6
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 9
     y = 6
 
@@ -3004,52 +2767,52 @@ width = 35
     y = 7
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 7
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 8
     y = 7
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 9
     y = 7
 
     [[farm.tiles]]
-    asset_path = ''
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 0
+    sprite_y = 304
     x = 10
     y = 7
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 11
     y = 7
 
@@ -3304,12 +3067,12 @@ width = 35
     y = 8
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 2
     y = 8
 
@@ -3354,32 +3117,32 @@ width = 35
     y = 8
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 8
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 8
     y = 8
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/ground_01_16x16.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
     sprite_height = 16
     sprite_width = 16
-    sprite_x = 32
-    sprite_y = 32
+    sprite_x = 0
+    sprite_y = 304
     x = 9
     y = 8
 
@@ -3724,12 +3487,12 @@ width = 35
     y = 9
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 9
     y = 9
 
@@ -3864,12 +3627,12 @@ width = 35
     y = 9
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 23
     y = 9
 
@@ -4044,12 +3807,12 @@ width = 35
     y = 10
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 6
     y = 10
 
@@ -4074,12 +3837,12 @@ width = 35
     y = 10
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 9
     y = 10
 
@@ -4124,12 +3887,12 @@ width = 35
     y = 10
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 14
     y = 10
 
@@ -4574,356 +4337,6 @@ width = 35
     y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 24
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 25
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 26
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 27
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 28
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 29
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 30
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 31
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 32
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 33
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 34
-    y = 11
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 0
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 1
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 2
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 3
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 4
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 5
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 6
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 7
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 8
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 9
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 10
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 11
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 12
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 13
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 14
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 15
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 16
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 17
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 18
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 19
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 20
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 21
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 22
-    y = 12
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 23
-    y = 12
-
-    [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
     sprite_height = 32
@@ -4931,7 +4344,7 @@ width = 35
     sprite_x = 160
     sprite_y = 784
     x = 24
-    y = 12
+    y = 11
 
     [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
@@ -4941,97 +4354,97 @@ width = 35
     sprite_x = 160
     sprite_y = 784
     x = 25
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 26
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 27
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 28
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 29
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 30
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 31
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 32
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 33
-    y = 12
+    y = 11
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 160
+    sprite_y = 784
     x = 34
-    y = 12
+    y = 11
 
     [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
@@ -5041,6 +4454,356 @@ width = 35
     sprite_x = 0
     sprite_y = 304
     x = 0
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 1
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 2
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 3
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 4
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 5
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 6
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 7
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 8
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 9
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 10
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 11
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 12
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 13
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 14
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 15
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 16
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 17
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 18
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 19
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 20
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 21
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 22
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 23
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 24
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 25
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 26
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 27
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 28
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 29
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 30
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 31
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 32
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 33
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 34
+    y = 12
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 0
     y = 13
 
     [[farm.tiles]]
@@ -5264,42 +5027,42 @@ width = 35
     y = 13
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 23
     y = 13
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 24
     y = 13
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 25
     y = 13
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 26
     y = 13
 
@@ -5384,32 +5147,32 @@ width = 35
     y = 13
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 0
     y = 14
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 1
     y = 14
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 2
     y = 14
 
@@ -5634,32 +5397,32 @@ width = 35
     y = 14
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 25
     y = 14
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 26
     y = 14
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 27
     y = 14
 
@@ -5739,7 +5502,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 15
 
@@ -5749,17 +5512,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 2
     y = 15
 
@@ -5994,92 +5757,92 @@ width = 35
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 26
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 27
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 30
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 31
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 32
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 33
     y = 15
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 34
     y = 15
 
@@ -6089,7 +5852,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 16
 
@@ -6099,7 +5862,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 16
 
@@ -6109,17 +5872,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 2
     y = 16
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 3
     y = 16
 
@@ -6214,223 +5977,13 @@ width = 35
     y = 16
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 128
+    sprite_y = 496
     x = 13
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 14
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 15
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 16
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 17
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 18
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 19
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 20
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 21
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 22
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 23
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 24
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 25
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 26
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 27
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 28
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 29
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 30
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 31
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 32
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 33
-    y = 16
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 34
     y = 16
 
     [[farm.tiles]]
@@ -6440,6 +5993,216 @@ width = 35
     sprite_width = 16
     sprite_x = 0
     sprite_y = 160
+    x = 14
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 128
+    sprite_y = 496
+    x = 15
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 160
+    x = 16
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 128
+    sprite_y = 496
+    x = 17
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 18
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 19
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 20
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 21
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 22
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 23
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 24
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 25
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 26
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 27
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 28
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 29
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 30
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 31
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 32
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 33
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 34
+    y = 16
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 0
     y = 17
 
@@ -6449,7 +6212,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 17
 
@@ -6459,17 +6222,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 2
     y = 17
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 3
     y = 17
 
@@ -6714,22 +6477,22 @@ width = 35
     y = 17
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 17
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 17
 
@@ -6789,7 +6552,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 18
 
@@ -6799,7 +6562,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 18
 
@@ -6809,17 +6572,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 2
     y = 18
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 3
     y = 18
 
@@ -7064,22 +6827,22 @@ width = 35
     y = 18
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 18
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 18
 
@@ -7139,7 +6902,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 19
 
@@ -7149,17 +6912,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 19
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 2
     y = 19
 
@@ -7204,12 +6967,12 @@ width = 35
     y = 19
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 19
 
@@ -7414,22 +7177,22 @@ width = 35
     y = 19
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 19
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 19
 
@@ -7489,7 +7252,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 20
 
@@ -7499,17 +7262,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 1
     y = 20
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 2
     y = 20
 
@@ -7544,22 +7307,22 @@ width = 35
     y = 20
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 6
     y = 20
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 7
     y = 20
 
@@ -7764,22 +7527,22 @@ width = 35
     y = 20
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 20
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 20
 
@@ -7839,17 +7602,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 160
+    sprite_y = 304
     x = 0
     y = 21
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
+    sprite_height = 16
+    sprite_width = 16
     sprite_x = 0
-    sprite_y = 528
+    sprite_y = 304
     x = 1
     y = 21
 
@@ -8114,22 +7877,22 @@ width = 35
     y = 21
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 21
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 21
 
@@ -8194,22 +7957,22 @@ width = 35
     y = 22
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 1
     y = 22
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 2
     y = 22
 
@@ -8314,13 +8077,223 @@ width = 35
     y = 22
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 13
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 14
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 15
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 16
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 17
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 18
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 19
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 20
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 21
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 22
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 23
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 24
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 25
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 26
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 27
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 28
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 29
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 30
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 31
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 32
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 33
+    y = 22
+
+    [[farm.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
+    x = 34
     y = 22
 
     [[farm.tiles]]
@@ -8330,18 +8303,8 @@ width = 35
     sprite_width = 16
     sprite_x = 0
     sprite_y = 160
-    x = 14
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
-    x = 15
-    y = 22
+    x = 0
+    y = 23
 
     [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
@@ -8350,226 +8313,26 @@ width = 35
     sprite_width = 16
     sprite_x = 0
     sprite_y = 160
-    x = 16
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 128
-    sprite_y = 496
-    x = 17
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 18
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 19
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 20
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 21
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 22
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 23
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 24
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 25
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 26
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 27
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 28
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
-    x = 29
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 30
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 31
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 32
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 33
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 34
-    y = 22
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
-    x = 0
-    y = 23
-
-    [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
-    layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 304
     x = 1
     y = 23
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 2
     y = 23
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 3
     y = 23
 
@@ -8814,22 +8577,22 @@ width = 35
     y = 23
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 23
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 23
 
@@ -8889,7 +8652,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 24
 
@@ -8899,7 +8662,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 24
 
@@ -8909,27 +8672,27 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 24
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 3
     y = 24
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 4
     y = 24
 
@@ -9164,22 +8927,22 @@ width = 35
     y = 24
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 24
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 24
 
@@ -9239,7 +9002,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 25
 
@@ -9249,7 +9012,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 25
 
@@ -9259,7 +9022,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 25
 
@@ -9269,27 +9032,27 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 3
     y = 25
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 4
     y = 25
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 5
     y = 25
 
@@ -9464,12 +9227,12 @@ width = 35
     y = 25
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 23
     y = 25
 
@@ -9514,22 +9277,22 @@ width = 35
     y = 25
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 25
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 25
 
@@ -9589,7 +9352,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 26
 
@@ -9599,7 +9362,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 26
 
@@ -9609,7 +9372,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 26
 
@@ -9619,7 +9382,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 3
     y = 26
 
@@ -9629,27 +9392,27 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 4
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 5
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 6
     y = 26
 
@@ -9814,72 +9577,72 @@ width = 35
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 23
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 24
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 25
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 26
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 27
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 26
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 26
 
@@ -9939,7 +9702,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 27
 
@@ -9949,7 +9712,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 27
 
@@ -9959,7 +9722,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 27
 
@@ -9969,7 +9732,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 3
     y = 27
 
@@ -9979,7 +9742,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 4
     y = 27
 
@@ -9989,27 +9752,27 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 5
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 6
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 7
     y = 27
 
@@ -10164,72 +9927,72 @@ width = 35
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 23
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 24
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 25
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 26
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 27
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 28
     y = 27
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 160
-    sprite_y = 784
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 304
     x = 29
     y = 27
 
@@ -10289,7 +10052,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 28
 
@@ -10299,7 +10062,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 28
 
@@ -10309,7 +10072,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 28
 
@@ -10319,7 +10082,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 3
     y = 28
 
@@ -10329,7 +10092,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 4
     y = 28
 
@@ -10339,7 +10102,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 5
     y = 28
 
@@ -10349,17 +10112,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 6
     y = 28
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 7
     y = 28
 
@@ -10639,7 +10402,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 0
     y = 29
 
@@ -10649,7 +10412,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 1
     y = 29
 
@@ -10659,7 +10422,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 2
     y = 29
 
@@ -10669,7 +10432,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 3
     y = 29
 
@@ -10679,7 +10442,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 4
     y = 29
 
@@ -10689,7 +10452,7 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 5
     y = 29
 
@@ -10699,17 +10462,17 @@ width = 35
     sprite_height = 16
     sprite_width = 16
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 160
     x = 6
     y = 29
 
     [[farm.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
     layer = 'Ground'
-    sprite_height = 16
-    sprite_width = 16
+    sprite_height = 32
+    sprite_width = 32
     sprite_x = 0
-    sprite_y = 304
+    sprite_y = 528
     x = 7
     y = 29
 
@@ -10984,90 +10747,12 @@ width = 35
     y = 29
 
 [home_interior]
+entities = []
 height = 20
 overlays = []
+walls = []
 width = 25
 
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 56
-    sprite_width = 32
-    sprite_x = 0
-    sprite_y = 1032
-    x = 16
-    y = 10
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 32
-    sprite_width = 16
-    sprite_x = 0
-    sprite_y = 0
-    x = 12
-    y = 9
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 40
-    sprite_width = 32
-    sprite_x = 0
-    sprite_y = 568
-    x = 10
-    y = 9
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 32
-    sprite_width = 48
-    sprite_x = 0
-    sprite_y = 256
-    x = 4
-    y = 9
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 40
-    sprite_width = 32
-    sprite_x = 0
-    sprite_y = 568
-    x = 4
-    y = 11
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 40
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 728
-    x = 15
-    y = 10
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 32
-    sprite_width = 16
-    sprite_x = 48
-    sprite_y = 688
-    x = 10
-    y = 9
-
-    [[home_interior.entities]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
-    layer = 'Entity'
-    sprite_height = 32
-    sprite_width = 16
-    sprite_x = 224
-    sprite_y = 688
-    x = 7
-    y = 9
-
     [[home_interior.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -13099,152 +12784,152 @@ width = 25
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 8
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 8
 
@@ -13349,152 +13034,152 @@ width = 25
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 9
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 9
 
@@ -13599,152 +13284,152 @@ width = 25
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 10
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 10
 
@@ -13849,152 +13534,152 @@ width = 25
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 11
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 11
 
@@ -14099,152 +13784,152 @@ width = 25
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 12
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 12
 
@@ -14349,152 +14034,152 @@ width = 25
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 3
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 4
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 5
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 6
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 7
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 8
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 9
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 10
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 11
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 12
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 13
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 14
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 15
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 16
     y = 13
 
     [[home_interior.tiles]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    asset_path = ''
     layer = 'Ground'
-    sprite_height = 32
-    sprite_width = 32
-    sprite_x = 64
-    sprite_y = 496
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
     x = 17
     y = 13
 
@@ -16067,156 +15752,6 @@ width = 25
     sprite_y = 0
     x = 24
     y = 19
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 3
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 4
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 5
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 6
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 7
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 8
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 9
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 10
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 11
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 12
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 13
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 14
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 15
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 16
-    y = 6
-
-    [[home_interior.walls]]
-    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
-    layer = 'Wall'
-    sprite_height = 48
-    sprite_width = 16
-    sprite_x = 64
-    sprite_y = 48
-    x = 17
-    y = 6
 
 [town]
 entities = []

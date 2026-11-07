@@ -36,6 +36,7 @@ struct TileOption {
 	MapType mapType;
 	Tile tile;
 	TileCategory category;
+	EntityType entityType = EntityType::Generic;
 };
 
 class SpriteSheet {
@@ -49,7 +50,8 @@ class SpriteSheet {
     */
 	void createTile(const QString &name, MapType mapType,
 			TileCategory category, const QString &asset,
-			TileLayer layer, int x, int y, int width, int height);
+			TileLayer layer, int x, int y, int width, int height,
+			EntityType entityType = EntityType::Generic);
 
 	/*
     * Precarga los sprites de la granja

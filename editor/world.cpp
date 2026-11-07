@@ -59,3 +59,8 @@ int World::getCountCavernLevels() const
 {
 	return static_cast<int>(cavernLevels.size());
 }
+
+int World::getMaxPlayers() const
+{
+	return farm.getCabinCount();
+}

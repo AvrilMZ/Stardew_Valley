@@ -45,6 +45,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
 		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },
 		  // Game
+		  { ClientOpcode::DAY_OK, DayOK::deserialize },
 		  { ClientOpcode::MOVE, Move::deserialize },
 		  { ClientOpcode::STOP_MOVE, StopMove::deserialize },
 		  { ClientOpcode::CHAT_PRIVATE, ChatPrivate::deserialize },

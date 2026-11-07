@@ -9,7 +9,7 @@ namespace infrastructure::game
 {
 
 /**
- * @brief Almacena los recursoss que necesita quien se comunica con una partida,
+ * @brief Almacena los recursos que necesita quien se comunica con una partida,
  * sin conocer de antemano la partida a la que se unirá (queue a la que envía sus
  * pedidos y monitor en el que está registrada su queue para recibir comandos).
  */

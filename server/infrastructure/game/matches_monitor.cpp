@@ -52,7 +52,7 @@ Match &MatchesMonitor::create_and_join(const std::string &name,
 	Match &match = create_match(name);
 	match.start();
 	match.get_clients_monitor().add_client_queue(
-		player_handle.player_id, player_handle.client_queue);
+		player_handle.player_id, player_handle.sender_queue);
 	return match;
 }
 
@@ -62,7 +62,7 @@ Match &MatchesMonitor::join(core::MatchId match_id,
 	// TODO: Validar cantidad máxima de jugadores
 	Match &match = find_match(match_id);
 	match.get_clients_monitor().add_client_queue(
-		player_handle.player_id, player_handle.client_queue);
+		player_handle.player_id, player_handle.sender_queue);
 	return match;
 }
 

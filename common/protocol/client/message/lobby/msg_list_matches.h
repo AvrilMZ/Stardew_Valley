@@ -1,5 +1,5 @@
-#ifndef COMMON_LIST_MATCHES_MSG_H
-#define COMMON_LIST_MATCHES_MSG_H
+#ifndef COMMON_CLIENT_LIST_MATCHES_MSG_H
+#define COMMON_CLIENT_LIST_MATCHES_MSG_H
 
 #include <memory>
 
@@ -25,4 +25,4 @@ class ListMatches : public IMessage {
 
 } // namespace Protocol::Client::Message::Lobby
 
-#endif // COMMON_LIST_MATCHES_MSG_H
+#endif // COMMON_CLIENT_LIST_MATCHES_MSG_H

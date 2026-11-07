@@ -6,6 +6,8 @@
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
+enum class EntityType { Generic, Cabin, Bed };
+
 enum class TileLayer { Ground, Overlay, Wall, Entity };
 
 /*
@@ -30,6 +32,7 @@ struct MapEntity {
 	Tile tile;
 	int x;
 	int y;
+	EntityType type = EntityType::Generic;
 };
 
 class Map {
@@ -112,7 +115,8 @@ class Map {
 	/*
 	* Agregamos una entidad al mapa
 	*/
-	void addEntity(int x, int y, Tile tile);
+	void addEntity(int x, int y, Tile tile,
+		       EntityType type = EntityType::Generic);
 
 	/*
 	* Eliminamos la entidad que ocupa la posición.
@@ -129,6 +133,11 @@ class Map {
 	* Obtenemos las entidades del mapa
 	*/
 	const std::vector<MapEntity> &getEntities() const;
+
+	/*
+	* Obtenemos la cantidad de cabañas dentro del mapa
+	*/
+	int getCabinCount() const;
 };
 
 #endif // EDITOR_MAP_H_

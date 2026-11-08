@@ -24,6 +24,7 @@ void ServerReceiver::run()
 {
 	try {
 		wait_for_match();
+
 		match.requests->push(application::ClientRequest{
 			application::ClientRequest::Type::Connected, client_id,
 			nullptr });
@@ -53,13 +54,9 @@ void ServerReceiver::run()
 
 void ServerReceiver::wait_for_match()
 {
-	// TODO: Cambiar cuando se implementen mensajes con el lobby
-	try {
-		match = lobby.join(core::MatchId{ "0" });
-		// Hardcodeado id=0 para poder seguir testeando varios
-		// jugadores en misma partida.
-	} catch (const infrastructure::game::MatchNotFound &) {
-		match = lobby.create("Test Match");
+	while (match.requests == nullptr) {
+		std::unique_ptr<ClientMsg> msg = protocol.recv_message();
+		match = lobby.handle_message(*msg);
 	}
 }
 

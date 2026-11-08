@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <cstdint>
+#include <stdexcept>
 #include <vector>
 
 #include "common/config.h"
@@ -15,6 +16,10 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
+#include "common/protocol/server/message/lobby/join_match_status.h"
+#include "common/protocol/server/message/lobby/msg_join_match_result.h"
 
 #define RDWR 2
 
@@ -23,13 +28,45 @@ using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
+using Protocol::Client::Message::Lobby::CreateMatch;
+using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Server::Message::Lobby::JoinMatchResult;
+using Protocol::Server::Message::Lobby::JoinMatchStatus;
 
-Client::Client(const char *hostname, const char *servname)
-	: socket(hostname, servname)
+namespace
+{
+// TODO: reemplazar valores por los obtenidos del lobby
+constexpr const char *TEST_MATCH_NAME = "Test Match";
+constexpr const char *TEST_MATCH_CODE = "0";
+} // namespace
+
+Client::Client(const char *hostname, const char *servname, GameMode mode)
+	: mode(mode)
+	, socket(hostname, servname)
 	, protocol(socket)
 	, sender(protocol, commands)
 	, receiver(protocol, server_messages)
 {
+}
+
+void Client::enter_match()
+{
+	// TODO: agregar opciones de retomar y listar
+	if (mode == GameMode::MULTIPLAYER) {
+		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
+	} else {
+		protocol.send_message(CreateMatch(TEST_MATCH_NAME));
+	}
+
+	std::unique_ptr<ServerMsg> msg = protocol.recv_message();
+	if (msg->get_opcode() != Opcode::JOIN_MATCH_RESULT) {
+		throw std::runtime_error("Unexpected server response in lobby");
+	}
+
+	const auto &result = static_cast<const JoinMatchResult &>(*msg);
+	if (result.get_status() != JoinMatchStatus::OK) {
+		throw std::runtime_error("Could not join match");
+	}
 }
 
 // TODO: Mudar a un handler
@@ -80,8 +117,11 @@ void Client::process_server_messages()
 
 void Client::run()
 {
+	enter_match();
+
 	sender.start();
 	receiver.start();
+	started = true;
 
 	WorldView world_view(config);
 	GameController controller(commands, world_state.inventory());
@@ -109,8 +149,11 @@ Client::~Client()
 	socket.close();
 	commands.close();
 	server_messages.close();
-	sender.stop();
-	sender.join();
-	receiver.stop();
-	receiver.join();
+
+	if (started) {
+		sender.stop();
+		sender.join();
+		receiver.stop();
+		receiver.join();
+	}
 }

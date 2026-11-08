@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
 	}
 
 	try {
-		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX]);
+		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX], mode);
 		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;

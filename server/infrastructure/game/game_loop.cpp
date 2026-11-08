@@ -9,7 +9,6 @@
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
-#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
@@ -151,7 +150,6 @@ void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
-	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	// La hora es común a todos los jugadores, indistintamente de su mapa.
 	domain::time::GameTime sv_game_time = time_service_.now();
@@ -189,16 +187,38 @@ void GameLoop::send_world_snapshot_to_all_players() const
 			continue;
 		}
 
+		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
-		const std::shared_ptr<WorldSnapshot> snapshot = std::make_shared<
-			WorldSnapshot>(
-			game_time, player_states,
-			std::vector<TilledTile>{}); // TODO: construir TilledTiles
+		const std::shared_ptr<WorldSnapshot> snapshot =
+			std::make_shared<WorldSnapshot>(
+				game_time, player_states, tilled_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
 		}
 	}
+}
+
+std::vector<GameLoop::TilledTile>
+GameLoop::tilled_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TilledTile> tilled_tiles;
+	for (const auto &position : map.tilled_positions()) {
+		const auto *crop = map.crop_at(position);
+
+		if (crop) {
+			// Tile labrada y cultivada
+			tilled_tiles.push_back(TilledTile{
+				position, crop->get_definition().id,
+				crop->stage(), crop->needs_water() });
+		} else {
+			// Tile labrada sin cultivo
+			tilled_tiles.push_back(TilledTile{ position });
+		}
+	}
+	return tilled_tiles;
 }
 
 void GameLoop::send_inventory_update(Player &player)

@@ -5,6 +5,10 @@
 #ifndef STARDEW_VALLEY_GAME_LOOP_H
 #define STARDEW_VALLEY_GAME_LOOP_H
 
+#include <chrono>
+#include <cstdint>
+#include <vector>
+
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
@@ -21,9 +25,6 @@
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
-
-#include <chrono>
-#include <cstdint>
 
 namespace infrastructure::game
 {
@@ -49,6 +50,15 @@ class GameLoop : public Thread {
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
 	 */
 	void process_requests();
+
+	/**
+	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
+	 * y construye, por cada tile, un DTO TilledTile.
+	 * 
+	 * @return Vector de DTOs TilledTile para enviar por snapshot.
+	 */
+	std::vector<TilledTile>
+	tilled_tiles_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.

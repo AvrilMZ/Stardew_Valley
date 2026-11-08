@@ -14,9 +14,9 @@ namespace Protocol::Server::Message::DTO
 
 struct TilledTile {
 	math::Coordinate coordinate;
-	std::string crop_id; // "" es suelo cavado sin cultivo
-	uint8_t stage;
-	bool needs_water;
+	std::string crop_id{ "" }; // "" es suelo cavado sin cultivo
+	uint8_t stage{ 0 };
+	bool needs_water{ false };
 
 	void serialize(std::vector<uint8_t> &buffer) const
 	{

@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "common/match_mode.h"
 #include "server/core/types.h"
 
 namespace infrastructure::game
@@ -11,6 +12,7 @@ namespace infrastructure::game
 struct MatchInfo {
 	core::MatchId id;
 	std::string name;
+	MatchMode mode;
 };
 
 } // namespace infrastructure::game

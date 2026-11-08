@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "matches_monitor.h"
+#include "common/match_mode.h"
 
 namespace infrastructure::game
 {
@@ -31,14 +32,13 @@ Match &MatchesMonitor::create_match(const std::string &name)
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
-	matches.try_emplace(id, MatchInfo{ id, name }, config, game_data,
-			    items);
+	matches.try_emplace(id, MatchInfo{ id, name, MatchMode::SINGLE_PLAYER },
+			    config, game_data, items);
 	return matches.at(id);
 }
 
 Match &MatchesMonitor::find_match(core::MatchId match_id)
 {
-	std::lock_guard<std::mutex> lck(mtx);
 	auto it = matches.find(match_id);
 	if (it == matches.end()) {
 		throw MatchNotFound();
@@ -59,11 +59,16 @@ Match &MatchesMonitor::create_and_join(const std::string &name,
 Match &MatchesMonitor::join(core::MatchId match_id,
 			    const PlayerHandle &player_handle)
 {
-	// TODO: Validar cantidad máxima de jugadores
-	Match &match = find_match(match_id);
-	match.get_clients_monitor().add_client_queue(
+	Match *match = nullptr;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &find_match(match_id);
+		// TODO: Validar cantidad máxima de jugadores
+		match->set_multiplayer_mode();
+	}
+	match->get_clients_monitor().add_client_queue(
 		player_handle.player_id, player_handle.sender_queue);
-	return match;
+	return *match;
 }
 
 std::vector<MatchInfo> MatchesMonitor::list()

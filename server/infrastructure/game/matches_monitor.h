@@ -55,6 +55,7 @@ class MatchesMonitor {
 
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id recibido.
+	 * No usa un mutex, pero es llamada por funciones con lock.
      * 
      * @return Devuelve una referencia a la partida buscada.
 	 * @throws MatchNotFound si no existe la partida buscada.
@@ -78,6 +79,8 @@ class MatchesMonitor {
 	/**
      * @brief Une al usuario solicitante a una partida ya existente
      * a partir del id (código de invitación) de la partida.
+	 * Si es posible unir al cliente, se cambia el modo de la partida
+	 * a multiplayer.
      * 
      * @return Devuelve una referencia a la partida a la que se unió.
      */

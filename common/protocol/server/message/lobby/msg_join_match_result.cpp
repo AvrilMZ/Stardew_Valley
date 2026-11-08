@@ -6,14 +6,14 @@ namespace Protocol::Server::Message::Lobby
 {
 
 JoinMatchResult::JoinMatchResult(JoinMatchStatus status)
-	: IMessage(Opcode::JOIN_MATCH_RESULT)
+	: MessageBase(Opcode::JOIN_MATCH_RESULT)
 	, status(status)
 {
 }
 
 std::vector<uint8_t> JoinMatchResult::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(static_cast<uint8_t>(status));
 	return buffer;
 }

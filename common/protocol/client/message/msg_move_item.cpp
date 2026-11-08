@@ -10,7 +10,7 @@ namespace Protocol::Client::Message
 {
 
 MoveItem::MoveItem(uint8_t from, uint8_t to)
-	: IMessage(Opcode::MOVE_ITEM)
+	: MessageBase(Opcode::MOVE_ITEM)
 	, from(from)
 	, to(to)
 {
@@ -18,7 +18,7 @@ MoveItem::MoveItem(uint8_t from, uint8_t to)
 
 std::vector<uint8_t> MoveItem::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(from);
 	buffer.push_back(to);
 	return buffer;

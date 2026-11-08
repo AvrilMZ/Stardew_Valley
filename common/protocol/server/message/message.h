@@ -10,18 +10,18 @@
 namespace Protocol::Server::Message
 {
 
-class IMessage {
+class MessageBase {
     private:
 	const Opcode opcode;
 
     public:
-	explicit IMessage(Opcode opcode);
+	explicit MessageBase(Opcode opcode);
 
 	Opcode get_opcode() const;
 
 	virtual std::vector<uint8_t> serialize() const;
 
-	virtual ~IMessage() = default;
+	virtual ~MessageBase() = default;
 };
 
 } // namespace Protocol::Server::Message

@@ -10,7 +10,7 @@
 namespace Protocol::Client::Message
 {
 
-class SelectSlot : public IMessage {
+class SelectSlot : public MessageBase {
     private:
 	uint8_t slot_id;
 

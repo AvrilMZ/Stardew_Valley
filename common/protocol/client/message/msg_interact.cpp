@@ -12,14 +12,14 @@ namespace Protocol::Client::Message
 {
 
 Interact::Interact(const math::Coordinate &selected_coord)
-	: IMessage(Opcode::INTERACT)
+	: MessageBase(Opcode::INTERACT)
 	, selected_coord(selected_coord)
 {
 }
 
 std::vector<uint8_t> Interact::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	uint32_t x = static_cast<uint32_t>(selected_coord.x);
 	uint32_t y = static_cast<uint32_t>(selected_coord.y);
 	Protocol::Helpers::add_uint32_to_buffer(buffer, x);

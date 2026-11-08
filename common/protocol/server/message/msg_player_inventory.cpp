@@ -13,7 +13,7 @@ namespace Protocol::Server::Message
 
 PlayerInventory::PlayerInventory(uint8_t selected_slot,
 				 const std::vector<ItemSlot> &inventory)
-	: IMessage(Opcode::PLAYER_INVENTORY)
+	: MessageBase(Opcode::PLAYER_INVENTORY)
 	, selected_slot(selected_slot)
 	, inventory(inventory)
 {
@@ -21,7 +21,7 @@ PlayerInventory::PlayerInventory(uint8_t selected_slot,
 
 std::vector<uint8_t> PlayerInventory::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(selected_slot);
 	buffer.push_back(static_cast<uint8_t>(inventory.size()));
 	for (const auto &item : inventory) {

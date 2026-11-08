@@ -12,7 +12,7 @@
 namespace Protocol::Client::Message::Lobby
 {
 
-class JoinMatch : public IMessage {
+class JoinMatch : public MessageBase {
     private:
 	const std::string code;
 	// Character character;

@@ -12,7 +12,7 @@
 namespace Protocol::Server::Message
 {
 
-class PlayerInventory : public IMessage {
+class PlayerInventory : public MessageBase {
     private:
 	using ItemSlot = DTO::ItemSlot;
 

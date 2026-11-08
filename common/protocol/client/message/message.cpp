@@ -7,17 +7,17 @@
 namespace Protocol::Client::Message
 {
 
-IMessage::IMessage(Opcode opcode)
+MessageBase::MessageBase(Opcode opcode)
 	: opcode(opcode)
 {
 }
 
-Opcode IMessage::get_opcode() const
+Opcode MessageBase::get_opcode() const
 {
 	return opcode;
 }
 
-std::vector<uint8_t> IMessage::serialize() const
+std::vector<uint8_t> MessageBase::serialize() const
 {
 	std::vector<uint8_t> buffer;
 	buffer.push_back(static_cast<uint8_t>(opcode));

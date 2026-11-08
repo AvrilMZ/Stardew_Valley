@@ -12,7 +12,7 @@
 namespace Protocol::Server::Message
 {
 
-class Welcome : public IMessage {
+class Welcome : public MessageBase {
     private:
 	uint16_t player_id;
 

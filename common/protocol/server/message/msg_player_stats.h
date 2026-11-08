@@ -12,7 +12,7 @@
 namespace Protocol::Server::Message
 {
 
-class PlayerStats : public IMessage {
+class PlayerStats : public MessageBase {
     private:
 	DTO::Stats stats;
 

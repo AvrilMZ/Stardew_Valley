@@ -9,7 +9,7 @@ namespace Protocol::Server::Message
 WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
 			     const std::vector<DTO::PlayerState> &players,
 			     const std::vector<DTO::TilledTile> &tilled_tiles)
-	: IMessage(Opcode::WORLD_SNAPSHOT)
+	: MessageBase(Opcode::WORLD_SNAPSHOT)
 	, game_time(game_time)
 	, match_players(players)
 	, tilled_tiles(tilled_tiles)
@@ -18,7 +18,7 @@ WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
 
 std::vector<uint8_t> WorldSnapshot::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	// game time
 	game_time.serialize(buffer);
 	// players

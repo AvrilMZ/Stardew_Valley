@@ -15,8 +15,8 @@ namespace infrastructure::net
 
 class ServerProtocol {
     public:
-	using ClientMsg = Protocol::Client::Message::IMessage;
-	using ServerMsg = Protocol::Server::Message::IMessage;
+	using ClientMsg = Protocol::Client::Message::MessageBase;
+	using ServerMsg = Protocol::Server::Message::MessageBase;
 
     private:
 	Socket &socket;

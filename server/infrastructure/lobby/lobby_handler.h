@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "common/protocol/server/message/dto/match_summary_dto.h"
 #include "server/infrastructure/game/match_handle.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
@@ -13,6 +14,7 @@ namespace infrastructure::lobby
 class LobbyHandler {
     private:
 	using MatchHandle = infrastructure::game::MatchHandle;
+	using MatchSummary = Protocol::Server::Message::DTO::MatchSummary;
 
 	infrastructure::game::MatchesMonitor &matches;
 	const infrastructure::net::PlayerHandle player;
@@ -46,6 +48,21 @@ class LobbyHandler {
 	 * en nullptr.
 	 */
 	MatchHandle join(core::MatchId match_id);
+
+	/**
+	 * @return Devuelve el listado de partidas existentes.
+	 * No se devuelve una partida en sí, sino un resumen de ellas:
+	 * - ID / Código de invitación
+	 * - Nombre
+	 * - Modo: Single player / Multiplayer
+	 * - Nombre del personaje de quien realiza el pedido
+	 * - Customización del personaje de quien realiza el pedido
+	 */
+
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO IMPORTANTE: FILTRAR DESPUÉS POR PARTIDAS DEL JUGADOR
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	void list_matches();
 };
 
 } // namespace infrastructure::lobby

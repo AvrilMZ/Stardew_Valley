@@ -2,12 +2,15 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
+#include "common/protocol/server/message/lobby/msg_list_matches.h"
 
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
+using Protocol::Server::Message::Lobby::ListMatches;
 
 namespace infrastructure::lobby
 {
@@ -48,6 +51,22 @@ LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 		return infrastructure::game::MatchHandle{};
 	}
 	// TODO: catch MatchFull
+}
+
+// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+// TODO IMPORTANTE: FILTRAR DESPUÉS POR PARTIDAS DEL JUGADOR
+// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+void LobbyHandler::list_matches()
+{
+	std::vector<MatchSummary> matches_list;
+	for (const auto &match : matches.list()) {
+		// cppcheck-suppress useStlAlgorithm
+		matches_list.push_back(MatchSummary{
+			match.id.value(), match.name, match.mode,
+			"pepe", // TODO: cambiar por player.name cuando exista
+		});
+	}
+	player.sender_queue.push(std::make_shared<ListMatches>(matches_list));
 }
 
 } // namespace infrastructure::lobby

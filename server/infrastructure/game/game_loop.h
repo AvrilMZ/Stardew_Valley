@@ -6,8 +6,9 @@
 #define STARDEW_VALLEY_GAME_LOOP_H
 
 #include "common/queue.h"
-#include "common/constant_rate_loop.h"
 #include "common/thread.h"
+#include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
@@ -29,6 +30,7 @@ namespace infrastructure::game
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
@@ -50,6 +52,11 @@ class GameLoop : public Thread {
 
 	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
+	 * Se crea un snapshot por mapa. De esta forma, cada jugador conoce únicamente
+	 * los datos necesarios para el renderizado, sin recibir datos adicionales que
+	 * se sabe de antemano que no serán visibles.
+	 * 
+	 * El snapshot de un mapa es compartido por todos los jugadores ubicados en él.
 	 */
 	void send_world_snapshot_to_all_players() const;
 
@@ -85,8 +92,7 @@ class GameLoop : public Thread {
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
-		 double game_minutes_per_real_second,
-		 uint32_t tick_rate,
+		 double game_minutes_per_real_second, uint32_t tick_rate,
 		 int action_energy_cost = 0,
 		 const domain::config::GameConfig *config = nullptr);
 

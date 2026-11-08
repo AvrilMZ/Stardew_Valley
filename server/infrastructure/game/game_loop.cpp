@@ -153,22 +153,52 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
+	// La hora es común a todos los jugadores, indistintamente de su mapa.
 	domain::time::GameTime sv_game_time = time_service_.now();
 	GameTime game_time{ sv_game_time.day,
 			    static_cast<uint8_t>(sv_game_time.hour),
 			    static_cast<uint8_t>(sv_game_time.minute) };
 
-	std::vector<PlayerState> player_states;
-	for (const domain::player::Player *player : players_.all()) {
-		core::Direction serv_dir = player->get_movement().direction;
-		PlayerState player_state{ player->get_id().value(),
-					  player->get_units(),
-					  to_protocol_direction(serv_dir),
-					  player->get_movement().is_moving };
-		player_states.push_back(player_state);
+	// Se envía un snapshot por mapa; los jugadores de un mapa reciben
+	// sólo el estado del mapa en el que se encuentran al momento de
+	// enviar el mensaje, ya que no necesitan conocer a otros jugadores
+	// o elementos de otros mapas.
+	for (const auto *map : world_.all_maps()) {
+		// Armado de DTOs PlayerState de los jugadores del mapa actual.
+		std::vector<PlayerState> player_states;
+		std::vector<core::PlayerId> player_ids;
+		for (const domain::player::Player *player : players_.all()) {
+			if (player->get_position().map_id != map->get_id()) {
+				// Si el jugador no está en el mapa actual, no se
+				// consideran sus datos ni se le envía este snapshot.
+				continue;
+			}
+			core::Direction serv_dir =
+				player->get_movement().direction;
+			PlayerState player_state{
+				player->get_id().value(), player->get_units(),
+				to_protocol_direction(serv_dir),
+				player->get_movement().is_moving
+			};
+			player_states.push_back(player_state);
+			player_ids.push_back(player->get_id());
+		}
+
+		// Si no hay jugadores en el mapa, no hay a quién enviarle el snapshot.
+		if (player_ids.empty()) {
+			continue;
+		}
+
+		// Un único snapshot por mapa, compartido por todos sus jugadores.
+		const std::shared_ptr<WorldSnapshot> snapshot = std::make_shared<
+			WorldSnapshot>(
+			game_time, player_states,
+			std::vector<TilledTile>{}); // TODO: construir TilledTiles
+
+		for (const core::PlayerId &player_id : player_ids) {
+			monitor.send_to(player_id, snapshot);
+		}
 	}
-	monitor.broadcast(std::make_shared<WorldSnapshot>(
-		game_time, player_states, std::vector<TilledTile>{}));
 }
 
 void GameLoop::send_inventory_update(Player &player)

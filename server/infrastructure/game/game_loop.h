@@ -11,6 +11,7 @@
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
+#include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
@@ -29,7 +30,7 @@ class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
 
-	ClientsMonitor &monitor;
+	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
@@ -39,6 +40,8 @@ class GameLoop : public Thread {
 	application::farming::FarmService farm_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
+	application::day::DayService day_service_;
+	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
 	/**
@@ -50,15 +53,42 @@ class GameLoop : public Thread {
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
 	 */
 	void send_world_snapshot_to_all_players() const;
-	void send_inventory_update(const Player &player) const;
+
+	/**
+	 * @brief Envía el nuevo estado del inventario a un jugador específico.
+	 *
+	 * Vuelve a establecer el flag 'changed_' del inventario en false.
+	 */
+	void send_inventory_update(Player &player);
+
+	/**
+	 * @brief Chequea si el inventario de cada jugador fue modificado y envía
+	 * el nuevo estado al cliente correspondiente en caso de que haya ocurrido.
+	 */
+	void send_changed_inventories();
+
+	/**
+	 * @brief Envía las estadísticas actualizadas a un jugador específico.
+	 *
+	 * Vuelve a establecer el flag 'stats_changed_' del jugador en false.
+	 */
+	void send_player_stats_update(Player &player);
+
+	/**
+	 * @brief Chequea si las estadísticas de cada jugador fueron modificadas y
+	 * envía las nuevas al cliente correspondiente en caso de que haya ocurrido.
+	 */
+	void send_changed_stats();
 
     public:
-	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+	GameLoop(infrastructure::net::ClientsMonitor &monitor,
+		 domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
 		 double game_minutes_per_real_second,
 		 uint32_t tick_rate,
+		 int action_energy_cost = 0,
 		 const domain::config::GameConfig *config = nullptr);
 
 	/**

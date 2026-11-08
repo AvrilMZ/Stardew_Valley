@@ -16,6 +16,7 @@ class ZRenderer {
 	SDL2pp::Renderer &renderer;
 	TextureManager &textures;
 
+	bool is_behind(const RenderItem &a, const RenderItem &b) const;
 	void draw(const RenderItem &item, const Camera &camera);
 
     public:

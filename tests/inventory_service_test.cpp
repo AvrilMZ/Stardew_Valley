@@ -208,6 +208,23 @@ TEST(InventoryServiceTest, UsesOnlyUsableItemsAndConsumesConsumables)
 	EXPECT_EQ(player.get_inventory().count(CONSUMABLE), 1);
 }
 
+TEST(InventoryServiceTest, UsingAnItemConsumesActionEnergy)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	ItemRegistry items = make_registry();
+	InventoryService service{ players, items, 10 };
+
+	(void)service.add_item(player.get_id(), CONSUMABLE, 1);
+	ASSERT_TRUE(service.select_slot(player.get_id(), 0));
+	ASSERT_EQ(player.get_energy(), 100);
+
+	const auto use = service.use_selected(player.get_id());
+
+	EXPECT_TRUE(use.used);
+	EXPECT_EQ(player.get_energy(), 90);
+}
+
 TEST(InventoryServiceTest, MovesItemsBetweenPlayerAndContainer)
 {
 	tests::FakePlayerManager players;

@@ -11,6 +11,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
@@ -28,6 +29,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
 )

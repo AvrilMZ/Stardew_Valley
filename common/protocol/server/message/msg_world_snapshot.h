@@ -7,6 +7,7 @@
 
 #include "common/socket.h"
 #include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 
 namespace Protocol::Server::Message
@@ -14,17 +15,20 @@ namespace Protocol::Server::Message
 
 class WorldSnapshot : public IMessage {
     private:
-	using PlayerState = DTO::PlayerState;
-	std::vector<PlayerState> match_players;
+	DTO::GameTime game_time;
+	std::vector<DTO::PlayerState> match_players;
 
     public:
-	explicit WorldSnapshot(const std::vector<PlayerState> &players);
+	WorldSnapshot(const DTO::GameTime &game_time,
+		      const std::vector<DTO::PlayerState> &players);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<WorldSnapshot> deserialize(Socket &skt);
 
-	const std::vector<PlayerState> &get_players() const;
+	const std::vector<DTO::PlayerState> &get_players() const;
+
+	const DTO::GameTime &get_game_time() const;
 };
 
 } // namespace Protocol::Server::Message

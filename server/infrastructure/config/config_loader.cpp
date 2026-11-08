@@ -59,6 +59,15 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.weapon_damage = (*player)["weapon_damage"]
 					       .value<std::int32_t>()
 					       .value_or(values.weapon_damage);
+		values.action_energy_cost =
+			(*player)["action_energy_cost"]
+				.value<std::int32_t>()
+				.value_or(values.action_energy_cost);
+		if (values.action_energy_cost < 0) {
+			throw ConfigError(
+				path +
+				": 'player.action_energy_cost' no puede ser negativo");
+		}
 		values.move_speed_tiles_per_second =
 			(*player)["move_speed_tiles_per_second"]
 				.value<double>()

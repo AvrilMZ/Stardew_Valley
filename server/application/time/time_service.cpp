@@ -37,9 +37,9 @@ void TimeService::update(std::chrono::duration<double> real_dt)
 	}
 
 	if (!previous_time.is_day_ending() && current_time.is_day_ending()) {
+		// El día termina sí o sí a las 2:00. Los jugadores que no estén
+		// durmiendo son desmayados por el day service.
 		events_.publish(DayEnding{ .time = current_time });
-		// Al llegar a las 2:00 el día termina automáticamente y comienza
-		// el siguiente a las 6:00.
 		sleep_until_next_day();
 	}
 }

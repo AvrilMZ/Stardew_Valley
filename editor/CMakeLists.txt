@@ -13,6 +13,8 @@ set(PROJECT_SOURCES
 	map_view.cpp
 	options_panel.h
 	options_panel.cpp
+	sprite_sheet.h
+	sprite_sheet.cpp
 	world.h
 	world.cpp
 	world_serializer.h

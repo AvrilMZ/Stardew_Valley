@@ -6,25 +6,53 @@
 #include <vector>
 
 #include "common/quality.h"
-#include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
-#include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/infrastructure/game/command_handlers/day_handlers.h"
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
+
+namespace
+{
+
+Direction to_protocol_direction(const core::Direction direction)
+{
+	switch (direction) {
+	case core::Direction::North:
+		return UP;
+	case core::Direction::South:
+		return DOWN;
+	case core::Direction::West:
+		return LEFT;
+	case core::Direction::East:
+		return RIGHT;
+	}
+	return DOWN;
+}
+
+} // namespace
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
+		   domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
 		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate,
+		   const int action_energy_cost,
 		   const domain::config::GameConfig *config)
 	: monitor(monitor)
 	, match_requests()
@@ -38,11 +66,15 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
 			time_events_)
+	, day_service_(time_service_, time_events_, players_, world_)
 	, command_handler_()
 {
 	MovementHandlers::register_handlers(command_handler_, players_);
 	InventoryHandlers::register_handlers(
 		command_handler_, inventory_service_, &farm_service_);
+	DayHandlers::register_handlers(command_handler_, day_service_);
+	InteractionHandlers::register_handlers(command_handler_, day_service_,
+					       world);
 	time_events_.on_day_changed(
 		[this](const application::time::DayChanged &) {
 			const std::vector<application::farming::WateringNotice>
@@ -75,8 +107,11 @@ void GameLoop::run()
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
 				     static_cast<double>(elapsed_frames));
+		day_service_.update();
 
 		send_world_snapshot_to_all_players();
+		send_changed_inventories();
+		send_changed_stats();
 	}
 }
 
@@ -99,7 +134,9 @@ void GameLoop::process_requests()
 			const Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				"pepe"); // FIXME: cambiar nombre
-			send_inventory_update(player);
+			monitor.send_to(player.get_id(),
+					std::make_shared<Welcome>(
+						player.get_id().value()));
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
@@ -115,30 +152,35 @@ void GameLoop::process_requests()
 void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
+	using GameTime = Protocol::Server::Message::DTO::GameTime;
+
+	domain::time::GameTime sv_game_time = time_service_.now();
+	GameTime game_time{ sv_game_time.day,
+			    static_cast<uint8_t>(sv_game_time.hour),
+			    static_cast<uint8_t>(sv_game_time.minute) };
 
 	std::vector<PlayerState> player_states;
 	for (const domain::player::Player *player : players_.all()) {
-		core::Direction serv_direction =
+		core::Direction serv_dir =
 			player->get_movement().direction;
 		PlayerState player_state{ player->get_id().value(),
-					  player->get_position().coordinate,
-					  static_cast<Direction>(
-						  serv_direction),
+					  player->get_units(),
+					  to_protocol_direction(serv_dir),
 					  player->get_movement().is_moving };
 		player_states.push_back(player_state);
 	}
-	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
+	monitor.broadcast(
+		std::make_shared<WorldSnapshot>(game_time, player_states));
 }
 
-void GameLoop::send_inventory_update(const Player &player) const
+void GameLoop::send_inventory_update(Player &player)
 {
 	using Inventory = domain::inventory::Inventory;
 	using InventorySlot = domain::inventory::InventorySlot;
 	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
 	using PlayerInventory = Protocol::Server::Message::PlayerInventory;
 
-	size_t selected_slot = player.get_selected_slot();
-	const Inventory &player_inv = player.get_inventory();
+	Inventory &player_inv = player.get_inventory();
 	std::vector<ItemSlot> inventory;
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
@@ -147,10 +189,47 @@ void GameLoop::send_inventory_update(const Player &player) const
 		});
 	}
 
-	monitor.send_to(player.get_id(),
-			std::make_shared<PlayerInventory>(
-				static_cast<uint8_t>(selected_slot),
-				inventory));
+	player_inv.set_changed(false);
+	monitor.send_to(
+		player.get_id(),
+		std::make_shared<PlayerInventory>(
+			static_cast<uint8_t>(player.get_selected_slot()),
+			inventory));
+}
+
+void GameLoop::send_changed_inventories()
+{
+	for (auto *player : players_.all()) {
+		if (player->get_inventory().has_changed()) {
+			send_inventory_update(*player);
+		}
+	}
+}
+
+void GameLoop::send_player_stats_update(Player &player)
+{
+	using Stats = Protocol::Server::Message::DTO::Stats;
+	using PlayerStats = Protocol::Server::Message::PlayerStats;
+
+	Stats stats{
+		static_cast<uint32_t>(player.get_gold()),
+		static_cast<uint32_t>(player.get_health()),
+		static_cast<uint32_t>(player.get_max_health()),
+		static_cast<uint32_t>(player.get_energy()),
+		static_cast<uint32_t>(player.get_max_energy()),
+	};
+
+	player.set_stats_changed(false);
+	monitor.send_to(player.get_id(), std::make_shared<PlayerStats>(stats));
+}
+
+void GameLoop::send_changed_stats()
+{
+	for (auto *player : players_.all()) {
+		if (player->stats_have_changed()) {
+			send_player_stats_update(*player);
+		}
+	}
 }
 
 } // namespace infrastructure::game

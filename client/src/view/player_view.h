@@ -16,6 +16,8 @@ class PlayerView {
     private:
 	std::map<uint16_t, Animation> walks;
 
+	SDL2pp::Rect sheet_frame(int col, Direction dir) const;
+	SDL2pp::Rect world_rect(const Player &player) const;
 	int current_column(uint16_t id, const Player &player) const;
 	RenderItem make_item(uint16_t id, const Player &player,
 			     const SDL2pp::Rect &dst) const;

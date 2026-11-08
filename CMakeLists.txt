@@ -236,7 +236,7 @@ if(SV_TESTS)
     target_sources(sv_tests
         PRIVATE
             ${CMAKE_SOURCE_DIR}/server/infrastructure/network/server_protocol.cpp
-            ${CMAKE_SOURCE_DIR}/client/src/controller/net/client_protocol.cpp
+            ${CMAKE_SOURCE_DIR}/client/src/net/client_protocol.cpp
     )
 
     target_include_directories(sv_tests

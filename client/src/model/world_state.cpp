@@ -19,3 +19,23 @@ const Inventory &WorldState::inventory() const
 {
 	return local_inventory;
 }
+
+const WorldState::GameTime &WorldState::get_game_time() const
+{
+	return game_time;
+}
+
+void WorldState::update_game_time(const GameTime &snapshot_game_time)
+{
+	game_time = snapshot_game_time;
+}
+
+const WorldState::PlayerStats &WorldState::get_stats() const
+{
+	return local_stats;
+}
+
+void WorldState::update_stats(const PlayerStats &new_stats)
+{
+	local_stats = new_stats;
+}

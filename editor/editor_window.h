@@ -6,12 +6,14 @@
 #include <QStringList>
 #include <QPixmap>
 #include <string>
+#include <QLabel>
 #include "world.h"
 #include "map.h"
 #include "map_view.h"
 #include "assets_manager.h"
 #include "options_panel.h"
 #include "world_serializer.h"
+#include "sprite_sheet.h"
 
 #define WIDTH_EDITOR_WINDOW 1000
 #define HEIGHT_EDITOR_WINDOW 600
@@ -21,15 +23,13 @@ class EditorWindow : public QMainWindow {
     private:
 	World world;
 	AssetsManager assetsManager;
+	SpriteSheet sheet;
 	MapType currentType;
 	OptionsPanel *optPanel;
 	MapView *mapView = nullptr;
+	QLabel *zoomLabel = nullptr;
+	QAction *eraseAction = nullptr;
 	QComboBox *zoneSelector = nullptr;
-
-	/*
-    * Creamos la barra de menu
-    */
-	void topBar();
 
 	/*
     * Creamos la barra de herramientas
@@ -40,6 +40,11 @@ class EditorWindow : public QMainWindow {
     * Creamos la selección de las zonas del mundo
     */
 	void createZoneSelector();
+
+	/*
+	* Creamos los botones de zoom y conectarlos con mapView
+	*/
+	void createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout);
 
 	/*
     * Creamos el panel central del editor

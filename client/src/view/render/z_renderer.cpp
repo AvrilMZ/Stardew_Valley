@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-static bool is_behind(const RenderItem &a, const RenderItem &b)
+bool ZRenderer::is_behind(const RenderItem &a, const RenderItem &b) const
 {
 	return a.sort_y < b.sort_y;
 }
@@ -30,7 +30,10 @@ void ZRenderer::draw(const RenderItem &item, const Camera &camera)
 void ZRenderer::render_in_z_order(std::vector<RenderItem> &items,
 				  const Camera &camera)
 {
-	std::sort(items.begin(), items.end(), is_behind);
+	std::sort(items.begin(), items.end(),
+		  [this](const RenderItem &a, const RenderItem &b) {
+			  return is_behind(a, b);
+		  });
 
 	for (const RenderItem &item : items)
 		draw(item, camera);

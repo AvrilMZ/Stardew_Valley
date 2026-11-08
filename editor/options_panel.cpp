@@ -1,5 +1,4 @@
 #include "options_panel.h"
-#include "asset_path.h"
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -9,55 +8,31 @@
 #include <QToolButton>
 #include <QSizePolicy>
 #include <QString>
+#include <vector>
 
-#define SPRITE_WIDTH 16
-#define SPRITE_HEIGHT 16
-#define BUTTON_SIZE_ICON 48
-#define MIN_WIDTH 180
-#define MIN_HEIGHT 90
-#define CABIN_WIDTH 80
-#define CABIN_HEIGHT 112
-
-OptionsPanel::OptionsPanel(AssetsManager &assetsManager, QWidget *parent)
+OptionsPanel::OptionsPanel(SpriteSheet &sheet, QWidget *parent)
 	: QWidget(parent)
-	, assetsManager(assetsManager)
+	, sheet(sheet)
 {
 	optionsLayout = new QVBoxLayout(this);
 	optionsLayout->setSizeConstraint(QLayout::SetMinimumSize);
 }
 
-void OptionsPanel::createTile(const QString &type, const QPixmap &tileset,
-			      TilesetType tilesetType, GroundType groundType,
-			      TileLayer layer, int x, int y, int width,
-			      int height)
+void OptionsPanel::addTileOption(const TileOption &option)
 {
-	Tile tile;
-	tile.tileset = tilesetType;
-	tile.ground = groundType;
-	tile.layer = layer;
-	tile.spriteX = x;
-	tile.spriteY = y;
-	tile.spriteWidth = width;
-	tile.spriteHeight = height;
-	QPixmap sprite = tileset.copy(x, y, width, height);
-	spriteAdded(tile, sprite);
-	addTileOption(type, sprite, tile);
-}
-
-void OptionsPanel::addTileOption(const QString &name, const QPixmap &sprite,
-				 const Tile &tile)
-{
+	const QPixmap *sprite = sheet.getSprite(option.tile);
+	if (sprite == nullptr) {
+		return;
+	}
 	auto *button = new QToolButton(this);
-	button->setText(name);
-	button->setIcon(QIcon(sprite.scaled(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON,
-					    Qt::KeepAspectRatio,
-					    Qt::FastTransformation)));
+	button->setText(option.name);
+	button->setIcon(QIcon(sprite->scaled(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON,
+					     Qt::KeepAspectRatio,
+					     Qt::FastTransformation)));
 	button->setIconSize(QSize(BUTTON_SIZE_ICON, BUTTON_SIZE_ICON));
 	button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 	button->setMinimumSize(MIN_WIDTH, MIN_HEIGHT);
-	button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	button->setCursor(Qt::PointingHandCursor);
-	button->setToolTip(name);
+	button->setToolTip(option.name);
 	// clang-format off
 	button->setStyleSheet(R"(
 		QToolButton {
@@ -72,86 +47,18 @@ void OptionsPanel::addTileOption(const QString &name, const QPixmap &sprite,
 	)");
 		// clang-format on
 		optionsLayout->addWidget(button);
-	connect(button, &QToolButton::clicked, this,
-		[this, tile]() { emit tileSelected(tile); });
+	connect(button, &QToolButton::clicked, this, [this, option]() {
+		emit tileSelected(option.tile, option.entityType);
+	});
 }
 
-void OptionsPanel::showFarmGroundOptions()
+void OptionsPanel::showTileOptions(const std::vector<TileOption> &options)
 {
-	const QPixmap &tileset_ground = assetsManager.getPixMap(
-		AssetPaths::Farm::Environment::Enviroment);
-	const QPixmap &ground =
-		assetsManager.getPixMap(AssetPaths::Farm::Environment::Ground);
-	createTile("Hierba", ground, TilesetType::FarmGround, GroundType::Grass,
-		   TileLayer::Ground, 32, 32, SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Tierra", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Ground, 32, 16, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Camino horizontal", ground, TilesetType::FarmGround,
-		   GroundType::Road, TileLayer::Ground, 16, 176, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Camino vertical", ground, TilesetType::FarmGround,
-		   GroundType::Road, TileLayer::Ground, 64, 192, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Agua", tileset_ground, TilesetType::FarmEnvironment,
-		   GroundType::Water, TileLayer::Ground, 0, 160, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Punta superior izquierda", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 128, 0, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Punta superior derecha", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 144, 0, SPRITE_WIDTH,
-		   SPRITE_HEIGHT);
-	createTile("Punta inferior izquierda", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 128, 16,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Punta inferior derecha", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 144, 16,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Borde horizontal superior", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 144, 32,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Borde horizontal inferior", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 144, 64,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Borde vertical izquierdo", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 128, 48,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Borde vertical derecho", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 160, 48,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Esquina superior izquierda", ground,
-		   TilesetType::FarmGround, GroundType::Ground,
-		   TileLayer::Overlay, 128, 32, SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Esquina superior derecha", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 160, 32,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Esquina inferior izquierda", ground,
-		   TilesetType::FarmGround, GroundType::Ground,
-		   TileLayer::Overlay, 128, 64, SPRITE_WIDTH, SPRITE_HEIGHT);
-	createTile("Esquina inferior derecha", ground, TilesetType::FarmGround,
-		   GroundType::Ground, TileLayer::Overlay, 160, 64,
-		   SPRITE_WIDTH, SPRITE_HEIGHT);
-}
-
-void OptionsPanel::showFarmObjectOptions()
-{
-}
-
-void OptionsPanel::showFarmStructsOptions()
-{
-	const QPixmap &cabins = assetsManager.getPixMap(
-		AssetPaths::Farm::Environment::TilesetsCabins);
-	int num_cabin = 1;
-	for (int i = 0; i < 240; i += 80) {
-		for (int j = 0; j < 784; j += 112) {
-			createTile(QString("Cabaña %1").arg(num_cabin), cabins,
-				   TilesetType::Cabins, GroundType::Ground,
-				   TileLayer::Entity, i, j, CABIN_WIDTH,
-				   CABIN_HEIGHT);
-			num_cabin++;
-		}
+	clear();
+	for (const TileOption &option : options) {
+		addTileOption(option);
 	}
+	optionsLayout->addStretch();
 }
 
 void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
@@ -161,30 +68,67 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 	switch (type) {
 	case MapType::Farm:
 		if (category == "Terreno") {
-			showFarmGroundOptions();
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Ground));
 		} else if (category == "Objetos") {
-			// cultivos, arbustos, arboles
-
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		} else if (category == "Estructuras") {
-			// cabañas, casas, etc
-			showFarmStructsOptions();
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Structure));
 		} else {
-			// decoracion
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::HomeInterior:
-		// pisos y paredes, objetos, decoracion
+		if (category == "Pisos y paredes") {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::FloorAndWall));
+		} else if (category == "Objetos") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
+		} else {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
+		}
 		break;
 	case MapType::Town:
-		// terreno, estructuras, objetos, decoracion
+		if (category == "Terreno") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Ground));
+		} else if (category == "Objetos") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
+		} else if (category == "Estructuras") {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Structure));
+		} else {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
+		}
 		break;
 	case MapType::Cavern:
-		// pisos y paredes, trampas, minerales, objetos, entradas y salidas
+		if (category == "Pisos y paredes") {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::FloorAndWall));
+		} else if (category == "Trampas") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Trap));
+		} else if (category == "Minerales") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Mineral));
+		} else if (category == "Entradas y salidas") {
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::EntranceAndExit));
+		} else {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
+		}
 		break;
 	default:
 		break;
 	}
-	optionsLayout->addStretch();
 }
 
 void OptionsPanel::showCategories(const QStringList &categories)

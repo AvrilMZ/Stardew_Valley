@@ -1,0 +1,95 @@
+#ifndef MATCHES_MONITOR_H
+#define MATCHES_MONITOR_H
+
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "common/queue.h"
+#include "server/core/types.h"
+#include "server/domain/config/game_data.h"
+#include "server/domain/config/game_config.h"
+#include "server/infrastructure/game/match.h"
+#include "server/infrastructure/game/match_info.h"
+#include "server/application/item/item_registry.h"
+#include "server/infrastructure/network/server_protocol.h"
+#include "server/infrastructure/network/client_handler/player_handle.h"
+
+namespace infrastructure::game
+{
+
+struct MatchNotFound : public std::runtime_error {
+	MatchNotFound()
+		: std::runtime_error("Match not found")
+	{
+	}
+};
+
+class MatchesMonitor {
+    private:
+	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
+	using PlayerHandle = infrastructure::net::PlayerHandle;
+
+	std::mutex mtx;
+	std::unordered_map<core::MatchId, Match> matches;
+	core::MatchId next_id{ 0 };
+	// TODO: Ver si se genera un código más seguro
+
+	// Data necesaria para crear una partida
+	const domain::config::GameConfig &config;
+	const domain::config::GameData &game_data;
+	const application::item::ItemRegistry &items;
+
+	core::MatchId generate_id();
+
+	/**
+     * @brief Crea una nueva partida a partir del nombre ingresado por el
+     * usuario, generando un id a la misma.
+     * 
+     * @return Devuelve una referencia a la partida creada. 
+     */
+	Match &create_match(const std::string &name);
+
+	/**
+     * @brief Busca en el map de partidas, la partida asociada al id recibido.
+     * 
+     * @return Devuelve una referencia a la partida buscada.
+	 * @throws MatchNotFound si no existe la partida buscada.
+     */
+	Match &find_match(core::MatchId match_id);
+
+    public:
+	MatchesMonitor(const domain::config::GameConfig &config,
+		       const domain::config::GameData &game_data,
+		       const application::item::ItemRegistry &items);
+
+	/**
+     * @brief Crea una nueva partida, la inicializa y une al creador a la misma,
+     * agregando su queue asociada al monitor de clientes de la partida.
+     * 
+     * @return Devuelve una referencia a la partida creada.
+     */
+	Match &create_and_join(const std::string &name,
+			       const PlayerHandle &player_handle);
+
+	/**
+     * @brief Une al usuario solicitante a una partida ya existente
+     * a partir del id (código de invitación) de la partida.
+     * 
+     * @return Devuelve una referencia a la partida a la que se unió.
+     */
+	Match &join(core::MatchId match_id, const PlayerHandle &player_handle);
+
+	/**
+     * @brief Devuelve un listado de la información asociada a las
+     * partidas existentes (id y nombre).
+     */
+	std::vector<MatchInfo> list();
+};
+
+} // namespace infrastructure::game
+
+#endif // MATCHES_MONITOR_H

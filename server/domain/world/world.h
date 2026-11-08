@@ -23,9 +23,12 @@ class World {
 	explicit World(double move_speed_tiles_per_second = 4.0);
 
 	/**
-	 * @brief Agrega un mapa al mundo o reemplaza el mapa con el mismo ID.
+	 * @brief Transfiere al mundo la propiedad de un mapa.
+	 *
+	 * Si ya existe un mapa con el mismo identificador, lo reemplaza.
 	 *
 	 * @param map Mapa cuya propiedad se transfiere al mundo.
+	 * @pre map no es nullptr.
 	 */
 	void add_map(std::unique_ptr<Map> map);
 
@@ -53,6 +56,27 @@ class World {
 	[[nodiscard]] std::size_t map_count() const noexcept;
 
 	/**
+	 * @brief Obtiene punteros a todos los mapas registrados en el mundo.
+	 *
+	 * Devuelve una copia de los punteros almacenados internamente.
+	 * Los punteros no transfieren la propiedad de los mapas.
+	 *
+	 * @return Vector de punteros modificables a los mapas registrados.
+	 */
+	[[nodiscard]] std::vector<Map*> all_maps();
+
+	/**
+	 * @brief Obtiene punteros constantes a todos los mapas registrados
+	 * en el mundo.
+	 *
+	 * Devuelve una copia de los punteros almacenados internamente.
+	 * Los punteros no transfieren la propiedad de los mapas.
+	 *
+	 * @return Vector de punteros constantes a los mapas registrados.
+	 */
+	[[nodiscard]] std::vector<const Map*> all_maps() const;
+
+	/**
 	 * @brief Comprueba si una posición corresponde a un tile transitable.
 	 *
 	 * @param position Mapa y coordenadas que se quieren comprobar.
@@ -62,14 +86,17 @@ class World {
 	is_walkable(const MapPosition &position) const noexcept;
 
 	/**
-	 * @brief Agrega un jugador en su punto de aparición.
+	 * @brief Agrega un jugador al mundo.
+	 *
+	 * Si ya existe un jugador con ese identificador, devuelve el existente.
+	 * De lo contrario, lo crea en la primera posición de aparición disponible.
 	 *
 	 * @param id Identificador del jugador.
 	 * @param name Nombre del jugador.
-	 * @return Puntero al jugador existente o agregado; `nullptr` si no hay
-	 * un punto de aparición disponible.
+	 * @return Puntero al jugador creado o existente; nullptr si no hay una
+	 * posición de aparición disponible.
 	 */
-	[[nodiscard]] player::Player *add_player(core::PlayerId id,
+	[[nodiscard]] player::Player* add_player(core::PlayerId id,
 						 std::string_view name);
 
 	/**
@@ -127,11 +154,12 @@ class World {
 	 */
 	void update(std::chrono::duration<double> dt);
 
-    private:
-	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
-		players_;
-	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
-	// Avance pendiente de cada jugador, en unidades (menos de una unidad).
+	World(const World &) = delete;
+	World &operator=(const World &) = delete;
+
+private:
+	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player>> players_;
+	std::unordered_map<core::MapId, std::unique_ptr<Map>> maps_;
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
 
@@ -147,23 +175,16 @@ class World {
 			 const math::Coordinate &units) const noexcept;
 
 	/**
-	 * @brief Busca primero el punto de aparición del jugador y luego uno por defecto.
+	 * @brief Busca una posición de aparición para un jugador.
+	 *
+	 * Primero busca una posición asociada a su cama y luego una posición
+	 * predeterminada en alguno de los mapas.
 	 *
 	 * @param id Identificador del jugador.
-	 * @return Posición de aparición disponible o `std::nullopt` si no hay ninguna.
+	 * @return La posición encontrada o std::nullopt si ningún mapa ofrece una.
 	 */
 	[[nodiscard]] std::optional<MapPosition>
 	find_spawn_for(core::PlayerId id) const;
-
-	/**
-	 * @brief Convierte una dirección en el desplazamiento de un tile.
-	 *
-	 * @param direction Dirección del movimiento.
-	 * @return Desplazamiento en coordenadas; cero si la dirección no coincide
-	 * con una dirección conocida.
-	 */
-	[[nodiscard]] static math::Coordinate
-	direction_offset(core::Direction direction) noexcept;
 };
 } // namespace domain::world
 

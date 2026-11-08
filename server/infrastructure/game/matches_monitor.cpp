@@ -11,10 +11,12 @@ namespace infrastructure::game
 
 MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
 			       const domain::config::GameData &game_data,
-			       const application::item::ItemRegistry &items)
+			       const application::item::ItemRegistry &items,
+			       const application::farming::CropRegistry &crops)
 	: config(config)
 	, game_data(game_data)
 	, items(items)
+	, crops(crops)
 {
 }
 
@@ -32,8 +34,8 @@ Match &MatchesMonitor::create_match(const std::string &name)
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
-	matches.try_emplace(id, MatchInfo{ id, name, MatchMode::SINGLE_PLAYER },
-			    config, game_data, items);
+	matches.try_emplace(id, MatchInfo{ id, name, MatchMode::SINGLE_PLAYER }, config, game_data,
+			    items, crops);
 	return matches.at(id);
 }
 

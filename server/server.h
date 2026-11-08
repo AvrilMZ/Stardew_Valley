@@ -1,6 +1,7 @@
 #ifndef SERVER_H
 #define SERVER_H
 
+#include "server/application/farming/crop_registry.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/network/acceptor.h"
@@ -11,6 +12,7 @@ class Server {
     private:
 	domain::config::GameData game_data;
 	application::item::ItemRegistry items;
+	application::farming::CropRegistry crops;
 	infrastructure::game::MatchesMonitor matches_monitor;
 	infrastructure::net::Acceptor acceptor;
 
@@ -19,6 +21,9 @@ class Server {
 	       domain::config::GameData loaded_game_data);
 
 	void run();
+
+	Server(const Server &) = delete;
+	Server &operator=(const Server &) = delete;
 };
 
 #endif // SERVER_H

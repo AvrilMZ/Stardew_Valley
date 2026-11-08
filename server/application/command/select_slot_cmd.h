@@ -15,14 +15,17 @@ namespace application::command
 {
 class SelectSlotCommand final : public ICommand {
     public:
-	SelectSlotCommand(inventory::InventoryService &inventory,
-			  core::PlayerId id, std::size_t slot);
+	SelectSlotCommand(core::PlayerId id, inventory::InventoryService &inventory,
+			  std::size_t slot);
 
 	void execute() override;
 
+	SelectSlotCommand(const SelectSlotCommand &) = delete;
+	SelectSlotCommand &operator=(const SelectSlotCommand &) = delete;
+
     private:
-	inventory::InventoryService &inventory_;
 	core::PlayerId id_;
+	inventory::InventoryService &inventory_;
 	std::size_t slot_;
 };
 } // namespace application::command

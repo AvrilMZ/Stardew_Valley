@@ -22,12 +22,12 @@ class PlayerManager final : public ports::IPlayerManager {
 	domain::player::Player *find(core::PlayerId id) override;
 	std::vector<domain::player::Player *> all() override;
 
-    private:
-	void place_starting_bed(domain::player::Player &player);
+	PlayerManager(const PlayerManager &) = delete;
+	PlayerManager &operator=(const PlayerManager &) = delete;
 
+    private:
 	domain::world::World &world_;
 	PlayerInitializer &initializer_;
-	core::PlaceableId next_placeable_id_{ 1 };
 };
 } // namespace application::player
 

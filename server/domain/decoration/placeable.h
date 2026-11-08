@@ -22,6 +22,9 @@ class Placeable : public capabilities::ILocatable {
 
 	void set_position(world::MapPosition position) override;
 
+	Placeable(const Placeable &) = delete;
+	Placeable &operator=(const Placeable &) = delete;
+
     private:
 	core::PlaceableId id_;
 	core::ItemId type_;

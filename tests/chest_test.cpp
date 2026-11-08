@@ -53,7 +53,7 @@ TEST(ChestTest, WorksAsAContainerForThePlayerInventory)
 	InventoryService service{ players, items };
 	Chest chest{ core::PlaceableId{ 1 }, domain::world::MapPosition{}, 2 };
 
-	(void)service.add_item(player.get_id(), item, 7);
+	(void)service.add_item(player.get_id(), item, 7, Quality::BASE);
 
 	EXPECT_EQ(service.store_item(player.get_id(), 0, chest, 3), 3);
 	EXPECT_EQ(player.get_inventory().count(item), 4);

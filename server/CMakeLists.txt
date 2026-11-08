@@ -7,6 +7,8 @@ target_sources(sv_server
 	application/command/select_slot_cmd.cpp
 	application/command/move_item_cmd.cpp
 	application/command/use_item_cmd.cpp
+	application/farming/crop_registry.cpp
+	application/farming/farm_service.cpp
 	application/day/day_service.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
@@ -16,6 +18,8 @@ target_sources(sv_server
 	domain/decoration/bed.cpp
 	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
+	domain/farming/crop.cpp
+	domain/farming/quality_utils.cpp
 	domain/inventory/inventory.cpp
 	domain/inventory/inventory_slot.cpp
 	domain/player/player.cpp
@@ -47,6 +51,8 @@ target_sources(sv_server
 	application/command/select_slot_cmd.h
 	application/command/move_item_cmd.h
 	application/command/use_item_cmd.h
+	application/farming/crop_registry.h
+	application/farming/farm_service.h
 	application/day/day_service.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
@@ -68,6 +74,8 @@ target_sources(sv_server
 	domain/decoration/bed.h
 	domain/decoration/chest.h
 	domain/decoration/placeable.h
+	domain/farming/crop.h
+    domain/farming/quality_utils.h
 	domain/world/map.h
 	domain/world/map_position.h
 	domain/world/tile.h

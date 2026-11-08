@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/queue.h"
+#include "server/application/farming/crop_registry.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/config/game_config.h"
@@ -42,6 +43,7 @@ class MatchesMonitor {
 	const domain::config::GameConfig &config;
 	const domain::config::GameData &game_data;
 	const application::item::ItemRegistry &items;
+	const application::farming::CropRegistry &crops;
 
 	core::MatchId generate_id();
 
@@ -65,7 +67,8 @@ class MatchesMonitor {
     public:
 	MatchesMonitor(const domain::config::GameConfig &config,
 		       const domain::config::GameData &game_data,
-		       const application::item::ItemRegistry &items);
+		       const application::item::ItemRegistry &items,
+		       const application::farming::CropRegistry &crops);
 
 	/**
      * @brief Crea una nueva partida, la inicializa y une al creador a la misma,

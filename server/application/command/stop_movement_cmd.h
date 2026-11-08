@@ -15,6 +15,9 @@ class StopMovementCommand final : public ICommand {
 
 	void execute() override;
 
+	StopMovementCommand(const StopMovementCommand &) = delete;
+	StopMovementCommand &operator=(const StopMovementCommand &) = delete;
+
     private:
 	ports::IPlayerManager &players_;
 	core::PlayerId id_;

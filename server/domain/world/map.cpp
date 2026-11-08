@@ -6,24 +6,25 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace domain::world
 {
 Map::Map(const core::MapId &id, const std::string &name, const int width,
-	 const int height)
+	 const int height, const MapType type)
 	: id_(id)
 	, name_(name)
 	, width_(width)
 	, height_(height)
-	, tiles_(width > 0 && height > 0 ?
-			 static_cast<std::size_t>(width) *
-				 static_cast<std::size_t>(height) :
-			 0)
+	, type_(type)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
 			"Las dimensiones del mapa deben ser mayores que cero");
 	}
+
+	tiles_.resize(static_cast<std::size_t>(width) *
+		      static_cast<std::size_t>(height));
 }
 
 core::MapId Map::get_id() const noexcept
@@ -46,6 +47,16 @@ int Map::get_height() const noexcept
 	return height_;
 }
 
+MapType Map::get_type() const noexcept
+{
+	return type_;
+}
+
+bool Map::is_farm() const noexcept
+{
+	return type_ == MapType::Farm;
+}
+
 bool Map::in_bounds(const math::Coordinate c) const noexcept
 {
 	return c.x >= 0 && c.x < width_ && c.y >= 0 && c.y < height_;
@@ -61,8 +72,128 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
-	const auto *t = tile_at(c);
+	const Tile *t = tile_at(c);
 	return t != nullptr && t->properties.walkable;
+}
+
+bool Map::can_till(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return is_farm() && t != nullptr && t->properties.tillable &&
+	       !t->tilled && !t->crop.has_value();
+}
+
+bool Map::till(const math::Coordinate c) noexcept
+{
+	if (!can_till(c)) {
+		return false;
+	}
+
+	Tile &tile = tiles_[index(c)];
+	tile.tilled = true;
+	tile.properties.tillable = false;
+	tile.properties.plantable = true;
+	return true;
+}
+
+bool Map::is_tilled(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return t != nullptr && t->tilled;
+}
+
+bool Map::can_plant(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return t != nullptr && t->tilled && t->properties.plantable &&
+	       !t->crop.has_value();
+}
+
+bool Map::plant(const math::Coordinate c, farming::Crop crop)
+{
+	if (!can_plant(c)) {
+		return false;
+	}
+
+	tiles_[index(c)].crop = std::move(crop);
+	return true;
+}
+
+farming::Crop *Map::crop_at(const math::Coordinate c) noexcept
+{
+	if (!in_bounds(c)) {
+		return nullptr;
+	}
+
+	std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
+	if (crop.has_value()) {
+		return &*crop;
+	}
+	return nullptr;
+}
+
+const farming::Crop *Map::crop_at(const math::Coordinate c) const noexcept
+{
+	if (!in_bounds(c)) {
+		return nullptr;
+	}
+
+	const std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
+	if (crop.has_value()) {
+		return &*crop;
+	}
+	return nullptr;
+}
+
+bool Map::water(const math::Coordinate c) noexcept
+{
+	farming::Crop *crop = crop_at(c);
+	if (crop == nullptr) {
+		return false;
+	}
+	return crop->water();
+}
+
+std::optional<farming::HarvestResult>
+Map::harvest(const math::Coordinate c, const double luck) noexcept
+{
+	farming::Crop *crop = crop_at(c);
+	if (crop == nullptr) {
+		return std::nullopt;
+	}
+
+	std::optional<farming::HarvestResult> result = crop->harvest(luck);
+	if (!result) {
+		return std::nullopt;
+	}
+
+	if (!result->regenerates) {
+		tiles_[index(c)].crop.reset();
+	}
+	return result;
+}
+
+void Map::advance_crops() noexcept
+{
+	for (Tile &tile : tiles_) {
+		if (tile.crop.has_value()) {
+			tile.crop->advance_day();
+		}
+	}
+}
+
+std::vector<math::Coordinate> Map::crop_positions() const
+{
+	std::vector<math::Coordinate> positions;
+	for (int y = 0; y < height_; ++y) {
+		for (int x = 0; x < width_; ++x) {
+			const math::Coordinate coordinate{ x, y };
+			if (tiles_[index(coordinate)].crop.has_value()) {
+				positions.push_back(coordinate);
+			}
+		}
+	}
+	return positions;
 }
 
 void Map::set_tile(const math::Coordinate c, const Tile t)
@@ -79,7 +210,7 @@ bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 		return false;
 	}
 
-	const auto id = placeable->get_id();
+	const core::PlaceableId id = placeable->get_id();
 	if (placeables_.find(id) != placeables_.end()) {
 		return false;
 	}
@@ -90,15 +221,27 @@ bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 
 decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 {
-	const auto it = placeables_.find(id);
-	return it == placeables_.end() ? nullptr : it->second.get();
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator it =
+		placeables_.find(id);
+	if (it == placeables_.end()) {
+		return nullptr;
+	}
+	return it->second.get();
 }
 
 const decoration::Placeable *
 Map::find_placeable(const core::PlaceableId id) const noexcept
 {
-	const auto it = placeables_.find(id);
-	return it == placeables_.end() ? nullptr : it->second.get();
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::const_iterator it =
+		placeables_.find(id);
+	if (it == placeables_.end()) {
+		return nullptr;
+	}
+	return it->second.get();
 }
 
 std::size_t Map::placeable_count() const noexcept
@@ -109,7 +252,10 @@ std::size_t Map::placeable_count() const noexcept
 bool Map::assign_bed(const core::PlayerId player_id,
 		     const core::PlaceableId bed_id)
 {
-	const auto it = placeables_.find(bed_id);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator it =
+		placeables_.find(bed_id);
 	if (it == placeables_.end() || dynamic_cast<const decoration::Bed *>(
 					       it->second.get()) == nullptr) {
 		return false;
@@ -121,12 +267,17 @@ bool Map::assign_bed(const core::PlayerId player_id,
 
 decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
+	const std::unordered_map<core::PlayerId,
+				 core::PlaceableId>::iterator bed_it =
+		bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const auto placeable_it = placeables_.find(bed_it->second);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::iterator placeable_it =
+		placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}
@@ -136,12 +287,17 @@ decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 const decoration::Bed *
 Map::find_bed(const core::PlayerId player_id) const noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
+	const std::unordered_map<core::PlayerId,
+				 core::PlaceableId>::const_iterator bed_it =
+		bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const auto placeable_it = placeables_.find(bed_it->second);
+	const std::unordered_map<
+		core::PlaceableId,
+		std::unique_ptr<decoration::Placeable>>::const_iterator placeable_it =
+		placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}
@@ -152,7 +308,7 @@ Map::find_bed(const core::PlayerId player_id) const noexcept
 std::optional<math::Coordinate>
 Map::get_spawn_position(const core::PlayerId id) const noexcept
 {
-	const auto *bed = find_bed(id);
+	const decoration::Bed *bed = find_bed(id);
 	if (bed == nullptr) {
 		return std::nullopt;
 	}

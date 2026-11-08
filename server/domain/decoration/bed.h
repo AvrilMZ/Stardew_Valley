@@ -20,6 +20,9 @@ class Bed : public Placeable, public capabilities::ISleepable {
 	[[nodiscard]] math::Coordinate get_spawn_position() const noexcept;
 	void sleep(player::Player &player) override;
 
+	Bed(const Bed &) = delete;
+	Bed &operator=(const Bed &) = delete;
+
     private:
 	math::Coordinate spawn_position_;
 	core::PlayerId owner_;

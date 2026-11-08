@@ -10,6 +10,7 @@
 #include "common/thread.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
+#include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
@@ -35,10 +36,11 @@ class GameLoop : public Thread {
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
 	application::ports::IPlayerManager &players_;
+	application::inventory::InventoryService inventory_service_;
+	application::farming::FarmService farm_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
-	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
 	/**
@@ -53,7 +55,7 @@ class GameLoop : public Thread {
 
 	/**
 	 * @brief Envía el nuevo estado del inventario a un jugador específico.
-	 * 
+	 *
 	 * Vuelve a establecer el flag 'changed_' del inventario en false.
 	 */
 	void send_inventory_update(Player &player);
@@ -66,7 +68,7 @@ class GameLoop : public Thread {
 
 	/**
 	 * @brief Envía las estadísticas actualizadas a un jugador específico.
-	 * 
+	 *
 	 * Vuelve a establecer el flag 'stats_changed_' del jugador en false.
 	 */
 	void send_player_stats_update(Player &player);
@@ -82,8 +84,11 @@ class GameLoop : public Thread {
 		 domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
-		 double game_minutes_per_real_second, uint32_t tick_rate,
-		 int action_energy_cost = 0);
+		 const application::farming::CropRegistry &crops,
+		 double game_minutes_per_real_second,
+		 uint32_t tick_rate,
+		 int action_energy_cost = 0,
+		 const domain::config::GameConfig *config = nullptr);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego
@@ -104,6 +109,9 @@ class GameLoop : public Thread {
 	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
 	 */
 	application::time::TimeEvents &time_events() noexcept;
+
+	GameLoop(const GameLoop &) = delete;
+	GameLoop &operator=(const GameLoop &) = delete;
 };
 } // namespace infrastructure::game
 

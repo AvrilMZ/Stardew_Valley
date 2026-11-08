@@ -21,10 +21,12 @@ int main(int argc, char *argv[])
 
 	try {
 		infrastructure::config::TomlConfigLoader loader;
-		const auto config = loader.load(CONFIG_PATH);
+		const domain::config::GameConfig config =
+			loader.load(CONFIG_PATH);
 
 		infrastructure::config::TomlGameDataLoader game_data_loader;
-		auto game_data = game_data_loader.load(GAME_DATA_PATH);
+		domain::config::GameData game_data =
+			game_data_loader.load(GAME_DATA_PATH);
 
 		Server server(argv[SERVNAME_INDEX], config,
 			      std::move(game_data));

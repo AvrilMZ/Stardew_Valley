@@ -23,6 +23,9 @@ class Chest : public Placeable, public capabilities::IContainer {
 	[[nodiscard]] const inventory::Inventory &
 	get_inventory() const noexcept override;
 
+	Chest(const Chest &) = delete;
+	Chest &operator=(const Chest &) = delete;
+
     private:
 	inventory::Inventory inventory_;
 };

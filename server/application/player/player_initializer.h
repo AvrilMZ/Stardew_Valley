@@ -34,6 +34,9 @@ class PlayerInitializer final {
 	 */
 	void initialize(domain::player::Player &player);
 
+	PlayerInitializer(const PlayerInitializer &) = delete;
+	PlayerInitializer &operator=(const PlayerInitializer &) = delete;
+
     private:
 	const item::ItemRegistry &items_;
 	std::vector<core::ItemId> starting_items_;

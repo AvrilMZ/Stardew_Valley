@@ -15,14 +15,17 @@ namespace application::command
 {
 class MoveItemCommand final : public ICommand {
     public:
-	MoveItemCommand(inventory::InventoryService &inventory,
-			core::PlayerId id, std::size_t from, std::size_t to);
+	MoveItemCommand(core::PlayerId id, inventory::InventoryService &inventory,
+			std::size_t from, std::size_t to);
 
 	void execute() override;
 
+	MoveItemCommand(const MoveItemCommand &) = delete;
+	MoveItemCommand &operator=(const MoveItemCommand &) = delete;
+
     private:
-	inventory::InventoryService &inventory_;
 	core::PlayerId id_;
+	inventory::InventoryService &inventory_;
 	std::size_t from_;
 	std::size_t to_;
 };

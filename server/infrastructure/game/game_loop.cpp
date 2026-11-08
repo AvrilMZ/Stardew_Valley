@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "common/quality.h"
@@ -10,6 +9,7 @@
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
@@ -52,8 +52,7 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
 		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate,
-		   const int action_energy_cost,
+		   const uint32_t tick_rate, const int action_energy_cost,
 		   const domain::config::GameConfig *config)
 	: monitor(monitor)
 	, match_requests()
@@ -76,22 +75,20 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, &farm_service_);
-	time_events_.on_day_changed(
-		[this](const application::time::DayChanged &) {
-			const std::vector<application::farming::WateringNotice>
-				notices = farm_service_.advance_day();
-			if (notices.empty()) {
-				return;
-			}
+	time_events_.on_day_changed([this](const application::time::DayChanged
+						   &) {
+		const std::vector<application::farming::WateringNotice> notices =
+			farm_service_.advance_day();
+		if (notices.empty()) {
+			return;
+		}
 
-			this->monitor.broadcast(
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Granja",
-					"Hay " +
-						std::to_string(notices.size()) +
-						" cultivo(s) que necesitan riego."));
-		});
+		this->monitor.broadcast(
+			std::make_shared<Protocol::Server::Message::ChatUpdate>(
+				"Granja",
+				"Hay " + std::to_string(notices.size()) +
+					" cultivo(s) que necesitan riego."));
+	});
 }
 
 void GameLoop::run()
@@ -154,6 +151,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	domain::time::GameTime sv_game_time = time_service_.now();
 	GameTime game_time{ sv_game_time.day,
@@ -162,16 +160,15 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 	std::vector<PlayerState> player_states;
 	for (const domain::player::Player *player : players_.all()) {
-		core::Direction serv_dir =
-			player->get_movement().direction;
+		core::Direction serv_dir = player->get_movement().direction;
 		PlayerState player_state{ player->get_id().value(),
 					  player->get_units(),
 					  to_protocol_direction(serv_dir),
 					  player->get_movement().is_moving };
 		player_states.push_back(player_state);
 	}
-	monitor.broadcast(
-		std::make_shared<WorldSnapshot>(game_time, player_states));
+	monitor.broadcast(std::make_shared<WorldSnapshot>(
+		game_time, player_states, std::vector<TilledTile>{}));
 }
 
 void GameLoop::send_inventory_update(Player &player)
@@ -185,9 +182,8 @@ void GameLoop::send_inventory_update(Player &player)
 	std::vector<ItemSlot> inventory;
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
-		inventory.push_back(ItemSlot{
-			slot.id.value(), slot.quantity, slot.quality
-		});
+		inventory.push_back(ItemSlot{ slot.id.value(), slot.quantity,
+					      slot.quality });
 	}
 
 	player_inv.set_changed(false);

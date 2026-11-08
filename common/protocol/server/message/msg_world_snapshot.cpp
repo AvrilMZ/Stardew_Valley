@@ -7,10 +7,12 @@ namespace Protocol::Server::Message
 {
 
 WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
-			     const std::vector<DTO::PlayerState> &players)
+			     const std::vector<DTO::PlayerState> &players,
+			     const std::vector<DTO::TilledTile> &tilled_tiles)
 	: IMessage(Opcode::WORLD_SNAPSHOT)
 	, game_time(game_time)
 	, match_players(players)
+	, tilled_tiles(tilled_tiles)
 {
 }
 
@@ -20,10 +22,16 @@ std::vector<uint8_t> WorldSnapshot::serialize() const
 	// game time
 	game_time.serialize(buffer);
 	// players
-	uint32_t cant_players = static_cast<uint32_t>(match_players.size());
-	Protocol::Helpers::add_uint32_to_buffer(buffer, cant_players);
+	uint32_t players_sz = static_cast<uint32_t>(match_players.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, players_sz);
 	for (const DTO::PlayerState &player : match_players) {
 		player.serialize(buffer);
+	}
+	// tilled tiles
+	uint32_t tiles_sz = static_cast<uint32_t>(tilled_tiles.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, tiles_sz);
+	for (const DTO::TilledTile &tilled_tile : tilled_tiles) {
+		tilled_tile.serialize(buffer);
 	}
 	return buffer;
 }
@@ -33,12 +41,24 @@ std::unique_ptr<WorldSnapshot> WorldSnapshot::deserialize(Socket &skt)
 	// game time
 	DTO::GameTime game_time = DTO::GameTime::deserialize(skt);
 	// players
-	uint32_t cant_players = Protocol::Helpers::recv_uint32(skt);
+	uint32_t players_sz = Protocol::Helpers::recv_uint32(skt);
 	std::vector<DTO::PlayerState> match_players;
-	for (uint32_t i = 0; i < cant_players; i++) {
+	for (uint32_t i = 0; i < players_sz; i++) {
 		match_players.push_back(DTO::PlayerState::deserialize(skt));
 	}
-	return std::make_unique<WorldSnapshot>(game_time, match_players);
+	// tilled tiles
+	uint32_t tiles_sz = Protocol::Helpers::recv_uint32(skt);
+	std::vector<DTO::TilledTile> tilled_tiles;
+	for (uint32_t i = 0; i < tiles_sz; i++) {
+		tilled_tiles.push_back(DTO::TilledTile::deserialize(skt));
+	}
+	return std::make_unique<WorldSnapshot>(game_time, match_players,
+					       tilled_tiles);
+}
+
+const DTO::GameTime &WorldSnapshot::get_game_time() const
+{
+	return game_time;
 }
 
 const std::vector<DTO::PlayerState> &WorldSnapshot::get_players() const
@@ -46,9 +66,9 @@ const std::vector<DTO::PlayerState> &WorldSnapshot::get_players() const
 	return match_players;
 }
 
-const DTO::GameTime &WorldSnapshot::get_game_time() const
+const std::vector<DTO::TilledTile> &WorldSnapshot::get_tilled_tiles() const
 {
-	return game_time;
+	return tilled_tiles;
 }
 
 } // namespace Protocol::Server::Message

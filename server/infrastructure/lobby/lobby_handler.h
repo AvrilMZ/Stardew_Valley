@@ -23,6 +23,8 @@ class LobbyHandler {
 
 	/**
 	 * @brief Crea una partida con el nombre recibido y une al cliente.
+	 * Pushea a la queue del cliente un mensaje JoinMatchResult indicando
+	 * la creación exitosa de la partida.
 	 *
 	 * @return Devuelve los recursos necesarios para comunicarse con la
      * partida creada.
@@ -31,10 +33,17 @@ class LobbyHandler {
 
 	/**
 	 * @brief Une al cliente a la partida con el código ingresado.
-	 *
+	 * Pushea a la queue del cliente un mensaje JoinMatchResult indicando
+	 * el resultado de la acción:
+	 * - JoinMatchStatus::OK : fue posible.
+	 * - JoinMatchStatus::MATCH_NOT_FOUND si el código era inválido.
+	 * - JoinMatchStatus::MATCH_FULL si la partida ya estaba completa.
+	 * 
 	 * @return Devuelve los recursos necesarios para comunicarse con
-     * la partida creada.
-	 * @throws MatchNotFound si no existe una partida con ese código.
+     * la partida a la que se unió. Si la acción no pudo efectuarse (ya
+	 * sea porque el código ingresado era inválido o porque la partida
+	 * ya cumplía con el máximo de jugadores), los recursos se devuelven
+	 * en nullptr.
 	 */
 	MatchHandle join(core::MatchId match_id);
 };

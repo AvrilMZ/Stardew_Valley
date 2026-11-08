@@ -4,10 +4,15 @@
 #include <string>
 #include <vector>
 
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "server/core/types.h"
 
+using Protocol::Client::Message::Lobby::CreateMatch;
+using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
@@ -20,7 +25,48 @@ LobbyHandler::LobbyHandler(
 	const infrastructure::net::PlayerHandle &player_handle)
 	: matches(matches_monitor)
 	, player(player_handle)
+	, handlers{
+		{ Opcode::CREATE_MATCH,
+		  [this](const ClientMsg &msg) { return handle_create(msg); } },
+		{ Opcode::JOIN_MATCH,
+		  [this](const ClientMsg &msg) { return handle_join(msg); } },
+		{ Opcode::LIST_MATCHES,
+		  [this](const ClientMsg &msg) { return handle_list(msg); } },
+	}
 {
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_message(const ClientMsg &msg)
+{
+	auto it = handlers.find(msg.get_opcode());
+	if (it == handlers.end()) {
+		return MatchHandle{};
+	}
+	return it->second(msg);
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
+{
+	const auto *create_msg = dynamic_cast<const CreateMatch *>(&msg);
+	if (create_msg == nullptr) {
+		return MatchHandle{};
+	}
+	return create(create_msg->get_name());
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
+{
+	const auto *join_msg = dynamic_cast<const JoinMatch *>(&msg);
+	if (join_msg == nullptr) {
+		return MatchHandle{};
+	}
+	return join(core::MatchId{ join_msg->get_code() });
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
+{
+	list_matches();
+	return MatchHandle{};
 }
 
 LobbyHandler::MatchHandle LobbyHandler::create(const std::string &name)

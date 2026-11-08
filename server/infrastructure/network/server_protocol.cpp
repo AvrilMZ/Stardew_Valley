@@ -17,6 +17,9 @@
 #include "common/protocol/client/message/msg_move_item.h"
 #include "common/protocol/client/message/msg_select_slot.h"
 #include "common/protocol/client/message/msg_use_item.h"
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
+#include "common/protocol/client/message/lobby/msg_list_matches.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -27,6 +30,9 @@ using Protocol::Client::Message::Interact;
 using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::SelectSlot;
 using Protocol::Client::Message::UseItem;
+using Protocol::Client::Message::Lobby::CreateMatch;
+using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Client::Message::Lobby::ListMatches;
 
 namespace infrastructure::net
 {
@@ -34,6 +40,11 @@ namespace infrastructure::net
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
+		  // Lobby
+		  { ClientOpcode::CREATE_MATCH, CreateMatch::deserialize },
+		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
+		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },
+		  // Game
 		  { ClientOpcode::DAY_OK, DayOK::deserialize },
 		  { ClientOpcode::MOVE, Move::deserialize },
 		  { ClientOpcode::STOP_MOVE, StopMove::deserialize },

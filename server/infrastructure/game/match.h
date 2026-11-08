@@ -17,7 +17,7 @@ namespace infrastructure::game
 
 class Match {
     private:
-	const MatchInfo info;
+	MatchInfo info;
 	infrastructure::net::ClientsMonitor clients_monitor;
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
@@ -40,6 +40,9 @@ class Match {
 	infrastructure::net::ClientsMonitor &get_clients_monitor();
 
 	Queue<application::ClientRequest> &get_requests_queue();
+
+	// Función llamada sólo con mutex por el monitor de partidas
+	void set_multiplayer_mode();
 };
 
 } // namespace infrastructure::game

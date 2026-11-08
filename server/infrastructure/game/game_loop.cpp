@@ -10,6 +10,7 @@
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -60,7 +61,7 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
 	, players_(players)
-	, inventory_service_(players_, items)
+	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -74,7 +75,7 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 		command_handler_, inventory_service_, &farm_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world);
+					       world, &farm_service_);
 	time_events_.on_day_changed(
 		[this](const application::time::DayChanged &) {
 			const std::vector<application::farming::WateringNotice>

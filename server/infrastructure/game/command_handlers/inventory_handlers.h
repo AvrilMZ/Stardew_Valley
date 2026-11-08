@@ -36,10 +36,6 @@ class InventoryHandlers final {
 	handle_use_item(const application::ClientRequest &request,
 			application::inventory::InventoryService &inventory,
 			application::farming::FarmService *farm);
-
-	static void
-	handle_interact(const application::ClientRequest &request,
-			application::farming::FarmService *farm);
 };
 } // namespace infrastructure::game
 

@@ -43,7 +43,7 @@ class InventoryService {
 	[[nodiscard]] std::uint16_t add_item(core::PlayerId player_id,
 					     const core::ItemId &item_id,
 					     std::uint16_t quantity,
-					     Quality quality);
+					     Quality quality = Quality::BASE);
 
 	/**
 	 * @brief Quita unidades de un slot.

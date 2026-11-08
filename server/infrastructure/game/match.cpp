@@ -23,7 +23,8 @@ namespace infrastructure::game
 
 Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	     const domain::config::GameData &game_data,
-	     const application::item::ItemRegistry &items)
+	     const application::item::ItemRegistry &items,
+	     const application::farming::CropRegistry &crops)
 	: info(info)
 	, clients_monitor()
 	, world(config.player.move_speed_tiles_per_second)
@@ -36,9 +37,10 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .energy = config.player.initial_energy,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
-	, loop(clients_monitor, world, players, items,
+	, loop(clients_monitor, world, players, items, crops,
 	       config.time.game_minutes_per_real_second(),
-	       config.game.tick_rate, config.player.action_energy_cost)
+	       config.game.tick_rate, config.player.action_energy_cost,
+	       &config)
 {
 	setup_world();
 }
@@ -55,6 +57,8 @@ void Match::setup_world()
 		for (int x = 0; x < DEFAULT_MAP_WIDTH; ++x) {
 			domain::world::Tile tile{};
 			tile.properties.walkable = true;
+			tile.properties.tillable = true;
+			tile.properties.plantable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
 	}

@@ -30,7 +30,8 @@ class Match {
     public:
 	Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
-	      const application::item::ItemRegistry &items);
+	      const application::item::ItemRegistry &items,
+	      const application::farming::CropRegistry &crops);
 	~Match();
 
 	void start();

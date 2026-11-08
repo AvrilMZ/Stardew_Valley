@@ -41,7 +41,6 @@ class GameLoop : public Thread {
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
-	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
 	/**

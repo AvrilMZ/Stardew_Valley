@@ -221,7 +221,8 @@ void World::update(const std::chrono::duration<double> dt)
 
 		accumulator += elapsed_seconds * units_per_second;
 
-		const auto offset = direction_offset(movement.direction);
+		const auto offset =
+			core::DirectionUtils::offset(movement.direction);
 		const auto map_id = current_player->get_position().map_id;
 		while (accumulator >= 1.0) {
 			auto next = current_player->get_units();

@@ -23,7 +23,7 @@ void InventoryHandlers::handle_select_slot(
 		return;
 	}
 	application::command::SelectSlotCommand command{
-		inventory, request.player_id, select_slot->get_slot()
+		request.player_id, inventory, select_slot->get_slot()
 	};
 	command.execute();
 }
@@ -38,8 +38,8 @@ void InventoryHandlers::handle_move_item(
 	if (!move_item) {
 		return;
 	}
-	application::command::MoveItemCommand command{ inventory,
-						       request.player_id,
+	application::command::MoveItemCommand command{ request.player_id,
+						       inventory,
 						       move_item->get_from(),
 						       move_item->get_to() };
 	command.execute();
@@ -54,15 +54,6 @@ void InventoryHandlers::handle_use_item(
 		request.player_id, inventory, farm
 	};
 	command.execute();
-}
-
-void InventoryHandlers::handle_interact(
-	const application::ClientRequest &request,
-	application::farming::FarmService *farm)
-{
-	if (farm != nullptr) {
-		(void)farm->harvest(request.player_id);
-	}
 }
 
 void InventoryHandlers::register_handlers(
@@ -86,12 +77,6 @@ void InventoryHandlers::register_handlers(
 		Protocol::Client::Message::Opcode::USE_ITEM,
 		[&inventory, farm](const application::ClientRequest &request) {
 			handle_use_item(request, inventory, farm);
-		});
-
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::INTERACT,
-		[farm](const application::ClientRequest &request) {
-			handle_interact(request, farm);
 		});
 }
 } // namespace infrastructure::game

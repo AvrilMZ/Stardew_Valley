@@ -81,6 +81,11 @@ infrastructure::net::ClientsMonitor &Match::get_clients_monitor()
 	return clients_monitor;
 }
 
+void Match::set_multiplayer_mode()
+{
+	info.mode = MatchMode::MULTIPLAYER;
+}
+
 void Match::start()
 {
 	loop.start();

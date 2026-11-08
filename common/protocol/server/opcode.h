@@ -7,15 +7,19 @@ namespace Protocol::Server::Message
 {
 
 enum class Opcode : uint8_t {
-	WELCOME = 0x00,
-	WORLD_SNAPSHOT = 0x01,
-	PLAYER_INVENTORY = 0x02,
-	PLAYER_STATS = 0x03,
-	SOUND_EVENT = 0x04,
-	CHAT = 0x05,
+	// Lobby
+	JOIN_MATCH_RESULT = 0x00,
+	LIST_MATCHES = 0x01,
+	// Game
+	WELCOME = 0x02,
+	WORLD_SNAPSHOT = 0x03,
+	PLAYER_INVENTORY = 0x04,
+	PLAYER_STATS = 0x05,
+	SOUND_EVENT = 0x06,
+	CHAT = 0x07,
 	// ...
 };
 
-}
+} // namespace Protocol::Server::Message
 
 #endif // COMMON_SERVER_OPCODE_H

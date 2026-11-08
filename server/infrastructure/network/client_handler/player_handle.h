@@ -14,7 +14,7 @@ struct PlayerHandle {
 	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
 
 	core::PlayerId player_id;
-	Queue<std::shared_ptr<ServerMsg> > &client_queue;
+	Queue<std::shared_ptr<ServerMsg> > &sender_queue;
 };
 
 } // namespace infrastructure::net

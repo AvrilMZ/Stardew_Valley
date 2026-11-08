@@ -9,6 +9,7 @@
 #include <QMediaPlayer>
 #include <QAudioOutput>
 
+#include "game_mode.h"
 #include "customize_window.h"
 #include "settings_window.h"
 
@@ -16,12 +17,6 @@
 #define LOBBY_HEIGHT 600
 #define BUTTON_WIDTH 200
 #define BUTTON_HEIGHT 60
-
-enum class GameMode {
-	NONE,
-	SINGLEPLAYER,
-	MULTIPLAYER,
-};
 
 class LobbyWindow : public QMainWindow {
 	Q_OBJECT

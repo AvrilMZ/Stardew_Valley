@@ -6,6 +6,7 @@
 
 #include <utility>
 
+#include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "server/domain/world/map.h"
@@ -19,13 +20,18 @@ constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 FarmService::FarmService(ports::IPlayerManager &players,
 			 const item::ItemRegistry &items,
 			 domain::world::World &world,
-			 const CropRegistry *crops)
+			 const CropRegistry *crops,
+			 const domain::config::GameConfig *config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
 	, crops_(crops)
 	, rng_(std::random_device{}())
 {
+	if (config != nullptr) {
+		crop_prices_ = config->prices.crops;
+		quality_multipliers_ = config->quality_multipliers;
+	}
 }
 
 bool FarmService::till(const core::PlayerId player_id) const
@@ -117,10 +123,10 @@ FarmService::harvest(const core::PlayerId player_id,
 		return std::nullopt;
 	}
 
-	const domain::item::ItemStack stack{ preview->product_id,
-					     preview->quantity,
-					     preview->quality };
-	if (player->get_inventory().free_space_for(stack,
+	const domain::item::ItemStack preview_stack{ preview->product_id,
+						     preview->quantity,
+						     preview->quality };
+	if (player->get_inventory().free_space_for(preview_stack,
 						   product->max_stack) <
 	    preview->quantity) {
 		return std::nullopt;
@@ -132,8 +138,14 @@ FarmService::harvest(const core::PlayerId player_id,
 		return std::nullopt;
 	}
 
+	domain::farming::HarvestResult result = *harvested;
+	apply_pricing(result);
+
+	const domain::item::ItemStack stack{ result.product_id,
+					     result.quantity,
+					     result.quality };
 	(void)player->get_inventory().add(stack, product->max_stack);
-	return harvested;
+	return result;
 }
 
 std::optional<domain::farming::HarvestResult>
@@ -169,6 +181,26 @@ std::vector<WateringNotice> FarmService::advance_day() const
 		}
 	}
 	return notices;
+}
+
+void FarmService::apply_pricing(
+	domain::farming::HarvestResult &result) const noexcept
+{
+	const domain::config::PriceTable::const_iterator price =
+		crop_prices_.find(result.product_id.value());
+	if (price == crop_prices_.end()) {
+		return;
+	}
+
+	result.base_price = price->second.sell;
+	result.quality_multiplier =
+		domain::farming::QualityUtils::quality_multiplier(
+			result.quality, quality_multipliers_);
+	result.unit_price = domain::farming::QualityUtils::adjusted_price(
+		result.base_price, result.quality, quality_multipliers_);
+	result.total_price = static_cast<std::int32_t>(
+		static_cast<std::int64_t>(result.unit_price) *
+		static_cast<std::int64_t>(result.quantity));
 }
 
 const domain::item::Item *FarmService::selected_item(

@@ -5,6 +5,7 @@
 #include "quality_utils.h"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <string>
 
@@ -61,5 +62,22 @@ double QualityUtils::quality_multiplier(
 		return it->second;
 	}
 	return DEFAULT_MULTIPLIERS[index];
+}
+
+std::int32_t QualityUtils::adjusted_price(
+	const std::int32_t base_price, const Quality quality,
+	const std::unordered_map<std::string, double> &multipliers) noexcept
+{
+	if (base_price <= 0) {
+		return 0;
+	}
+
+	const double multiplier = quality_multiplier(quality, multipliers);
+
+	// Aplica el multiplicador al precio base y redondea el resultado
+	// al entero más cercano para obtener el precio final.
+	// (100 * 1.155 = 115.5 → 116)
+	return static_cast<std::int32_t>(
+		std::llround(static_cast<double>(base_price) * multiplier));
 }
 } // namespace domain::farming

@@ -9,6 +9,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/core/types.h"
+#include "server/domain/config/game_config.h"
 #include "server/domain/farming/crop.h"
 #include "server/domain/world/world.h"
 
@@ -17,6 +18,7 @@
 #include <random>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace application::farming
@@ -57,7 +59,8 @@ class FarmService final {
 	FarmService(ports::IPlayerManager &players,
 		    const item::ItemRegistry &items,
 		    domain::world::World &world,
-		    const CropRegistry *crops = nullptr);
+		    const CropRegistry *crops = nullptr,
+		    const domain::config::GameConfig *config = nullptr);
 
 	/**
 	 * @brief Intenta labrar la casilla ubicada delante del jugador.
@@ -146,7 +149,21 @@ class FarmService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	const CropRegistry *crops_{ nullptr };
+	domain::config::PriceTable crop_prices_;
+	std::unordered_map<std::string, double> quality_multipliers_;
 	mutable std::mt19937 rng_;
+
+	/**
+	 * @brief Completa el precio de una cosecha según la configuración.
+	 *
+	 * Busca el precio de venta del producto y aplica el multiplicador de
+	 * la calidad obtenida. Si no hay precio configurado, deja los campos
+	 * de precio en cero.
+	 *
+	 * @param result Resultado de la cosecha que se desea completar.
+	 */
+	void apply_pricing(
+		domain::farming::HarvestResult &result) const noexcept;
 
 	/**
 	 * @brief Obtiene el objeto seleccionado actualmente por el jugador.

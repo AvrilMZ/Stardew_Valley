@@ -7,6 +7,7 @@
 
 #include "common/quality.h"
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -37,6 +38,21 @@ public:
 	 */
 	[[nodiscard]] static double quality_multiplier(
 		Quality quality,
+		const std::unordered_map<std::string, double> &multipliers) noexcept;
+
+	/**
+	 * @brief Calcula el precio de venta de una unidad con la calidad aplicada.
+	 *
+	 * Multiplica el precio base del producto por el multiplicador de la
+	 * calidad obtenida y redondea al entero más cercano.
+	 *
+	 * @param base_price Precio de venta base por unidad.
+	 * @param quality Calidad obtenida en la cosecha.
+	 * @param multipliers Multiplicadores configurados por calidad.
+	 * @return Precio final por unidad, o 0 si el precio base no es positivo.
+	 */
+	[[nodiscard]] static std::int32_t adjusted_price(
+		std::int32_t base_price, Quality quality,
 		const std::unordered_map<std::string, double> &multipliers) noexcept;
 
 private:

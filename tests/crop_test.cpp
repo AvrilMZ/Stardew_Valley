@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 #include "common/quality.h"
@@ -278,4 +279,49 @@ TEST(QualityTest, MultipliersComeFromTheGameConfiguration)
 	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(Quality::PERFECT,
 					    config.quality_multipliers),
 			 8.0);
+}
+
+TEST(QualityTest, AppliesQualityMultiplierToTheBasePrice)
+{
+	const std::unordered_map<std::string, double> multipliers{
+		{ "base", 1.0 },
+		{ "good", 1.25 },
+		{ "excellent", 2.0 },
+		{ "amazing", 4.0 },
+		{ "perfect", 8.0 },
+	};
+
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  12, Quality::BASE, multipliers),
+		  12);
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  12, Quality::GOOD, multipliers),
+		  15);
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  12, Quality::EXCELLENT, multipliers),
+		  24);
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  12, Quality::AMAZING, multipliers),
+		  48);
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  12, Quality::PERFECT, multipliers),
+		  96);
+
+	// Sin configuración se usan los multiplicadores por defecto.
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  10, Quality::PERFECT, {}),
+		  80);
+	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
+			  0, Quality::PERFECT, multipliers),
+		  0);
+}
+
+TEST(CropTest, CannotHarvestBeforeReachingMaturity)
+{
+	Crop crop{ strawberry() };
+
+	EXPECT_FALSE(crop.can_harvest());
+	EXPECT_FALSE(crop.preview_harvest(1.0).has_value());
+	EXPECT_FALSE(crop.harvest(1.0).has_value());
+	EXPECT_FALSE(crop.was_harvested());
 }

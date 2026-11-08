@@ -16,6 +16,7 @@
 // #include "common/protocol/client/message/msg_move_item.h"
 // #include "common/protocol/client/message/msg_select_slot.h"
 // #include "common/protocol/client/message/msg_use_item.h"
+// #include "common/protocol/client/message/msg_interact.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -25,6 +26,7 @@ using Protocol::Client::Message::ChatPublic;
 // using Protocol::Client::Message::MoveItem;
 // using Protocol::Client::Message::SelectSlot;
 // using Protocol::Client::Message::UseItem;
+// using Protocol::Client::Message::Interact;
 
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
@@ -37,6 +39,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  // { ClientOpcode::SELECT_SLOT, SelectSlot::deserialize },
 		  // { ClientOpcode::MOVE_ITEM, MoveItem::deserialize },
 		  // { ClientOpcode::USE_ITEM, UseItem::deserialize },
+		  // { ClientOpcode::INTERACT, Interact::deserialize },
 		  // ...
 	  })
 {

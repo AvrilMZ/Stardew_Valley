@@ -30,7 +30,7 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 	, players(world, initializer)
 	, loop(monitor, world, players, items, crops,
 	       config.time.game_minutes_per_real_second(),
-	       config.game.tick_rate)
+	       config.game.tick_rate, &config)
 	, acceptor(servname, monitor, loop.get_requests_queue())
 {
 	setup_world();

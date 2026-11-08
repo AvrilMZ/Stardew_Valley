@@ -24,6 +24,28 @@ struct HarvestResult {
 	 */
 	bool regenerates{ false };
 
+	/**
+	 * @brief Precio de venta configurado para una unidad, sin calidad.
+	 */
+	std::int32_t base_price{ 0 };
+
+	/**
+	 * @brief Multiplicador de calidad aplicado al precio base.
+	 */
+	double quality_multiplier{ 1.0 };
+
+	/**
+	 * @brief Precio de venta por unidad luego de aplicar la calidad.
+	 *
+	 * Se calcula como `base_price * quality_multiplier`.
+	 */
+	std::int32_t unit_price{ 0 };
+
+	/**
+	 * @brief Precio total de la cosecha (`unit_price * quantity`).
+	 */
+	std::int32_t total_price{ 0 };
+
 	friend bool operator==(const HarvestResult &,
 			       const HarvestResult &) = default;
 };

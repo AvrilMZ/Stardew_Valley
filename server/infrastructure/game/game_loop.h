@@ -57,7 +57,9 @@ class GameLoop : public Thread {
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
-		 double game_minutes_per_real_second, uint32_t tick_rate);
+		 double game_minutes_per_real_second,
+		 uint32_t tick_rate,
+		 const domain::config::GameConfig *config = nullptr);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego

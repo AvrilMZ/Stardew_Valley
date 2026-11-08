@@ -12,6 +12,7 @@
 #include "server/application/farming/crop_registry.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
+#include "server/domain/config/game_config.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/world.h"
@@ -22,6 +23,7 @@ using application::farming::FarmService;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using domain::config::Crop;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::world::Map;
@@ -102,6 +104,25 @@ Crop make_green_onion()
 	return crop;
 }
 
+GameConfig make_game_config()
+{
+	GameConfig config;
+	config.prices.crops.emplace(
+		"strawberry",
+		domain::config::ProductPrice{ .buy = 25, .sell = 12 });
+	config.prices.crops.emplace(
+		"green_onion",
+		domain::config::ProductPrice{ .buy = 12, .sell = 6 });
+	config.quality_multipliers = {
+		{ "base", 1.0 },
+		{ "good", 1.25 },
+		{ "excellent", 2.0 },
+		{ "amazing", 4.0 },
+		{ "perfect", 8.0 },
+	};
+	return config;
+}
+
 std::unique_ptr<Map> make_farm()
 {
 	auto map = std::make_unique<Map>(FARM_ID, "Farm", 5, 5, MapType::Farm);
@@ -160,8 +181,9 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	const ItemRegistry items = make_items();
 	const CropRegistry crops{ std::vector<Crop>{ make_strawberry() },
 				  items };
+	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops };
+	FarmService farm{ players, items, world, &crops, &config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
 	const auto used_seed = farm.use_selected_tool(PLAYER_ID);
@@ -209,6 +231,10 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	EXPECT_EQ(first->quantity, 1);
 	EXPECT_EQ(first->quality, Quality::PERFECT);
 	EXPECT_TRUE(first->regenerates);
+	EXPECT_EQ(first->base_price, 12);
+	EXPECT_DOUBLE_EQ(first->quality_multiplier, 8.0);
+	EXPECT_EQ(first->unit_price, 96);
+	EXPECT_EQ(first->total_price, 96);
 	EXPECT_EQ(player.get_inventory().count(STRAWBERRY), 1);
 	expect_product_quality(player, STRAWBERRY, Quality::PERFECT);
 
@@ -231,7 +257,48 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_TRUE(second.has_value());
 	EXPECT_EQ(second->quantity, 1);
 	EXPECT_EQ(second->quality, Quality::PERFECT);
+	EXPECT_EQ(second->unit_price, 96);
+	EXPECT_EQ(second->total_price, 96);
 	EXPECT_EQ(player.get_inventory().count(STRAWBERRY), 2);
+}
+
+TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
+{
+	tests::FakePlayerManager players;
+	auto &player = players.add(PLAYER_ID, "Player");
+	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_direction(core::Direction::East);
+
+	World world{ 4.0 };
+	world.add_map(make_farm());
+
+	const ItemRegistry items = make_items();
+	const CropRegistry crops{ std::vector<Crop>{ make_strawberry() },
+				  items };
+	const GameConfig config = make_game_config();
+	InventoryService inventory{ players, items };
+	FarmService farm{ players, items, world, &crops, &config };
+
+	give_seed(inventory, STRAWBERRY_SEED);
+	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+	give_watering_can(inventory);
+
+	for (int day = 0; day < 3; ++day) {
+		SCOPED_TRACE(day);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+		(void)farm.advance_day();
+	}
+
+	Map *map = world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	ASSERT_NE(map->crop_at(TARGET), nullptr);
+	EXPECT_FALSE(map->crop_at(TARGET)->is_ready());
+
+	EXPECT_FALSE(farm.harvest(PLAYER_ID, 1.0).has_value());
+	EXPECT_EQ(player.get_inventory().count(STRAWBERRY), 0);
+	ASSERT_NE(map->crop_at(TARGET), nullptr);
+	EXPECT_FALSE(map->crop_at(TARGET)->was_harvested());
 }
 
 TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
@@ -247,8 +314,9 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	const ItemRegistry items = make_items();
 	const CropRegistry crops{ std::vector<Crop>{ make_green_onion() },
 				  items };
+	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops };
+	FarmService farm{ players, items, world, &crops, &config };
 
 	give_seed(inventory, GREEN_ONION_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
@@ -273,6 +341,10 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	ASSERT_TRUE(harvest.has_value());
 	EXPECT_EQ(harvest->product_id, GREEN_ONION);
 	EXPECT_FALSE(harvest->regenerates);
+	EXPECT_EQ(harvest->base_price, 6);
+	EXPECT_DOUBLE_EQ(harvest->quality_multiplier, 8.0);
+	EXPECT_EQ(harvest->unit_price, 48);
+	EXPECT_EQ(harvest->total_price, 48);
 	EXPECT_EQ(player.get_inventory().count(GREEN_ONION), 1);
 	EXPECT_EQ(map->crop_at(TARGET), nullptr);
 }

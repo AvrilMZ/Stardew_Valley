@@ -24,7 +24,8 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
 		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate)
+		   const uint32_t tick_rate,
+		   const domain::config::GameConfig *config)
 	: monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)
@@ -32,7 +33,7 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items)
-	, farm_service_(players_, items, world_, &crops)
+	, farm_service_(players_, items, world_, &crops, config)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },

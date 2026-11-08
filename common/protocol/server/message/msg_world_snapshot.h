@@ -9,6 +9,7 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 
 namespace Protocol::Server::Message
 {
@@ -17,18 +18,22 @@ class WorldSnapshot : public IMessage {
     private:
 	DTO::GameTime game_time;
 	std::vector<DTO::PlayerState> match_players;
+	std::vector<DTO::TilledTile> tilled_tiles;
 
     public:
 	WorldSnapshot(const DTO::GameTime &game_time,
-		      const std::vector<DTO::PlayerState> &players);
+		      const std::vector<DTO::PlayerState> &players,
+		      const std::vector<DTO::TilledTile> &tilled_tiles);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<WorldSnapshot> deserialize(Socket &skt);
 
+	const DTO::GameTime &get_game_time() const;
+
 	const std::vector<DTO::PlayerState> &get_players() const;
 
-	const DTO::GameTime &get_game_time() const;
+	const std::vector<DTO::TilledTile> &get_tilled_tiles() const;
 };
 
 } // namespace Protocol::Server::Message

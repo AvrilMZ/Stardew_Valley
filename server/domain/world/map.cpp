@@ -154,8 +154,8 @@ bool Map::water(const math::Coordinate c) noexcept
 	return crop->water();
 }
 
-std::optional<farming::HarvestResult>
-Map::harvest(const math::Coordinate c, const double luck) noexcept
+std::optional<farming::HarvestResult> Map::harvest(const math::Coordinate c,
+						   const double luck) noexcept
 {
 	farming::Crop *crop = crop_at(c);
 	if (crop == nullptr) {
@@ -196,6 +196,20 @@ std::vector<math::Coordinate> Map::crop_positions() const
 	return positions;
 }
 
+std::vector<math::Coordinate> Map::tilled_positions() const
+{
+	std::vector<math::Coordinate> positions;
+	for (int y = 0; y < height_; ++y) {
+		for (int x = 0; x < width_; ++x) {
+			const math::Coordinate coordinate{ x, y };
+			if (tiles_[index(coordinate)].tilled) {
+				positions.push_back(coordinate);
+			}
+		}
+	}
+	return positions;
+}
+
 void Map::set_tile(const math::Coordinate c, const Tile t)
 {
 	if (!in_bounds(c)) {
@@ -223,7 +237,7 @@ decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 {
 	const std::unordered_map<
 		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator it =
+		std::unique_ptr<decoration::Placeable> >::iterator it =
 		placeables_.find(id);
 	if (it == placeables_.end()) {
 		return nullptr;
@@ -236,7 +250,7 @@ Map::find_placeable(const core::PlaceableId id) const noexcept
 {
 	const std::unordered_map<
 		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::const_iterator it =
+		std::unique_ptr<decoration::Placeable> >::const_iterator it =
 		placeables_.find(id);
 	if (it == placeables_.end()) {
 		return nullptr;
@@ -254,7 +268,7 @@ bool Map::assign_bed(const core::PlayerId player_id,
 {
 	const std::unordered_map<
 		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator it =
+		std::unique_ptr<decoration::Placeable> >::iterator it =
 		placeables_.find(bed_id);
 	if (it == placeables_.end() || dynamic_cast<const decoration::Bed *>(
 					       it->second.get()) == nullptr) {
@@ -267,16 +281,15 @@ bool Map::assign_bed(const core::PlayerId player_id,
 
 decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 {
-	const std::unordered_map<core::PlayerId,
-				 core::PlaceableId>::iterator bed_it =
-		bed_of_player_.find(player_id);
+	const std::unordered_map<core::PlayerId, core::PlaceableId>::iterator
+		bed_it = bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
 	const std::unordered_map<
 		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator placeable_it =
+		std::unique_ptr<decoration::Placeable> >::iterator placeable_it =
 		placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
@@ -294,10 +307,9 @@ Map::find_bed(const core::PlayerId player_id) const noexcept
 		return nullptr;
 	}
 
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::const_iterator placeable_it =
-		placeables_.find(bed_it->second);
+	const std::unordered_map<core::PlaceableId,
+				 std::unique_ptr<decoration::Placeable> >::
+		const_iterator placeable_it = placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}

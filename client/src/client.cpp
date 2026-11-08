@@ -87,6 +87,8 @@ void Client::process_server_messages()
 				static_cast<const WorldSnapshot &>(*msg);
 
 			world_state.update_game_time(snapshot.get_game_time());
+			world_state.update_tilled_tiles(
+				snapshot.get_tilled_tiles());
 
 			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {

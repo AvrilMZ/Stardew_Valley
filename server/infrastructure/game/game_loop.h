@@ -5,9 +5,14 @@
 #ifndef STARDEW_VALLEY_GAME_LOOP_H
 #define STARDEW_VALLEY_GAME_LOOP_H
 
+#include <chrono>
+#include <cstdint>
+#include <vector>
+
 #include "common/queue.h"
-#include "common/constant_rate_loop.h"
 #include "common/thread.h"
+#include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/domain/player/player.h"
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
@@ -21,14 +26,12 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
-#include <chrono>
-#include <cstdint>
-
 namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
@@ -49,7 +52,21 @@ class GameLoop : public Thread {
 	void process_requests();
 
 	/**
+	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
+	 * y construye, por cada tile, un DTO TilledTile.
+	 * 
+	 * @return Vector de DTOs TilledTile para enviar por snapshot.
+	 */
+	std::vector<TilledTile>
+	tilled_tiles_of(const domain::world::Map &map) const;
+
+	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
+	 * Se crea un snapshot por mapa. De esta forma, cada jugador conoce únicamente
+	 * los datos necesarios para el renderizado, sin recibir datos adicionales que
+	 * se sabe de antemano que no serán visibles.
+	 * 
+	 * El snapshot de un mapa es compartido por todos los jugadores ubicados en él.
 	 */
 	void send_world_snapshot_to_all_players() const;
 
@@ -85,8 +102,7 @@ class GameLoop : public Thread {
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
-		 double game_minutes_per_real_second,
-		 uint32_t tick_rate,
+		 double game_minutes_per_real_second, uint32_t tick_rate,
 		 int action_energy_cost = 0,
 		 const domain::config::GameConfig *config = nullptr);
 

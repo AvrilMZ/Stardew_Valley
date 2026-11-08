@@ -1,21 +1,27 @@
 #ifndef __WORLD_STATE_H__
 #define __WORLD_STATE_H__
 
+#include <vector>
+
 #include "inventory.h"
 #include "player_manager.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
 
 // Represents the current state of the game world obtained from each snapshot.
 class WorldState {
     private:
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	PlayerManager player_manager;
 	GameTime game_time{};
 	Inventory local_inventory;
 	PlayerStats local_stats{};
+	std::vector<TilledTile> tilled_tiles;
+
 	// TileMap map;  -> render map
 
 	WorldState(const WorldState &) = delete;
@@ -29,6 +35,9 @@ class WorldState {
 
 	const PlayerStats &get_stats() const;
 	void update_stats(const PlayerStats &new_stats);
+
+	const std::vector<TilledTile> &get_tilled_tiles() const;
+	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);
 
 	PlayerManager &players();
 	const PlayerManager &players() const;

@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "common/quality.h"
@@ -52,8 +51,7 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
 		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate,
-		   const int action_energy_cost,
+		   const uint32_t tick_rate, const int action_energy_cost,
 		   const domain::config::GameConfig *config)
 	: monitor(monitor)
 	, match_requests()
@@ -76,22 +74,20 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, &farm_service_);
-	time_events_.on_day_changed(
-		[this](const application::time::DayChanged &) {
-			const std::vector<application::farming::WateringNotice>
-				notices = farm_service_.advance_day();
-			if (notices.empty()) {
-				return;
-			}
+	time_events_.on_day_changed([this](const application::time::DayChanged
+						   &) {
+		const std::vector<application::farming::WateringNotice> notices =
+			farm_service_.advance_day();
+		if (notices.empty()) {
+			return;
+		}
 
-			this->monitor.broadcast(
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Granja",
-					"Hay " +
-						std::to_string(notices.size()) +
-						" cultivo(s) que necesitan riego."));
-		});
+		this->monitor.broadcast(
+			std::make_shared<Protocol::Server::Message::ChatUpdate>(
+				"Granja",
+				"Hay " + std::to_string(notices.size()) +
+					" cultivo(s) que necesitan riego."));
+	});
 }
 
 void GameLoop::run()
@@ -155,23 +151,74 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 
+	// La hora es común a todos los jugadores, indistintamente de su mapa.
 	domain::time::GameTime sv_game_time = time_service_.now();
 	GameTime game_time{ sv_game_time.day,
 			    static_cast<uint8_t>(sv_game_time.hour),
 			    static_cast<uint8_t>(sv_game_time.minute) };
 
-	std::vector<PlayerState> player_states;
-	for (const domain::player::Player *player : players_.all()) {
-		core::Direction serv_dir =
-			player->get_movement().direction;
-		PlayerState player_state{ player->get_id().value(),
-					  player->get_units(),
-					  to_protocol_direction(serv_dir),
-					  player->get_movement().is_moving };
-		player_states.push_back(player_state);
+	// Se envía un snapshot por mapa; los jugadores de un mapa reciben
+	// sólo el estado del mapa en el que se encuentran al momento de
+	// enviar el mensaje, ya que no necesitan conocer a otros jugadores
+	// o elementos de otros mapas.
+	for (const auto *map : world_.all_maps()) {
+		// Armado de DTOs PlayerState de los jugadores del mapa actual.
+		std::vector<PlayerState> player_states;
+		std::vector<core::PlayerId> player_ids;
+		for (const domain::player::Player *player : players_.all()) {
+			if (player->get_position().map_id != map->get_id()) {
+				// Si el jugador no está en el mapa actual, no se
+				// consideran sus datos ni se le envía este snapshot.
+				continue;
+			}
+			core::Direction serv_dir =
+				player->get_movement().direction;
+			PlayerState player_state{
+				player->get_id().value(), player->get_units(),
+				to_protocol_direction(serv_dir),
+				player->get_movement().is_moving
+			};
+			player_states.push_back(player_state);
+			player_ids.push_back(player->get_id());
+		}
+
+		// Si no hay jugadores en el mapa, no hay a quién enviarle el snapshot.
+		if (player_ids.empty()) {
+			continue;
+		}
+
+		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+
+		// Un único snapshot por mapa, compartido por todos sus jugadores.
+		const std::shared_ptr<WorldSnapshot> snapshot =
+			std::make_shared<WorldSnapshot>(
+				game_time, player_states, tilled_tiles);
+
+		for (const core::PlayerId &player_id : player_ids) {
+			monitor.send_to(player_id, snapshot);
+		}
 	}
-	monitor.broadcast(
-		std::make_shared<WorldSnapshot>(game_time, player_states));
+}
+
+std::vector<GameLoop::TilledTile>
+GameLoop::tilled_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TilledTile> tilled_tiles;
+	for (const auto &position : map.tilled_positions()) {
+		const auto *crop = map.crop_at(position);
+
+		if (crop) {
+			// Tile labrada y cultivada
+			tilled_tiles.push_back(TilledTile{
+				position, crop->get_definition().id,
+				crop->stage(), crop->needs_water() });
+		} else {
+			// Tile labrada sin cultivo
+			tilled_tiles.push_back(TilledTile{ position });
+		}
+	}
+	return tilled_tiles;
 }
 
 void GameLoop::send_inventory_update(Player &player)
@@ -185,9 +232,8 @@ void GameLoop::send_inventory_update(Player &player)
 	std::vector<ItemSlot> inventory;
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
-		inventory.push_back(ItemSlot{
-			slot.id.value(), slot.quantity, slot.quality
-		});
+		inventory.push_back(ItemSlot{ slot.id.value(), slot.quantity,
+					      slot.quality });
 	}
 
 	player_inv.set_changed(false);

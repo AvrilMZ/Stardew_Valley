@@ -39,3 +39,13 @@ void WorldState::update_stats(const PlayerStats &new_stats)
 {
 	local_stats = new_stats;
 }
+
+const std::vector<WorldState::TilledTile> &WorldState::get_tilled_tiles() const
+{
+	return tilled_tiles;
+}
+
+void WorldState::update_tilled_tiles(const std::vector<TilledTile> &new_tiles)
+{
+	tilled_tiles = new_tiles;
+}

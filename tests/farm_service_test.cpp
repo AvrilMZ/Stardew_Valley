@@ -76,7 +76,7 @@ std::unique_ptr<Map> make_map(const MapType type)
 void give_selected(InventoryService &inventory, const core::PlayerId id,
 		   const core::ItemId &item_id)
 {
-	EXPECT_EQ(inventory.add_item(id, item_id, 1), 0);
+	EXPECT_EQ(inventory.add_item(id, item_id, 1, Quality::BASE), 0);
 	EXPECT_TRUE(inventory.select_slot(id, 0));
 }
 } // namespace
@@ -208,7 +208,7 @@ TEST(FarmServiceTest, UseItemCommandTillsWithTheSelectedShovel)
 	FarmService farm{ players, items, world };
 	give_selected(inventory, player.get_id(), SHOVEL);
 
-	UseItemCommand command{ inventory, farm, player.get_id() };
+	UseItemCommand command{ player.get_id(), inventory, &farm };
 	command.execute();
 
 	const Map *map = world.find_map(FARM_ID);

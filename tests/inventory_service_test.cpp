@@ -45,15 +45,15 @@ TEST(InventoryServiceTest, AddsItemsAndReportsOverflow)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	EXPECT_EQ(service.add_item(player.get_id(), ITEM_A, 7), 0);
+	EXPECT_EQ(service.add_item(player.get_id(), ITEM_A, 7, Quality::BASE), 0);
 	EXPECT_EQ(player.get_inventory().count(ITEM_A), 7);
 	EXPECT_EQ(player.get_inventory().at(0).quantity, 5);
 	EXPECT_EQ(player.get_inventory().at(1).quantity, 2);
 
 	EXPECT_EQ(service.add_item(player.get_id(), core::ItemId{ "missing" },
-				   3),
+				   3, Quality::BASE),
 		  3);
-	EXPECT_EQ(service.add_item(core::PlayerId{ 999 }, ITEM_A, 3), 3);
+	EXPECT_EQ(service.add_item(core::PlayerId{ 999 }, ITEM_A, 3, Quality::BASE), 3);
 }
 
 TEST(InventoryServiceTest, AddsFiftyOneIdenticalItemsAcrossTwoSlots)
@@ -63,7 +63,7 @@ TEST(InventoryServiceTest, AddsFiftyOneIdenticalItemsAcrossTwoSlots)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	EXPECT_EQ(service.add_item(player.get_id(), STACKABLE, 51), 0);
+	EXPECT_EQ(service.add_item(player.get_id(), STACKABLE, 51, Quality::BASE), 0);
 
 	const auto &inventory = player.get_inventory();
 	EXPECT_EQ(inventory.capacity(), domain::inventory::HOTBAR_SLOTS);
@@ -88,7 +88,7 @@ TEST(InventoryServiceTest, SelectsAndMovesItems)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 3);
+	(void)service.add_item(player.get_id(), ITEM_A, 3, Quality::BASE);
 
 	EXPECT_TRUE(service.select_slot(player.get_id(), 8));
 	EXPECT_FALSE(service.select_slot(player.get_id(), 9));
@@ -108,7 +108,7 @@ TEST(InventoryServiceTest, RemovesAndDropsItems)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 5);
+	(void)service.add_item(player.get_id(), ITEM_A, 5, Quality::BASE);
 
 	EXPECT_EQ(service.remove_item(player.get_id(), 0, 2), 2);
 	EXPECT_EQ(player.get_inventory().count(ITEM_A), 3);
@@ -129,9 +129,9 @@ TEST(InventoryServiceTest, ProtectsToolsAndBedFromRemoval)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(player.get_id(), TOOL, 1);
-	(void)service.add_item(player.get_id(), BED, 1);
-	(void)service.add_item(player.get_id(), ITEM_A, 2);
+	(void)service.add_item(player.get_id(), TOOL, 1, Quality::BASE);
+	(void)service.add_item(player.get_id(), BED, 1, Quality::BASE);
+	(void)service.add_item(player.get_id(), ITEM_A, 2, Quality::BASE);
 
 	EXPECT_EQ(service.remove_item(player.get_id(), 0, 1), 0);
 	EXPECT_FALSE(service.drop_item(player.get_id(), 0, 1).has_value());
@@ -156,7 +156,7 @@ TEST(InventoryServiceTest, TransfersItemsBetweenPlayers)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(source.get_id(), ITEM_A, 5);
+	(void)service.add_item(source.get_id(), ITEM_A, 5, Quality::BASE);
 
 	EXPECT_EQ(service.transfer_item(source.get_id(), target.get_id(), 0, 3),
 		  3);
@@ -175,10 +175,10 @@ TEST(InventoryServiceTest, TransferReturnsItemsWhenTargetIsFull)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(source.get_id(), ITEM_A, 5);
+	(void)service.add_item(source.get_id(), ITEM_A, 5, Quality::BASE);
 	const auto target_capacity = target.get_inventory().capacity();
 	(void)service.add_item(target.get_id(), ITEM_B,
-			       static_cast<std::uint16_t>(target_capacity));
+			       static_cast<std::uint16_t>(target_capacity), Quality::BASE);
 
 	ASSERT_TRUE(target.get_inventory().is_full());
 	EXPECT_EQ(service.transfer_item(source.get_id(), target.get_id(), 0, 2),
@@ -194,10 +194,10 @@ TEST(InventoryServiceTest, UsesOnlyUsableItemsAndConsumesConsumables)
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 1);
+	(void)service.add_item(player.get_id(), ITEM_A, 1, Quality::BASE);
 	EXPECT_FALSE(service.use_selected(player.get_id()).used);
 
-	(void)service.add_item(player.get_id(), CONSUMABLE, 2);
+	(void)service.add_item(player.get_id(), CONSUMABLE, 2, Quality::BASE);
 	(void)service.move_item(player.get_id(), 1, 0);
 	EXPECT_TRUE(service.select_slot(player.get_id(), 0));
 
@@ -217,7 +217,7 @@ TEST(InventoryServiceTest, MovesItemsBetweenPlayerAndContainer)
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},
 			 3 };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 3);
+	(void)service.add_item(player.get_id(), ITEM_A, 3, Quality::BASE);
 
 	EXPECT_TRUE(
 		service.move_to_container(player.get_id(), 0, container, 2));
@@ -246,7 +246,7 @@ TEST(InventoryServiceTest, StoresAndTakesPartialStacksFromContainer)
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},
 			 2 };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 7);
+	(void)service.add_item(player.get_id(), ITEM_A, 7, Quality::BASE);
 
 	EXPECT_EQ(service.store_item(player.get_id(), 0, container, 3), 3);
 	EXPECT_EQ(player.get_inventory().count(ITEM_A), 4);
@@ -269,7 +269,7 @@ TEST(InventoryServiceTest, StoreReturnsItemsWhenContainerIsFull)
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},
 			 1 };
 
-	(void)service.add_item(player.get_id(), ITEM_A, 2);
+	(void)service.add_item(player.get_id(), ITEM_A, 2, Quality::BASE);
 	ASSERT_EQ(container.get_inventory().add({ ITEM_B, 1 }, 1), 0);
 	ASSERT_TRUE(container.get_inventory().is_full());
 

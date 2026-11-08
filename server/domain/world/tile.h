@@ -5,7 +5,10 @@
 #ifndef STARDEW_VALLEY_TILE_H
 #define STARDEW_VALLEY_TILE_H
 #include "server/core/types.h"
+#include "server/domain/farming/crop.h"
 #include "tile_properties.h"
+
+#include <optional>
 
 namespace domain::world
 {
@@ -20,6 +23,11 @@ struct Tile {
 	 * cultivarse aunque su tipo sea plantable.
 	 */
 	bool tilled{ false };
+
+	/**
+	 * @brief Cultivo vivo plantado en el tile, si existe.
+	 */
+	std::optional<domain::farming::Crop> crop{};
 };
 } // namespace domain::world
 

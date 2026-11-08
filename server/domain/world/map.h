@@ -8,6 +8,7 @@
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
 #include "server/domain/decoration/bed.h"
+#include "server/domain/farming/crop.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -90,6 +91,78 @@ class Map {
 	 * @param c Coordenada del tile que se desea comprobar.
 	 */
 	[[nodiscard]] bool can_plant(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Planta un cultivo en un tile que permite la plantación.
+	 *
+	 * El cultivo se mueve al tile si este está dentro del mapa, fue labrado,
+	 * permite plantar y no contiene otro cultivo.
+	 *
+	 * @param c Coordenada del tile donde se desea plantar.
+	 * @param crop Cultivo que se transferirá al mapa.
+	 * @return true si el cultivo fue plantado; false si el tile no cumple
+	 * las condiciones necesarias.
+	 */
+	[[nodiscard]] bool plant(math::Coordinate c, farming::Crop crop);
+
+	/**
+	 * @brief Obtiene el cultivo ubicado en un tile.
+	 *
+	 * @param c Coordenada del tile.
+	 * @return Puntero modificable al cultivo o nullptr si la coordenada
+	 * está fuera del mapa o el tile no contiene un cultivo.
+	 */
+	[[nodiscard]] farming::Crop *crop_at(math::Coordinate c) noexcept;
+
+	/**
+	 * @brief Obtiene el cultivo ubicado en un tile.
+	 *
+	 * @param c Coordenada del tile.
+	 * @return Puntero constante al cultivo o nullptr si la coordenada
+	 * está fuera del mapa o el tile no contiene un cultivo.
+	 */
+	[[nodiscard]] const farming::Crop *
+	crop_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Riega el cultivo ubicado en un tile.
+	 *
+	 * Delega el riego al cultivo, que determina si puede recibir agua.
+	 *
+	 * @param c Coordenada del tile.
+	 * @return true si el riego se realizó correctamente; false si no hay
+	 * un cultivo o este no puede recibir más agua.
+	 */
+	[[nodiscard]] bool water(math::Coordinate c) noexcept;
+
+	/**
+	 * @brief Cosecha el cultivo ubicado en un tile.
+	 *
+	 * Si la cosecha se realiza correctamente y el cultivo no puede
+	 * rebrotar, lo retira del tile. En caso contrario, conserva el cultivo
+	 * para permitir su rebrote.
+	 *
+	 * @param c Coordenada del tile.
+	 * @param luck Suerte entre 0 y 1 utilizada para calcular la calidad.
+	 * @return Resultado de la cosecha o std::nullopt si no hay un cultivo
+	 * disponible para cosechar.
+	 */
+	[[nodiscard]] std::optional<farming::HarvestResult>
+	harvest(math::Coordinate c, double luck) noexcept;
+
+	/**
+	 * @brief Avanza un día el ciclo de vida de todos los cultivos del mapa.
+	 *
+	 * Delega el avance diario a cada cultivo existente.
+	 */
+	void advance_crops() noexcept;
+
+	/**
+	 * @brief Obtiene las coordenadas de los tiles que contienen cultivos.
+	 *
+	 * @return Vector con las coordenadas de los tiles que tienen un cultivo.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate> crop_positions() const;
 
 	/**
 	 * @brief Reemplaza el tile en una coordenada válida.

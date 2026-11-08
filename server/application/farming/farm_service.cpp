@@ -4,7 +4,7 @@
 
 #include "farm_service.h"
 
-#include <string_view>
+#include <utility>
 
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
@@ -14,46 +14,165 @@
 namespace application::farming
 {
 constexpr std::string_view SHOVEL_TOOL_KIND = "shovel";
+constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
 FarmService::FarmService(ports::IPlayerManager &players,
 			 const item::ItemRegistry &items,
-			 domain::world::World &world)
+			 domain::world::World &world,
+			 const CropRegistry *crops)
 	: players_(players)
 	, items_(items)
 	, world_(world)
+	, crops_(crops)
+	, rng_(std::random_device{}())
 {
 }
 
 bool FarmService::till(const core::PlayerId player_id) const
 {
 	domain::player::Player *player = players_.find(player_id);
-	if (player == nullptr || !is_shovel(selected_item(*player))) {
+	if (player == nullptr ||
+	    !is_tool(selected_item(*player), SHOVEL_TOOL_KIND)) {
 		return false;
 	}
 
 	return till_in_front(*player);
 }
 
-ToolUseResult FarmService::use_selected_tool(const core::PlayerId player_id) const
+ToolUseResult
+FarmService::use_selected_tool(const core::PlayerId player_id) const
 {
 	ToolUseResult result;
-	const domain::player::Player *player = players_.find(player_id);
+	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return result;
 	}
 
 	const domain::item::Item *item = selected_item(*player);
-	if (!is_shovel(item)) {
+	if (is_tool(item, SHOVEL_TOOL_KIND)) {
+		result.handled = true;
+		result.success = till_in_front(*player);
+		return result;
+	}
+	if (is_tool(item, WATERING_CAN_TOOL_KIND)) {
+		result.handled = true;
+		result.success = water_in_front(*player);
+		return result;
+	}
+	if (item != nullptr &&
+	    item->category == domain::item::ItemCategory::Seed) {
+		result.handled = true;
+		result.success = plant_in_front(*player);
 		return result;
 	}
 
-	result.handled = true;
-	result.success = till_in_front(*player);
 	return result;
 }
 
-const domain::item::Item *
-FarmService::selected_item(const domain::player::Player &player) const noexcept
+bool FarmService::water(const core::PlayerId player_id) const
+{
+	domain::player::Player *player = players_.find(player_id);
+	if (player == nullptr ||
+	    !is_tool(selected_item(*player), WATERING_CAN_TOOL_KIND)) {
+		return false;
+	}
+
+	return water_in_front(*player);
+}
+
+std::optional<domain::farming::HarvestResult>
+FarmService::harvest(const core::PlayerId player_id,
+		     const double luck) const
+{
+	domain::player::Player *player = players_.find(player_id);
+	if (player == nullptr) {
+		return std::nullopt;
+	}
+
+	const std::optional<domain::world::MapPosition> target =
+		target_in_front(*player);
+	if (!target) {
+		return std::nullopt;
+	}
+
+	domain::world::Map *map = world_.find_map(target->map_id);
+	if (map == nullptr) {
+		return std::nullopt;
+	}
+
+	const domain::farming::Crop *crop =
+		map->crop_at(target->coordinate);
+	if (crop == nullptr) {
+		return std::nullopt;
+	}
+
+	const std::optional<domain::farming::HarvestResult> preview =
+		crop->preview_harvest(luck);
+	if (!preview) {
+		return std::nullopt;
+	}
+
+	const domain::item::Item *product = items_.find(preview->product_id);
+	if (product == nullptr) {
+		return std::nullopt;
+	}
+
+	const domain::item::ItemStack stack{ preview->product_id,
+					     preview->quantity,
+					     preview->quality };
+	if (player->get_inventory().free_space_for(stack,
+						   product->max_stack) <
+	    preview->quantity) {
+		return std::nullopt;
+	}
+
+	const std::optional<domain::farming::HarvestResult> harvested =
+		map->harvest(target->coordinate, luck);
+	if (!harvested) {
+		return std::nullopt;
+	}
+
+	(void)player->get_inventory().add(stack, product->max_stack);
+	return harvested;
+}
+
+std::optional<domain::farming::HarvestResult>
+FarmService::harvest(const core::PlayerId player_id) const
+{
+	std::uniform_real_distribution<double> luck(0.0, 1.0);
+	return harvest(player_id, luck(rng_));
+}
+
+std::vector<WateringNotice> FarmService::advance_day() const
+{
+	for (domain::world::Map *map : world_.all_maps()) {
+		map->advance_crops();
+	}
+
+	std::vector<WateringNotice> notices;
+	for (domain::world::Map *map : world_.all_maps()) {
+		for (const math::Coordinate coordinate :
+		     map->crop_positions()) {
+			const domain::farming::Crop *crop =
+				map->crop_at(coordinate);
+			if (crop == nullptr || !crop->needs_water()) {
+				continue;
+			}
+
+			notices.push_back(WateringNotice{
+				.map_id = map->get_id(),
+				.coordinate = coordinate,
+				.crop_id = crop->get_definition().id,
+				.waterings_needed =
+					crop->get_waterings_per_day(),
+			});
+		}
+	}
+	return notices;
+}
+
+const domain::item::Item *FarmService::selected_item(
+	const domain::player::Player &player) const noexcept
 {
 	const domain::inventory::InventorySlot *slot =
 		player.get_selected_item();
@@ -64,25 +183,98 @@ FarmService::selected_item(const domain::player::Player &player) const noexcept
 	return items_.find(slot->id);
 }
 
-bool FarmService::is_shovel(const domain::item::Item *item) noexcept
+bool FarmService::is_tool(const domain::item::Item *item,
+			  const std::string_view tool_kind) noexcept
 {
 	return item != nullptr && item->is_tool() &&
-	       item->tool_kind.has_value() &&
-	       *item->tool_kind == SHOVEL_TOOL_KIND;
+	       item->tool_kind.has_value() && *item->tool_kind == tool_kind;
 }
 
-bool FarmService::till_in_front(const domain::player::Player &player) const
+bool FarmService::till_in_front(
+	const domain::player::Player &player) const
+{
+	const std::optional<domain::world::MapPosition> target =
+		target_in_front(player);
+	if (!target) {
+		return false;
+	}
+
+	domain::world::Map *map = world_.find_map(target->map_id);
+	return map != nullptr && map->is_farm() &&
+	       map->till(target->coordinate);
+}
+
+bool FarmService::water_in_front(
+	const domain::player::Player &player) const
+{
+	const std::optional<domain::world::MapPosition> target =
+		target_in_front(player);
+	if (!target) {
+		return false;
+	}
+
+	domain::world::Map *map = world_.find_map(target->map_id);
+	return map != nullptr && map->water(target->coordinate);
+}
+
+bool FarmService::plant_in_front(
+	domain::player::Player &player) const
+{
+	if (crops_ == nullptr) {
+		return false;
+	}
+
+	const std::optional<domain::world::MapPosition> target =
+		target_in_front(player);
+	if (!target) {
+		return false;
+	}
+
+	domain::world::Map *map = world_.find_map(target->map_id);
+	if (map == nullptr) {
+		return false;
+	}
+
+	const domain::inventory::InventorySlot *selected =
+		player.get_selected_item();
+	if (selected == nullptr || selected->empty()) {
+		return false;
+	}
+
+	const domain::config::Crop *definition =
+		crops_->find_by_seed(selected->id);
+	if (definition == nullptr) {
+		return false;
+	}
+
+	domain::farming::Crop crop{ *definition };
+	if (!map->plant(target->coordinate, std::move(crop))) {
+		return false;
+	}
+
+	(void)player.get_inventory().remove(player.get_selected_slot(), 1);
+	return true;
+}
+
+std::optional<domain::world::MapPosition>
+FarmService::target_in_front(
+	const domain::player::Player &player) const
 {
 	const domain::world::MapPosition &position = player.get_position();
 	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr || !map->is_farm()) {
-		return false;
+	if (map == nullptr) {
+		return std::nullopt;
 	}
 
 	const math::Coordinate offset =
 		core::DirectionUtils::offset(player.get_movement().direction);
 	const math::Coordinate target{ position.coordinate.x + offset.x,
 				       position.coordinate.y + offset.y };
-	return map->till(target);
+	if (!map->in_bounds(target)) {
+		return std::nullopt;
+	}
+
+	return domain::world::MapPosition{ .map_id = position.map_id,
+					   .coordinate = target };
 }
 } // namespace application::farming

@@ -54,6 +54,27 @@ public:
 	[[nodiscard]] std::size_t map_count() const noexcept;
 
 	/**
+	 * @brief Obtiene punteros a todos los mapas registrados en el mundo.
+	 *
+	 * Devuelve una copia de los punteros almacenados internamente.
+	 * Los punteros no transfieren la propiedad de los mapas.
+	 *
+	 * @return Vector de punteros modificables a los mapas registrados.
+	 */
+	[[nodiscard]] std::vector<Map*> all_maps();
+
+	/**
+	 * @brief Obtiene punteros constantes a todos los mapas registrados
+	 * en el mundo.
+	 *
+	 * Devuelve una copia de los punteros almacenados internamente.
+	 * Los punteros no transfieren la propiedad de los mapas.
+	 *
+	 * @return Vector de punteros constantes a los mapas registrados.
+	 */
+	[[nodiscard]] std::vector<const Map*> all_maps() const;
+
+	/**
 	 * @brief Indica si la posición corresponde a un tile transitable.
 	 *
 	 * @param position Posición compuesta por identificador de mapa y coordenada.

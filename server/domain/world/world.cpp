@@ -53,6 +53,29 @@ std::size_t World::map_count() const noexcept
 	return maps_.size();
 }
 
+std::vector<Map*> World::all_maps()
+{
+	std::vector<Map*> result;
+	result.reserve(maps_.size());
+	for (std::unordered_map<core::MapId,
+				std::unique_ptr<Map>>::value_type &entry : maps_) {
+		result.push_back(entry.second.get());
+	}
+	return result;
+}
+
+std::vector<const Map*> World::all_maps() const
+{
+	std::vector<const Map*> result;
+	result.reserve(maps_.size());
+	for (const std::unordered_map<
+		     core::MapId, std::unique_ptr<Map>>::value_type &entry :
+	     maps_) {
+		result.push_back(entry.second.get());
+	}
+	return result;
+}
+
 bool World::is_walkable(const MapPosition& position) const noexcept
 {
 	const Map *map = find_map(position.map_id);

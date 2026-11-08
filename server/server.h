@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "server/application/farming/crop_registry.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
@@ -22,6 +23,7 @@ class Server {
 	domain::world::World world;
 	domain::config::GameData game_data;
 	application::item::ItemRegistry items;
+	application::farming::CropRegistry crops;
 	application::player::PlayerInitializer initializer;
 	application::player::PlayerManager players;
 	GameLoop loop;

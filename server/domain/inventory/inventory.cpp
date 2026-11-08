@@ -77,7 +77,8 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		if (remaining == 0) {
 			break;
 		}
-		if (slot.empty() || slot.id != stack.id) {
+		if (slot.empty() || slot.id != stack.id ||
+		    slot.quality != stack.quality) {
 			continue;
 		}
 
@@ -109,10 +110,46 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		slot.id = stack.id;
 		slot.quantity = amount;
 		slot.max_stack = stack_limit;
+		slot.quality = stack.quality;
 		remaining -= amount;
 	}
 
 	return static_cast<std::uint16_t>(remaining);
+}
+
+std::uint16_t
+Inventory::free_space_for(const item::ItemStack &stack,
+			  const std::uint16_t max_stack) const noexcept
+{
+	if (stack.empty() || max_stack == 0 || stack.id.value().empty()) {
+		return 0;
+	}
+
+	const std::uint16_t stack_limit =
+		std::min(max_stack, item::MAX_STACK_SIZE);
+	std::uint32_t free_space = 0;
+
+	for (const InventorySlot &slot : slots_) {
+		if (slot.empty()) {
+			free_space += stack_limit;
+		} else if (slot.id == stack.id &&
+			   slot.quality == stack.quality) {
+			const std::uint16_t slot_limit =
+				std::min(slot.max_stack, item::MAX_STACK_SIZE);
+			if (slot.quantity < slot_limit) {
+				free_space += static_cast<std::uint32_t>(
+						      slot_limit) -
+					      slot.quantity;
+			}
+		}
+
+		if (free_space >= stack.quantity) {
+			return stack.quantity;
+		}
+	}
+
+	return static_cast<std::uint16_t>(
+		std::min(free_space, static_cast<std::uint32_t>(stack.quantity)));
 }
 
 std::uint16_t Inventory::remove(const std::size_t slot,
@@ -133,6 +170,7 @@ std::uint16_t Inventory::remove(const std::size_t slot,
 	if (target.empty()) {
 		target.id = core::ItemId{};
 		target.max_stack = 1;
+		target.quality = Quality::BASE;
 	}
 	return removed;
 }
@@ -184,7 +222,8 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 		return true;
 	}
 
-	if (source.id == destination.id) {
+	if (source.id == destination.id &&
+	    source.quality == destination.quality) {
 		const std::uint16_t destination_limit =
 			std::min(destination.max_stack, item::MAX_STACK_SIZE);
 		if (destination.quantity >= destination_limit) {

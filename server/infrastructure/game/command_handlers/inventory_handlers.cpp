@@ -37,6 +37,15 @@ void InventoryHandlers::handle_use_item(
 	command.execute();
 }
 
+void InventoryHandlers::handle_interact(
+	const application::ClientRequest &request,
+	application::farming::FarmService *farm)
+{
+	if (farm != nullptr) {
+		(void)farm->harvest(request.player_id);
+	}
+}
+
 void InventoryHandlers::register_handlers(
 	CommandHandler &handler,
 	application::inventory::InventoryService &inventory,
@@ -58,6 +67,12 @@ void InventoryHandlers::register_handlers(
 		Protocol::Client::Message::Opcode::USE_ITEM,
 		[&inventory, farm](const application::ClientRequest &request) {
 			handle_use_item(request, inventory, farm);
+		});
+
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::INTERACT,
+		[farm](const application::ClientRequest &request) {
+			handle_interact(request, farm);
 		});
 }
 } // namespace infrastructure::game

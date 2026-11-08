@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "common/quality.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/core/types.h"
@@ -32,13 +33,16 @@ class InventoryService {
 			 const item::ItemRegistry &items);
 
 	/**
-	 * @brief Agrega un item al inventario del jugador.
+	 * @brief Agrega un item con una calidad determinada.
+	 *
+	 * Sólo se apila con otros stacks del mismo item y la misma calidad.
 	 *
 	 * @return La cantidad que no pudo agregarse (0 si entró todo).
 	 */
 	[[nodiscard]] std::uint16_t add_item(core::PlayerId player_id,
 					     const core::ItemId &item_id,
-					     std::uint16_t quantity);
+					     std::uint16_t quantity,
+					     Quality quality);
 
 	/**
 	 * @brief Quita unidades de un slot.

@@ -6,6 +6,7 @@
 #define STARDEW_VALLEY_INVENTORY_SLOT_H
 #include <cstdint>
 
+#include "common/quality.h"
 #include "server/domain/item/item.h"
 
 namespace domain::inventory
@@ -15,6 +16,7 @@ public:
 	core::ItemId id{};
 	std::uint16_t quantity{ 0 };
 	std::uint16_t max_stack{ 1 };
+	Quality quality{ Quality::BASE };
 
 	[[nodiscard]] bool empty() const noexcept;
 	[[nodiscard]] item::ItemStack as_stack() const noexcept;

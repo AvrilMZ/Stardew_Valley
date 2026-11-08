@@ -15,7 +15,8 @@ InventoryService::InventoryService(ports::IPlayerManager &players,
 
 std::uint16_t InventoryService::add_item(const core::PlayerId player_id,
 					 const core::ItemId &item_id,
-					 const std::uint16_t quantity)
+					 const std::uint16_t quantity,
+					 const Quality quality)
 {
 	if (quantity == 0) {
 		return 0;
@@ -31,7 +32,7 @@ std::uint16_t InventoryService::add_item(const core::PlayerId player_id,
 		return quantity;
 	}
 
-	return player->get_inventory().add({ item_id, quantity },
+	return player->get_inventory().add({ item_id, quantity, quality },
 					   definition->max_stack);
 }
 
@@ -168,12 +169,13 @@ InventoryService::drop_item(const core::PlayerId player_id,
 	}
 
 	const core::ItemId item_id = source.id;
+	const Quality quality = source.quality;
 	const std::uint16_t removed = inventory.remove(slot, quantity);
 	if (removed == 0) {
 		return std::nullopt;
 	}
 
-	return domain::item::ItemStack{ item_id, removed };
+	return domain::item::ItemStack{ item_id, removed, quality };
 }
 
 std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
@@ -246,6 +248,7 @@ std::uint16_t InventoryService::transfer_between(
 	}
 
 	const core::ItemId item_id = source_slot.id;
+	const Quality quality = source_slot.quality;
 	const std::uint16_t max_stack = source_slot.max_stack;
 	const std::uint16_t removed = source.remove(from, quantity);
 	if (removed == 0) {
@@ -253,10 +256,10 @@ std::uint16_t InventoryService::transfer_between(
 	}
 
 	const std::uint16_t remaining =
-		destination.add({ item_id, removed }, max_stack);
+		destination.add({ item_id, removed, quality }, max_stack);
 	if (remaining > 0) {
 		// Devolver el remanente al origen para no perder items.
-		(void)source.add({ item_id, remaining }, max_stack);
+		(void)source.add({ item_id, remaining, quality }, max_stack);
 	}
 
 	return static_cast<std::uint16_t>(removed - remaining);

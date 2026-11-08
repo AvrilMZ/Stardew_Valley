@@ -8,6 +8,7 @@
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "server/application/client_request.h"
@@ -21,6 +22,7 @@ namespace infrastructure::game
 GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
+		   const application::farming::CropRegistry &crops,
 		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate)
 	: monitor(monitor)
@@ -30,7 +32,7 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items)
-	, farm_service_(players_, items, world_)
+	, farm_service_(players_, items, world_, &crops)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
@@ -40,6 +42,22 @@ GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 	MovementHandlers::register_handlers(command_handler_, players_);
 	InventoryHandlers::register_handlers(
 		command_handler_, inventory_service_, &farm_service_);
+	time_events_.on_day_changed(
+		[this](const application::time::DayChanged &) {
+			const std::vector<application::farming::WateringNotice>
+				notices = farm_service_.advance_day();
+			if (notices.empty()) {
+				return;
+			}
+
+			this->monitor.broadcast(
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Granja",
+					"Hay " +
+						std::to_string(notices.size()) +
+						" cultivo(s) que necesitan riego."));
+		});
 }
 
 void GameLoop::run()
@@ -124,8 +142,7 @@ void GameLoop::send_inventory_update(const Player &player) const
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
 		inventory.push_back(ItemSlot{
-			slot.id.value(), slot.quantity,
-			Quality::BASE // TODO: actualizar cuando el server contemple calidad !!!
+			slot.id.value(), slot.quantity, slot.quality
 		});
 	}
 

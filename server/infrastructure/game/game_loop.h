@@ -56,6 +56,7 @@ class GameLoop : public Thread {
 	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
+		 const application::farming::CropRegistry &crops,
 		 double game_minutes_per_real_second, uint32_t tick_rate);
 
 	/**

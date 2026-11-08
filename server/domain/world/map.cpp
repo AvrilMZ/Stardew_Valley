@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace domain::world
 {
@@ -78,7 +79,8 @@ bool Map::is_walkable(const math::Coordinate c) const noexcept
 bool Map::can_till(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	return is_farm() && t != nullptr && t->properties.tillable && !t->tilled;
+	return is_farm() && t != nullptr && t->properties.tillable &&
+	       !t->tilled && !t->crop.has_value();
 }
 
 bool Map::till(const math::Coordinate c) noexcept
@@ -103,7 +105,95 @@ bool Map::is_tilled(const math::Coordinate c) const noexcept
 bool Map::can_plant(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	return t != nullptr && t->tilled && t->properties.plantable;
+	return t != nullptr && t->tilled && t->properties.plantable &&
+	       !t->crop.has_value();
+}
+
+bool Map::plant(const math::Coordinate c, farming::Crop crop)
+{
+	if (!can_plant(c)) {
+		return false;
+	}
+
+	tiles_[index(c)].crop = std::move(crop);
+	return true;
+}
+
+farming::Crop *Map::crop_at(const math::Coordinate c) noexcept
+{
+	if (!in_bounds(c)) {
+		return nullptr;
+	}
+
+	std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
+	if (crop.has_value()) {
+		return &*crop;
+	}
+	return nullptr;
+}
+
+const farming::Crop *Map::crop_at(const math::Coordinate c) const noexcept
+{
+	if (!in_bounds(c)) {
+		return nullptr;
+	}
+
+	const std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
+	if (crop.has_value()) {
+		return &*crop;
+	}
+	return nullptr;
+}
+
+bool Map::water(const math::Coordinate c) noexcept
+{
+	farming::Crop *crop = crop_at(c);
+	if (crop == nullptr) {
+		return false;
+	}
+	return crop->water();
+}
+
+std::optional<farming::HarvestResult>
+Map::harvest(const math::Coordinate c, const double luck) noexcept
+{
+	farming::Crop *crop = crop_at(c);
+	if (crop == nullptr) {
+		return std::nullopt;
+	}
+
+	std::optional<farming::HarvestResult> result = crop->harvest(luck);
+	if (!result) {
+		return std::nullopt;
+	}
+
+	if (!result->regenerates) {
+		tiles_[index(c)].crop.reset();
+	}
+	return result;
+}
+
+void Map::advance_crops() noexcept
+{
+	for (Tile &tile : tiles_) {
+		if (tile.crop.has_value()) {
+			tile.crop->advance_day();
+		}
+	}
+}
+
+std::vector<math::Coordinate> Map::crop_positions() const
+{
+	std::vector<math::Coordinate> positions;
+	for (int y = 0; y < height_; ++y) {
+		for (int x = 0; x < width_; ++x) {
+			const math::Coordinate coordinate{ x, y };
+			if (tiles_[index(coordinate)].crop.has_value()) {
+				positions.push_back(coordinate);
+			}
+		}
+	}
+	return positions;
 }
 
 void Map::set_tile(const math::Coordinate c, const Tile t)

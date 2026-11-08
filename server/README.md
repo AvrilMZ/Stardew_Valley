@@ -111,9 +111,18 @@ Composición: `main` carga `GameConfig` y `GameData` con los loaders TOML y cons
 ### Jugador, items e inventario
 
 - `Player` tiene identidad inmutable (`PlayerId`, nombre), posición, estado de movimiento, vida, oro, una hotbar de 9 slots y el slot seleccionado. Implementa las capacidades que soporta.
-- `Item` es la definición del catálogo (nombre, categoría, stack máximo, usable/consumible/vendible/descartable, datos opcionales de planta o herramienta). `ItemStack` es una instancia (`ItemId` + cantidad). `InventorySlot` agrega `max_stack` y es lo que guarda el inventario.
-- `Inventory` posee `vector<InventorySlot>` y hace cumplir el apilado: `add` completa stacks existentes y después ocupa slots libres, devolviendo lo que no entró; `move` fusiona items iguales hasta `max_stack` o intercambia distintos; `move_to` hace lo mismo entre dos inventarios. `MAX_STACK_SIZE` es el valor de fallback cuando el contenido no especifica uno.
+- `Item` es la definición del catálogo (nombre, categoría, stack máximo, usable/consumible/vendible/descartable, datos opcionales de planta o herramienta). `ItemStack` es una instancia (`ItemId` + cantidad + `Quality`). `InventorySlot` agrega `max_stack` y es lo que guarda el inventario.
+- `Inventory` posee `vector<InventorySlot>` y hace cumplir el apilado: `add` completa stacks existentes y después ocupa slots libres, devolviendo lo que no entró; `move` fusiona items iguales hasta `max_stack` o intercambia distintos; `move_to` hace lo mismo entre dos inventarios. Dos stacks sólo se fusionan si coinciden item **y** calidad. `MAX_STACK_SIZE` es el valor de fallback cuando el contenido no especifica uno.
 - Las herramientas no son vendibles ni descartables por defecto (`Item::is_sellable`/`is_discardable` las excluyen). Por eso `InventoryService::remove_item` y `drop_item` consultan el catálogo antes de quitar.
+
+### Cultivos y calidad
+
+- `CropRegistry` construye el catálogo de cultivos desde `data/game_data.toml` y lo valida contra `ItemRegistry`: la semilla debe existir, ser de categoría `Seed`, apuntar con `plant_id` al cultivo correcto, y el producto debe existir y ser de categoría `Crop`. También rechaza IDs, semillas o productos duplicados y tiempos de crecimiento/riego/rebrote incoherentes.
+- `domain::farming::Crop` es la instancia viva de un tile. Guarda cuántos días creció, los riegos del día, los días del ciclo actual, los días con riego completo, los días que lleva listo y si está rebrotando. La definición (`growth_days`, `waterings_per_day`, `regrow_days`, `regrow_yield`, `tolerates_skipped_watering`) siempre viene del TOML.
+- Cada cambio de día cierra el día anterior: si el cultivo recibió todos los riegos requeridos, avanza un día de crecimiento. Un cultivo con `tolerates_skipped_watering` también avanza con al menos un riego, pero ese día no cuenta como día con riego completo. Sin ningún riego no hay crecimiento. El agua no se acumula entre días.
+- Al llegar a `growth_days` el cultivo queda listo (`stage == 4`) y deja de necesitar agua. Si no se cosecha, cada día adicional reduce la calidad de la próxima cosecha. La primera cosecha entrega 1 unidad; los cultivos con `regrow_days` (la fresa) quedan plantados y vuelven a producir `regrow_yield` unidades tras esos días. Los demás se retiran del tile.
+- La calidad se calcula con `0.5 * proporción de días con riego completo + 0.2 * rapidez de cosecha + 0.3 * suerte`. La rapidez de cosecha baja 0.25 por cada día listo sin cosechar. Los cortes son `good >= 0.45`, `excellent >= 0.60`, `amazing >= 0.78`, `perfect >= 0.92`; por debajo queda `base`. Los multiplicadores de precio (`1, 1.25, 2, 4, 8`) viven en `[quality_multipliers]` de `config/game.toml` y se consultan con `domain::farming::quality_multiplier`.
+- `FarmService` expone `use_selected_tool` (pala, regadera o semilla), `water`, `harvest` y `advance_day`. Plantar consume una semilla sólo si el tile labrado estaba libre; cosechar verifica primero que el producto entre completo en el inventario para no perder la cosecha. `advance_day` avanza todos los mapas y devuelve un `WateringNotice` por cada cultivo que todavía necesita agua; `GameLoop` los convierte en un `ChatUpdate` al comenzar el día.
 
 ### Capacidades
 
@@ -185,7 +194,7 @@ Hay dos archivos con roles distintos:
 - `config/game.toml`: números tuneables (vida, energía, oro, velocidad, tick rate, velocidad del día, precios, stats de enemigos, etc.).
 - `data/game_data.toml`: qué existe (items, items iniciales, cultivos, animales).
 
-La separación permite ajustar balance sin tocar contenido, y reemplazar contenido sin recompilar. Los loaders viven en infraestructura y devuelven estructuras del dominio (`GameConfig`, `GameData`); el dominio nunca parsea TOML. El loader de configuración usa los defaults de las estructuras cuando falta una clave; el de contenido exige las claves mínimas. Ambos lanzan `ConfigError` con archivo y clave cuando el valor es inválido (versión distinta de 1, enum desconocido, duración de día cero, tablas con forma inválida, etc.). Los IDs duplicados o vacíos se rechazan al construir el `ItemRegistry`.
+La separación permite ajustar balance sin tocar contenido, y reemplazar contenido sin recompilar. Los loaders viven en infraestructura y devuelven estructuras del dominio (`GameConfig`, `GameData`); el dominio nunca parsea TOML. El loader de configuración usa los defaults de las estructuras cuando falta una clave; el de contenido exige las claves mínimas. Ambos lanzan `ConfigError` con archivo y clave cuando el valor es inválido (versión distinta de 1, enum desconocido, duración de día cero, tablas con forma inválida, etc.). Los IDs duplicados o vacíos se rechazan al construir el `ItemRegistry` o el `CropRegistry`.
 
 ## Decisiones transversales
 

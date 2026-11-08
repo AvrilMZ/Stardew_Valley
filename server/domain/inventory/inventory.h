@@ -39,6 +39,22 @@ class Inventory {
 					std::uint16_t max_stack);
 
 	/**
+	 * @brief Calcula cuántas unidades de un stack pueden agregarse al
+	 * inventario sin modificarlo.
+	 *
+	 * Considera los slots vacíos y el espacio disponible en los stacks
+	 * que contienen el mismo objeto y tienen la misma calidad.
+	 *
+	 * @param stack Stack que se desea agregar.
+	 * @param max_stack Cantidad máxima de unidades permitidas por slot.
+	 * @return Cantidad de unidades que pueden agregarse, limitada por
+	 * la cantidad del stack recibido.
+	 */
+	[[nodiscard]] std::uint16_t
+	free_space_for(const item::ItemStack &stack,
+		       std::uint16_t max_stack) const noexcept;
+
+	/**
 	 * @brief Quita unidades de un slot.
 	 *
 	 * @return La cantidad realmente quitada.

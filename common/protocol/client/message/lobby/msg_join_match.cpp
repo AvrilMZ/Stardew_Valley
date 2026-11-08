@@ -6,14 +6,14 @@ namespace Protocol::Client::Message::Lobby
 {
 
 JoinMatch::JoinMatch(const std::string &code)
-	: IMessage(Opcode::JOIN_MATCH)
+	: MessageBase(Opcode::JOIN_MATCH)
 	, code(code)
 {
 }
 
 std::vector<uint8_t> JoinMatch::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, code);
 	return buffer;
 }

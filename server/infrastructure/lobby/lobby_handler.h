@@ -20,7 +20,7 @@ class LobbyHandler {
     private:
 	using MatchHandle = infrastructure::game::MatchHandle;
 	using MatchSummary = Protocol::Server::Message::DTO::MatchSummary;
-	using ClientMsg = Protocol::Client::Message::IMessage;
+	using ClientMsg = Protocol::Client::Message::MessageBase;
 	using Opcode = Protocol::Client::Message::Opcode;
 
 	infrastructure::game::MatchesMonitor &matches;

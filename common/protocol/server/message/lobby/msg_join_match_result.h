@@ -12,7 +12,7 @@
 namespace Protocol::Server::Message::Lobby
 {
 
-class JoinMatchResult : public IMessage {
+class JoinMatchResult : public MessageBase {
     private:
 	const JoinMatchStatus status;
 

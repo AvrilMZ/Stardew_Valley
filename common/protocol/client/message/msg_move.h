@@ -11,7 +11,7 @@
 namespace Protocol::Client::Message
 {
 
-class Move : public IMessage {
+class Move : public MessageBase {
     private:
 	Direction direction;
 

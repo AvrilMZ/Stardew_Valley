@@ -19,7 +19,7 @@ struct ClientRequest {
 
 	Type type{ Type::Message };
 	core::PlayerId player_id{ 0 };
-	std::shared_ptr<Protocol::Client::Message::IMessage> msg;
+	std::shared_ptr<Protocol::Client::Message::MessageBase> msg;
 };
 
 }

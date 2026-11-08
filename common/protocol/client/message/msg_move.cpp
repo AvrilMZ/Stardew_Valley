@@ -10,14 +10,14 @@ namespace Protocol::Client::Message
 {
 
 Move::Move(Direction direction)
-	: IMessage(Opcode::MOVE)
+	: MessageBase(Opcode::MOVE)
 	, direction(direction)
 {
 }
 
 std::vector<uint8_t> Move::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(direction);
 	return buffer;
 }

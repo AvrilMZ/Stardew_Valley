@@ -10,14 +10,14 @@ namespace Protocol::Client::Message
 {
 
 SelectSlot::SelectSlot(uint8_t slot_id)
-	: IMessage(Opcode::SELECT_SLOT)
+	: MessageBase(Opcode::SELECT_SLOT)
 	, slot_id(slot_id)
 {
 }
 
 std::vector<uint8_t> SelectSlot::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(slot_id);
 	return buffer;
 }

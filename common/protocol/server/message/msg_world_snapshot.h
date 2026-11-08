@@ -14,7 +14,7 @@
 namespace Protocol::Server::Message
 {
 
-class WorldSnapshot : public IMessage {
+class WorldSnapshot : public MessageBase {
     private:
 	DTO::GameTime game_time;
 	std::vector<DTO::PlayerState> match_players;

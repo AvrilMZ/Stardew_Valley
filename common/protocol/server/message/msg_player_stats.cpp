@@ -11,14 +11,14 @@ namespace Protocol::Server::Message
 {
 
 PlayerStats::PlayerStats(const DTO::Stats &stats)
-	: IMessage(Opcode::PLAYER_STATS)
+	: MessageBase(Opcode::PLAYER_STATS)
 	, stats(stats)
 {
 }
 
 std::vector<uint8_t> PlayerStats::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	stats.serialize(buffer);
 	return buffer;
 }

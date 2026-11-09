@@ -4,6 +4,7 @@
 
 #include "day_service.h"
 
+#include <optional>
 #include <utility>
 
 const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
@@ -117,12 +118,11 @@ void DayService::process_day_end(const bool forced)
 		// Me fijo si el jugador llegó a dormir
 		const bool rested = player->is_sleeping();
 
-		// Todos los jugadores reaparecen en la cama asignada,
-		// independientemente de cómo haya terminado el día.
-		if (auto *bed = world_.find_bed(player->get_id())) {
-			player->set_position(domain::world::MapPosition{
-				bed->get_position().map_id,
-				bed->get_spawn_position() });
+		// Todos los jugadores reaparecen en su cama o, si no
+		// tienen una, en un lugar libre de la cabaña.
+		if (const std::optional<domain::world::MapPosition> respawn =
+			    world_.get_respawn_position(player->get_id())) {
+			player->set_position(*respawn);
 		}
 		player->wake_up(rested);
 	}

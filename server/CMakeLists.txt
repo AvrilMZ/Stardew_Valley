@@ -78,6 +78,7 @@ target_sources(sv_server
 	domain/farming/crop.h
     domain/farming/quality_utils.h
 	domain/world/map.h
+	domain/world/map_element.h
 	domain/world/map_position.h
 	domain/world/tile.h
 	domain/world/tile_properties.h

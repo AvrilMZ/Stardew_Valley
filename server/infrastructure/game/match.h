@@ -26,7 +26,7 @@ class Match {
 	infrastructure::game::GameLoop loop;
 	bool started = false;
 
-	void setup_world();
+	void setup_world(const domain::config::GameConfig &config);
 
     public:
 	Match(const MatchInfo &info, const domain::config::GameConfig &config,

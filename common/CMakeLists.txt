@@ -10,6 +10,7 @@ target_sources(sv_common
         protocol/client/message/msg_select_slot.cpp
         protocol/client/message/lobby/msg_create_match.cpp
         protocol/client/message/lobby/msg_join_match.cpp
+        protocol/client/message/lobby/msg_login.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_multiplayer_code.cpp
@@ -19,6 +20,7 @@ target_sources(sv_common
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
+        protocol/server/message/lobby/msg_login_result.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
@@ -42,7 +44,9 @@ target_sources(sv_common
         protocol/client/message/msg_use_item.h
         protocol/client/message/lobby/msg_create_match.h
         protocol/client/message/lobby/msg_join_match.h
+        protocol/client/message/lobby/msg_login.h
         protocol/client/message/lobby/msg_list_matches.h
+        protocol/server/message/lobby/msg_login_result.h
         protocol/server/message/message.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_multiplayer_code.h

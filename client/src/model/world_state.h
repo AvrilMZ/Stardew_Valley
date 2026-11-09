@@ -1,6 +1,7 @@
 #ifndef __WORLD_STATE_H__
 #define __WORLD_STATE_H__
 
+#include <string>
 #include <vector>
 
 #include "inventory.h"
@@ -16,6 +17,7 @@ class WorldState {
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
+	std::string multiplayer_code; // "" si el código aún no se solicitó
 	PlayerManager player_manager;
 	GameTime game_time{};
 	Inventory local_inventory;
@@ -29,6 +31,9 @@ class WorldState {
 
     public:
 	WorldState() = default;
+
+	const std::string &get_multiplayer_code() const;
+	void set_multiplayer_code(const std::string &code);
 
 	const GameTime &get_game_time() const;
 	void update_game_time(const GameTime &snapshot_game_time);

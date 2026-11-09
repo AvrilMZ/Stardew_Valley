@@ -13,7 +13,9 @@
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
+#include "server/core/types.h"
 #include "server/domain/player/player.h"
+#include "server/domain/world/world.h"
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
@@ -22,7 +24,6 @@
 #include "server/application/ports/i_player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
-#include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
@@ -33,6 +34,7 @@ class GameLoop : public Thread {
 	using Player = domain::player::Player;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
+	core::MatchId match_id_;
 	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
@@ -97,7 +99,8 @@ class GameLoop : public Thread {
 	void send_changed_stats();
 
     public:
-	GameLoop(infrastructure::net::ClientsMonitor &monitor,
+	GameLoop(const core::MatchId &match_id,
+		 infrastructure::net::ClientsMonitor &monitor,
 		 domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,

@@ -26,7 +26,6 @@ core::MatchId MatchesMonitor::generate_id()
 	match_counter++;
 	return core::MatchId{ std::to_string(id) };
 }
-
 Match &MatchesMonitor::create_match(const std::string &name)
 {
 	std::lock_guard<std::mutex> lck(mtx);
@@ -34,9 +33,14 @@ Match &MatchesMonitor::create_match(const std::string &name)
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
-	matches.try_emplace(id, MatchInfo{ id, name, MatchMode::SINGLE_PLAYER }, config, game_data,
-			    items, crops);
-	return matches.at(id);
+	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
+	MatchInfo info{ id, name, MatchMode::SINGLE_PLAYER,
+			config.game.max_players };
+	matches.try_emplace(id, info, config, game_data, items, crops);
+
+	Match &match = matches.at(id);
+	match.increment_players_counter(); // creador de la partida
+	return match;
 }
 
 Match &MatchesMonitor::find_match(core::MatchId match_id)
@@ -65,8 +69,11 @@ Match &MatchesMonitor::join(core::MatchId match_id,
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		match = &find_match(match_id);
-		// TODO: Validar cantidad máxima de jugadores
+		if (match->players_count() >= match->get_info().max_players) {
+			throw MatchFull();
+		}
 		match->set_multiplayer_mode();
+		match->increment_players_counter();
 	}
 	match->get_clients_monitor().add_client_queue(
 		player_handle.player_id, player_handle.sender_queue);

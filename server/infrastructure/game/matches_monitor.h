@@ -29,6 +29,14 @@ struct MatchNotFound : public std::runtime_error {
 	}
 };
 
+struct MatchFull : public std::runtime_error {
+	MatchFull()
+		: std::runtime_error(
+			  "Match full. New players can no longer join this match.")
+	{
+	}
+};
+
 class MatchesMonitor {
     private:
 	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
@@ -49,15 +57,16 @@ class MatchesMonitor {
 
 	/**
      * @brief Crea una nueva partida a partir del nombre ingresado por el
-     * usuario, generando un id a la misma.
+     * usuario, generando un id a la misma. Actualiza el contador de
+	 * jugadores de la partida (el creador es el primer miembro de la misma).
      * 
      * @return Devuelve una referencia a la partida creada. 
      */
 	Match &create_match(const std::string &name);
 
 	/**
-     * @brief Busca en el map de partidas, la partida asociada al id recibido.
-	 * No usa un mutex, pero es llamada por funciones con lock.
+     * @brief Busca en el map de partidas, la partida asociada al id
+	 * recibido. No usa un mutex, pero es llamada por funciones con lock.
      * 
      * @return Devuelve una referencia a la partida buscada.
 	 * @throws MatchNotFound si no existe la partida buscada.
@@ -71,8 +80,8 @@ class MatchesMonitor {
 		       const application::farming::CropRegistry &crops);
 
 	/**
-     * @brief Crea una nueva partida, la inicializa y une al creador a la misma,
-     * agregando su queue asociada al monitor de clientes de la partida.
+     * @brief Crea una nueva partida, la inicializa y une al creador a la
+	 * misma, agregando su queue asociada al monitor de clientes de la partida.
      * 
      * @return Devuelve una referencia a la partida creada.
      */
@@ -83,7 +92,7 @@ class MatchesMonitor {
      * @brief Une al usuario solicitante a una partida ya existente
      * a partir del id (código de invitación) de la partida.
 	 * Si es posible unir al cliente, se cambia el modo de la partida
-	 * a multiplayer.
+	 * a multiplayer. Actualiza el contador de jugadores de la partida.
      * 
      * @return Devuelve una referencia a la partida a la que se unió.
      */

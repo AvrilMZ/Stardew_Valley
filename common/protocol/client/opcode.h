@@ -21,6 +21,7 @@ enum class Opcode : uint8_t {
 	SELECT_SLOT = 0x09,
 	MOVE_ITEM = 0x0A,
 	USE_ITEM = 0x0B,
+	MULTIPLAYER_CODE = 0x0C,
 	// ...
 };
 

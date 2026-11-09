@@ -37,10 +37,9 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .energy = config.player.initial_energy,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
-	, loop(clients_monitor, world, players, items, crops,
+	, loop(info.id, clients_monitor, world, players, items, crops,
 	       config.time.game_minutes_per_real_second(),
-	       config.game.tick_rate, config.player.action_energy_cost,
-	       &config)
+	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
 	setup_world();
 }
@@ -84,6 +83,16 @@ infrastructure::net::ClientsMonitor &Match::get_clients_monitor()
 void Match::set_multiplayer_mode()
 {
 	info.mode = MatchMode::MULTIPLAYER;
+}
+
+uint32_t Match::players_count() const
+{
+	return players_counter;
+}
+
+void Match::increment_players_counter()
+{
+	players_counter++;
 }
 
 void Match::start()

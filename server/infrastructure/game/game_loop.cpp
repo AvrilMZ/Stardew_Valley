@@ -18,6 +18,7 @@
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
+#include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
 using Protocol::Server::Message::Welcome;
@@ -45,7 +46,8 @@ Direction to_protocol_direction(const core::Direction direction)
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
+GameLoop::GameLoop(const core::MatchId &match_id,
+		   infrastructure::net::ClientsMonitor &monitor,
 		   domain::world::World &world,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
@@ -53,7 +55,8 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate, const int action_energy_cost,
 		   const domain::config::GameConfig *config)
-	: monitor(monitor)
+	: match_id_(match_id)
+	, monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
@@ -68,6 +71,8 @@ GameLoop::GameLoop(infrastructure::net::ClientsMonitor &monitor,
 	, day_service_(time_service_, time_events_, players_, world_)
 	, command_handler_()
 {
+	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
+					 monitor);
 	MovementHandlers::register_handlers(command_handler_, players_);
 	InventoryHandlers::register_handlers(
 		command_handler_, inventory_service_, &farm_service_);

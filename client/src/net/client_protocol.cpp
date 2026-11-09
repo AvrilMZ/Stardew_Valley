@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/msg_login_result.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
@@ -27,11 +28,13 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
+using Protocol::Server::Message::Lobby::LoginResult;
 
 ClientProtocol::ClientProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
 		  // Lobby
+		  { ServOpcode::LOGIN_RESULT, LoginResult::deserialize },
 		  { ServOpcode::JOIN_MATCH_RESULT,
 		    JoinMatchResult::deserialize },
 		  { ServOpcode::LIST_MATCHES, ListMatches::deserialize },

@@ -11,14 +11,14 @@ namespace Protocol::Client::Message
 {
 
 ChatPublic::ChatPublic(const std::string &text)
-	: IMessage(Opcode::CHAT_PUBLIC)
+	: MessageBase(Opcode::CHAT_PUBLIC)
 	, text(text)
 {
 }
 
 std::vector<uint8_t> ChatPublic::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, text);
 	return buffer;
 }

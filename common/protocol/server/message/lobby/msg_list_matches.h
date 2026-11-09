@@ -12,7 +12,7 @@
 namespace Protocol::Server::Message::Lobby
 {
 
-class ListMatches : public IMessage {
+class ListMatches : public MessageBase {
     private:
 	const std::vector<DTO::MatchSummary> matches;
 

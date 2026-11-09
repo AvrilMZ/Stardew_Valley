@@ -10,7 +10,7 @@
 namespace Protocol::Client::Message
 {
 
-class MoveItem : public IMessage {
+class MoveItem : public MessageBase {
     private:
 	uint8_t from;
 	uint8_t to;

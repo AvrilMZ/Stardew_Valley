@@ -156,8 +156,8 @@ bool Map::water(const math::Coordinate c) noexcept
 	return crop->water();
 }
 
-std::optional<farming::HarvestResult>
-Map::harvest(const math::Coordinate c, const double luck) noexcept
+std::optional<farming::HarvestResult> Map::harvest(const math::Coordinate c,
+						   const double luck) noexcept
 {
 	farming::Crop *crop = crop_at(c);
 	if (crop == nullptr) {
@@ -191,6 +191,20 @@ std::vector<math::Coordinate> Map::crop_positions() const
 		for (int x = 0; x < width_; ++x) {
 			const math::Coordinate coordinate{ x, y };
 			if (tiles_[index(coordinate)].crop.has_value()) {
+				positions.push_back(coordinate);
+			}
+		}
+	}
+	return positions;
+}
+
+std::vector<math::Coordinate> Map::tilled_positions() const
+{
+	std::vector<math::Coordinate> positions;
+	for (int y = 0; y < height_; ++y) {
+		for (int x = 0; x < width_; ++x) {
+			const math::Coordinate coordinate{ x, y };
+			if (tiles_[index(coordinate)].tilled) {
 				positions.push_back(coordinate);
 			}
 		}

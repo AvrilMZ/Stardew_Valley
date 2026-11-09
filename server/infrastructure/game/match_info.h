@@ -13,6 +13,7 @@ struct MatchInfo {
 	core::MatchId id;
 	std::string name;
 	MatchMode mode;
+	uint32_t max_players;
 };
 
 } // namespace infrastructure::game

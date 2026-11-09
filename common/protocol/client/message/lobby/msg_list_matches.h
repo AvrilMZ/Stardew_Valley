@@ -10,10 +10,10 @@
 namespace Protocol::Client::Message::Lobby
 {
 
-class ListMatches : public IMessage {
+class ListMatches : public MessageBase {
     public:
 	ListMatches()
-		: IMessage(Opcode::LIST_MATCHES)
+		: MessageBase(Opcode::LIST_MATCHES)
 	{
 	}
 

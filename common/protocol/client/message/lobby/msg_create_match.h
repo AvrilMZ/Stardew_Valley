@@ -12,7 +12,7 @@
 namespace Protocol::Client::Message::Lobby
 {
 
-class CreateMatch : public IMessage {
+class CreateMatch : public MessageBase {
     private:
 	const std::string name;
 	// Character character;

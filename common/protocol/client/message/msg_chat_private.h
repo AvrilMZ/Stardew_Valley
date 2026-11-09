@@ -11,7 +11,7 @@
 namespace Protocol::Client::Message
 {
 
-class ChatPrivate : public IMessage {
+class ChatPrivate : public MessageBase {
     private:
 	const std::string target;
 	const std::string text;

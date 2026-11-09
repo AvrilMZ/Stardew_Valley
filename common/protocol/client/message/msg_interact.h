@@ -11,7 +11,7 @@
 namespace Protocol::Client::Message
 {
 
-class Interact : public IMessage {
+class Interact : public MessageBase {
     private:
 	math::Coordinate selected_coord;
 

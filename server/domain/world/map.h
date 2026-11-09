@@ -166,6 +166,13 @@ class Map {
 	[[nodiscard]] std::vector<math::Coordinate> crop_positions() const;
 
 	/**
+	 * @brief Obtiene las coordenadas de los tiles labrados (con o sin cultivos).
+	 *
+	 * @return Vector con las coordenadas de los tiles labrados.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate> tilled_positions() const;
+
+	/**
 	 * @brief Reemplaza el tile en una coordenada válida.
 	 *
 	 * No hace nada si la coordenada está fuera de los límites del mapa.

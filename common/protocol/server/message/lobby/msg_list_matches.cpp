@@ -11,14 +11,14 @@ namespace Protocol::Server::Message::Lobby
 {
 
 ListMatches::ListMatches(const std::vector<DTO::MatchSummary> &matches)
-	: IMessage(Opcode::LIST_MATCHES)
+	: MessageBase(Opcode::LIST_MATCHES)
 	, matches(matches)
 {
 }
 
 std::vector<uint8_t> ListMatches::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	const uint32_t matches_sz = static_cast<uint32_t>(matches.size());
 	Protocol::Helpers::add_uint32_to_buffer(buffer, matches_sz);
 	for (const auto &match_summary : matches) {

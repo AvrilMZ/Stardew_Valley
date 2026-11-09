@@ -17,6 +17,7 @@ enum class Opcode : uint8_t {
 	PLAYER_STATS = 0x05,
 	SOUND_EVENT = 0x06,
 	CHAT = 0x07,
+	MULTIPLAYER_CODE = 0x08,
 	// ...
 };
 

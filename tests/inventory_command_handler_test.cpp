@@ -12,7 +12,7 @@
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
-using Protocol::Client::Message::IMessage;
+using Protocol::Client::Message::MessageBase;
 using Protocol::Client::Message::Opcode;
 
 namespace
@@ -27,9 +27,9 @@ ItemRegistry make_registry()
 	} };
 }
 
-std::shared_ptr<IMessage> make_message(const Opcode opcode)
+std::shared_ptr<MessageBase> make_message(const Opcode opcode)
 {
-	return std::make_shared<IMessage>(opcode);
+	return std::make_shared<MessageBase>(opcode);
 }
 } // namespace
 

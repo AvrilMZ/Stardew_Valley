@@ -4,6 +4,7 @@
 
 #ifndef STARDEW_VALLEY_MAP_H
 #define STARDEW_VALLEY_MAP_H
+#include "map_element.h"
 #include "tile.h"
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
@@ -175,6 +176,86 @@ class Map {
 	void set_tile(math::Coordinate c, Tile t);
 
 	/**
+	 * @brief Guarda la capa superior visual de una coordenada.
+	 */
+	void set_overlay(math::Coordinate c, Tile t);
+
+	/**
+	 * @brief Indica si una coordenada tiene capa superior.
+	 */
+	[[nodiscard]] bool has_overlay(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Obtiene la capa superior de una coordenada.
+	 *
+	 * @return Puntero al overlay o nullptr si no existe o está fuera del mapa.
+	 */
+	[[nodiscard]] const Tile *get_overlay_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Registra una entidad del mapa.
+	 *
+	 * Además de conservar sus datos visuales, si el elemento es colisionable
+	 * se agrega a la lista consultada por el movimiento.
+	 */
+	void add_element(MapElement element);
+
+	/**
+	 * @brief Obtiene todos los elementos del mapa.
+	 */
+	[[nodiscard]] const std::vector<MapElement> &get_elements() const noexcept;
+
+	/**
+	 * @brief Obtiene los elementos colisionables.
+	 */
+	[[nodiscard]] const std::vector<MapElement> &
+	get_collidables() const noexcept;
+
+	/**
+	 * @brief Indica si una coordenada está ocupada por un elemento
+	 * colisionable.
+	 */
+	[[nodiscard]] bool is_blocked(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Cuenta las cabañas del mapa.
+	 */
+	[[nodiscard]] int get_cabin_count() const noexcept;
+
+	/**
+	 * @brief Indica si el mapa contiene un tipo de elemento.
+	 */
+	[[nodiscard]] bool has_element_type(MapElementType type) const noexcept;
+
+	/**
+	 * @brief Obtiene el destino del portal que ocupa una coordenada.
+	 *
+	 * @return El mapa y la coordenada destino, o `std::nullopt` si no hay
+	 * un portal en esa posición.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	portal_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Asigna al jugador la primera cabaña libre del mapa.
+	 *
+	 * Si el jugador ya tiene una cabaña asignada en este mapa no hace nada
+	 * y devuelve true.
+	 *
+	 * @return false si no hay cabañas libres.
+	 */
+	[[nodiscard]] bool
+	assign_available_cabin(core::PlayerId player_id) noexcept;
+
+	/**
+	 * @brief Obtiene el índice de la cabaña asignada a un jugador.
+	 *
+	 * El índice corresponde al orden de las cabañas dentro del mapa.
+	 */
+	[[nodiscard]] std::optional<std::size_t>
+	get_cabin_index(core::PlayerId player_id) const noexcept;
+
+	/**
 	 * @brief Agrega un objeto colocable al mapa.
 	 *
 	 * @param placeable Objeto cuya propiedad se transfiere al mapa.
@@ -207,6 +288,26 @@ class Map {
 	[[nodiscard]] std::size_t placeable_count() const noexcept;
 
 	/**
+	 * @brief Devuelve la cantidad de camas del mapa.
+	 */
+	[[nodiscard]] std::size_t bed_count() const noexcept;
+
+	/**
+	 * @brief Obtiene todos los objetos colocables del mapa.
+	 *
+	 * El mapa conserva la propiedad de los punteros.
+	 */
+	[[nodiscard]] std::vector<const decoration::Placeable *>
+	get_all_placeables() const;
+
+	/**
+	 * @brief Elimina un objeto colocable y sus asignaciones.
+	 *
+	 * @return false si no existe un placeable con ese identificador.
+	 */
+	[[nodiscard]] bool remove_placeable(core::PlaceableId id) noexcept;
+
+	/**
 	 * @brief Asigna una cama del mapa a un jugador.
 	 *
 	 * @param player_id Identificador del jugador que recibirá la asignación.
@@ -215,6 +316,16 @@ class Map {
 	 */
 	[[nodiscard]] bool assign_bed(core::PlayerId player_id,
 				      core::PlaceableId bed_id);
+
+	/**
+	 * @brief Asigna al jugador la primera cama libre del mapa.
+	 *
+	 * Si el jugador ya tenía una cama asignada en este mapa no hace nada y
+	 * devuelve true.
+	 *
+	 * @return false si no hay camas libres.
+	 */
+	[[nodiscard]] bool assign_available_bed(core::PlayerId player_id);
 
 	/**
 	 * @brief Busca la cama asignada a un jugador.
@@ -266,11 +377,17 @@ class Map {
 	int height_;
 	MapType type_;
 	std::vector<Tile> tiles_;
+	std::vector<std::optional<Tile> > overlays_;
+	std::vector<MapElement> elements_;
+	std::vector<MapElement> collidables_;
+	std::vector<std::size_t> cabin_indices_;
+	std::unordered_map<core::PlayerId, std::size_t> cabin_of_player_; // asignacion de cabañas
 	std::unordered_map<core::PlayerId, core::PlaceableId>
 		bed_of_player_; // spawn_points
 	std::unordered_map<core::PlaceableId,
 			   std::unique_ptr<decoration::Placeable> >
 		placeables_;
+	std::vector<core::PlaceableId> bed_ids_; // para no recorrer todos los placeables
 
 	/**
 	 * @brief Convierte una coordenada válida en su índice lineal del arreglo.

@@ -91,12 +91,11 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(data.crops.size(), 4U);
 	EXPECT_EQ(data.animals.size(), 2U);
 
-	ASSERT_EQ(data.starting_items.size(), 5U);
+	ASSERT_EQ(data.starting_items.size(), 4U);
 	EXPECT_EQ(data.starting_items[0].value(), "pickaxe");
 	EXPECT_EQ(data.starting_items[1].value(), "watering_can");
 	EXPECT_EQ(data.starting_items[2].value(), "shovel");
 	EXPECT_EQ(data.starting_items[3].value(), "sword");
-	EXPECT_EQ(data.starting_items[4].value(), "bed");
 
 	const auto *hoe = find_item("hoe");
 	ASSERT_NE(hoe, nullptr);

@@ -33,6 +33,14 @@ class World {
 	void add_map(std::unique_ptr<Map> map);
 
 	/**
+	 * @brief Elimina todos los mapas registrados en el mundo.
+	 *
+	 * También reinicia el orden de carga y los interiores de cabaña.
+	 * Los jugadores registrados no se modifican.
+	 */
+	void clear_maps() noexcept;
+
+	/**
 	 * @brief Busca un mapa por su identificador.
 	 *
 	 * @param id Identificador del mapa.
@@ -54,6 +62,15 @@ class World {
 	 * @return Cantidad de mapas.
 	 */
 	[[nodiscard]] std::size_t map_count() const noexcept;
+
+	/**
+	 * @brief Obtiene la cantidad máxima de jugadores del mundo.
+	 *
+	 * Está definida por la cantidad de cabañas de la granja.
+	 *
+	 * @return Cantidad de cabañas o cero si el mundo no tiene granja.
+	 */
+	[[nodiscard]] int max_players() const noexcept;
 
 	/**
 	 * @brief Obtiene punteros a todos los mapas registrados en el mundo.
@@ -89,7 +106,8 @@ class World {
 	 * @brief Agrega un jugador al mundo.
 	 *
 	 * Si ya existe un jugador con ese identificador, devuelve el existente.
-	 * De lo contrario, lo crea en la primera posición de aparición disponible.
+	 * De lo contrario, le asigna la primera cama libre y lo crea en la
+	 * posición de aparición disponible.
 	 *
 	 * @param id Identificador del jugador.
 	 * @param name Nombre del jugador.
@@ -148,6 +166,19 @@ class World {
 	find_bed(core::PlayerId id) const noexcept;
 
 	/**
+	 * @brief Obtiene la posición donde debe reaparecer un jugador.
+	 *
+	 * Usa la cama asignada. Si el jugador no tiene cama busca una posición
+	 * libre en el interior de su cabaña; si no tiene cabaña, en cualquiera;
+	 * si no hay cabañas, en cualquier mapa. Devuelve std::nullopt si
+	 * ninguno tiene una posición.
+	 *
+	 * @param id Identificador del jugador.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	get_respawn_position(core::PlayerId id) const noexcept;
+
+	/**
 	 * @brief Actualiza el movimiento de los jugadores según el tiempo transcurrido.
 	 *
 	 * @param dt Duración transcurrida desde la actualización anterior.
@@ -160,8 +191,20 @@ class World {
 private:
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player>> players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map>> maps_;
+	std::vector<core::MapId> map_order_;
+	std::vector<core::MapId> home_map_ids_;
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
+
+	/**
+	 * @brief Asigna al jugador la primera cama libre disponible.
+	 */
+	void assign_available_bed(core::PlayerId id) noexcept;
+
+	/**
+	 * @brief Asigna al jugador la primera cabaña libre disponible.
+	 */
+	void assign_available_cabin(core::PlayerId id) noexcept;
 
 	/**
 	 * @brief Comprueba si el jugador puede estar en una posición exacta.
@@ -177,14 +220,15 @@ private:
 	/**
 	 * @brief Busca una posición de aparición para un jugador.
 	 *
-	 * Primero busca una posición asociada a su cama y luego una posición
-	 * predeterminada en alguno de los mapas.
+	 * Primero busca una posición asociada a su cama, luego una posición
+	 * en el interior de su cabaña, después en cualquier interior y,
+	 * por último, en cualquier mapa.
 	 *
 	 * @param id Identificador del jugador.
 	 * @return La posición encontrada o std::nullopt si ningún mapa ofrece una.
 	 */
 	[[nodiscard]] std::optional<MapPosition>
-	find_spawn_for(core::PlayerId id) const;
+	find_spawn_for(core::PlayerId id) const noexcept;
 };
 } // namespace domain::world
 

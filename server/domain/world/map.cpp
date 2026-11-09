@@ -23,8 +23,10 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 			"Las dimensiones del mapa deben ser mayores que cero");
 	}
 
-	tiles_.resize(static_cast<std::size_t>(width) *
-		      static_cast<std::size_t>(height));
+	const std::size_t tile_count = static_cast<std::size_t>(width) *
+				       static_cast<std::size_t>(height);
+	tiles_.resize(tile_count);
+	overlays_.resize(tile_count);
 }
 
 core::MapId Map::get_id() const noexcept
@@ -73,7 +75,7 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	return t != nullptr && t->properties.walkable;
+	return t != nullptr && t->properties.walkable && !is_blocked(c);
 }
 
 bool Map::can_till(const math::Coordinate c) const noexcept
@@ -204,6 +206,111 @@ void Map::set_tile(const math::Coordinate c, const Tile t)
 	tiles_[index(c)] = t;
 }
 
+void Map::set_overlay(const math::Coordinate c, const Tile t)
+{
+	if (!in_bounds(c)) {
+		return;
+	}
+	overlays_[index(c)] = t;
+}
+
+bool Map::has_overlay(const math::Coordinate c) const noexcept
+{
+	return in_bounds(c) && overlays_[index(c)].has_value();
+}
+
+const Tile *Map::get_overlay_at(const math::Coordinate c) const noexcept
+{
+	if (!has_overlay(c)) {
+		return nullptr;
+	}
+	return &*overlays_[index(c)];
+}
+
+void Map::add_element(MapElement element)
+{
+	if (element.type == MapElementType::Cabin) {
+		cabin_indices_.push_back(elements_.size());
+	}
+	if (element.collidable) {
+		collidables_.push_back(element);
+	}
+	elements_.push_back(std::move(element));
+}
+
+const std::vector<MapElement> &Map::get_elements() const noexcept
+{
+	return elements_;
+}
+
+const std::vector<MapElement> &Map::get_collidables() const noexcept
+{
+	return collidables_;
+}
+
+bool Map::is_blocked(const math::Coordinate c) const noexcept
+{
+	return std::ranges::any_of(collidables_,
+			   [c](const MapElement &element) {
+				   return element.occupies(c);
+			   });
+}
+
+int Map::get_cabin_count() const noexcept
+{
+	return static_cast<int>(cabin_indices_.size());
+}
+
+bool Map::has_element_type(const MapElementType type) const noexcept
+{
+	return std::ranges::any_of(elements_,
+			   [type](const MapElement &element) {
+				   return element.type == type;
+			   });
+}
+
+std::optional<MapPosition>
+Map::portal_at(const math::Coordinate c) const noexcept
+{
+	for (const MapElement &element : elements_) {
+		if (element.type == MapElementType::Portal &&
+		    element.occupies(c) && element.target.has_value()) {
+			return element.target;
+		}
+	}
+	return std::nullopt;
+}
+
+bool Map::assign_available_cabin(const core::PlayerId player_id) noexcept
+{
+	if (get_cabin_index(player_id).has_value()) {
+		return true;
+	}
+
+	for (const std::size_t index : cabin_indices_) {
+		const bool used = std::ranges::any_of(cabin_of_player_,
+					      [index](const auto &entry) {
+						      return entry.second ==
+							     index;
+					      });
+		if (!used) {
+			cabin_of_player_[player_id] = index;
+			return true;
+		}
+	}
+	return false;
+}
+
+std::optional<std::size_t>
+Map::get_cabin_index(const core::PlayerId player_id) const noexcept
+{
+	const auto it = cabin_of_player_.find(player_id);
+	if (it == cabin_of_player_.end()) {
+		return std::nullopt;
+	}
+	return it->second;
+}
+
 bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 {
 	if (placeable == nullptr) {
@@ -211,20 +318,23 @@ bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 	}
 
 	const core::PlaceableId id = placeable->get_id();
-	if (placeables_.find(id) != placeables_.end()) {
+	if (placeables_.contains(id)) {
 		return false;
 	}
 
+	// Comprueba el tipo antes de transferir la propiedad del objeto.
+	const bool is_bed = dynamic_cast<const decoration::Bed *>(
+				    placeable.get()) != nullptr;
 	placeables_.emplace(id, std::move(placeable));
+	if (is_bed) {
+		bed_ids_.push_back(id);
+	}
 	return true;
 }
 
 decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 {
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator it =
-		placeables_.find(id);
+	const auto it = placeables_.find(id);
 	if (it == placeables_.end()) {
 		return nullptr;
 	}
@@ -234,10 +344,7 @@ decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 const decoration::Placeable *
 Map::find_placeable(const core::PlaceableId id) const noexcept
 {
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::const_iterator it =
-		placeables_.find(id);
+	const auto it = placeables_.find(id);
 	if (it == placeables_.end()) {
 		return nullptr;
 	}
@@ -249,35 +356,93 @@ std::size_t Map::placeable_count() const noexcept
 	return placeables_.size();
 }
 
-bool Map::assign_bed(const core::PlayerId player_id,
-		     const core::PlaceableId bed_id)
+std::size_t Map::bed_count() const noexcept
 {
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator it =
-		placeables_.find(bed_id);
-	if (it == placeables_.end() || dynamic_cast<const decoration::Bed *>(
-					       it->second.get()) == nullptr) {
+	return bed_ids_.size();
+}
+
+std::vector<const decoration::Placeable *> Map::get_all_placeables() const
+{
+	std::vector<const decoration::Placeable *> result;
+	result.reserve(placeables_.size()); // Evito reallocs
+	for (const auto &entry : placeables_) {
+		result.push_back(entry.second.get());
+	}
+	return result;
+}
+
+bool Map::remove_placeable(const core::PlaceableId id) noexcept
+{
+	const auto it = placeables_.find(id);
+	if (it == placeables_.end()) {
 		return false;
 	}
 
+	const bool is_bed =
+		dynamic_cast<const decoration::Bed *>(it->second.get()) != nullptr;
+	placeables_.erase(it);
+	if (is_bed) {
+		std::erase(bed_ids_, id);
+		// Elimina las asociaciones de jugadores con esta cama.
+		for (auto bed_it = bed_of_player_.begin();
+		     bed_it != bed_of_player_.end();) {
+			if (bed_it->second == id) {
+				bed_it = bed_of_player_.erase(bed_it);
+			} else {
+				++bed_it;
+			}
+		     }
+	}
+	return true;
+}
+
+bool Map::assign_bed(const core::PlayerId player_id,
+		     const core::PlaceableId bed_id)
+{
+	const auto it = placeables_.find(bed_id);
+	if (it == placeables_.end()) {
+		return false;
+	}
+
+	auto *bed = dynamic_cast<decoration::Bed *>(it->second.get());
+	if (bed == nullptr) {
+		return false;
+	}
+
+	if (bed->is_assigned() && bed->get_owner() != player_id) {
+		return false;
+	}
+
+	bed->assign_owner(player_id);
 	bed_of_player_[player_id] = bed_id;
 	return true;
 }
 
+bool Map::assign_available_bed(const core::PlayerId player_id)
+{
+	if (find_bed(player_id) != nullptr) {
+		return true;
+	}
+
+	for (const core::PlaceableId bed_id : bed_ids_) {
+		const decoration::Placeable *placeable = find_placeable(bed_id);
+		const auto *bed =
+			dynamic_cast<const decoration::Bed *>(placeable);
+		if (bed != nullptr && !bed->is_assigned()) {
+			return assign_bed(player_id, bed_id);
+		}
+	}
+	return false;
+}
+
 decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 {
-	const std::unordered_map<core::PlayerId,
-				 core::PlaceableId>::iterator bed_it =
-		bed_of_player_.find(player_id);
+	const auto bed_it = bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::iterator placeable_it =
-		placeables_.find(bed_it->second);
+	const auto placeable_it = placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}
@@ -287,17 +452,12 @@ decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 const decoration::Bed *
 Map::find_bed(const core::PlayerId player_id) const noexcept
 {
-	const std::unordered_map<core::PlayerId,
-				 core::PlaceableId>::const_iterator bed_it =
-		bed_of_player_.find(player_id);
+	const auto bed_it = bed_of_player_.find(player_id);
 	if (bed_it == bed_of_player_.end()) {
 		return nullptr;
 	}
 
-	const std::unordered_map<
-		core::PlaceableId,
-		std::unique_ptr<decoration::Placeable>>::const_iterator placeable_it =
-		placeables_.find(bed_it->second);
+	const auto placeable_it = placeables_.find(bed_it->second);
 	if (placeable_it == placeables_.end()) {
 		return nullptr;
 	}

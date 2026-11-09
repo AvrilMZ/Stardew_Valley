@@ -98,11 +98,12 @@ Composición: `main` carga `GameConfig` y `GameData` con los loaders TOML y cons
 
 ## Modelo de dominio
 
-### Mundo y mapas
+### Mundo
 
 - `World` posee mapas (`unique_ptr<Map>` por `MapId`) y jugadores (`unique_ptr<Player>` por `PlayerId`), más un acumulador de movimiento por jugador.
 - `Map` posee un `vector<Tile>` plano indexado por `y * width + x`, un mapa de placeables por `PlaceableId` y `bed_of_player`, que asocia cada jugador con su cama. `tile_at` devuelve `nullptr` fuera de rango; `is_walkable` devuelve `false` fuera de rango, así las comprobaciones de movimiento no repiten el chequeo de límites.
-- Resolución de spawn: si el jugador ya colocó una cama y esta fue asignada, se usa la posición de esa cama; si no, se usa el spawn por defecto del mapa (el centro si es caminable, si no el primer tile caminable) y, si no hay ninguno, `nullopt`. Al iniciar la partida no hay cama asignada: la cama se entrega en el inventario y solo pasa a ser el punto de reaparición cuando el jugador la coloca en su granja. `World::add_player` devuelve `nullptr` si no hay spawn.
+- Los interiores nuevos se cargan con `[[home_interiors]]`, en el orden declarado.
+- Resolución de spawn: si el jugador tiene una cama asignada, se usa su posición; si no, se busca el spawn por defecto del interior de su cabaña, luego el de cualquier otro interior y, por último, el de cualquier mapa. `World::add_player` asigna una cama ya cargada desde el editor cuando hay una disponible y devuelve `nullptr` si no hay spawn.
 - `World::update(dt)` avanza el movimiento. Cada jugador acumula segundos reales; cuando el acumulador llega a `seconds_per_tile` (el inverso de los tiles por segundo configurados), intenta moverse un tile en su dirección. Si el destino no es caminable, el movimiento se detiene y el acumulador se reinicia. Así la velocidad no depende del tick y no se atraviesan paredes.
 - Los placeables son `unique_ptr<Placeable>` para que los objetos polimórficos tengan dirección estable. `Map` usa `dynamic_cast` solo cuando necesita el `Bed` concreto (asignar/buscar cama); el resto del código usa la interfaz `Placeable`.
 
@@ -191,23 +192,24 @@ El bucle alimenta `real_dt` como `frame_duration * elapsed_frames`, donde `elaps
 
 Hay dos archivos con roles distintos:
 
-- `config/game.toml`: números tuneables (vida, energía, oro, velocidad, tick rate, velocidad del día, precios, stats de enemigos, etc.).
+- `config/game.toml`: números tuneables (vida, energía, oro, velocidad, tick rate, velocidad del día, precios, stats de enemigos, etc.) y la ruta del mapa en `game.map_path`.
 - `data/game_data.toml`: qué existe (items, items iniciales, cultivos, animales).
+- `maps/*.toml`: mundos exportados por el editor. `TomlWorldLoader` los valida y carga al crear la partida.
 
-La separación permite ajustar balance sin tocar contenido, y reemplazar contenido sin recompilar. Los loaders viven en infraestructura y devuelven estructuras del dominio (`GameConfig`, `GameData`); el dominio nunca parsea TOML. El loader de configuración usa los defaults de las estructuras cuando falta una clave; el de contenido exige las claves mínimas. Ambos lanzan `ConfigError` con archivo y clave cuando el valor es inválido (versión distinta de 1, enum desconocido, duración de día cero, tablas con forma inválida, etc.). Los IDs duplicados o vacíos se rechazan al construir el `ItemRegistry` o el `CropRegistry`.
+La separación permite ajustar balance sin tocar contenido, y reemplazar contenido sin recompilar. Los loaders viven en infraestructura y devuelven estructuras del dominio (`GameConfig`, `GameData`); el dominio nunca parsea TOML. El loader de configuración usa los defaults de las estructuras cuando falta una clave; el de contenido exige las claves mínimas. Ambos lanzan `ConfigError` con archivo y clave cuando el valor es inválido (versión distinta de 1, enum desconocido, duración de día cero, tablas con forma inválida, etc.). Los IDs duplicados o vacíos se rechazan al construir el `ItemRegistry` o el `CropRegistry`. El loader de mundo (`TomlWorldLoader`) valida la estructura completa y lanza `WorldLoadError`; sólo reemplaza los mapas del mundo si todo es válido.
 
 ## Decisiones transversales
 
 - Ownership: `unique_ptr` para objetos polimórficos o de vida larga (mapas, jugadores, placeables); referencias para colaboradores obligatorios; punteros crudos solo como observadores no propietarios que devuelven los `find`.
 - Errores: los errores de construcción o configuración lanzan (`std::invalid_argument`, `ConfigError`, `std::runtime_error` si falta spawn); los fallos esperables del juego devuelven `false`, `0`, `nullopt` o un struct de resultado. Así el bucle no usa excepciones para el juego normal.
 - `noexcept` en getters y búsquedas que no reservan ni lanzan; `[[nodiscard]]` en consultas cuyo resultado no debería ignorarse.
-- 
+-
 
 ## Compilación y ejecución
 
 ```bash
 cmake -B build
-cmake --build build --target sv_server -j$(nproc) 
+cmake --build build --target sv_server -j$(nproc)
 ./build/sv_server <puerto>
 ```
 

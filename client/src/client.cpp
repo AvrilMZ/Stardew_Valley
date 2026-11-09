@@ -11,13 +11,14 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/net/client_protocol.h"
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
-#include "common/protocol/client/message/lobby/msg_create_match.h"
-#include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 
@@ -28,6 +29,7 @@ using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
+using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
@@ -113,6 +115,10 @@ void Client::process_server_messages()
 			const auto &stats_msg =
 				static_cast<const PlayerStats &>(*msg);
 			world_state.update_stats(stats_msg.get_stats());
+		} else if (msg->get_opcode() == Opcode::MULTIPLAYER_CODE) {
+			const auto &code_msg =
+				static_cast<const MultiplayerCode &>(*msg);
+			world_state.set_multiplayer_code(code_msg.get_code());
 		}
 	}
 }

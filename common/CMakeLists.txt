@@ -12,6 +12,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_join_match.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
+        protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
         protocol/server/message/msg_player_stats.cpp
@@ -45,6 +46,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/message.h
         protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h
         protocol/server/message/msg_player_stats.h

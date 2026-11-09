@@ -17,6 +17,7 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
@@ -25,6 +26,7 @@
 #define RDWR 2
 
 using Protocol::Server::Message::Opcode;
+using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
@@ -84,6 +86,12 @@ void Client::process_server_messages()
 				static_cast<const Welcome &>(*msg);
 			world_state.players().set_local(
 				welcome.get_player_id());
+		} else if (msg->get_opcode() == Opcode::MAP) {
+			const auto &map = static_cast<const MapLayout &>(*msg);
+			world_state.update_map(
+				map.get_width(), map.get_height(),
+				map.get_asset_paths(), map.get_tiles(),
+				map.get_overlays(), map.get_elements());
 		} else if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);

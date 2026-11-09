@@ -18,6 +18,7 @@ namespace infrastructure::game
 class Match {
     private:
 	MatchInfo info;
+	uint32_t players_counter = 0;
 	infrastructure::net::ClientsMonitor clients_monitor;
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
@@ -42,8 +43,12 @@ class Match {
 
 	Queue<application::ClientRequest> &get_requests_queue();
 
-	// Función llamada sólo con mutex por el monitor de partidas
+	// Funciones llamadas sólo con mutex por el monitor de partidas
 	void set_multiplayer_mode();
+
+	uint32_t players_count() const;
+
+	void increment_players_counter();
 };
 
 } // namespace infrastructure::game

@@ -2,14 +2,17 @@
 
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -27,6 +30,9 @@ using Protocol::Server::Message::DTO::PlayerState;
 namespace
 {
 
+using Tile = domain::world::Tile;
+using MapTile = Protocol::Server::Message::DTO::MapTile;
+
 Direction to_protocol_direction(const core::Direction direction)
 {
 	switch (direction) {
@@ -40,6 +46,49 @@ Direction to_protocol_direction(const core::Direction direction)
 		return RIGHT;
 	}
 	return DOWN;
+}
+
+/**
+ * @brief Devuelve el índice del path recibido dentro del vector
+ * asset_paths. Si aún no está, lo agrega al final y lo registra
+ * en el map path_indexes
+ * 
+ * @return Posición del path dentro del vector asset_paths.
+ */
+uint32_t path_index_of(const std::string &path,
+		       std::vector<std::string> &asset_paths,
+		       std::unordered_map<std::string, uint32_t> &path_indexes)
+{
+	auto it = path_indexes.find(path);
+	if (it != path_indexes.end()) {
+		// El path ya fue registrado
+		return it->second;
+	}
+	// El path no existe en el map; se lo agrega
+	uint32_t index = static_cast<uint32_t>(asset_paths.size());
+	asset_paths.push_back(path);
+	path_indexes[path] = index;
+	return index;
+}
+
+/**
+ * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
+ * mapa del server.
+ * 
+ * @return DTO MapTile
+ */
+MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord,
+		    std::vector<std::string> &asset_paths,
+		    std::unordered_map<std::string, uint32_t> &indexes)
+{
+	uint32_t path_index =
+		path_index_of(tile.asset_path, asset_paths, indexes);
+	return MapTile{ coord,
+			path_index,
+			static_cast<uint32_t>(tile.sprite_x),
+			static_cast<uint32_t>(tile.sprite_y),
+			static_cast<uint32_t>(tile.sprite_width),
+			static_cast<uint32_t>(tile.sprite_height) };
 }
 
 } // namespace
@@ -139,6 +188,7 @@ void GameLoop::process_requests()
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));
+			send_map_to_new_player(player);
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
@@ -149,6 +199,60 @@ void GameLoop::process_requests()
 			break;
 		}
 	}
+}
+
+void GameLoop::send_map_to_new_player(const Player &player) const
+{
+	using MapLayout = Protocol::Server::Message::MapLayout;
+
+	const core::MapId map_id = player.get_position().map_id;
+	const domain::world::Map *map = world_.find_map(map_id);
+
+	if (!map) {
+		return;
+	}
+
+	// Map size
+	uint32_t width = static_cast<uint32_t>(map->get_width());
+	uint32_t height = static_cast<uint32_t>(map->get_height());
+
+	std::vector<std::string> asset_paths;
+	std::unordered_map<std::string, uint32_t> indexes;
+	std::vector<MapTile> tiles;
+	std::vector<MapTile> overlays;
+
+	// Path assets + Tiles + Overlays
+	for (uint32_t y = 0; y < height; y++) {
+		for (uint32_t x = 0; x < width; x++) {
+			// Tile
+			math::Coordinate coordinate(x, y);
+			const domain::world::Tile *tile =
+				map->tile_at(coordinate);
+			MapTile map_tile = to_map_tile(*tile, coordinate,
+						       asset_paths, indexes);
+			tiles.push_back(map_tile);
+			// Overlay
+			const domain::world::Tile *overlay =
+				map->get_overlay_at(coordinate);
+			if (overlay) {
+				MapTile overlay_map_tile =
+					to_map_tile(*overlay, coordinate,
+						    asset_paths, indexes);
+				overlays.push_back(overlay_map_tile);
+			}
+		}
+	}
+	// Elements
+	std::vector<MapTile> elements;
+	for (const auto &element : map->get_elements()) {
+		MapTile map_tile = to_map_tile(element.tile, element.position,
+					       asset_paths, indexes);
+		elements.push_back(map_tile);
+	}
+	// Creación y envío de mensaje
+	monitor.send_to(player.get_id(),
+			std::make_shared<MapLayout>(asset_paths, width, height,
+						    tiles, overlays, elements));
 }
 
 void GameLoop::send_world_snapshot_to_all_players() const

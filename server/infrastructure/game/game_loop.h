@@ -63,6 +63,16 @@ class GameLoop : public Thread {
 	tilled_tiles_of(const domain::world::Map &map) const;
 
 	/**
+	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
+	 * renderizado del mapa (alto, ancho, tiles, overlays y elementos) y se lo
+	 * envía a un nuevo jugador al detectar su conexión.
+	 * 
+	 * Dado que el mapa es estático y los componentes visuales cambiantes se envían
+	 * por snapshot, este mensaje se envía sólo al detectar la conexión.
+	 */
+	void send_map_to_new_player(const Player &player) const;
+
+	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
 	 * Se crea un snapshot por mapa. De esta forma, cada jugador conoce únicamente
 	 * los datos necesarios para el renderizado, sin recibir datos adicionales que

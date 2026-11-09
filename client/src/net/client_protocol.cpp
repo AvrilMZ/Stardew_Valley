@@ -11,6 +11,7 @@
 #include "common/protocol/server/opcode.h"
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
@@ -21,6 +22,7 @@
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
@@ -36,6 +38,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    JoinMatchResult::deserialize },
 		  { ServOpcode::LIST_MATCHES, ListMatches::deserialize },
 		  // Game
+		  { ServOpcode::MAP, MapLayout::deserialize },
 		  { ServOpcode::WELCOME, Welcome::deserialize },
 		  { ServOpcode::WORLD_SNAPSHOT, WorldSnapshot::deserialize },
 		  { ServOpcode::PLAYER_INVENTORY,

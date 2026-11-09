@@ -94,9 +94,11 @@ LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 	} catch (const infrastructure::game::MatchNotFound &) {
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_NOT_FOUND));
-		return infrastructure::game::MatchHandle{};
+	} catch (const infrastructure::game::MatchFull &) {
+		player.sender_queue.push(std::make_shared<JoinMatchResult>(
+			JoinMatchStatus::MATCH_FULL));
 	}
-	// TODO: catch MatchFull
+	return infrastructure::game::MatchHandle{};
 }
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

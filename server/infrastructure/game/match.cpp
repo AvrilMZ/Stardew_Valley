@@ -6,17 +6,12 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
+#include "server/infrastructure/config/world_loader.h"
 #include "server/infrastructure/game/game_loop.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/domain/world/world.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/config/game_data.h"
-
-namespace
-{
-constexpr int DEFAULT_MAP_WIDTH = 32;
-constexpr int DEFAULT_MAP_HEIGHT = 32;
-} // namespace
 
 namespace infrastructure::game
 {
@@ -41,28 +36,14 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	       config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
-	setup_world();
+	setup_world(config);
 }
 
-// FIXME: mundo hardcodeado para probar
-void Match::setup_world()
+void Match::setup_world(const domain::config::GameConfig &config)
 {
-	auto map = std::make_unique<domain::world::Map>(core::MapId{ 0 },
-							"Farm",
-							DEFAULT_MAP_WIDTH,
-							DEFAULT_MAP_HEIGHT);
-
-	for (int y = 0; y < DEFAULT_MAP_HEIGHT; ++y) {
-		for (int x = 0; x < DEFAULT_MAP_WIDTH; ++x) {
-			domain::world::Tile tile{};
-			tile.properties.walkable = true;
-			tile.properties.tillable = true;
-			tile.properties.plantable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-
-	world.add_map(std::move(map));
+	infrastructure::config::TomlWorldLoader loader;
+	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
+	loader.load(world, config.game.map_path);
 }
 
 const MatchInfo &Match::get_info() const

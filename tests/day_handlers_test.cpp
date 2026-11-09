@@ -58,7 +58,7 @@ void add_bed(Map &map, const core::PlayerId owner)
 	const auto bed_id = core::PlaceableId{ owner.value() };
 	ASSERT_TRUE(map.add_placeable(std::make_unique<Bed>(
 		bed_id, BED, MapPosition{ FARM, math::Coordinate{ 1, 1 } },
-		math::Coordinate{ 2, 2 }, owner)));
+		math::Coordinate{ 2, 2 })));
 	ASSERT_TRUE(map.assign_bed(owner, bed_id));
 }
 

@@ -45,7 +45,7 @@ ItemRegistry make_registry()
 
 std::vector<core::ItemId> make_starting_items()
 {
-	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD, BED };
+	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD };
 }
 
 std::unique_ptr<domain::world::Map> make_farm()
@@ -85,7 +85,6 @@ TEST(PlayerManagerTest, SpawnsNewPlayerOnFarmWithStartingState)
 	EXPECT_EQ(player.get_inventory().count(WATERING_CAN), 1);
 	EXPECT_EQ(player.get_inventory().count(SHOVEL), 1);
 	EXPECT_EQ(player.get_inventory().count(SWORD), 1);
-	EXPECT_EQ(player.get_inventory().count(BED), 1);
 	EXPECT_GE(player.get_gold(), 0);
 	EXPECT_LE(player.get_gold(), 100);
 
@@ -115,7 +114,6 @@ TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 	EXPECT_EQ(&same_player, &player);
 	EXPECT_EQ(same_player.get_gold(), gold);
 	EXPECT_EQ(same_player.get_inventory().count(PICKAXE), 1);
-	EXPECT_EQ(same_player.get_inventory().count(BED), 1);
 	EXPECT_EQ(farm->placeable_count(), 0U);
 	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
 }
@@ -137,11 +135,11 @@ TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
 
 	const core::PlaceableId bed_id{ 1 };
 	const math::Coordinate bed_spawn{ 4, 4 };
-	ASSERT_TRUE(farm->add_placeable(
-		std::make_unique<domain::decoration::Bed>(
+	ASSERT_TRUE(
+		farm->add_placeable(std::make_unique<domain::decoration::Bed>(
 			bed_id, BED,
 			domain::world::MapPosition{ farm->get_id(), bed_spawn },
-			bed_spawn, player_id)));
+			bed_spawn)));
 	ASSERT_TRUE(farm->assign_bed(player_id, bed_id));
 
 	players.remove(player_id);
@@ -152,7 +150,6 @@ TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
 	EXPECT_EQ(player.get_position().coordinate.y, bed_spawn.y);
 	EXPECT_EQ(farm->placeable_count(), 1U);
 	EXPECT_EQ(player.get_inventory().count(PICKAXE), 1);
-	EXPECT_EQ(player.get_inventory().count(BED), 1);
 	ASSERT_NE(farm->find_bed(player.get_id()), nullptr);
 }
 

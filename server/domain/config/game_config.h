@@ -60,6 +60,12 @@ struct GameConfig {
 		DaySpeed day_speed{ DaySpeed::Medium };
 		std::uint32_t max_players{ 4 };
 		std::uint32_t tick_rate{ 30 };
+
+		/**
+		 * @brief Ruta al TOML del mundo generado por el editor.
+		 */
+		std::string map_path{ "maps/mundo_1_jugadores.toml" };
+
 	} game;
 
 	struct Prices {

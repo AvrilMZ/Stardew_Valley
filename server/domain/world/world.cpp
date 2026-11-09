@@ -26,7 +26,23 @@ World::World(const double move_speed_tiles_per_second)
 void World::add_map(std::unique_ptr<Map> map)
 {
 	const core::MapId id = map->get_id();
+	map_order_.erase(std::remove(map_order_.begin(), map_order_.end(), id),
+			 map_order_.end());
+	map_order_.push_back(id);
+	if (map->get_type() == MapType::HomeInterior) {
+		home_map_ids_.erase(std::remove(home_map_ids_.begin(),
+						home_map_ids_.end(), id),
+				    home_map_ids_.end());
+		home_map_ids_.push_back(id);
+	}
 	maps_[id] = std::move(map);
+}
+
+void World::clear_maps() noexcept
+{
+	maps_.clear();
+	map_order_.clear();
+	home_map_ids_.clear();
 }
 
 const Map *World::find_map(const core::MapId id) const noexcept
@@ -57,13 +73,31 @@ std::size_t World::map_count() const noexcept
 	return maps_.size();
 }
 
+int World::max_players() const noexcept
+{
+	for (const core::MapId id : map_order_) {
+		const std::unordered_map<
+			core::MapId, std::unique_ptr<Map> >::const_iterator it =
+			maps_.find(id);
+		if (it != maps_.end() &&
+		    it->second->get_type() == MapType::Farm) {
+			return it->second->get_cabin_count();
+		}
+	}
+	return 0;
+}
+
 std::vector<Map*> World::all_maps()
 {
 	std::vector<Map*> result;
-	result.reserve(maps_.size());
-	for (std::unordered_map<core::MapId,
-				std::unique_ptr<Map>>::value_type &entry : maps_) {
-		result.push_back(entry.second.get());
+	result.reserve(map_order_.size());
+	for (const core::MapId id : map_order_) {
+		const std::unordered_map<core::MapId,
+					 std::unique_ptr<Map> >::iterator it =
+			maps_.find(id);
+		if (it != maps_.end()) {
+			result.push_back(it->second.get());
+		}
 	}
 	return result;
 }
@@ -71,11 +105,14 @@ std::vector<Map*> World::all_maps()
 std::vector<const Map*> World::all_maps() const
 {
 	std::vector<const Map*> result;
-	result.reserve(maps_.size());
-	for (const std::unordered_map<
-		     core::MapId, std::unique_ptr<Map>>::value_type &entry :
-	     maps_) {
-		result.push_back(entry.second.get());
+	result.reserve(map_order_.size());
+	for (const core::MapId id : map_order_) {
+		const std::unordered_map<
+			core::MapId, std::unique_ptr<Map> >::const_iterator it =
+			maps_.find(id);
+		if (it != maps_.end()) {
+			result.push_back(it->second.get());
+		}
 	}
 	return result;
 }
@@ -86,8 +123,7 @@ bool World::is_walkable(const MapPosition& position) const noexcept
 	if (!map) {
 		return false;
 	}
-	const Tile *tile = map->tile_at(position.coordinate);
-	return tile != nullptr && tile->properties.walkable;
+	return map->is_walkable(position.coordinate);
 }
 
 bool World::is_area_walkable(const core::MapId map_id,
@@ -119,6 +155,9 @@ player::Player *World::add_player(const core::PlayerId id,
 	if (player::Player *existing = find_player(id)) {
 		return existing;
 	}
+
+	assign_available_bed(id);
+	assign_available_cabin(id);
 
 	const std::optional<MapPosition> spawn = find_spawn_for(id);
 	if (!spawn) {
@@ -196,6 +235,41 @@ const decoration::Bed *World::find_bed(const core::PlayerId id) const noexcept
 	return nullptr;
 }
 
+std::optional<MapPosition>
+World::get_respawn_position(const core::PlayerId id) const noexcept
+{
+	return find_spawn_for(id);
+}
+
+void World::assign_available_bed(const core::PlayerId id) noexcept
+{
+	if (find_bed(id) != nullptr) {
+		return;
+	}
+
+	for (const core::MapId map_id : map_order_) {
+		const std::unordered_map<core::MapId,
+					 std::unique_ptr<Map> >::iterator it =
+			maps_.find(map_id);
+		if (it != maps_.end() && it->second->assign_available_bed(id)) {
+			return;
+		}
+	}
+}
+
+void World::assign_available_cabin(const core::PlayerId id) noexcept
+{
+	for (const core::MapId map_id : map_order_) {
+		const std::unordered_map<core::MapId,
+					 std::unique_ptr<Map> >::iterator it =
+			maps_.find(map_id);
+		if (it != maps_.end() &&
+		    it->second->assign_available_cabin(id)) {
+			return;
+		}
+	}
+}
+
 void World::update(const std::chrono::duration<double> dt)
 {
 	const double elapsed_seconds = dt.count();
@@ -242,28 +316,69 @@ void World::update(const std::chrono::duration<double> dt)
 	}
 }
 
-std::optional<MapPosition> World::find_spawn_for(const core::PlayerId id) const
+std::optional<MapPosition>
+World::find_spawn_for(const core::PlayerId id) const noexcept
 {
-	for (const std::unordered_map<
-		     core::MapId,
-		     std::unique_ptr<Map>>::value_type &entry :
-	     maps_) {
-		const core::MapId &map_id = entry.first;
-		const std::unique_ptr<Map> &map = entry.second;
+	// Posición de aparición asignada al jugador en alguno de los mapas.
+	for (const core::MapId map_id : map_order_) {
+		const auto it = maps_.find(map_id);
+		if (it == maps_.end()) {
+			continue;
+		}
 		if (const std::optional<math::Coordinate> coordinate =
-			    map->get_spawn_position(id)) {
+			    it->second->get_spawn_position(id)) {
 			return MapPosition{ .map_id = map_id,
 					    .coordinate = *coordinate };
 		}
 	}
-	for (const std::unordered_map<
-		     core::MapId,
-		     std::unique_ptr<Map>>::value_type &entry :
-	     maps_) {
-		const core::MapId &map_id = entry.first;
-		const std::unique_ptr<Map> &map = entry.second;
+
+	// Posición predeterminada de la cabaña asociada al jugador
+	// (Caso de no tener cama).
+	for (const core::MapId map_id : map_order_) {
+		const auto it = maps_.find(map_id);
+		if (it == maps_.end()) {
+			continue;
+		}
+
+		const std::optional<std::size_t> cabin =
+			it->second->get_cabin_index(id);
+		if (!cabin.has_value() || *cabin >= home_map_ids_.size()) {
+			continue;
+		}
+
+		const core::MapId home_id = home_map_ids_[*cabin];
+		const auto home = maps_.find(home_id);
+		if (home != maps_.end()) {
+			if (const std::optional<math::Coordinate> coordinate =
+				    home->second->find_default_spawn()) {
+				return MapPosition{ .map_id = home_id,
+						    .coordinate = *coordinate };
+			}
+		}
+	}
+
+	// Posición predeterminada en cualquier cabaña disponible.
+	// (Caso de no tener cabaña)
+	for (const core::MapId home_id : home_map_ids_) {
+		const auto home = maps_.find(home_id);
+		if (home != maps_.end()) {
+			if (const std::optional<math::Coordinate> coordinate =
+				    home->second->find_default_spawn()) {
+				return MapPosition{ .map_id = home_id,
+						    .coordinate = *coordinate };
+			}
+		}
+	}
+
+	// Posición predeterminada de cualquier mapa disponible.
+	// (Caso que no haya cabañas)
+	for (const core::MapId map_id : map_order_) {
+		const auto it = maps_.find(map_id);
+		if (it == maps_.end()) {
+			continue;
+		}
 		if (const std::optional<math::Coordinate> coordinate =
-			    map->find_default_spawn()) {
+			    it->second->find_default_spawn()) {
 			return MapPosition{ .map_id = map_id,
 					    .coordinate = *coordinate };
 		}

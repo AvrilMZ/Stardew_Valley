@@ -7,7 +7,7 @@
 version = 1
 
 
-starting_items = ["pickaxe", "watering_can", "shovel", "sword", "bed"]
+starting_items = ["pickaxe", "watering_can", "shovel", "sword"]
 
 
 # ─── Items ──────────────────────────────────────────────────
@@ -277,8 +277,8 @@ difficulty = "invincible"
 spawnPattern = "single_per_room"
 notes = "Cannot be killed; the player must flee."
 projectiles = [
-    { id = "flame_blue",  name = "Blue Flame",  damageKind = "basic" },
-    { id = "flame_green", name = "Green Flame", damageKind = "double_damage_half_speed" }
+    { id = "flame_blue", name = "Blue Flame", damageKind = "basic" },
+    { id = "flame_green", name = "Green Flame", damageKind = "double_damage_half_speed" },
 ]
 
 
@@ -412,10 +412,7 @@ quantity = 10
 [community_sets.reward]
 kind = "animals"
 fallbackToGoldIfAtCap = true
-animals = [
-    { id = "cow",     quantity = 1 },
-    { id = "chicken", quantity = 2 }
-]
+animals = [{ id = "cow", quantity = 1 }, { id = "chicken", quantity = 2 }]
 
 [[community_sets]]
 id = "combat_set"

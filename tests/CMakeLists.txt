@@ -37,4 +37,5 @@ target_sources(sv_tests
 target_compile_definitions(sv_tests PRIVATE
 	SV_TEST_CONFIG_FILE="${CMAKE_SOURCE_DIR}/server/config/game.toml"
 	SV_TEST_GAME_DATA_FILE="${CMAKE_SOURCE_DIR}/server/data/game_data.toml"
+	SV_TEST_WORLD_FILE="${CMAKE_SOURCE_DIR}/maps/mundo_1_jugadores.toml"
 )

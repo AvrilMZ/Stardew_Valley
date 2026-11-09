@@ -9,6 +9,7 @@
 #include "tile_properties.h"
 
 #include <optional>
+#include <string>
 
 namespace domain::world
 {
@@ -28,6 +29,15 @@ struct Tile {
 	 * @brief Cultivo vivo plantado en el tile, si existe.
 	 */
 	std::optional<domain::farming::Crop> crop{};
+
+	/**
+	 * @brief Datos visuales que el editor guarda para renderizar el tile.
+	 */
+	std::string asset_path{};
+	int sprite_x{ 0 };
+	int sprite_y{ 0 };
+	int sprite_width{ 16 };
+	int sprite_height{ 16 };
 };
 } // namespace domain::world
 

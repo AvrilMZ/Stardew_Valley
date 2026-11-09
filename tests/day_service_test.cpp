@@ -12,6 +12,8 @@
 
 #include <chrono>
 #include <memory>
+#include <string>
+#include <utility>
 
 #include "tests/fake_player_manager.h"
 
@@ -23,6 +25,7 @@ using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::Map;
 using domain::world::MapPosition;
+using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
 
@@ -32,6 +35,7 @@ constexpr double GAME_MINUTES_PER_DAY = 20 * 60;
 constexpr double TICK_SECONDS = 0.05;
 
 const core::MapId FARM{ 0 };
+const core::MapId HOME{ 1 };
 const core::ItemId BED{ "bed" };
 
 double rate_for_day(const double real_minutes)
@@ -57,9 +61,10 @@ void advance_to_day_end(TimeService &service, const double real_minutes)
 	}
 }
 
-std::unique_ptr<Map> make_farm()
+std::unique_ptr<Map> make_map(const core::MapId id, std::string name,
+			      const MapType type)
 {
-	auto map = std::make_unique<Map>(FARM, "Farm", 8, 8);
+	auto map = std::make_unique<Map>(id, std::move(name), 8, 8, type);
 	for (int y = 0; y < 8; ++y) {
 		for (int x = 0; x < 8; ++x) {
 			Tile tile{};
@@ -70,12 +75,22 @@ std::unique_ptr<Map> make_farm()
 	return map;
 }
 
+std::unique_ptr<Map> make_farm()
+{
+	return make_map(FARM, "Farm", MapType::Farm);
+}
+
+std::unique_ptr<Map> make_home()
+{
+	return make_map(HOME, "Home Interior", MapType::HomeInterior);
+}
+
 void add_bed(Map &map, const core::PlayerId owner)
 {
 	const auto bed_id = core::PlaceableId{ owner.value() };
 	const auto bed_position = MapPosition{ FARM, math::Coordinate{ 1, 1 } };
 	ASSERT_TRUE(map.add_placeable(std::make_unique<Bed>(
-		bed_id, BED, bed_position, math::Coordinate{ 2, 2 }, owner)));
+		bed_id, BED, bed_position, math::Coordinate{ 2, 2 })));
 	ASSERT_TRUE(map.assign_bed(owner, bed_id));
 }
 
@@ -312,6 +327,28 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_FALSE(player.is_sleeping());
 	EXPECT_EQ(player.get_position(), far_tile());
+}
+
+TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
+{
+	World world;
+	world.add_map(make_home());
+
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(far_tile());
+	player.take_damage(1000);
+	ASSERT_TRUE(player.is_unconscious());
+
+	TimeEvents events;
+	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
+	DayService day{ time, events, players, world };
+
+	day.update();
+
+	EXPECT_FALSE(player.is_unconscious());
+	EXPECT_EQ(player.get_position().map_id, HOME);
+	EXPECT_EQ(player.get_position().coordinate, (math::Coordinate{ 4, 4 }));
 }
 
 TEST(DayServiceTest, DayEndUpdatesRunBeforeStartingTheNextDay)

@@ -57,6 +57,9 @@ void GamesWindow::setupWindow()
         "font-size: 16px;");
 	// clang-format on
 
+	// TODO: provisorio para poder probar "Unirse"; se va cuando Unirse pida el código
+	gamesList->addItem("Test Match");
+
 	createButton = new QPushButton("Crear partida");
 	joinButton = new QPushButton("Unirse a partida");
 	backButton = new QPushButton("Volver");

@@ -48,12 +48,12 @@ namespace
 // TODO: reemplazar valores por los obtenidos del lobby
 constexpr const char *TEST_MATCH_NAME = "Test Match";
 constexpr const char *TEST_MATCH_CODE = "0";
-constexpr const char *TEST_HOST_USERNAME = "host";
-constexpr const char *TEST_GUEST_USERNAME = "guest";
 } // namespace
 
-Client::Client(const char *hostname, const char *servname, GameMode mode)
-	: mode(mode)
+Client::Client(const char *hostname, const char *servname, LobbyAction action,
+	       const std::string &username)
+	: username(username)
+	, action(action)
 	, socket(hostname, servname)
 	, protocol(socket)
 	, sender(protocol, commands)
@@ -64,17 +64,8 @@ Client::Client(const char *hostname, const char *servname, GameMode mode)
 // TODO: agregar opciones de retomar y listar
 void Client::enter_match()
 {
-	// TODO: REEMPLAZAR ESTE BLOQUE POR LA LINEA COMENTADA CUANDO
-	// SE PUEDAN INGRESAR USERNAMES !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	if (mode == GameMode::MULTIPLAYER) {
-		protocol.send_message(Login(TEST_GUEST_USERNAME));
-	} else {
-		protocol.send_message(Login(TEST_HOST_USERNAME));
-	}
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
 	// Login
-	// protocol.send_message(Login(username));
+	protocol.send_message(Login(username));
 	std::unique_ptr<ServerMsg> login_msg = protocol.recv_message();
 	if (login_msg->get_opcode() != Opcode::LOGIN_RESULT) {
 		throw std::runtime_error("Unexpected server response in lobby");
@@ -86,10 +77,10 @@ void Client::enter_match()
 	}
 
 	// Create / Join matches requests
-	if (mode == GameMode::MULTIPLAYER) {
-		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
-	} else {
+	if (action == LobbyAction::CREATE_MATCH) {
 		protocol.send_message(CreateMatch(TEST_MATCH_NAME));
+	} else {
+		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
 	}
 
 	std::unique_ptr<ServerMsg> msg = protocol.recv_message();

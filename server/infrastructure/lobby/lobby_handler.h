@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 
@@ -26,14 +27,27 @@ class LobbyHandler {
 
 	infrastructure::game::MatchesMonitor &matches;
 	UsersMonitor &users;
+	std::optional<std::string> username_;
 	const infrastructure::net::PlayerHandle player;
 
 	using Handler = std::function<MatchHandle(const ClientMsg &)>;
 	std::unordered_map<Opcode, Handler> handlers;
 
+	MatchHandle handle_login(const ClientMsg &msg);
 	MatchHandle handle_create(const ClientMsg &msg);
 	MatchHandle handle_join(const ClientMsg &msg);
 	MatchHandle handle_list(const ClientMsg &msg);
+
+	/**
+	 * @brief Registra al usuario con el username ingresado en el monitor
+	 * de usuarios. Puseha a la queue del cliente un mensaje LoginResult
+	 * indicando el resultado de la acción:
+	 * - LoginStatus::OK si fue posible.
+	 * - LoginStatus::ALREADY_CONNECTED si el usuario ya está conectado.
+	 * - LoginStatus::INVALID_USERNAME si el string es vacío o excede el
+	 *   largo permitido (10 caracteres).
+	 */
+	void login(const std::string &username);
 
 	/**
 	 * @brief Crea una partida con el nombre recibido y une al cliente.

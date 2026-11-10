@@ -4,18 +4,26 @@
 #include <string>
 #include <vector>
 
+#define MAX_USERNAME_LENGTH 10 // TODO: mover constante a toml
+
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/login_status.h"
+#include "common/protocol/server/message/lobby/msg_login_result.h"
 #include "server/core/types.h"
 
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Client::Message::Lobby::Login;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
+using Protocol::Server::Message::Lobby::LoginStatus;
+using Protocol::Server::Message::Lobby::LoginResult;
 
 namespace infrastructure::lobby
 {
@@ -28,6 +36,8 @@ LobbyHandler::LobbyHandler(
 	, users(users_monitor)
 	, player(player_handle)
 	, handlers{
+		{ Opcode::LOGIN,
+		  [this](const ClientMsg &msg) { return handle_login(msg); } },
 		{ Opcode::CREATE_MATCH,
 		  [this](const ClientMsg &msg) { return handle_create(msg); } },
 		{ Opcode::JOIN_MATCH,
@@ -45,6 +55,18 @@ LobbyHandler::MatchHandle LobbyHandler::handle_message(const ClientMsg &msg)
 		return MatchHandle{};
 	}
 	return it->second(msg);
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_login(const ClientMsg &msg)
+{
+	if (!username_.has_value()) {
+		const auto *login_msg = dynamic_cast<const Login *>(&msg);
+		if (login_msg == nullptr) {
+			return MatchHandle{};
+		}
+		login(login_msg->get_username());
+	}
+	return MatchHandle{};
 }
 
 LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
@@ -69,6 +91,24 @@ LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
 {
 	list_matches();
 	return MatchHandle{};
+}
+
+void LobbyHandler::login(const std::string &username)
+{
+	if (username.empty() || username.size() > MAX_USERNAME_LENGTH) {
+		player.sender_queue.push(std::make_shared<LoginResult>(
+			LoginStatus::INVALID_USERNAME));
+		return;
+	}
+	try {
+		users.register_connection(username);
+		username_ = username;
+		player.sender_queue.push(
+			std::make_shared<LoginResult>(LoginStatus::OK));
+	} catch (const UserAlreadyConnected &) {
+		player.sender_queue.push(std::make_shared<LoginResult>(
+			LoginStatus::ALREADY_CONNECTED));
+	}
 }
 
 LobbyHandler::MatchHandle LobbyHandler::create(const std::string &name)

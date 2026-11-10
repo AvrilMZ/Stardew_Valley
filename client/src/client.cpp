@@ -11,6 +11,7 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/net/client_protocol.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
@@ -22,6 +23,8 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
+#include "common/protocol/server/message/lobby/login_status.h"
+#include "common/protocol/server/message/lobby/msg_login_result.h"
 
 #define RDWR 2
 
@@ -32,8 +35,11 @@ using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Server::Message::Lobby::LoginStatus;
+using Protocol::Server::Message::Lobby::LoginResult;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 
@@ -42,6 +48,8 @@ namespace
 // TODO: reemplazar valores por los obtenidos del lobby
 constexpr const char *TEST_MATCH_NAME = "Test Match";
 constexpr const char *TEST_MATCH_CODE = "0";
+constexpr const char *TEST_HOST_USERNAME = "host";
+constexpr const char *TEST_GUEST_USERNAME = "guest";
 } // namespace
 
 Client::Client(const char *hostname, const char *servname, GameMode mode)
@@ -53,9 +61,31 @@ Client::Client(const char *hostname, const char *servname, GameMode mode)
 {
 }
 
+// TODO: agregar opciones de retomar y listar
 void Client::enter_match()
 {
-	// TODO: agregar opciones de retomar y listar
+	// TODO: REEMPLAZAR ESTE BLOQUE POR LA LINEA COMENTADA CUANDO
+	// SE PUEDAN INGRESAR USERNAMES !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	if (mode == GameMode::MULTIPLAYER) {
+		protocol.send_message(Login(TEST_GUEST_USERNAME));
+	} else {
+		protocol.send_message(Login(TEST_HOST_USERNAME));
+	}
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+	// Login
+	// protocol.send_message(Login(username));
+	std::unique_ptr<ServerMsg> login_msg = protocol.recv_message();
+	if (login_msg->get_opcode() != Opcode::LOGIN_RESULT) {
+		throw std::runtime_error("Unexpected server response in lobby");
+	}
+
+	const auto &login_result = static_cast<const LoginResult &>(*login_msg);
+	if (login_result.get_status() != LoginStatus::OK) {
+		throw std::runtime_error("Could not log in");
+	}
+
+	// Create / Join matches requests
 	if (mode == GameMode::MULTIPLAYER) {
 		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
 	} else {

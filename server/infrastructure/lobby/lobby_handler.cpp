@@ -71,6 +71,9 @@ LobbyHandler::MatchHandle LobbyHandler::handle_login(const ClientMsg &msg)
 
 LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 {
+	if (!username_.has_value()) {
+		return MatchHandle{};
+	}
 	const auto *create_msg = dynamic_cast<const CreateMatch *>(&msg);
 	if (create_msg == nullptr) {
 		return MatchHandle{};
@@ -80,6 +83,9 @@ LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 
 LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 {
+	if (!username_.has_value()) {
+		return MatchHandle{};
+	}
 	const auto *join_msg = dynamic_cast<const JoinMatch *>(&msg);
 	if (join_msg == nullptr) {
 		return MatchHandle{};
@@ -89,7 +95,9 @@ LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 
 LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
 {
-	list_matches();
+	if (username_.has_value()) {
+		list_matches();
+	}
 	return MatchHandle{};
 }
 

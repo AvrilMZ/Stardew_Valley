@@ -104,6 +104,11 @@ class LobbyHandler {
 	 * recursos se devuelven en nullptr.
 	 */
 	MatchHandle handle_message(const ClientMsg &msg);
+
+	/**
+	 * @brief Registra la desconexión del jugador en el monitor de usuarios.
+	 */
+	void register_user_disconnection();
 };
 
 } // namespace infrastructure::lobby

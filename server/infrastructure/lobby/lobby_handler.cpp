@@ -48,6 +48,13 @@ LobbyHandler::LobbyHandler(
 {
 }
 
+void LobbyHandler::register_user_disconnection()
+{
+	if (username_.has_value()) {
+		users.register_disconnection(username_.value());
+	}
+}
+
 LobbyHandler::MatchHandle LobbyHandler::handle_message(const ClientMsg &msg)
 {
 	auto it = handlers.find(msg.get_opcode());

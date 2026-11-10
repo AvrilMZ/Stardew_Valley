@@ -39,6 +39,8 @@ void ServerReceiver::run()
 	} catch (...) {
 	}
 
+	// Se registra la desconexión ya sea desde el lobby o la partida.
+	lobby.register_user_disconnection();
 	// Si el cliente no se conectó a ninguna partida, no hay que
 	// informar a ningún gameloop su desconexión.
 	if (match.requests != nullptr) {

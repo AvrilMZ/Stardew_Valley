@@ -1,6 +1,5 @@
 #ifndef __LOBBY_WINDOW_H__
 #define __LOBBY_WINDOW_H__
-#undef slots
 
 #include <QMainWindow>
 #include <QWidget>
@@ -11,6 +10,8 @@
 
 #include "customize_window.h"
 #include "settings_window.h"
+#include "games_window.h"
+#include "player_appearance.h"
 
 #define LOBBY_WIDTH 900
 #define LOBBY_HEIGHT 600
@@ -28,8 +29,8 @@ class LobbyWindow : public QMainWindow {
     private:
 	QStackedWidget *screens;
 	QWidget *mainScreen;
-	QWidget *playScreen;
 
+	GamesWindow *games;
 	CustomizeWindow *customize;
 	SettingsWindow *settings;
 
@@ -38,11 +39,9 @@ class LobbyWindow : public QMainWindow {
 	QPushButton *settingsButton;
 	QPushButton *exitButton;
 
-	QPushButton *singleplayerButton;
-	QPushButton *multiplayerButton;
-	QPushButton *backButton;
-
 	GameMode selectedMode = GameMode::NONE;
+	CharacterAppearance selectedAppearance;
+	PlayerAppearance playerAppearances;
 
 	QMediaPlayer *lobbyMusic;
 	QAudioOutput *audioOutput;
@@ -63,11 +62,6 @@ class LobbyWindow : public QMainWindow {
 	void setupMainScreen();
 
 	/*
-    * Se inicializa la pantalla para SinglePlayer o Multiplayer
-    */
-	void setupPlayScreen();
-
-	/*
     * Detiene la música del lobby
     */
 	void stopLobbyMusic();
@@ -78,9 +72,9 @@ class LobbyWindow : public QMainWindow {
 	void showMainScreen();
 
 	/*
-    * Muestra la pantalla de las opciones de juego
-    */
-	void showPlayScreen();
+	* Muestra la pantalla del listado de juegos
+	*/
+	void openGames();
 
 	/*
     * Abre la costumización
@@ -93,9 +87,14 @@ class LobbyWindow : public QMainWindow {
 	void openSettings();
 
 	/*
-    * Inicializa el juego según el modo elegido
-    */
-	void startGame(GameMode mode);
+	* Se crea ua partida
+	*/
+	void createGame();
+
+	/*
+	* Se une a una partida existente
+	*/
+	void joinGame(int gameIndex);
 
     public:
 	/*
@@ -107,6 +106,11 @@ class LobbyWindow : public QMainWindow {
     * Devuelve el modo de juego seleccionado
     */
 	GameMode getSelectedMode() const;
+
+	/*
+	* Devuelve la apariencia del jugador con sus 4 direcciones
+	*/
+	PlayerAppearance getPlayerAppearances() const;
 };
 
 #endif // __LOBBY_WINDOW_H__

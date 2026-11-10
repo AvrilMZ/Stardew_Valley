@@ -8,10 +8,11 @@
 #include <QAudioOutput>
 #include <QApplication>
 
-#define VOLUMEN 0.5
+#define VOLUMEN 0.25
 
 LobbyWindow::LobbyWindow()
 	: screens(new QStackedWidget(this))
+	, games(nullptr)
 	, customize(nullptr)
 	, settings(nullptr)
 	, lobbyMusic(new QMediaPlayer(this))
@@ -26,9 +27,7 @@ LobbyWindow::LobbyWindow()
 		"qrc:/sound/free_sound_786273__sergequadrado__menu-music.mp3"));
 	lobbyMusic->setLoops(QMediaPlayer::Infinite);
 	setupMainScreen();
-	setupPlayScreen();
 	screens->addWidget(mainScreen);
-	screens->addWidget(playScreen);
 	setCentralWidget(screens);
 	showMainScreen();
 	lobbyMusic->play();
@@ -44,17 +43,19 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 {
 	screen->setObjectName(nameScreen);
 	// clang-format off
-	screen->setStyleSheet(QString(
-        "QWidget#%1 {"
-		"border-image: url(%2) 0 0 0 0 stretch stretch;"
-		"}"
-    ).arg(nameScreen, img));
+	screen->setStyleSheet(QString(R"(
+		QWidget#%1 {
+			border-image: url(%2) 0 0 0 0 stretch stretch;
+		}
+	)").arg(nameScreen, img));
 	// clang-format on
+	screen->setAttribute(Qt::WA_StyledBackground, true);
 }
 
-void LobbyWindow::stylizeButton(QPushButton* button) {
-    button->setFixedSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-    // clang-format off
+void LobbyWindow::stylizeButton(QPushButton *button)
+{
+	button->setFixedSize(BUTTON_WIDTH, BUTTON_HEIGHT);
+	// clang-format off
     QString buttonStyle = R"(
         QPushButton {
             background-color: #8B5A2B;
@@ -76,38 +77,71 @@ void LobbyWindow::stylizeButton(QPushButton* button) {
     button->setStyleSheet(buttonStyle);
 }
 
+void LobbyWindow::createGame()
+{
+	selectedMode = GameMode::SINGLEPLAYER;
+	stopLobbyMusic();
+	close();
+	QApplication::quit();
+}
+
+void LobbyWindow::joinGame(int gameIndex)
+{
+	selectedMode = GameMode::MULTIPLAYER;
+	(void)gameIndex;
+	stopLobbyMusic();
+	close();
+	QApplication::quit();
+}
+
+void LobbyWindow::openGames()
+{
+	if (!games) {
+		games = new GamesWindow();
+		screens->addWidget(games);
+		connect(games, &GamesWindow::backRequested, this,
+			&LobbyWindow::showMainScreen);
+		connect(games, &GamesWindow::createGameRequested, this,
+			&LobbyWindow::createGame);
+		connect(games, &GamesWindow::joinGameRequested, this,
+			&LobbyWindow::joinGame);
+	}
+	screens->setCurrentWidget(games);
+}
+
 void LobbyWindow::openCustomize()
 {
 	if (!customize) {
 		customize = new CustomizeWindow();
+		screens->addWidget(customize);
+		addBackground(customize, ":/img/fondo_lobby.png",
+			      "customizeWindow");
+		connect(customize, &CustomizeWindow::backRequested, this,
+			&LobbyWindow::showMainScreen);
+		connect(customize, &CustomizeWindow::appearanceSaved, this,
+			[this](const CharacterAppearance &appearance) {
+				selectedAppearance = appearance;
+				Appearance selected =
+					customize->getSelectedAppearance();
+				playerAppearances.down = selected;
+			});
 	}
-	customize->show();
+	screens->setCurrentWidget(customize);
 }
 
 void LobbyWindow::openSettings()
 {
 	if (!settings) {
 		settings = new SettingsWindow();
+		screens->addWidget(settings);
 	}
-	settings->show();
+	screens->setCurrentWidget(settings);
 }
 
 void LobbyWindow::showMainScreen()
 {
+	show();
 	screens->setCurrentWidget(mainScreen);
-}
-
-void LobbyWindow::showPlayScreen()
-{
-	screens->setCurrentWidget(playScreen);
-}
-
-void LobbyWindow::startGame(GameMode mode)
-{
-	stopLobbyMusic();
-	selectedMode = mode;
-	close();
-	QApplication::quit();
 }
 
 void LobbyWindow::setupMainScreen()
@@ -141,46 +175,12 @@ void LobbyWindow::setupMainScreen()
 	mainLayout->addStretch(1);
 
 	connect(playButton, &QPushButton::clicked, this,
-		&LobbyWindow::showPlayScreen);
+		&LobbyWindow::openGames);
 	connect(customizeButton, &QPushButton::clicked, this,
 		&LobbyWindow::openCustomize);
 	connect(settingsButton, &QPushButton::clicked, this,
 		&LobbyWindow::openSettings);
 	connect(exitButton, &QPushButton::clicked, this, &LobbyWindow::close);
-}
-
-void LobbyWindow::setupPlayScreen()
-{
-	playScreen = new QWidget();
-	addBackground(playScreen, ":/img/fondo_lobby.png", "playScreen");
-
-	singleplayerButton = new QPushButton("Un jugador");
-	multiplayerButton = new QPushButton("Multijugador");
-	backButton = new QPushButton("Volver");
-
-	stylizeButton(singleplayerButton);
-	stylizeButton(multiplayerButton);
-	stylizeButton(backButton);
-
-	QWidget *buttonContainer = new QWidget(playScreen);
-	QVBoxLayout *layout = new QVBoxLayout(buttonContainer);
-	layout->setContentsMargins(0, 0, 0, 0);
-	layout->addWidget(singleplayerButton);
-	layout->addWidget(multiplayerButton);
-	layout->addWidget(backButton);
-
-	QVBoxLayout *playLayout = new QVBoxLayout(playScreen);
-	playLayout->addStretch();
-	playLayout->addWidget(buttonContainer, 0, Qt::AlignHCenter);
-	playLayout->addStretch();
-	playScreen->setLayout(playLayout);
-
-	connect(singleplayerButton, &QPushButton::clicked, this,
-		[this]() { startGame(GameMode::SINGLEPLAYER); });
-	connect(multiplayerButton, &QPushButton::clicked, this,
-		[this]() { startGame(GameMode::MULTIPLAYER); });
-	connect(backButton, &QPushButton::clicked, this,
-		&LobbyWindow::showMainScreen);
 }
 
 GameMode LobbyWindow::getSelectedMode() const

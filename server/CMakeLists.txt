@@ -36,6 +36,7 @@ target_sources(sv_server
 	infrastructure/game/match.cpp
 	infrastructure/game/matches_monitor.cpp
 	infrastructure/lobby/lobby_handler.cpp
+	infrastructure/lobby/users_monitor.cpp
 	infrastructure/network/acceptor.cpp
 	infrastructure/network/clients_monitor.cpp
 	infrastructure/network/server_protocol.cpp
@@ -95,6 +96,7 @@ target_sources(sv_server
 	infrastructure/game/match.h
 	infrastructure/game/matches_monitor.h
 	infrastructure/lobby/lobby_handler.h
+	infrastructure/lobby/users_monitor.h
 	infrastructure/network/acceptor.h
 	infrastructure/network/clients_monitor.h
 	infrastructure/network/server_protocol.h

@@ -8,11 +8,11 @@
 namespace domain::world
 {
 struct TileProperties {
-	bool walkable : 1 = false;
-	bool tillable : 1 = false;
-	bool plantable : 1 = false;
-	bool water : 1 = false; // para conseguir agua para la regadera
-	bool interactable : 1 = false; // cofre, cama, etc
+	bool walkable = false;
+	bool tillable = false;
+	bool plantable = false;
+	bool water = false; // para conseguir agua para la regadera
+	bool interactable = false; // cofre, cama, etc
 };
 } // namespace domain::world
 

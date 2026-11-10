@@ -22,7 +22,6 @@ class Acceptor : public Thread {
 	MatchesMonitor &matches_monitor;
 	UsersMonitor &users_monitor;
 	std::list<ClientHandler> clients;
-	core::PlayerId next_id = core::PlayerId{ 0 };
 
 	void reap();
 

@@ -78,13 +78,19 @@ bool Match::is_member(const std::string &username) const
 	return it != members.end();
 }
 
-void Match::add_member(const std::string &username)
+core::PlayerId Match::add_member(const std::string &username)
 {
 	MatchMember member{
 		core::PlayerId{ static_cast<uint16_t>(members.size()) },
 		"pepe" // TODO: cambiar cuando se reciba player_name de customización
 	};
 	members.emplace(username, member);
+	return member.id;
+}
+
+core::PlayerId Match::member_id(const std::string &username) const
+{
+	return members.at(username).id;
 }
 
 void Match::start()

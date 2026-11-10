@@ -22,10 +22,10 @@ namespace infrastructure::game
 class Match {
     private:
 	MatchInfo info;
-	std::unordered_map<std::string, MatchMember>
-		members; // todos los jugadores
-	infrastructure::net::ClientsMonitor
-		clients_monitor; // jugadores conectados
+	std::unordered_map<std::string, MatchMember> members;
+	// todos los jugadores
+	infrastructure::net::ClientsMonitor clients_monitor;
+	// jugadores conectados
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
 	application::player::PlayerManager players;
@@ -56,7 +56,12 @@ class Match {
 
 	bool is_member(const std::string &username) const;
 
-	void add_member(const std::string &username);
+	core::PlayerId add_member(const std::string &username);
+
+	/**
+	 * @brief Devuelve el id de un miembro existente de la partida.
+	 */
+	core::PlayerId member_id(const std::string &username) const;
 };
 
 } // namespace infrastructure::game

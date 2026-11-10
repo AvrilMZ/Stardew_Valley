@@ -22,7 +22,6 @@ class ClientHandler {
 
     private:
 	Socket socket;
-	core::PlayerId client_id;
 	ServerProtocol protocol;
 	Queue<std::shared_ptr<ServerMsg> > server_messages;
 	LobbyHandler lobby;
@@ -30,15 +29,13 @@ class ClientHandler {
 	ServerSender sender;
 
     public:
-	ClientHandler(Socket &&skt, core::PlayerId client_id,
+	ClientHandler(Socket &&skt,
 		      infrastructure::game::MatchesMonitor &matches_monitor,
 		      infrastructure::lobby::UsersMonitor &users_monitor);
 
 	void start();
 
 	bool is_dead() const;
-
-	core::PlayerId get_client_id() const;
 
 	~ClientHandler();
 

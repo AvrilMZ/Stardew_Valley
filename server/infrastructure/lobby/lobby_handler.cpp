@@ -128,26 +128,21 @@ void LobbyHandler::login(const std::string &username)
 
 LobbyHandler::MatchHandle LobbyHandler::create(const std::string &match_name)
 {
-	infrastructure::game::Match &match =
+	MatchHandle handle =
 		matches.create_and_join(match_name, username_.value(), player);
 	player.sender_queue.push(
 		std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
-	return infrastructure::game::MatchHandle{
-		&match.get_requests_queue(), &match.get_clients_monitor()
-	};
+	return handle;
 }
 
 LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 {
 	try {
-		infrastructure::game::Match &match =
+		MatchHandle handle =
 			matches.join(match_id, username_.value(), player);
 		player.sender_queue.push(
 			std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
-		return infrastructure::game::MatchHandle{
-			&match.get_requests_queue(),
-			&match.get_clients_monitor()
-		};
+		return handle;
 	} catch (const infrastructure::game::MatchNotFound &) {
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_NOT_FOUND));
@@ -155,7 +150,7 @@ LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_FULL));
 	}
-	return infrastructure::game::MatchHandle{};
+	return MatchHandle{};
 }
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

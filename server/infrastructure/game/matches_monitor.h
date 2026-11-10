@@ -15,6 +15,7 @@
 #include "server/domain/config/game_config.h"
 #include "server/infrastructure/game/match.h"
 #include "server/infrastructure/game/match_info.h"
+#include "server/infrastructure/game/match_handle.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
@@ -56,14 +57,13 @@ class MatchesMonitor {
 	core::MatchId generate_id();
 
 	/**
-     * @brief Crea una nueva partida a partir del nombre ingresado por el
-     * usuario, generando un id a la misma. Actualiza el map de miembros
-	 * de la partida, agregando al creador de la misma como primer miembro.
-     * 
-     * @return Devuelve una referencia a la partida creada. 
-     */
-	Match &create_match(const std::string &match_name,
-			    const std::string &username);
+	 * @brief Crea una nueva partida a partir del nombre ingresado por el
+	 * usuario, generando un id para la misma. No usa un mutex, pero es
+	 * llamada por funciones con lock.
+	 *
+	 * @return Devuelve una referencia a la partida creada.
+	 */
+	Match &create_match(const std::string &match_name);
 
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id
@@ -84,11 +84,13 @@ class MatchesMonitor {
      * @brief Crea una nueva partida, la inicializa y une al creador a la
 	 * misma, agregando su queue asociada al monitor de clientes de la partida.
      * 
-     * @return Devuelve una referencia a la partida creada.
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió. Si la acción no pudo efectuarse, los
+	 * recursos se devuelven en nullptr.
      */
-	Match &create_and_join(const std::string &match_name,
-			       const std::string &username,
-			       const PlayerHandle &player_handle);
+	MatchHandle create_and_join(const std::string &match_name,
+				    const std::string &username,
+				    const PlayerHandle &player_handle);
 
 	/**
      * @brief Une al usuario solicitante a una partida ya existente
@@ -96,10 +98,12 @@ class MatchesMonitor {
 	 * Si es posible unir al cliente, se cambia el modo de la partida
 	 * a multiplayer. Actualiza el map de miembros de la partida.
      * 
-     * @return Devuelve una referencia a la partida a la que se unió.
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió. Si la acción no pudo efectuarse,
+	 * los recursos se devuelven en nullptr.
      */
-	Match &join(core::MatchId match_id, const std::string &username,
-		    const PlayerHandle &player_handle);
+	MatchHandle join(core::MatchId match_id, const std::string &username,
+			 const PlayerHandle &player_handle);
 
 	/**
      * @brief Devuelve un listado de la información asociada a las

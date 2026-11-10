@@ -27,10 +27,8 @@ core::MatchId MatchesMonitor::generate_id()
 	return core::MatchId{ std::to_string(id) };
 }
 
-Match &MatchesMonitor::create_match(const std::string &match_name,
-				    const std::string &username)
+Match &MatchesMonitor::create_match(const std::string &match_name)
 {
-	std::lock_guard<std::mutex> lck(mtx);
 	core::MatchId id = generate_id();
 	while (matches.contains(id)) {
 		id = generate_id();
@@ -39,10 +37,7 @@ Match &MatchesMonitor::create_match(const std::string &match_name,
 	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
 			config.game.max_players };
 	matches.try_emplace(id, info, config, game_data, items, crops);
-
-	Match &match = matches.at(id);
-	match.add_member(username);
-	return match;
+	return matches.at(id);
 }
 
 Match &MatchesMonitor::find_match(core::MatchId match_id)
@@ -54,32 +49,43 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-Match &MatchesMonitor::create_and_join(const std::string &match_name,
-				       const std::string &username,
-				       const PlayerHandle &player_handle)
-{
-	Match &match = create_match(match_name, username);
-	match.start();
-	match.get_clients_monitor().add_client_queue(
-		player_handle.player_id, player_handle.sender_queue);
-	return match;
-}
-
-Match &MatchesMonitor::join(core::MatchId match_id, const std::string &username,
-			    const PlayerHandle &player_handle)
+MatchHandle MatchesMonitor::create_and_join(const std::string &match_name,
+					    const std::string &username,
+					    const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
+	core::PlayerId player_id;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &create_match(match_name);
+		player_id = match->add_member(username);
+	}
+	match->start();
+	match->get_clients_monitor().add_client_queue(
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
+}
+
+MatchHandle MatchesMonitor::join(core::MatchId match_id,
+				 const std::string &username,
+				 const PlayerHandle &player_handle)
+{
+	Match *match = nullptr;
+	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		match = &find_match(match_id);
 
-		if (!match->is_member(username)) {
-			// El usuario aún no es miembro de la partida
+		if (match->is_member(username)) {
+			// El usuario ya es miembro de la partida; retoma con su id
+			player_id = match->member_id(username);
+		} else {
 			if (match->members_count() >=
 			    match->get_info().max_players) {
 				throw MatchFull();
 			}
-			match->add_member(username);
+			player_id = match->add_member(username);
 			match->set_multiplayer_mode();
 		}
 	}
@@ -87,8 +93,9 @@ Match &MatchesMonitor::join(core::MatchId match_id, const std::string &username,
 	// nueva entrada al map 'members' pero se lo registra igual
 	// al monitor de clientes conectados para retomar la partida.
 	match->get_clients_monitor().add_client_queue(
-		player_handle.player_id, player_handle.sender_queue);
-	return *match;
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
 }
 
 std::vector<MatchInfo> MatchesMonitor::list()

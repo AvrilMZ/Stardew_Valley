@@ -243,9 +243,6 @@ const Tile *Map::get_overlay_at(const math::Coordinate c) const noexcept
 
 void Map::add_element(MapElement element)
 {
-	if (element.type == MapElementType::Cabin) {
-		cabin_indices_.push_back(elements_.size());
-	}
 	if (element.collidable) {
 		collidables_.push_back(element);
 	}
@@ -265,22 +262,25 @@ const std::vector<MapElement> &Map::get_collidables() const noexcept
 bool Map::is_blocked(const math::Coordinate c) const noexcept
 {
 	return std::ranges::any_of(collidables_,
-			   [c](const MapElement &element) {
-				   return element.occupies(c);
-			   });
+				   [c](const MapElement &element) {
+					   return element.occupies(c);
+				   });
 }
 
 int Map::get_cabin_count() const noexcept
 {
-	return static_cast<int>(cabin_indices_.size());
+	return static_cast<int>(
+		std::ranges::count_if(elements_, [](const MapElement &element) {
+			return element.type == MapElementType::Cabin;
+		}));
 }
 
 bool Map::has_element_type(const MapElementType type) const noexcept
 {
 	return std::ranges::any_of(elements_,
-			   [type](const MapElement &element) {
-				   return element.type == type;
-			   });
+				   [type](const MapElement &element) {
+					   return element.type == type;
+				   });
 }
 
 std::optional<MapPosition>
@@ -295,188 +295,62 @@ Map::portal_at(const math::Coordinate c) const noexcept
 	return std::nullopt;
 }
 
-bool Map::assign_available_cabin(const core::PlayerId player_id) noexcept
-{
-	if (get_cabin_index(player_id).has_value()) {
-		return true;
-	}
-
-	for (const std::size_t index : cabin_indices_) {
-		const bool used = std::ranges::any_of(cabin_of_player_,
-					      [index](const auto &entry) {
-						      return entry.second ==
-							     index;
-					      });
-		if (!used) {
-			cabin_of_player_[player_id] = index;
-			return true;
-		}
-	}
-	return false;
-}
-
-std::optional<std::size_t>
-Map::get_cabin_index(const core::PlayerId player_id) const noexcept
-{
-	const auto it = cabin_of_player_.find(player_id);
-	if (it == cabin_of_player_.end()) {
-		return std::nullopt;
-	}
-	return it->second;
-}
-
 bool Map::add_placeable(std::unique_ptr<decoration::Placeable> placeable)
 {
-	if (placeable == nullptr) {
-		return false;
-	}
-
-	const core::PlaceableId id = placeable->get_id();
-	if (placeables_.contains(id)) {
-		return false;
-	}
-
-	// Comprueba el tipo antes de transferir la propiedad del objeto.
-	const bool is_bed = dynamic_cast<const decoration::Bed *>(
-				    placeable.get()) != nullptr;
-	placeables_.emplace(id, std::move(placeable));
-	if (is_bed) {
-		bed_ids_.push_back(id);
-	}
-	return true;
+	return placeables_.add(std::move(placeable));
 }
 
 decoration::Placeable *Map::find_placeable(const core::PlaceableId id) noexcept
 {
-	const auto it = placeables_.find(id);
-	if (it == placeables_.end()) {
-		return nullptr;
-	}
-	return it->second.get();
+	return placeables_.find(id);
 }
 
 const decoration::Placeable *
 Map::find_placeable(const core::PlaceableId id) const noexcept
 {
-	const auto it = placeables_.find(id);
-	if (it == placeables_.end()) {
-		return nullptr;
-	}
-	return it->second.get();
+	return placeables_.find(id);
 }
 
 std::size_t Map::placeable_count() const noexcept
 {
-	return placeables_.size();
+	return placeables_.placeable_count();
 }
 
 std::size_t Map::bed_count() const noexcept
 {
-	return bed_ids_.size();
+	return placeables_.bed_count();
 }
 
 std::vector<const decoration::Placeable *> Map::get_all_placeables() const
 {
-	std::vector<const decoration::Placeable *> result;
-	result.reserve(placeables_.size()); // Evito reallocs
-	for (const auto &entry : placeables_) {
-		result.push_back(entry.second.get());
-	}
-	return result;
+	return placeables_.get_all();
 }
 
 bool Map::remove_placeable(const core::PlaceableId id) noexcept
 {
-	const auto it = placeables_.find(id);
-	if (it == placeables_.end()) {
-		return false;
-	}
-
-	const bool is_bed =
-		dynamic_cast<const decoration::Bed *>(it->second.get()) != nullptr;
-	placeables_.erase(it);
-	if (is_bed) {
-		std::erase(bed_ids_, id);
-		// Elimina las asociaciones de jugadores con esta cama.
-		for (auto bed_it = bed_of_player_.begin();
-		     bed_it != bed_of_player_.end();) {
-			if (bed_it->second == id) {
-				bed_it = bed_of_player_.erase(bed_it);
-			} else {
-				++bed_it;
-			}
-		     }
-	}
-	return true;
+	return placeables_.remove(id);
 }
 
 bool Map::assign_bed(const core::PlayerId player_id,
 		     const core::PlaceableId bed_id)
 {
-	const auto it = placeables_.find(bed_id);
-	if (it == placeables_.end()) {
-		return false;
-	}
-
-	auto *bed = dynamic_cast<decoration::Bed *>(it->second.get());
-	if (bed == nullptr) {
-		return false;
-	}
-
-	if (bed->is_assigned() && bed->get_owner() != player_id) {
-		return false;
-	}
-
-	bed->assign_owner(player_id);
-	bed_of_player_[player_id] = bed_id;
-	return true;
+	return placeables_.assign_bed(player_id, bed_id);
 }
 
 bool Map::assign_available_bed(const core::PlayerId player_id)
 {
-	if (find_bed(player_id) != nullptr) {
-		return true;
-	}
-
-	for (const core::PlaceableId bed_id : bed_ids_) {
-		const decoration::Placeable *placeable = find_placeable(bed_id);
-		const auto *bed =
-			dynamic_cast<const decoration::Bed *>(placeable);
-		if (bed != nullptr && !bed->is_assigned()) {
-			return assign_bed(player_id, bed_id);
-		}
-	}
-	return false;
+	return placeables_.assign_available_bed(player_id);
 }
 
 decoration::Bed *Map::find_bed(const core::PlayerId player_id) noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
-	if (bed_it == bed_of_player_.end()) {
-		return nullptr;
-	}
-
-	const auto placeable_it = placeables_.find(bed_it->second);
-	if (placeable_it == placeables_.end()) {
-		return nullptr;
-	}
-	return dynamic_cast<decoration::Bed *>(placeable_it->second.get());
+	return placeables_.find_bed(player_id);
 }
 
 const decoration::Bed *
 Map::find_bed(const core::PlayerId player_id) const noexcept
 {
-	const auto bed_it = bed_of_player_.find(player_id);
-	if (bed_it == bed_of_player_.end()) {
-		return nullptr;
-	}
-
-	const auto placeable_it = placeables_.find(bed_it->second);
-	if (placeable_it == placeables_.end()) {
-		return nullptr;
-	}
-	return dynamic_cast<const decoration::Bed *>(
-		placeable_it->second.get());
+	return placeables_.find_bed(player_id);
 }
 
 std::optional<math::Coordinate>

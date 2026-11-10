@@ -9,11 +9,13 @@
 
 namespace
 {
-std::unique_ptr<domain::world::Map> make_walkable_map(const int width,
-						      const int height)
+std::unique_ptr<domain::world::Map> make_walkable_map(
+	const int width, const int height,
+	const domain::world::MapType type = domain::world::MapType::Farm,
+	const core::MapId id = core::MapId{ 1 })
 {
-	auto map = std::make_unique<domain::world::Map>(core::MapId{ 1 },
-							"Test", width, height);
+	auto map = std::make_unique<domain::world::Map>(id, "Test", width,
+							height, type);
 
 	for (int y = 0; y < height; ++y) {
 		for (int x = 0; x < width; ++x) {
@@ -25,6 +27,40 @@ std::unique_ptr<domain::world::Map> make_walkable_map(const int width,
 	return map;
 }
 } // namespace
+
+// La coincidencia de cabañas al interior utiliza el orden de las mismas.
+TEST(WorldMovementTest, AssignsInteriorsByCabinRatherThanElementIndex)
+{
+	domain::world::World world;
+	auto farm = make_walkable_map(5, 5, domain::world::MapType::Farm,
+				      core::MapId{ 0 });
+	farm->add_element(domain::world::MapElement{
+		.type = domain::world::MapElementType::Generic,
+		.position = math::Coordinate{ 0, 0 },
+		.collidable = false,
+	});
+	for (int x : { 1, 3 }) {
+		farm->add_element(domain::world::MapElement{
+			.type = domain::world::MapElementType::Cabin,
+			.position = math::Coordinate{ x, 1 },
+			.collidable = false,
+		});
+	}
+
+	world.add_map(std::move(farm));
+	world.add_map(make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 1 }));
+	auto second_home = make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 2 });
+	world.add_map(std::move(second_home));
+
+	auto *first = world.add_player(core::PlayerId{ 1 }, "First");
+	auto *second = world.add_player(core::PlayerId{ 2 }, "Second");
+	ASSERT_NE(first, nullptr);
+	ASSERT_NE(second, nullptr);
+	EXPECT_EQ(first->get_position().map_id, core::MapId{ 1 });
+	EXPECT_EQ(second->get_position().map_id, core::MapId{ 2 });
+}
 
 // Comprueba que el movimiento acumule tiempo y avance al completar un tile.
 TEST(WorldMovementTest, AdvancesPlayerWhenAccumulatorCompletesTile)

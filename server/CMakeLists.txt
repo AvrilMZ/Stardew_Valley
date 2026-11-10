@@ -18,6 +18,7 @@ target_sources(sv_server
 	domain/decoration/bed.cpp
 	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
+	domain/decoration/placeable_registry.cpp
 	domain/farming/crop.cpp
 	domain/farming/quality_utils.cpp
 	domain/inventory/inventory.cpp
@@ -75,8 +76,9 @@ target_sources(sv_server
 	domain/decoration/bed.h
 	domain/decoration/chest.h
 	domain/decoration/placeable.h
+	domain/decoration/placeable_registry.h
 	domain/farming/crop.h
-    domain/farming/quality_utils.h
+	domain/farming/quality_utils.h
 	domain/world/map.h
 	domain/world/map_element.h
 	domain/world/map_position.h

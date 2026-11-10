@@ -38,8 +38,7 @@ TEST(MapPlaceableTest, AddsBedAndAssignsSpawnToPlayer)
 	EXPECT_EQ(map.find_bed(core::PlayerId{ 1 }), nullptr);
 	EXPECT_FALSE(map.get_spawn_position(core::PlayerId{ 1 }).has_value());
 
-	ASSERT_TRUE(map.add_placeable(
-		make_bed(core::PlaceableId{ 1 })));
+	ASSERT_TRUE(map.add_placeable(make_bed(core::PlaceableId{ 1 })));
 	EXPECT_EQ(map.placeable_count(), 1U);
 	ASSERT_NE(map.find_placeable(core::PlaceableId{ 1 }), nullptr);
 
@@ -101,10 +100,8 @@ TEST(MapPlaceableTest, RejectsDuplicatePlaceableIds)
 {
 	Map map{ core::MapId{ 0 }, "Farm", 5, 5 };
 
-	ASSERT_TRUE(map.add_placeable(
-		make_bed(core::PlaceableId{ 1 })));
-	EXPECT_FALSE(map.add_placeable(
-		make_bed(core::PlaceableId{ 1 })));
+	ASSERT_TRUE(map.add_placeable(make_bed(core::PlaceableId{ 1 })));
+	EXPECT_FALSE(map.add_placeable(make_bed(core::PlaceableId{ 1 })));
 	EXPECT_EQ(map.placeable_count(), 1U);
 }
 
@@ -123,4 +120,23 @@ TEST(MapPlaceableTest, OnlyBedsCanBeAssignedToPlayers)
 	EXPECT_EQ(map.find_bed(core::PlayerId{ 1 }), nullptr);
 	EXPECT_FALSE(
 		map.assign_bed(core::PlayerId{ 1 }, core::PlaceableId{ 99 }));
+}
+
+// La eliminación de una cama también borra su entrada de registro y la asignación del jugador.
+TEST(MapPlaceableTest, RemovingBedClearsAssignmentAndAvailableBedIndex)
+{
+	Map map{ core::MapId{ 0 }, "Farm", 5, 5 };
+	ASSERT_TRUE(map.add_placeable(make_bed(core::PlaceableId{ 1 })));
+	ASSERT_TRUE(
+		map.assign_bed(core::PlayerId{ 1 }, core::PlaceableId{ 1 }));
+
+	ASSERT_TRUE(map.remove_placeable(core::PlaceableId{ 1 }));
+	EXPECT_EQ(map.bed_count(), 0U);
+	EXPECT_EQ(map.find_bed(core::PlayerId{ 1 }), nullptr);
+	EXPECT_FALSE(map.assign_available_bed(core::PlayerId{ 2 }));
+
+	ASSERT_TRUE(map.add_placeable(make_bed(core::PlaceableId{ 2 })));
+	ASSERT_TRUE(map.assign_available_bed(core::PlayerId{ 2 }));
+	EXPECT_EQ(map.find_bed(core::PlayerId{ 2 })->get_id(),
+		  core::PlaceableId{ 2 });
 }

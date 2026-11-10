@@ -20,6 +20,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/crop.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/quality_utils.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory.cpp

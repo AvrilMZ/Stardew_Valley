@@ -1,5 +1,5 @@
-file(GLOB CPP_SRC
-	"*.cpp"
+file(GLOB_RECURSE CPP_SRC CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
 )
 
 target_sources(sv_tests

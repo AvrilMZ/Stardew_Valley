@@ -7,6 +7,9 @@
 #include <QPushButton>
 #include <QMediaPlayer>
 #include <QAudioOutput>
+#include <QDialog>
+#include <QString>
+#include <string>
 
 #include "game_mode.h"
 #include "customize_window.h"
@@ -34,6 +37,7 @@ class LobbyWindow : public QMainWindow {
 	QPushButton *settingsButton;
 	QPushButton *exitButton;
 
+	QString username;
 	GameMode selectedMode = GameMode::NONE;
 	CharacterAppearance selectedAppearance;
 	PlayerAppearance playerAppearances;
@@ -60,6 +64,11 @@ class LobbyWindow : public QMainWindow {
     * Detiene la música del lobby
     */
 	void stopLobbyMusic();
+
+	/*
+	* Obtiene el nombre de usuario
+	*/
+	bool askUsername();
 
 	/*
     * Muestra la pantalla principal
@@ -96,6 +105,11 @@ class LobbyWindow : public QMainWindow {
     * Crea la vista del lobby
     */
 	LobbyWindow();
+
+	/*
+	* Devuelve el nombre de usuario
+	*/
+	std::string getUsername() const;
 
 	/*
     * Devuelve el modo de juego seleccionado

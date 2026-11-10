@@ -7,6 +7,14 @@
 #include <QMediaPlayer>
 #include <QAudioOutput>
 #include <QApplication>
+#include <QDialog>
+#include <QLineEdit>
+#include <QLabel>
+#include <QDialogButtonBox>
+#include <QMessageBox>
+#include <QTimer>
+#include <QString>
+#include <string>
 
 #define VOLUMEN 0.25
 
@@ -30,6 +38,10 @@ LobbyWindow::LobbyWindow()
 	screens->addWidget(mainScreen);
 	setCentralWidget(screens);
 	showMainScreen();
+	if (!askUsername()) {
+		QTimer::singleShot(0, this, &QWidget::close);
+		return;
+	}
 	lobbyMusic->play();
 }
 
@@ -75,6 +87,76 @@ void LobbyWindow::stylizeButton(QPushButton *button)
     )";
     // clang-format on
     button->setStyleSheet(buttonStyle);
+}
+
+bool LobbyWindow::askUsername()
+{
+	QDialog dialog(this);
+	dialog.setWindowTitle("Bienvenido a Stardew Valley");
+	dialog.setFixedSize(350, 180);
+
+	QLabel *label = new QLabel("Inserte un nombre de usuario:");
+	QLineEdit *usernameInput = new QLineEdit();
+	usernameInput->setPlaceholderText("Nombre de usuario...");
+
+	QDialogButtonBox *buttons = new QDialogButtonBox(
+		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	QVBoxLayout *layout = new QVBoxLayout(&dialog);
+	layout->addWidget(label);
+	layout->addWidget(usernameInput);
+	layout->addWidget(buttons);
+
+	connect(buttons, &QDialogButtonBox::accepted, &dialog,
+		&QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog,
+		&QDialog::reject);
+
+	// clang-format off
+    dialog.setStyleSheet(R"(
+        QDialog {
+            background-color: #EBDDBD;
+        }
+
+        QLabel {
+            color: #65401F;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        QLineEdit {
+            background-color: #FFF4D6;
+            color: #65401F;
+            border: 2px solid #D6A65C;
+            border-radius: 6px;
+            padding: 7px;
+        }
+
+        QPushButton {
+            background-color: #8B5A2B;
+            color: #FFF4D6;
+            border: 2px solid #D6A65C;
+            border-radius: 6px;
+            padding: 6px 15px;
+            font-weight: bold;
+        }
+
+        QPushButton:hover {
+            background-color: #A8733D;
+        }
+    )");
+		// clang-format on
+		while (true)
+	{
+		if (dialog.exec() != QDialog::Accepted) {
+			return false;
+		}
+		username = usernameInput->text().trimmed();
+		if (!username.isEmpty()) {
+			return true;
+		}
+		QMessageBox::warning(&dialog, "Nombre inválido",
+				     "Debes ingresar un nombre de usuario.");
+	}
 }
 
 void LobbyWindow::createGame()
@@ -186,4 +268,9 @@ void LobbyWindow::setupMainScreen()
 GameMode LobbyWindow::getSelectedMode() const
 {
 	return selectedMode;
+}
+
+std::string LobbyWindow::getUsername() const
+{
+	return username.toStdString();
 }

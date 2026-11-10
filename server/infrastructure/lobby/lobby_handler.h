@@ -57,7 +57,7 @@ class LobbyHandler {
 	 * @return Devuelve los recursos necesarios para comunicarse con la
      * partida creada.
 	 */
-	MatchHandle create(const std::string &name);
+	MatchHandle create(const std::string &match_name);
 
 	/**
 	 * @brief Une al cliente a la partida con el código ingresado.

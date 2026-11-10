@@ -26,7 +26,9 @@ core::MatchId MatchesMonitor::generate_id()
 	match_counter++;
 	return core::MatchId{ std::to_string(id) };
 }
-Match &MatchesMonitor::create_match(const std::string &name)
+
+Match &MatchesMonitor::create_match(const std::string &match_name,
+				    const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	core::MatchId id = generate_id();
@@ -34,12 +36,12 @@ Match &MatchesMonitor::create_match(const std::string &name)
 		id = generate_id();
 	}
 	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
-	MatchInfo info{ id, name, MatchMode::SINGLE_PLAYER,
+	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
 			config.game.max_players };
 	matches.try_emplace(id, info, config, game_data, items, crops);
 
 	Match &match = matches.at(id);
-	match.increment_players_counter(); // creador de la partida
+	match.add_member(username);
 	return match;
 }
 
@@ -52,29 +54,38 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-Match &MatchesMonitor::create_and_join(const std::string &name,
+Match &MatchesMonitor::create_and_join(const std::string &match_name,
+				       const std::string &username,
 				       const PlayerHandle &player_handle)
 {
-	Match &match = create_match(name);
+	Match &match = create_match(match_name, username);
 	match.start();
 	match.get_clients_monitor().add_client_queue(
 		player_handle.player_id, player_handle.sender_queue);
 	return match;
 }
 
-Match &MatchesMonitor::join(core::MatchId match_id,
+Match &MatchesMonitor::join(core::MatchId match_id, const std::string &username,
 			    const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		match = &find_match(match_id);
-		if (match->players_count() >= match->get_info().max_players) {
-			throw MatchFull();
+
+		if (!match->is_member(username)) {
+			// El usuario aún no es miembro de la partida
+			if (match->members_count() >=
+			    match->get_info().max_players) {
+				throw MatchFull();
+			}
+			match->add_member(username);
+			match->set_multiplayer_mode();
 		}
-		match->set_multiplayer_mode();
-		match->increment_players_counter();
 	}
+	// Si el usuario ya es miembro de la partida no se crea una
+	// nueva entrada al map 'members' pero se lo registra igual
+	// al monitor de clientes conectados para retomar la partida.
 	match->get_clients_monitor().add_client_queue(
 		player_handle.player_id, player_handle.sender_queue);
 	return *match;

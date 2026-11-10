@@ -21,6 +21,7 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	     const application::item::ItemRegistry &items,
 	     const application::farming::CropRegistry &crops)
 	: info(info)
+	, members()
 	, clients_monitor()
 	, world(config.player.move_speed_tiles_per_second)
 	, initializer(items, game_data.starting_items,
@@ -66,14 +67,24 @@ void Match::set_multiplayer_mode()
 	info.mode = MatchMode::MULTIPLAYER;
 }
 
-uint32_t Match::players_count() const
+size_t Match::members_count() const
 {
-	return players_counter;
+	return members.size();
 }
 
-void Match::increment_players_counter()
+bool Match::is_member(const std::string &username) const
 {
-	players_counter++;
+	auto it = members.find(username);
+	return it != members.end();
+}
+
+void Match::add_member(const std::string &username)
+{
+	MatchMember member{
+		core::PlayerId{ static_cast<uint16_t>(members.size()) },
+		"pepe" // TODO: cambiar cuando se reciba player_name de customización
+	};
+	members.emplace(username, member);
 }
 
 void Match::start()

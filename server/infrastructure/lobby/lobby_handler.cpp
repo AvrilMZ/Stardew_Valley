@@ -126,10 +126,10 @@ void LobbyHandler::login(const std::string &username)
 	}
 }
 
-LobbyHandler::MatchHandle LobbyHandler::create(const std::string &name)
+LobbyHandler::MatchHandle LobbyHandler::create(const std::string &match_name)
 {
 	infrastructure::game::Match &match =
-		matches.create_and_join(name, player);
+		matches.create_and_join(match_name, username_.value(), player);
 	player.sender_queue.push(
 		std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
 	return infrastructure::game::MatchHandle{
@@ -141,7 +141,7 @@ LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 {
 	try {
 		infrastructure::game::Match &match =
-			matches.join(match_id, player);
+			matches.join(match_id, username_.value(), player);
 		player.sender_queue.push(
 			std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
 		return infrastructure::game::MatchHandle{

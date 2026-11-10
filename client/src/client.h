@@ -9,6 +9,7 @@
 #include "net/client_protocol.h"
 #include "net/client_sender.h"
 #include "net/client_receiver.h"
+#include "controller/handler/smessage_handler.h"
 
 #include "model/world_state.h"
 #include "view/SDL/window_config.h"
@@ -31,10 +32,9 @@ class Client {
 
 	WindowConfig config;
 	WorldState world_state;
+	SmessageHandler smessage_handler;
 
 	void enter_match();
-
-	void process_server_messages();
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;

@@ -7,7 +7,6 @@
 #include "sprite_layout.h"
 
 // How far (in tiles) beyond the view the camera looks for things to draw.
-// !!! Must be at least as big as the largest map entity (in tiles). !!!
 constexpr int SEARCH_MARGIN_TILES = 2;
 
 WorldView::WorldView(const WindowConfig &config)
@@ -38,8 +37,6 @@ void WorldView::set_fullscreen(bool on)
 	window.SetFullscreen(on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 }
 
-// Called while building the window, before the other members exist: it must
-// only use its parameter.
 Uint32 WorldView::window_flags(const WindowConfig &config) const
 {
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;

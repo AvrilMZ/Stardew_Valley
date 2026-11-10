@@ -1,0 +1,110 @@
+#include "smessage_handler.h"
+
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+#include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_welcome.h"
+#include "common/protocol/server/message/msg_world_snapshot.h"
+
+using Protocol::Server::Message::MapLayout;
+using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerStats;
+using Protocol::Server::Message::Welcome;
+using Protocol::Server::Message::WorldSnapshot;
+
+SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
+				 WorldState &world_state)
+	: server_messages(server_msgs)
+	, world_state(world_state)
+	, handlers{
+		{ Opcode::WELCOME,
+		  [this](const ServerMsg &m) { handle_welcome(m); } },
+		{ Opcode::MAP,
+		  [this](const ServerMsg &m) { handle_map_layout(m); } },
+		{ Opcode::WORLD_SNAPSHOT,
+		  [this](const ServerMsg &m) { handle_world_snapshot(m); } },
+		{ Opcode::PLAYER_INVENTORY,
+		  [this](const ServerMsg &m) { handle_player_inventory(m); } },
+		{ Opcode::PLAYER_STATS,
+		  [this](const ServerMsg &m) { handle_player_stats(m); } },
+		{ Opcode::MULTIPLAYER_CODE,
+		  [this](const ServerMsg &m) { handle_multiplayer_code(m); } },
+	}
+{
+}
+
+void SmessageHandler::handle_welcome(const ServerMsg &msg)
+{
+	const auto &welcome = static_cast<const Welcome &>(msg);
+	world_state.players().set_local(welcome.get_player_id());
+}
+
+void SmessageHandler::handle_map_layout(const ServerMsg &msg)
+{
+	const auto &map = static_cast<const MapLayout &>(msg);
+	world_state.update_map(map.get_width(), map.get_height(),
+			       map.get_asset_paths(), map.get_tiles(),
+			       map.get_overlays(), map.get_elements());
+}
+
+void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
+{
+	const auto &snapshot = static_cast<const WorldSnapshot &>(msg);
+
+	world_state.update_game_time(snapshot.get_game_time());
+	world_state.update_tilled_tiles(snapshot.get_tilled_tiles());
+
+	std::vector<uint16_t> present;
+	for (const auto &p : snapshot.get_players()) {
+		world_state.players().update(p.id, p.coordinate.x,
+					     p.coordinate.y, p.direction,
+					     p.is_moving);
+		present.push_back(p.id);
+	}
+	world_state.players().remove_missing(present);
+}
+
+void SmessageHandler::handle_player_inventory(const ServerMsg &msg)
+{
+	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
+
+	const auto &inv_msg = static_cast<const PlayerInventory &>(msg);
+	world_state.inventory().select(inv_msg.get_selected_slot());
+	const std::vector<ItemSlot> inventory = inv_msg.get_inventory();
+	for (size_t i = 0; i < inventory.size(); i++) {
+		ItemSlot slot = inventory[i];
+		world_state.inventory().set_slot(i, slot.name, slot.quantity);
+	}
+}
+
+void SmessageHandler::handle_player_stats(const ServerMsg &msg)
+{
+	const auto &stats_msg = static_cast<const PlayerStats &>(msg);
+	world_state.update_stats(stats_msg.get_stats());
+}
+
+void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
+{
+	const auto &code_msg = static_cast<const MultiplayerCode &>(msg);
+	world_state.set_multiplayer_code(code_msg.get_code());
+}
+
+void SmessageHandler::handle()
+{
+	std::shared_ptr<ServerMsg> msg;
+	while (server_messages.try_pop(msg)) {
+		const Opcode opcode = msg->get_opcode();
+		const auto it = handlers.find(opcode);
+		if (it == handlers.end()) {
+			throw std::runtime_error("No handler found");
+		}
+		it->second(*msg);
+	}
+}

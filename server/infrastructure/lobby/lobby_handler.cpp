@@ -22,8 +22,10 @@ namespace infrastructure::lobby
 
 LobbyHandler::LobbyHandler(
 	infrastructure::game::MatchesMonitor &matches_monitor,
+	UsersMonitor &users_monitor,
 	const infrastructure::net::PlayerHandle &player_handle)
 	: matches(matches_monitor)
+	, users(users_monitor)
 	, player(player_handle)
 	, handlers{
 		{ Opcode::CREATE_MATCH,

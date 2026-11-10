@@ -8,6 +8,7 @@
 #include "server_receiver.h"
 #include "server_sender.h"
 #include "server/infrastructure/lobby/lobby_handler.h"
+#include "server/infrastructure/lobby/users_monitor.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/network/server_protocol.h"
 
@@ -30,7 +31,8 @@ class ClientHandler {
 
     public:
 	ClientHandler(Socket &&skt, core::PlayerId client_id,
-		      infrastructure::game::MatchesMonitor &matches_monitor);
+		      infrastructure::game::MatchesMonitor &matches_monitor,
+		      infrastructure::lobby::UsersMonitor &users_monitor);
 
 	void start();
 

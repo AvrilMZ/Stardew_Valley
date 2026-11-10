@@ -15,12 +15,14 @@ namespace infrastructure::net
 
 ClientHandler::ClientHandler(
 	Socket &&skt, core::PlayerId client_id,
-	infrastructure::game::MatchesMonitor &matches_monitor)
+	infrastructure::game::MatchesMonitor &matches_monitor,
+	infrastructure::lobby::UsersMonitor &users_monitor)
 	: socket(std::move(skt))
 	, client_id(client_id)
 	, protocol(socket)
 	, server_messages()
-	, lobby(matches_monitor, PlayerHandle{ client_id, server_messages })
+	, lobby(matches_monitor, users_monitor,
+		PlayerHandle{ client_id, server_messages })
 	, receiver(client_id, protocol, lobby)
 	, sender(protocol, server_messages)
 {

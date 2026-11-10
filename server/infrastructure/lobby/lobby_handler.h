@@ -11,6 +11,7 @@
 #include "common/protocol/server/message/dto/match_summary_dto.h"
 #include "server/infrastructure/game/match_handle.h"
 #include "server/infrastructure/game/matches_monitor.h"
+#include "server/infrastructure/lobby/users_monitor.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
 
 namespace infrastructure::lobby
@@ -24,6 +25,7 @@ class LobbyHandler {
 	using Opcode = Protocol::Client::Message::Opcode;
 
 	infrastructure::game::MatchesMonitor &matches;
+	UsersMonitor &users;
 	const infrastructure::net::PlayerHandle player;
 
 	using Handler = std::function<MatchHandle(const ClientMsg &)>;
@@ -76,6 +78,7 @@ class LobbyHandler {
 
     public:
 	LobbyHandler(infrastructure::game::MatchesMonitor &matches_monitor,
+		     UsersMonitor &users_monitor,
 		     const infrastructure::net::PlayerHandle &player_handle);
 
 	/**

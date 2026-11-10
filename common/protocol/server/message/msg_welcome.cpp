@@ -13,14 +13,14 @@ namespace Protocol::Server::Message
 {
 
 Welcome::Welcome(uint16_t player_id)
-	: IMessage(Opcode::WELCOME)
+	: MessageBase(Opcode::WELCOME)
 	, player_id(player_id)
 {
 }
 
 std::vector<uint8_t> Welcome::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	Protocol::Helpers::add_uint16_to_buffer(buffer, player_id);
 	return buffer;
 }

@@ -10,10 +10,10 @@
 namespace Protocol::Client::Message
 {
 
-class StopMove : public IMessage {
+class StopMove : public MessageBase {
     public:
 	StopMove()
-		: IMessage(Opcode::STOP_MOVE)
+		: MessageBase(Opcode::STOP_MOVE)
 	{
 	}
 

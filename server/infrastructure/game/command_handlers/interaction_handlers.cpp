@@ -8,6 +8,7 @@ namespace infrastructure::game
 {
 void InteractionHandlers::handle_interact(
 	application::day::DayService &day_service, domain::world::World &world,
+	application::farming::FarmService *farm,
 	const application::ClientRequest &request)
 {
 	const auto *interact =
@@ -25,6 +26,12 @@ void InteractionHandlers::handle_interact(
 	if (try_sleep(day_service, world, request.player_id,
 		      player->get_position(), interact->get_coordinate())) {
 		return;
+	}
+
+	// La cosecha reutiliza INTERACT; se atiende en este único handler para
+	// no pisar el registro del opcode con el de la cama.
+	if (farm != nullptr) {
+		(void)farm->harvest(request.player_id);
 	}
 }
 
@@ -69,13 +76,13 @@ bool InteractionHandlers::try_sleep(
 
 void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
-	domain::world::World &world)
+	domain::world::World &world, application::farming::FarmService *farm)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service,
-		 &world](const application::ClientRequest &request) {
-			handle_interact(day_service, world, request);
+		[&day_service, &world,
+		 farm](const application::ClientRequest &request) {
+			handle_interact(day_service, world, farm, request);
 		});
 }
 } // namespace infrastructure::game

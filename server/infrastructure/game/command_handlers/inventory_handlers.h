@@ -7,27 +7,35 @@
 
 #include "server/application/inventory/inventory_service.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/application/farming/farm_service.h"
 
 namespace infrastructure::game
 {
 class InventoryHandlers final {
     public:
+	InventoryHandlers() = default;
+
 	static void
 	register_handlers(CommandHandler &handler,
-			  application::inventory::InventoryService &inventory);
+			  application::inventory::InventoryService &inventory,
+			  application::farming::FarmService *farm = nullptr);
+
+	InventoryHandlers(const InventoryHandlers &) = delete;
+	InventoryHandlers &operator=(const InventoryHandlers &) = delete;
 
     private:
 	static void
-	handle_select_slot(application::inventory::InventoryService &inventory,
-			   const application::ClientRequest &request);
+	handle_select_slot(const application::ClientRequest &request,
+			application::inventory::InventoryService &inventory);
 
 	static void
-	handle_move_item(application::inventory::InventoryService &inventory,
-			 const application::ClientRequest &request);
+	handle_move_item(const application::ClientRequest &request,
+			application::inventory::InventoryService &inventory);
 
 	static void
-	handle_use_item(application::inventory::InventoryService &inventory,
-			const application::ClientRequest &request);
+	handle_use_item(const application::ClientRequest &request,
+			application::inventory::InventoryService &inventory,
+			application::farming::FarmService *farm);
 };
 } // namespace infrastructure::game
 

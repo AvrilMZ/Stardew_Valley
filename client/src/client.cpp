@@ -2,33 +2,75 @@
 
 #include <memory>
 #include <cstdint>
+#include <stdexcept>
 #include <vector>
 
-#include "common/constants.h"
 #include "common/config.h"
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/net/client_protocol.h"
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/server/message/lobby/join_match_status.h"
+#include "common/protocol/server/message/lobby/msg_join_match_result.h"
+
+#define RDWR 2
 
 using Protocol::Server::Message::Opcode;
+using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
+using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Client::Message::Lobby::CreateMatch;
+using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Server::Message::Lobby::JoinMatchResult;
+using Protocol::Server::Message::Lobby::JoinMatchStatus;
 
-Client::Client(const char *hostname, const char *servname)
-	: socket(hostname, servname)
+namespace
+{
+// TODO: reemplazar valores por los obtenidos del lobby
+constexpr const char *TEST_MATCH_NAME = "Test Match";
+constexpr const char *TEST_MATCH_CODE = "0";
+} // namespace
+
+Client::Client(const char *hostname, const char *servname, GameMode mode)
+	: mode(mode)
+	, socket(hostname, servname)
 	, protocol(socket)
 	, sender(protocol, commands)
 	, receiver(protocol, server_messages)
 {
+}
+
+void Client::enter_match()
+{
+	// TODO: agregar opciones de retomar y listar
+	if (mode == GameMode::MULTIPLAYER) {
+		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
+	} else {
+		protocol.send_message(CreateMatch(TEST_MATCH_NAME));
+	}
+
+	std::unique_ptr<ServerMsg> msg = protocol.recv_message();
+	if (msg->get_opcode() != Opcode::JOIN_MATCH_RESULT) {
+		throw std::runtime_error("Unexpected server response in lobby");
+	}
+
+	const auto &result = static_cast<const JoinMatchResult &>(*msg);
+	if (result.get_status() != JoinMatchStatus::OK) {
+		throw std::runtime_error("Could not join match");
+	}
 }
 
 // TODO: Mudar a un handler
@@ -44,11 +86,19 @@ void Client::process_server_messages()
 				static_cast<const Welcome &>(*msg);
 			world_state.players().set_local(
 				welcome.get_player_id());
+		} else if (msg->get_opcode() == Opcode::MAP) {
+			const auto &map = static_cast<const MapLayout &>(*msg);
+			world_state.update_map(
+				map.get_width(), map.get_height(),
+				map.get_asset_paths(), map.get_tiles(),
+				map.get_overlays(), map.get_elements());
 		} else if (msg->get_opcode() == Opcode::WORLD_SNAPSHOT) {
 			const auto &snapshot =
 				static_cast<const WorldSnapshot &>(*msg);
 
 			world_state.update_game_time(snapshot.get_game_time());
+			world_state.update_tilled_tiles(
+				snapshot.get_tilled_tiles());
 
 			std::vector<uint16_t> present;
 			for (const auto &p : snapshot.get_players()) {
@@ -73,14 +123,21 @@ void Client::process_server_messages()
 			const auto &stats_msg =
 				static_cast<const PlayerStats &>(*msg);
 			world_state.update_stats(stats_msg.get_stats());
+		} else if (msg->get_opcode() == Opcode::MULTIPLAYER_CODE) {
+			const auto &code_msg =
+				static_cast<const MultiplayerCode &>(*msg);
+			world_state.set_multiplayer_code(code_msg.get_code());
 		}
 	}
 }
 
 void Client::run()
 {
+	enter_match();
+
 	sender.start();
 	receiver.start();
+	started = true;
 
 	WorldView world_view(config);
 	GameController controller(commands, world_state.inventory());
@@ -104,12 +161,15 @@ void Client::run()
 Client::~Client()
 {
 	if (!socket.is_stream_recv_closed())
-		socket.shutdown(2); // VER CONSTANTE
+		socket.shutdown(RDWR); // TODO: VER CONSTANTE
 	socket.close();
 	commands.close();
 	server_messages.close();
-	sender.stop();
-	sender.join();
-	receiver.stop();
-	receiver.join();
+
+	if (started) {
+		sender.stop();
+		sender.join();
+		receiver.stop();
+		receiver.join();
+	}
 }

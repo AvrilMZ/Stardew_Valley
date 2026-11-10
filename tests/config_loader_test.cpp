@@ -53,12 +53,13 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
 	EXPECT_EQ(config.game.max_players, 4U);
 	EXPECT_EQ(config.game.tick_rate, 30U);
+	EXPECT_EQ(config.game.map_path, "maps/mundo_1_jugadores.toml");
 	EXPECT_EQ(config.time.real_minutes_per_day, 14U);
 	EXPECT_DOUBLE_EQ(config.time.game_minutes_per_real_second(),
 			 1200.0 / (14.0 * 60.0));
 
-	EXPECT_EQ(config.player.initial_health, 100);
-	EXPECT_EQ(config.player.initial_energy, 100);
+	EXPECT_EQ(config.player.initial_health, 200);
+	EXPECT_EQ(config.player.initial_energy, 200);
 	EXPECT_EQ(config.player.max_health, 200);
 	EXPECT_EQ(config.player.max_energy, 200);
 	EXPECT_EQ(config.player.initial_gold_min, 0);
@@ -110,7 +111,8 @@ TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
 	EXPECT_EQ(config.game.day_speed, domain::config::DaySpeed::Medium);
 	EXPECT_EQ(config.game.max_players, 4U);
 	EXPECT_EQ(config.game.tick_rate, 30U);
-	EXPECT_EQ(config.player.initial_health, 100);
+	EXPECT_EQ(config.game.map_path, "maps/mundo_1_jugadores.toml");
+	EXPECT_EQ(config.player.initial_health, 200);
 	EXPECT_EQ(config.player.initial_gold_min, 0);
 	EXPECT_EQ(config.player.initial_gold_max, 100);
 	EXPECT_EQ(config.player.weapon_damage, 10);
@@ -126,6 +128,18 @@ TEST(TomlConfigLoaderTest, RejectsInvalidInitialGoldRange)
 			       "[player]\n"
 			       "initial_gold_min = 10\n"
 			       "initial_gold_max = 5\n" };
+	infrastructure::config::TomlConfigLoader loader;
+
+	EXPECT_THROW((void)loader.load(file.path()),
+		     infrastructure::config::ConfigError);
+}
+
+TEST(TomlConfigLoaderTest, RejectsEmptyMapPath)
+{
+	const TempConfig file{ "sv_config_empty_map_path.toml",
+			       "version = 1\n"
+			       "[game]\n"
+			       "map_path = \"\"\n" };
 	infrastructure::config::TomlConfigLoader loader;
 
 	EXPECT_THROW((void)loader.load(file.path()),

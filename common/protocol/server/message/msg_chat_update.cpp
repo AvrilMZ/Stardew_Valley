@@ -10,7 +10,7 @@ namespace Protocol::Server::Message
 {
 
 ChatUpdate::ChatUpdate(const std::string &sender_name, const std::string &text)
-	: IMessage(Opcode::CHAT)
+	: MessageBase(Opcode::CHAT)
 	, sender_name(sender_name)
 	, text(text)
 {
@@ -18,7 +18,7 @@ ChatUpdate::ChatUpdate(const std::string &sender_name, const std::string &text)
 
 std::vector<uint8_t> ChatUpdate::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	// buffer.push_back(static_cast<uint8_t>(sender));
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, sender_name);
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, text);

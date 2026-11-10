@@ -32,8 +32,10 @@ void GameClock::advance(const std::chrono::duration<double> real_dt) noexcept
 
 	// Se obtiene la cantidad de minutos completos que deben avanzar.
 	// El epsilon compensa errores de precisión de punto flotante.
-	const auto whole_minutes = static_cast<std::uint32_t>(std::floor(
-		accumulator_ + std::numeric_limits<double>::epsilon()));
+	const std::uint32_t whole_minutes =
+		static_cast<std::uint32_t>(std::floor(
+			accumulator_ +
+			std::numeric_limits<double>::epsilon()));
 	if (whole_minutes == 0) {
 		return;
 	}
@@ -46,13 +48,15 @@ void GameClock::advance(const std::chrono::duration<double> real_dt) noexcept
 
 void GameClock::advance_minutes(const std::uint32_t game_minutes) noexcept
 {
-	const auto current_minutes = current_.minutes_into_day();
-	const auto minutes_until_day_end = DAY_LENGTH_MINUTES - current_minutes;
+	const std::uint32_t current_minutes = current_.minutes_into_day();
+	const std::uint32_t minutes_until_day_end =
+		DAY_LENGTH_MINUTES - current_minutes;
 
 	// Evito pasarme de las 2:00
-	const auto target_minutes =
+	const std::uint32_t target_minutes =
 		current_minutes + std::min(game_minutes, minutes_until_day_end);
-	const auto target_hour = DAY_START_HOUR + target_minutes / 60;
+	const std::uint32_t target_hour =
+		DAY_START_HOUR + target_minutes / 60;
 
 	current_.hour = target_hour % 24;
 	current_.minute = target_minutes % 60;

@@ -10,10 +10,10 @@
 namespace Protocol::Client::Message
 {
 
-class UseItem : public IMessage {
+class UseItem : public MessageBase {
     public:
 	UseItem()
-		: IMessage(Opcode::USE_ITEM)
+		: MessageBase(Opcode::USE_ITEM)
 	{
 	}
 

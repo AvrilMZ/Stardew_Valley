@@ -34,7 +34,7 @@ PlayerInitializer::PlayerInitializer(const item::ItemRegistry &items,
 			"La vida y la energía deben cumplir 0 <= inicial <= max y max > 0");
 	}
 
-	for (const auto &item_id : starting_items_) {
+	for (const core::ItemId &item_id : starting_items_) {
 		if (items_.find(item_id) == nullptr) {
 			throw std::invalid_argument(
 				"El item inicial '" + item_id.value() +
@@ -47,8 +47,8 @@ void PlayerInitializer::initialize(domain::player::Player &player)
 {
 	player.set_vitals(vitals_);
 
-	for (const auto &item_id : starting_items_) {
-		const auto *definition = items_.find(item_id);
+	for (const core::ItemId &item_id : starting_items_) {
+		const domain::item::Item *definition = items_.find(item_id);
 		if (definition == nullptr) {
 			throw std::logic_error("El item inicial '" +
 					       item_id.value() +

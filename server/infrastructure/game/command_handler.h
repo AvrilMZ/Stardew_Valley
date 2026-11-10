@@ -21,12 +21,17 @@ namespace infrastructure::game
  */
 class CommandHandler {
     public:
+	CommandHandler() = default;
+
 	using Handler = std::function<void(const application::ClientRequest &)>;
 
 	void register_handler(Protocol::Client::Message::Opcode opcode,
 			      Handler handler);
 
 	void handle(const application::ClientRequest &request);
+
+	CommandHandler(const CommandHandler &) = delete;
+	CommandHandler &operator=(const CommandHandler &) = delete;
 
     private:
 	std::unordered_map<Protocol::Client::Message::Opcode, Handler> handlers_;

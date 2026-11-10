@@ -10,12 +10,16 @@ namespace domain::capabilities
 {
 class INameable {
 public:
+	INameable() = default;
 	virtual ~INameable() = default;
 
 	/**
 	 * @return The name of the entity.
 	 */
 	[[nodiscard]] virtual std::string_view get_name() const noexcept = 0;
+
+	INameable(const INameable &) = delete;
+	INameable &operator=(const INameable &) = delete;
 };
 } // namespace domain::capabilities
 

@@ -12,6 +12,7 @@ namespace application::ports
 {
 class IConfigLoader {
     public:
+	IConfigLoader() = default;
 	virtual ~IConfigLoader() = default;
 
 	/**
@@ -22,6 +23,9 @@ class IConfigLoader {
 	 * @throws std::exception Si el archivo no existe o no es válido.
 	 */
 	[[nodiscard]] virtual domain::config::GameConfig load(const std::string &path) const = 0;
+
+	IConfigLoader(const IConfigLoader &) = delete;
+	IConfigLoader &operator=(const IConfigLoader &) = delete;
 };
 } // namespace application::ports
 

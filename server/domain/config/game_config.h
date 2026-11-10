@@ -26,8 +26,8 @@ struct GameConfig {
 	std::int32_t version{ 1 };
 
 	struct Player {
-		std::int32_t initial_health{ 100 };
-		std::int32_t initial_energy{ 100 };
+		std::int32_t initial_health{ 200 };
+		std::int32_t initial_energy{ 200 };
 		std::int32_t initial_gold_min{ 0 };
 		std::int32_t initial_gold_max{ 100 };
 		std::int32_t max_health{ 200 };
@@ -60,6 +60,12 @@ struct GameConfig {
 		DaySpeed day_speed{ DaySpeed::Medium };
 		std::uint32_t max_players{ 4 };
 		std::uint32_t tick_rate{ 30 };
+
+		/**
+		 * @brief Ruta al TOML del mundo generado por el editor.
+		 */
+		std::string map_path{ "maps/mundo_1_jugadores.toml" };
+
 	} game;
 
 	struct Prices {

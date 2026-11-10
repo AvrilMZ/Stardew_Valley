@@ -24,7 +24,7 @@ class OptionsPanel : public QWidget {
 	/*
     * Agregamos un tile a la paleta de opciones
     */
-	void addTileOption(const QString &name, const Tile &tile);
+	void addTileOption(const TileOption &option);
 
     public:
 	/*
@@ -53,7 +53,7 @@ class OptionsPanel : public QWidget {
 	void clear();
 
     signals:
-	void tileSelected(const Tile &tile);
+	void tileSelected(const Tile &tile, EntityType type);
 	void categorySelected(const QString &category);
 };
 

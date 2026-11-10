@@ -6,6 +6,7 @@
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
 #include "server/application/day/day_service.h"
+#include "server/application/farming/farm_service.h"
 #include "server/infrastructure/game/command_handler.h"
 
 namespace infrastructure::game
@@ -18,11 +19,13 @@ class InteractionHandlers final {
     public:
 	static void register_handlers(CommandHandler &handler,
 				      application::day::DayService &day_service,
-				      domain::world::World &world);
+				      domain::world::World &world,
+				      application::farming::FarmService *farm = nullptr);
 
     private:
 	static void handle_interact(application::day::DayService &day_service,
 				    domain::world::World &world,
+				    application::farming::FarmService *farm,
 				    const application::ClientRequest &request);
 
 	/**

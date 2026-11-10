@@ -8,6 +8,7 @@
 using domain::inventory::Inventory;
 using domain::inventory::InventorySlot;
 using domain::item::ItemStack;
+using Quality = ::Quality;
 
 namespace
 {
@@ -115,6 +116,53 @@ TEST(InventoryTest, CapsStacksAtFiftyUnits)
 	EXPECT_EQ(inventory.at(0).max_stack, domain::item::MAX_STACK_SIZE);
 	EXPECT_EQ(inventory.at(1).quantity, 1);
 	EXPECT_EQ(inventory.count(ITEM_A), 51);
+}
+
+TEST(InventoryTest, KeepsDifferentQualitiesInSeparateStacks)
+{
+	Inventory inventory{ 3 };
+
+	EXPECT_EQ(inventory.add(ItemStack{ ITEM_A, 5, Quality::GOOD }, 10), 0);
+	EXPECT_EQ(inventory.at(0).quantity, 5);
+	EXPECT_EQ(inventory.at(0).quality, Quality::GOOD);
+
+	EXPECT_EQ(inventory.add(ItemStack{ ITEM_A, 4, Quality::BASE }, 10), 0);
+	EXPECT_EQ(inventory.at(0).quantity, 5);
+	EXPECT_EQ(inventory.at(1).quantity, 4);
+	EXPECT_EQ(inventory.at(1).quality, Quality::BASE);
+
+	EXPECT_EQ(inventory.add(ItemStack{ ITEM_A, 2, Quality::GOOD }, 10), 0);
+	EXPECT_EQ(inventory.at(0).quantity, 7);
+	EXPECT_EQ(inventory.at(1).quantity, 4);
+
+	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
+						     Quality::PERFECT },
+					   10),
+		  10);
+	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
+						     Quality::GOOD },
+					   10),
+		  10);
+	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 1,
+						     Quality::GOOD },
+					   10),
+		  1);
+	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
+						     Quality::BASE },
+					   10),
+		  10);
+}
+
+TEST(InventoryTest, TransfersPreserveQuality)
+{
+	Inventory player{ 2 };
+	Inventory destination{ 2 };
+	player.at(0) = InventorySlot{ ITEM_A, 3, 10, Quality::AMAZING };
+
+	ASSERT_TRUE(player.move_to(destination, 0, 0));
+	EXPECT_EQ(destination.at(0).quality, Quality::AMAZING);
+	EXPECT_EQ(destination.at(0).as_stack().quality, Quality::AMAZING);
+	EXPECT_EQ(destination.at(0).as_stack().quantity, 3);
 }
 
 TEST(InventoryTest, RejectsInvalidCapacityAndSlots)

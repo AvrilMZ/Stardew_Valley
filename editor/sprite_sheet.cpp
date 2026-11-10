@@ -4,8 +4,6 @@
 #include <tuple>
 #include <QPixmap>
 #include <vector>
-#include <algorithm>
-#include <iterator>
 
 SpriteSheet::SpriteSheet(AssetsManager &assetsManager)
 	: assetsManager(assetsManager)
@@ -15,7 +13,7 @@ SpriteSheet::SpriteSheet(AssetsManager &assetsManager)
 void SpriteSheet::createTile(const QString &name, MapType mapType,
 			     TileCategory category, const QString &asset,
 			     TileLayer layer, int x, int y, int width,
-			     int height)
+			     int height, EntityType entityType)
 {
 	const QPixmap &tileset = assetsManager.getPixMap(asset);
 	Tile tile;
@@ -28,7 +26,8 @@ void SpriteSheet::createTile(const QString &name, MapType mapType,
 	QPixmap sprite = tileset.copy(x, y, width, height);
 	SpriteKey key{ tile.assetPath, tile.spriteX, tile.spriteY };
 	sprites.emplace(key, sprite);
-	tiles.push_back(TileOption{ name, mapType, tile, category });
+	tiles.push_back(
+		TileOption{ name, mapType, tile, category, entityType });
 }
 
 void SpriteSheet::preloadFarm()
@@ -122,7 +121,7 @@ void SpriteSheet::preloadFarm()
 	// Structs
 	QString asset_trees = AssetPaths::Farm::Environment::Trees;
 	createTile("Árbol", farm, TileCategory::Structure, asset_trees,
-		   TileLayer::Entity, 0, 0, 48, 96);
+		   TileLayer::Entity, 0, 0, 48, 96, EntityType::Generic);
 
 	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
 	int num_cabin = 1;
@@ -131,7 +130,7 @@ void SpriteSheet::preloadFarm()
 			createTile(QString("Cabaña %1").arg(num_cabin), farm,
 				   TileCategory::Structure, asset_cabins,
 				   TileLayer::Entity, x, y, CABIN_WIDTH,
-				   CABIN_HEIGHT);
+				   CABIN_HEIGHT, EntityType::Cabin);
 			num_cabin++;
 		}
 	}
@@ -180,26 +179,29 @@ void SpriteSheet::preloadHomeInterior()
 	// Objetos
 	createTile("Silla de madera de roble", interior, TileCategory::Object,
 		   asset_furniture, TileLayer::Entity, 0, 0, TILE_SIZE,
-		   DOUBLE_SIZE);
+		   DOUBLE_SIZE, EntityType::Generic);
 	createTile("Sillón marrón", interior, TileCategory::Object,
 		   asset_furniture, TileLayer::Entity, 0, 256, TRIPLE_SIZE,
-		   DOUBLE_SIZE);
+		   DOUBLE_SIZE, EntityType::Generic);
 	createTile("Mesa de madera", interior, TileCategory::Object,
-		   asset_furniture, TileLayer::Entity, 0, 568, DOUBLE_SIZE, 40);
+		   asset_furniture, TileLayer::Entity, 0, 568, DOUBLE_SIZE, 40,
+		   EntityType::Generic);
 	createTile("Cama", interior, TileCategory::Object, asset_furniture,
-		   TileLayer::Entity, 0, 1032, DOUBLE_SIZE, 56);
+		   TileLayer::Entity, 0, 1032, DOUBLE_SIZE, 56,
+		   EntityType::Bed);
 
 	// Decoración
 	createTile("Vidriero", interior, TileCategory::Decoration,
 		   asset_furniture, TileLayer::Entity, 0, 640, TRIPLE_SIZE,
-		   TRIPLE_SIZE);
+		   TRIPLE_SIZE, EntityType::Generic);
 
 	createTile("Biblioteca", interior, TileCategory::Decoration,
 		   asset_furniture, TileLayer::Entity, 80, 640, DOUBLE_SIZE,
-		   TRIPLE_SIZE);
+		   TRIPLE_SIZE, EntityType::Generic);
 
 	createTile("Lámpara", interior, TileCategory::Decoration,
-		   asset_furniture, TileLayer::Entity, 64, 728, TILE_SIZE, 40);
+		   asset_furniture, TileLayer::Entity, 64, 728, TILE_SIZE, 40,
+		   EntityType::Generic);
 
 	int num_plant = 1;
 	int y_plant = 688;

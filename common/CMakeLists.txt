@@ -8,12 +8,18 @@ target_sources(sv_common
         protocol/client/message/msg_move_item.cpp
         protocol/client/message/msg_move.cpp
         protocol/client/message/msg_select_slot.cpp
+        protocol/client/message/lobby/msg_create_match.cpp
+        protocol/client/message/lobby/msg_join_match.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
+        protocol/server/message/msg_map_layout.cpp
+        protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
         protocol/server/message/msg_player_stats.cpp
         protocol/server/message/msg_welcome.cpp
         protocol/server/message/msg_world_snapshot.cpp
+        protocol/server/message/lobby/msg_join_match_result.cpp
+        protocol/server/message/lobby/msg_list_matches.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
@@ -31,15 +37,24 @@ target_sources(sv_common
         protocol/client/message/msg_interact.h
         protocol/client/message/msg_move_item.h
         protocol/client/message/msg_move.h
+        protocol/client/message/msg_request_multiplayer_code.h
         protocol/client/message/msg_move_stop.h
         protocol/client/message/msg_select_slot.h
         protocol/client/message/msg_use_item.h
+        protocol/client/message/lobby/msg_create_match.h
+        protocol/client/message/lobby/msg_join_match.h
+        protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/message.h
         protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_map_layout.h
+        protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h
         protocol/server/message/msg_player_stats.h
         protocol/server/message/msg_welcome.h
         protocol/server/message/msg_world_snapshot.h
+        protocol/server/message/lobby/join_match_status.h
+        protocol/server/message/lobby/msg_join_match_result.h
+        protocol/server/message/lobby/msg_list_matches.h
         liberror.h
         queue.h
         resolver.h

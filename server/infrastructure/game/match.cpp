@@ -1,0 +1,93 @@
+#include <memory>
+#include <utility>
+
+#include "match.h"
+
+#include "server/application/item/item_registry.h"
+#include "server/application/player/player_initializer.h"
+#include "server/application/player/player_manager.h"
+#include "server/infrastructure/config/world_loader.h"
+#include "server/infrastructure/game/game_loop.h"
+#include "server/infrastructure/network/clients_monitor.h"
+#include "server/domain/world/world.h"
+#include "server/domain/config/game_config.h"
+#include "server/domain/config/game_data.h"
+
+namespace infrastructure::game
+{
+
+Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
+	     const domain::config::GameData &game_data,
+	     const application::item::ItemRegistry &items,
+	     const application::farming::CropRegistry &crops)
+	: info(info)
+	, clients_monitor()
+	, world(config.player.move_speed_tiles_per_second)
+	, initializer(items, game_data.starting_items,
+		      config.player.initial_gold_min,
+		      config.player.initial_gold_max,
+		      domain::player::Vitals{
+			      .health = config.player.initial_health,
+			      .max_health = config.player.max_health,
+			      .energy = config.player.initial_energy,
+			      .max_energy = config.player.max_energy })
+	, players(world, initializer)
+	, loop(info.id, clients_monitor, world, players, items, crops,
+	       config.time.game_minutes_per_real_second(),
+	       config.game.tick_rate, config.player.action_energy_cost, &config)
+{
+	setup_world(config);
+}
+
+void Match::setup_world(const domain::config::GameConfig &config)
+{
+	infrastructure::config::TomlWorldLoader loader;
+	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
+	loader.load(world, config.game.map_path);
+}
+
+const MatchInfo &Match::get_info() const
+{
+	return info;
+}
+
+Queue<application::ClientRequest> &Match::get_requests_queue()
+{
+	return loop.get_requests_queue();
+}
+
+infrastructure::net::ClientsMonitor &Match::get_clients_monitor()
+{
+	return clients_monitor;
+}
+
+void Match::set_multiplayer_mode()
+{
+	info.mode = MatchMode::MULTIPLAYER;
+}
+
+uint32_t Match::players_count() const
+{
+	return players_counter;
+}
+
+void Match::increment_players_counter()
+{
+	players_counter++;
+}
+
+void Match::start()
+{
+	loop.start();
+	started = true;
+}
+
+Match::~Match()
+{
+	if (started) {
+		loop.stop();
+		loop.join();
+	}
+}
+
+} // namespace infrastructure::game

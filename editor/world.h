@@ -60,9 +60,10 @@ class World {
 	*/
 	int getCountCavernLevels() const;
 
-	// validar que el mundo esté completo.
-
-	// guardar y cargar el mundo
+	/*
+	* Obtiene la cantidad máxima de jugadores que pueden entrar al mundo
+	*/
+	int getMaxPlayers() const;
 };
 
 #endif // EDITOR_WORLD_H

@@ -11,11 +11,12 @@
 namespace Protocol::Server::Message
 {
 
-class ChatUpdate : public IMessage {
+class ChatUpdate : public MessageBase {
     private:
-	// const Interactable sender; --> CAPAZ: Interactable sería algún enum o algo para indicar si es villager, player...
 	const std::string sender_name;
 	const std::string text;
+	// const Interactable sender;
+	// CAPAZ: Interactable sería algún enum o algo para indicar si es villager, player...
 
     public:
 	ChatUpdate(const std::string &sender_name, const std::string &text);

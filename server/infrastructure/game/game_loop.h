@@ -5,40 +5,47 @@
 #ifndef STARDEW_VALLEY_GAME_LOOP_H
 #define STARDEW_VALLEY_GAME_LOOP_H
 
+#include <chrono>
+#include <cstdint>
+#include <vector>
+
 #include "common/queue.h"
-#include "common/constant_rate_loop.h"
 #include "common/thread.h"
+#include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
+#include "server/core/types.h"
 #include "server/domain/player/player.h"
+#include "server/domain/world/world.h"
 #include "server/application/client_request.h"
+#include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
-#include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
-
-#include <chrono>
-#include <cstdint>
 
 namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
-	ClientsMonitor &monitor;
+	core::MatchId match_id_;
+	infrastructure::net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
 	application::ports::IPlayerManager &players_;
+	application::inventory::InventoryService inventory_service_;
+	application::farming::FarmService farm_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
-	application::inventory::InventoryService inventory_service_;
 	CommandHandler command_handler_;
 
 	/**
@@ -47,13 +54,37 @@ class GameLoop : public Thread {
 	void process_requests();
 
 	/**
+	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
+	 * y construye, por cada tile, un DTO TilledTile.
+	 * 
+	 * @return Vector de DTOs TilledTile para enviar por snapshot.
+	 */
+	std::vector<TilledTile>
+	tilled_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
+	 * renderizado del mapa (alto, ancho, tiles, overlays y elementos) y se lo
+	 * envía a un nuevo jugador al detectar su conexión.
+	 * 
+	 * Dado que el mapa es estático y los componentes visuales cambiantes se envían
+	 * por snapshot, este mensaje se envía sólo al detectar la conexión.
+	 */
+	void send_map_to_new_player(const Player &player) const;
+
+	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
+	 * Se crea un snapshot por mapa. De esta forma, cada jugador conoce únicamente
+	 * los datos necesarios para el renderizado, sin recibir datos adicionales que
+	 * se sabe de antemano que no serán visibles.
+	 * 
+	 * El snapshot de un mapa es compartido por todos los jugadores ubicados en él.
 	 */
 	void send_world_snapshot_to_all_players() const;
 
 	/**
 	 * @brief Envía el nuevo estado del inventario a un jugador específico.
-	 * 
+	 *
 	 * Vuelve a establecer el flag 'changed_' del inventario en false.
 	 */
 	void send_inventory_update(Player &player);
@@ -66,7 +97,7 @@ class GameLoop : public Thread {
 
 	/**
 	 * @brief Envía las estadísticas actualizadas a un jugador específico.
-	 * 
+	 *
 	 * Vuelve a establecer el flag 'stats_changed_' del jugador en false.
 	 */
 	void send_player_stats_update(Player &player);
@@ -78,11 +109,15 @@ class GameLoop : public Thread {
 	void send_changed_stats();
 
     public:
-	GameLoop(ClientsMonitor &monitor, domain::world::World &world,
+	GameLoop(const core::MatchId &match_id,
+		 infrastructure::net::ClientsMonitor &monitor,
+		 domain::world::World &world,
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
+		 const application::farming::CropRegistry &crops,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
-		 int action_energy_cost = 0);
+		 int action_energy_cost = 0,
+		 const domain::config::GameConfig *config = nullptr);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego
@@ -103,6 +138,9 @@ class GameLoop : public Thread {
 	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
 	 */
 	application::time::TimeEvents &time_events() noexcept;
+
+	GameLoop(const GameLoop &) = delete;
+	GameLoop &operator=(const GameLoop &) = delete;
 };
 } // namespace infrastructure::game
 

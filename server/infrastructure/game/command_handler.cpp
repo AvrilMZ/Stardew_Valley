@@ -20,7 +20,9 @@ void CommandHandler::handle(const application::ClientRequest &request)
 		return;
 	}
 
-	const auto it = handlers_.find(request.msg->get_opcode());
+	const std::unordered_map<Protocol::Client::Message::Opcode,
+				 Handler>::iterator it =
+		handlers_.find(request.msg->get_opcode());
 	if (it != handlers_.end()) {
 		it->second(request);
 	}

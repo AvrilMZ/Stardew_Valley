@@ -24,7 +24,10 @@ struct GameTime {
 	 */
 	[[nodiscard]] std::uint32_t minutes_into_day() const noexcept
 	{
-		const std::uint32_t adjusted_hour = hour < 6 ? hour + 24 : hour;
+		std::uint32_t adjusted_hour = hour;
+		if (hour < 6) {
+			adjusted_hour += 24;
+		}
 		return (adjusted_hour - 6) * 60 + minute;
 	}
 

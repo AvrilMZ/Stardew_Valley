@@ -10,10 +10,13 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/client/message/message.h"
 
+namespace infrastructure::net
+{
+
 class ServerProtocol {
     public:
-	using ClientMsg = Protocol::Client::Message::IMessage;
-	using ServerMsg = Protocol::Server::Message::IMessage;
+	using ClientMsg = Protocol::Client::Message::MessageBase;
+	using ServerMsg = Protocol::Server::Message::MessageBase;
 
     private:
 	Socket &socket;
@@ -32,5 +35,7 @@ class ServerProtocol {
 	ServerProtocol(const ServerProtocol &) = delete;
 	ServerProtocol &operator=(const ServerProtocol &) = delete;
 };
+
+} // namespace infrastructure::net
 
 #endif // SERVER_PROTOCOL_H

@@ -22,9 +22,9 @@ void TimeService::update(std::chrono::duration<double> real_dt)
 
 	// Guardo el estado anterior para detectar los cambios producidos
 	// al avanzar el reloj.
-	const auto previous_time = clock_.now();
+	const domain::time::GameTime previous_time = clock_.now();
 	clock_.advance(real_dt);
-	const auto current_time = clock_.now();
+	const domain::time::GameTime current_time = clock_.now();
 
 	if (previous_time.day != current_time.day) {
 		events_.publish(DayChanged{ .old_day = previous_time.day,
@@ -46,7 +46,7 @@ void TimeService::update(std::chrono::duration<double> real_dt)
 
 void TimeService::sleep_until_next_day()
 {
-	const auto old_day = clock_.now().day;
+	const std::uint32_t old_day = clock_.now().day;
 	clock_.jump_to_next_day();
 	events_.publish(
 		DayChanged{ .old_day = old_day, .new_day = clock_.now().day });

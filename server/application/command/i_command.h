@@ -9,12 +9,16 @@ namespace application::command
 {
 class ICommand {
 public:
+	ICommand() = default;
 	virtual ~ICommand() = default;
 
 	/**
 	 * @brief Executes the command.
 	 */
 	virtual void execute() = 0;
+
+	ICommand(const ICommand &) = delete;
+	ICommand &operator=(const ICommand &) = delete;
 };
 } // namespace application::command
 

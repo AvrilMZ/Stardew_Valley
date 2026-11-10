@@ -19,12 +19,17 @@ namespace infrastructure::config
  */
 class TomlGameDataLoader final {
     public:
+	TomlGameDataLoader() = default;
+
 	/**
 	 * @throws ConfigError si el archivo no existe, no es válido o declara
 	 * datos inconsistentes.
 	 */
 	[[nodiscard]] domain::config::GameData
 	load(const std::string &path) const;
+
+	TomlGameDataLoader(const TomlGameDataLoader &) = delete;
+	TomlGameDataLoader &operator=(const TomlGameDataLoader &) = delete;
 
     private:
 	[[nodiscard]] domain::item::Item

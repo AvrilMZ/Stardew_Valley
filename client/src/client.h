@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "client/src/lobby/game_mode.h"
 #include "common/queue.h"
 #include "common/socket.h"
 #include "net/client_protocol.h"
@@ -17,6 +18,8 @@ class Client {
 	using ClientMsg = ClientProtocol::ClientMsg;
 	using ServerMsg = ClientProtocol::ServerMsg;
 
+	bool started = false;
+	GameMode mode;
 	Socket socket;
 	ClientProtocol protocol;
 
@@ -29,13 +32,15 @@ class Client {
 	WindowConfig config;
 	WorldState world_state;
 
+	void enter_match();
+
 	void process_server_messages();
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;
 
     public:
-	Client(const char *hostname, const char *port);
+	Client(const char *hostname, const char *port, const GameMode mode);
 
 	void run();
 

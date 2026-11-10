@@ -30,7 +30,7 @@ core::Direction MovementHandlers::to_domain_direction(const Direction direction)
 void MovementHandlers::handle_start_movement(application::ports::IPlayerManager &players,
 			   const application::ClientRequest &request)
 {
-	const auto *move =
+	const Protocol::Client::Message::Move *move =
 		dynamic_cast<const Protocol::Client::Message::Move *>(
 			request.msg.get());
 	if (!move) {

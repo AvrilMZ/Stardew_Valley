@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 
+#include "common/quality.h"
 #include "server/core/types.h"
 
 namespace domain::item
@@ -70,6 +71,7 @@ struct Item {
 struct ItemStack {
 	core::ItemId id{};
 	std::uint16_t quantity{ 0 };
+	Quality quality{ Quality::BASE };
 
 	[[nodiscard]] bool empty() const noexcept
 	{

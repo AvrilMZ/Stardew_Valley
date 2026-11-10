@@ -285,6 +285,9 @@ class Player : public capabilities::ILocatable,
 	 */
 	void set_stats_changed(bool new_stats_changed) noexcept;
 
+	Player(const Player &) = delete;
+	Player &operator=(const Player &) = delete;
+
     private:
 	const core::PlayerId id_;
 	const std::string name_;

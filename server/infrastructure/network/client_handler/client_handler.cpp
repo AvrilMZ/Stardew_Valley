@@ -4,30 +4,30 @@
 #include <utility>
 #include <iostream>
 
-#include "common/constants.h"
 #include "common/socket.h"
 #include "common/queue.h"
-#include "server/application/client_request.h"
 #include "server/infrastructure/network/server_protocol.h"
-#include "server/infrastructure/network/clients_monitor.h"
 
-ClientHandler::ClientHandler(Socket &&skt,
-			     Queue<application::ClientRequest> &commands,
-			     core::PlayerId client_id,
-			     ClientsMonitor &clients_monitor)
+#define RDWR 2
+
+namespace infrastructure::net
+{
+
+ClientHandler::ClientHandler(
+	Socket &&skt, core::PlayerId client_id,
+	infrastructure::game::MatchesMonitor &matches_monitor)
 	: socket(std::move(skt))
-	, protocol(socket)
-	, monitor(clients_monitor)
-	, server_messages()
-	, receiver(protocol, commands, monitor, client_id)
-	, sender(protocol, server_messages)
 	, client_id(client_id)
+	, protocol(socket)
+	, server_messages()
+	, lobby(matches_monitor, PlayerHandle{ client_id, server_messages })
+	, receiver(client_id, protocol, lobby)
+	, sender(protocol, server_messages)
 {
 }
 
 void ClientHandler::start()
 {
-	monitor.add_client_queue(client_id, server_messages);
 	receiver.start();
 	sender.start();
 }
@@ -45,8 +45,7 @@ core::PlayerId ClientHandler::get_client_id() const
 ClientHandler::~ClientHandler()
 {
 	if (!is_dead())
-		socket.shutdown(
-			2); // CAMBIAR POR CONSTANTE (me tira error usando la de constants.h ns por qué)
+		socket.shutdown(RDWR); // TODO: CAMBIAR POR CONSTANTE
 	socket.close();
 	server_messages.close();
 	receiver.stop();
@@ -54,3 +53,5 @@ ClientHandler::~ClientHandler()
 	receiver.join();
 	sender.join();
 }
+
+} // namespace infrastructure::net

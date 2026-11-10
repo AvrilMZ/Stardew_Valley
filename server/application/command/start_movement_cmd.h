@@ -17,6 +17,9 @@ class StartMovementCommand final : public ICommand {
 
 	void execute() override;
 
+	StartMovementCommand(const StartMovementCommand &) = delete;
+	StartMovementCommand &operator=(const StartMovementCommand &) = delete;
+
     private:
 	ports::IPlayerManager &players_;
 	core::PlayerId id_;

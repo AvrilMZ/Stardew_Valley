@@ -14,6 +14,7 @@ target_sources(sv_client
         src/view/world_view.cpp
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
+        src/view/SDL/sprite_factory.cpp
 
         src/controller/game_controller.cpp
         src/controller/input/movement_controller.cpp
@@ -52,6 +53,8 @@ target_sources(sv_client
         src/view/animation/animation.h
         src/view/SDL/window_config.h
         src/view/SDL/texture_manager.h
+        src/view/SDL/sprite.h
+        src/view/SDL/sprite_factory.h
         src/view/sprite_layout.h
 
         src/controller/game_controller.h
@@ -72,6 +75,7 @@ target_sources(sv_client
         src/view/HUD/vitals_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
+        src/view/render/drawable.h
 
         src/lobby/lobby_window.h
         src/lobby/customize_window.h

@@ -8,6 +8,7 @@
 #include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
+#include "SDL/sprite_factory.h"
 
 #include "HUD/hotbar_view.h"
 #include "HUD/status_view.h"
@@ -26,6 +27,7 @@ class WorldView {
 	SDL2pp::Renderer renderer;
 
 	TextureManager texture_manager;
+	SpriteFactory sprite_factory;
 	ZRenderer z_renderer;
 	MapView map_view;
 	Camera camera;

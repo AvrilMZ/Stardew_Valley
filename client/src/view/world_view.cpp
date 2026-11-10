@@ -16,19 +16,16 @@ WorldView::WorldView(const WindowConfig &config)
 		 config.width, config.height, window_flags(config))
 	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
 	, texture_manager(renderer)
-	, z_renderer(renderer, texture_manager)
-	, map_view(renderer, texture_manager)
+	, sprite_factory(texture_manager)
+	, z_renderer(renderer)
+	, map_view(renderer, sprite_factory)
 	, camera(config.width, config.height, map_view.width_px(),
-		 map_view.height_px(), tile_to_px(SEARCH_MARGIN_TILES))
-	, hotbar_view(renderer, texture_manager, config.width, config.height)
+		 map_view.height_px(), Tiles::tile_to_px(SEARCH_MARGIN_TILES))
+	, player_view(sprite_factory)
+	, hotbar_view(renderer, sprite_factory, config.width, config.height)
 	, status_view(renderer, config.width)
 	, vitals_view(renderer, config.width, config.height)
 {
-	texture_manager.get(FARMER_SHEET);
-	texture_manager.get(GROUND_TILESET);
-	texture_manager.get(TOOLS_SHEET);
-	texture_manager.get(WEAPONS_SHEET);
-
 	window.Show();
 }
 
@@ -62,7 +59,8 @@ void WorldView::follow_local_player(const WorldState &state)
 		return;
 
 	const Player &me = state.players().get_local();
-	camera.follow(feet_x_px(me.get_x()), feet_y_px(me.get_y()));
+	camera.follow(Tiles::feet_x_px(me.get_x()),
+		      Tiles::feet_y_px(me.get_y()));
 }
 
 void WorldView::render(const WorldState &state, uint64_t it)
@@ -74,9 +72,9 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	follow_local_player(state);
 	map_view.draw(camera);
 
-	std::vector<RenderItem> items;
-	player_view.collect(state.players(), camera, items);
-	z_renderer.render_in_z_order(items, camera);
+	std::vector<Drawable> moving;
+	player_view.collect(state.players(), moving);
+	z_renderer.render_in_z_order(moving, camera);
 
 	hotbar_view.draw(state.inventory());
 	status_view.draw(state.get_game_time(), state.get_stats());

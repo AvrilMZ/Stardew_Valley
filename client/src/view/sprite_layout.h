@@ -1,17 +1,26 @@
 #ifndef __SPRITE_LAYOUT_H__
 #define __SPRITE_LAYOUT_H__
 
-#include <cstdint>
 #include <string>
-#include <vector>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "common/config.h"
+#include "client/src/view/SDL/sprite.h"
 
-inline const std::string FARMER_SHEET = "farmer/farmer_base.png";
-inline const std::string TOOLS_SHEET = "tools/tools.png";
-inline const std::string WEAPONS_SHEET = "tools/weapons.png";
-inline const std::string GROUND_TILESET = "map/ground_01_16x16.png";
-inline constexpr int TILE_PX = 16; // size of a tile in the sprite sheets
+// Sprite sheets, relative to the assets folder.
+namespace Sheets
+{
+inline const std::string FARMER = "farmer/farmer_base.png";
+inline const std::string TOOLS = "tools/tools.png";
+inline const std::string WEAPONS = "tools/weapons.png";
+inline const std::string GROUND = "map/ground_01_16x16.png";
+} // namespace Sheets
+
+// Tile sizes and conversions from tiles / world units to screen pixels.
+namespace Tiles
+{
+inline constexpr int TILE_PX = 16;
 inline constexpr int SCALE = 3;
 
 // Size on screen of one tile.
@@ -22,7 +31,6 @@ inline int tile_to_px(int tile)
 	return tile * PX_PER_TILE;
 }
 
-// Player positions come from the server in world units
 inline int units_to_px(int units)
 {
 	return units * PX_PER_TILE / UNITS_PER_TILE;
@@ -38,14 +46,18 @@ inline int feet_y_px(int y_units)
 	return units_to_px(y_units) + PX_PER_TILE;
 }
 
-struct SpriteLayout {
-	int frame_w = 16;
-	int frame_h = 32;
-	int x_offset = 0;
-	int y_offset = 0;
-	int arms_offset = 96;
-	std::vector<int> walk_sequence = { 0, 1, 0, 2 };
-	uint32_t step_ms = 133;
-};
+inline SDL2pp::Rect place_at(const Sprite &sprite, int x, int y)
+{
+	return SDL2pp::Rect(x, y, sprite.src.w * SCALE, sprite.src.h * SCALE);
+}
+
+// Screen rect of a sprite standing on (feet_x, feet_y): bottom-center anchor.
+inline SDL2pp::Rect place_on_feet(const Sprite &sprite, int feet_x, int feet_y)
+{
+	int w = sprite.src.w * SCALE;
+	int h = sprite.src.h * SCALE;
+	return SDL2pp::Rect(feet_x - w / 2, feet_y - h, w, h);
+}
+} // namespace Tiles
 
 #endif //__SPRITE_LAYOUT_H__

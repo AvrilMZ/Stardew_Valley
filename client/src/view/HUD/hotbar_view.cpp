@@ -1,36 +1,24 @@
 #include "hotbar_view.h"
 
-#include <string>
-#include <unordered_map>
-
 #include "hud_style.h"
 #include "../sprite_layout.h"
 
-constexpr int SLOT_PX = TILE_PX * SCALE; // 48
+constexpr int SLOT_PX = Tiles::PX_PER_TILE; // 48
 constexpr int SLOT_SHADOW_PX = 2;
 constexpr int GAP_PX = 6;
 constexpr int BOTTOM_MARGIN_PX = 10;
 constexpr int SELECTED_BORDER_PX = 3;
 
-// Where the icon of an item is: which sheet and which part of it.
-struct ItemIcon {
-	std::string sheet;
-	SDL2pp::Rect src;
-};
-
-const std::unordered_map<std::string, ItemIcon> ITEM_ICONS = {
-	{ "shovel", { TOOLS_SHEET, SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) } },
-	{ "watering_can",
-	  { TOOLS_SHEET, SDL2pp::Rect(32, 224, TILE_PX, TILE_PX) } },
-	{ "pickaxe", { TOOLS_SHEET, SDL2pp::Rect(80, 96, TILE_PX, TILE_PX) } },
-	{ "sword", { WEAPONS_SHEET, SDL2pp::Rect(0, 0, TILE_PX, TILE_PX) } },
-};
-
-HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
-		       TextureManager &texture_manager, int screen_w,
-		       int screen_h)
+// Draws the player's inventory.
+HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites,
+		       int screen_w, int screen_h)
 	: renderer(sdl_renderer)
-	, textures(texture_manager)
+	, item_icons{
+		{ "shovel", sprites.tile(Sheets::TOOLS, 5, 2) },
+		{ "watering_can", sprites.tile(Sheets::TOOLS, 2, 14) },
+		{ "pickaxe", sprites.tile(Sheets::TOOLS, 5, 6) },
+		{ "sword", sprites.tile(Sheets::WEAPONS, 0, 0) },
+	}
 	, screen_width(screen_w)
 	, screen_height(screen_h)
 {
@@ -102,10 +90,10 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 
 void HotbarView::draw_icon(const InventorySlot &slot, const SDL2pp::Rect &cell)
 {
-	auto icon = ITEM_ICONS.find(slot.item_id);
-	if (icon == ITEM_ICONS.end())
+	auto icon = item_icons.find(slot.item_id);
+	if (icon == item_icons.end())
 		return;
 
-	const ItemIcon &found = icon->second;
-	renderer.Copy(textures.get(found.sheet), found.src, cell);
+	const Sprite &sprite = icon->second;
+	renderer.Copy(sprite.texture.get(), sprite.src, cell);
 }

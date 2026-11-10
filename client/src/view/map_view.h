@@ -4,23 +4,23 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "render/camera.h"
-#include "SDL/texture_manager.h"
+#include "SDL/sprite.h"
+#include "SDL/sprite_factory.h"
 
 // TODO: Estos valores deberían llegar desde el server
 inline constexpr int MAP_W_TILES = 32;
 inline constexpr int MAP_H_TILES = 32;
 
-// Provisorio
+// Draws the world map, including ground tiles and overlays.
 class MapView {
     private:
 	SDL2pp::Renderer &renderer;
-	TextureManager &textures;
+	Sprite grass;
 
 	void draw_tile(int tx, int ty, const Camera &camera);
 
     public:
-	MapView(SDL2pp::Renderer &sdl_renderer,
-		TextureManager &texture_manager);
+	MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites);
 
 	int width_px() const;
 	int height_px() const;

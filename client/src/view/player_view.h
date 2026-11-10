@@ -8,29 +8,34 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "animation/animation.h"
-#include "render/camera.h"
-#include "render/render_item.h"
+#include "render/drawable.h"
+#include "SDL/sprite.h"
+#include "SDL/sprite_factory.h"
 #include "client/src/model/player_manager.h"
 
+// Turns the players of the model into things to draw: picks the frame of the
+// farmer sheet for each one (walking animation and direction) and places it
+// on the player's feet.
 class PlayerView {
     private:
-	std::map<uint16_t, Animation> walks;
+	Sprite farmer; // farmer sheet; each frame only changes its src
+	std::map<uint16_t, Animation> walks; // walking animation of each player
 
-	SDL2pp::Rect sheet_frame(int col, Direction dir) const;
-	SDL2pp::Rect world_rect(const Player &player) const;
-	int current_column(uint16_t id, const Player &player) const;
-	RenderItem make_item(uint16_t id, const Player &player,
-			     const SDL2pp::Rect &dst) const;
+	int current_column(uint16_t id) const;
+	SDL2pp::Rect frame_src(int column, Direction dir) const;
 
 	PlayerView(const PlayerView &) = delete;
 	PlayerView &operator=(const PlayerView &) = delete;
 
     public:
-	PlayerView() = default;
+	explicit PlayerView(SpriteFactory &sprites);
 
+	// Advances the walking animations. Called once per frame.
 	void update(const PlayerManager &players, uint64_t it);
-	void collect(const PlayerManager &players, const Camera &camera,
-		     std::vector<RenderItem> &items) const;
+
+	// Adds two drawables per player: body and, on top of it, arms.
+	void collect(const PlayerManager &players,
+		     std::vector<Drawable> &items) const;
 
 	~PlayerView() = default;
 };

@@ -6,7 +6,13 @@
 #include "sprite_layout.h"
 #include "common/config.h"
 
-const SpriteLayout farmer_layout;
+namespace
+{
+// Layout of farmer/farmer_base.png:
+// - every frame is FRAME_W x FRAME_H pixels;
+constexpr int FRAME_W = 16;
+constexpr int FRAME_H = 32;
+constexpr int ARMS_OFFSET_PX = 96;
 
 const std::map<Direction, int> DIRECTION_TO_ROW = {
 	{ DOWN, 0 },
@@ -15,73 +21,71 @@ const std::map<Direction, int> DIRECTION_TO_ROW = {
 	{ UP, 2 },
 };
 
-SDL2pp::Rect PlayerView::sheet_frame(int col, Direction dir) const
-{
-	const SpriteLayout &l = farmer_layout;
-	int row = DIRECTION_TO_ROW.at(dir);
-	return SDL2pp::Rect(l.x_offset + col * l.frame_w,
-			    l.y_offset + row * l.frame_h, l.frame_w, l.frame_h);
-}
+const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
+constexpr uint32_t STEP_MS = 133;
+} // namespace
 
-SDL2pp::Rect PlayerView::world_rect(const Player &player) const
+PlayerView::PlayerView(SpriteFactory &sprites)
+	: farmer(sprites.from_rect(Sheets::FARMER,
+				   SDL2pp::Rect(0, 0, FRAME_W, FRAME_H)))
 {
-	const SpriteLayout &l = farmer_layout;
-	int w = l.frame_w * SCALE;
-	int h = l.frame_h * SCALE;
-	int feet_x = feet_x_px(player.get_x());
-	int feet_y = feet_y_px(player.get_y());
-	return SDL2pp::Rect(feet_x - w / 2, feet_y - h, w, h);
 }
 
 void PlayerView::update(const PlayerManager &players, uint64_t it)
 {
-	const SpriteLayout &l = farmer_layout;
+	const auto &all = players.get_all();
 
-	for (const auto &[id, player] : players.get_all()) {
+	// Forget the animations of players that left.
+	std::erase_if(walks, [&all](const auto &walk) {
+		return !all.contains(walk.first);
+	});
+
+	for (const auto &[id, player] : all) {
 		Animation &walk =
-			walks.try_emplace(id, l.walk_sequence, l.step_ms, FPS)
+			walks.try_emplace(id, WALK_COLUMNS, STEP_MS, FPS)
 				.first->second;
 
 		if (player.is_moving())
 			walk.update(it);
 		else
-			walk.reset();
+			walk.reset(); // back to column 0: standing still
 	}
 }
 
-void PlayerView::collect(const PlayerManager &players, const Camera &camera,
-			 std::vector<RenderItem> &items) const
+void PlayerView::collect(const PlayerManager &players,
+			 std::vector<Drawable> &items) const
 {
 	for (const auto &[id, player] : players.get_all()) {
-		SDL2pp::Rect dst = world_rect(player);
-		if (!camera.is_visible(dst))
-			continue;
+		Sprite body = farmer;
+		body.src =
+			frame_src(current_column(id), player.get_direction());
 
-		items.push_back(make_item(id, player, dst));
+		Sprite arms = body;
+		arms.src.x += ARMS_OFFSET_PX;
+
+		SDL2pp::Rect dst = Tiles::place_on_feet(
+			body, Tiles::feet_x_px(player.get_x()),
+			Tiles::feet_y_px(player.get_y()));
+		bool flip = player.get_direction() == LEFT;
+
+		// Same base: the stable sort keeps the arms after the body.
+		items.push_back({ body, dst, flip });
+		items.push_back({ arms, dst, flip });
 	}
 }
 
-int PlayerView::current_column(uint16_t id, const Player &player) const
+// Column of the walking animation the player is in (0 if it has none yet).
+int PlayerView::current_column(uint16_t id) const
 {
 	auto walk = walks.find(id);
-	if (!player.is_moving() || walk == walks.end())
+	if (walk == walks.end())
 		return 0;
 	return walk->second.current_frame();
 }
 
-RenderItem PlayerView::make_item(uint16_t id, const Player &player,
-				 const SDL2pp::Rect &dst) const
+// Part of the farmer sheet for that column and direction.
+SDL2pp::Rect PlayerView::frame_src(int column, Direction dir) const
 {
-	SDL2pp::Rect body =
-		sheet_frame(current_column(id, player), player.get_direction());
-	SDL2pp::Rect arms = body;
-	arms.x += farmer_layout.arms_offset;
-
-	bool flip = player.get_direction() == LEFT;
-	int feet_y = dst.y + dst.h;
-
-	RenderItem item{ feet_y, {} };
-	item.commands.push_back({ FARMER_SHEET, body, dst, flip });
-	item.commands.push_back({ FARMER_SHEET, arms, dst, flip });
-	return item;
+	int row = DIRECTION_TO_ROW.at(dir);
+	return SDL2pp::Rect(column * FRAME_W, row * FRAME_H, FRAME_W, FRAME_H);
 }

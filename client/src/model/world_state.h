@@ -11,7 +11,7 @@
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 
-// Represents the current state of the game world obtained from each snapshot.
+// Represents the current state of the world obtained from each snapshot.
 class WorldState {
     private:
 	using GameTime = Protocol::Server::Message::DTO::GameTime;

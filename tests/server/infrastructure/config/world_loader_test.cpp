@@ -95,6 +95,23 @@ std::string portal_block(const std::string &prefix, const int x, const int y,
 	return out.str();
 }
 
+std::string editor_portal_block(const std::string &prefix, const int x,
+				const int y, const std::string &destination_map,
+				const int destination_level,
+				const int destination_x,
+				const int destination_y)
+{
+	std::ostringstream out;
+	out << "[[" << prefix << ".portals]]\n"
+	    << "x = " << x << "\n"
+	    << "y = " << y << "\n"
+	    << "destination_map = \"" << destination_map << "\"\n"
+	    << "destination_level = " << destination_level << "\n"
+	    << "destination_x = " << destination_x << "\n"
+	    << "destination_y = " << destination_y << "\n";
+	return out.str();
+}
+
 std::string wall_block(const std::string &prefix, const int x, const int y,
 		       const int width = 16, const int height = 16)
 {
@@ -110,7 +127,8 @@ std::string map_body(const std::string &prefix, const int width,
 		     const int height,
 		     const std::vector<std::string> &walls = {},
 		     const std::vector<std::string> &entities = {},
-		     const std::vector<std::string> &overlays = {})
+		     const std::vector<std::string> &overlays = {},
+		     const std::vector<std::string> &portals = {})
 {
 	std::ostringstream out;
 	out << "width = " << width << "\n"
@@ -139,6 +157,9 @@ std::string map_body(const std::string &prefix, const int width,
 	for (const std::string &entity : entities) {
 		out << entity;
 	}
+	for (const std::string &portal : portals) {
+		out << portal;
+	}
 	return out.str();
 }
 
@@ -164,10 +185,13 @@ struct WorldFixture {
 	std::vector<std::string> farm_entities{ entity_block("farm", 1, 1,
 							     "Cabin") };
 	std::vector<std::string> farm_overlays;
+	std::vector<std::string> farm_portals;
 	std::vector<std::string> home_walls;
 	std::vector<std::string> home_entities;
+	std::vector<std::string> home_portals;
 	std::vector<std::string> town_walls;
 	std::vector<std::string> town_entities;
+	std::vector<std::string> town_portals;
 	std::optional<std::string> farm_body_override;
 
 	[[nodiscard]] std::string build() const
@@ -189,7 +213,7 @@ struct WorldFixture {
 				*farm_body_override :
 				map_body("farm", farm_width, farm_height,
 					 farm_walls, farm_entities,
-					 farm_overlays));
+					 farm_overlays, farm_portals));
 		if (use_home_interiors) {
 			for (int index = 1; index <= home_interior_count;
 			     ++index) {
@@ -197,17 +221,19 @@ struct WorldFixture {
 				    << "number = " << index << "\n"
 				    << map_body("home_interiors", home_width,
 						home_height, home_walls,
-						home_entities);
+						home_entities, {},
+						home_portals);
 			}
 		}
 		if (!use_home_interiors || also_legacy_home) {
 			out << "[home_interior]\n"
 			    << map_body("home_interior", home_width,
-					home_height, home_walls, home_entities);
+					home_height, home_walls, home_entities,
+					{}, home_portals);
 		}
 		out << "[town]\n"
 		    << map_body("town", town_width, town_height, town_walls,
-				town_entities);
+				town_entities, {}, town_portals);
 
 		for (int level = 1; level <= cavern_levels; ++level) {
 			out << "[[cavern_levels]]\n"
@@ -266,6 +292,13 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_GT(farm->get_collidables().size(), 0U);
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
+	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
+
+	const std::optional<domain::world::MapPosition> farm_to_town =
+		farm->portal_at(math::Coordinate{ 34, 10 });
+	ASSERT_TRUE(farm_to_town.has_value());
+	EXPECT_EQ(farm_to_town->map_id, core::MapId{ 2 });
+	EXPECT_EQ(farm_to_town->coordinate, (math::Coordinate{ 1, 10 }));
 
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);
@@ -279,9 +312,21 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_EQ(town->get_width(), 35);
 	EXPECT_EQ(town->get_height(), 30);
 
+	const std::optional<domain::world::MapPosition> town_to_farm =
+		town->portal_at(math::Coordinate{ 0, 10 });
+	ASSERT_TRUE(town_to_farm.has_value());
+	EXPECT_EQ(town_to_farm->map_id, core::MapId{ 0 });
+	EXPECT_EQ(town_to_farm->coordinate, (math::Coordinate{ 33, 10 }));
+
 	const Map *first_cavern = world.find_map(core::MapId{ 3 });
 	ASSERT_NE(first_cavern, nullptr);
 	EXPECT_EQ(first_cavern->get_type(), MapType::Cavern);
+
+	const std::optional<domain::world::MapPosition> cavern_to_farm =
+		first_cavern->portal_at(math::Coordinate{ 11, 0 });
+	ASSERT_TRUE(cavern_to_farm.has_value());
+	EXPECT_EQ(cavern_to_farm->map_id, core::MapId{ 0 });
+	EXPECT_EQ(cavern_to_farm->coordinate, (math::Coordinate{ 11, 28 }));
 	const Map *last_cavern = world.find_map(core::MapId{ 12 });
 	ASSERT_NE(last_cavern, nullptr);
 	EXPECT_EQ(last_cavern->get_type(), MapType::Cavern);
@@ -315,7 +360,8 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 
 		const Map *farm = world.find_map(core::MapId{ 0 });
 		ASSERT_NE(farm, nullptr) << filename;
-		EXPECT_EQ(world.max_players(), farm->get_cabin_count()) << filename;
+		EXPECT_EQ(world.max_players(), farm->get_cabin_count())
+			<< filename;
 		EXPECT_GT(farm->get_cabin_count(), 0) << filename;
 
 		const Map *home = world.find_map(core::MapId{ 1 });
@@ -479,6 +525,97 @@ TEST(TomlWorldLoaderTest, LoadsPortalsAndResolvesTargetMap)
 	ASSERT_TRUE(to_farm.has_value());
 	EXPECT_EQ(to_farm->map_id, core::MapId{ 0 });
 	EXPECT_EQ(to_farm->coordinate, (math::Coordinate{ 4, 4 }));
+}
+
+// Comprueba el formato de portales exportado por el editor
+TEST(TomlWorldLoaderTest, LoadsEditorPortalsAndResolvesLevels)
+{
+	WorldFixture fixture;
+	fixture.use_home_interiors = true;
+	fixture.home_interior_count = 2;
+	fixture.max_players = std::nullopt;
+	fixture.farm_entities = {
+		entity_block("farm", 1, 1, "Cabin"),
+		entity_block("farm", 3, 1, "Cabin"),
+	};
+	fixture.farm_portals = {
+		editor_portal_block("farm", 2, 2, "Town", -1, 1, 1),
+		editor_portal_block("farm", 3, 2, "Cavern", 2, 4, 4),
+		editor_portal_block("farm", 4, 2, "HomeInterior", -1, 2, 2),
+		editor_portal_block("farm", 0, 2, "HomeInterior", 2, 3, 3),
+	};
+	fixture.town_portals = {
+		editor_portal_block("town", 1, 1, "Farm", -1, 2, 2),
+	};
+	fixture.home_portals = {
+		editor_portal_block("home_interiors", 2, 2, "Farm", -1, 2, 2),
+	};
+
+	const TempWorld file{ "sv_world_editor_portals.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+
+	const std::optional<domain::world::MapPosition> to_town =
+		farm->portal_at(math::Coordinate{ 2, 2 });
+	ASSERT_TRUE(to_town.has_value());
+	EXPECT_EQ(to_town->map_id, core::MapId{ 3 });
+	EXPECT_EQ(to_town->coordinate, (math::Coordinate{ 1, 1 }));
+
+	const std::optional<domain::world::MapPosition> to_second_cavern =
+		farm->portal_at(math::Coordinate{ 3, 2 });
+	ASSERT_TRUE(to_second_cavern.has_value());
+	EXPECT_EQ(to_second_cavern->map_id, core::MapId{ 5 });
+	EXPECT_EQ(to_second_cavern->coordinate, (math::Coordinate{ 4, 4 }));
+
+	const std::optional<domain::world::MapPosition> to_home =
+		farm->portal_at(math::Coordinate{ 4, 2 });
+	ASSERT_TRUE(to_home.has_value());
+	EXPECT_EQ(to_home->map_id, core::MapId{ 1 });
+	EXPECT_EQ(to_home->coordinate, (math::Coordinate{ 2, 2 }));
+
+	const std::optional<domain::world::MapPosition> to_second_home =
+		farm->portal_at(math::Coordinate{ 0, 2 });
+	ASSERT_TRUE(to_second_home.has_value());
+	EXPECT_EQ(to_second_home->map_id, core::MapId{ 2 });
+	EXPECT_EQ(to_second_home->coordinate, (math::Coordinate{ 3, 3 }));
+
+	const Map *town = world.find_map(core::MapId{ 3 });
+	ASSERT_NE(town, nullptr);
+	const std::optional<domain::world::MapPosition> to_farm =
+		town->portal_at(math::Coordinate{ 1, 1 });
+	ASSERT_TRUE(to_farm.has_value());
+	EXPECT_EQ(to_farm->map_id, core::MapId{ 0 });
+
+	const Map *home = world.find_map(core::MapId{ 1 });
+	ASSERT_NE(home, nullptr);
+	const std::optional<domain::world::MapPosition> home_to_farm =
+		home->portal_at(math::Coordinate{ 2, 2 });
+	ASSERT_TRUE(home_to_farm.has_value());
+	EXPECT_EQ(home_to_farm->map_id, core::MapId{ 0 });
+}
+
+// Comprueba que un portal del editor con un mapa destino inexistente falle.
+TEST(TomlWorldLoaderTest, RejectsEditorPortalWithUnknownDestinationMap)
+{
+	WorldFixture fixture;
+	fixture.farm_portals = {
+		editor_portal_block("farm", 2, 2, "Nowhere", -1, 1, 1),
+	};
+	expect_error(fixture.build(), "mapa destino desconocido");
+}
+
+// Comprueba que un portal del editor con un nivel de caverna inexistente falle.
+TEST(TomlWorldLoaderTest, RejectsEditorPortalWithUnknownCavernLevel)
+{
+	WorldFixture fixture;
+	fixture.farm_portals = {
+		editor_portal_block("farm", 2, 2, "Cavern", 99, 1, 1),
+	};
+	expect_error(fixture.build(), "mapa destino desconocido");
 }
 
 // Comprueba que el loader rechace un portal cuyo mapa de destino no existe.

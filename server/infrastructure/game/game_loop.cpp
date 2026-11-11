@@ -163,6 +163,7 @@ void GameLoop::run()
 				     static_cast<double>(elapsed_frames));
 		day_service_.update();
 
+		send_changed_map_layouts();
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
 		send_changed_stats();
@@ -205,6 +206,7 @@ void GameLoop::process_requests()
 		}
 		case application::ClientRequest::Type::Disconnected:
 			players_.remove(request.player_id);
+			sent_maps_.erase(request.player_id);
 			break;
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
@@ -213,7 +215,7 @@ void GameLoop::process_requests()
 	}
 }
 
-void GameLoop::send_map_to_new_player(const Player &player) const
+void GameLoop::send_map_to_new_player(Player &player)
 {
 	using MapLayout = Protocol::Server::Message::MapLayout;
 
@@ -257,6 +259,10 @@ void GameLoop::send_map_to_new_player(const Player &player) const
 	// Elements
 	std::vector<MapTile> elements;
 	for (const auto &element : map->get_elements()) {
+		// Los portales no tienen representación visual
+		if (element.type == domain::world::MapElementType::Portal) {
+			continue;
+		}
 		MapTile map_tile = to_map_tile(element.tile, element.position,
 					       asset_paths, indexes);
 		elements.push_back(map_tile);
@@ -265,6 +271,18 @@ void GameLoop::send_map_to_new_player(const Player &player) const
 	monitor.send_to(player.get_id(),
 			std::make_shared<MapLayout>(asset_paths, width, height,
 						    tiles, overlays, elements));
+	sent_maps_[player.get_id()] = map_id;
+}
+
+void GameLoop::send_changed_map_layouts()
+{
+	for (Player *player : players_.all()) {
+		const auto it = sent_maps_.find(player->get_id());
+		if (it == sent_maps_.end() ||
+		    it->second != player->get_position().map_id) {
+			send_map_to_new_player(*player);
+		}
+	}
 }
 
 void GameLoop::send_world_snapshot_to_all_players() const

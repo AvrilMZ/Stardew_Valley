@@ -86,6 +86,70 @@ TEST(WorldMovementTest, AdvancesPlayerWhenAccumulatorCompletesTile)
 	EXPECT_TRUE(player->get_movement().is_moving);
 }
 
+// Comprueba que al entrar a un portal el jugador cambie de mapa y de posición.
+TEST(WorldMovementTest, TeleportsPlayerWhenSteppingOnPortal)
+{
+	domain::world::World world{ 4.0 };
+	auto farm = make_walkable_map(5, 5, domain::world::MapType::Farm,
+				      core::MapId{ 0 });
+	farm->add_element(domain::world::MapElement{
+		.type = domain::world::MapElementType::Portal,
+		.position = math::Coordinate{ 3, 2 },
+		.collidable = false,
+		.target =
+			domain::world::MapPosition{
+				.map_id = core::MapId{ 1 },
+				.coordinate = math::Coordinate{ 1, 1 },
+			},
+	});
+	world.add_map(std::move(farm));
+	world.add_map(make_walkable_map(5, 5, domain::world::MapType::Town,
+					core::MapId{ 1 }));
+
+	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	ASSERT_NE(player, nullptr);
+	ASSERT_EQ(player->get_position().map_id, core::MapId{ 0 });
+
+	player->set_direction(core::Direction::East);
+	player->set_moving(true);
+	world.update(std::chrono::milliseconds{ 250 });
+
+	EXPECT_EQ(player->get_position().map_id, core::MapId{ 1 });
+	EXPECT_EQ(player->get_position().coordinate,
+		  (math::Coordinate{ 1, 1 }));
+	EXPECT_FALSE(player->get_movement().is_moving);
+}
+
+// Comprueba que un portal sin mapa destino válido no mueva al jugador.
+TEST(WorldMovementTest, IgnoresPortalWithUnknownDestination)
+{
+	domain::world::World world{ 4.0 };
+	auto farm = make_walkable_map(5, 5, domain::world::MapType::Farm,
+				      core::MapId{ 0 });
+	farm->add_element(domain::world::MapElement{
+		.type = domain::world::MapElementType::Portal,
+		.position = math::Coordinate{ 3, 2 },
+		.collidable = false,
+		.target =
+			domain::world::MapPosition{
+				.map_id = core::MapId{ 9 },
+				.coordinate = math::Coordinate{ 1, 1 },
+			},
+	});
+	world.add_map(std::move(farm));
+
+	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	ASSERT_NE(player, nullptr);
+
+	player->set_direction(core::Direction::East);
+	player->set_moving(true);
+	world.update(std::chrono::milliseconds{ 250 });
+
+	EXPECT_EQ(player->get_position().map_id, core::MapId{ 0 });
+	EXPECT_EQ(player->get_position().coordinate,
+		  (math::Coordinate{ 3, 2 }));
+}
+
 // Comprueba que el jugador se detenga al encontrar un tile no transitable.
 TEST(WorldMovementTest, StopsWhenNextTileIsNotWalkable)
 {

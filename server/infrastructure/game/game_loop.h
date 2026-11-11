@@ -7,6 +7,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 #include "common/queue.h"
@@ -49,6 +50,9 @@ class GameLoop : public Thread {
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
 	CommandHandler command_handler_;
+	// Relaciona cada jugador con el último mapa cuyo layout recibió.
+	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
+	std::unordered_map<core::PlayerId, core::MapId> sent_maps_;
 
 	/**
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
@@ -72,7 +76,15 @@ class GameLoop : public Thread {
 	 * Dado que el mapa es estático y los componentes visuales cambiantes se envían
 	 * por snapshot, este mensaje se envía sólo al detectar la conexión.
 	 */
-	void send_map_to_new_player(const Player &player) const;
+	void send_map_to_new_player(Player &player);
+
+	/**
+	 * @brief Envía el layout del mapa a los jugadores que cambiaron de mapa.
+	 *
+	 * Los portales y el reinicio del día pueden mover a un jugador a otro
+	 * mapa. En ese caso el cliente necesita el layout del nuevo mapa.
+	 */
+	void send_changed_map_layouts();
 
 	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.

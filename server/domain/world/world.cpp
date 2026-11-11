@@ -395,8 +395,35 @@ void World::update(const std::chrono::duration<double> dt)
 				break;
 			}
 
+			const math::Coordinate previous_tile =
+				current_player->get_position().coordinate;
 			current_player->set_units(next);
 			accumulator -= 1.0;
+
+			// El tile cambia recién al completar el paso. Sólo en ese
+			// momento se comprueba si el jugador entró a un portal.
+			const MapPosition position =
+				current_player->get_position();
+			if (position.coordinate == previous_tile) {
+				continue;
+			}
+
+			const Map *map = find_map(position.map_id);
+			if (map == nullptr) {
+				continue;
+			}
+
+			const std::optional<MapPosition> target =
+				map->portal_at(position.coordinate);
+			if (!target.has_value() ||
+			    find_map(target->map_id) == nullptr) {
+				continue;
+			}
+
+			current_player->set_position(*target);
+			current_player->set_moving(false);
+			accumulator = 0.0;
+			break;
 		}
 	}
 }

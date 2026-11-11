@@ -7,7 +7,9 @@
 #include "server/domain/world/map_position.h"
 #include "server/application/day/day_service.h"
 #include "server/application/farming/farm_service.h"
+#include "server/application/market/market_service.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/network/clients_monitor.h"
 
 namespace infrastructure::game
 {
@@ -17,16 +19,22 @@ namespace infrastructure::game
  */
 class InteractionHandlers final {
     public:
-	static void register_handlers(CommandHandler &handler,
-				      application::day::DayService &day_service,
-				      domain::world::World &world,
-				      application::farming::FarmService *farm = nullptr);
+	static void
+	register_handlers(CommandHandler &handler,
+			  application::day::DayService &day_service,
+			  domain::world::World &world,
+			  application::market::MarketService &market,
+			  infrastructure::net::ClientsMonitor &monitor,
+			  application::farming::FarmService *farm = nullptr);
 
     private:
-	static void handle_interact(application::day::DayService &day_service,
-				    domain::world::World &world,
-				    application::farming::FarmService *farm,
-				    const application::ClientRequest &request);
+	static void
+	handle_interact(application::day::DayService &day_service,
+			domain::world::World &world,
+			application::market::MarketService &market,
+			infrastructure::net::ClientsMonitor &monitor,
+			application::farming::FarmService *farm,
+			const application::ClientRequest &request);
 
 	/**
 	 * @brief Chequea si la distancia entre el jugador y la posición del
@@ -49,6 +57,23 @@ class InteractionHandlers final {
 			      const core::PlayerId player_id,
 			      const domain::world::MapPosition &player_position,
 			      const math::Coordinate &clicked_coordinate);
+
+	/**
+	 * @brief Chequea si en la posición cliqueada por el jugador hay un
+	 * comerciante y si el jugador está en un radio de interacción válido.
+	 * Establece la conexión entre el jugador y el comerciante si se
+	 * cumplen las validaciones y envía un mensaje por chat informando el
+	 * comienzo de la interacción
+	 * 
+	 * @return Devuelve true si el click fue realizado sobre un comerciante,
+	 * false en caso contrario.
+	 */
+	static bool
+	try_talk_to_merchant(const core::PlayerId player_id,
+			     const domain::world::MapPosition &player_position,
+			     const math::Coordinate &clicked_coordinate,
+			     application::market::MarketService &market,
+			     infrastructure::net::ClientsMonitor &monitor);
 };
 } // namespace infrastructure::game
 

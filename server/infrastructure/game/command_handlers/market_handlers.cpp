@@ -1,6 +1,7 @@
 #include "market_handlers.h"
 
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -16,9 +17,11 @@ using ChatUpdate = Protocol::Server::Message::ChatUpdate;
 
 namespace
 {
-// Texto que el comerciante le responde al jugador cuando rechaza una compra o
-// venta. El caso OK no está: el mensaje de éxito lo arma cada handler con la
-// cantidad y el total del TradeResult.
+/**
+ * @brief Texto que el comerciante le responde al jugador cuando rechaza una
+ * compra o venta. El caso OK no está: el mensaje de éxito lo arma cada handler
+ * con la cantidad y el total del TradeResult.
+ */
 const std::unordered_map<TradeStatus, std::string> TRADE_STATUS_TEXT = {
 	{ TradeStatus::INVALID_QUANTITY, "La cantidad debe ser mayor a 0." },
 	{ TradeStatus::TOO_FAR, "Estás muy lejos para comerciar conmigo." },
@@ -32,7 +35,38 @@ const std::unordered_map<TradeStatus, std::string> TRADE_STATUS_TEXT = {
 	{ TradeStatus::NOT_IN_INVENTORY, "Eso no está en tu inventario." },
 	{ TradeStatus::ERROR, "No se pudo completar la operación." },
 };
+
+/**
+ * @brief Devuelve el comerciante con el que habla el jugador.
+ * Si no habla con ninguno, se lo avisa por chat y devuelve nullptr.
+ */
+const domain::market::Vendor *
+current_vendor(const core::PlayerId player_id,
+	       application::market::MarketService &market,
+	       infrastructure::net::ClientsMonitor &monitor)
+{
+	const std::optional<std::string> vendor_id =
+		market.talking_to(player_id);
+	if (!vendor_id) {
+		monitor.send_to(player_id,
+				std::make_shared<ChatUpdate>(
+					"Mercado",
+					"Habla con un comerciante."));
+		return nullptr;
+	}
+	return market.find_vendor(*vendor_id);
 }
+
+const std::string &trade_status_text(const TradeStatus status)
+{
+	const auto it = TRADE_STATUS_TEXT.find(status);
+	if (it != TRADE_STATUS_TEXT.end()) {
+		return it->second;
+	} else {
+		return TRADE_STATUS_TEXT.at(TradeStatus::ERROR);
+	}
+}
+} // namespace
 
 namespace infrastructure::game
 {
@@ -47,15 +81,13 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 	if (sell == nullptr) {
 		return;
 	}
-	// TODO: Eliminar nombre hardcodeado cuando se detecte vendedor por click
-	const std::string vendor_id = "pierre";
-
-	const domain::market::Vendor *vendor = market.find_vendor(vendor_id);
+	const domain::market::Vendor *vendor =
+		current_vendor(request.player_id, market, monitor);
 	if (!vendor) {
 		return;
 	}
 	const application::market::TradeResult trade_result =
-		market.sell(request.player_id, vendor_id,
+		market.sell(request.player_id, vendor->id,
 			    core::ItemId{ sell->get_item_id() },
 			    sell->get_quality(), sell->get_quantity());
 
@@ -66,12 +98,7 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 		     << sell->get_item_id() << " por " << trade_result.total
 		     << " monedas de oro.";
 	} else {
-		auto it = TRADE_STATUS_TEXT.find(trade_result.status);
-		if (it != TRADE_STATUS_TEXT.end()) {
-			text << it->second;
-		} else {
-			text << TRADE_STATUS_TEXT.at(TradeStatus::ERROR);
-		}
+		text << trade_status_text(trade_result.status);
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));
@@ -86,15 +113,13 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 	if (buy == nullptr) {
 		return;
 	}
-	// TODO: Eliminar nombre hardcodeado cuando se detecte vendedor por click
-	const std::string vendor_id = "pierre";
-
-	const domain::market::Vendor *vendor = market.find_vendor(vendor_id);
+	const domain::market::Vendor *vendor =
+		current_vendor(request.player_id, market, monitor);
 	if (!vendor) {
 		return;
 	}
 	const application::market::TradeResult trade_result = market.buy(
-		request.player_id, vendor_id,
+		request.player_id, vendor->id,
 		core::ItemId{ buy->get_item_id() }, buy->get_quantity());
 
 	std::ostringstream text;
@@ -104,12 +129,7 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 		     << buy->get_item_id() << " por " << trade_result.total
 		     << " monedas de oro.";
 	} else {
-		auto it = TRADE_STATUS_TEXT.find(trade_result.status);
-		if (it != TRADE_STATUS_TEXT.end()) {
-			text << it->second;
-		} else {
-			text << TRADE_STATUS_TEXT.at(TradeStatus::ERROR);
-		}
+		text << trade_status_text(trade_result.status);
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));
@@ -119,16 +139,14 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 				  application::market::MarketService &market,
 				  infrastructure::net::ClientsMonitor &monitor)
 {
-	// TODO: Eliminar nombre hardcodeado cuando se detecte vendedor por click
-	const std::string vendor_id = "pierre";
-
-	const domain::market::Vendor *vendor = market.find_vendor(vendor_id);
+	const domain::market::Vendor *vendor =
+		current_vendor(request.player_id, market, monitor);
 	if (!vendor) {
 		return;
 	}
 	std::ostringstream text;
 	text << "CATÁLOGO DEL DÍA";
-	for (const auto &entry : market.stock(vendor_id)) {
+	for (const auto &entry : market.stock(vendor->id)) {
 		text << "\n"
 		     << entry.item_id.value() << ": " << entry.buy_price
 		     << " monedas de oro";

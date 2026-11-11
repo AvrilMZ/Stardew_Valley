@@ -15,6 +15,7 @@ target_sources(sv_client
         src/view/SDL/texture_manager.cpp
         src/view/SDL/sprite_factory.cpp
         src/view/catalogs/farmer_catalog.cpp
+        src/view/catalogs/item_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/input/movement_controller.cpp
@@ -62,6 +63,7 @@ target_sources(sv_client
         src/view/sprite_layout.h
         src/view/sprite_sizes.h
         src/view/catalogs/farmer_catalog.h
+        src/view/catalogs/item_catalog.h
 
         src/controller/game_controller.h
         src/controller/input/movement_controller.h

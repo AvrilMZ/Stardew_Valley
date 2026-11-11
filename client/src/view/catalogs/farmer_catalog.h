@@ -16,7 +16,7 @@ class FarmerCatalog {
 	FarmerCatalog &operator=(const FarmerCatalog &) = delete;
 
     public:
-	explicit FarmerCatalog(SpriteFactory &sprites);
+	explicit FarmerCatalog(SpriteFactory &factory);
 
 	Sprite body(int column, Direction dir) const;
 	Sprite arms(int column, Direction dir) const;

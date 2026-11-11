@@ -4,8 +4,8 @@
 
 namespace Farmer = SpriteSizes::Farmer;
 
-FarmerCatalog::FarmerCatalog(SpriteFactory &sprites)
-	: factory(sprites)
+FarmerCatalog::FarmerCatalog(SpriteFactory &factory)
+	: factory(factory)
 	, DIRECTION_TO_ROW({
 		  { Direction::DOWN, 0 },
 		  { Direction::RIGHT, 1 },

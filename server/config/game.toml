@@ -119,6 +119,10 @@ sell = 5
 buy = 30
 sell = 15
 
+[prices.decorations.chest]
+buy = 100
+sell = 50
+
 
 # ─── Enemigos ───────────────────────────────────────────────
 [enemies.skeleton]

@@ -74,6 +74,7 @@ struct GameConfig {
 		PriceTable animal_products;
 		PriceTable animals;
 		PriceTable seeds;
+		PriceTable decorations;
 	} prices;
 
 	struct EnemyStats {

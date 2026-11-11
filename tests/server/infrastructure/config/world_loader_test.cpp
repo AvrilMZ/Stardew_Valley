@@ -666,3 +666,44 @@ TEST(TomlWorldLoaderTest, AcceptsCompleteTownContent)
 	EXPECT_TRUE(town->has_element_type(MapElementType::Market));
 	EXPECT_TRUE(town->has_element_type(MapElementType::CommunityCenter));
 }
+
+// Comprueba que el loader conserve la identidad lógica de los NPC.
+TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
+{
+	WorldFixture fixture;
+	fixture.town_entities = {
+		entity_block("town", 1, 1, "Npc") + "npc_id = \"marnie\"\n",
+		entity_block("town", 2, 1, "Npc") + "id = \"clint\"\n",
+		entity_block("town", 3, 1, "Npc"),
+	};
+
+	const TempWorld file{ "sv_world_npc_identity.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *town = world.find_map(core::MapId{ 2 });
+	ASSERT_NE(town, nullptr);
+
+	std::optional<std::string> marnie_id;
+	std::optional<std::string> clint_id;
+	std::optional<std::string> unlabeled_id;
+	for (const auto &element : town->get_elements()) {
+		if (element.type != MapElementType::Npc) {
+			continue;
+		}
+		if (element.position.x == 1) {
+			marnie_id = element.npc_id;
+		} else if (element.position.x == 2) {
+			clint_id = element.npc_id;
+		} else if (element.position.x == 3) {
+			unlabeled_id = element.npc_id;
+		}
+	}
+
+	ASSERT_TRUE(marnie_id.has_value());
+	EXPECT_EQ(*marnie_id, "marnie");
+	ASSERT_TRUE(clint_id.has_value());
+	EXPECT_EQ(*clint_id, "clint");
+	EXPECT_FALSE(unlabeled_id.has_value());
+}

@@ -12,6 +12,7 @@ target_sources(sv_server
 	application/day/day_service.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
+	application/market/market_service.cpp
 	application/player/player_initializer.cpp
 	application/player/player_manager.cpp
 	application/time/time_service.cpp
@@ -23,6 +24,7 @@ target_sources(sv_server
 	domain/farming/quality_utils.cpp
 	domain/inventory/inventory.cpp
 	domain/inventory/inventory_slot.cpp
+	domain/market/vendor.cpp
 	domain/player/player.cpp
 	domain/time/game_clock.cpp
 	domain/world/map.cpp
@@ -31,6 +33,7 @@ target_sources(sv_server
 	infrastructure/game/command_handlers/day_handlers.cpp
 	infrastructure/game/command_handlers/interaction_handlers.cpp
 	infrastructure/game/command_handlers/inventory_handlers.cpp
+	infrastructure/game/command_handlers/market_handlers.cpp
 	infrastructure/game/command_handlers/match_handlers.cpp
 	infrastructure/game/command_handlers/movement_handlers.cpp
 	infrastructure/game/game_loop.cpp
@@ -58,6 +61,7 @@ target_sources(sv_server
 	application/day/day_service.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
+	application/market/market_service.h
 	application/player/player_initializer.h
 	application/player/player_manager.h
 	application/ports/i_player_manager.h
@@ -69,6 +73,7 @@ target_sources(sv_server
 	domain/inventory/inventory.h
 	domain/inventory/inventory_slot.h
 	domain/item/item.h
+	domain/market/vendor.h
 	domain/player/movement_state.h
 	domain/player/player.h
 	domain/time/game_clock.h
@@ -89,6 +94,7 @@ target_sources(sv_server
 	infrastructure/game/command_handlers/day_handlers.h
 	infrastructure/game/command_handlers/interaction_handlers.h
 	infrastructure/game/command_handlers/inventory_handlers.h
+	infrastructure/game/command_handlers/market_handlers.h
 	infrastructure/game/command_handlers/match_handlers.h
 	infrastructure/game/command_handlers/movement_handlers.h
 	infrastructure/game/game_loop.h

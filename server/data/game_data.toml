@@ -88,6 +88,16 @@ name = "Egg"
 category = "animal_product"
 
 [[items]]
+id = "cow"
+name = "Cow"
+category = "animal"
+
+[[items]]
+id = "chicken"
+name = "Chicken"
+category = "animal"
+
+[[items]]
 id = "hoe"
 name = "Hoe"
 category = "tool"

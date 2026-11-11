@@ -98,6 +98,31 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 		}
 	}
 
+	if (const toml::array *vendors = root["vendors"].as_array()) {
+		for (const toml::node &node : *vendors) {
+			const toml::table *table = node.as_table();
+			if (table == nullptr) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'vendors' debe ser una tabla");
+			}
+
+			domain::market::Vendor vendor =
+				parse_vendor(*table, path, data.items);
+			const bool duplicated = std::any_of(
+				data.vendors.begin(), data.vendors.end(),
+				[&vendor](const domain::market::Vendor &other) {
+					return other.id == vendor.id;
+				});
+			if (duplicated) {
+				throw ConfigError(path + ": el vendedor '" +
+						  vendor.id +
+						  "' está duplicado");
+			}
+			data.vendors.push_back(std::move(vendor));
+		}
+	}
+
 	return data;
 }
 
@@ -180,6 +205,97 @@ TomlGameDataLoader::parse_animal(const toml::table &table,
 		table["interactionName"].value<std::string>().value_or("");
 	animal.notes = table["notes"].value<std::string>().value_or("");
 	return animal;
+}
+
+domain::market::Vendor TomlGameDataLoader::parse_vendor(
+	const toml::table &table, const std::string &path,
+	const std::vector<domain::item::Item> &items) const
+{
+	domain::market::Vendor vendor;
+	vendor.id = require_string(table, "id", path, "vendors");
+	vendor.name = table["name"].value<std::string>().value_or(vendor.id);
+	if (vendor.name.empty()) {
+		vendor.name = vendor.id;
+	}
+	vendor.role = table["role"].value<std::string>().value_or("");
+
+	const std::string context = "vendors." + vendor.id;
+	vendor.buys = parse_item_ids(table, "buys", path, context, items);
+	vendor.sells = parse_item_ids(table, "sells", path, context, items);
+
+	const std::string rotation =
+		table["catalogRotation"].value<std::string>().value_or("none");
+	if (rotation.empty() || rotation == "none") {
+		vendor.catalog_rotation = domain::market::CatalogRotation::None;
+	} else if (rotation == "daily") {
+		vendor.catalog_rotation =
+			domain::market::CatalogRotation::Daily;
+	} else {
+		throw ConfigError(
+			path + ": '" + context +
+			".catalogRotation' debe ser 'daily' o 'none'");
+	}
+
+	return vendor;
+}
+
+std::vector<core::ItemId> TomlGameDataLoader::parse_item_ids(
+	const toml::table &table, const std::string_view key,
+	const std::string &path, const std::string_view context,
+	const std::vector<domain::item::Item> &items) const
+{
+	std::vector<core::ItemId> result;
+	const toml::node *node = table.get(key);
+	if (node == nullptr) {
+		return result;
+	}
+
+	const toml::array *array = node->as_array();
+	if (array == nullptr) {
+		throw ConfigError(path + ": '" + std::string{ context } + "." +
+				  std::string{ key } + "' debe ser un arreglo");
+	}
+
+	for (const toml::node &entry : *array) {
+		const std::optional<std::string> value =
+			entry.value<std::string>();
+		if (!value || value->empty()) {
+			throw ConfigError(path + ": cada entrada de '" +
+					  std::string{ context } + "." +
+					  std::string{ key } +
+					  "' debe ser un ID de item");
+		}
+
+		const core::ItemId item_id{ *value };
+		const bool duplicated =
+			std::any_of(result.begin(), result.end(),
+				    [&item_id](const core::ItemId &other) {
+					    return other == item_id;
+				    });
+		if (duplicated) {
+			throw ConfigError(
+				path + ": '" + std::string{ context } + "." +
+				std::string{ key } + "' repite el item '" +
+				item_id.value() + "'");
+		}
+
+		const bool exists =
+			std::any_of(items.begin(), items.end(),
+				    [&item_id](const domain::item::Item &item) {
+					    return item.id == item_id;
+				    });
+		if (!exists) {
+			throw ConfigError(path + ": '" +
+					  std::string{ context } + "." +
+					  std::string{ key } +
+					  "' referencia al item desconocido '" +
+					  item_id.value() + "'");
+		}
+
+		result.push_back(item_id);
+	}
+
+	return result;
 }
 
 domain::item::ItemCategory

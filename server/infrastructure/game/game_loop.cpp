@@ -101,6 +101,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
+		   const std::vector<domain::market::Vendor> &vendors,
 		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate, const int action_energy_cost,
 		   const domain::config::GameConfig *config)
@@ -113,6 +114,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
+	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
@@ -129,7 +131,8 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, &farm_service_);
 	time_events_.on_day_changed([this](const application::time::DayChanged
-						   &) {
+						   &event) {
+		market_service_.set_day(event.new_day);
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -171,9 +174,14 @@ Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 	return match_requests;
 }
 
-application::time::TimeEvents &GameLoop::time_events() noexcept
+application::time::TimeEvents &GameLoop::get_time_events() noexcept
 {
 	return time_events_;
+}
+
+application::market::MarketService &GameLoop::get_market_service() noexcept
+{
+	return market_service_;
 }
 
 void GameLoop::process_requests()

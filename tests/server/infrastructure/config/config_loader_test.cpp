@@ -77,6 +77,10 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(strawberry.buy, 25);
 	EXPECT_EQ(strawberry.sell, 12);
 
+	const auto chest = config.prices.decorations.at("chest");
+	EXPECT_EQ(chest.buy, 100);
+	EXPECT_EQ(chest.sell, 50);
+
 	const auto skeleton = config.enemies.at("skeleton");
 	EXPECT_EQ(skeleton.health, 50);
 	EXPECT_EQ(skeleton.damage, 5);

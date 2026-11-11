@@ -467,6 +467,25 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		const domain::world::MapElementType element_type =
 			parse_entity_type(type_name, path, context);
 
+		std::optional<std::string> npc_id;
+		if (element_type == domain::world::MapElementType::Npc) {
+			for (const std::string_view key : { "npc_id", "id" }) {
+				const toml::node *node = entity_data->get(key);
+				if (node == nullptr) {
+					continue;
+				}
+				const std::optional<std::string> value =
+					node->value<std::string>();
+				if (!value || value->empty()) {
+					fail(path, context,
+					     "'" + std::string{ key } +
+						     "' debe ser una cadena no vacía");
+				}
+				npc_id = *value;
+				break;
+			}
+		}
+
 		std::optional<domain::world::MapPosition> target;
 		if (element_type == domain::world::MapElementType::Portal) {
 			const std::string target_map = require_string(
@@ -497,6 +516,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			.tile = parsed.tile,
 			.collidable = is_collidable(element_type),
 			.target = target,
+			.npc_id = std::move(npc_id),
 		};
 		if (element_type == domain::world::MapElementType::Bed) {
 			pending_beds.push_back(PendingBed{

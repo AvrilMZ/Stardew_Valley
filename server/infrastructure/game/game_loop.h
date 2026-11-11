@@ -21,6 +21,7 @@
 #include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
+#include "server/application/market/market_service.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
@@ -43,6 +44,7 @@ class GameLoop : public Thread {
 	application::ports::IPlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
+	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
@@ -115,6 +117,7 @@ class GameLoop : public Thread {
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
+		 const std::vector<domain::market::Vendor> &vendors,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
 		 int action_energy_cost = 0,
 		 const domain::config::GameConfig *config = nullptr);
@@ -137,7 +140,14 @@ class GameLoop : public Thread {
 	 *
 	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
 	 */
-	application::time::TimeEvents &time_events() noexcept;
+	application::time::TimeEvents &get_time_events() noexcept;
+
+	/**
+	 * @brief Devuelve el servicio de mercado del bucle.
+	 *
+	 * @return Referencia al servicio que resuelve compras y ventas.
+	 */
+	application::market::MarketService &get_market_service() noexcept;
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

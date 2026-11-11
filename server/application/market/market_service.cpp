@@ -1,0 +1,366 @@
+//
+// Lógica de compra y venta con los vendedores del mercado.
+//
+
+#include "market_service.h"
+
+#include <algorithm>
+#include <limits>
+#include <string>
+#include <utility>
+
+#include "common/string_utils.h"
+#include "server/domain/farming/quality_utils.h"
+#include "server/domain/inventory/inventory_slot.h"
+#include "server/domain/item/item.h"
+#include "server/domain/world/map.h"
+#include "server/domain/world/map_element.h"
+#include "server/domain/world/world.h"
+
+namespace application::market
+{
+constexpr float VENDOR_INTERACTION_RADIUS = 2.0f;
+
+MarketService::MarketService(ports::IPlayerManager &players,
+			     const item::ItemRegistry &items,
+			     const domain::config::GameConfig *config,
+			     std::vector<domain::market::Vendor> vendors,
+			     domain::world::World *world)
+	: players_(players)
+	, items_(items)
+	, vendors_(std::move(vendors))
+	, world_(world)
+{
+	if (config == nullptr) {
+		return;
+	}
+
+	prices_ = config->prices;
+	quality_multipliers_ = config->quality_multipliers;
+	catalog_size_ = config->market.robin_catalog_size;
+}
+
+void MarketService::set_day(const std::uint32_t day) noexcept
+{
+	if (day == 0U) {
+		day_ = 1U;
+	}
+	day_ = day;
+}
+
+std::uint32_t MarketService::get_day() const noexcept
+{
+	return day_;
+}
+
+const std::vector<domain::market::Vendor> &
+MarketService::vendors() const noexcept
+{
+	return vendors_;
+}
+
+const domain::market::Vendor *
+MarketService::find_vendor(const std::string_view vendor_id) const noexcept
+{
+	const auto found =
+		std::find_if(vendors_.begin(), vendors_.end(),
+			     [vendor_id](const domain::market::Vendor &vendor) {
+				     return vendor.id == vendor_id;
+			     });
+	return found == vendors_.end() ? nullptr : &*found;
+}
+
+std::vector<StockEntry>
+MarketService::stock(const std::string_view vendor_id) const
+{
+	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	if (vendor == nullptr) {
+		return {};
+	}
+
+	const std::vector<core::ItemId> item_ids =
+		vendor->stock_for(day_, catalog_size_);
+
+	std::vector<StockEntry> entries;
+	entries.reserve(item_ids.size());
+
+	for (const core::ItemId &item_id : item_ids) {
+		std::int32_t buy_price = 0;
+
+		if (const domain::item::Item *item = items_.find(item_id)) {
+			if (const auto price = price_for(*item)) {
+				buy_price = price->buy;
+			}
+		}
+
+		entries.push_back(StockEntry{ item_id, buy_price });
+	}
+	return entries;
+}
+
+std::optional<domain::world::MapPosition>
+MarketService::vendor_position(const std::string_view vendor_id) const
+{
+	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	if (vendor == nullptr) {
+		return std::nullopt;
+	}
+
+	const std::optional<VendorLocation> location = locate_vendor(*vendor);
+	if (!location) {
+		return std::nullopt;
+	}
+
+	return domain::world::MapPosition{
+		.map_id = location->map_id,
+		.coordinate = location->position,
+	};
+}
+
+TradeResult MarketService::buy(const core::PlayerId player_id,
+			       const std::string_view vendor_id,
+			       const core::ItemId &item_id,
+			       const std::uint16_t quantity)
+{
+	if (quantity == 0) {
+		return {};
+	}
+
+	domain::player::Player *player = players_.find(player_id);
+	if (player == nullptr) {
+		return {};
+	}
+
+	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	if (vendor == nullptr) {
+		return {};
+	}
+
+	if (!is_near_vendor(*player, *vendor)) {
+		return {};
+	}
+
+	const domain::item::Item *item = items_.find(item_id);
+	if (item == nullptr) {
+		return {};
+	}
+
+	const std::vector<core::ItemId> stock =
+		vendor->stock_for(day_, catalog_size_);
+	if (std::find(stock.begin(), stock.end(), item_id) == stock.end()) {
+		return {};
+	}
+
+	const std::optional<domain::config::ProductPrice> price =
+		price_for(*item);
+	if (!price || price->buy <= 0) {
+		return {};
+	}
+
+	const std::int64_t gold = player->get_gold();
+	const std::int64_t total =
+		static_cast<std::int64_t>(price->buy) * quantity;
+	if (gold < total) {
+		return {};
+	}
+
+	const domain::item::ItemStack stack{ item_id, quantity, Quality::BASE };
+	if (player->get_inventory().free_space_for(stack, item->max_stack) <
+	    quantity) {
+		return {};
+	}
+
+	const std::uint16_t remaining =
+		player->get_inventory().add(stack, item->max_stack);
+	if (remaining != 0) {
+		return {};
+	}
+
+	player->set_gold(static_cast<std::int32_t>(gold - total));
+	return TradeResult{ true, quantity, static_cast<std::int32_t>(total) };
+}
+
+TradeResult MarketService::sell(const core::PlayerId player_id,
+				const std::string_view vendor_id,
+				const std::size_t slot,
+				const std::uint16_t quantity)
+{
+	if (quantity == 0) {
+		return {};
+	}
+
+	domain::player::Player *player = players_.find(player_id);
+	if (player == nullptr) {
+		return {};
+	}
+
+	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	if (vendor == nullptr) {
+		return {};
+	}
+
+	if (!is_near_vendor(*player, *vendor)) {
+		return {};
+	}
+
+	domain::inventory::Inventory &inventory = player->get_inventory();
+	if (slot >= inventory.capacity()) {
+		return {};
+	}
+
+	const domain::inventory::InventorySlot &inventory_slot =
+		inventory.at(slot);
+	if (inventory_slot.empty() || inventory_slot.quantity < quantity) {
+		return {};
+	}
+
+	const domain::item::Item *item = items_.find(inventory_slot.id);
+	if (item == nullptr) {
+		return {};
+	}
+
+	if (!item->is_sellable()) {
+		return {};
+	}
+
+	if (!vendor->buys_item(inventory_slot.id)) {
+		return {};
+	}
+
+	const std::optional<domain::config::ProductPrice> price =
+		price_for(*item);
+	if (!price || price->sell <= 0) {
+		return {};
+	}
+
+	const std::int32_t unit_price =
+		domain::farming::QualityUtils::adjusted_price(
+			price->sell, inventory_slot.quality,
+			quality_multipliers_);
+	if (unit_price <= 0) {
+		return {};
+	}
+
+	const std::uint16_t removed = inventory.remove(slot, quantity);
+	if (removed != quantity) {
+		return {};
+	}
+
+	const std::int64_t total =
+		static_cast<std::int64_t>(unit_price) * quantity;
+	constexpr std::int64_t MAX_GOLD =
+		std::numeric_limits<std::int32_t>::max();
+	const std::int64_t new_gold =
+		std::min(static_cast<std::int64_t>(player->get_gold()) + total,
+			 MAX_GOLD);
+	player->set_gold(static_cast<std::int32_t>(new_gold));
+
+	return TradeResult{
+		true,
+		quantity,
+		static_cast<std::int32_t>(std::min(total, MAX_GOLD)),
+	};
+}
+
+const domain::config::PriceTable *
+MarketService::price_table_for(const domain::item::Item &item) const noexcept
+{
+	switch (item.category) {
+	case domain::item::ItemCategory::Material:
+		return &prices_.materials;
+	case domain::item::ItemCategory::Crop:
+		return &prices_.crops;
+	case domain::item::ItemCategory::AnimalProduct:
+		return &prices_.animal_products;
+	case domain::item::ItemCategory::Animal:
+		return &prices_.animals;
+	case domain::item::ItemCategory::Seed:
+		return &prices_.seeds;
+	case domain::item::ItemCategory::Decoration:
+		return &prices_.decorations;
+	case domain::item::ItemCategory::Tool:
+	case domain::item::ItemCategory::Weapon:
+	case domain::item::ItemCategory::Misc:
+		return nullptr;
+	}
+	return nullptr;
+}
+
+std::optional<domain::config::ProductPrice>
+MarketService::price_for(const domain::item::Item &item) const
+{
+	const domain::config::PriceTable *table = price_table_for(item);
+	if (table == nullptr) {
+		return std::nullopt;
+	}
+
+	const auto found = table->find(item.id.value());
+	if (found == table->end()) {
+		return std::nullopt;
+	}
+	return found->second;
+}
+
+std::optional<MarketService::VendorLocation>
+MarketService::locate_vendor(const domain::market::Vendor &vendor) const
+{
+	if (world_ == nullptr) {
+		return std::nullopt;
+	}
+
+	for (const domain::world::Map *map : world_->all_maps()) {
+		for (const domain::world::MapElement &element :
+		     map->get_elements()) {
+			if (!element_matches_vendor(element, vendor)) {
+				continue;
+			}
+			return VendorLocation{
+				.map_id = map->get_id(),
+				.position = element.position,
+			};
+		}
+	}
+	return std::nullopt;
+}
+
+bool MarketService::is_near_vendor(const domain::player::Player &player,
+				   const domain::market::Vendor &vendor) const
+{
+	const std::optional<VendorLocation> location = locate_vendor(vendor);
+	if (!location) {
+		// El editor todavía no exportó la posición del NPC: se permite
+		// comerciar para no bloquear el mercado mientras tanto.
+		return true;
+	}
+
+	const domain::world::MapPosition position = player.get_position();
+	return position.map_id == location->map_id &&
+	       position.coordinate.distance_to(location->position) <=
+		       VENDOR_INTERACTION_RADIUS;
+}
+
+bool MarketService::element_matches_vendor(
+	const domain::world::MapElement &element,
+	const domain::market::Vendor &vendor)
+{
+	if (element.type != domain::world::MapElementType::Npc) {
+		return false;
+	}
+
+	const std::string vendor_id = StringUtils::to_lower(vendor.id);
+	const std::string vendor_name = StringUtils::to_lower(vendor.name);
+	const auto matches = [&vendor_id,
+			      &vendor_name](const std::string_view value) {
+		const std::string candidate =
+			StringUtils::to_lower(std::string{ value });
+		return !candidate.empty() &&
+		       (candidate == vendor_id || candidate == vendor_name);
+	};
+
+	if (element.npc_id && matches(*element.npc_id)) {
+		return true;
+	}
+
+	return false;
+}
+} // namespace application::market

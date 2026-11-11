@@ -7,6 +7,7 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <toml++/toml.hpp>
 
@@ -40,6 +41,15 @@ class TomlGameDataLoader final {
 
 	[[nodiscard]] domain::config::Animal
 	parse_animal(const toml::table &table, const std::string &path) const;
+
+	[[nodiscard]] domain::market::Vendor
+	parse_vendor(const toml::table &table, const std::string &path,
+		     const std::vector<domain::item::Item> &items) const;
+
+	[[nodiscard]] std::vector<core::ItemId>
+	parse_item_ids(const toml::table &table, std::string_view key,
+		       const std::string &path, std::string_view context,
+		       const std::vector<domain::item::Item> &items) const;
 
 	[[nodiscard]] domain::item::ItemCategory
 	parse_category(std::string_view value, const std::string &path) const;

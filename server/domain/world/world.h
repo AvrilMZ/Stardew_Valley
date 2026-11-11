@@ -194,13 +194,34 @@ class World {
 	World &operator=(const World &) = delete;
 
     private:
+	// Identifica una cabaña por el mapa donde está y su posición ordinal
+	// entre las cabañas de ese mapa.
+	struct CabinId {
+		core::MapId map_id;
+		std::size_t ordinal;
+
+		friend bool operator==(const CabinId &,
+				       const CabinId &) = default;
+	};
+
+	// Representa una cabaña del mundo y vincula su ubicación con el mapa
+	// interior que le corresponde, si está disponible.
+	struct Cabin {
+		CabinId id;
+		MapPosition location;
+		std::optional<core::MapId> interior_map_id;
+	};
+
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
 		connected_players_;
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
 		disconnected_players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
 	std::vector<core::MapId> map_order_;
-	std::vector<core::MapId> home_map_ids_;
+	std::vector<Cabin> cabins_;
+	std::unordered_map<core::PlayerId, CabinId> cabin_by_player_;
+	std::vector<core::MapId>
+		home_map_ids_; // Para asociar cada cabaña con su interior
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
 
@@ -213,6 +234,11 @@ class World {
 	 * @brief Asigna al jugador la primera cabaña libre disponible.
 	 */
 	void assign_available_cabin(core::PlayerId id) noexcept;
+
+	/**
+	 * @brief Actualiza las cabañas y sus interiores según los mapas cargados.
+	 */
+	void refresh_cabins();
 
 	/**
 	 * @brief Comprueba si el jugador puede estar en una posición exacta.

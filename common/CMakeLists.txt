@@ -27,6 +27,7 @@ target_sources(sv_common
         resolvererror.cpp
         socket.cpp
         constant_rate_loop.cpp
+        string_utils.cpp
 
 	PUBLIC
         protocol/protocol_helpers.h
@@ -66,4 +67,5 @@ target_sources(sv_common
         socket.h
         thread.h
         constant_rate_loop.h
+        string_utils.h
 )

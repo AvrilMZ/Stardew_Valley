@@ -34,7 +34,7 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
 	, loop(info.id, clients_monitor, world, players, items, crops,
-	       config.time.game_minutes_per_real_second(),
+	       game_data.vendors, config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
 	setup_world(config);

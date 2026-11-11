@@ -8,6 +8,7 @@
 #include "tile.h"
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
+#include "server/domain/decoration/placeable_registry.h"
 #include "server/domain/decoration/bed.h"
 #include "server/domain/farming/crop.h"
 
@@ -17,7 +18,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 #include <vector>
 
 namespace domain::world
@@ -197,7 +197,8 @@ class Map {
 	 *
 	 * @return Puntero al overlay o nullptr si no existe o está fuera del mapa.
 	 */
-	[[nodiscard]] const Tile *get_overlay_at(math::Coordinate c) const noexcept;
+	[[nodiscard]] const Tile *
+	get_overlay_at(math::Coordinate c) const noexcept;
 
 	/**
 	 * @brief Registra una entidad del mapa.
@@ -210,7 +211,8 @@ class Map {
 	/**
 	 * @brief Obtiene todos los elementos del mapa.
 	 */
-	[[nodiscard]] const std::vector<MapElement> &get_elements() const noexcept;
+	[[nodiscard]] const std::vector<MapElement> &
+	get_elements() const noexcept;
 
 	/**
 	 * @brief Obtiene los elementos colisionables.
@@ -242,25 +244,6 @@ class Map {
 	 */
 	[[nodiscard]] std::optional<MapPosition>
 	portal_at(math::Coordinate c) const noexcept;
-
-	/**
-	 * @brief Asigna al jugador la primera cabaña libre del mapa.
-	 *
-	 * Si el jugador ya tiene una cabaña asignada en este mapa no hace nada
-	 * y devuelve true.
-	 *
-	 * @return false si no hay cabañas libres.
-	 */
-	[[nodiscard]] bool
-	assign_available_cabin(core::PlayerId player_id) noexcept;
-
-	/**
-	 * @brief Obtiene el índice de la cabaña asignada a un jugador.
-	 *
-	 * El índice corresponde al orden de las cabañas dentro del mapa.
-	 */
-	[[nodiscard]] std::optional<std::size_t>
-	get_cabin_index(core::PlayerId player_id) const noexcept;
 
 	/**
 	 * @brief Agrega un objeto colocable al mapa.
@@ -385,16 +368,10 @@ class Map {
 	MapType type_;
 	std::vector<Tile> tiles_;
 	std::vector<std::optional<Tile> > overlays_;
-	std::vector<MapElement> elements_;
+	std::vector<MapElement>
+		elements_; // Todos los elementos del mapa para luego pasarle al cliente
 	std::vector<MapElement> collidables_;
-	std::vector<std::size_t> cabin_indices_;
-	std::unordered_map<core::PlayerId, std::size_t> cabin_of_player_; // asignacion de cabañas
-	std::unordered_map<core::PlayerId, core::PlaceableId>
-		bed_of_player_; // spawn_points
-	std::unordered_map<core::PlaceableId,
-			   std::unique_ptr<decoration::Placeable> >
-		placeables_;
-	std::vector<core::PlaceableId> bed_ids_; // para no recorrer todos los placeables
+	PlaceableRegistry placeables_;
 
 	/**
 	 * @brief Convierte una coordenada válida en su índice lineal del arreglo.

@@ -61,6 +61,9 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::USE_ITEM, UseItem::deserialize },
 		  { ClientOpcode::MULTIPLAYER_CODE,
 		    RequestMultiplayerCode::deserialize },
+		  // { ClientOpcode::SELL_TO_NPC, SellToNpc::deserialize },
+		  // { ClientOpcode::BUY_FROM_NPC, BuyFromNpc::deserialize },
+		  // { ClientOpcode::STOCK_FROM_NPC, StockFromNpc::deserialize },
 		  // ...
 	  })
 {

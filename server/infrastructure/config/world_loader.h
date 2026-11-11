@@ -102,6 +102,17 @@ class TomlWorldLoader final {
 	parse_entity_type(std::string_view value, const std::string &path,
 			  std::string_view context) const;
 
+	core::MapId resolve_portal_target(
+		std::string_view destination_map, int destination_level,
+		const std::unordered_map<std::string, core::MapId> &map_ids,
+		const std::string &path, std::string_view context) const;
+
+	void parse_portals(
+		const toml::table &table, const std::string &path,
+		std::string_view context,
+		const std::unordered_map<std::string, core::MapId> &map_ids,
+		domain::world::Map &map) const;
+
 	bool is_collidable(domain::world::MapElementType type) const noexcept;
 
 	std::optional<math::Coordinate>

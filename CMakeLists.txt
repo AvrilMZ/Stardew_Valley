@@ -136,6 +136,7 @@ if(SV_SERVER OR SV_TESTS)
             server/application/ports/i_config_loader.h
             server/domain/config/game_config.h
             server/domain/config/game_data.h
+            server/domain/market/vendor.h
             server/infrastructure/config/config_loader.h
             server/infrastructure/config/game_data_loader.h
             server/infrastructure/config/world_loader.h

@@ -508,6 +508,198 @@ width = 35
     x = 18
     y = 22
 
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'HomeInterior'
+    destination_x = 12
+    destination_y = 18
+    x = 6
+    y = 9
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'HomeInterior'
+    destination_x = 12
+    destination_y = 18
+    x = 23
+    y = 9
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 10
+    x = 34
+    y = 10
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 11
+    x = 34
+    y = 11
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 12
+    x = 34
+    y = 12
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 13
+    x = 34
+    y = 13
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 14
+    x = 34
+    y = 14
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 15
+    x = 34
+    y = 15
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 16
+    x = 34
+    y = 16
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 17
+    x = 34
+    y = 17
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 18
+    x = 34
+    y = 18
+
+    [[farm.portals]]
+    destination_level = -1
+    destination_map = 'Town'
+    destination_x = 1
+    destination_y = 19
+    x = 34
+    y = 19
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 11
+    destination_y = 1
+    x = 11
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 12
+    destination_y = 1
+    x = 12
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 13
+    destination_y = 1
+    x = 13
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 14
+    destination_y = 1
+    x = 14
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 15
+    destination_y = 1
+    x = 15
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 16
+    destination_y = 1
+    x = 16
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 18
+    destination_y = 1
+    x = 18
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 19
+    destination_y = 1
+    x = 19
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 20
+    destination_y = 1
+    x = 20
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 21
+    destination_y = 1
+    x = 21
+    y = 29
+
+    [[farm.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 22
+    destination_y = 1
+    x = 22
+    y = 29
+
     [[farm.tiles]]
     asset_path = ':/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png'
     layer = 'Ground'
@@ -11011,6 +11203,7 @@ width = 35
 [home_interior]
 height = 20
 overlays = []
+portals = []
 width = 25
 
     [[home_interior.entities]]
@@ -16246,6 +16439,86 @@ height = 30
 overlays = []
 walls = []
 width = 35
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 10
+    x = 0
+    y = 10
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 11
+    x = 0
+    y = 11
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 12
+    x = 0
+    y = 12
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 13
+    x = 0
+    y = 13
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 14
+    x = 0
+    y = 14
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 15
+    x = 0
+    y = 15
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 16
+    x = 0
+    y = 16
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 17
+    x = 0
+    y = 17
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 18
+    x = 0
+    y = 18
+
+    [[town.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 33
+    destination_y = 19
+    x = 0
+    y = 19
 
     [[town.tiles]]
     asset_path = ''
@@ -26760,6 +27033,110 @@ overlays = []
 walls = []
 width = 35
 
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 11
+    destination_y = 28
+    x = 11
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 12
+    destination_y = 28
+    x = 12
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 13
+    destination_y = 28
+    x = 13
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 14
+    destination_y = 28
+    x = 14
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 15
+    destination_y = 28
+    x = 15
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 16
+    destination_y = 28
+    x = 16
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 18
+    destination_y = 28
+    x = 18
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 19
+    destination_y = 28
+    x = 19
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 20
+    destination_y = 28
+    x = 20
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 21
+    destination_y = 28
+    x = 21
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 22
+    destination_y = 28
+    x = 22
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 2
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
     [[cavern_levels.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -37267,6 +37644,22 @@ number = 2
 overlays = []
 walls = []
 width = 35
+
+    [[cavern_levels.portals]]
+    destination_level = 1
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 3
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
 
     [[cavern_levels.tiles]]
     asset_path = ''
@@ -47776,6 +48169,22 @@ overlays = []
 walls = []
 width = 35
 
+    [[cavern_levels.portals]]
+    destination_level = 2
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 4
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
     [[cavern_levels.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -58283,6 +58692,22 @@ number = 4
 overlays = []
 walls = []
 width = 35
+
+    [[cavern_levels.portals]]
+    destination_level = 3
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 5
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
 
     [[cavern_levels.tiles]]
     asset_path = ''
@@ -68792,6 +69217,22 @@ overlays = []
 walls = []
 width = 35
 
+    [[cavern_levels.portals]]
+    destination_level = 4
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 6
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
     [[cavern_levels.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -79299,6 +79740,22 @@ number = 6
 overlays = []
 walls = []
 width = 35
+
+    [[cavern_levels.portals]]
+    destination_level = 5
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 7
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
 
     [[cavern_levels.tiles]]
     asset_path = ''
@@ -89808,6 +90265,22 @@ overlays = []
 walls = []
 width = 35
 
+    [[cavern_levels.portals]]
+    destination_level = 6
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 8
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
     [[cavern_levels.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -100315,6 +100788,22 @@ number = 8
 overlays = []
 walls = []
 width = 35
+
+    [[cavern_levels.portals]]
+    destination_level = 7
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 9
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
 
     [[cavern_levels.tiles]]
     asset_path = ''
@@ -110824,6 +111313,22 @@ overlays = []
 walls = []
 width = 35
 
+    [[cavern_levels.portals]]
+    destination_level = 8
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 10
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 1
+    x = 17
+    y = 29
+
     [[cavern_levels.tiles]]
     asset_path = ''
     layer = 'Ground'
@@ -121331,6 +121836,102 @@ number = 10
 overlays = []
 walls = []
 width = 35
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 11
+    destination_y = 28
+    x = 11
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 12
+    destination_y = 28
+    x = 12
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 13
+    destination_y = 28
+    x = 13
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 14
+    destination_y = 28
+    x = 14
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 15
+    destination_y = 28
+    x = 15
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 16
+    destination_y = 28
+    x = 16
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 18
+    destination_y = 28
+    x = 18
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 19
+    destination_y = 28
+    x = 19
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 20
+    destination_y = 28
+    x = 20
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 21
+    destination_y = 28
+    x = 21
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = -1
+    destination_map = 'Farm'
+    destination_x = 22
+    destination_y = 28
+    x = 22
+    y = 0
+
+    [[cavern_levels.portals]]
+    destination_level = 9
+    destination_map = 'Cavern'
+    destination_x = 17
+    destination_y = 28
+    x = 17
+    y = 0
 
     [[cavern_levels.tiles]]
     asset_path = ''

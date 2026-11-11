@@ -35,6 +35,18 @@ struct MapEntity {
 	EntityType type = EntityType::Generic;
 };
 
+/*
+* Define un portal que va de un mapa a otro
+*/
+struct MapPortal {
+	int x;
+	int y;
+	MapType destinationMap;
+	int destinationLevel = -1;
+	int destinationX;
+	int destinationY;
+};
+
 class Map {
     private:
 	int width;
@@ -45,6 +57,7 @@ class Map {
 	std::vector<std::vector<bool> > hasOverlay;
 	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
+	std::vector<MapPortal> portals;
 
 	/*
 	* Validamos la posición (x, y) dentro del mapa
@@ -119,6 +132,21 @@ class Map {
 		       EntityType type = EntityType::Generic);
 
 	/*
+	* Agregamos un portal al mapa
+	*/
+	void addPortal(MapPortal portal);
+
+	/*
+	* Eliminamos el portal de una posición
+	*/
+	bool removePortal(int x, int y);
+
+	/*
+	* Vemos si hay un portal en esa posición
+	*/
+	bool hasPortalAt(int x, int y) const;
+
+	/*
 	* Eliminamos la entidad que ocupa la posición.
 	* Devuelve true si encontró y eliminó una entidad.
 	*/
@@ -133,6 +161,21 @@ class Map {
 	* Obtenemos las entidades del mapa
 	*/
 	const std::vector<MapEntity> &getEntities() const;
+
+	/*
+	* Obtenemos todos los portales
+	*/
+	const std::vector<MapPortal> &getPortals() const;
+
+	/*
+	* Obtenemos un portal basado en una posición
+	*/
+	const MapPortal *getPortalAt(int x, int y) const;
+
+	/*
+	* Limpiamos los portales del mapa
+	*/
+	void clearPortals();
 
 	/*
 	* Obtenemos la cantidad de cabañas dentro del mapa

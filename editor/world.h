@@ -17,6 +17,7 @@ class World {
 	Map farm;
 	Map town;
 	Map homeInterior;
+	std::vector<Map> homeInteriors;
 	std::vector<Map> cavernLevels;
 
 	/*
@@ -63,7 +64,17 @@ class World {
 	/*
     * Devuelve el mapa del interior de la cabaña del jugador
     */
-	Map &getHomeInterior();
+	Map &getHomeInteriorTemplate();
+
+	/*
+	* Devuelve la cantidad de interiores
+	*/
+	int getHomeInteriorCount() const;
+
+	/*
+	* Devuelve el interior correspondiente a una cabaña
+	*/
+	Map &getHomeInterior(int cabinIndex);
 
 	/*
     * Devuelve el mapa del pueblo
@@ -89,6 +100,11 @@ class World {
     * Configura las conexiones entre los mapas del mundo.
     */
 	void configurePortals();
+
+	/*
+	* Genera los interiores según las cabañas existentes
+	*/
+	void generateHomeInteriors();
 };
 
 #endif // EDITOR_WORLD_H

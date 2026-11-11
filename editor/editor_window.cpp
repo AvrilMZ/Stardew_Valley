@@ -158,7 +158,7 @@ void EditorWindow::changeZone(MapType type)
 		mapView->setMap(world.getFarm());
 		break;
 	case MapType::HomeInterior:
-		mapView->setMap(world.getHomeInterior());
+		mapView->setMap(world.getHomeInteriorTemplate());
 		break;
 	case MapType::Town:
 		mapView->setMap(world.getTown());

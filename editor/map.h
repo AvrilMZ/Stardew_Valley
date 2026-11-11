@@ -43,6 +43,7 @@ struct MapPortal {
 	int y;
 	MapType destinationMap;
 	int destinationLevel = -1;
+	int destinationCabin = -1;
 	int destinationX;
 	int destinationY;
 };

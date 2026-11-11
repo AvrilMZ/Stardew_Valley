@@ -352,6 +352,7 @@ width = 35
     y = 22
 
     [[farm.portals]]
+    destination_cabin = 0
     destination_level = -1
     destination_map = 'HomeInterior'
     destination_x = 12
@@ -360,6 +361,7 @@ width = 35
     y = 10
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -368,6 +370,7 @@ width = 35
     y = 10
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -376,6 +379,7 @@ width = 35
     y = 11
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -384,6 +388,7 @@ width = 35
     y = 12
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -392,6 +397,7 @@ width = 35
     y = 13
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -400,6 +406,7 @@ width = 35
     y = 14
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -408,6 +415,7 @@ width = 35
     y = 15
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -416,6 +424,7 @@ width = 35
     y = 16
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -424,6 +433,7 @@ width = 35
     y = 17
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -432,6 +442,7 @@ width = 35
     y = 18
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Town'
     destination_x = 1
@@ -440,6 +451,7 @@ width = 35
     y = 19
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 11
@@ -448,6 +460,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 12
@@ -456,6 +469,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 13
@@ -464,6 +478,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 14
@@ -472,6 +487,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 15
@@ -480,6 +496,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 16
@@ -488,6 +505,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 17
@@ -496,6 +514,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 18
@@ -504,6 +523,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 19
@@ -512,6 +532,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 20
@@ -520,6 +541,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 21
@@ -528,6 +550,7 @@ width = 35
     y = 29
 
     [[farm.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 22
@@ -16400,6 +16423,7 @@ walls = []
 width = 35
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16408,6 +16432,7 @@ width = 35
     y = 10
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16416,6 +16441,7 @@ width = 35
     y = 11
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16424,6 +16450,7 @@ width = 35
     y = 12
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16432,6 +16459,7 @@ width = 35
     y = 13
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16440,6 +16468,7 @@ width = 35
     y = 14
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16448,6 +16477,7 @@ width = 35
     y = 15
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16456,6 +16486,7 @@ width = 35
     y = 16
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16464,6 +16495,7 @@ width = 35
     y = 17
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -16472,6 +16504,7 @@ width = 35
     y = 18
 
     [[town.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 33
@@ -26993,6 +27026,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 11
@@ -27001,6 +27035,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 12
@@ -27009,6 +27044,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 13
@@ -27017,6 +27053,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 14
@@ -27025,6 +27062,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 15
@@ -27033,6 +27071,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 16
@@ -27041,6 +27080,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 17
@@ -27049,6 +27089,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 18
@@ -27057,6 +27098,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 19
@@ -27065,6 +27107,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 20
@@ -27073,6 +27116,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 21
@@ -27081,6 +27125,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 22
@@ -27089,6 +27134,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 2
     destination_map = 'Cavern'
     destination_x = 17
@@ -37605,6 +37651,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 1
     destination_map = 'Cavern'
     destination_x = 17
@@ -37613,6 +37660,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 3
     destination_map = 'Cavern'
     destination_x = 17
@@ -48129,6 +48177,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 2
     destination_map = 'Cavern'
     destination_x = 17
@@ -48137,6 +48186,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 4
     destination_map = 'Cavern'
     destination_x = 17
@@ -58653,6 +58703,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 3
     destination_map = 'Cavern'
     destination_x = 17
@@ -58661,6 +58712,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 5
     destination_map = 'Cavern'
     destination_x = 17
@@ -69177,6 +69229,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 4
     destination_map = 'Cavern'
     destination_x = 17
@@ -69185,6 +69238,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 6
     destination_map = 'Cavern'
     destination_x = 17
@@ -79701,6 +79755,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 5
     destination_map = 'Cavern'
     destination_x = 17
@@ -79709,6 +79764,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 7
     destination_map = 'Cavern'
     destination_x = 17
@@ -90225,6 +90281,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 6
     destination_map = 'Cavern'
     destination_x = 17
@@ -90233,6 +90290,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 8
     destination_map = 'Cavern'
     destination_x = 17
@@ -100749,6 +100807,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 7
     destination_map = 'Cavern'
     destination_x = 17
@@ -100757,6 +100816,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 9
     destination_map = 'Cavern'
     destination_x = 17
@@ -111273,6 +111333,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 8
     destination_map = 'Cavern'
     destination_x = 17
@@ -111281,6 +111342,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 10
     destination_map = 'Cavern'
     destination_x = 17
@@ -121797,6 +121859,7 @@ walls = []
 width = 35
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 11
@@ -121805,6 +121868,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 12
@@ -121813,6 +121877,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 13
@@ -121821,6 +121886,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 14
@@ -121829,6 +121895,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 15
@@ -121837,6 +121904,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 16
@@ -121845,6 +121913,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 18
@@ -121853,6 +121922,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 19
@@ -121861,6 +121931,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 20
@@ -121869,6 +121940,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 21
@@ -121877,6 +121949,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = -1
     destination_map = 'Farm'
     destination_x = 22
@@ -121885,6 +121958,7 @@ width = 35
     y = 0
 
     [[cavern_levels.portals]]
+    destination_cabin = -1
     destination_level = 9
     destination_map = 'Cavern'
     destination_x = 17
@@ -132391,3 +132465,5361 @@ width = 35
     sprite_y = 0
     x = 34
     y = 29
+
+[[home_interiors]]
+height = 20
+number = 0
+overlays = []
+portals = []
+width = 25
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 56
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 1032
+    type = 'Bed'
+    x = 18
+    y = 8
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    type = 'Generic'
+    x = 7
+    y = 8
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 48
+    sprite_x = 0
+    sprite_y = 256
+    type = 'Generic'
+    x = 8
+    y = 13
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 568
+    type = 'Generic'
+    x = 8
+    y = 16
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 16
+    sprite_x = 64
+    sprite_y = 728
+    type = 'Generic'
+    x = 16
+    y = 8
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 48
+    sprite_width = 32
+    sprite_x = 80
+    sprite_y = 640
+    type = 'Generic'
+    x = 9
+    y = 7
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 48
+    sprite_width = 48
+    sprite_x = 0
+    sprite_y = 640
+    type = 'Generic'
+    x = 11
+    y = 7
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 160
+    sprite_y = 688
+    type = 'Generic'
+    x = 8
+    y = 16
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 568
+    type = 'Generic'
+    x = 5
+    y = 8
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 48
+    sprite_y = 688
+    type = 'Generic'
+    x = 6
+    y = 8
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 128
+    sprite_y = 688
+    type = 'Generic'
+    x = 14
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 0
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 1
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 2
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 3
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 4
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 5
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 6
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 7
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 8
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 9
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 10
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 11
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 12
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 13
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 14
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 15
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 16
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 17
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 18
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 5
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 6
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 7
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 8
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 9
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 10
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 11
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 12
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 13
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 14
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 15
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 0
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 1
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 2
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 21
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 22
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 16
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 3
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 20
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 17
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 4
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 19
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 18
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 0
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 1
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 2
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 3
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 4
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 5
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 6
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 7
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 8
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 9
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 10
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 11
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 12
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 13
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 14
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 15
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 16
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 17
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Ground'
+    sprite_height = 32
+    sprite_width = 32
+    sprite_x = 64
+    sprite_y = 496
+    x = 18
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 19
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 20
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 21
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 22
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 23
+    y = 19
+
+    [[home_interiors.tiles]]
+    asset_path = ''
+    layer = 'Ground'
+    sprite_height = 16
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    x = 24
+    y = 19
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 0
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 1
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 2
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 3
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 4
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 5
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 6
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 7
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 8
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 9
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 10
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 11
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 12
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 13
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 14
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 15
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 16
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 17
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 18
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 20
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 19
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 21
+    y = 6
+
+    [[home_interiors.walls]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png'
+    layer = 'Wall'
+    sprite_height = 48
+    sprite_width = 16
+    sprite_x = 176
+    sprite_y = 0
+    x = 22
+    y = 6

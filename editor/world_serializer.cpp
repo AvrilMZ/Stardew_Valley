@@ -182,6 +182,8 @@ toml::table mapToToml(const Map &map)
 				  mapTypeToString(portal.destinationMap) },
 				{ "destination_level",
 				  portal.destinationLevel },
+				{ "destination_cabin",
+				  portal.destinationCabin },
 				{ "destination_x", portal.destinationX },
 				{ "destination_y", portal.destinationY }
 			};
@@ -305,9 +307,11 @@ void loadMap(const toml::table &data, Map &map)
 			(*portalData)["destination_map"].value<std::string>();
 		auto destinationLevel =
 			(*portalData)["destination_level"].value<int>();
+		auto destinationCabin =
+			(*portalData)["destination_cabin"].value<int>();
 		auto destinationX = (*portalData)["destination_x"].value<int>();
 		auto destinationY = (*portalData)["destination_y"].value<int>();
-
+		// AGREGAR DESTINATION CABIN
 		if (!x || !y || !destinationMap || !destinationLevel ||
 		    !destinationX || !destinationY) {
 			throw std::runtime_error(
@@ -317,6 +321,7 @@ void loadMap(const toml::table &data, Map &map)
 				  *y,
 				  stringToMapType(*destinationMap),
 				  *destinationLevel,
+				  *destinationCabin,
 				  *destinationX,
 				  *destinationY };
 		map.addPortal(portal);
@@ -333,7 +338,16 @@ void WorldSerializer::save(World &world, const std::string &path)
 				 { "max_players", world.getMaxPlayers() } });
 	root.insert("farm", mapToToml(world.getFarm()));
 	root.insert("town", mapToToml(world.getTown()));
-	root.insert("home_interior", mapToToml(world.getHomeInterior()));
+	root.insert("home_interior",
+		    mapToToml(world.getHomeInteriorTemplate()));
+	world.generateHomeInteriors();
+	toml::array interiors;
+	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
+		toml::table interior = mapToToml(world.getHomeInterior(i));
+		interior.insert("number", i);
+		interiors.push_back(std::move(interior));
+	}
+	root.insert("home_interiors", std::move(interiors));
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
 		toml::table level = mapToToml(world.getCavernLevel(i));
@@ -375,8 +389,10 @@ World WorldSerializer::load(const std::string &path)
 	auto farm = root["farm"].as_table();
 	auto town = root["town"].as_table();
 	auto home = root["home_interior"].as_table();
+	auto homesInteriors = root["home_interiors"].as_array();
 	auto levels = root["cavern_levels"].as_array();
-	if (!farm || !town || !home || !levels) {
+	// AGREGAR HOMES INTERIOR DESPUÉS
+	if (!farm || !town || !levels) {
 		throw std::runtime_error("Faltan mapas obligatorios del mundo");
 	}
 	if (levels->size() != 10) {
@@ -385,7 +401,25 @@ World WorldSerializer::load(const std::string &path)
 	}
 	loadMap(*farm, world.getFarm());
 	loadMap(*town, world.getTown());
-	loadMap(*home, world.getHomeInterior());
+	loadMap(*home, world.getHomeInteriorTemplate());
+	world.generateHomeInteriors();
+	if (homesInteriors->size() !=
+	    static_cast<std::size_t>(world.getHomeInteriorCount())) {
+		throw std::runtime_error(
+			"La cantidad de interiores no coincide con las cabañas");
+	}
+	for (std::size_t i = 0; i < homesInteriors->size(); ++i) {
+		auto interior = (*homesInteriors)[i].as_table();
+		if (!interior) {
+			throw std::runtime_error("Nivel de caverna inválido");
+		}
+		auto number = (*interior)["number"].value<int>();
+		if (!number || *number != static_cast<int>(i)) {
+			throw std::runtime_error(
+				"Numeración de interiores inválida");
+		}
+		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)));
+	}
 	for (std::size_t i = 0; i < levels->size(); ++i) {
 		auto level = (*levels)[i].as_table();
 		if (!level) {

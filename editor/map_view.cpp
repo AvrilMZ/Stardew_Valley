@@ -75,7 +75,7 @@ void MapView::paintEvent(QPaintEvent *event)
 			const QPixmap *sprite = sheet.getSprite(tile);
 			if (sprite == nullptr) {
 				painter.fillRect(pixelX, pixelY, TILE_SIZE,
-						 TILE_SIZE, Qt::green);
+						 TILE_SIZE, Qt::black);
 				continue;
 			}
 			painter.drawPixmap(pixelX, pixelY, TILE_SIZE, TILE_SIZE,

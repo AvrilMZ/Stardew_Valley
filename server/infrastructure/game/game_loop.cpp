@@ -21,6 +21,7 @@
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
+#include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 
@@ -130,6 +131,8 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, &farm_service_);
+	MarketHandlers::register_handlers(command_handler_, market_service_,
+					  monitor);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);

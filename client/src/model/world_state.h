@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "inventory.h"
-#include "player_manager.h"
+#include "players_state.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
@@ -20,7 +20,7 @@ class WorldState {
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	std::string multiplayer_code; // "" si el código aún no se solicitó
-	PlayerManager player_manager;
+	PlayersState match_players;
 	GameTime game_time{};
 	Inventory local_inventory;
 	PlayerStats local_stats{};
@@ -51,8 +51,8 @@ class WorldState {
 	const PlayerStats &get_stats() const;
 	void update_stats(const PlayerStats &new_stats);
 
-	PlayerManager &players();
-	const PlayerManager &players() const;
+	PlayersState &players();
+	const PlayersState &players() const;
 
 	Inventory &inventory();
 	const Inventory &inventory() const;

@@ -9,12 +9,13 @@
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
 #include "SDL/sprite_factory.h"
+#include "catalogs/farmer_catalog.h"
 
 #include "HUD/hotbar_view.h"
 #include "HUD/status_view.h"
 #include "HUD/vitals_view.h"
-#include "map_view.h"
-#include "player_view.h"
+#include "entities/map_view.h"
+#include "entities/player_view.h"
 #include "render/camera.h"
 #include "render/z_renderer.h"
 
@@ -28,6 +29,7 @@ class WorldView {
 
 	TextureManager texture_manager;
 	SpriteFactory sprite_factory;
+	FarmerCatalog farmer_catalog;
 	ZRenderer z_renderer;
 	MapView map_view;
 	Camera camera;

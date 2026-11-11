@@ -10,14 +10,14 @@ void WorldState::set_multiplayer_code(const std::string &code)
 	multiplayer_code = code;
 }
 
-PlayerManager &WorldState::players()
+PlayersState &WorldState::players()
 {
-	return player_manager;
+	return match_players;
 }
 
-const PlayerManager &WorldState::players() const
+const PlayersState &WorldState::players() const
 {
-	return player_manager;
+	return match_players;
 }
 
 Inventory &WorldState::inventory()

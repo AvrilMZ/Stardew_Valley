@@ -1,5 +1,5 @@
-#ifndef __PLAYER_MANAGER_H__
-#define __PLAYER_MANAGER_H__
+#ifndef __PLAYERS_STATE_H__
+#define __PLAYERS_STATE_H__
 
 #include <cstdint>
 #include <unordered_map>
@@ -7,28 +7,28 @@
 
 #include "entities/player.h"
 
-class PlayerManager {
+// Players in the match. Identifies the local player.
+class PlayersState {
     private:
 	std::unordered_map<uint16_t, Player> players;
 	uint16_t local_id = 0;
 
-	PlayerManager(const PlayerManager &) = delete;
-	PlayerManager &operator=(const PlayerManager &) = delete;
+	PlayersState(const PlayersState &) = delete;
+	PlayersState &operator=(const PlayersState &) = delete;
 
     public:
-	PlayerManager() = default;
+	PlayersState() = default;
 
-	bool has_local() const;
 	void set_local(uint16_t id);
+	bool has_local() const;
 
 	void update(uint16_t id, int x, int y, Direction dir, bool moving);
-	void remove(uint16_t id);
 	void remove_missing(const std::vector<uint16_t> &present);
 
 	const std::unordered_map<uint16_t, Player> &get_all() const;
 	const Player &get_local() const;
 
-	~PlayerManager() = default;
+	~PlayersState() = default;
 };
 
-#endif //__PLAYER_MANAGER_H__
+#endif // __PLAYERS_STATE_H__

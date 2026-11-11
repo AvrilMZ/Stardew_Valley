@@ -6,15 +6,15 @@ target_sources(sv_client
         src/client.cpp
 
         src/model/world_state.cpp
-        src/model/player_manager.cpp
+        src/model/players_state.cpp
         src/model/inventory.cpp
 
         src/model/entities/player.cpp
 
-        src/view/world_view.cpp
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
         src/view/SDL/sprite_factory.cpp
+        src/view/catalogs/farmer_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/input/movement_controller.cpp
@@ -25,8 +25,10 @@ target_sources(sv_client
         src/net/client_sender.cpp
         src/net/client_receiver.cpp
 
-        src/view/player_view.cpp
-        src/view/map_view.cpp
+        src/view/entities/player_view.cpp
+        src/view/entities/map_view.cpp
+        src/view/world_view.cpp
+
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/status_view.cpp
         src/view/HUD/text_label.cpp
@@ -44,18 +46,22 @@ target_sources(sv_client
         src/asset_paths.h
 
         src/model/world_state.h
-        src/model/player_manager.h
+        src/model/players_state.h
         src/model/inventory.h
-
         src/model/entities/player.h
 
+        src/view/entities/player_view.h
+        src/view/entities/map_view.h
         src/view/world_view.h
+
         src/view/animation/animation.h
         src/view/SDL/window_config.h
         src/view/SDL/texture_manager.h
         src/view/SDL/sprite.h
         src/view/SDL/sprite_factory.h
         src/view/sprite_layout.h
+        src/view/sprite_sizes.h
+        src/view/catalogs/farmer_catalog.h
 
         src/controller/game_controller.h
         src/controller/input/movement_controller.h
@@ -66,8 +72,6 @@ target_sources(sv_client
         src/net/client_sender.h
         src/net/client_receiver.h
 
-        src/view/player_view.h
-        src/view/map_view.h
         src/view/HUD/hotbar_view.h
         src/view/HUD/hud_style.h
         src/view/HUD/status_view.h

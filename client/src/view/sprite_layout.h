@@ -31,6 +31,12 @@ inline int tile_to_px(int tile)
 	return tile * PX_PER_TILE;
 }
 
+// Part of a sheet taken by the TILE_PX x TILE_PX cell at (col, row).
+inline SDL2pp::Rect tile_src(int col, int row)
+{
+	return SDL2pp::Rect(col * TILE_PX, row * TILE_PX, TILE_PX, TILE_PX);
+}
+
 inline int units_to_px(int units)
 {
 	return units * PX_PER_TILE / UNITS_PER_TILE;

@@ -2,6 +2,10 @@
 
 #include "hud_style.h"
 #include "../sprite_layout.h"
+#include "../sprite_sizes.h"
+
+using SpriteSizes::SheetCell;
+namespace ItemIcons = SpriteSizes::ItemIcons;
 
 constexpr int SLOT_PX = Tiles::PX_PER_TILE; // 48
 constexpr int SLOT_SHADOW_PX = 2;
@@ -9,15 +13,24 @@ constexpr int GAP_PX = 6;
 constexpr int BOTTOM_MARGIN_PX = 10;
 constexpr int SELECTED_BORDER_PX = 3;
 
+namespace
+{
+Sprite icon(SpriteFactory &sprites, const std::string &sheet, SheetCell cell)
+{
+	return sprites.tile(sheet, cell.col, cell.row);
+}
+} // namespace
+
 // Draws the player's inventory.
 HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites,
 		       int screen_w, int screen_h)
 	: renderer(sdl_renderer)
 	, item_icons{
-		{ "shovel", sprites.tile(Sheets::TOOLS, 5, 2) },
-		{ "watering_can", sprites.tile(Sheets::TOOLS, 2, 14) },
-		{ "pickaxe", sprites.tile(Sheets::TOOLS, 5, 6) },
-		{ "sword", sprites.tile(Sheets::WEAPONS, 0, 0) },
+		{ "shovel", icon(sprites, Sheets::TOOLS, ItemIcons::SHOVEL) },
+		{ "watering_can",
+		  icon(sprites, Sheets::TOOLS, ItemIcons::WATERING_CAN) },
+		{ "pickaxe", icon(sprites, Sheets::TOOLS, ItemIcons::PICKAXE) },
+		{ "sword", icon(sprites, Sheets::WEAPONS, ItemIcons::SWORD) },
 	}
 	, screen_width(screen_w)
 	, screen_height(screen_h)

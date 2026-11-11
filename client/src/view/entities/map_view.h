@@ -3,9 +3,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "render/camera.h"
-#include "SDL/sprite.h"
-#include "SDL/sprite_factory.h"
+#include "client/src/view/render/camera.h"
+#include "client/src/view/SDL/sprite.h"
+#include "client/src/view/SDL/sprite_factory.h"
 
 // TODO: Estos valores deberían llegar desde el server
 inline constexpr int MAP_W_TILES = 32;
@@ -18,6 +18,9 @@ class MapView {
 	Sprite grass;
 
 	void draw_tile(int tx, int ty, const Camera &camera);
+
+	MapView(const MapView &) = delete;
+	MapView &operator=(const MapView &) = delete;
 
     public:
 	MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites);

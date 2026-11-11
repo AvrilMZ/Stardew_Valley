@@ -1,17 +1,15 @@
 #include "map_view.h"
 
-#include "sprite_layout.h"
+#include "client/src/view/sprite_layout.h"
+#include "client/src/view/sprite_sizes.h"
 
 using Tiles::PX_PER_TILE;
 using Tiles::tile_to_px;
 
-// Position of the grass tile in the ground sheet (column, row).
-constexpr int GRASS_COL = 2;
-constexpr int GRASS_ROW = 2;
-
 MapView::MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites)
 	: renderer(sdl_renderer)
-	, grass(sprites.tile(Sheets::GROUND, GRASS_COL, GRASS_ROW))
+	, grass(sprites.tile(Sheets::GROUND, SpriteSizes::Ground::GRASS.col,
+			     SpriteSizes::Ground::GRASS.row))
 {
 }
 

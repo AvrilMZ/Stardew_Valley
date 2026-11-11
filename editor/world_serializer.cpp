@@ -72,6 +72,37 @@ EntityType stringToEntityType(const std::string &value)
 	throw std::runtime_error("Tipo de entidad inválido");
 }
 
+std::string mapTypeToString(MapType type)
+{
+	switch (type) {
+	case MapType::Farm:
+		return "Farm";
+	case MapType::Town:
+		return "Town";
+	case MapType::HomeInterior:
+		return "HomeInterior";
+	case MapType::Cavern:
+		return "Cavern";
+	}
+	throw std::runtime_error("Tipo de mapa inválido");
+}
+MapType stringToMapType(const std::string &value)
+{
+	if (value == "Farm") {
+		return MapType::Farm;
+	}
+	if (value == "Town") {
+		return MapType::Town;
+	}
+	if (value == "HomeInterior") {
+		return MapType::HomeInterior;
+	}
+	if (value == "Cavern") {
+		return MapType::Cavern;
+	}
+	throw std::runtime_error("Tipo de mapa desconocido");
+}
+
 toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
@@ -139,12 +170,29 @@ toml::table mapToToml(const Map &map)
 		entityData.insert("type", entityTypeToString(entity.type));
 		entities.push_back(std::move(entityData));
 	}
+	const auto &mapPortals = map.getPortals();
+	toml::array portals;
+	std::transform(
+		mapPortals.begin(), mapPortals.end(),
+		std::back_inserter(portals), [](const MapPortal &portal) {
+			return toml::table{
+				{ "x", portal.x },
+				{ "y", portal.y },
+				{ "destination_map",
+				  mapTypeToString(portal.destinationMap) },
+				{ "destination_level",
+				  portal.destinationLevel },
+				{ "destination_x", portal.destinationX },
+				{ "destination_y", portal.destinationY }
+			};
+		});
 	return toml::table{ { "width", map.getWidth() },
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
 			    { "overlays", std::move(overlays) },
 			    { "walls", std::move(walls) },
-			    { "entities", std::move(entities) } };
+			    { "entities", std::move(entities) },
+			    { "portals", std::move(portals) } };
 }
 
 void loadMap(const toml::table &data, Map &map)
@@ -156,6 +204,7 @@ void loadMap(const toml::table &data, Map &map)
 		throw std::runtime_error(
 			"Las dimensiones del mapa no coinciden");
 	}
+	map.clearPortals();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {
@@ -241,6 +290,37 @@ void loadMap(const toml::table &data, Map &map)
 		EntityType entityType = stringToEntityType(*type);
 		map.addEntity(*x, *y, tile, entityType);
 	}
+	auto portals = data["portals"].as_array();
+	if (!portals) {
+		throw std::runtime_error("Faltan los portales en el mapa");
+	}
+	for (const auto &node : *portals) {
+		auto portalData = node.as_table();
+		if (!portalData) {
+			throw std::runtime_error("Formato de portal inválido");
+		}
+		auto x = (*portalData)["x"].value<int>();
+		auto y = (*portalData)["y"].value<int>();
+		auto destinationMap =
+			(*portalData)["destination_map"].value<std::string>();
+		auto destinationLevel =
+			(*portalData)["destination_level"].value<int>();
+		auto destinationX = (*portalData)["destination_x"].value<int>();
+		auto destinationY = (*portalData)["destination_y"].value<int>();
+
+		if (!x || !y || !destinationMap || !destinationLevel ||
+		    !destinationX || !destinationY) {
+			throw std::runtime_error(
+				"Hay un portal con datos incompletos");
+		}
+		MapPortal portal{ *x,
+				  *y,
+				  stringToMapType(*destinationMap),
+				  *destinationLevel,
+				  *destinationX,
+				  *destinationY };
+		map.addPortal(portal);
+	}
 }
 }
 
@@ -288,7 +368,7 @@ World WorldSerializer::load(const std::string &path)
 	auto version = (*worldData)["version"].value<int>();
 	auto maxPlayers = (*worldData)["max_players"].value<int>();
 	if (!name || name->empty() || !version || *version != 1 ||
-	    !maxPlayers || maxPlayers < 0) {
+	    !maxPlayers || *maxPlayers < 0) {
 		throw std::runtime_error("Nombre o versión de mundo inválidos");
 	}
 	World world(*name);
@@ -322,5 +402,6 @@ World WorldSerializer::load(const std::string &path)
 		throw std::runtime_error(
 			"La cantidad máxima de jugadores no coincide con la cantidad de cabañas");
 	}
+	world.configurePortals();
 	return world;
 }

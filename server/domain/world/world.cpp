@@ -168,6 +168,14 @@ player::Player *World::add_player(const core::PlayerId id,
 		return existing;
 	}
 
+	if (player::Player *existing = find_disconnected_player(id)) {
+		auto it = disconnected_players_.find(id);
+		connected_players_.emplace(id, std::move(it->second));
+		disconnected_players_.erase(id);
+		move_accumulators_[id] = 0.0;
+		return existing;
+	}
+
 	assign_available_bed(id);
 	assign_available_cabin(id);
 
@@ -179,48 +187,54 @@ player::Player *World::add_player(const core::PlayerId id,
 	std::unique_ptr<player::Player> new_player =
 		std::make_unique<player::Player>(id, name, *spawn);
 	player::Player *raw = new_player.get();
-	players_[id] = std::move(new_player);
+	connected_players_[id] = std::move(new_player);
 	move_accumulators_[id] = 0.0;
 	return raw;
 }
 
 void World::remove_player(const core::PlayerId id)
 {
-	players_.erase(id);
-	move_accumulators_.erase(id);
+	if (player::Player *existing = find_player(id)) {
+		auto it = connected_players_.find(id);
+		disconnected_players_.emplace(id, std::move(it->second));
+		connected_players_.erase(id);
+		existing->set_moving(false);
+		move_accumulators_.erase(id);
+	}
 }
 
 player::Player *World::find_player(const core::PlayerId id) noexcept
 {
 	if (const std::unordered_map<core::PlayerId,
 				     std::unique_ptr<player::Player> >::iterator
-		    it = players_.find(id);
-	    it != players_.end()) {
+		    it = connected_players_.find(id);
+	    it != connected_players_.end()) {
 		return it->second.get();
 	}
 	return nullptr;
 }
 
-const player::Player *World::find_player(const core::PlayerId id) const noexcept
+player::Player *World::find_disconnected_player(core::PlayerId id) noexcept
 {
 	if (const std::unordered_map<
 		    core::PlayerId,
 		    std::unique_ptr<player::Player> >::const_iterator it =
-		    players_.find(id);
-	    it != players_.end()) {
+		    disconnected_players_.find(id);
+	    it != disconnected_players_.end()) {
 		return it->second.get();
 	}
 	return nullptr;
 }
 
-std::vector<player::Player *> World::all_players()
+std::vector<player::Player *> World::all_connected_players()
 {
 	std::vector<player::Player *> result;
-	result.reserve(players_.size());
+	result.reserve(connected_players_.size());
 	for (const std::unordered_map<
 		     core::PlayerId,
 		     std::unique_ptr<player::Player> >::value_type &entry :
-	     players_) {
+	     connected_players_) {
+		// cppcheck-suppress useStlAlgorithm
 		result.push_back(entry.second.get());
 	}
 	return result;
@@ -228,8 +242,8 @@ std::vector<player::Player *> World::all_players()
 
 decoration::Bed *World::find_bed(const core::PlayerId id) noexcept
 {
-	for (auto &[map_id, map] : maps_) {
-		if (auto *bed = map->find_bed(id)) {
+	for (auto &map : maps_) {
+		if (auto *bed = map.second->find_bed(id)) {
 			return bed;
 		}
 	}
@@ -238,8 +252,8 @@ decoration::Bed *World::find_bed(const core::PlayerId id) noexcept
 
 const decoration::Bed *World::find_bed(const core::PlayerId id) const noexcept
 {
-	for (const auto &[map_id, map] : maps_) {
-		if (const auto *bed = map->find_bed(id)) {
+	for (auto &entry : maps_) {
+		if (auto *bed = entry.second->find_bed(id)) {
 			return bed;
 		}
 	}
@@ -347,7 +361,8 @@ void World::update(const std::chrono::duration<double> dt)
 		return;
 	}
 
-	for (auto &[id, player_ptr] : players_) {
+	// cppcheck-suppress unassignedVariable
+	for (auto &[id, player_ptr] : connected_players_) {
 		auto *current_player = player_ptr.get();
 		auto &accumulator = move_accumulators_[id];
 		const auto &movement = current_player->get_movement();

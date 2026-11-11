@@ -120,8 +120,8 @@ TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
 }
 
-// Comprueba que un jugador que regresa use el punto de aparición de su cama asignada.
-TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
+// Comprueba que un jugador que regresa use el punto de aparición.
+TEST(PlayerManagerTest, KeepsPlayerStateAfterRejoin)
 {
 	domain::world::World world{ 4.0 };
 	world.add_map(make_farm());
@@ -131,29 +131,25 @@ TEST(PlayerManagerTest, UsesAssignedBedAsSpawnAfterRejoin)
 	PlayerManager players{ world, initializer };
 
 	const core::PlayerId player_id{ 1 };
-	(void)players.add(player_id, "Player");
-	auto *farm = world.find_map(core::MapId{ 0 });
-	ASSERT_NE(farm, nullptr);
-	ASSERT_EQ(farm->placeable_count(), 0U);
-
-	const core::PlaceableId bed_id{ 1 };
-	const math::Coordinate bed_spawn{ 4, 4 };
-	ASSERT_TRUE(
-		farm->add_placeable(std::make_unique<domain::decoration::Bed>(
-			bed_id, BED,
-			domain::world::MapPosition{ farm->get_id(), bed_spawn },
-			bed_spawn)));
-	ASSERT_TRUE(farm->assign_bed(player_id, bed_id));
+	auto &original = players.add(player_id, "Player");
+	const auto gold = original.get_gold();
+	const auto position = original.get_position();
 
 	players.remove(player_id);
+
+	// Desconectado: no está entre los jugadores en juego
+	EXPECT_EQ(players.find(player_id), nullptr);
+	EXPECT_TRUE(players.all().empty());
+
 	auto &player = players.add(player_id, "Player");
 
-	EXPECT_EQ(player.get_position().map_id, farm->get_id());
-	EXPECT_EQ(player.get_position().coordinate.x, bed_spawn.x);
-	EXPECT_EQ(player.get_position().coordinate.y, bed_spawn.y);
-	EXPECT_EQ(farm->placeable_count(), 1U);
+	// Es el mismo jugador, con el mismo estado
+	EXPECT_EQ(&player, &original);
+	EXPECT_EQ(player.get_gold(), gold);
+	EXPECT_EQ(player.get_position().map_id, position.map_id);
+	EXPECT_EQ(player.get_position().coordinate.x, position.coordinate.x);
+	EXPECT_EQ(player.get_position().coordinate.y, position.coordinate.y);
 	EXPECT_EQ(player.get_inventory().count(PICKAXE), 1);
-	ASSERT_NE(farm->find_bed(player.get_id()), nullptr);
 }
 
 // Comprueba que el alta falle si ningún mapa ofrece una posición de aparición válida.

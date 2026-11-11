@@ -14,14 +14,13 @@ namespace infrastructure::net
 {
 
 ClientHandler::ClientHandler(
-	Socket &&skt, core::PlayerId client_id,
-	infrastructure::game::MatchesMonitor &matches_monitor)
+	Socket &&skt, infrastructure::game::MatchesMonitor &matches_monitor,
+	infrastructure::lobby::UsersMonitor &users_monitor)
 	: socket(std::move(skt))
-	, client_id(client_id)
 	, protocol(socket)
 	, server_messages()
-	, lobby(matches_monitor, PlayerHandle{ client_id, server_messages })
-	, receiver(client_id, protocol, lobby)
+	, lobby(matches_monitor, users_monitor, PlayerHandle{ server_messages })
+	, receiver(protocol, lobby)
 	, sender(protocol, server_messages)
 {
 }
@@ -35,11 +34,6 @@ void ClientHandler::start()
 bool ClientHandler::is_dead() const
 {
 	return !receiver.is_alive() || !sender.is_alive();
-}
-
-core::PlayerId ClientHandler::get_client_id() const
-{
-	return client_id;
 }
 
 ClientHandler::~ClientHandler()

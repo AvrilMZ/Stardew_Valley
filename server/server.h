@@ -4,6 +4,7 @@
 #include "server/application/farming/crop_registry.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/game/matches_monitor.h"
+#include "server/infrastructure/lobby/users_monitor.h"
 #include "server/infrastructure/network/acceptor.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/config/game_data.h"
@@ -14,6 +15,7 @@ class Server {
 	application::item::ItemRegistry items;
 	application::farming::CropRegistry crops;
 	infrastructure::game::MatchesMonitor matches_monitor;
+	infrastructure::lobby::UsersMonitor users_monitor;
 	infrastructure::net::Acceptor acceptor;
 
     public:

@@ -1,12 +1,16 @@
 #ifndef MATCH_H
 #define MATCH_H
 
+#include <string>
+#include <unordered_map>
+
 #include "common/queue.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
 #include "server/infrastructure/game/match_info.h"
+#include "server/infrastructure/game/match_member.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/domain/world/world.h"
 #include "server/domain/config/game_config.h"
@@ -18,8 +22,10 @@ namespace infrastructure::game
 class Match {
     private:
 	MatchInfo info;
-	uint32_t players_counter = 0;
+	std::unordered_map<std::string, MatchMember> members;
+	// todos los jugadores
 	infrastructure::net::ClientsMonitor clients_monitor;
+	// jugadores conectados
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
 	application::player::PlayerManager players;
@@ -46,9 +52,16 @@ class Match {
 	// Funciones llamadas sólo con mutex por el monitor de partidas
 	void set_multiplayer_mode();
 
-	uint32_t players_count() const;
+	size_t members_count() const;
 
-	void increment_players_counter();
+	bool is_member(const std::string &username) const;
+
+	core::PlayerId add_member(const std::string &username);
+
+	/**
+	 * @brief Devuelve el id de un miembro existente de la partida.
+	 */
+	core::PlayerId member_id(const std::string &username) const;
 };
 
 } // namespace infrastructure::game

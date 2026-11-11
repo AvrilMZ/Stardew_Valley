@@ -8,6 +8,7 @@
 #include "server_receiver.h"
 #include "server_sender.h"
 #include "server/infrastructure/lobby/lobby_handler.h"
+#include "server/infrastructure/lobby/users_monitor.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/network/server_protocol.h"
 
@@ -21,7 +22,6 @@ class ClientHandler {
 
     private:
 	Socket socket;
-	core::PlayerId client_id;
 	ServerProtocol protocol;
 	Queue<std::shared_ptr<ServerMsg> > server_messages;
 	LobbyHandler lobby;
@@ -29,14 +29,13 @@ class ClientHandler {
 	ServerSender sender;
 
     public:
-	ClientHandler(Socket &&skt, core::PlayerId client_id,
-		      infrastructure::game::MatchesMonitor &matches_monitor);
+	ClientHandler(Socket &&skt,
+		      infrastructure::game::MatchesMonitor &matches_monitor,
+		      infrastructure::lobby::UsersMonitor &users_monitor);
 
 	void start();
 
 	bool is_dead() const;
-
-	core::PlayerId get_client_id() const;
 
 	~ClientHandler();
 

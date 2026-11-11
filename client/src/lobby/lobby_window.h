@@ -11,7 +11,7 @@
 #include <QString>
 #include <string>
 
-#include "game_mode.h"
+#include "lobby_action.h"
 #include "customize_window.h"
 #include "settings_window.h"
 #include "games_window.h"
@@ -38,7 +38,7 @@ class LobbyWindow : public QMainWindow {
 	QPushButton *exitButton;
 
 	QString username;
-	GameMode selectedMode = GameMode::NONE;
+	LobbyAction selectedAction = LobbyAction::NONE;
 	CharacterAppearance selectedAppearance;
 	PlayerAppearance playerAppearances;
 
@@ -112,9 +112,9 @@ class LobbyWindow : public QMainWindow {
 	std::string getUsername() const;
 
 	/*
-    * Devuelve el modo de juego seleccionado
+    * Devuelve la acción seleccionada en el lobby (crear partida o unirse)
     */
-	GameMode getSelectedMode() const;
+	LobbyAction getSelectedAction() const;
 
 	/*
 	* Devuelve la apariencia del jugador con sus 4 direcciones

@@ -182,12 +182,16 @@ void GameLoop::process_requests()
 	while (match_requests.try_pop(request)) {
 		switch (request.type) {
 		case application::ClientRequest::Type::Connected: {
-			const Player &player = players_.add(
+			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				"pepe"); // FIXME: cambiar nombre
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));
+			// Jugador nuevo o existente que retoma la partida
+			// necesitan recibir stats e inventario.
+			player.set_stats_changed(true);
+			player.get_inventory().set_changed(true);
 			send_map_to_new_player(player);
 			break;
 		}

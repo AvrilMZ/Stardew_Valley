@@ -161,7 +161,7 @@ bool LobbyWindow::askUsername()
 
 void LobbyWindow::createGame()
 {
-	selectedMode = GameMode::SINGLEPLAYER;
+	selectedAction = LobbyAction::CREATE_MATCH;
 	stopLobbyMusic();
 	close();
 	QApplication::quit();
@@ -169,7 +169,7 @@ void LobbyWindow::createGame()
 
 void LobbyWindow::joinGame(int gameIndex)
 {
-	selectedMode = GameMode::MULTIPLAYER;
+	selectedAction = LobbyAction::JOIN_MATCH;
 	(void)gameIndex;
 	stopLobbyMusic();
 	close();
@@ -265,9 +265,9 @@ void LobbyWindow::setupMainScreen()
 	connect(exitButton, &QPushButton::clicked, this, &LobbyWindow::close);
 }
 
-GameMode LobbyWindow::getSelectedMode() const
+LobbyAction LobbyWindow::getSelectedAction() const
 {
-	return selectedMode;
+	return selectedAction;
 }
 
 std::string LobbyWindow::getUsername() const

@@ -14,7 +14,6 @@ class ServerReceiver : public Thread {
     private:
 	using ClientMsg = ServerProtocol::ClientMsg;
 
-	core::PlayerId client_id;
 	ServerProtocol &protocol;
 	infrastructure::lobby::LobbyHandler &lobby;
 	infrastructure::game::MatchHandle match;
@@ -22,7 +21,7 @@ class ServerReceiver : public Thread {
 	void wait_for_match();
 
     public:
-	ServerReceiver(core::PlayerId client_id, ServerProtocol &protocol,
+	ServerReceiver(ServerProtocol &protocol,
 		       infrastructure::lobby::LobbyHandler &lobby);
 
 	void run() override;

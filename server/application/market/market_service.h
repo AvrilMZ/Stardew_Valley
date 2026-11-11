@@ -13,6 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "server/application/market/trade_status.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/core/types.h"
@@ -40,7 +41,7 @@ struct StockEntry {
  * @brief Resultado de una operación de compra o venta.
  */
 struct TradeResult {
-	bool success{ false };
+	TradeStatus status{ TradeStatus::ERROR };
 	std::uint16_t quantity{ 0 };
 	std::int32_t total{ 0 };
 };

@@ -21,6 +21,7 @@
 
 using application::item::ItemRegistry;
 using application::market::MarketService;
+using application::market::TradeStatus;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::market::CatalogRotation;
@@ -188,7 +189,7 @@ TEST(MarketServiceTest, BuysAnimalsFromMarnie)
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 
-	EXPECT_TRUE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::OK);
 	EXPECT_EQ(result.quantity, 1);
 	EXPECT_EQ(result.total, 80);
 	EXPECT_EQ(fixture.get_player().get_gold(), 920);
@@ -219,7 +220,7 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutEnoughGold)
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_ENOUGH_GOLD);
 	EXPECT_EQ(fixture.get_player().get_gold(), 10);
 	EXPECT_EQ(fixture.get_player().get_inventory().count(COW), 0);
 }
@@ -241,7 +242,7 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutInventorySpace)
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::INVENTORY_FULL);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 	EXPECT_EQ(inventory.count(COW), 0);
 }
@@ -254,7 +255,7 @@ TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotSell)
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COAL);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_SOLD);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 }
 
@@ -272,7 +273,7 @@ TEST(MarketServiceTest, SellsMineralsToClintUsingSlotQuality)
 	const application::market::TradeResult result =
 		fixture.service().sell(PLAYER_ID, "clint", 0, 2);
 
-	EXPECT_TRUE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::OK);
 	// 5 de venta base * 2.0 (excelente) = 10 por unidad.
 	EXPECT_EQ(result.total, 20);
 	EXPECT_EQ(fixture.get_player().get_gold(), 120);
@@ -291,7 +292,7 @@ TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotBuy)
 	const application::market::TradeResult result =
 		fixture.service().sell(PLAYER_ID, "clint", 0, 1);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
 	EXPECT_EQ(inventory.count(COW), 1);
 }
 
@@ -308,7 +309,7 @@ TEST(MarketServiceTest, RejectsSellingMoreThanTheSlotContains)
 	const application::market::TradeResult result =
 		fixture.service().sell(PLAYER_ID, "clint", 0, 2);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_ENOUGH_ITEMS);
 	EXPECT_EQ(inventory.count(COAL), 1);
 }
 
@@ -320,7 +321,7 @@ TEST(MarketServiceTest, RejectsInvalidInventorySlots)
 	const application::market::TradeResult result =
 		fixture.service().sell(PLAYER_ID, "clint", 99, 1);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::ERROR);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 }
 
@@ -336,7 +337,7 @@ TEST(MarketServiceTest, RejectsNonSellableItems)
 	const application::market::TradeResult result =
 		fixture.service().sell(PLAYER_ID, "pierre", 0, 1);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_SELLABLE);
 	EXPECT_EQ(inventory.count(BED), 1);
 }
 
@@ -353,13 +354,13 @@ TEST(MarketServiceTest, PierreTradesCropsAndSeeds)
 
 	const application::market::TradeResult sale =
 		fixture.service().sell(PLAYER_ID, "pierre", 0, 1);
-	EXPECT_TRUE(sale.success);
+	EXPECT_EQ(sale.status, TradeStatus::OK);
 	EXPECT_EQ(sale.total, 12);
 	EXPECT_EQ(fixture.get_player().get_gold(), 42);
 
 	const application::market::TradeResult purchase =
 		fixture.service().buy(PLAYER_ID, "pierre", STRAWBERRY_SEED, 2);
-	EXPECT_TRUE(purchase.success);
+	EXPECT_EQ(purchase.status, TradeStatus::OK);
 	EXPECT_EQ(purchase.total, 30);
 	EXPECT_EQ(fixture.get_player().get_gold(), 12);
 	EXPECT_EQ(inventory.count(STRAWBERRY_SEED), 2);
@@ -395,7 +396,7 @@ TEST(MarketServiceTest, RejectsItemsOutsideTheDailyRotation)
 	const application::market::TradeResult result = fixture.service().buy(
 		PLAYER_ID, "robin", core::ItemId{ "decor_5" });
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::NOT_SOLD);
 }
 
 // Comprueba que, si el NPC existe, el jugador deba estar cerca para comerciar.
@@ -411,13 +412,13 @@ TEST(MarketServiceTest, RequiresProximityWhenNpcExists)
 
 	const application::market::TradeResult far =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
-	EXPECT_FALSE(far.success);
+	EXPECT_EQ(far.status, TradeStatus::TOO_FAR);
 	EXPECT_EQ(player.get_gold(), 1000);
 
 	player.set_position(domain::world::MapPosition{ TOWN_ID, { 5, 5 } });
 	const application::market::TradeResult near =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
-	EXPECT_TRUE(near.success);
+	EXPECT_EQ(near.status, TradeStatus::OK);
 	EXPECT_EQ(player.get_gold(), 920);
 }
 
@@ -460,11 +461,11 @@ TEST(MarketServiceTest, RejectsUnknownVendorsAndPlayers)
 
 	const application::market::TradeResult unknown_vendor =
 		fixture.service().buy(PLAYER_ID, "missing", COW);
-	EXPECT_FALSE(unknown_vendor.success);
+	EXPECT_EQ(unknown_vendor.status, TradeStatus::ERROR);
 
 	const application::market::TradeResult unknown_player =
 		fixture.service().buy(core::PlayerId{ 42 }, "marnie", COW);
-	EXPECT_FALSE(unknown_player.success);
+	EXPECT_EQ(unknown_player.status, TradeStatus::ERROR);
 }
 
 // Comprueba que una cantidad cero no modifique nada.
@@ -475,6 +476,6 @@ TEST(MarketServiceTest, RejectsZeroQuantity)
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW, 0);
 
-	EXPECT_FALSE(result.success);
+	EXPECT_EQ(result.status, TradeStatus::INVALID_QUANTITY);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 }

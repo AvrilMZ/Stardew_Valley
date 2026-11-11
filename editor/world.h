@@ -19,6 +19,26 @@ class World {
 	Map homeInterior;
 	std::vector<Map> cavernLevels;
 
+	/*
+	* Configuramos las conexiones entre la granja y el pueblo
+	*/
+	void configureFarmTownPortals();
+
+	/*
+	* Configuramos las conexiones entre los mapas interiores y la granja
+	*/
+	void configureCabinPortals();
+
+	/*
+	* Configuramos las conexiones entre la granja y el inicio de las cavernas
+	*/
+	void configureFarmCavernPortals();
+
+	/*
+	* Conecto los niveles de las cavernas
+	*/
+	void configureCavernsLevelsPortals();
+
     public:
 	/*
     * Creamos el mundo del juego con el nombre 'name'
@@ -64,6 +84,11 @@ class World {
 	* Obtiene la cantidad máxima de jugadores que pueden entrar al mundo
 	*/
 	int getMaxPlayers() const;
+
+	/*
+    * Configura las conexiones entre los mapas del mundo.
+    */
+	void configurePortals();
 };
 
 #endif // EDITOR_WORLD_H

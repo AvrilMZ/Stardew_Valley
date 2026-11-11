@@ -1,5 +1,5 @@
-file(GLOB CPP_SRC
-	"*.cpp"
+file(GLOB_RECURSE CPP_SRC CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
 )
 
 target_sources(sv_tests
@@ -14,16 +14,19 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
+		${CMAKE_SOURCE_DIR}/server/application/market/market_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_manager.cpp
 		${CMAKE_SOURCE_DIR}/server/application/time/time_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/crop.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/quality_utils.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory_slot.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/market/vendor.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp

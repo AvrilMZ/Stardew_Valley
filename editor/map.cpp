@@ -137,6 +137,32 @@ bool Map::removeEntity(int x, int y)
 	return true;
 }
 
+bool Map::hasPortalAt(int x, int y) const
+{
+	return getPortalAt(x, y) != nullptr;
+}
+
+void Map::addPortal(MapPortal portal)
+{
+	validPos(portal.x, portal.y);
+	removePortal(portal.x, portal.y);
+	portals.push_back(portal);
+}
+
+bool Map::removePortal(int x, int y)
+{
+	validPos(x, y);
+	auto it = std::find_if(portals.begin(), portals.end(),
+			       [x, y](const MapPortal &portal) {
+				       return portal.x == x && portal.y == y;
+			       });
+	if (it == portals.end()) {
+		return false;
+	}
+	portals.erase(it);
+	return true;
+}
+
 const std::vector<MapEntity> &Map::getWalls() const
 {
 	return walls;
@@ -145,6 +171,29 @@ const std::vector<MapEntity> &Map::getWalls() const
 const std::vector<MapEntity> &Map::getEntities() const
 {
 	return entities;
+}
+
+const std::vector<MapPortal> &Map::getPortals() const
+{
+	return portals;
+}
+
+const MapPortal *Map::getPortalAt(int x, int y) const
+{
+	validPos(x, y);
+	auto it = std::find_if(portals.begin(), portals.end(),
+			       [x, y](const MapPortal &portal) {
+				       return portal.x == x && portal.y == y;
+			       });
+	if (it == portals.end()) {
+		return nullptr;
+	}
+	return &(*it);
+}
+
+void Map::clearPortals()
+{
+	portals.clear();
 }
 
 int Map::getCabinCount() const

@@ -176,6 +176,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			    config.prices.animal_products);
 		load_prices(*prices, "animals", config.prices.animals);
 		load_prices(*prices, "seeds", config.prices.seeds);
+		load_prices(*prices, "decorations",
+			    config.prices.decorations);
 	}
 
 	if (const toml::table *enemies = root["enemies"].as_table()) {

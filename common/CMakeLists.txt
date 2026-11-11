@@ -10,6 +10,7 @@ target_sources(sv_common
         protocol/client/message/msg_select_slot.cpp
         protocol/client/message/lobby/msg_create_match.cpp
         protocol/client/message/lobby/msg_join_match.cpp
+        protocol/client/message/lobby/msg_login.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_map_layout.cpp
@@ -20,11 +21,13 @@ target_sources(sv_common
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
+        protocol/server/message/lobby/msg_login_result.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
         socket.cpp
         constant_rate_loop.cpp
+        string_utils.cpp
 
 	PUBLIC
         protocol/protocol_helpers.h
@@ -43,7 +46,9 @@ target_sources(sv_common
         protocol/client/message/msg_use_item.h
         protocol/client/message/lobby/msg_create_match.h
         protocol/client/message/lobby/msg_join_match.h
+        protocol/client/message/lobby/msg_login.h
         protocol/client/message/lobby/msg_list_matches.h
+        protocol/server/message/lobby/msg_login_result.h
         protocol/server/message/message.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_map_layout.h
@@ -62,4 +67,5 @@ target_sources(sv_common
         socket.h
         thread.h
         constant_rate_loop.h
+        string_utils.h
 )

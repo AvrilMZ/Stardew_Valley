@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace domain::world
@@ -44,6 +45,11 @@ struct MapElement {
 	 * contiene el elemento y su posición.
 	 */
 	std::optional<MapPosition> target{};
+
+	/**
+	 * @brief Identificador lógico del NPC.
+	 */
+	std::optional<std::string> npc_id{};
 
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "server/domain/item/item.h"
+#include "server/domain/market/vendor.h"
 
 namespace domain::config
 {
@@ -51,6 +52,7 @@ struct GameData {
 	std::vector<core::ItemId> starting_items;
 	std::vector<Crop> crops;
 	std::vector<Animal> animals;
+	std::vector<domain::market::Vendor> vendors;
 };
 } // namespace domain::config
 

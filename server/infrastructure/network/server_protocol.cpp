@@ -21,6 +21,7 @@
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -35,6 +36,7 @@ using Protocol::Client::Message::UseItem;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
+using Protocol::Client::Message::Lobby::Login;
 
 namespace infrastructure::net
 {
@@ -43,6 +45,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
 		  // Lobby
+		  { ClientOpcode::LOGIN, Login::deserialize },
 		  { ClientOpcode::CREATE_MATCH, CreateMatch::deserialize },
 		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
 		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },
@@ -58,6 +61,9 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::USE_ITEM, UseItem::deserialize },
 		  { ClientOpcode::MULTIPLAYER_CODE,
 		    RequestMultiplayerCode::deserialize },
+		  // { ClientOpcode::SELL_TO_NPC, SellToNpc::deserialize },
+		  // { ClientOpcode::BUY_FROM_NPC, BuyFromNpc::deserialize },
+		  // { ClientOpcode::STOCK_FROM_NPC, StockFromNpc::deserialize },
 		  // ...
 	  })
 {

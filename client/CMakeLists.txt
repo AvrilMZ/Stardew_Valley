@@ -40,7 +40,10 @@ target_sources(sv_client
         src/lobby/lobby_window.cpp
         src/lobby/customize_window.cpp
         src/lobby/settings_window.cpp
+        src/lobby/games_window.cpp
         src/lobby/resources.qrc
+        src/lobby/character/character_options.cpp
+        src/lobby/character/character_render.cpp
 
 	PUBLIC
         src/client.h
@@ -86,6 +89,10 @@ target_sources(sv_client
         src/lobby/lobby_window.h
         src/lobby/customize_window.h
         src/lobby/settings_window.h
+        src/lobby/games_window.h
+        src/lobby/character/character_options.h
+        src/lobby/character/character_render.h
+        src/lobby/character/utils.h
 )
 
 target_link_libraries(sv_client

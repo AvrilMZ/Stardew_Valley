@@ -325,6 +325,108 @@ TomlWorldLoader::parse_entity_type(const std::string_view value,
 	     "tipo de entidad desconocido '" + std::string{ value } + "'");
 }
 
+core::MapId TomlWorldLoader::resolve_portal_target(
+	const std::string_view destination_map, const int destination_level,
+	const std::unordered_map<std::string, core::MapId> &map_ids,
+	const std::string &path, const std::string_view context) const
+{
+	const std::string normalized = to_lower(destination_map);
+
+	std::string key;
+	if (normalized == "farm") {
+		key = "farm";
+	} else if (normalized == "town") {
+		key = "town";
+	} else if (normalized == "homeinterior" ||
+		   normalized == "home_interior" ||
+		   normalized == "home interior" || normalized == "home") {
+		if (destination_level > 0) {
+			key = "home_interior_" +
+			      std::to_string(destination_level);
+		} else if (map_ids.contains("home_interior")) {
+			key = "home_interior";
+		} else {
+			// TODO: Cambiar a multiples interiores
+			key = "home_interior_1";
+		}
+	} else if (normalized == "cavern" || normalized == "caverna" ||
+		   normalized == "cave") {
+		key = "cavern_" + std::to_string(destination_level > 0 ?
+							 destination_level :
+							 1);
+	} else {
+		key = normalized;
+	}
+
+	const auto found = map_ids.find(key);
+	if (found == map_ids.end()) {
+		fail(path, context,
+		     "mapa destino desconocido '" +
+			     std::string{ destination_map } + "'");
+	}
+	return found->second;
+}
+
+void TomlWorldLoader::parse_portals(
+	const toml::table &table, const std::string &path,
+	const std::string_view context,
+	const std::unordered_map<std::string, core::MapId> &map_ids,
+	domain::world::Map &map) const
+{
+	const toml::node *node = table.get("portals");
+	if (node == nullptr) {
+		return;
+	}
+
+	const toml::array *portals = node->as_array();
+	if (portals == nullptr) {
+		fail(path, context, "'portals' debe ser un arreglo");
+	}
+
+	for (std::size_t index = 0; index < portals->size(); ++index) {
+		const std::string portal_context = std::string{ context } +
+						   ".portals[" +
+						   std::to_string(index) + "]";
+		const toml::table *portal_data = (*portals)[index].as_table();
+		if (portal_data == nullptr) {
+			fail(path, portal_context, "debe ser una tabla");
+		}
+
+		const math::Coordinate position{
+			require_int(*portal_data, "x", path, portal_context),
+			require_int(*portal_data, "y", path, portal_context),
+		};
+		const std::string destination_map = require_string(
+			*portal_data, "destination_map", path, portal_context);
+		const int destination_level =
+			optional_int(*portal_data, "destination_level", path,
+				     portal_context, -1);
+		const int destination_x = require_int(
+			*portal_data, "destination_x", path, portal_context);
+		const int destination_y = require_int(
+			*portal_data, "destination_y", path, portal_context);
+
+		const core::MapId target_map = resolve_portal_target(
+			destination_map, destination_level, map_ids, path,
+			portal_context);
+
+		map.add_element(domain::world::MapElement{
+			.type = domain::world::MapElementType::Portal,
+			.position = position,
+			.tile = domain::world::Tile{},
+			.collidable = false,
+			.target =
+				domain::world::MapPosition{
+					.map_id = target_map,
+					.coordinate =
+						math::Coordinate{
+							destination_x,
+							destination_y },
+				},
+		});
+	}
+}
+
 bool TomlWorldLoader::is_collidable(
 	const domain::world::MapElementType type) const noexcept
 {
@@ -467,6 +569,25 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		const domain::world::MapElementType element_type =
 			parse_entity_type(type_name, path, context);
 
+		std::optional<std::string> npc_id;
+		if (element_type == domain::world::MapElementType::Npc) {
+			for (const std::string_view key : { "npc_id", "id" }) {
+				const toml::node *node = entity_data->get(key);
+				if (node == nullptr) {
+					continue;
+				}
+				const std::optional<std::string> value =
+					node->value<std::string>();
+				if (!value || value->empty()) {
+					fail(path, context,
+					     "'" + std::string{ key } +
+						     "' debe ser una cadena no vacía");
+				}
+				npc_id = *value;
+				break;
+			}
+		}
+
 		std::optional<domain::world::MapPosition> target;
 		if (element_type == domain::world::MapElementType::Portal) {
 			const std::string target_map = require_string(
@@ -497,6 +618,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			.tile = parsed.tile,
 			.collidable = is_collidable(element_type),
 			.target = target,
+			.npc_id = std::move(npc_id),
 		};
 		if (element_type == domain::world::MapElementType::Bed) {
 			pending_beds.push_back(PendingBed{
@@ -504,6 +626,8 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		}
 		map->add_element(std::move(element));
 	}
+
+	parse_portals(table, path, spec.context, map_ids, *map);
 
 	for (const PendingBed &pending : pending_beds) {
 		const std::optional<math::Coordinate> spawn =

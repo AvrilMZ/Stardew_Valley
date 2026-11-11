@@ -21,6 +21,7 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	     const application::item::ItemRegistry &items,
 	     const application::farming::CropRegistry &crops)
 	: info(info)
+	, members()
 	, clients_monitor()
 	, world(config.player.move_speed_tiles_per_second)
 	, initializer(items, game_data.starting_items,
@@ -33,7 +34,7 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
 	, loop(info.id, clients_monitor, world, players, items, crops,
-	       config.time.game_minutes_per_real_second(),
+	       game_data.vendors, config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
 	setup_world(config);
@@ -66,14 +67,30 @@ void Match::set_multiplayer_mode()
 	info.mode = MatchMode::MULTIPLAYER;
 }
 
-uint32_t Match::players_count() const
+size_t Match::members_count() const
 {
-	return players_counter;
+	return members.size();
 }
 
-void Match::increment_players_counter()
+bool Match::is_member(const std::string &username) const
 {
-	players_counter++;
+	auto it = members.find(username);
+	return it != members.end();
+}
+
+core::PlayerId Match::add_member(const std::string &username)
+{
+	MatchMember member{
+		core::PlayerId{ static_cast<uint16_t>(members.size()) },
+		"pepe" // TODO: cambiar cuando se reciba player_name de customización
+	};
+	members.emplace(username, member);
+	return member.id;
+}
+
+core::PlayerId Match::member_id(const std::string &username) const
+{
+	return members.at(username).id;
 }
 
 void Match::start()

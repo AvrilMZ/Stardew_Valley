@@ -22,13 +22,14 @@ int main(int argc, char *argv[])
 	LobbyWindow lobby;
 	lobby.show();
 	app.exec();
-	GameMode mode = lobby.getSelectedMode();
-	if (mode == GameMode::NONE) {
+	LobbyAction action = lobby.getSelectedAction();
+	if (action == LobbyAction::NONE) {
 		return 0;
 	}
 
 	try {
-		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX], mode);
+		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX],
+			      action, lobby.getUsername());
 		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;

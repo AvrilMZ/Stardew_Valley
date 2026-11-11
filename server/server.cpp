@@ -12,7 +12,8 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 	, items(game_data.items)
 	, crops(game_data.crops, items)
 	, matches_monitor(config, game_data, items, crops)
-	, acceptor(servname, matches_monitor)
+	, users_monitor()
+	, acceptor(servname, matches_monitor, users_monitor)
 {
 }
 

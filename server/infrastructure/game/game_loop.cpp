@@ -101,6 +101,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 		   application::ports::IPlayerManager &players,
 		   const application::item::ItemRegistry &items,
 		   const application::farming::CropRegistry &crops,
+		   const std::vector<domain::market::Vendor> &vendors,
 		   const double game_minutes_per_real_second,
 		   const uint32_t tick_rate, const int action_energy_cost,
 		   const domain::config::GameConfig *config)
@@ -113,6 +114,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
+	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
@@ -129,7 +131,8 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, &farm_service_);
 	time_events_.on_day_changed([this](const application::time::DayChanged
-						   &) {
+						   &event) {
+		market_service_.set_day(event.new_day);
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -160,6 +163,7 @@ void GameLoop::run()
 				     static_cast<double>(elapsed_frames));
 		day_service_.update();
 
+		send_changed_map_layouts();
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
 		send_changed_stats();
@@ -171,9 +175,14 @@ Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 	return match_requests;
 }
 
-application::time::TimeEvents &GameLoop::time_events() noexcept
+application::time::TimeEvents &GameLoop::get_time_events() noexcept
 {
 	return time_events_;
+}
+
+application::market::MarketService &GameLoop::get_market_service() noexcept
+{
+	return market_service_;
 }
 
 void GameLoop::process_requests()
@@ -182,17 +191,22 @@ void GameLoop::process_requests()
 	while (match_requests.try_pop(request)) {
 		switch (request.type) {
 		case application::ClientRequest::Type::Connected: {
-			const Player &player = players_.add(
+			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				"pepe"); // FIXME: cambiar nombre
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));
+			// Jugador nuevo o existente que retoma la partida
+			// necesitan recibir stats e inventario.
+			player.set_stats_changed(true);
+			player.get_inventory().set_changed(true);
 			send_map_to_new_player(player);
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
 			players_.remove(request.player_id);
+			sent_maps_.erase(request.player_id);
 			break;
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
@@ -201,7 +215,7 @@ void GameLoop::process_requests()
 	}
 }
 
-void GameLoop::send_map_to_new_player(const Player &player) const
+void GameLoop::send_map_to_new_player(Player &player)
 {
 	using MapLayout = Protocol::Server::Message::MapLayout;
 
@@ -245,6 +259,10 @@ void GameLoop::send_map_to_new_player(const Player &player) const
 	// Elements
 	std::vector<MapTile> elements;
 	for (const auto &element : map->get_elements()) {
+		// Los portales no tienen representación visual
+		if (element.type == domain::world::MapElementType::Portal) {
+			continue;
+		}
 		MapTile map_tile = to_map_tile(element.tile, element.position,
 					       asset_paths, indexes);
 		elements.push_back(map_tile);
@@ -253,6 +271,18 @@ void GameLoop::send_map_to_new_player(const Player &player) const
 	monitor.send_to(player.get_id(),
 			std::make_shared<MapLayout>(asset_paths, width, height,
 						    tiles, overlays, elements));
+	sent_maps_[player.get_id()] = map_id;
+}
+
+void GameLoop::send_changed_map_layouts()
+{
+	for (Player *player : players_.all()) {
+		const auto it = sent_maps_.find(player->get_id());
+		if (it == sent_maps_.end() ||
+		    it->second != player->get_position().map_id) {
+			send_map_to_new_player(*player);
+		}
+	}
 }
 
 void GameLoop::send_world_snapshot_to_all_players() const

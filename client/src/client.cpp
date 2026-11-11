@@ -10,16 +10,22 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/net/client_protocol.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
+#include "common/protocol/server/message/lobby/login_status.h"
+#include "common/protocol/server/message/lobby/msg_login_result.h"
 
 #define RDWR 2
 
 using Protocol::Server::Message::Opcode;
+using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Server::Message::Lobby::LoginStatus;
+using Protocol::Server::Message::Lobby::LoginResult;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 
@@ -30,8 +36,10 @@ constexpr const char *TEST_MATCH_NAME = "Test Match";
 constexpr const char *TEST_MATCH_CODE = "0";
 } // namespace
 
-Client::Client(const char *hostname, const char *servname, GameMode mode)
-	: mode(mode)
+Client::Client(const char *hostname, const char *servname, LobbyAction action,
+	       const std::string &username)
+	: username(username)
+	, action(action)
 	, socket(hostname, servname)
 	, protocol(socket)
 	, sender(protocol, commands)
@@ -40,13 +48,26 @@ Client::Client(const char *hostname, const char *servname, GameMode mode)
 {
 }
 
+// TODO: agregar opciones de retomar y listar
 void Client::enter_match()
 {
-	// TODO: agregar opciones de retomar y listar
-	if (mode == GameMode::MULTIPLAYER) {
-		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
-	} else {
+	// Login
+	protocol.send_message(Login(username));
+	std::unique_ptr<ServerMsg> login_msg = protocol.recv_message();
+	if (login_msg->get_opcode() != Opcode::LOGIN_RESULT) {
+		throw std::runtime_error("Unexpected server response in lobby");
+	}
+
+	const auto &login_result = static_cast<const LoginResult &>(*login_msg);
+	if (login_result.get_status() != LoginStatus::OK) {
+		throw std::runtime_error("Could not log in");
+	}
+
+	// Create / Join matches requests
+	if (action == LobbyAction::CREATE_MATCH) {
 		protocol.send_message(CreateMatch(TEST_MATCH_NAME));
+	} else {
+		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
 	}
 
 	std::unique_ptr<ServerMsg> msg = protocol.recv_message();

@@ -2,8 +2,9 @@
 #define CLIENT_H
 
 #include <memory>
+#include <string>
 
-#include "client/src/lobby/game_mode.h"
+#include "client/src/lobby/lobby_action.h"
 #include "common/queue.h"
 #include "common/socket.h"
 #include "net/client_protocol.h"
@@ -20,7 +21,8 @@ class Client {
 	using ServerMsg = ClientProtocol::ServerMsg;
 
 	bool started = false;
-	GameMode mode;
+	std::string username;
+	LobbyAction action;
 	Socket socket;
 	ClientProtocol protocol;
 
@@ -40,7 +42,8 @@ class Client {
 	Client &operator=(const Client &) = delete;
 
     public:
-	Client(const char *hostname, const char *port, const GameMode mode);
+	Client(const char *hostname, const char *port, const LobbyAction action,
+	       const std::string &username);
 
 	void run();
 

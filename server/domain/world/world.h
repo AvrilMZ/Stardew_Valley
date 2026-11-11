@@ -80,7 +80,7 @@ class World {
 	 *
 	 * @return Vector de punteros modificables a los mapas registrados.
 	 */
-	[[nodiscard]] std::vector<Map*> all_maps();
+	[[nodiscard]] std::vector<Map *> all_maps();
 
 	/**
 	 * @brief Obtiene punteros constantes a todos los mapas registrados
@@ -91,7 +91,7 @@ class World {
 	 *
 	 * @return Vector de punteros constantes a los mapas registrados.
 	 */
-	[[nodiscard]] std::vector<const Map*> all_maps() const;
+	[[nodiscard]] std::vector<const Map *> all_maps() const;
 
 	/**
 	 * @brief Comprueba si una posición corresponde a un tile transitable.
@@ -105,27 +105,32 @@ class World {
 	/**
 	 * @brief Agrega un jugador al mundo.
 	 *
-	 * Si ya existe un jugador con ese identificador, devuelve el existente.
-	 * De lo contrario, le asigna la primera cama libre y lo crea en la
-	 * posición de aparición disponible.
+	 * Si ya existe un jugador conectado con ese identificador, devuelve el
+	 * existente. De lo contrario, le asigna la primera cama libre y lo crea
+	 * en la posición de aparición disponible.
+	 * Si el jugador existe dentro del listado de desconectados, se lo elimina
+	 * del mismo y se lo agrega al de conectados.
 	 *
 	 * @param id Identificador del jugador.
 	 * @param name Nombre del jugador.
 	 * @return Puntero al jugador creado o existente; nullptr si no hay una
 	 * posición de aparición disponible.
 	 */
-	[[nodiscard]] player::Player* add_player(core::PlayerId id,
+	[[nodiscard]] player::Player *add_player(core::PlayerId id,
 						 std::string_view name);
 
 	/**
-	 * @brief Elimina un jugador y su estado de movimiento acumulado.
-	 *
+	 * @brief Elimina un jugador del mundo y su estado de movimiento acumulado.
+	 *  
+	 * Elimina al jugador asociado al id recibido del listado de jugadores
+	 * conectados y lo agrega al de desconectados.
+	 * 
 	 * @param id Identificador del jugador.
 	 */
-	void remove_player(core::PlayerId id);
+	void remove_player(const core::PlayerId id);
 
 	/**
-	 * @brief Busca un jugador por su identificador.
+	 * @brief Busca un jugador conectado por su identificador.
 	 *
 	 * @param id Identificador del jugador.
 	 * @return Puntero al jugador encontrado o `nullptr` si no existe.
@@ -133,20 +138,20 @@ class World {
 	[[nodiscard]] player::Player *find_player(core::PlayerId id) noexcept;
 
 	/**
-	 * @brief Busca un jugador sin permitir modificarlo.
+	 * @brief Busca un jugador desconectado por su identificador.
 	 *
 	 * @param id Identificador del jugador.
-	 * @return Puntero constante al jugador encontrado o `nullptr` si no existe.
+	 * @return Puntero al jugador encontrado o `nullptr` si no existe.
 	 */
-	[[nodiscard]] const player::Player *
-	find_player(core::PlayerId id) const noexcept;
+	[[nodiscard]] player::Player *
+	find_disconnected_player(core::PlayerId id) noexcept;
 
 	/**
-	 * @brief Obtiene los jugadores registrados en el mundo.
+	 * @brief Obtiene los jugadores conectados registrados en el mundo.
 	 *
 	 * @return Lista de punteros a los jugadores; el mundo conserva su propiedad.
 	 */
-	[[nodiscard]] std::vector<player::Player *> all_players();
+	[[nodiscard]] std::vector<player::Player *> all_connected_players();
 
 	/**
 	 * @brief Busca la cama asignada a un jugador en cualquier mapa.
@@ -188,11 +193,35 @@ class World {
 	World(const World &) = delete;
 	World &operator=(const World &) = delete;
 
-private:
-	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player>> players_;
-	std::unordered_map<core::MapId, std::unique_ptr<Map>> maps_;
+    private:
+	// Identifica una cabaña por el mapa donde está y su posición ordinal
+	// entre las cabañas de ese mapa.
+	struct CabinId {
+		core::MapId map_id;
+		std::size_t ordinal;
+
+		friend bool operator==(const CabinId &,
+				       const CabinId &) = default;
+	};
+
+	// Representa una cabaña del mundo y vincula su ubicación con el mapa
+	// interior que le corresponde, si está disponible.
+	struct Cabin {
+		CabinId id;
+		MapPosition location;
+		std::optional<core::MapId> interior_map_id;
+	};
+
+	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
+		connected_players_;
+	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
+		disconnected_players_;
+	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
 	std::vector<core::MapId> map_order_;
-	std::vector<core::MapId> home_map_ids_;
+	std::vector<Cabin> cabins_;
+	std::unordered_map<core::PlayerId, CabinId> cabin_by_player_;
+	std::vector<core::MapId>
+		home_map_ids_; // Para asociar cada cabaña con su interior
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
 
@@ -205,6 +234,11 @@ private:
 	 * @brief Asigna al jugador la primera cabaña libre disponible.
 	 */
 	void assign_available_cabin(core::PlayerId id) noexcept;
+
+	/**
+	 * @brief Actualiza las cabañas y sus interiores según los mapas cargados.
+	 */
+	void refresh_cabins();
 
 	/**
 	 * @brief Comprueba si el jugador puede estar en una posición exacta.

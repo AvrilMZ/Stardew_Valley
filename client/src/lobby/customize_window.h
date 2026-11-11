@@ -1,20 +1,101 @@
 #ifndef __CUSTOMIZE_WINDOW_H__
 #define __CUSTOMIZE_WINDOW_H__
 
-#include <QMainWindow>
+#include <QWidget>
+#include <QComboBox>
+#include <QLabel>
+#include <QPushButton>
+#include <QColorDialog>
+#include <QResizeEvent>
+#include <vector>
+
+#include "character/character_options.h"
+#include "character/character_render.h"
 
 class CustomizeWindow : public QWidget {
+	Q_OBJECT
     private:
-    public:
-	/*
-    * Crea la pantalla de costumización del personaje
-    */
-	CustomizeWindow();
+	QLabel *backgroundLabel;
+	CharacterOptions options;
+	CharacterAppearance appearance;
+	CharacterRender renderer;
+
+	QLabel *characterPreview;
+
+	QPushButton *saveButton;
+	QPushButton *backButton;
+
+	QComboBox *hairCombo;
+	QComboBox *shirtCombo;
+	QComboBox *pantsCombo;
+	QComboBox *hatCombo;
+	QComboBox *accessoriesCombo;
+
+	QPushButton *hairColorButton;
+
+	QWidget *controlsContainer;
 
 	/*
-    * Muestra la pantalla de la costumización
+    * Inicia la ventana de la customización
     */
-	void show();
+	void setupWindow();
+
+	/*
+    * Actualiza la ventana
+    */
+	void updatePreview();
+
+	/*
+    * Guarda la customización
+    */
+	void saveCustomization();
+
+	/*
+    * Estiliza el botón
+    */
+	void stylizeButton(QPushButton *button);
+
+	/*
+    * Estiliza la caja de las opciones
+    */
+	void stylizeComboBox(QComboBox *comboBox);
+
+	/*
+    * Agrego las opciones de la sección pedida
+    */
+	void addOptions(QComboBox *comboBox, QString name,
+			const std::vector<CroppedSprite> &sprites);
+
+	/*
+    * Inicia los controles de customización
+    */
+	void setupCustomizationControls();
+
+	/*
+    * Cambia el atributo de la apariencia dado
+    */
+	void changeAttribute(CustomType type, QRect &attribute, int index,
+			     bool allowNone = false);
+
+	/*
+    * Cambia el color de pelo
+    */
+	void changeHairColor(const QColor &color);
+
+    public:
+	/*
+    * Crea la pantalla de customización del personaje
+    */
+	explicit CustomizeWindow(QWidget *parent = nullptr);
+
+	/*
+    * Obtiene la apariencia seleccionada
+    */
+	Appearance getSelectedAppearance() const;
+
+    signals:
+	void appearanceSaved(const CharacterAppearance &appearance);
+	void backRequested();
 };
 
 #endif // __CUSTOMIZE_WINDOW_H__

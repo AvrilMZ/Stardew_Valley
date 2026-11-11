@@ -4,28 +4,40 @@
 #include <string>
 #include <vector>
 
+#define MAX_USERNAME_LENGTH 10 // TODO: mover constante a toml
+
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/login_status.h"
+#include "common/protocol/server/message/lobby/msg_login_result.h"
 #include "server/core/types.h"
 
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Client::Message::Lobby::Login;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
+using Protocol::Server::Message::Lobby::LoginStatus;
+using Protocol::Server::Message::Lobby::LoginResult;
 
 namespace infrastructure::lobby
 {
 
 LobbyHandler::LobbyHandler(
 	infrastructure::game::MatchesMonitor &matches_monitor,
+	UsersMonitor &users_monitor,
 	const infrastructure::net::PlayerHandle &player_handle)
 	: matches(matches_monitor)
+	, users(users_monitor)
 	, player(player_handle)
 	, handlers{
+		{ Opcode::LOGIN,
+		  [this](const ClientMsg &msg) { return handle_login(msg); } },
 		{ Opcode::CREATE_MATCH,
 		  [this](const ClientMsg &msg) { return handle_create(msg); } },
 		{ Opcode::JOIN_MATCH,
@@ -34,6 +46,13 @@ LobbyHandler::LobbyHandler(
 		  [this](const ClientMsg &msg) { return handle_list(msg); } },
 	}
 {
+}
+
+void LobbyHandler::register_user_disconnection()
+{
+	if (username_.has_value()) {
+		users.register_disconnection(username_.value());
+	}
 }
 
 LobbyHandler::MatchHandle LobbyHandler::handle_message(const ClientMsg &msg)
@@ -45,8 +64,23 @@ LobbyHandler::MatchHandle LobbyHandler::handle_message(const ClientMsg &msg)
 	return it->second(msg);
 }
 
+LobbyHandler::MatchHandle LobbyHandler::handle_login(const ClientMsg &msg)
+{
+	if (!username_.has_value()) {
+		const auto *login_msg = dynamic_cast<const Login *>(&msg);
+		if (login_msg == nullptr) {
+			return MatchHandle{};
+		}
+		login(login_msg->get_username());
+	}
+	return MatchHandle{};
+}
+
 LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 {
+	if (!username_.has_value()) {
+		return MatchHandle{};
+	}
 	const auto *create_msg = dynamic_cast<const CreateMatch *>(&msg);
 	if (create_msg == nullptr) {
 		return MatchHandle{};
@@ -56,6 +90,9 @@ LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 
 LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 {
+	if (!username_.has_value()) {
+		return MatchHandle{};
+	}
 	const auto *join_msg = dynamic_cast<const JoinMatch *>(&msg);
 	if (join_msg == nullptr) {
 		return MatchHandle{};
@@ -65,32 +102,47 @@ LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 
 LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
 {
-	list_matches();
+	if (username_.has_value()) {
+		list_matches();
+	}
 	return MatchHandle{};
 }
 
-LobbyHandler::MatchHandle LobbyHandler::create(const std::string &name)
+void LobbyHandler::login(const std::string &username)
 {
-	infrastructure::game::Match &match =
-		matches.create_and_join(name, player);
+	if (username.empty() || username.size() > MAX_USERNAME_LENGTH) {
+		player.sender_queue.push(std::make_shared<LoginResult>(
+			LoginStatus::INVALID_USERNAME));
+		return;
+	}
+	try {
+		users.register_connection(username);
+		username_ = username;
+		player.sender_queue.push(
+			std::make_shared<LoginResult>(LoginStatus::OK));
+	} catch (const UserAlreadyConnected &) {
+		player.sender_queue.push(std::make_shared<LoginResult>(
+			LoginStatus::ALREADY_CONNECTED));
+	}
+}
+
+LobbyHandler::MatchHandle LobbyHandler::create(const std::string &match_name)
+{
+	MatchHandle handle =
+		matches.create_and_join(match_name, username_.value(), player);
 	player.sender_queue.push(
 		std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
-	return infrastructure::game::MatchHandle{
-		&match.get_requests_queue(), &match.get_clients_monitor()
-	};
+	return handle;
 }
 
 LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 {
 	try {
-		infrastructure::game::Match &match =
-			matches.join(match_id, player);
+		MatchHandle handle =
+			matches.join(match_id, username_.value(), player);
 		player.sender_queue.push(
 			std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
-		return infrastructure::game::MatchHandle{
-			&match.get_requests_queue(),
-			&match.get_clients_monitor()
-		};
+		return handle;
 	} catch (const infrastructure::game::MatchNotFound &) {
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_NOT_FOUND));
@@ -98,7 +150,7 @@ LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_FULL));
 	}
-	return infrastructure::game::MatchHandle{};
+	return MatchHandle{};
 }
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

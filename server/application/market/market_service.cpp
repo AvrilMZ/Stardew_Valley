@@ -266,6 +266,23 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 	};
 }
 
+void MarketService::start_talking(const core::PlayerId player_id,
+				  const std::string_view &vendor_id)
+{
+	trade_connections_[player_id] = vendor_id;
+}
+
+std::optional<std::string>
+MarketService::talking_to(const core::PlayerId player_id) const
+{
+	const auto it = trade_connections_.find(player_id);
+	if (it != trade_connections_.end()) {
+		return it->second;
+	} else {
+		return std::nullopt;
+	}
+}
+
 const domain::config::PriceTable *
 MarketService::price_table_for(const domain::item::Item &item) const noexcept
 {

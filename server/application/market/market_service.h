@@ -127,6 +127,23 @@ class MarketService final {
 				       Quality quality,
 				       std::uint16_t quantity = 1);
 
+	/**
+	 * @brief Actualiza el map de relaciones comerciales, estableciendo la
+	 * conexión entre el jugador de id recibido con el comerciante elegido.
+	 * 
+	 * Si el jugador ya está en el listado, se actualiza el id del vendedor
+	 * asociado. Caso contrario, se agrega una nueva entrada al diccionario.
+	 */
+	void start_talking(const core::PlayerId player_id,
+			   const std::string_view &vendor_id);
+
+	/**
+	 * @brief Devuelve el id del vendedor con el que está hablando el jugador.
+	 * Si no está hablando con nadie, se devuelve un nullopt.
+	 */
+	[[nodiscard]] std::optional<std::string>
+	talking_to(const core::PlayerId player_id) const;
+
 	MarketService(const MarketService &) = delete;
 	MarketService &operator=(const MarketService &) = delete;
 
@@ -139,6 +156,7 @@ class MarketService final {
 	ports::IPlayerManager &players_;
 	const item::ItemRegistry &items_;
 	std::vector<domain::market::Vendor> vendors_;
+	std::unordered_map<core::PlayerId, std::string> trade_connections_;
 	domain::world::World *world_;
 	domain::config::GameConfig::Prices prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;

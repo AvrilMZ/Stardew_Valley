@@ -115,15 +115,16 @@ class MarketService final {
 				      std::uint16_t quantity = 1);
 
 	/**
-	 * @brief Vende unidades de un slot del inventario al vendedor.
+	 * @brief Vende unidades de un ítem del inventario al vendedor.
 	 *
-	 * El precio unitario se ajusta según la calidad del slot. El vendedor
+	 * El precio unitario se ajusta según la calidad del ítem. El vendedor
 	 * debe comprar el item y, si su NPC existe en el mapa, el jugador debe
 	 * estar cerca de él.
 	 */
 	[[nodiscard]] TradeResult sell(core::PlayerId player_id,
 				       std::string_view vendor_id,
-				       std::size_t slot,
+				       const core::ItemId &item_id,
+				       Quality quality,
 				       std::uint16_t quantity = 1);
 
 	MarketService(const MarketService &) = delete;

@@ -20,6 +20,7 @@ enum class TradeStatus : uint8_t {
 	INVENTORY_FULL,
 	NOT_ENOUGH_ITEMS,
 	NOT_SELLABLE,
+	NOT_IN_INVENTORY,
 	ERROR
 };
 

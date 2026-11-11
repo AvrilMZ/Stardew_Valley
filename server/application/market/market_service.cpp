@@ -184,7 +184,7 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 
 TradeResult MarketService::sell(const core::PlayerId player_id,
 				const std::string_view vendor_id,
-				const std::size_t slot,
+				const core::ItemId &item_id, Quality quality,
 				const std::uint16_t quantity)
 {
 	if (quantity == 0) {
@@ -206,12 +206,14 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 	}
 
 	domain::inventory::Inventory &inventory = player->get_inventory();
-	if (slot >= inventory.capacity()) {
-		return { TradeStatus::ERROR };
+	const std::optional<std::size_t> slot =
+		inventory.find_slot(item_id, quality);
+	if (!slot.has_value()) {
+		return { TradeStatus::NOT_IN_INVENTORY };
 	}
 
 	const domain::inventory::InventorySlot &inventory_slot =
-		inventory.at(slot);
+		inventory.at(slot.value());
 	if (inventory_slot.empty() || inventory_slot.quantity < quantity) {
 		return { TradeStatus::NOT_ENOUGH_ITEMS };
 	}
@@ -243,7 +245,7 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 		return { TradeStatus::ERROR };
 	}
 
-	const std::uint16_t removed = inventory.remove(slot, quantity);
+	const std::uint16_t removed = inventory.remove(slot.value(), quantity);
 	if (removed != quantity) {
 		return { TradeStatus::ERROR };
 	}

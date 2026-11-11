@@ -1,5 +1,11 @@
 #include "interaction_handlers.h"
+
+#include <memory>
+#include <optional>
+#include <sstream>
+
 #include "common/protocol/client/message/msg_interact.h"
+#include "common/protocol/server/message/msg_chat_update.h"
 
 const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
 const float CLICK_RADIUS = 1.0f; // TODO: mover constante al toml
@@ -8,6 +14,8 @@ namespace infrastructure::game
 {
 void InteractionHandlers::handle_interact(
 	application::day::DayService &day_service, domain::world::World &world,
+	application::market::MarketService &market,
+	infrastructure::net::ClientsMonitor &monitor,
 	application::farming::FarmService *farm,
 	const application::ClientRequest &request)
 {
@@ -25,6 +33,11 @@ void InteractionHandlers::handle_interact(
 
 	if (try_sleep(day_service, world, request.player_id,
 		      player->get_position(), interact->get_coordinate())) {
+		return;
+	}
+
+	if (try_talk_to_merchant(request.player_id, player->get_position(),
+				 interact->get_coordinate(), market, monitor)) {
 		return;
 	}
 
@@ -74,15 +87,56 @@ bool InteractionHandlers::try_sleep(
 	return true;
 }
 
+bool InteractionHandlers::try_talk_to_merchant(
+	const core::PlayerId player_id,
+	const domain::world::MapPosition &player_position,
+	const math::Coordinate &clicked_coordinate,
+	application::market::MarketService &market,
+	infrastructure::net::ClientsMonitor &monitor)
+{
+	for (const auto &vendor : market.vendors()) {
+		const std::optional<domain::world::MapPosition> vendor_position =
+			market.vendor_position(vendor.id);
+		if (!vendor_position.has_value()) {
+			continue;
+		}
+
+		if (clicked_coordinate.distance_to(
+			    vendor_position->coordinate) > CLICK_RADIUS) {
+			continue;
+		}
+
+		if (is_near(player_position, *vendor_position)) {
+			market.start_talking(player_id, vendor.id);
+			std::ostringstream text;
+			text << "¡Hola! Estos son los comandos que reconozco:"
+			     << "\n/consultar_catalogo"
+			     << "\n/comprar <ítem> <cantidad>"
+			     << "\n/vender <ítem> <cantidad> [calidad]";
+			monitor.send_to(
+				player_id,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					vendor.name, text.str()));
+		}
+		return true;
+	}
+	return false;
+}
+
 void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
-	domain::world::World &world, application::farming::FarmService *farm)
+	domain::world::World &world, application::market::MarketService &market,
+	infrastructure::net::ClientsMonitor &monitor,
+	application::farming::FarmService *farm)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service, &world,
+		[&day_service, &world, &market, &monitor,
 		 farm](const application::ClientRequest &request) {
-			handle_interact(day_service, world, farm, request);
+			handle_interact(day_service, world, market, monitor,
+					farm, request);
 		});
 }
+
 } // namespace infrastructure::game

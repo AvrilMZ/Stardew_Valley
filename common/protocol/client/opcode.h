@@ -23,6 +23,9 @@ enum class Opcode : uint8_t {
 	MOVE_ITEM = 0x0B,
 	USE_ITEM = 0x0C,
 	MULTIPLAYER_CODE = 0x0D,
+	BUY = 0x0E,
+	SELL = 0x0F,
+	STOCK = 0x10,
 	// ...
 };
 

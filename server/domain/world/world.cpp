@@ -274,6 +274,7 @@ void World::assign_available_bed(const core::PlayerId id) noexcept
 
 	const auto cabin_assignment = cabin_by_player_.find(id);
 	if (cabin_assignment != cabin_by_player_.end()) {
+		// Busco la cabaña previamente asignada al jugador.
 		const auto cabin = std::ranges::find_if(
 			cabins_, [&cabin_assignment](const Cabin &candidate) {
 				return candidate.id == cabin_assignment->second;
@@ -281,12 +282,14 @@ void World::assign_available_bed(const core::PlayerId id) noexcept
 		if (cabin != cabins_.end() &&
 		    cabin->interior_map_id.has_value()) {
 			if (Map *interior = find_map(*cabin->interior_map_id)) {
+				// Ocupo la cama
 				(void)interior->assign_available_bed(id);
 			}
 		}
 		return;
 	}
 
+	// Le asigno una cualquiera
 	for (const core::MapId map_id : map_order_) {
 		const std::unordered_map<core::MapId,
 					 std::unique_ptr<Map> >::iterator it =

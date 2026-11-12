@@ -44,6 +44,7 @@ void InteractionHandlers::handle_interact(
 	// La cosecha reutiliza INTERACT; se atiende en este único handler para
 	// no pisar el registro del opcode con el de la cama.
 	if (farm != nullptr) {
+		(void)farm->water(request.player_id);
 		(void)farm->harvest(request.player_id);
 	}
 }

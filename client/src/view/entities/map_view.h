@@ -1,0 +1,48 @@
+#ifndef __MAP_VIEW_H__
+#define __MAP_VIEW_H__
+
+#include <vector>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "client/src/model/map_state.h"
+#include "client/src/view/render/camera.h"
+#include "client/src/view/render/drawable.h"
+#include "client/src/view/SDL/sprite_factory.h"
+#include "common/map_sheet.h"
+
+// Draws the world map.
+// The ground (tiles and overlays) is drawn below everything, and the elements
+// (trees, cabins, walls) are given to the ZRenderer to be sorted with players.
+class MapView {
+    private:
+	using MapTile = Protocol::Server::Message::DTO::MapTile;
+
+	SDL2pp::Renderer &renderer;
+	SpriteFactory &factory;
+	std::vector<Drawable> ground;
+	std::vector<Drawable> elements;
+	int width_tiles;
+	int height_tiles;
+
+	void add_layer(const MapState &map, const std::vector<MapTile> &layer,
+		       std::vector<Drawable> &out);
+	Drawable to_drawable(MapSheet sheet, const MapTile &tile);
+
+	MapView(const MapView &) = delete;
+	MapView &operator=(const MapView &) = delete;
+
+    public:
+	MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites);
+
+	void set_map(const MapState &map);
+
+	int width_px() const;
+	int height_px() const;
+
+	const std::vector<Drawable> &get_elements() const;
+
+	void draw_ground(const Camera &camera);
+};
+
+#endif // __MAP_VIEW_H__

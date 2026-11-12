@@ -1,0 +1,42 @@
+#include "players_state.h"
+
+#include <algorithm>
+
+void PlayersState::set_local(uint16_t id)
+{
+	local_id = id;
+}
+
+bool PlayersState::has_local() const
+{
+	return players.find(local_id) != players.end();
+}
+
+void PlayersState::update(uint16_t id, int x, int y, Direction dir, bool moving)
+{
+	auto it = players.try_emplace(id, x, y).first;
+	it->second.update(x, y, dir, moving);
+}
+
+void PlayersState::remove_missing(const std::vector<uint16_t> &present)
+{
+	auto it = players.begin();
+	while (it != players.end()) {
+		bool still_connected = std::find(present.begin(), present.end(),
+						 it->first) != present.end();
+		if (still_connected)
+			++it;
+		else
+			it = players.erase(it);
+	}
+}
+
+const std::unordered_map<uint16_t, Player> &PlayersState::get_all() const
+{
+	return players;
+}
+
+const Player &PlayersState::get_local() const
+{
+	return players.at(local_id);
+}

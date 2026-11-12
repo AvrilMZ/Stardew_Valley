@@ -8,12 +8,17 @@
 #include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
+#include "SDL/sprite_factory.h"
+#include "catalogs/farmer_catalog.h"
+#include "catalogs/hud_catalog.h"
+#include "catalogs/item_catalog.h"
 
+#include "HUD/cursor_view.h"
 #include "HUD/hotbar_view.h"
 #include "HUD/status_view.h"
 #include "HUD/vitals_view.h"
-#include "map_view.h"
-#include "player_view.h"
+#include "entities/map_view.h"
+#include "entities/player_view.h"
 #include "render/camera.h"
 #include "render/z_renderer.h"
 
@@ -24,8 +29,13 @@ class WorldView {
 	SDL2pp::SDLTTF ttf;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
+	CursorView cursor;
 
 	TextureManager texture_manager;
+	SpriteFactory sprite_factory;
+	FarmerCatalog farmer_catalog;
+	ItemCatalog item_catalog;
+	HudCatalog hud_catalog;
 	ZRenderer z_renderer;
 	MapView map_view;
 	Camera camera;
@@ -45,6 +55,7 @@ class WorldView {
 	explicit WorldView(const WindowConfig &config);
 
 	void set_fullscreen(bool on);
+	void set_map(const MapState &map);
 	void render(const WorldState &state, uint64_t it);
 
 	~WorldView() = default;

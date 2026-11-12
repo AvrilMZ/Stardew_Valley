@@ -14,6 +14,9 @@
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
 #include "common/protocol/client/message/msg_interact.h"
+#include "common/protocol/client/message/msg_market_buy.h"
+#include "common/protocol/client/message/msg_market_sell.h"
+#include "common/protocol/client/message/msg_market_stock.h"
 #include "common/protocol/client/message/msg_move_item.h"
 #include "common/protocol/client/message/msg_request_multiplayer_code.h"
 #include "common/protocol/client/message/msg_select_slot.h"
@@ -37,6 +40,9 @@ using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
 using Protocol::Client::Message::Lobby::Login;
+using Protocol::Client::Message::Buy;
+using Protocol::Client::Message::Sell;
+using Protocol::Client::Message::Stock;
 
 namespace infrastructure::net
 {
@@ -61,9 +67,9 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::USE_ITEM, UseItem::deserialize },
 		  { ClientOpcode::MULTIPLAYER_CODE,
 		    RequestMultiplayerCode::deserialize },
-		  // { ClientOpcode::SELL_TO_NPC, SellToNpc::deserialize },
-		  // { ClientOpcode::BUY_FROM_NPC, BuyFromNpc::deserialize },
-		  // { ClientOpcode::STOCK_FROM_NPC, StockFromNpc::deserialize },
+		  { ClientOpcode::BUY, Buy::deserialize },
+		  { ClientOpcode::SELL, Sell::deserialize },
+		  { ClientOpcode::STOCK, Stock::deserialize },
 		  // ...
 	  })
 {

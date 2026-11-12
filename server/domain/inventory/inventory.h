@@ -95,6 +95,15 @@ class Inventory {
 	[[nodiscard]] bool move_to(Inventory &destination, std::size_t from,
 				   std::size_t to);
 
+	/**
+	 * @brief Busca un slot asociado al item de id y calidad recibidos.
+	 * 
+	 * @return El primer slot encontrado que cumple con las condiciones o
+	 * std::nullopt si no fue posible hallar ningún slot.
+	 */
+	[[nodiscard]] std::optional<std::size_t>
+	find_slot(const core::ItemId &id, Quality quality) const;
+
 	void clear() noexcept;
 
 	Inventory(const Inventory &) = delete;

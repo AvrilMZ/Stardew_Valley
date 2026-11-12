@@ -8,7 +8,9 @@ enum class MapType { Farm, HomeInterior, Town, Cavern };
 
 enum class EntityType { Generic, Cabin, Bed };
 
-enum class TileLayer { Ground, Overlay, Wall, Entity };
+enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };
+
+enum class TileLayer { Ground, Overlay, Wall, Entity, NPC };
 
 /*
 * Representa a una celda dentro del mapa con hasta cuatro capas:
@@ -36,6 +38,16 @@ struct MapEntity {
 };
 
 /*
+* Almacenamos los NPCs
+*/
+struct NPC {
+	Tile tile;
+	int x;
+	int y;
+	NPCName name;
+};
+
+/*
 * Define un portal que va de un mapa a otro
 */
 struct MapPortal {
@@ -43,6 +55,7 @@ struct MapPortal {
 	int y;
 	MapType destinationMap;
 	int destinationLevel = -1;
+	int destinationCabin = -1;
 	int destinationX;
 	int destinationY;
 };
@@ -57,6 +70,7 @@ class Map {
 	std::vector<std::vector<bool> > hasOverlay;
 	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
+	std::vector<NPC> npcs;
 	std::vector<MapPortal> portals;
 
 	/*
@@ -132,6 +146,16 @@ class Map {
 		       EntityType type = EntityType::Generic);
 
 	/*
+	* Agregamos un NPC al mapa
+	*/
+	void addNPC(int x, int y, Tile tile, NPCName name);
+
+	/*
+	* Verifica si un NPC está en el mapa
+	*/
+	bool isNPCInMap(NPCName name) const;
+
+	/*
 	* Agregamos un portal al mapa
 	*/
 	void addPortal(MapPortal portal);
@@ -153,6 +177,11 @@ class Map {
 	bool removeEntity(int x, int y);
 
 	/*
+	* Eliminamos el NPC si está en el mapa
+	*/
+	bool removeNPC(int x, int y);
+
+	/*
 	* Obtenemos las paredes del mapa
 	*/
 	const std::vector<MapEntity> &getWalls() const;
@@ -161,6 +190,11 @@ class Map {
 	* Obtenemos las entidades del mapa
 	*/
 	const std::vector<MapEntity> &getEntities() const;
+
+	/*
+	* Obtenemos todos los NPCs del mapa
+	*/
+	const std::vector<NPC> &getNPCs() const;
 
 	/*
 	* Obtenemos todos los portales

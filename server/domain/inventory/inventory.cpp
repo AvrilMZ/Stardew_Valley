@@ -117,8 +117,9 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 			continue;
 		}
 
-		const std::uint16_t amount = static_cast<std::uint16_t>(std::min(
-			static_cast<std::uint32_t>(stack_limit), remaining));
+		const std::uint16_t amount = static_cast<std::uint16_t>(
+			std::min(static_cast<std::uint32_t>(stack_limit),
+				 remaining));
 		slot.id = stack.id;
 		slot.quantity = amount;
 		slot.max_stack = stack_limit;
@@ -153,9 +154,9 @@ Inventory::free_space_for(const item::ItemStack &stack,
 			const std::uint16_t slot_limit =
 				std::min(slot.max_stack, item::MAX_STACK_SIZE);
 			if (slot.quantity < slot_limit) {
-				free_space += static_cast<std::uint32_t>(
-						      slot_limit) -
-					      slot.quantity;
+				free_space +=
+					static_cast<std::uint32_t>(slot_limit) -
+					slot.quantity;
 			}
 		}
 
@@ -164,8 +165,8 @@ Inventory::free_space_for(const item::ItemStack &stack,
 		}
 	}
 
-	return static_cast<std::uint16_t>(
-		std::min(free_space, static_cast<std::uint32_t>(stack.quantity)));
+	return static_cast<std::uint16_t>(std::min(
+		free_space, static_cast<std::uint32_t>(stack.quantity)));
 }
 
 std::uint16_t Inventory::remove(const std::size_t slot,
@@ -225,6 +226,18 @@ bool Inventory::move_to(Inventory &destination, const std::size_t from,
 		destination.set_changed(true);
 	}
 	return slot_moved;
+}
+
+std::optional<std::size_t> Inventory::find_slot(const core::ItemId &id,
+						Quality quality) const
+{
+	for (std::size_t i = 0; i < slots_.size(); i++) {
+		const InventorySlot &slot = slots_[i];
+		if (!slot.empty() && slot.id == id && slot.quality == quality) {
+			return i;
+		}
+	}
+	return std::nullopt;
 }
 
 void Inventory::clear() noexcept

@@ -23,6 +23,8 @@ std::string layerToString(TileLayer value)
 		return "Wall";
 	case TileLayer::Entity:
 		return "Entity";
+	case TileLayer::NPC:
+		return "NPC";
 	}
 	throw std::runtime_error("TileLayer inválido");
 }
@@ -40,6 +42,9 @@ TileLayer stringToLayer(const std::string &value)
 	}
 	if (value == "Entity") {
 		return TileLayer::Entity;
+	}
+	if (value == "NPC") {
+		return TileLayer::NPC;
 	}
 	throw std::runtime_error("Capa desconocida");
 }
@@ -70,6 +75,40 @@ EntityType stringToEntityType(const std::string &value)
 		return EntityType::Bed;
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
+}
+
+std::string npcNameToString(NPCName name)
+{
+	switch (name) {
+	case NPCName::Marnie:
+		return "Marnie";
+	case NPCName::Clint:
+		return "Clint";
+	case NPCName::Pierre:
+		return "Pierre";
+	case NPCName::Robin:
+		return "Robin";
+	case NPCName::NONE:
+		return "";
+	}
+	throw std::runtime_error("Nombre de NPC inválido");
+}
+
+NPCName stringToNPCName(const std::string &value)
+{
+	if (value == "Marnie") {
+		return NPCName::Marnie;
+	}
+	if (value == "Clint") {
+		return NPCName::Clint;
+	}
+	if (value == "Pierre") {
+		return NPCName::Pierre;
+	}
+	if (value == "Robin") {
+		return NPCName::Robin;
+	}
+	throw std::runtime_error("Nombre de NPC desconocido");
 }
 
 std::string mapTypeToString(MapType type)
@@ -170,6 +209,13 @@ toml::table mapToToml(const Map &map)
 		entityData.insert("type", entityTypeToString(entity.type));
 		entities.push_back(std::move(entityData));
 	}
+	const auto &mapNPCs = map.getNPCs();
+	toml::array npcs;
+	for (const NPC &npc : mapNPCs) {
+		toml::table npcData = tileToToml(npc.tile, npc.x, npc.y);
+		npcData.insert("name", npcNameToString(npc.name));
+		npcs.push_back(std::move(npcData));
+	}
 	const auto &mapPortals = map.getPortals();
 	toml::array portals;
 	std::transform(
@@ -182,6 +228,8 @@ toml::table mapToToml(const Map &map)
 				  mapTypeToString(portal.destinationMap) },
 				{ "destination_level",
 				  portal.destinationLevel },
+				{ "destination_cabin",
+				  portal.destinationCabin },
 				{ "destination_x", portal.destinationX },
 				{ "destination_y", portal.destinationY }
 			};
@@ -192,6 +240,7 @@ toml::table mapToToml(const Map &map)
 			    { "overlays", std::move(overlays) },
 			    { "walls", std::move(walls) },
 			    { "entities", std::move(entities) },
+			    { "npcs", std::move(npcs) },
 			    { "portals", std::move(portals) } };
 }
 
@@ -290,6 +339,26 @@ void loadMap(const toml::table &data, Map &map)
 		EntityType entityType = stringToEntityType(*type);
 		map.addEntity(*x, *y, tile, entityType);
 	}
+	auto npcs = data["npcs"].as_array();
+	if (npcs) {
+		for (const auto &node : *npcs) {
+			auto npcData = node.as_table();
+			if (!npcData) {
+				throw std::runtime_error(
+					"Formato de NPC inválido");
+			}
+			auto x = (*npcData)["x"].value<int>();
+			auto y = (*npcData)["y"].value<int>();
+			auto name = (*npcData)["name"].value<std::string>();
+			if (!x || !y || !name) {
+				throw std::runtime_error(
+					"Datos de NPC incompletos");
+			}
+			Tile tile = tileFromToml(*npcData);
+			NPCName npcName = stringToNPCName(*name);
+			map.addNPC(*x, *y, tile, npcName);
+		}
+	}
 	auto portals = data["portals"].as_array();
 	if (!portals) {
 		throw std::runtime_error("Faltan los portales en el mapa");
@@ -305,11 +374,12 @@ void loadMap(const toml::table &data, Map &map)
 			(*portalData)["destination_map"].value<std::string>();
 		auto destinationLevel =
 			(*portalData)["destination_level"].value<int>();
+		auto destinationCabin =
+			(*portalData)["destination_cabin"].value<int>();
 		auto destinationX = (*portalData)["destination_x"].value<int>();
 		auto destinationY = (*portalData)["destination_y"].value<int>();
-
 		if (!x || !y || !destinationMap || !destinationLevel ||
-		    !destinationX || !destinationY) {
+		    !destinationCabin || !destinationX || !destinationY) {
 			throw std::runtime_error(
 				"Hay un portal con datos incompletos");
 		}
@@ -317,6 +387,7 @@ void loadMap(const toml::table &data, Map &map)
 				  *y,
 				  stringToMapType(*destinationMap),
 				  *destinationLevel,
+				  *destinationCabin,
 				  *destinationX,
 				  *destinationY };
 		map.addPortal(portal);
@@ -333,7 +404,16 @@ void WorldSerializer::save(World &world, const std::string &path)
 				 { "max_players", world.getMaxPlayers() } });
 	root.insert("farm", mapToToml(world.getFarm()));
 	root.insert("town", mapToToml(world.getTown()));
-	root.insert("home_interior", mapToToml(world.getHomeInterior()));
+	root.insert("home_interior",
+		    mapToToml(world.getHomeInteriorTemplate()));
+	world.generateHomeInteriors();
+	toml::array interiors;
+	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
+		toml::table interior = mapToToml(world.getHomeInterior(i));
+		interior.insert("number", i);
+		interiors.push_back(std::move(interior));
+	}
+	root.insert("home_interiors", std::move(interiors));
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
 		toml::table level = mapToToml(world.getCavernLevel(i));
@@ -375,8 +455,9 @@ World WorldSerializer::load(const std::string &path)
 	auto farm = root["farm"].as_table();
 	auto town = root["town"].as_table();
 	auto home = root["home_interior"].as_table();
+	auto homesInteriors = root["home_interiors"].as_array();
 	auto levels = root["cavern_levels"].as_array();
-	if (!farm || !town || !home || !levels) {
+	if (!farm || !home || !homesInteriors || !town || !levels) {
 		throw std::runtime_error("Faltan mapas obligatorios del mundo");
 	}
 	if (levels->size() != 10) {
@@ -385,7 +466,25 @@ World WorldSerializer::load(const std::string &path)
 	}
 	loadMap(*farm, world.getFarm());
 	loadMap(*town, world.getTown());
-	loadMap(*home, world.getHomeInterior());
+	loadMap(*home, world.getHomeInteriorTemplate());
+	world.generateHomeInteriors();
+	if (homesInteriors->size() !=
+	    static_cast<std::size_t>(world.getHomeInteriorCount())) {
+		throw std::runtime_error(
+			"La cantidad de interiores no coincide con las cabañas");
+	}
+	for (std::size_t i = 0; i < homesInteriors->size(); ++i) {
+		auto interior = (*homesInteriors)[i].as_table();
+		if (!interior) {
+			throw std::runtime_error("Nivel de caverna inválido");
+		}
+		auto number = (*interior)["number"].value<int>();
+		if (!number || *number != static_cast<int>(i)) {
+			throw std::runtime_error(
+				"Numeración de interiores inválida");
+		}
+		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)));
+	}
 	for (std::size_t i = 0; i < levels->size(); ++i) {
 		auto level = (*levels)[i].as_table();
 		if (!level) {

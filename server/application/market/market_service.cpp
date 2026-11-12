@@ -44,8 +44,9 @@ void MarketService::set_day(const std::uint32_t day) noexcept
 {
 	if (day == 0U) {
 		day_ = 1U;
+	} else {
+		day_ = day;
 	}
-	day_ = day;
 }
 
 std::uint32_t MarketService::get_day() const noexcept
@@ -123,114 +124,117 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 			       const std::uint16_t quantity)
 {
 	if (quantity == 0) {
-		return {};
+		return { TradeStatus::INVALID_QUANTITY };
 	}
 
 	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	const domain::market::Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	if (!is_near_vendor(*player, *vendor)) {
-		return {};
+		return { TradeStatus::TOO_FAR };
 	}
 
 	const domain::item::Item *item = items_.find(item_id);
 	if (item == nullptr) {
-		return {};
+		return { TradeStatus::UNKNOWN_ITEM };
 	}
 
 	const std::vector<core::ItemId> stock =
 		vendor->stock_for(day_, catalog_size_);
 	if (std::find(stock.begin(), stock.end(), item_id) == stock.end()) {
-		return {};
+		return { TradeStatus::NOT_SOLD };
 	}
 
 	const std::optional<domain::config::ProductPrice> price =
 		price_for(*item);
 	if (!price || price->buy <= 0) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	const std::int64_t gold = player->get_gold();
 	const std::int64_t total =
 		static_cast<std::int64_t>(price->buy) * quantity;
 	if (gold < total) {
-		return {};
+		return { TradeStatus::NOT_ENOUGH_GOLD };
 	}
 
 	const domain::item::ItemStack stack{ item_id, quantity, Quality::BASE };
 	if (player->get_inventory().free_space_for(stack, item->max_stack) <
 	    quantity) {
-		return {};
+		return { TradeStatus::INVENTORY_FULL };
 	}
 
 	const std::uint16_t remaining =
 		player->get_inventory().add(stack, item->max_stack);
 	if (remaining != 0) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	player->set_gold(static_cast<std::int32_t>(gold - total));
-	return TradeResult{ true, quantity, static_cast<std::int32_t>(total) };
+	return TradeResult{ TradeStatus::OK, quantity,
+			    static_cast<std::int32_t>(total) };
 }
 
 TradeResult MarketService::sell(const core::PlayerId player_id,
 				const std::string_view vendor_id,
-				const std::size_t slot,
+				const core::ItemId &item_id, Quality quality,
 				const std::uint16_t quantity)
 {
 	if (quantity == 0) {
-		return {};
+		return { TradeStatus::INVALID_QUANTITY };
 	}
 
 	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	const domain::market::Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	if (!is_near_vendor(*player, *vendor)) {
-		return {};
+		return { TradeStatus::TOO_FAR };
 	}
 
 	domain::inventory::Inventory &inventory = player->get_inventory();
-	if (slot >= inventory.capacity()) {
-		return {};
+	const std::optional<std::size_t> slot =
+		inventory.find_slot(item_id, quality);
+	if (!slot.has_value()) {
+		return { TradeStatus::NOT_IN_INVENTORY };
 	}
 
 	const domain::inventory::InventorySlot &inventory_slot =
-		inventory.at(slot);
+		inventory.at(slot.value());
 	if (inventory_slot.empty() || inventory_slot.quantity < quantity) {
-		return {};
+		return { TradeStatus::NOT_ENOUGH_ITEMS };
 	}
 
 	const domain::item::Item *item = items_.find(inventory_slot.id);
 	if (item == nullptr) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	if (!item->is_sellable()) {
-		return {};
+		return { TradeStatus::NOT_SELLABLE };
 	}
 
 	if (!vendor->buys_item(inventory_slot.id)) {
-		return {};
+		return { TradeStatus::NOT_BOUGHT };
 	}
 
 	const std::optional<domain::config::ProductPrice> price =
 		price_for(*item);
 	if (!price || price->sell <= 0) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	const std::int32_t unit_price =
@@ -238,12 +242,12 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 			price->sell, inventory_slot.quality,
 			quality_multipliers_);
 	if (unit_price <= 0) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
-	const std::uint16_t removed = inventory.remove(slot, quantity);
+	const std::uint16_t removed = inventory.remove(slot.value(), quantity);
 	if (removed != quantity) {
-		return {};
+		return { TradeStatus::ERROR };
 	}
 
 	const std::int64_t total =
@@ -256,10 +260,27 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 	player->set_gold(static_cast<std::int32_t>(new_gold));
 
 	return TradeResult{
-		true,
+		TradeStatus::OK,
 		quantity,
 		static_cast<std::int32_t>(std::min(total, MAX_GOLD)),
 	};
+}
+
+void MarketService::start_talking(const core::PlayerId player_id,
+				  const std::string_view &vendor_id)
+{
+	trade_connections_[player_id] = vendor_id;
+}
+
+std::optional<std::string>
+MarketService::talking_to(const core::PlayerId player_id) const
+{
+	const auto it = trade_connections_.find(player_id);
+	if (it != trade_connections_.end()) {
+		return it->second;
+	} else {
+		return std::nullopt;
+	}
 }
 
 const domain::config::PriceTable *
@@ -350,7 +371,7 @@ bool MarketService::element_matches_vendor(
 	const std::string vendor_id = StringUtils::to_lower(vendor.id);
 	const std::string vendor_name = StringUtils::to_lower(vendor.name);
 	const auto matches = [&vendor_id,
-			      &vendor_name](const std::string_view value) {
+			      &vendor_name](const std::string_view &value) {
 		const std::string candidate =
 			StringUtils::to_lower(std::string{ value });
 		return !candidate.empty() &&

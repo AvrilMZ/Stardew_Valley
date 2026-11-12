@@ -8,7 +8,7 @@ ItemCatalog::ItemCatalog(SpriteFactory &factory)
 	: factory(factory)
 	, ICONS({
 		  { "hoe", { Sheets::TOOLS, ItemIcons::HOE } },
-		  { "shovel", { Sheets::SHOVEL, ItemIcons::SHOVEL } },
+		  { "shovel", { Sheets::TOOLS, ItemIcons::HOE } },
 		  { "watering_can",
 		    { Sheets::TOOLS, ItemIcons::WATERING_CAN } },
 		  { "pickaxe", { Sheets::TOOLS, ItemIcons::PICKAXE } },

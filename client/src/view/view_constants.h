@@ -36,7 +36,6 @@ inline const std::string MILK = "Farm/Animals/milk.png";
 inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
 inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
 inline const std::string CHEST = "Misc/chest.png";
-inline const std::string SHOVEL = "Misc/shovel.png";
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -97,7 +96,6 @@ inline constexpr uint32_t STEP_MS = 133;
 namespace ItemIcons
 {
 inline constexpr SheetRect HOE{ 80, 32, 16, 16 };
-inline constexpr SheetRect SHOVEL{ 0, 0, 14, 14 };
 inline constexpr SheetRect WATERING_CAN{ 32, 224, 16, 16 };
 inline constexpr SheetRect PICKAXE{ 80, 96, 16, 16 };
 inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };

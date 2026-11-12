@@ -1,6 +1,6 @@
 #include "farmer_catalog.h"
 #include "client/src/view/sprite_layout.h"
-#include "client/src/view/sprite_sizes.h"
+#include "client/src/view/view_constants.h"
 
 namespace Farmer = SpriteSizes::Farmer;
 

@@ -1,7 +1,6 @@
 #include "camera.h"
 
 #include <algorithm>
-#include <stdexcept>
 
 // Keeps one axis of the view inside the map.
 int Camera::clamp_axis(int position, int map_size, int screen_size) const
@@ -11,22 +10,25 @@ int Camera::clamp_axis(int position, int map_size, int screen_size) const
 	return std::clamp(position, 0, map_size - screen_size);
 }
 
-Camera::Camera(int screen_width, int screen_height, int map_w, int map_h,
-	       int search_margin_px)
+Camera::Camera(int screen_width, int screen_height, int search_margin_px)
 	: view(0, 0, screen_width, screen_height)
 	, search_margin(search_margin_px)
-	, map_width(map_w)
-	, map_height(map_h)
+	, map_width(0)
+	, map_height(0)
 {
-	if (map_width <= 0 || map_height <= 0)
-		throw std::invalid_argument(
-			"Camera: map size must be positive");
 }
 
 void Camera::set_screen_size(int screen_width, int screen_height)
 {
 	view.w = screen_width;
 	view.h = screen_height;
+	clamp_to_map();
+}
+
+void Camera::set_map_size(int map_w, int map_h)
+{
+	map_width = map_w;
+	map_height = map_h;
 	clamp_to_map();
 }
 

@@ -11,7 +11,6 @@ struct TileRange {
 };
 
 // Part of the world (in pixels) that is visible on screen.
-// A camera always belongs to a map: it can not exist without one.
 class Camera {
     private:
 	SDL2pp::Rect view;
@@ -23,10 +22,10 @@ class Camera {
 	void clamp_to_map();
 
     public:
-	Camera(int screen_width, int screen_height, int map_w, int map_h,
-	       int search_margin_px);
+	Camera(int screen_width, int screen_height, int search_margin_px);
 
 	void set_screen_size(int screen_width, int screen_height);
+	void set_map_size(int map_w, int map_h);
 
 	void follow(int target_x, int target_y);
 

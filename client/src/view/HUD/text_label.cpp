@@ -24,6 +24,16 @@ void TextLabel::set_text(const std::string &new_text)
 	texture.emplace(renderer, font.RenderText_Solid(text, color));
 }
 
+int TextLabel::width() const
+{
+	return texture ? texture->GetWidth() : 0;
+}
+
+int TextLabel::height() const
+{
+	return texture ? texture->GetHeight() : 0;
+}
+
 void TextLabel::draw(int x, int y)
 {
 	if (!texture)

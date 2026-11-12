@@ -103,6 +103,10 @@ void Client::run()
 		}
 
 		smessage_handler.handle();
+		if (world_state.map().has_changed()) {
+			world_view.set_map(world_state.map());
+			world_state.map().known_change();
+		}
 		world_view.render(world_state, it);
 		it = loop.sleep_until_next_frame();
 	}

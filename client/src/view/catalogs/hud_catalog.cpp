@@ -1,0 +1,66 @@
+#include "hud_catalog.h"
+
+#include "client/src/view/sprite_layout.h"
+
+namespace Hud = SpriteSizes::Hud;
+
+HudCatalog::HudCatalog(SpriteFactory &factory)
+	: factory(factory)
+{
+}
+
+Sprite HudCatalog::cut(const std::string &sheet,
+		       const SpriteSizes::SheetRect &rect) const
+{
+	return factory.from_rect(sheet,
+				 SDL2pp::Rect(rect.x, rect.y, rect.w, rect.h));
+}
+
+NineSlice HudCatalog::panel() const
+{
+	return NineSlice(cut(Sheets::HUD_PANELS, Hud::PANEL),
+			 Hud::PANEL_CORNER_PX);
+}
+
+Sprite HudCatalog::slot() const
+{
+	return cut(Sheets::HUD_SLOTS, Hud::SLOT);
+}
+
+NineSlice HudCatalog::selected_slot() const
+{
+	return NineSlice(cut(Sheets::HUD_SLOTS, Hud::SELECTED_SLOT),
+			 Hud::SELECTED_SLOT_CORNER_PX, 1);
+}
+
+Sprite HudCatalog::clock() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::CLOCK);
+}
+
+Sprite HudCatalog::clock_hand() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::CLOCK_HAND);
+}
+
+Sprite HudCatalog::money_box() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::MONEY_BOX);
+}
+
+Sprite HudCatalog::money_digit(int digit) const
+{
+	SpriteSizes::SheetRect rect = Hud::MONEY_DIGIT;
+	rect.y -= digit * rect.h;
+	return cut(Sheets::HUD_PANELS, rect);
+}
+
+Sprite HudCatalog::health_bar() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::HEALTH_BAR);
+}
+
+Sprite HudCatalog::energy_bar() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::ENERGY_BAR);
+}

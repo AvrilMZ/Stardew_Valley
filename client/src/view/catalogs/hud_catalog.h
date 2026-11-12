@@ -1,0 +1,42 @@
+#ifndef __HUD_CATALOG_H__
+#define __HUD_CATALOG_H__
+
+#include <string>
+
+#include "client/src/view/HUD/nine_slice.h"
+#include "client/src/view/SDL/sprite.h"
+#include "client/src/view/SDL/sprite_factory.h"
+#include "client/src/view/view_constants.h"
+
+// Sprite catalog for the HUD: panels, inventory slots, the clock with the
+// gold box, and the health and energy bars.
+class HudCatalog {
+    private:
+	SpriteFactory &factory;
+
+	Sprite cut(const std::string &sheet,
+		   const SpriteSizes::SheetRect &rect) const;
+
+	HudCatalog(const HudCatalog &) = delete;
+	HudCatalog &operator=(const HudCatalog &) = delete;
+
+    public:
+	explicit HudCatalog(SpriteFactory &factory);
+
+	NineSlice panel() const;
+	Sprite slot() const;
+	NineSlice selected_slot() const;
+
+	Sprite clock() const;
+	Sprite clock_hand() const;
+	Sprite money_box() const;
+	// Digit (0 to 9) of the gold box. White: tint it before drawing.
+	Sprite money_digit(int digit) const;
+
+	Sprite health_bar() const;
+	Sprite energy_bar() const;
+
+	~HudCatalog() = default;
+};
+
+#endif // __HUD_CATALOG_H__

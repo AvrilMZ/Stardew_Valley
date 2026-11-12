@@ -24,6 +24,9 @@ class TextLabel {
 		  const SDL2pp::Color &text_color);
 
 	void set_text(const std::string &new_text);
+	// Size on screen of the current text (0 if there is no text).
+	int width() const;
+	int height() const;
 
 	void draw(int x, int y);
 };

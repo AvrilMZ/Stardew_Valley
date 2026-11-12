@@ -1,7 +1,7 @@
 #include "player_view.h"
 
 #include "client/src/view/sprite_layout.h"
-#include "client/src/view/sprite_sizes.h"
+#include "client/src/view/view_constants.h"
 #include "common/config.h"
 
 namespace Farmer = SpriteSizes::Farmer;

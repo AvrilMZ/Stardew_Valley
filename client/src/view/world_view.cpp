@@ -5,9 +5,9 @@
 #include <SDL2/SDL_image.h>
 
 #include "sprite_layout.h"
+#include "view_constants.h"
 
-// How far (in tiles) beyond the view the camera looks for things to draw.
-constexpr int SEARCH_MARGIN_TILES = 2;
+using Layout::World::SEARCH_MARGIN_TILES;
 
 WorldView::WorldView(const WindowConfig &config)
 	: sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO)
@@ -19,14 +19,16 @@ WorldView::WorldView(const WindowConfig &config)
 	, sprite_factory(texture_manager)
 	, farmer_catalog(sprite_factory)
 	, item_catalog(sprite_factory)
+	, hud_catalog(sprite_factory)
 	, z_renderer(renderer)
 	, map_view(renderer, sprite_factory)
-	, camera(config.width, config.height, map_view.width_px(),
-		 map_view.height_px(), Tiles::tile_to_px(SEARCH_MARGIN_TILES))
+	, camera(config.width, config.height,
+		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmer_catalog)
-	, hotbar_view(renderer, item_catalog, config.width, config.height)
-	, status_view(renderer, config.width)
-	, vitals_view(renderer, config.width, config.height)
+	, hotbar_view(renderer, item_catalog, hud_catalog, config.width,
+		      config.height)
+	, status_view(renderer, hud_catalog, config.width)
+	, vitals_view(renderer, hud_catalog, config.width, config.height)
 {
 	window.Show();
 }
@@ -54,6 +56,13 @@ void WorldView::update_screen_size()
 	vitals_view.set_screen_size(size.x, size.y);
 }
 
+void WorldView::set_map(const MapState &map)
+{
+	map_view.set_map(map);
+	z_renderer.set_statics(map_view.get_elements());
+	camera.set_map_size(map_view.width_px(), map_view.height_px());
+}
+
 void WorldView::follow_local_player(const WorldState &state)
 {
 	// TODO: corregir para evitar este checkeo
@@ -72,7 +81,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	player_view.update(state.players(), it);
 	update_screen_size();
 	follow_local_player(state);
-	map_view.draw(camera);
+	map_view.draw_ground(camera);
 
 	std::vector<Drawable> moving;
 	player_view.collect(state.players(), moving);

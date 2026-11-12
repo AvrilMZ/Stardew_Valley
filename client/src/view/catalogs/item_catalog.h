@@ -6,7 +6,7 @@
 
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/sprite_sizes.h"
+#include "client/src/view/view_constants.h"
 
 struct ItemIcon {
 	std::string sheet;

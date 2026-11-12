@@ -90,7 +90,8 @@ void Client::run()
 	started = true;
 
 	WorldView world_view(config);
-	GameController controller(commands, world_state.inventory());
+	GameController controller(commands, world_state.inventory(),
+				  world_view);
 	ConstantRateLoop loop(FPS);
 	bool exit = false;
 	uint64_t it = 1;

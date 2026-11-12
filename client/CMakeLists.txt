@@ -23,6 +23,7 @@ target_sources(sv_client
         src/controller/game_controller.cpp
         src/controller/input/movement_controller.cpp
         src/controller/input/hotbar_controller.cpp
+        src/controller/input/click_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
         src/net/client_protocol.cpp
@@ -80,6 +81,7 @@ target_sources(sv_client
         src/controller/game_controller.h
         src/controller/input/movement_controller.h
         src/controller/input/hotbar_controller.h
+        src/controller/input/click_controller.h
         src/controller/handler/smessage_handler.h
 
         src/net/client_protocol.h

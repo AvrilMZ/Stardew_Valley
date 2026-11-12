@@ -37,6 +37,8 @@ class MovementController {
 	bool handle_event(const SDL_Event &event);
 
 	void clear();
+
+	~MovementController() = default;
 };
 
 #endif // __MOVEMENT_CONTROLLER_H__

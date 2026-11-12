@@ -63,6 +63,14 @@ void WorldView::set_map(const MapState &map)
 	camera.set_map_size(map_view.width_px(), map_view.height_px());
 }
 
+math::Coordinate WorldView::tile_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return math::Coordinate(Tiles::px_to_tile(world.x),
+				Tiles::px_to_tile(world.y));
+}
+
 void WorldView::follow_local_player(const WorldState &state)
 {
 	// TODO: corregir para evitar este checkeo

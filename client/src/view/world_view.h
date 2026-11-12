@@ -5,6 +5,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/math/coordinate.h"
 #include "client/src/model/world_state.h"
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
@@ -57,6 +58,8 @@ class WorldView {
 	void set_fullscreen(bool on);
 	void set_map(const MapState &map);
 	void render(const WorldState &state, uint64_t it);
+
+	math::Coordinate tile_at(int screen_x, int screen_y) const;
 
 	~WorldView() = default;
 };

@@ -7,6 +7,7 @@
 #include "common/queue.h"
 #include "client/src/controller/input/hotbar_controller.h"
 #include "client/src/controller/input/movement_controller.h"
+#include "client/src/controller/input/click_controller.h"
 #include "client/src/model/inventory.h"
 #include "client/src/net/client_protocol.h"
 
@@ -17,15 +18,18 @@ class GameController {
 
 	MovementController movement;
 	HotbarController hotbar;
+	ClickController click;
 
 	GameController(const GameController &) = delete;
 	GameController &operator=(const GameController &) = delete;
 
     public:
 	GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
-		       const Inventory &inventory);
+		       const Inventory &inventory, const WorldView &world_view);
 
 	bool handle_event(const SDL_Event &event);
+
+	~GameController() = default;
 };
 
 #endif // __GAME_CONTROLLER_H__

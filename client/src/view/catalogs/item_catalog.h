@@ -10,7 +10,7 @@
 
 struct ItemIcon {
 	std::string sheet;
-	SpriteSizes::SheetCell cell;
+	SpriteSizes::SheetRect rect;
 };
 
 // Sprite catalog for icons.

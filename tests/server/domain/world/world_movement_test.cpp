@@ -1,6 +1,7 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
+#include "server/domain/decoration/bed.h"
 
 #include <gtest/gtest.h>
 
@@ -60,6 +61,43 @@ TEST(WorldMovementTest, AssignsInteriorsByCabinRatherThanElementIndex)
 	ASSERT_NE(second, nullptr);
 	EXPECT_EQ(first->get_position().map_id, core::MapId{ 1 });
 	EXPECT_EQ(second->get_position().map_id, core::MapId{ 2 });
+}
+
+// La cama se asigna en el interior correspondiente a la cabaña del jugador.
+TEST(WorldMovementTest, AssignsBedFromPlayersCabinInterior)
+{
+	domain::world::World world;
+	auto farm = make_walkable_map(5, 5, domain::world::MapType::Farm,
+				      core::MapId{ 0 });
+	for (int x : { 1, 3 }) {
+		farm->add_element(domain::world::MapElement{
+			.type = domain::world::MapElementType::Cabin,
+			.position = math::Coordinate{ x, 1 },
+			.collidable = false,
+		});
+	}
+	world.add_map(std::move(farm));
+	world.add_map(make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 1 }));
+
+	auto second_home = make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 2 });
+	ASSERT_TRUE(second_home->add_placeable(
+		std::make_unique<domain::decoration::Bed>(
+			core::PlaceableId{ 1 }, core::ItemId{ "bed" },
+			domain::world::MapPosition{
+				core::MapId{ 2 }, math::Coordinate{ 1, 1 } },
+			math::Coordinate{ 2, 2 })));
+	world.add_map(std::move(second_home));
+
+	auto *first = world.add_player(core::PlayerId{ 1 }, "First");
+	auto *second = world.add_player(core::PlayerId{ 2 }, "Second");
+	ASSERT_NE(first, nullptr);
+	ASSERT_NE(second, nullptr);
+	EXPECT_EQ(world.find_bed(core::PlayerId{ 1 }), nullptr);
+	ASSERT_NE(world.find_bed(core::PlayerId{ 2 }), nullptr);
+	EXPECT_EQ(world.find_bed(core::PlayerId{ 2 })->get_position().map_id,
+		  second->get_position().map_id);
 }
 
 // Comprueba que el movimiento acumule tiempo y avance al completar un tile.

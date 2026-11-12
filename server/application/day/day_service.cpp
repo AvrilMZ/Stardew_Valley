@@ -7,7 +7,7 @@
 #include <optional>
 #include <utility>
 
-const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
+const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
 
 namespace application::day
 {

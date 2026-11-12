@@ -15,6 +15,11 @@ inline int tile_to_px(int tile)
 	return tile * PX_PER_TILE;
 }
 
+inline int px_to_tile(int px)
+{
+	return px / PX_PER_TILE;
+}
+
 inline SDL2pp::Rect tile_src(int col, int row)
 {
 	return SDL2pp::Rect(col * TILE_PX, row * TILE_PX, TILE_PX, TILE_PX);

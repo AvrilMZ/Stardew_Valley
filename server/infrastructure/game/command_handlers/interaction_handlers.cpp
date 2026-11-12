@@ -7,8 +7,9 @@
 #include "common/protocol/client/message/msg_interact.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 
-const float INTERACTION_RADIUS = 2.0f; // TODO: mover constante al toml
+const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
 const float CLICK_RADIUS = 1.0f; // TODO: mover constante al toml
+const float BED_CLICK_RADIUS = 4.0f;
 
 namespace infrastructure::game
 {
@@ -77,7 +78,7 @@ bool InteractionHandlers::try_sleep(
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
 	if (clicked_coordinate.distance_to(bed_position.coordinate) >
-	    CLICK_RADIUS) {
+	    BED_CLICK_RADIUS) {
 		return false;
 	}
 

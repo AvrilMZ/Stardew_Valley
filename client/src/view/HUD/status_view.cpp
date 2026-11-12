@@ -6,6 +6,8 @@
 #include "client/src/asset_paths.h"
 #include "client/src/view/view_constants.h"
 
+inline const std::string DAY_LABEL = "Day ";
+
 namespace Hud = SpriteSizes::Hud;
 
 using Layout::SCREEN_MARGIN_PX;
@@ -118,8 +120,7 @@ void StatusView::draw(const GameTime &game_time, const PlayerStats &stats)
 	if (minutes.size() < 2)
 		minutes = "0" + minutes;
 
-	day_label.set_text(HudStyle::DAY_LABEL + " " +
-			   std::to_string(game_time.day));
+	day_label.set_text(DAY_LABEL + std::to_string(game_time.day));
 	time_label.set_text(std::to_string(game_time.hour) + ":" + minutes);
 
 	SDL2pp::Rect clock = clock_rect();

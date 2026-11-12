@@ -15,6 +15,7 @@
 //  - Tiles: size of a tile and scale of the whole game.
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
+//  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
 namespace Sheets
@@ -35,6 +36,12 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::FURNITURE, "Farm/Environment/Tilesets_Furniture.png" },
 	{ MapSheet::TREES, "Farm/Environment/Environment-Trees.png" },
 	{ MapSheet::CABINS, "Farm/Environment/Tilesets_Cabins.png" },
+	{ MapSheet::TOWN_BUILDINGS,
+	  "Market/World/StardewValley/PelicanTown_Buildings.png" },
+	{ MapSheet::NPC_CLINT, "Market/NPCs/NPC_Clint.png" },
+	{ MapSheet::NPC_MARNIE, "Market/NPCs/NPC_Marnie.png" },
+	{ MapSheet::NPC_PIERRE, "Market/NPCs/NPC_Pierre.png" },
+	{ MapSheet::NPC_ROBIN, "Market/NPCs/NPC_Robin.png" },
 };
 } // namespace Sheets
 
@@ -64,6 +71,8 @@ struct SheetPoint {
 	int x;
 	int y;
 };
+
+inline const SDL2pp::Color BACKGROUND(0, 0, 0);
 
 namespace Farmer
 {
@@ -171,6 +180,13 @@ inline const SDL2pp::Color ENERGY(90, 180, 60);
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle
+
+namespace WorldStyle
+{
+// Color of everything without a tile: the outside of a house and the space
+// around a map smaller than the window.
+inline const SDL2pp::Color BACKGROUND(0, 0, 0);
+} // namespace WorldStyle
 
 namespace Layout
 {

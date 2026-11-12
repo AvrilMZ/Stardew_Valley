@@ -18,6 +18,11 @@ inline MapSheet sheet_from_server_path(const std::string &path)
 		{ "Tilesets_Furniture.png", MapSheet::FURNITURE },
 		{ "Environment-Trees.png", MapSheet::TREES },
 		{ "Tilesets_Cabins.png", MapSheet::CABINS },
+		{ "PelicanTown_Buildings.png", MapSheet::TOWN_BUILDINGS },
+		{ "NPC_Clint.png", MapSheet::NPC_CLINT },
+		{ "NPC_Marnie.png", MapSheet::NPC_MARNIE },
+		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
+		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
 	};
 
 	std::string file = path.substr(path.find_last_of('/') + 1);

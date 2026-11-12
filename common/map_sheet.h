@@ -11,6 +11,11 @@ enum class MapSheet : uint8_t {
 	FURNITURE,
 	TREES,
 	CABINS,
+	TOWN_BUILDINGS,
+	NPC_CLINT,
+	NPC_MARNIE,
+	NPC_PIERRE,
+	NPC_ROBIN,
 };
 
 #endif // __MAP_SHEET_H__

@@ -1,6 +1,5 @@
 #include "world_loader.h"
 
-#include <algorithm>
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
@@ -430,8 +429,7 @@ void TomlWorldLoader::parse_portals(
 bool TomlWorldLoader::is_collidable(
 	const domain::world::MapElementType type) const noexcept
 {
-	return type != domain::world::MapElementType::Bed &&
-	       type != domain::world::MapElementType::Portal;
+	return type != domain::world::MapElementType::Portal;
 }
 
 std::optional<math::Coordinate> TomlWorldLoader::find_bed_spawn(
@@ -440,34 +438,40 @@ std::optional<math::Coordinate> TomlWorldLoader::find_bed_spawn(
 {
 	const int left = bed.position.x;
 	const int top = bed.position.y;
-	const int right = left + bed.width_in_tiles() - 1;
-	const int bottom = top + bed.height_in_tiles() - 1;
+	const int right = left;
+	const int bottom = top;
 
-	// La cabecera de la cama suele estar apoyada contra una pared.
-	// Buscamos desde el pie de la cama hacia arriba.
-	const int first_x = std::max<int>(0, left);
-	const int last_x = std::min<int>(map.get_width() - 1, right);
-	const int first_y = std::max<int>(0, top);
-	const int last_y = std::min<int>(map.get_height() - 1, bottom);
-	for (int y = last_y; y >= first_y; --y) {
-		for (int x = first_x; x <= last_x; ++x) {
-			const math::Coordinate candidate{ static_cast<int>(x),
-							  static_cast<int>(y) };
-			if (map.is_walkable(candidate)) {
-				return candidate;
-			}
+	const auto free_tile = [&map](const int x, const int y) {
+		return map.is_walkable(math::Coordinate{ static_cast<int>(x),
+							 static_cast<int>(y) });
+	};
+
+	// El spawn debe quedar fuera de la cama. Empiezo por el pie (la parte
+	// desde la que se sube) y después pruebo los laterales y la cabecera.
+	for (int x = left; x <= right; ++x) {
+		if (free_tile(x, bottom + 1)) {
+			return math::Coordinate{ x, bottom + 1 };
+		}
+	}
+	for (int y = top; y <= bottom; ++y) {
+		if (free_tile(left - 1, y)) {
+			return math::Coordinate{ left - 1, y };
+		}
+	}
+	for (int y = top; y <= bottom; ++y) {
+		if (free_tile(right + 1, y)) {
+			return math::Coordinate{ right + 1, y };
+		}
+	}
+	for (int x = left; x <= right; ++x) {
+		if (free_tile(x, top - 1)) {
+			return math::Coordinate{ x, top - 1 };
 		}
 	}
 
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate candidate{ x, y };
-			if (map.is_walkable(candidate)) {
-				return candidate;
-			}
-		}
-	}
-	return std::nullopt;
+	// Sin espacio alrededor de la cama, uso el spawn por defecto del mapa
+	// (centro) antes que una esquina que puede quedar fuera de la sala.
+	return map.find_default_spawn();
 }
 
 std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
@@ -571,7 +575,8 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 
 		std::optional<std::string> npc_id;
 		if (element_type == domain::world::MapElementType::Npc) {
-			for (const std::string_view key : { "npc_id", "id" }) {
+			for (const std::string_view key :
+			     { "npc_id", "id", "name" }) {
 				const toml::node *node = entity_data->get(key);
 				if (node == nullptr) {
 					continue;
@@ -583,7 +588,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 					     "'" + std::string{ key } +
 						     "' debe ser una cadena no vacía");
 				}
-				npc_id = *value;
+				npc_id = to_lower(*value);
 				break;
 			}
 		}
@@ -625,6 +630,37 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 				.element = element, .context = context });
 		}
 		map->add_element(std::move(element));
+	}
+
+	const toml::node *npcs_node = table.get("npcs");
+	if (npcs_node != nullptr) {
+		const toml::array *npcs = npcs_node->as_array();
+		if (npcs == nullptr) {
+			fail(path, spec.context, "'npcs' debe ser un arreglo");
+		}
+		for (std::size_t index = 0; index < npcs->size(); ++index) {
+			const std::string context = spec.context + ".npcs[" +
+						    std::to_string(index) + "]";
+			const toml::table *npc_data = (*npcs)[index].as_table();
+			if (npc_data == nullptr) {
+				fail(path, context, "debe ser una tabla");
+			}
+
+			const ParsedTile parsed =
+				parse_tile(*npc_data, path, context);
+			const std::string name = require_string(
+				*npc_data, "name", path, context);
+
+			domain::world::MapElement element{
+				.type = domain::world::MapElementType::Npc,
+				.position = parsed.coordinate,
+				.tile = parsed.tile,
+				.collidable = is_collidable(
+					domain::world::MapElementType::Npc),
+				.npc_id = to_lower(name),
+			};
+			map->add_element(std::move(element));
+		}
 	}
 
 	parse_portals(table, path, spec.context, map_ids, *map);

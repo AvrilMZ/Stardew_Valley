@@ -118,6 +118,14 @@ std::string wall_block(const std::string &prefix, const int x, const int y,
 	return tile_block(prefix, "walls", "Wall", x, y, width, height);
 }
 
+std::string npc_block(const std::string &prefix, const int x, const int y,
+		      const std::string &name, const int width = 16,
+		      const int height = 32)
+{
+	return tile_block(prefix, "npcs", "NPC", x, y, width, height) +
+	       "name = \"" + name + "\"\n";
+}
+
 std::string overlay_block(const std::string &prefix, const int x, const int y)
 {
 	return tile_block(prefix, "overlays", "Overlay", x, y);
@@ -128,7 +136,8 @@ std::string map_body(const std::string &prefix, const int width,
 		     const std::vector<std::string> &walls = {},
 		     const std::vector<std::string> &entities = {},
 		     const std::vector<std::string> &overlays = {},
-		     const std::vector<std::string> &portals = {})
+		     const std::vector<std::string> &portals = {},
+		     const std::vector<std::string> &npcs = {})
 {
 	std::ostringstream out;
 	out << "width = " << width << "\n"
@@ -156,6 +165,9 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	for (const std::string &entity : entities) {
 		out << entity;
+	}
+	for (const std::string &npc : npcs) {
+		out << npc;
 	}
 	for (const std::string &portal : portals) {
 		out << portal;
@@ -186,12 +198,15 @@ struct WorldFixture {
 							     "Cabin") };
 	std::vector<std::string> farm_overlays;
 	std::vector<std::string> farm_portals;
+	std::vector<std::string> farm_npcs;
 	std::vector<std::string> home_walls;
 	std::vector<std::string> home_entities;
 	std::vector<std::string> home_portals;
+	std::vector<std::string> home_npcs;
 	std::vector<std::string> town_walls;
 	std::vector<std::string> town_entities;
 	std::vector<std::string> town_portals;
+	std::vector<std::string> town_npcs;
 	std::optional<std::string> farm_body_override;
 
 	[[nodiscard]] std::string build() const
@@ -213,7 +228,8 @@ struct WorldFixture {
 				*farm_body_override :
 				map_body("farm", farm_width, farm_height,
 					 farm_walls, farm_entities,
-					 farm_overlays, farm_portals));
+					 farm_overlays, farm_portals,
+					 farm_npcs));
 		if (use_home_interiors) {
 			for (int index = 1; index <= home_interior_count;
 			     ++index) {
@@ -221,19 +237,19 @@ struct WorldFixture {
 				    << "number = " << index << "\n"
 				    << map_body("home_interiors", home_width,
 						home_height, home_walls,
-						home_entities, {},
-						home_portals);
+						home_entities, {}, home_portals,
+						home_npcs);
 			}
 		}
 		if (!use_home_interiors || also_legacy_home) {
 			out << "[home_interior]\n"
 			    << map_body("home_interior", home_width,
 					home_height, home_walls, home_entities,
-					{}, home_portals);
+					{}, home_portals, home_npcs);
 		}
 		out << "[town]\n"
 		    << map_body("town", town_width, town_height, town_walls,
-				town_entities, {}, town_portals);
+				town_entities, {}, town_portals, town_npcs);
 
 		for (int level = 1; level <= cavern_levels; ++level) {
 			out << "[[cavern_levels]]\n"
@@ -293,6 +309,9 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
+	// La puerta de la cabaña es un portal dentro del sprite del edificio.
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 10 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });
@@ -305,12 +324,21 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_EQ(home->get_type(), MapType::HomeInterior);
 	EXPECT_EQ(home->bed_count(), 1U);
 	EXPECT_TRUE(home->has_element_type(MapElementType::Bed));
+	// El borde superior debe estar cerrado en todo el ancho. Antes faltaban
+	// las dos últimas columnas y se podía caminar fuera de la habitación.
+	for (int x = 0; x < home->get_width(); ++x) {
+		EXPECT_TRUE(home->is_blocked(math::Coordinate{ x, 6 }))
+			<< "hueco en la pared superior, x=" << x;
+	}
 
 	const Map *town = world.find_map(core::MapId{ 2 });
 	ASSERT_NE(town, nullptr);
 	EXPECT_EQ(town->get_type(), MapType::Town);
 	EXPECT_EQ(town->get_width(), 35);
 	EXPECT_EQ(town->get_height(), 30);
+	// Los NPCs exportados por el editor ahora forman parte del mapa.
+	EXPECT_TRUE(town->has_element_type(MapElementType::Npc));
+	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 8 }));
 
 	const std::optional<domain::world::MapPosition> town_to_farm =
 		town->portal_at(math::Coordinate{ 0, 10 });
@@ -338,6 +366,9 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	ASSERT_NE(bed, nullptr);
 	EXPECT_EQ(player->get_position().map_id, core::MapId{ 1 });
 	EXPECT_EQ(player->get_position().coordinate, bed->get_spawn_position());
+	// El spawn de la cama no puede quedar dentro de su propia colisión.
+	EXPECT_TRUE(home->is_walkable(player->get_position().coordinate));
+	EXPECT_FALSE(home->is_blocked(player->get_position().coordinate));
 }
 
 // Comprueba que todos los mapas distribuidos puedan cargarse como un mundo coherente.
@@ -375,8 +406,15 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 				"Player " + std::to_string(index));
 			ASSERT_NE(player, nullptr)
 				<< filename << " jugador " << index;
+			// Hay un interior por cabaña: el jugador i recibe una cama
+			// en el interior i, no todos en el primero.
 			EXPECT_EQ(player->get_position().map_id,
-				  core::MapId{ 1 })
+				  core::MapId{
+					  static_cast<std::uint16_t>(index) })
+				<< filename << " jugador " << index;
+			EXPECT_NE(world.find_bed(core::PlayerId{
+					  static_cast<std::uint16_t>(index) }),
+				  nullptr)
 				<< filename << " jugador " << index;
 		}
 	}
@@ -843,4 +881,61 @@ TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
 	ASSERT_TRUE(clint_id.has_value());
 	EXPECT_EQ(*clint_id, "clint");
 	EXPECT_FALSE(unlabeled_id.has_value());
+}
+
+// Comprueba que la colisión de un NPC use su posición y no el tamaño del sprite.
+TEST(TomlWorldLoaderTest, LoadsEditorNpcsCollidingOnlyAtTheirPosition)
+{
+	WorldFixture fixture;
+	fixture.town_npcs = {
+		npc_block("town", 2, 2, "Marnie", 32, 32),
+	};
+
+	const TempWorld file{ "sv_world_editor_npcs.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *town = world.find_map(core::MapId{ 2 });
+	ASSERT_NE(town, nullptr);
+
+	const domain::world::MapElement *marnie = nullptr;
+	for (const auto &element : town->get_elements()) {
+		if (element.type == MapElementType::Npc) {
+			marnie = &element;
+		}
+	}
+	ASSERT_NE(marnie, nullptr);
+	EXPECT_EQ(marnie->npc_id, std::optional<std::string>{ "marnie" });
+
+	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 2, 3 }));
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 3, 2 }));
+}
+
+// Comprueba que el spawn de la cama quede en un tile libre junto a ella,
+// aunque la cama sea colisionable.
+TEST(TomlWorldLoaderTest, BedSpawnIsAdjacentAndWalkable)
+{
+	WorldFixture fixture;
+	fixture.home_entities = {
+		entity_block("home_interior", 1, 1, "Bed", 32, 32),
+	};
+	fixture.home_walls = { wall_block("home_interior", 0, 0) };
+
+	const TempWorld file{ "sv_world_bed_spawn.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	ASSERT_NE(player, nullptr);
+	const Map *home = world.find_map(core::MapId{ 1 });
+	ASSERT_NE(home, nullptr);
+
+	// Aunque el sprite de la cama mida 32x32, colisiona en su posición (1,1).
+	const math::Coordinate spawn = player->get_position().coordinate;
+	EXPECT_TRUE(home->is_walkable(spawn));
+	EXPECT_FALSE(home->is_blocked(spawn));
+	EXPECT_EQ(spawn, (math::Coordinate{ 1, 2 }));
 }

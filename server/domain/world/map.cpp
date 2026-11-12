@@ -75,7 +75,13 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	return t != nullptr && t->properties.walkable && !is_blocked(c);
+	if (t == nullptr || !t->properties.walkable) {
+		return false;
+	}
+
+	// El portal puede compartir coordenada con un elemento colisionable,
+	// pero debe seguir siendo transitable para permitir la entrada.
+	return portal_at(c).has_value() || !is_blocked(c);
 }
 
 bool Map::can_till(const math::Coordinate c) const noexcept

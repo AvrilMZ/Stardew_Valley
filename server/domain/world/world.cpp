@@ -176,8 +176,8 @@ player::Player *World::add_player(const core::PlayerId id,
 		return existing;
 	}
 
-	assign_available_bed(id);
 	assign_available_cabin(id);
+	assign_available_bed(id);
 
 	const std::optional<MapPosition> spawn = find_spawn_for(id);
 	if (!spawn) {
@@ -269,6 +269,21 @@ World::get_respawn_position(const core::PlayerId id) const noexcept
 void World::assign_available_bed(const core::PlayerId id) noexcept
 {
 	if (find_bed(id) != nullptr) {
+		return;
+	}
+
+	const auto cabin_assignment = cabin_by_player_.find(id);
+	if (cabin_assignment != cabin_by_player_.end()) {
+		const auto cabin = std::ranges::find_if(
+			cabins_, [&cabin_assignment](const Cabin &candidate) {
+				return candidate.id == cabin_assignment->second;
+			});
+		if (cabin != cabins_.end() &&
+		    cabin->interior_map_id.has_value()) {
+			if (Map *interior = find_map(*cabin->interior_map_id)) {
+				(void)interior->assign_available_bed(id);
+			}
+		}
 		return;
 	}
 

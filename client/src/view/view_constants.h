@@ -1,6 +1,7 @@
 #ifndef __VIEW_CONSTANTS_H__
 #define __VIEW_CONSTANTS_H__
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -26,6 +27,16 @@ inline const std::string WEAPONS = "tools/weapons.png";
 inline const std::string CURSORS = "hud/cursors.png";
 inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
+inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
+inline const std::string CROPS = "Farm/crops/crops.png";
+inline const std::string SPRING_CROPS = "Farm/Crops/Spring_Crops.png";
+inline const std::string ORE = "Caverns/Mining/ore.png";
+inline const std::string EGG = "Farm/Animals/egg.png";
+inline const std::string MILK = "Farm/Animals/milk.png";
+inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
+inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
+inline const std::string CHEST = "Misc/chest.png";
+inline const std::string SHOVEL = "Misc/shovel.png";
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -85,74 +96,69 @@ inline constexpr uint32_t STEP_MS = 133;
 
 namespace ItemIcons
 {
-inline constexpr SheetCell SHOVEL{ 5, 2 };
-inline constexpr SheetCell WATERING_CAN{ 2, 14 };
-inline constexpr SheetCell PICKAXE{ 5, 6 };
-inline constexpr SheetCell SWORD{ 0, 0 };
+inline constexpr SheetRect HOE{ 80, 32, 16, 16 };
+inline constexpr SheetRect SHOVEL{ 0, 0, 14, 14 };
+inline constexpr SheetRect WATERING_CAN{ 32, 224, 16, 16 };
+inline constexpr SheetRect PICKAXE{ 80, 96, 16, 16 };
+inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };
+
+inline constexpr SheetRect STRAWBERRY_SEED{ 112, 16, 16, 16 };
+inline constexpr SheetRect GREEN_ONION_SEED{ 112, 48, 16, 16 };
+inline constexpr SheetRect POTATO_SEED{ 112, 80, 16, 16 };
+inline constexpr SheetRect PUMPKIN_SEED{ 0, 304, 16, 16 };
+
+inline constexpr SheetRect STRAWBERRY{ 128, 16, 16, 16 };
+inline constexpr SheetRect GREEN_ONION{ 128, 48, 16, 16 };
+inline constexpr SheetRect POTATO{ 128, 80, 16, 16 };
+inline constexpr SheetRect PUMPKIN{ 96, 304, 16, 16 };
+
+inline constexpr SheetRect SILVER{ 100, 17, 10, 10 };
+inline constexpr SheetRect COAL{ 100, 49, 10, 10 };
+inline constexpr SheetRect LAPIS_LAZULI{ 100, 81, 10, 10 };
+inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
+
+inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
+inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
+inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
+inline constexpr SheetRect COW{ 3, 10, 22, 22 };
+inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
 } // namespace ItemIcons
 
-// hud/cursors.png: first row, 16x16 cells.
 namespace Cursor
 {
 inline constexpr int CELL_PX = 16;
 inline constexpr int HOTSPOT_PX = 0; // tip of the arrow: top-left corner
-inline constexpr SheetCell DEFAULT{ 0, 0 }; // arrow
-inline constexpr SheetCell HARVEST{ 6, 0 }; // arrow with a green leaf
+inline constexpr SheetCell DEFAULT{ 0, 0 };
+inline constexpr SheetCell HARVEST{ 6, 0 };
 } // namespace Cursor
 
 namespace Hud
 {
-// hud/cursors.png: brown box of the game's menus. Drawn as a 9-slice.
 inline constexpr SheetRect PANEL{ 384, 373, 18, 18 };
 // Corner of the 9-slice: a third of the box.
 inline constexpr int PANEL_CORNER_PX = 6;
-// Thickness of the box's frame: the content goes inside it.
 inline constexpr int PANEL_BORDER_PX = 5;
 
-// hud/menutiles.png: 64x64 tiles that are already at screen size, so they
-// are not multiplied by SCALE.
 inline constexpr int SLOT_PX = 64;
-// Tile 10: frame of an inventory slot (transparent inside).
 inline constexpr SheetRect SLOT{ 128, 128, SLOT_PX, SLOT_PX };
-// The slot frame is not symmetric: its left and bottom edges are light and
-// its top and right edges are a dark line of SLOT_DIVIDER_PX. Next to each
-// other, the dark lines are what separates the slots, so a slot looks like
-// the space between the dark line of the slot on its left and its own.
 inline constexpr int SLOT_DIVIDER_PX = 4;
-// Tile 56: red frame of the selected slot (transparent inside). Drawn as a
-// 9-slice over the dark lines around the slot, so its corners are as big as
-// its border.
 inline constexpr SheetRect SELECTED_SLOT{ 0, 896, SLOT_PX, SLOT_PX };
 inline constexpr int SELECTED_SLOT_CORNER_PX = 4;
 
-// hud/cursors.png: clock of the top-right corner. Positions inside the clock
-// are relative to its top-left corner.
 inline constexpr SheetRect CLOCK{ 333, 431, 71, 43 };
-// Inside of the top band (the date) and of the bottom band (the time).
 inline constexpr SheetRect CLOCK_DATE_BAND{ 27, 4, 40, 11 };
 inline constexpr SheetRect CLOCK_TIME_BAND{ 27, 28, 40, 11 };
-// Hand of the dial. It turns around CLOCK_HAND_ORIGIN (a point of the hand),
-// which is placed on CLOCK_HAND_PIVOT (a point of the clock).
 inline constexpr SheetRect CLOCK_HAND{ 324, 477, 7, 19 };
 inline constexpr SheetPoint CLOCK_HAND_ORIGIN{ 3, 17 };
 inline constexpr SheetPoint CLOCK_HAND_PIVOT{ 22, 22 };
 
-// Box for the gold, hanging below the clock.
 inline constexpr SheetRect MONEY_BOX{ 340, 472, 65, 17 };
-inline constexpr SheetPoint MONEY_BOX_OFFSET{ 7, 43 }; // from the clock
-// Row of 8 cells inside the box, one digit per cell. Each cell is 5 px wide
-// and is followed by a 1 px divider. MONEY_FIRST_CELL is where the digit of
-// the first cell goes, relative to the box.
+inline constexpr SheetPoint MONEY_BOX_OFFSET{ 7, 43 };
 inline constexpr int MONEY_CELLS = 8;
 inline constexpr SheetPoint MONEY_FIRST_CELL{ 10, 6 };
 inline constexpr int MONEY_CELL_STEP = 6;
-// Digits of the money dial of the game: a column with the 9 on top and the 0
-// at the bottom, 5x8 each. MONEY_DIGIT is the 0; each digit is
-// MONEY_DIGIT.h above the previous one. They are white, so they are tinted.
 inline constexpr SheetRect MONEY_DIGIT{ 286, 502, 5, 8 };
 
-// Vertical bars with their letter on top. The fill area is relative to the
-// top-left corner of a bar and is the same for both.
 inline constexpr SheetRect ENERGY_BAR{ 256, 408, 12, 56 };
 inline constexpr SheetRect HEALTH_BAR{ 268, 408, 12, 56 };
 inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
@@ -161,7 +167,28 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 namespace Ground
 {
 inline constexpr SheetCell GRASS{ 2, 2 };
+inline constexpr SheetCell TILLED{ 3, 12 };
+inline constexpr SheetCell WATERED{ 3, 14 };
 } // namespace Ground
+
+namespace Crops
+{
+inline constexpr int FRAME_W = 16;
+inline constexpr int FRAME_H = 32;
+inline constexpr int STAGES = 5;
+
+struct CropFrames {
+	SheetPoint origin;
+	std::array<int, STAGES> stage_frames;
+};
+
+inline const std::map<std::string, CropFrames> FRAMES = {
+	{ "strawberry", { { 0, 576 }, { 0, 2, 3, 5, 6 } } },
+	{ "green_onion", { { 0, 64 }, { 0, 2, 3, 4, 5 } } },
+	{ "potato", { { 128, 32 }, { 0, 2, 3, 5, 6 } } },
+	{ "pumpkin", { { 0, 288 }, { 0, 2, 3, 5, 6 } } },
+};
+} // namespace Crops
 } // namespace SpriteSizes
 
 namespace HudStyle
@@ -175,16 +202,12 @@ inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
-// Thickness on screen of the frame of a HUD panel: content drawn closer than
-// this to the edge of the panel would cover the frame.
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle
 
 namespace WorldStyle
 {
-// Color of everything without a tile: the outside of a house and the space
-// around a map smaller than the window.
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
 } // namespace WorldStyle
 
@@ -203,16 +226,12 @@ namespace Hotbar
 {
 inline constexpr int SLOT_PX = SpriteSizes::Hud::SLOT_PX;
 inline constexpr int GAP_PX = 0;
-// Item icons are drawn at the same scale as the world, centered in the slot.
 inline constexpr int ICON_PX = Tiles::PX_PER_TILE;
-// Space between the quantity and the bottom-right corner of the slot.
 inline constexpr int QUANTITY_MARGIN_PX = 6;
 } // namespace Hotbar
 
 namespace Clock
 {
-// The day goes from 6:00 to 2:00 of the next day (20 hours). The hand starts
-// pointing down and turns half a circle along the day.
 inline constexpr int DAY_START_MINUTES = 6 * 60;
 inline constexpr int DAY_LENGTH_MINUTES = 20 * 60;
 inline constexpr double HAND_START_DEG = 180.0;
@@ -222,7 +241,6 @@ inline constexpr double HAND_SWEEP_DEG = 180.0;
 namespace Vitals
 {
 inline constexpr int BAR_GAP_PX = 6;
-// The bars are drawn at their size in the sheet, scaled like the world.
 inline constexpr int BAR_W = SpriteSizes::Hud::HEALTH_BAR.w * Tiles::SCALE;
 inline constexpr int BAR_H = SpriteSizes::Hud::HEALTH_BAR.h * Tiles::SCALE;
 } // namespace Vitals

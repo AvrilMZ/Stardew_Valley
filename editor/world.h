@@ -105,6 +105,11 @@ class World {
 	* Genera los interiores según las cabañas existentes
 	*/
 	void generateHomeInteriors();
+
+	/*
+	* Verifica que el pueblo tenga todos los NPCs obligatorios
+	*/
+	bool hasAllNPCs() const;
 };
 
 #endif // EDITOR_WORLD_H

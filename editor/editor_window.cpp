@@ -219,10 +219,14 @@ void EditorWindow::createCentralPanel()
 	mapView = new MapView(&world.getFarm(), sheet);
 	connect(optPanel, &OptionsPanel::tileSelected, mapView,
 		&MapView::setSelectedTile);
+	connect(optPanel, &OptionsPanel::npcSelected, mapView,
+		&MapView::setSelectedNPC);
 	connect(optPanel, &OptionsPanel::categorySelected, this,
 		[this](const QString &category) {
 			optPanel->showCategoryOptions(currentType, category);
 		});
+	connect(optPanel, &OptionsPanel::backToCategories, this,
+		[this]() { updateOptions(currentType); });
 	connect(eraseAction, &QAction::toggled, mapView,
 		&MapView::setEraseMode);
 	auto *mapContainer = new QWidget(central);

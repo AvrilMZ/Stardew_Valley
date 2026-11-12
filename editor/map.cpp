@@ -163,6 +163,39 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
+bool Map::isNPCInMap(NPCName name) const
+{
+	return std::any_of(npcs.begin(), npcs.end(),
+			   [name](const NPC &npc) { return npc.name == name; });
+}
+
+void Map::addNPC(int x, int y, Tile tile, NPCName name)
+{
+	validPos(x, y);
+	if (isNPCInMap(name)) {
+		return;
+	}
+	npcs.push_back({ tile, x, y, name });
+}
+
+bool Map::removeNPC(int x, int y)
+{
+	auto it =
+		std::find_if(npcs.begin(), npcs.end(), [x, y](const NPC &npc) {
+			return npc.x == x && npc.y == y;
+		});
+	if (it != npcs.end()) {
+		npcs.erase(it);
+		return true;
+	}
+	return false;
+}
+
+const std::vector<NPC> &Map::getNPCs() const
+{
+	return npcs;
+}
+
 const std::vector<MapEntity> &Map::getWalls() const
 {
 	return walls;

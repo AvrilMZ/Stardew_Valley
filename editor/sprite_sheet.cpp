@@ -13,7 +13,7 @@ SpriteSheet::SpriteSheet(AssetsManager &assetsManager)
 void SpriteSheet::createTile(const QString &name, MapType mapType,
 			     TileCategory category, const QString &asset,
 			     TileLayer layer, int x, int y, int width,
-			     int height, EntityType entityType)
+			     int height, EntityType entityType, NPCName npc)
 {
 	const QPixmap &tileset = assetsManager.getPixMap(asset);
 	Tile tile;
@@ -27,12 +27,11 @@ void SpriteSheet::createTile(const QString &name, MapType mapType,
 	SpriteKey key{ tile.assetPath, tile.spriteX, tile.spriteY };
 	sprites.emplace(key, sprite);
 	tiles.push_back(
-		TileOption{ name, mapType, tile, category, entityType });
+		TileOption{ name, mapType, tile, category, entityType, npc });
 }
 
-void SpriteSheet::preloadFarm()
+void SpriteSheet::preloadTerrain(MapType type)
 {
-	MapType farm = MapType::Farm;
 	QString asset_water = AssetPaths::Farm::Environment::Enviroment;
 	QString asset_ground = AssetPaths::Farm::Environment::Ground;
 	QString asset_floorAndWalls =
@@ -40,60 +39,81 @@ void SpriteSheet::preloadFarm()
 
 	// Grounds
 
-	createTile("Hierba", farm, TileCategory::Ground, asset_water,
+	createTile("Hierba", type, TileCategory::Ground, asset_water,
 		   TileLayer::Ground, 0, 304, TILE_SIZE, TILE_SIZE);
-	createTile("Tierra", farm, TileCategory::Ground, asset_floorAndWalls,
+	createTile("Tierra", type, TileCategory::Ground, asset_floorAndWalls,
 		   TileLayer::Ground, 128, 496, TILE_SIZE * 2, TILE_SIZE * 2);
-	createTile("Camino horizontal", farm, TileCategory::Ground,
+	createTile("Camino horizontal", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Ground, 16, 176, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Camino vertical", farm, TileCategory::Ground, asset_ground,
+	createTile("Camino vertical", type, TileCategory::Ground, asset_ground,
 		   TileLayer::Ground, 64, 192, TILE_SIZE, TILE_SIZE);
-	createTile("Camino de piedra", farm, TileCategory::Ground,
+	createTile("Camino de piedra", type, TileCategory::Ground,
 		   asset_floorAndWalls, TileLayer::Ground, 160, 784,
 		   DOUBLE_SIZE, DOUBLE_SIZE);
-	createTile("Arena", farm, TileCategory::Ground, asset_floorAndWalls,
+	createTile("Arena", type, TileCategory::Ground, asset_floorAndWalls,
 		   TileLayer::Ground, 0, 528, DOUBLE_SIZE, DOUBLE_SIZE);
-	createTile("Agua", farm, TileCategory::Ground, asset_water,
+	createTile("Agua", type, TileCategory::Ground, asset_water,
 		   TileLayer::Ground, 0, 160, TILE_SIZE, TILE_SIZE);
-	createTile("Punta superior izquierda", farm, TileCategory::Ground,
+	createTile("Punta superior izquierda", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 128, 0, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Punta superior derecha", farm, TileCategory::Ground,
+	createTile("Punta superior derecha", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 144, 0, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Punta inferior izquierda", farm, TileCategory::Ground,
+	createTile("Punta inferior izquierda", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 128, 16, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Punta inferior derecha", farm, TileCategory::Ground,
+	createTile("Punta inferior derecha", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 144, 16, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Borde horizontal superior", farm, TileCategory::Ground,
+	createTile("Borde horizontal superior", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 144, 32, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Borde horizontal inferior", farm, TileCategory::Ground,
+	createTile("Borde horizontal inferior", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 144, 64, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Borde vertical izquierdo", farm, TileCategory::Ground,
+	createTile("Borde vertical izquierdo", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 128, 48, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Borde vertical derecho", farm, TileCategory::Ground,
+	createTile("Borde vertical derecho", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 160, 48, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Esquina superior izquierda", farm, TileCategory::Ground,
+	createTile("Esquina superior izquierda", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 128, 32, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Esquina superior derecha", farm, TileCategory::Ground,
+	createTile("Esquina superior derecha", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 160, 32, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Esquina inferior izquierda", farm, TileCategory::Ground,
+	createTile("Esquina inferior izquierda", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 128, 64, TILE_SIZE,
 		   TILE_SIZE);
-	createTile("Esquina inferior derecha", farm, TileCategory::Ground,
+	createTile("Esquina inferior derecha", type, TileCategory::Ground,
 		   asset_ground, TileLayer::Overlay, 160, 64, TILE_SIZE,
 		   TILE_SIZE);
+}
 
-	// Objets
+void SpriteSheet::preloadNPCs()
+{
+	MapType town = MapType::Town;
+	createTile("Marnie", town, TileCategory::NPC,
+		   AssetPaths::Market::NPCs::Marnie, TileLayer::NPC, 0, 0,
+		   NPC_WIDTH, NPC_HEIGHT, EntityType::Generic, NPCName::Marnie);
+	createTile("Clint", town, TileCategory::NPC,
+		   AssetPaths::Market::NPCs::Clint, TileLayer::NPC, 0, 0,
+		   NPC_WIDTH, NPC_HEIGHT, EntityType::Generic, NPCName::Clint);
+	createTile("Pierre", town, TileCategory::NPC,
+		   AssetPaths::Market::NPCs::Pierre, TileLayer::NPC, 0, 0,
+		   NPC_WIDTH, NPC_HEIGHT, EntityType::Generic, NPCName::Pierre);
+	createTile("Robin", town, TileCategory::NPC,
+		   AssetPaths::Market::NPCs::Robin, TileLayer::NPC, 0, 0,
+		   NPC_WIDTH, NPC_HEIGHT, EntityType::Generic, NPCName::Robin);
+}
+
+void SpriteSheet::preloadFarm()
+{
+	MapType farm = MapType::Farm;
+	preloadTerrain(farm);
 
 	QString asset_fence = AssetPaths::Farm::Environment::Fence;
 	createTile("Cerca esquina superior izquierda", farm,
@@ -216,6 +236,21 @@ void SpriteSheet::preloadHomeInterior()
 
 void SpriteSheet::preloadTown()
 {
+	MapType town = MapType::Town;
+	preloadTerrain(town);
+	preloadNPCs();
+
+	QString asset_town_structures =
+		AssetPaths::Market::World::StardewValley::PelicanTownBuildings;
+	createTile("Tienda de Pierre", town, TileCategory::Structure,
+		   asset_town_structures, TileLayer::Entity, 80, 192, 160, 128);
+
+	createTile("Tienda de Clint", town, TileCategory::Structure,
+		   asset_town_structures, TileLayer::Entity, 400, 0, 78, 128);
+
+	createTile("Centro de la ciudad", town, TileCategory::Structure,
+		   asset_town_structures, TileLayer::Entity, 192, 640, 192,
+		   160);
 }
 
 void SpriteSheet::preloadCavernLevel(int level)

@@ -17,6 +17,8 @@
 #define WALL_WIDTH 16
 #define WALL_HEIGHT 48
 #define WALLS_LIMIT 139
+#define NPC_WIDTH 16
+#define NPC_HEIGHT 32
 
 using SpriteKey = std::tuple<QString, int, int>;
 
@@ -25,6 +27,7 @@ enum class TileCategory {
 	Object,
 	Decoration,
 	Structure,
+	NPC,
 	FloorAndWall,
 	Mineral,
 	Trap,
@@ -37,6 +40,7 @@ struct TileOption {
 	Tile tile;
 	TileCategory category;
 	EntityType entityType = EntityType::Generic;
+	NPCName npc = NPCName::NONE;
 };
 
 class SpriteSheet {
@@ -51,7 +55,18 @@ class SpriteSheet {
 	void createTile(const QString &name, MapType mapType,
 			TileCategory category, const QString &asset,
 			TileLayer layer, int x, int y, int width, int height,
-			EntityType entityType = EntityType::Generic);
+			EntityType entityType = EntityType::Generic,
+			NPCName npc = NPCName::NONE);
+
+	/*
+	* Precarga los sprites de los terrenos
+	*/
+	void preloadTerrain(MapType farm);
+
+	/*
+	* Precarga al NPC
+	*/
+	void preloadNPCs();
 
 	/*
     * Precarga los sprites de la granja

@@ -18,7 +18,8 @@ class MapView : public QWidget {
 	SpriteSheet &sheet;
 	Tile selectedTile;
 	EntityType selectedEntityType = EntityType::Generic;
-	double zoom;
+	NPCName selectedNPC = NPCName::NONE;
+	double zoom = 1.0;
 	bool eraseMode = false;
 
 	/*
@@ -52,6 +53,11 @@ class MapView : public QWidget {
     * Cambia el tile que se colocará al hacer click
     */
 	void setSelectedTile(const Tile &tile, EntityType type);
+
+	/*
+	* Cambia el NPC que se colocará al hacer click
+	*/
+	void setSelectedNPC(const Tile &tile, NPCName name);
 
 	/*
     * Actualiza la representación visual del mapa.

@@ -24,6 +24,7 @@ void World::swap(World &other) noexcept
 	swap(farm, other.farm);
 	swap(town, other.town);
 	swap(homeInterior, other.homeInterior);
+	swap(homeInteriors, other.homeInteriors);
 	swap(cavernLevels, other.cavernLevels);
 }
 
@@ -175,4 +176,12 @@ Map &World::getHomeInterior(int cabinIndex)
 int World::getHomeInteriorCount() const
 {
 	return static_cast<int>(homeInteriors.size());
+}
+
+bool World::hasAllNPCs() const
+{
+	return town.isNPCInMap(NPCName::Marnie) &&
+	       town.isNPCInMap(NPCName::Clint) &&
+	       town.isNPCInMap(NPCName::Pierre) &&
+	       town.isNPCInMap(NPCName::Robin);
 }

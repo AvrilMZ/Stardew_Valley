@@ -36,7 +36,8 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		return;
 	}
 	if (eraseMode) {
-		if (map->removeEntity(tileX, tileY)) {
+		if (map->removeEntity(tileX, tileY) ||
+		    map->removeNPC(tileX, tileY)) {
 			refresh();
 			return;
 		}
@@ -57,6 +58,8 @@ void MapView::mousePressEvent(QMouseEvent *event)
 	case TileLayer::Entity:
 		map->addEntity(tileX, tileY, selectedTile, selectedEntityType);
 		break;
+	case TileLayer::NPC:
+		map->addNPC(tileX, tileY, selectedTile, selectedNPC);
 	}
 	refresh();
 }
@@ -75,7 +78,7 @@ void MapView::paintEvent(QPaintEvent *event)
 			const QPixmap *sprite = sheet.getSprite(tile);
 			if (sprite == nullptr) {
 				painter.fillRect(pixelX, pixelY, TILE_SIZE,
-						 TILE_SIZE, Qt::green);
+						 TILE_SIZE, Qt::black);
 				continue;
 			}
 			painter.drawPixmap(pixelX, pixelY, TILE_SIZE, TILE_SIZE,
@@ -110,12 +113,27 @@ void MapView::paintEvent(QPaintEvent *event)
 				   entity.tile.spriteWidth,
 				   entity.tile.spriteHeight, *sprite);
 	}
+	for (const NPC &npc : map->getNPCs()) {
+		const QPixmap *sprite = sheet.getSprite(npc.tile);
+		if (sprite == nullptr) {
+			continue;
+		}
+		painter.drawPixmap(npc.x * TILE_SIZE, npc.y * TILE_SIZE,
+				   npc.tile.spriteWidth, npc.tile.spriteHeight,
+				   *sprite);
+	}
 }
 
 void MapView::setSelectedTile(const Tile &tile, EntityType type)
 {
 	selectedTile = tile;
 	selectedEntityType = type;
+}
+
+void MapView::setSelectedNPC(const Tile &tile, NPCName name)
+{
+	selectedTile = tile;
+	selectedNPC = name;
 }
 
 void MapView::setMap(Map &newMap)

@@ -54,7 +54,9 @@ class OptionsPanel : public QWidget {
 
     signals:
 	void tileSelected(const Tile &tile, EntityType type);
+	void npcSelected(const Tile &tile, NPCName name);
 	void categorySelected(const QString &category);
+	void backToCategories();
 };
 
 #endif // EDITOR_OPTIONS_PANEL_H_

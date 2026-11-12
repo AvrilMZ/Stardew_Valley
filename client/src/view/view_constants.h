@@ -174,6 +174,7 @@ namespace Crops
 inline constexpr int FRAME_W = 16;
 inline constexpr int FRAME_H = 32;
 inline constexpr int STAGES = 5;
+inline constexpr int FLAT_STAGES = 1;
 
 struct CropFrames {
 	SheetPoint origin;

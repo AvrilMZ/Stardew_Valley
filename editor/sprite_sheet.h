@@ -17,6 +17,7 @@
 #define WALL_WIDTH 16
 #define WALL_HEIGHT 48
 #define WALLS_LIMIT 139
+#define BED_HEIGHT 56
 #define NPC_WIDTH 16
 #define NPC_HEIGHT 32
 
@@ -43,6 +44,18 @@ struct TileOption {
 	NPCName npc = NPCName::NONE;
 };
 
+struct TileMetadata {
+    QString name;
+    MapType mapType;
+    TileCategory category;
+};
+struct SpriteRegion {
+    int x = 0;
+    int y = 0;
+    int width = 16;
+    int height = 16;
+};
+
 class SpriteSheet {
     private:
 	AssetsManager &assetsManager;
@@ -52,11 +65,7 @@ class SpriteSheet {
 	/*
     * Creamos un tile
     */
-	void createTile(const QString &name, MapType mapType,
-			TileCategory category, const QString &asset,
-			TileLayer layer, int x, int y, int width, int height,
-			EntityType entityType = EntityType::Generic,
-			NPCName npc = NPCName::NONE);
+	void createTile(const TileMetadata &metadata, const QString &asset, TileLayer layer, const SpriteRegion &region, Collision collision = {}, EntityType entityType = EntityType::Generic, NPCName npc = NPCName::NONE);
 
 	/*
 	* Precarga los sprites de los terrenos
@@ -114,6 +123,11 @@ class SpriteSheet {
     */
 	std::vector<TileOption> getOptions(MapType mapType,
 					   TileCategory category) const;
+
+	/*
+	* Buscamos el tile option de un tile
+	*/
+	const TileOption* findTile(const Tile& tile) const;
 };
 
 #endif // EDITOR_SPRITE_SHEET_H_

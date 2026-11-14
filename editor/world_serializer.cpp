@@ -142,6 +142,79 @@ MapType stringToMapType(const std::string &value)
 	throw std::runtime_error("Tipo de mapa desconocido");
 }
 
+std::string collisionTypeToString(CollisionType type)
+{
+    switch (type) {
+    case CollisionType::NONE:
+        return "NONE";
+    case CollisionType::CELL:
+        return "CELL";
+    case CollisionType::BASE:
+        return "BASE";
+	case CollisionType::TOP:
+		return "TOP";
+    case CollisionType::FULL:
+        return "FULL";
+    }
+    throw std::runtime_error("Tipo de colisión inválido");
+}
+
+CollisionType stringToCollisionType(const std::string &value)
+{
+    if (value == "NONE") {
+        return CollisionType::NONE;
+    }
+    if (value == "CELL") {
+        return CollisionType::CELL;
+    }
+    if (value == "BASE") {
+        return CollisionType::BASE;
+    }
+	if (value == "TOP") {
+		return CollisionType::TOP;
+	}
+    if (value == "FULL") {
+        return CollisionType::FULL;
+    }
+    throw std::runtime_error("Tipo de colisión desconocido");
+}
+
+toml::table collisionToToml(const Collision &collision)
+{
+    return toml::table{
+        {"type", collisionTypeToString(collision.collType)},
+        {"is_solid", collision.isSolid},
+        {"footprint_w", collision.footprintW},
+        {"footprint_h", collision.footprintH}, 
+		{"offset_x", collision.offsetX}, 
+		{"offset_y", collision.offsetY}
+    };
+}
+
+Collision collisionFromToml(const toml::table &data)
+{
+    Collision collision{};
+    auto type = data["type"].value<std::string>();
+    auto isSolid = data["is_solid"].value<bool>();
+    auto width = data["footprint_w"].value<int>();
+    auto height = data["footprint_h"].value<int>();
+	auto offsetX = data["offset_x"].value<int>();
+	auto offsetY = data["offset_y"].value<int>();
+    if (!type || !isSolid || !width || !height || !offsetX || !offsetY) {
+        throw std::runtime_error("Datos de colisión incompletos");
+    }
+    if (*width <= 0 || *height <= 0) {
+        throw std::runtime_error("Dimensiones de colisión inválidas");
+    }
+    collision.collType = stringToCollisionType(*type);
+    collision.isSolid = *isSolid;
+    collision.footprintW = *width;
+    collision.footprintH = *height;
+	collision.offsetX = *offsetX;
+	collision.offsetY = *offsetY;
+    return collision;
+}
+
 toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
@@ -151,10 +224,11 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
 			    { "sprite_width", tile.spriteWidth },
-			    { "sprite_height", tile.spriteHeight } };
+			    { "sprite_height", tile.spriteHeight }, 
+				{ "collision", collisionToToml(tile.collision)}};
 }
 
-Tile tileFromToml(const toml::table &data)
+Tile tileFromToml(const toml::table &data, SpriteSheet &sheet)
 {
 	Tile tile{};
 	auto x = data["sprite_x"].value<int>();
@@ -179,6 +253,14 @@ Tile tileFromToml(const toml::table &data)
 	}
 	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
+    auto collisionData = data["collision"].as_table();
+    if (collisionData) {
+		tile.collision = collisionFromToml(*collisionData);
+    }
+	const TileOption *option = sheet.findTile(tile);
+	if (option != nullptr) {
+		tile.collision = option->tile.collision;
+	}
 	return tile;
 }
 
@@ -244,7 +326,7 @@ toml::table mapToToml(const Map &map)
 			    { "portals", std::move(portals) } };
 }
 
-void loadMap(const toml::table &data, Map &map)
+void loadMap(const toml::table &data, Map &map, SpriteSheet &sheet)
 {
 	auto width = data["width"].value<int>();
 	auto height = data["height"].value<int>();
@@ -278,7 +360,7 @@ void loadMap(const toml::table &data, Map &map)
 			throw std::runtime_error(
 				"Coordenadas de tile inválidas");
 		}
-		Tile tile = tileFromToml(*tileData);
+		Tile tile = tileFromToml(*tileData, sheet);
 		map.setTile(*x, *y, tile);
 	}
 
@@ -294,7 +376,7 @@ void loadMap(const toml::table &data, Map &map)
 			throw std::runtime_error(
 				"Coordenadas de overlay inválidas");
 		}
-		Tile tile = tileFromToml(*tileData);
+		Tile tile = tileFromToml(*tileData, sheet);
 		map.setOverlay(*x, *y, tile);
 	}
 	auto walls = data["walls"].as_array();
@@ -311,7 +393,7 @@ void loadMap(const toml::table &data, Map &map)
 				throw std::runtime_error(
 					"Coordenadas de la pared inválidas");
 			}
-			Tile tile = tileFromToml(*wallData);
+			Tile tile = tileFromToml(*wallData, sheet);
 			map.addWall(*x, *y, tile);
 		}
 	}
@@ -330,7 +412,7 @@ void loadMap(const toml::table &data, Map &map)
 			throw std::runtime_error(
 				"Coordenadas de entidad inválidas");
 		}
-		Tile tile = tileFromToml(*entityData);
+		Tile tile = tileFromToml(*entityData, sheet);
 		auto type = (*entityData)["type"].value<std::string>();
 		if (!type) {
 			throw std::runtime_error(
@@ -354,7 +436,7 @@ void loadMap(const toml::table &data, Map &map)
 				throw std::runtime_error(
 					"Datos de NPC incompletos");
 			}
-			Tile tile = tileFromToml(*npcData);
+			Tile tile = tileFromToml(*npcData, sheet);
 			NPCName npcName = stringToNPCName(*name);
 			map.addNPC(*x, *y, tile, npcName);
 		}
@@ -432,7 +514,7 @@ void WorldSerializer::save(World &world, const std::string &path)
 	}
 }
 
-World WorldSerializer::load(const std::string &path)
+World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
 {
 	toml::table root;
 	try {
@@ -464,9 +546,9 @@ World WorldSerializer::load(const std::string &path)
 		throw std::runtime_error(
 			"El mundo debe tener diez niveles de caverna");
 	}
-	loadMap(*farm, world.getFarm());
-	loadMap(*town, world.getTown());
-	loadMap(*home, world.getHomeInteriorTemplate());
+	loadMap(*farm, world.getFarm(), sheet);
+	loadMap(*town, world.getTown(), sheet);
+	loadMap(*home, world.getHomeInteriorTemplate(), sheet);
 	world.generateHomeInteriors();
 	if (homesInteriors->size() !=
 	    static_cast<std::size_t>(world.getHomeInteriorCount())) {
@@ -483,7 +565,7 @@ World WorldSerializer::load(const std::string &path)
 			throw std::runtime_error(
 				"Numeración de interiores inválida");
 		}
-		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)));
+		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)), sheet);
 	}
 	for (std::size_t i = 0; i < levels->size(); ++i) {
 		auto level = (*levels)[i].as_table();
@@ -495,7 +577,7 @@ World WorldSerializer::load(const std::string &path)
 			throw std::runtime_error(
 				"Numeración de niveles inválida");
 		}
-		loadMap(*level, world.getCavernLevel(static_cast<int>(i + 1)));
+		loadMap(*level, world.getCavernLevel(static_cast<int>(i + 1)), sheet);
 	}
 	if (world.getMaxPlayers() != *maxPlayers) {
 		throw std::runtime_error(

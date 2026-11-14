@@ -2,6 +2,7 @@
 #define EDITOR_WORLD_SERIALIZER_H_
 #include <string>
 #include "world.h"
+#include "sprite_sheet.h"
 
 class WorldSerializer {
     public:
@@ -13,7 +14,7 @@ class WorldSerializer {
 	/*
     * Cargamos un archivo .toml en un World
     */
-	static World load(const std::string &path);
+	static World load(SpriteSheet &sheet, const std::string &path);
 };
 
 #endif // EDITOR_WORLD_SERIALIZER_H_

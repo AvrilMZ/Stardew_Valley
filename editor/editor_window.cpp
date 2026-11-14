@@ -38,7 +38,7 @@ void EditorWindow::openWorld()
 		return;
 	}
 	try {
-		World loadedWorld = WorldSerializer::load(path.toStdString());
+		World loadedWorld = WorldSerializer::load(sheet, path.toStdString());
 		world.swap(loadedWorld);
 		changeZone(currentType);
 		setWindowTitle(

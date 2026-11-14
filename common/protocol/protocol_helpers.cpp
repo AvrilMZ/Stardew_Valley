@@ -7,6 +7,12 @@
 #include <netinet/in.h>
 
 #include "common/socket.h"
+#include "common/customization/accessory.h"
+#include "common/customization/character.h"
+#include "common/customization/hair.h"
+#include "common/customization/hat.h"
+#include "common/customization/pants.h"
+#include "common/customization/shirt.h"
 
 void Protocol::Helpers::sendall_or_throw(Socket &skt, const void *data,
 					 unsigned int sz)
@@ -85,6 +91,29 @@ std::string Protocol::Helpers::recv_str_with_len(Socket &skt)
 	return str;
 }
 
+Customization::Appearance Protocol::Helpers::recv_appearance(Socket &skt)
+{
+	uint8_t hair = Protocol::Helpers::recv_uint8(skt);
+	uint8_t shirt = Protocol::Helpers::recv_uint8(skt);
+	uint8_t pants = Protocol::Helpers::recv_uint8(skt);
+	uint8_t hat = Protocol::Helpers::recv_uint8(skt);
+	uint8_t accessory = Protocol::Helpers::recv_uint8(skt);
+	return Customization::Appearance{
+		static_cast<Customization::Hair>(hair),
+		static_cast<Customization::Shirt>(shirt),
+		static_cast<Customization::Pants>(pants),
+		static_cast<Customization::Accessory>(accessory),
+		static_cast<Customization::Hat>(hat),
+	};
+}
+
+Customization::Character Protocol::Helpers::recv_character(Socket &skt)
+{
+	std::string name = recv_str_with_len(skt);
+	Customization::Appearance appearance = recv_appearance(skt);
+	return Customization::Character{ name, appearance };
+}
+
 void Protocol::Helpers::add_uint16_to_buffer(std::vector<uint8_t> &buffer,
 					     uint16_t value)
 {
@@ -112,4 +141,22 @@ void Protocol::Helpers::add_buffer_to_buffer(const std::vector<uint8_t> &src,
 					     std::vector<uint8_t> &dst)
 {
 	dst.insert(dst.end(), src.begin(), src.end());
+}
+
+void Protocol::Helpers::add_appearance_to_buffer(
+	std::vector<uint8_t> &buffer, Customization::Appearance appearance)
+{
+	buffer.push_back(static_cast<uint8_t>(appearance.hair));
+	buffer.push_back(static_cast<uint8_t>(appearance.shirt));
+	buffer.push_back(static_cast<uint8_t>(appearance.pants));
+	buffer.push_back(static_cast<uint8_t>(appearance.accessory));
+	buffer.push_back(static_cast<uint8_t>(appearance.hat));
+}
+
+void Protocol::Helpers::add_character_to_buffer(
+	std::vector<uint8_t> &buffer, Customization::Character character)
+{
+	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, character.name);
+	Protocol::Helpers::add_appearance_to_buffer(buffer,
+						    character.appearance);
 }

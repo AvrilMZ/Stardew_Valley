@@ -32,6 +32,13 @@ target_sources(sv_common
         string_utils.cpp
 
 	PUBLIC
+        customization/accessory.h
+        customization/appearance.h
+        customization/character.h
+        customization/hair.h
+        customization/hat.h
+        customization/pants.h
+        customization/shirt.h
         protocol/protocol_helpers.h
         protocol/client/opcode.h
         protocol/server/opcode.h

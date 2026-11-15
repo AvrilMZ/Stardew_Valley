@@ -38,7 +38,8 @@ void EditorWindow::openWorld()
 		return;
 	}
 	try {
-		World loadedWorld = WorldSerializer::load(sheet, path.toStdString());
+		World loadedWorld =
+			WorldSerializer::load(sheet, path.toStdString());
 		world.swap(loadedWorld);
 		changeZone(currentType);
 		setWindowTitle(
@@ -164,8 +165,7 @@ void EditorWindow::changeZone(MapType type)
 		mapView->setMap(world.getTown());
 		break;
 	case MapType::Cavern:
-		// después ver que nivel seleccionar
-		mapView->setMap(world.getCavernLevel(1));
+		mapView->setMap(world.getCavernTemplate());
 		break;
 	}
 	double initialZoom = 1.0;
@@ -187,9 +187,10 @@ QStringList EditorWindow::getCategories(MapType type)
 	case MapType::HomeInterior:
 		return { "Pisos y paredes", "Objetos", "Decoración" };
 	case MapType::Town:
-		return { "Terreno", "Estructuras", "NPCs", "Decoración" };
+		return { "Terreno", "Objetos", "Estructuras", "NPCs",
+			 "Decoración" };
 	case MapType::Cavern:
-		return { "Pisos y paredes", "Minerales", "Trampas", "Objetos",
+		return { "Pisos y paredes", "Objetos", "Decoración",
 			 "Entradas y salidas" };
 	}
 	return {};

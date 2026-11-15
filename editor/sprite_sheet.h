@@ -30,8 +30,6 @@ enum class TileCategory {
 	Structure,
 	NPC,
 	FloorAndWall,
-	Mineral,
-	Trap,
 	EntranceAndExit
 };
 
@@ -45,15 +43,15 @@ struct TileOption {
 };
 
 struct TileMetadata {
-    QString name;
-    MapType mapType;
-    TileCategory category;
+	QString name;
+	MapType mapType;
+	TileCategory category;
 };
 struct SpriteRegion {
-    int x = 0;
-    int y = 0;
-    int width = 16;
-    int height = 16;
+	int x = 0;
+	int y = 0;
+	int width = 16;
+	int height = 16;
 };
 
 class SpriteSheet {
@@ -65,7 +63,11 @@ class SpriteSheet {
 	/*
     * Creamos un tile
     */
-	void createTile(const TileMetadata &metadata, const QString &asset, TileLayer layer, const SpriteRegion &region, Collision collision = {}, EntityType entityType = EntityType::Generic, NPCName npc = NPCName::NONE);
+	void createTile(const TileMetadata &metadata, const QString &asset,
+			TileLayer layer, const SpriteRegion &region,
+			const Collision &collision = {},
+			EntityType entityType = EntityType::Generic,
+			NPCName npc = NPCName::NONE);
 
 	/*
 	* Precarga los sprites de los terrenos
@@ -93,14 +95,9 @@ class SpriteSheet {
 	void preloadTown();
 
 	/*
-    * Precarga los sprites del nivel pasado
+    * Precarga los sprites de la caverna
     */
-	void preloadCavernLevel(int level);
-
-	/*
-    * Precarga los diferentes niveles de las cavernas
-    */
-	void preloadCaverns();
+	void preloadCavernLevel();
 
     public:
 	/*
@@ -127,7 +124,7 @@ class SpriteSheet {
 	/*
 	* Buscamos el tile option de un tile
 	*/
-	const TileOption* findTile(const Tile& tile) const;
+	const TileOption *findTile(const Tile &tile) const;
 };
 
 #endif // EDITOR_SPRITE_SHEET_H_

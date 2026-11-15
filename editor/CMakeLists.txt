@@ -15,6 +15,7 @@ set(PROJECT_SOURCES
 	options_panel.cpp
 	sprite_sheet.h
 	sprite_sheet.cpp
+	utils.h
 	world.h
 	world.cpp
 	world_serializer.h

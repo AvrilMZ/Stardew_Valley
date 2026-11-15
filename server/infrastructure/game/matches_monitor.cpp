@@ -65,7 +65,7 @@ MatchesMonitor::create_and_join(const std::string &match_name,
 	match->start();
 	match->get_clients_monitor().add_client_queue(
 		player_id, player_handle.sender_queue);
-	return MatchHandle{ player_id, &match->get_requests_queue(),
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
 			    &match->get_clients_monitor() };
 }
 
@@ -102,7 +102,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 	// al monitor de clientes conectados para retomar la partida.
 	match->get_clients_monitor().add_client_queue(
 		player_id, player_handle.sender_queue);
-	return MatchHandle{ player_id, &match->get_requests_queue(),
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
 			    &match->get_clients_monitor() };
 }
 

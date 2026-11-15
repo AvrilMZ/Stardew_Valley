@@ -197,7 +197,7 @@ void GameLoop::process_requests()
 		case application::ClientRequest::Type::Connected: {
 			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
-				"pepe"); // FIXME: cambiar nombre
+				request.character.value());
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));

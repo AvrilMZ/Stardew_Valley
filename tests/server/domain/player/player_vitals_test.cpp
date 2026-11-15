@@ -1,4 +1,5 @@
 #include "server/domain/player/player.h"
+#include "tests/server/support/test_character.h"
 
 #include <gtest/gtest.h>
 
@@ -9,7 +10,7 @@ namespace
 {
 Player make_player(const Vitals vitals = {})
 {
-	return Player{ core::PlayerId{ 1 }, "Player",
+	return Player{ core::PlayerId{ 1 }, tests::make_character("Player"),
 		       domain::world::MapPosition{}, vitals };
 }
 } // namespace

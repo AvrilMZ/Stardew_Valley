@@ -15,6 +15,7 @@
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::command::UseItemCommand;
 using application::farming::FarmService;
@@ -34,6 +35,7 @@ const core::ItemId SHOVEL{ "shovel" };
 const core::ItemId PICKAXE{ "pickaxe" };
 const core::MapId FARM_ID{ 0 };
 
+// cppcheck-suppress passedByValue
 Item make_tool(const core::ItemId &id, const std::string_view name,
 	       std::string tool_kind)
 {
@@ -85,7 +87,8 @@ void give_selected(InventoryService &inventory, const core::PlayerId id,
 TEST(FarmServiceTest, TillsTheTileInFrontWhenShovelIsSelected)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -113,7 +116,8 @@ TEST(FarmServiceTest, TillsTheTileInFrontWhenShovelIsSelected)
 TEST(FarmServiceTest, CannotTillOutsideTheFarm)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -139,7 +143,8 @@ TEST(FarmServiceTest, CannotTillOutsideTheFarm)
 TEST(FarmServiceTest, DoesNotTillWithAnotherTool)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::North);
 
@@ -165,7 +170,8 @@ TEST(FarmServiceTest, DoesNotTillWithAnotherTool)
 TEST(FarmServiceTest, DoesNotTillATileThatIsNotTillable)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::South);
 
@@ -202,7 +208,8 @@ TEST(FarmServiceTest, UntilledSoilCannotBePlanted)
 TEST(FarmServiceTest, UseItemCommandTillsWithTheSelectedShovel)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::West);
 

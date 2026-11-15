@@ -30,6 +30,19 @@ SDL2pp::Rect ChatView::input_rect() const
 			    screen_height - h - SCREEN_MARGIN_PX, WIDTH_PX, h);
 }
 
+std::string ChatView::format(const ChatMessage &message) const
+{
+	if (message.sender.empty()) {
+		return message.text;
+	}
+	return message.sender + ": " + message.text;
+}
+
+void ChatView::set_screen_size(int, int screen_h)
+{
+	screen_height = screen_h;
+}
+
 SDL2pp::Rect ChatView::history_rect(std::size_t count) const
 {
 	int h = static_cast<int>(count) * LINE_HEIGHT_PX + 2 * PADDING_PX;
@@ -59,22 +72,12 @@ void ChatView::draw_input(const std::string &text)
 	input_label.draw(box.x + PADDING_PX, box.y + PADDING_PX);
 }
 
-std::string ChatView::format(const ChatMessage &message) const
-{
-	if (message.sender.empty())
-		return message.text;
-	return message.sender + ": " + message.text;
-}
-
-void ChatView::set_screen_size(int, int screen_h)
-{
-	screen_height = screen_h;
-}
-
 void ChatView::draw(const ChatState &chat)
 {
-	if (!chat.messages().empty())
+	if (!chat.messages().empty()) {
 		draw_history(chat.messages());
-	if (chat.is_open())
+	}
+	if (chat.is_open()) {
 		draw_input(chat.current());
+	}
 }

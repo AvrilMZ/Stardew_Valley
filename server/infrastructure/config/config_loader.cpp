@@ -140,34 +140,34 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		load_prices = [&path](const toml::table &prices,
 				      const std::string_view category,
 				      domain::config::PriceTable &target) {
-		const toml::table *table = prices[category].as_table();
-		if (table == nullptr) {
-			return;
-		}
-
-		for (const toml::const_table_iterator::value_type &entry :
-		     *table) {
-			const toml::key &key = entry.first;
-			const toml::node &node = entry.second;
-			const toml::table *product = node.as_table();
-			if (product == nullptr) {
-				throw ConfigError(path + ": 'prices." +
-						  std::string{ category } +
-						  "." +
-						  std::string{ key.str() } +
-						  "' debe ser una tabla");
+			const toml::table *table = prices[category].as_table();
+			if (table == nullptr) {
+				return;
 			}
 
-			domain::config::ProductPrice price;
-			price.buy =
-				(*product)["buy"].value<std::int32_t>().value_or(
-					0);
-			price.sell = (*product)["sell"]
-					     .value<std::int32_t>()
-					     .value_or(0);
-			target.emplace(std::string{ key.str() }, price);
-		}
-	};
+			for (const toml::const_table_iterator::value_type
+				     &entry : *table) {
+				const toml::key &key = entry.first;
+				const toml::node &node = entry.second;
+				const toml::table *product = node.as_table();
+				if (product == nullptr) {
+					throw ConfigError(
+						path + ": 'prices." +
+						std::string{ category } + "." +
+						std::string{ key.str() } +
+						"' debe ser una tabla");
+				}
+
+				domain::config::ProductPrice price;
+				price.buy = (*product)["buy"]
+						    .value<std::int32_t>()
+						    .value_or(0);
+				price.sell = (*product)["sell"]
+						     .value<std::int32_t>()
+						     .value_or(0);
+				target.emplace(std::string{ key.str() }, price);
+			}
+		};
 
 	if (const toml::table *prices = root["prices"].as_table()) {
 		load_prices(*prices, "materials", config.prices.materials);
@@ -176,8 +176,84 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			    config.prices.animal_products);
 		load_prices(*prices, "animals", config.prices.animals);
 		load_prices(*prices, "seeds", config.prices.seeds);
-		load_prices(*prices, "decorations",
-			    config.prices.decorations);
+		load_prices(*prices, "decorations", config.prices.decorations);
+	}
+
+	if (const toml::table *mining = root["mining"].as_table()) {
+		domain::config::GameConfig::Mining &values = config.mining;
+		values.action_radius =
+			(*mining)["action_radius"].value<double>().value_or(
+				values.action_radius);
+		values.spawn_density =
+			(*mining)["spawn_density"].value<double>().value_or(
+				values.spawn_density);
+		values.max_nodes_per_zone =
+			(*mining)["max_nodes_per_zone"]
+				.value<std::uint32_t>()
+				.value_or(values.max_nodes_per_zone);
+
+		if (values.action_radius <= 0.0) {
+			throw ConfigError(
+				path +
+				": 'mining.action_radius' debe ser mayor que cero");
+		}
+		if (values.spawn_density < 0.0 || values.spawn_density > 1.0) {
+			throw ConfigError(
+				path +
+				": 'mining.spawn_density' debe estar entre 0 y 1");
+		}
+
+		if (const toml::table *minerals =
+			    (*mining)["minerals"].as_table()) {
+			for (const toml::const_table_iterator::value_type
+				     &entry : *minerals) {
+				const std::string id{ entry.first.str() };
+				const toml::table *stats =
+					entry.second.as_table();
+				if (stats == nullptr) {
+					throw ConfigError(
+						path + ": 'mining.minerals." +
+						id + "' debe ser una tabla");
+				}
+
+				domain::config::GameConfig::MineralStats
+					&mineral = values.minerals[id];
+				mineral.spawn_weight =
+					(*stats)["spawn_weight"]
+						.value<std::int32_t>()
+						.value_or(mineral.spawn_weight);
+				mineral.hits = (*stats)["hits"]
+						       .value<std::int32_t>()
+						       .value_or(mineral.hits);
+				mineral.break_chance =
+					(*stats)["break_chance"]
+						.value<double>()
+						.value_or(mineral.break_chance);
+				mineral.orc_herd_chance =
+					(*stats)["orc_herd_chance"]
+						.value<double>()
+						.value_or(
+							mineral.orc_herd_chance);
+				mineral.min_cavern_level =
+					(*stats)["min_cavern_level"]
+						.value<std::int32_t>()
+						.value_or(
+							mineral.min_cavern_level);
+
+				if (mineral.spawn_weight < 0 ||
+				    mineral.hits <= 0 ||
+				    mineral.break_chance < 0.0 ||
+				    mineral.break_chance > 1.0 ||
+				    mineral.orc_herd_chance < 0.0 ||
+				    mineral.orc_herd_chance > 1.0 ||
+				    mineral.min_cavern_level < 0) {
+					throw ConfigError(
+						path +
+						": valores inválidos en 'mining.minerals." +
+						id + "'");
+				}
+			}
+		}
 	}
 
 	if (const toml::table *enemies = root["enemies"].as_table()) {
@@ -326,8 +402,7 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				.value_or(config.market.robin_catalog_size);
 	}
 
-	if (const toml::table *center =
-		    root["community_center"].as_table()) {
+	if (const toml::table *center = root["community_center"].as_table()) {
 		domain::config::GameConfig::CommunityCenter &values =
 			config.community_center;
 		values.crops_reward_seeds_each =

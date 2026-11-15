@@ -1,7 +1,9 @@
 #include "world_serializer.h"
+#include "common/map_sheet.h"
 #include <toml++/toml.hpp>
 #include <iostream>
 #include <fstream>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -12,6 +14,39 @@
 
 namespace
 {
+/*
+* El servidor no debe conocer rutas de imágenes. A partir de la ruta que
+* usa el editor obtenemos el ID de hoja compartido con el cliente.
+*/
+int assetIdFromPath(const QString &path)
+{
+	const std::map<std::string, MapSheet> files = {
+		{ "", MapSheet::NONE },
+		{ "Environment-Stardew-Valley-Tilesets.png",
+		  MapSheet::TILESETS },
+		{ "Tilesets-WallsAndFloors.png", MapSheet::WALLS_AND_FLOORS },
+		{ "Fence.png", MapSheet::FENCE },
+		{ "Tilesets_Furniture.png", MapSheet::FURNITURE },
+		{ "Environment-Trees.png", MapSheet::TREES },
+		{ "Tilesets_Cabins.png", MapSheet::CABINS },
+		{ "PelicanTown_Buildings.png", MapSheet::TOWN_BUILDINGS },
+		{ "NPC_Clint.png", MapSheet::NPC_CLINT },
+		{ "NPC_Marnie.png", MapSheet::NPC_MARNIE },
+		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
+		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
+	};
+
+	const std::string value = path.toStdString();
+	const std::string file =
+		value.substr(value.find_last_of('/') + 1);
+	const auto found = files.find(file);
+	if (found == files.end()) {
+		throw std::runtime_error(
+			"No se pudo asignar un ID al asset " + file);
+	}
+	return static_cast<int>(found->second);
+}
+
 std::string layerToString(TileLayer value)
 {
 	switch (value) {
@@ -244,12 +279,17 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 	return toml::table{ { "x", x },
 			    { "y", y },
 			    { "asset_path", tile.assetPath.toStdString() },
+			    { "asset_id", assetIdFromPath(tile.assetPath) },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
 			    { "sprite_width", tile.spriteWidth },
-			    { "sprite_height", tile.spriteHeight },
-			    { "collision", collisionToToml(tile.collision) } };
+			    { "sprite_height", tile.spriteHeight }, 
+			    { "walkable", tile.properties.walkable },
+			    { "tillable", tile.properties.tillable },
+			    { "plantable", tile.properties.plantable },
+			    { "interactable", tile.properties.interactable },
+				{ "collision", collisionToToml(tile.collision)}};
 }
 
 Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
@@ -268,6 +308,14 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	tile.spriteY = *y;
 	tile.spriteWidth = width.value_or(16);
 	tile.spriteHeight = height.value_or(16);
+	const auto walkable = data["walkable"].value<bool>();
+	const auto tillable = data["tillable"].value<bool>();
+	const auto plantable = data["plantable"].value<bool>();
+	const auto interactable = data["interactable"].value<bool>();
+	if (!walkable || !tillable || !plantable || !interactable) {
+		throw std::runtime_error("Faltan propiedades lógicas del tile");
+	}
+	tile.properties = { *walkable, *tillable, *plantable, *interactable };
 	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
@@ -285,6 +333,8 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
+	tile.properties.walkable =
+		tile.properties.walkable && !tile.collision.isSolid;
 	return tile;
 }
 

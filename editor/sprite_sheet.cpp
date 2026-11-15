@@ -23,6 +23,9 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 	tile.spriteY = region.y;
 	tile.spriteWidth = region.width;
 	tile.spriteHeight = region.height;
+	tile.properties = metadata.properties;
+	tile.properties.walkable = tile.properties.walkable &&
+				   !collision.isSolid;
 	tile.collision = collision;
 	QPixmap sprite =
 		tileset.copy(region.x, region.y, region.width, region.height);
@@ -38,54 +41,83 @@ void SpriteSheet::preloadTerrain(MapType type)
 	QString asset_floorAndWalls =
 		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
 
-	createTile({ "Hierba", type, TileCategory::Ground }, asset_water,
-		   TileLayer::Ground, { 0, 304, TILE_SIZE, TILE_SIZE });
+	createTile({ "Hierba", type, TileCategory::Ground,
+		     TileProperties{ true, true, true, false } },
+		   asset_water, TileLayer::Ground,
+		   { 0, 304, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Tierra", type, TileCategory::Ground },
+	createTile({ "Tierra", type, TileCategory::Ground,
+		     TileProperties{ true, true, true, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 128, 496, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Camino de piedra", type, TileCategory::Ground },
+	createTile({ "Camino de piedra", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 160, 784, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Arena", type, TileCategory::Ground }, asset_floorAndWalls,
-		   TileLayer::Ground, { 0, 528, DOUBLE_SIZE, DOUBLE_SIZE });
+	createTile({ "Arena", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 0, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Agua", type, TileCategory::Ground }, asset_water,
-		   TileLayer::Ground, { 0, 160, TILE_SIZE, TILE_SIZE },
+	createTile({ "Agua", type, TileCategory::Ground },
+		   asset_water, TileLayer::Ground,
+		   { 0, 160, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
 	QString asset_grass = AssetPaths::Farm::Environment::Grass;
-	createTile({ "Pasto 1", type, TileCategory::Object }, asset_grass,
-		   TileLayer::Overlay, { 0, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Pasto 2", type, TileCategory::Object }, asset_grass,
-		   TileLayer::Overlay, { 15, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Pasto 3", type, TileCategory::Object }, asset_grass,
-		   TileLayer::Overlay, { 30, 0, TILE_SIZE, TILE_SIZE });
+	createTile({ "Pasto 1", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 0, 0, TILE_SIZE, TILE_SIZE });
+	createTile({ "Pasto 2", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 15, 0, TILE_SIZE, TILE_SIZE });
+	createTile({ "Pasto 3", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 30, 0, TILE_SIZE, TILE_SIZE });
 }
 
 void SpriteSheet::preloadNPCs()
 {
 	MapType town = MapType::Town;
-	createTile({ "Marnie", town, TileCategory::NPC },
+	createTile({ "Marnie", town, TileCategory::NPC,
+		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Marnie, TileLayer::NPC,
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Marnie);
-	createTile({ "Clint", town, TileCategory::NPC },
-		   AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
-		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
-		   NPCName::Clint);
-	createTile({ "Pierre", town, TileCategory::NPC },
+	createTile(
+		{
+			"Clint",
+			town,
+			TileCategory::NPC,
+			TileProperties{ false, false, false, true },
+		},
+		AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
+		{ 0, 0, NPC_WIDTH, NPC_HEIGHT },
+
+		Collision{ CollisionType::BASE, true }, EntityType::Generic,
+		NPCName::Clint);
+	createTile({ "Pierre", town, TileCategory::NPC,
+		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Pierre, TileLayer::NPC,
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Pierre);
-	createTile({ "Robin", town, TileCategory::NPC },
+	createTile({ "Robin", town, TileCategory::NPC,
+		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Robin, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   {
+			   0,
+			   0,
+			   NPC_WIDTH,
+			   NPC_HEIGHT,
+		   },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Robin);
 }
@@ -208,8 +240,10 @@ void SpriteSheet::preloadHomeInterior()
 		   { 0, 568, DOUBLE_SIZE, 40 },
 		   { CollisionType::BASE, true, 2, 1 });
 
-	createTile({ "Cama", interior, TileCategory::Object }, asset_furniture,
-		   TileLayer::Entity, { 0, 1032, DOUBLE_SIZE, BED_HEIGHT },
+	createTile({ "Cama", interior, TileCategory::Object,
+		     TileProperties{ false, false, false, true } },
+		   asset_furniture, TileLayer::Entity,
+		   { 0, 1032, DOUBLE_SIZE, BED_HEIGHT },
 		   { CollisionType::TOP, true, 2, 2 }, EntityType::Bed);
 
 	createTile({ "Vidriero", interior, TileCategory::Decoration },
@@ -364,8 +398,10 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Overlay,
 		   { 128, 80, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Cofre", cavern, TileCategory::Object }, asset_cavern,
-		   TileLayer::Entity, { 64, 128, TILE_SIZE, TILE_SIZE },
+	createTile({ "Cofre", cavern, TileCategory::Object,
+		     TileProperties{ false, false, false, true } },
+		   asset_cavern, TileLayer::Entity,
+		   { 64, 128, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Rocas 1", cavern, TileCategory::Object }, asset_cavern,
 		   TileLayer::Entity, { 144, 64, TILE_SIZE, TILE_SIZE });

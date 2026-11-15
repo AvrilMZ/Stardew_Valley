@@ -8,6 +8,7 @@
 #include "server/application/day/day_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
+#include "server/application/mining/mining_service.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
@@ -25,7 +26,8 @@ class InteractionHandlers final {
 			  domain::world::World &world,
 			  application::market::MarketService &market,
 			  infrastructure::net::ClientsMonitor &monitor,
-			  application::farming::FarmService *farm = nullptr);
+			  application::farming::FarmService *farm = nullptr,
+			  application::mining::MiningService *mining = nullptr);
 
     private:
 	static void
@@ -34,6 +36,7 @@ class InteractionHandlers final {
 			application::market::MarketService &market,
 			infrastructure::net::ClientsMonitor &monitor,
 			application::farming::FarmService *farm,
+			application::mining::MiningService *mining,
 			const application::ClientRequest &request);
 
 	/**

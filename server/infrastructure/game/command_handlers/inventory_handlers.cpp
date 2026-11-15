@@ -48,10 +48,10 @@ void InventoryHandlers::handle_move_item(
 void InventoryHandlers::handle_use_item(
 	const application::ClientRequest &request,
 	application::inventory::InventoryService &inventory,
-	application::farming::FarmService *farm)
+	application::farming::FarmService *)
 {
 	application::command::UseItemCommand command{
-		request.player_id, inventory, farm
+		request.player_id, inventory, {}, nullptr
 	};
 	command.execute();
 }

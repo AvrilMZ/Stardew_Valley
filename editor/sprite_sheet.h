@@ -43,9 +43,10 @@ struct TileOption {
 };
 
 struct TileMetadata {
-	QString name;
-	MapType mapType;
-	TileCategory category;
+    QString name;
+    MapType mapType;
+    TileCategory category;
+    TileProperties properties{};
 };
 struct SpriteRegion {
 	int x = 0;

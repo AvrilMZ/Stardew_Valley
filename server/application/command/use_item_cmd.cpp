@@ -10,16 +10,19 @@ namespace application::command
 {
 UseItemCommand::UseItemCommand(const core::PlayerId id,
 				inventory::InventoryService &inventory,
-			       farming::FarmService* farm)
+				const math::Coordinate &target,
+				farming::FarmService *farm)
 	: id_(id)
 	, inventory_(inventory)
+	, target_(target)
 	, farm_(farm)
 {
 }
 
 void UseItemCommand::execute()
 {
-	if (farm_ != nullptr && farm_->use_selected_tool(id_).handled) {
+	if (farm_ != nullptr &&
+	    farm_->use_selected_tool(id_, target_).handled) {
 		return;
 	}
 

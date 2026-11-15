@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "common/socket.h"
+#include "common/customization/character.h"
 #include "common/protocol/client/message/message.h"
 
 namespace Protocol::Client::Message::Lobby
@@ -15,19 +16,20 @@ namespace Protocol::Client::Message::Lobby
 class CreateMatch : public MessageBase {
     private:
 	const std::string name;
-	// Character character;
-	// elección de mundo
+	Customization::Character character;
+	// TODO: elección de mundo
 
     public:
-	explicit CreateMatch(const std::string &name);
-	// TODO: cambiar constructor por esta línea cuando haya customización
-	// CreateMatch(const std::string &name, const Character &character);
+	CreateMatch(const std::string &name,
+		    const Customization::Character &character);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<CreateMatch> deserialize(Socket &skt);
 
 	const std::string &get_name() const;
+
+	const Customization::Character &get_character() const;
 };
 
 } // namespace Protocol::Client::Message::Lobby

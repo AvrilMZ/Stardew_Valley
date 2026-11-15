@@ -7,6 +7,7 @@
 
 #include "server/domain/decoration/chest.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -42,11 +43,13 @@ ItemRegistry make_registry()
 TEST(InventoryServiceTest, AddsItemsAndReportsOverflow)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	EXPECT_EQ(service.add_item(player.get_id(), ITEM_A, 7, Quality::BASE), 0);
+	EXPECT_EQ(service.add_item(player.get_id(), ITEM_A, 7, Quality::BASE),
+		  0);
 	EXPECT_EQ(player.get_inventory().count(ITEM_A), 7);
 	EXPECT_EQ(player.get_inventory().at(0).quantity, 5);
 	EXPECT_EQ(player.get_inventory().at(1).quantity, 2);
@@ -54,18 +57,23 @@ TEST(InventoryServiceTest, AddsItemsAndReportsOverflow)
 	EXPECT_EQ(service.add_item(player.get_id(), core::ItemId{ "missing" },
 				   3, Quality::BASE),
 		  3);
-	EXPECT_EQ(service.add_item(core::PlayerId{ 999 }, ITEM_A, 3, Quality::BASE), 3);
+	EXPECT_EQ(service.add_item(core::PlayerId{ 999 }, ITEM_A, 3,
+				   Quality::BASE),
+		  3);
 }
 
 // Comprueba que una cantidad mayor al máximo de stack se distribuya correctamente.
 TEST(InventoryServiceTest, AddsFiftyOneIdenticalItemsAcrossTwoSlots)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
-	EXPECT_EQ(service.add_item(player.get_id(), STACKABLE, 51, Quality::BASE), 0);
+	EXPECT_EQ(service.add_item(player.get_id(), STACKABLE, 51,
+				   Quality::BASE),
+		  0);
 
 	const auto &inventory = player.get_inventory();
 	EXPECT_EQ(inventory.capacity(), domain::inventory::HOTBAR_SLOTS);
@@ -87,7 +95,8 @@ TEST(InventoryServiceTest, AddsFiftyOneIdenticalItemsAcrossTwoSlots)
 TEST(InventoryServiceTest, SelectsAndMovesItems)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
@@ -108,7 +117,8 @@ TEST(InventoryServiceTest, SelectsAndMovesItems)
 TEST(InventoryServiceTest, RemovesAndDropsItems)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
@@ -130,7 +140,8 @@ TEST(InventoryServiceTest, RemovesAndDropsItems)
 TEST(InventoryServiceTest, ProtectsToolsAndBedFromRemoval)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
@@ -157,8 +168,10 @@ TEST(InventoryServiceTest, ProtectsToolsAndBedFromRemoval)
 TEST(InventoryServiceTest, TransfersItemsBetweenPlayers)
 {
 	tests::FakePlayerManager players;
-	auto &source = players.add(core::PlayerId{ 1 }, "Source");
-	auto &target = players.add(core::PlayerId{ 2 }, "Target");
+	auto &source = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Source"));
+	auto &target = players.add(core::PlayerId{ 2 },
+				   tests::make_character("Target"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
@@ -177,15 +190,18 @@ TEST(InventoryServiceTest, TransfersItemsBetweenPlayers)
 TEST(InventoryServiceTest, TransferReturnsItemsWhenTargetIsFull)
 {
 	tests::FakePlayerManager players;
-	auto &source = players.add(core::PlayerId{ 1 }, "Source");
-	auto &target = players.add(core::PlayerId{ 2 }, "Target");
+	auto &source = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Source"));
+	auto &target = players.add(core::PlayerId{ 2 },
+				   tests::make_character("Target"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
 	(void)service.add_item(source.get_id(), ITEM_A, 5, Quality::BASE);
 	const auto target_capacity = target.get_inventory().capacity();
 	(void)service.add_item(target.get_id(), ITEM_B,
-			       static_cast<std::uint16_t>(target_capacity), Quality::BASE);
+			       static_cast<std::uint16_t>(target_capacity),
+			       Quality::BASE);
 
 	ASSERT_TRUE(target.get_inventory().is_full());
 	EXPECT_EQ(service.transfer_item(source.get_id(), target.get_id(), 0, 2),
@@ -198,7 +214,8 @@ TEST(InventoryServiceTest, TransferReturnsItemsWhenTargetIsFull)
 TEST(InventoryServiceTest, UsesOnlyUsableItemsAndConsumesConsumables)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 
@@ -220,7 +237,8 @@ TEST(InventoryServiceTest, UsesOnlyUsableItemsAndConsumesConsumables)
 TEST(InventoryServiceTest, UsingAnItemConsumesActionEnergy)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items, 10 };
 
@@ -238,7 +256,8 @@ TEST(InventoryServiceTest, UsingAnItemConsumesActionEnergy)
 TEST(InventoryServiceTest, MovesItemsBetweenPlayerAndContainer)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},
@@ -268,7 +287,8 @@ TEST(InventoryServiceTest, MovesItemsBetweenPlayerAndContainer)
 TEST(InventoryServiceTest, StoresAndTakesPartialStacksFromContainer)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},
@@ -292,7 +312,8 @@ TEST(InventoryServiceTest, StoresAndTakesPartialStacksFromContainer)
 TEST(InventoryServiceTest, StoreReturnsItemsWhenContainerIsFull)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService service{ players, items };
 	Chest container{ core::PlaceableId{ 1 }, domain::world::MapPosition{},

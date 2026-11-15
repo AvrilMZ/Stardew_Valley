@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "common/queue.h"
+#include "common/customization/character.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
@@ -56,7 +57,10 @@ class Match {
 
 	bool is_member(const std::string &username) const;
 
-	core::PlayerId add_member(const std::string &username);
+	bool is_name_taken(const std::string &player_name) const;
+
+	core::PlayerId add_member(const std::string &username,
+				  const Customization::Character &character);
 
 	/**
 	 * @brief Devuelve el id de un miembro existente de la partida.

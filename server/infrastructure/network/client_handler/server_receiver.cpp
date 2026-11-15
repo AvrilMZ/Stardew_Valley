@@ -1,5 +1,6 @@
 #include <memory>
 #include <utility>
+#include <optional>
 
 #include "common/queue.h"
 #include "server_receiver.h"
@@ -25,14 +26,15 @@ void ServerReceiver::run()
 
 		match.requests->push(application::ClientRequest{
 			application::ClientRequest::Type::Connected,
-			match.player_id, nullptr });
+			match.player_id, match.character, nullptr });
 
 		while (should_keep_running()) {
 			std::unique_ptr<ClientMsg> msg =
 				protocol.recv_message();
 			match.requests->push(application::ClientRequest{
 				application::ClientRequest::Type::Message,
-				match.player_id, std::move(msg) });
+				match.player_id, std::nullopt,
+				std::move(msg) });
 		}
 	} catch (...) {
 	}
@@ -43,7 +45,7 @@ void ServerReceiver::run()
 		try {
 			match.requests->push(application::ClientRequest{
 				application::ClientRequest::Type::Disconnected,
-				match.player_id, nullptr });
+				match.player_id, std::nullopt, nullptr });
 		} catch (const ClosedQueue &) {
 		} // El server se cerró
 		match.clients_monitor->remove_client_queue(match.player_id);

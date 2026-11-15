@@ -1,5 +1,4 @@
 #include <memory>
-#include <utility>
 
 #include "match.h"
 
@@ -78,12 +77,23 @@ bool Match::is_member(const std::string &username) const
 	return it != members.end();
 }
 
-core::PlayerId Match::add_member(const std::string &username)
+bool Match::is_name_taken(const std::string &player_name) const
 {
-	MatchMember member{
-		core::PlayerId{ static_cast<uint16_t>(members.size()) },
-		"pepe" // TODO: cambiar cuando se reciba player_name de customización
-	};
+	for (const auto &member : members) {
+		// cppcheck-suppress useStlAlgorithm
+		if (member.second.character.name == player_name) {
+			return true;
+		}
+	}
+	return false;
+}
+
+core::PlayerId Match::add_member(const std::string &username,
+				 const Customization::Character &character)
+{
+	MatchMember member{ core::PlayerId{
+				    static_cast<uint16_t>(members.size()) },
+			    character };
 	members.emplace(username, member);
 	return member.id;
 }

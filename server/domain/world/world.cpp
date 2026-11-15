@@ -162,7 +162,7 @@ bool World::is_area_walkable(const core::MapId map_id,
 }
 
 player::Player *World::add_player(const core::PlayerId id,
-				  const std::string_view name)
+				  const Customization::Character &character)
 {
 	if (player::Player *existing = find_player(id)) {
 		return existing;
@@ -185,7 +185,7 @@ player::Player *World::add_player(const core::PlayerId id,
 	}
 
 	std::unique_ptr<player::Player> new_player =
-		std::make_unique<player::Player>(id, name, *spawn);
+		std::make_unique<player::Player>(id, character, *spawn);
 	player::Player *raw = new_player.get();
 	connected_players_[id] = std::move(new_player);
 	move_accumulators_[id] = 0.0;

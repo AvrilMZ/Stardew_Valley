@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <optional>
 
 #include "common/protocol/client/message/msg_day_ok.h"
 #include "server/application/day/day_service.h"
@@ -16,6 +17,7 @@
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::day::DayService;
 using application::time::TimeEvents;
@@ -78,8 +80,10 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 }, "First");
-	auto &second = players.add(core::PlayerId{ 2 }, "Second");
+	auto &first = players.add(core::PlayerId{ 1 },
+				  tests::make_character("First"));
+	auto &second = players.add(core::PlayerId{ 2 },
+				   tests::make_character("Second"));
 	first.set_position(bed_tile());
 	second.set_position(bed_tile());
 
@@ -100,7 +104,7 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message, core::PlayerId{ 2 },
-		std::make_shared<DayOK>() });
+		std::nullopt, std::make_shared<DayOK>() });
 
 	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
@@ -121,7 +125,8 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(bed_tile());
 
 	TimeEvents events;
@@ -132,7 +137,7 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message, core::PlayerId{ 1 },
-		std::make_shared<DayOK>() });
+		std::nullopt, std::make_shared<DayOK>() });
 
 	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 1, 6, 0 }));

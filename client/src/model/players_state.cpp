@@ -12,6 +12,24 @@ bool PlayersState::has_local() const
 	return players.find(local_id) != players.end();
 }
 
+const Customization::Character *PlayersState::get_character(uint16_t id) const
+{
+	auto it = characters.find(id);
+	if (it == characters.end()) {
+		return nullptr;
+	} else {
+		return &it->second;
+	}
+}
+
+void PlayersState::update_characters(
+	const std::vector<PlayerCharacter> &new_characters)
+{
+	for (const auto &player : new_characters) {
+		characters[player.id] = player.character;
+	}
+}
+
 void PlayersState::update(uint16_t id, int x, int y, Direction dir, bool moving)
 {
 	auto it = players.try_emplace(id, x, y).first;

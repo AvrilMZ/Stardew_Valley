@@ -117,8 +117,9 @@ class World {
 	 * @return Puntero al jugador creado o existente; nullptr si no hay una
 	 * posición de aparición disponible.
 	 */
-	[[nodiscard]] player::Player *add_player(core::PlayerId id,
-						 std::string_view name);
+	[[nodiscard]] player::Player *
+	add_player(core::PlayerId id,
+		   const Customization::Character &character);
 
 	/**
 	 * @brief Elimina un jugador del mundo y su estado de movimiento acumulado.

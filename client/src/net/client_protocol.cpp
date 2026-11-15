@@ -10,6 +10,7 @@
 #include "common/protocol/client/message/message.h"
 #include "common/protocol/server/opcode.h"
 #include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
@@ -28,6 +29,7 @@ using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
+using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
 using Protocol::Server::Message::Lobby::LoginResult;
@@ -50,6 +52,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::CHAT, ChatUpdate::deserialize },
 		  { ServOpcode::MULTIPLAYER_CODE,
 		    MultiplayerCode::deserialize },
+		  { ServOpcode::CHARACTERS, Characters::deserialize },
 		  // ...
 	  })
 {

@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <optional>
 
 #include "common/protocol/client/message/msg_move.h"
 #include "common/protocol/client/message/msg_move_stop.h"
@@ -8,6 +9,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
@@ -18,7 +20,7 @@ TEST(CommandHandlerMovementTest, StartsAndStopsMovement)
 {
 	tests::FakePlayerManager players;
 	const core::PlayerId player_id{ 7 };
-	auto &player = players.add(player_id, "Player");
+	auto &player = players.add(player_id, tests::make_character("Player"));
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::MovementHandlers::register_handlers(handler,
 								  players);
@@ -39,6 +41,7 @@ TEST(CommandHandlerMovementTest, StartsAndStopsMovement)
 		const application::ClientRequest request{
 			application::ClientRequest::Type::Message,
 			player_id,
+			std::nullopt,
 			std::make_shared<Move>(
 				direction_case.protocol_direction),
 		};
@@ -53,6 +56,7 @@ TEST(CommandHandlerMovementTest, StartsAndStopsMovement)
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		player_id,
+		std::nullopt,
 		std::make_shared<StopMove>(),
 	});
 
@@ -71,12 +75,14 @@ TEST(CommandHandlerMovementTest, IgnoresUnknownPlayers)
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		core::PlayerId{ 99 },
+		std::nullopt,
 		std::make_shared<Move>(UP),
 	}));
 
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		core::PlayerId{ 99 },
+		std::nullopt,
 		std::make_shared<StopMove>(),
 	}));
 }

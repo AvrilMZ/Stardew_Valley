@@ -1,6 +1,8 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
+#include "server/domain/decoration/bed.h"
+#include "tests/server/support/test_character.h"
 
 #include <gtest/gtest.h>
 
@@ -54,12 +56,53 @@ TEST(WorldMovementTest, AssignsInteriorsByCabinRatherThanElementIndex)
 		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 2 });
 	world.add_map(std::move(second_home));
 
-	auto *first = world.add_player(core::PlayerId{ 1 }, "First");
-	auto *second = world.add_player(core::PlayerId{ 2 }, "Second");
+	auto *first = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("First"));
+	auto *second = world.add_player(core::PlayerId{ 2 },
+					tests::make_character("Second"));
 	ASSERT_NE(first, nullptr);
 	ASSERT_NE(second, nullptr);
 	EXPECT_EQ(first->get_position().map_id, core::MapId{ 1 });
 	EXPECT_EQ(second->get_position().map_id, core::MapId{ 2 });
+}
+
+// La cama se asigna en el interior correspondiente a la cabaña del jugador.
+TEST(WorldMovementTest, AssignsBedFromPlayersCabinInterior)
+{
+	domain::world::World world;
+	auto farm = make_walkable_map(5, 5, domain::world::MapType::Farm,
+				      core::MapId{ 0 });
+	for (int x : { 1, 3 }) {
+		farm->add_element(domain::world::MapElement{
+			.type = domain::world::MapElementType::Cabin,
+			.position = math::Coordinate{ x, 1 },
+			.collidable = false,
+		});
+	}
+	world.add_map(std::move(farm));
+	world.add_map(make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 1 }));
+
+	auto second_home = make_walkable_map(
+		5, 5, domain::world::MapType::HomeInterior, core::MapId{ 2 });
+	ASSERT_TRUE(second_home->add_placeable(
+		std::make_unique<domain::decoration::Bed>(
+			core::PlaceableId{ 1 }, core::ItemId{ "bed" },
+			domain::world::MapPosition{ core::MapId{ 2 },
+						    math::Coordinate{ 1, 1 } },
+			math::Coordinate{ 2, 2 })));
+	world.add_map(std::move(second_home));
+
+	auto *first = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("First"));
+	auto *second = world.add_player(core::PlayerId{ 2 },
+					tests::make_character("Second"));
+	ASSERT_NE(first, nullptr);
+	ASSERT_NE(second, nullptr);
+	EXPECT_EQ(world.find_bed(core::PlayerId{ 1 }), nullptr);
+	ASSERT_NE(world.find_bed(core::PlayerId{ 2 }), nullptr);
+	EXPECT_EQ(world.find_bed(core::PlayerId{ 2 })->get_position().map_id,
+		  second->get_position().map_id);
 }
 
 // Comprueba que el movimiento acumule tiempo y avance al completar un tile.
@@ -68,7 +111,8 @@ TEST(WorldMovementTest, AdvancesPlayerWhenAccumulatorCompletesTile)
 	domain::world::World world{ 4.0 };
 	world.add_map(make_walkable_map(5, 5));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	EXPECT_EQ(player->get_position().coordinate.x, 2);
 	EXPECT_EQ(player->get_position().coordinate.y, 2);
@@ -106,7 +150,8 @@ TEST(WorldMovementTest, TeleportsPlayerWhenSteppingOnPortal)
 	world.add_map(make_walkable_map(5, 5, domain::world::MapType::Town,
 					core::MapId{ 1 }));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	ASSERT_EQ(player->get_position().map_id, core::MapId{ 0 });
 
@@ -138,7 +183,8 @@ TEST(WorldMovementTest, IgnoresPortalWithUnknownDestination)
 	});
 	world.add_map(std::move(farm));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 
 	player->set_direction(core::Direction::East);
@@ -162,7 +208,8 @@ TEST(WorldMovementTest, StopsWhenNextTileIsNotWalkable)
 
 	world.add_map(std::move(map));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 
 	player->set_direction(core::Direction::East);
@@ -181,7 +228,8 @@ TEST(WorldMovementTest, MovesAtHalfSpeedWhenEnergyIsAtTenPercent)
 	domain::world::World world{ 4.0 };
 	world.add_map(make_walkable_map(5, 5));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	player->set_vitals(domain::player::Vitals{ .health = 100,
 						   .max_health = 100,
@@ -204,7 +252,8 @@ TEST(WorldMovementTest, UnconsciousPlayerDoesNotMove)
 	domain::world::World world{ 4.0 };
 	world.add_map(make_walkable_map(5, 5));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	player->set_vitals(domain::player::Vitals{ .health = 0,
 						   .max_health = 100,

@@ -14,6 +14,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_join_match.cpp
         protocol/client/message/lobby/msg_login.cpp
         protocol/server/message/message.cpp
+        protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
@@ -32,6 +33,14 @@ target_sources(sv_common
         string_utils.cpp
 
 	PUBLIC
+        customization/accessory.h
+        customization/appearance.h
+        customization/character.h
+        customization/color.h
+        customization/hair.h
+        customization/hat.h
+        customization/pants.h
+        customization/shirt.h
         protocol/protocol_helpers.h
         protocol/client/opcode.h
         protocol/server/opcode.h
@@ -55,6 +64,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/lobby/msg_login_result.h
         protocol/server/message/message.h
+        protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
@@ -73,4 +83,5 @@ target_sources(sv_common
         thread.h
         constant_rate_loop.h
         string_utils.h
+		tile_properties.h
 )

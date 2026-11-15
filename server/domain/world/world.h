@@ -106,8 +106,9 @@ class World {
 	 * @brief Agrega un jugador al mundo.
 	 *
 	 * Si ya existe un jugador conectado con ese identificador, devuelve el
-	 * existente. De lo contrario, le asigna la primera cama libre y lo crea
-	 * en la posición de aparición disponible.
+	 * existente. De lo contrario, le asigna la primera cama libre de su
+	 * interior (o de cualquier interior si no tiene cabaña) y lo crea en la
+	 * posición de aparición disponible.
 	 * Si el jugador existe dentro del listado de desconectados, se lo elimina
 	 * del mismo y se lo agrega al de conectados.
 	 *
@@ -116,8 +117,9 @@ class World {
 	 * @return Puntero al jugador creado o existente; nullptr si no hay una
 	 * posición de aparición disponible.
 	 */
-	[[nodiscard]] player::Player *add_player(core::PlayerId id,
-						 std::string_view name);
+	[[nodiscard]] player::Player *
+	add_player(core::PlayerId id,
+		   const Customization::Character &character);
 
 	/**
 	 * @brief Elimina un jugador del mundo y su estado de movimiento acumulado.
@@ -226,7 +228,9 @@ class World {
 	double seconds_per_tile_{ 1.0 };
 
 	/**
-	 * @brief Asigna al jugador la primera cama libre disponible.
+	 * @brief Asigna una cama libre en el interior asociado a la cabaña.
+	 *
+	 * Si el jugador no tiene cabaña asignada, busca una cama en cualquier mapa.
 	 */
 	void assign_available_bed(core::PlayerId id) noexcept;
 

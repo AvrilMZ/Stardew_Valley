@@ -65,7 +65,6 @@ target_sources(sv_client
         src/model/players_state.h
         src/model/map_state.h
         src/model/chat_state.h
-        src/model/map_sheet_parser.h
         src/model/inventory.h
         src/model/entities/player.h
 

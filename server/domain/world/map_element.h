@@ -7,6 +7,7 @@
 #include "map_position.h"
 #include "tile.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -29,8 +30,8 @@ enum class MapElementType : std::uint8_t {
  * @brief Estructura visual y de colisión de una entidad o pared del mapa.
  *
  * Las paredes y entidades ocupan un rectángulo medido en tiles. Además de
- * conservar los datos visuales del editor, el servidor las registra en la
- * lista de colisionables del mapa.
+ * conservar los datos visuales del editor, el servidor registra sus
+ * colisiones por celda.
  */
 struct MapElement {
 	MapElementType type{ MapElementType::Generic };
@@ -77,21 +78,26 @@ struct MapElement {
 
 	[[nodiscard]] int width_in_tiles() const noexcept
 	{
-		return std::max(1, (tile.sprite_width + 15) / 16);
+		return std::max(1, tile.collision.footprint_w);
 	}
 
 	[[nodiscard]] int height_in_tiles() const noexcept
 	{
-		return std::max(1, (tile.sprite_height + 15) / 16);
+		return std::max(1, tile.collision.footprint_h);
 	}
 
+	/**
+	 * @brief Indica si el área de colisión del elemento cubre una coordenada.
+	 *
+	 * Utiliza el rectángulo declarado por el editor (`collision`) en lugar del
+	 * tamaño visual del sprite. El flag `collidable` es el que decide si el
+	 * elemento participa de las colisiones.
+	 */
 	[[nodiscard]] bool
 	occupies(const math::Coordinate coordinate) const noexcept
 	{
-		return coordinate.x >= position.x &&
-		       coordinate.x < position.x + width_in_tiles() &&
-		       coordinate.y >= position.y &&
-		       coordinate.y < position.y + height_in_tiles();
+		return collidable &&
+		       tile.collision.covers(position, coordinate);
 	}
 };
 } // namespace domain::world

@@ -49,26 +49,29 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-MatchHandle MatchesMonitor::create_and_join(const std::string &match_name,
-					    const std::string &username,
-					    const PlayerHandle &player_handle)
+MatchHandle
+MatchesMonitor::create_and_join(const std::string &match_name,
+				const std::string &username,
+				const Customization::Character &character,
+				const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		match = &create_match(match_name);
-		player_id = match->add_member(username);
+		player_id = match->add_member(username, character);
 	}
 	match->start();
 	match->get_clients_monitor().add_client_queue(
 		player_id, player_handle.sender_queue);
-	return MatchHandle{ player_id, &match->get_requests_queue(),
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
 			    &match->get_clients_monitor() };
 }
 
 MatchHandle MatchesMonitor::join(core::MatchId match_id,
 				 const std::string &username,
+				 const Customization::Character &character,
 				 const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
@@ -81,11 +84,16 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			// El usuario ya es miembro de la partida; retoma con su id
 			player_id = match->member_id(username);
 		} else {
+			// La partida ya está llena
 			if (match->members_count() >=
 			    match->get_info().max_players) {
 				throw MatchFull();
 			}
-			player_id = match->add_member(username);
+			// Ya hay otro jugador en la partida con mismo nombre
+			if (match->is_name_taken(character.name)) {
+				throw PlayerNameTaken();
+			}
+			player_id = match->add_member(username, character);
 			match->set_multiplayer_mode();
 		}
 	}
@@ -94,7 +102,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 	// al monitor de clientes conectados para retomar la partida.
 	match->get_clients_monitor().add_client_queue(
 		player_id, player_handle.sender_queue);
-	return MatchHandle{ player_id, &match->get_requests_queue(),
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
 			    &match->get_clients_monitor() };
 }
 

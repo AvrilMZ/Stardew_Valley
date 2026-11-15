@@ -20,10 +20,11 @@ int clamp_to_max(const int value, const int max_value) noexcept
 }
 } // namespace
 
-Player::Player(const core::PlayerId id, const std::string_view name,
+Player::Player(const core::PlayerId id,
+	       const Customization::Character &character,
 	       world::MapPosition spawn, const Vitals vitals)
 	: id_(id)
-	, name_(name)
+	, character_(character)
 	, pos_(spawn)
 	, units_(spawn.coordinate.x * UNITS_PER_TILE,
 		 spawn.coordinate.y * UNITS_PER_TILE)
@@ -45,7 +46,12 @@ core::PlayerId Player::get_id() const noexcept
 
 std::string_view Player::get_name() const noexcept
 {
-	return name_;
+	return character_.name;
+}
+
+const Customization::Character &Player::get_character() const noexcept
+{
+	return character_;
 }
 
 world::MapPosition Player::get_position() const noexcept

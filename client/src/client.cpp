@@ -10,6 +10,7 @@
 #include "controller/game_controller.h"
 #include "view/world_view.h"
 #include "client/src/net/client_protocol.h"
+#include "common/customization/character.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
@@ -17,6 +18,12 @@
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/login_status.h"
 #include "common/protocol/server/message/lobby/msg_login_result.h"
+// TODO: Borrar cuando se reciba apariencia del lobby
+#include "common/customization/hair.h"
+#include "common/customization/shirt.h"
+#include "common/customization/pants.h"
+#include "common/customization/hat.h"
+#include "common/customization/accessory.h"
 
 #define RDWR 2
 
@@ -34,6 +41,11 @@ namespace
 // TODO: reemplazar valores por los obtenidos del lobby
 constexpr const char *TEST_MATCH_NAME = "Test Match";
 constexpr const char *TEST_MATCH_CODE = "0";
+constexpr Customization::Appearance TEST_APPEARANCE{
+	Customization::Hair::HAIR_1,   Customization::Shirt::SHIRT_1,
+	Customization::Pants::PANTS_1, Customization::Accessory::NONE,
+	Customization::Hat::NONE,      { 80, 45, 25 },
+};
 } // namespace
 
 Client::Client(const char *hostname, const char *servname, LobbyAction action,
@@ -63,11 +75,12 @@ void Client::enter_match()
 		throw std::runtime_error("Could not log in");
 	}
 
+	const Customization::Character character{ username, TEST_APPEARANCE };
 	// Create / Join matches requests
 	if (action == LobbyAction::CREATE_MATCH) {
-		protocol.send_message(CreateMatch(TEST_MATCH_NAME));
+		protocol.send_message(CreateMatch(TEST_MATCH_NAME, character));
 	} else {
-		protocol.send_message(JoinMatch(TEST_MATCH_CODE));
+		protocol.send_message(JoinMatch(TEST_MATCH_CODE, character));
 	}
 
 	std::unique_ptr<ServerMsg> msg = protocol.recv_message();

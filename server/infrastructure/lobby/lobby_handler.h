@@ -7,6 +7,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "common/customization/character.h"
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/client/message/message.h"
 #include "common/protocol/server/message/dto/match_summary_dto.h"
@@ -57,7 +58,8 @@ class LobbyHandler {
 	 * @return Devuelve los recursos necesarios para comunicarse con la
      * partida creada.
 	 */
-	MatchHandle create(const std::string &match_name);
+	MatchHandle create(const std::string &match_name,
+			   const Customization::Character &character);
 
 	/**
 	 * @brief Une al cliente a la partida con el código ingresado.
@@ -73,7 +75,8 @@ class LobbyHandler {
 	 * ya cumplía con el máximo de jugadores), los recursos se devuelven
 	 * en nullptr.
 	 */
-	MatchHandle join(core::MatchId match_id);
+	MatchHandle join(core::MatchId match_id,
+			 const Customization::Character &character);
 
 	/**
 	 * @brief Envía al cliente un mensaje ListMatches con un resumen de

@@ -8,6 +8,7 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
@@ -16,6 +17,7 @@
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::Welcome;
@@ -28,6 +30,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 	, handlers{
 		{ Opcode::WELCOME,
 		  [this](const ServerMsg &m) { handle_welcome(m); } },
+		{ Opcode::CHARACTERS,
+		  [this](const ServerMsg &m) { handle_characters(m); } },
 		{ Opcode::MAP,
 		  [this](const ServerMsg &m) { handle_map_layout(m); } },
 		{ Opcode::WORLD_SNAPSHOT,
@@ -56,12 +60,18 @@ void SmessageHandler::handle_welcome(const ServerMsg &msg)
 	world_state.players().set_local(welcome.get_player_id());
 }
 
+void SmessageHandler::handle_characters(const ServerMsg &msg)
+{
+	const auto &c_msg = static_cast<const Characters &>(msg);
+	world_state.players().update_characters(c_msg.get_characters());
+}
+
 void SmessageHandler::handle_map_layout(const ServerMsg &msg)
 {
 	const auto &map = static_cast<const MapLayout &>(msg);
 	world_state.map().update(map.get_width(), map.get_height(),
-				 map.get_asset_paths(), map.get_tiles(),
-				 map.get_overlays(), map.get_elements());
+				 map.get_tiles(), map.get_overlays(),
+				 map.get_elements());
 }
 
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)

@@ -2,63 +2,7 @@
 #define EDITOR_MAP_H_
 
 #include <vector>
-#include <QString>
-
-enum class MapType { Farm, HomeInterior, Town, Cavern };
-
-enum class EntityType { Generic, Cabin, Bed };
-
-enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };
-
-enum class TileLayer { Ground, Overlay, Wall, Entity, NPC };
-
-/*
-* Representa a una celda dentro del mapa con hasta cuatro capas:
-* 1) El piso
-* 2) La capa superior del piso
-* 3) Las entidades y paredes que irían por encima de ambas capas
-*/
-struct Tile {
-	TileLayer layer = TileLayer::Ground;
-	QString assetPath;
-	int spriteX = 0;
-	int spriteY = 0;
-	int spriteWidth = 16;
-	int spriteHeight = 16;
-};
-
-/*
-* Almacenamos las estructuras u objetos grandes
-*/
-struct MapEntity {
-	Tile tile;
-	int x;
-	int y;
-	EntityType type = EntityType::Generic;
-};
-
-/*
-* Almacenamos los NPCs
-*/
-struct NPC {
-	Tile tile;
-	int x;
-	int y;
-	NPCName name;
-};
-
-/*
-* Define un portal que va de un mapa a otro
-*/
-struct MapPortal {
-	int x;
-	int y;
-	MapType destinationMap;
-	int destinationLevel = -1;
-	int destinationCabin = -1;
-	int destinationX;
-	int destinationY;
-};
+#include "utils.h"
 
 class Map {
     private:
@@ -72,6 +16,7 @@ class Map {
 	std::vector<MapEntity> entities;
 	std::vector<NPC> npcs;
 	std::vector<MapPortal> portals;
+	std::vector<SpawnZone> spawnZones;
 
 	/*
 	* Validamos la posición (x, y) dentro del mapa
@@ -107,7 +52,7 @@ class Map {
 	/*
 	* Seteamos el nuevo valor del tile en la posición (x, y)
 	*/
-	void setTile(int x, int y, Tile tile);
+	void setTile(int x, int y, const Tile &tile);
 
 	/*
 	* Setamos la nueva capa superior del tile dado
@@ -161,6 +106,11 @@ class Map {
 	void addPortal(MapPortal portal);
 
 	/*
+	* Agregamos una zona de spawn al mapa
+	*/
+	void addSpawnZone(const SpawnZone &zone);
+
+	/*
 	* Eliminamos el portal de una posición
 	*/
 	bool removePortal(int x, int y);
@@ -171,8 +121,7 @@ class Map {
 	bool hasPortalAt(int x, int y) const;
 
 	/*
-	* Eliminamos la entidad que ocupa la posición.
-	* Devuelve true si encontró y eliminó una entidad.
+	* Eliminamos la entidad que ocupa la posición
 	*/
 	bool removeEntity(int x, int y);
 
@@ -210,6 +159,16 @@ class Map {
 	* Limpiamos los portales del mapa
 	*/
 	void clearPortals();
+
+	/*
+	* Obtenemos las zonas de spawn del mapa
+	*/
+	const std::vector<SpawnZone> &getSpawnZones() const;
+
+	/*
+	* Limpiamos las zonas de spawn
+	*/
+	void clearSpawnZones();
 
 	/*
 	* Obtenemos la cantidad de cabañas dentro del mapa

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/queue.h"
+#include "common/customization/character.h"
 #include "server/application/farming/crop_registry.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
@@ -34,6 +35,14 @@ struct MatchFull : public std::runtime_error {
 	MatchFull()
 		: std::runtime_error(
 			  "Match full. New players can no longer join this match.")
+	{
+	}
+};
+
+struct PlayerNameTaken : public std::runtime_error {
+	PlayerNameTaken()
+		: std::runtime_error(
+			  "The entered player name is already used in this match.")
 	{
 	}
 };
@@ -90,6 +99,7 @@ class MatchesMonitor {
      */
 	MatchHandle create_and_join(const std::string &match_name,
 				    const std::string &username,
+				    const Customization::Character &character,
 				    const PlayerHandle &player_handle);
 
 	/**
@@ -103,6 +113,7 @@ class MatchesMonitor {
 	 * los recursos se devuelven en nullptr.
      */
 	MatchHandle join(core::MatchId match_id, const std::string &username,
+			 const Customization::Character &character,
 			 const PlayerHandle &player_handle);
 
 	/**

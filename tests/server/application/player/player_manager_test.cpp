@@ -12,6 +12,7 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
+#include "tests/server/support/test_character.h"
 
 using application::item::ItemRegistry;
 using application::player::PlayerInitializer;
@@ -73,7 +74,8 @@ TEST(PlayerManagerTest, SpawnsNewPlayerOnFarmWithStartingState)
 				       100 };
 	PlayerManager players{ world, initializer };
 
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 
 	const auto *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
@@ -104,14 +106,16 @@ TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 				       100 };
 	PlayerManager players{ world, initializer };
 
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	const auto gold = player.get_gold();
 	const auto *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
 	ASSERT_EQ(farm->placeable_count(), 0U);
 	EXPECT_EQ(farm->find_bed(player.get_id()), nullptr);
 
-	auto &same_player = players.add(core::PlayerId{ 1 }, "Other Name");
+	auto &same_player = players.add(core::PlayerId{ 1 },
+					tests::make_character("Other )Name"));
 
 	EXPECT_EQ(&same_player, &player);
 	EXPECT_EQ(same_player.get_gold(), gold);
@@ -131,7 +135,8 @@ TEST(PlayerManagerTest, KeepsPlayerStateAfterRejoin)
 	PlayerManager players{ world, initializer };
 
 	const core::PlayerId player_id{ 1 };
-	auto &original = players.add(player_id, "Player");
+	auto &original =
+		players.add(player_id, tests::make_character("Player"));
 	const auto gold = original.get_gold();
 	const auto position = original.get_position();
 
@@ -141,7 +146,7 @@ TEST(PlayerManagerTest, KeepsPlayerStateAfterRejoin)
 	EXPECT_EQ(players.find(player_id), nullptr);
 	EXPECT_TRUE(players.all().empty());
 
-	auto &player = players.add(player_id, "Player");
+	auto &player = players.add(player_id, tests::make_character("Player"));
 
 	// Es el mismo jugador, con el mismo estado
 	EXPECT_EQ(&player, &original);
@@ -161,6 +166,7 @@ TEST(PlayerManagerTest, FailsWhenThereIsNoSpawn)
 				       100 };
 	PlayerManager players{ world, initializer };
 
-	EXPECT_THROW((void)players.add(core::PlayerId{ 1 }, "Player"),
+	EXPECT_THROW((void)players.add(core::PlayerId{ 1 },
+				       tests::make_character("Player")),
 		     std::runtime_error);
 }

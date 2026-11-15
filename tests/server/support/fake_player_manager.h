@@ -4,8 +4,10 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
+#include "common/customization/character.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/domain/world/map_position.h"
 
@@ -13,11 +15,12 @@ namespace tests
 {
 class FakePlayerManager final : public application::ports::IPlayerManager {
     public:
-	domain::player::Player &add(const core::PlayerId id,
-				    std::string name) override
+	domain::player::Player &
+	add(const core::PlayerId id,
+	    const Customization::Character &character) override
 	{
 		auto player = std::make_unique<domain::player::Player>(
-			id, name, domain::world::MapPosition{});
+			id, character, domain::world::MapPosition{});
 		auto *raw = player.get();
 		players_[id] = std::move(player);
 		return *raw;
@@ -39,6 +42,7 @@ class FakePlayerManager final : public application::ports::IPlayerManager {
 		std::vector<domain::player::Player *> result;
 		result.reserve(players_.size());
 		for (auto &entry : players_) {
+			// cppcheck-suppress useStlAlgorithm
 			result.push_back(entry.second.get());
 		}
 		return result;

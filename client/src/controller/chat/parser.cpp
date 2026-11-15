@@ -1,0 +1,160 @@
+#include "parser.h"
+
+#include <cstdint>
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+
+#include "common/protocol/client/message/msg_chat_private.h"
+#include "common/protocol/client/message/msg_chat_public.h"
+#include "common/protocol/client/message/msg_market_buy.h"
+#include "common/protocol/client/message/msg_market_sell.h"
+#include "common/protocol/client/message/msg_market_stock.h"
+#include "common/quality.h"
+
+using ClientMsg = ClientProtocol::ClientMsg;
+
+using Protocol::Client::Message::Buy;
+using Protocol::Client::Message::ChatPrivate;
+using Protocol::Client::Message::ChatPublic;
+using Protocol::Client::Message::Sell;
+using Protocol::Client::Message::Stock;
+
+namespace ChatCommands
+{
+inline const std::string PREFIX = "/";
+inline const std::string PRIVATE_PREFIX = "@";
+inline const std::string CATALOG = "/consultar_catalogo";
+inline const std::string BUY = "/comprar";
+inline const std::string SELL = "/vender";
+
+inline constexpr std::size_t CATALOG_ARITY = 1;
+inline constexpr std::size_t TRADE_ARITY = 3;
+
+inline constexpr std::size_t COMMAND_TOKEN = 0;
+inline constexpr std::size_t ITEM_TOKEN = 1;
+inline constexpr std::size_t QUANTITY_TOKEN = 2;
+
+inline constexpr Quality SELL_QUALITY = Quality::BASE;
+} // namespace ChatCommands
+
+using ChatCommands::COMMAND_TOKEN;
+using ChatCommands::ITEM_TOKEN;
+using ChatCommands::QUANTITY_TOKEN;
+
+Parser::Parser()
+	: COMMANDS({
+		  { ChatCommands::CATALOG,
+		    [this](const std::vector<std::string> &tokens) {
+			    return parse_catalog(tokens);
+		    } },
+		  { ChatCommands::BUY,
+		    [this](const std::vector<std::string> &tokens) {
+			    return parse_buy(tokens);
+		    } },
+		  { ChatCommands::SELL,
+		    [this](const std::vector<std::string> &tokens) {
+			    return parse_sell(tokens);
+		    } },
+	  })
+	, ARITY({
+		  { ChatCommands::CATALOG, ChatCommands::CATALOG_ARITY },
+		  { ChatCommands::BUY, ChatCommands::TRADE_ARITY },
+		  { ChatCommands::SELL, ChatCommands::TRADE_ARITY },
+	  })
+{
+}
+
+std::vector<std::string> Parser::tokenize(const std::string &command) const
+{
+	std::stringstream ss(command);
+	std::string token;
+	std::vector<std::string> tokens;
+
+	while (ss >> token) {
+		tokens.push_back(token);
+	}
+
+	return tokens;
+}
+
+void Parser::validate_arity(const std::vector<std::string> &tokens) const
+{
+	auto it = ARITY.find(tokens[COMMAND_TOKEN]);
+	if (it == ARITY.end()) {
+		throw std::invalid_argument("Comando desconocido: " +
+					    tokens[COMMAND_TOKEN]);
+	}
+	if (tokens.size() != it->second) {
+		throw std::invalid_argument("Cantidad de argumentos inválida");
+	}
+}
+
+uint16_t Parser::quantity_of(const std::string &text) const
+{
+	std::size_t read = 0;
+	int quantity = std::stoi(text, &read);
+	if (read != text.size() || quantity <= 0) {
+		throw std::invalid_argument("Cantidad inválida: " + text);
+	}
+	return static_cast<uint16_t>(quantity);
+}
+
+bool Parser::starts_with(const std::string &line,
+			 const std::string &prefix) const
+{
+	return line.compare(0, prefix.size(), prefix) == 0;
+}
+
+std::shared_ptr<ClientMsg>
+Parser::parse_catalog(const std::vector<std::string> &) const
+{
+	return std::make_shared<Stock>();
+}
+
+std::shared_ptr<ClientMsg>
+Parser::parse_buy(const std::vector<std::string> &tokens) const
+{
+	return std::make_shared<Buy>(tokens[ITEM_TOKEN],
+				     quantity_of(tokens[QUANTITY_TOKEN]));
+}
+
+std::shared_ptr<ClientMsg>
+Parser::parse_sell(const std::vector<std::string> &tokens) const
+{
+	return std::make_shared<Sell>(tokens[ITEM_TOKEN],
+				      quantity_of(tokens[QUANTITY_TOKEN]),
+				      ChatCommands::SELL_QUALITY);
+}
+
+std::shared_ptr<ClientMsg> Parser::parse_private(const std::string &line) const
+{
+	std::stringstream ss(line);
+	std::string mention;
+	ss >> mention;
+	std::string target =
+		mention.substr(ChatCommands::PRIVATE_PREFIX.size());
+
+	std::string text;
+	std::getline(ss >> std::ws, text);
+	if (target.empty() || text.empty())
+		throw std::invalid_argument("Sintáxis inválida");
+	return std::make_shared<ChatPrivate>(target, text);
+}
+
+std::shared_ptr<ClientMsg> Parser::parse_public(const std::string &line) const
+{
+	return std::make_shared<ChatPublic>(line);
+}
+
+std::shared_ptr<ClientMsg> Parser::parse(const std::string &line) const
+{
+	if (starts_with(line, ChatCommands::PRIVATE_PREFIX))
+		return parse_private(line);
+	if (!starts_with(line, ChatCommands::PREFIX))
+		return parse_public(line);
+
+	std::vector<std::string> tokens = tokenize(line);
+	validate_arity(tokens);
+	return COMMANDS.at(tokens[COMMAND_TOKEN])(tokens);
+}

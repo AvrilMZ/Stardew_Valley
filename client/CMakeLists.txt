@@ -22,6 +22,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.cpp
 
         src/controller/game_controller.cpp
+        src/controller/chat/parser.cpp
         src/controller/input/movement_controller.cpp
         src/controller/input/hotbar_controller.cpp
         src/controller/input/click_controller.cpp
@@ -83,6 +84,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.h
 
         src/controller/game_controller.h
+        src/controller/chat/parser.h
         src/controller/input/movement_controller.h
         src/controller/input/hotbar_controller.h
         src/controller/input/click_controller.h

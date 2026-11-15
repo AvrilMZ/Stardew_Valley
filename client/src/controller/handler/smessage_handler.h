@@ -22,6 +22,7 @@ class SmessageHandler {
 	std::map<Opcode, Handler> handlers;
 
 	void handle_welcome(const ServerMsg &msg);
+	void handle_characters(const ServerMsg &msg);
 	void handle_map_layout(const ServerMsg &msg);
 	void handle_world_snapshot(const ServerMsg &msg);
 	void handle_player_inventory(const ServerMsg &msg);

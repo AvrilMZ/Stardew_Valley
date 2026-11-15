@@ -154,6 +154,9 @@ LobbyHandler::join(core::MatchId match_id,
 	} catch (const infrastructure::game::MatchFull &) {
 		player.sender_queue.push(std::make_shared<JoinMatchResult>(
 			JoinMatchStatus::MATCH_FULL));
+	} catch (const infrastructure::game::PlayerNameTaken &) {
+		player.sender_queue.push(std::make_shared<JoinMatchResult>(
+			JoinMatchStatus::PLAYER_NAME_TAKEN));
 	}
 	return MatchHandle{};
 }

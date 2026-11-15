@@ -39,6 +39,14 @@ struct MatchFull : public std::runtime_error {
 	}
 };
 
+struct PlayerNameTaken : public std::runtime_error {
+	PlayerNameTaken()
+		: std::runtime_error(
+			  "The entered player name is already used in this match.")
+	{
+	}
+};
+
 class MatchesMonitor {
     private:
 	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;

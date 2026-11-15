@@ -57,6 +57,8 @@ class Match {
 
 	bool is_member(const std::string &username) const;
 
+	bool is_name_taken(const std::string &player_name) const;
+
 	core::PlayerId add_member(const std::string &username,
 				  const Customization::Character &character);
 

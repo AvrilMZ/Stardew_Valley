@@ -77,6 +77,17 @@ bool Match::is_member(const std::string &username) const
 	return it != members.end();
 }
 
+bool Match::is_name_taken(const std::string &player_name) const
+{
+	for (const auto &member : members) {
+		// cppcheck-suppress useStlAlgorithm
+		if (member.second.character.name == player_name) {
+			return true;
+		}
+	}
+	return false;
+}
+
 core::PlayerId Match::add_member(const std::string &username,
 				 const Customization::Character &character)
 {

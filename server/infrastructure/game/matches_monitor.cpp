@@ -84,9 +84,14 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			// El usuario ya es miembro de la partida; retoma con su id
 			player_id = match->member_id(username);
 		} else {
+			// La partida ya está llena
 			if (match->members_count() >=
 			    match->get_info().max_players) {
 				throw MatchFull();
+			}
+			// Ya hay otro jugador en la partida con mismo nombre
+			if (match->is_name_taken(character.name)) {
+				throw PlayerNameTaken();
 			}
 			player_id = match->add_member(username, character);
 			match->set_multiplayer_mode();

@@ -49,7 +49,7 @@ Tile Map::getTile(int x, int y) const
 	return tiles[y][x];
 }
 
-void Map::setTile(int x, int y, Tile tile)
+void Map::setTile(int x, int y, const Tile &tile)
 {
 	validPos(x, y);
 	if (tile.layer == TileLayer::Overlay) {
@@ -163,6 +163,16 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
+void Map::addSpawnZone(const SpawnZone &zone)
+{
+	if (zone.width <= 0 || zone.height <= 0 || zone.x < 0 || zone.y < 0 ||
+	    zone.x > width - zone.width || zone.y > height - zone.height) {
+		throw std::out_of_range(
+			"La zona de spawneo excede los límites del mapa");
+	}
+	spawnZones.push_back(zone);
+}
+
 bool Map::isNPCInMap(NPCName name) const
 {
 	return std::any_of(npcs.begin(), npcs.end(),
@@ -206,6 +216,15 @@ const std::vector<MapEntity> &Map::getEntities() const
 	return entities;
 }
 
+int Map::getCabinCount() const
+{
+	int count = std::count_if(
+		entities.begin(), entities.end(), [](const auto &entity) {
+			return entity.type == EntityType::Cabin;
+		});
+	return count;
+}
+
 const std::vector<MapPortal> &Map::getPortals() const
 {
 	return portals;
@@ -224,16 +243,17 @@ const MapPortal *Map::getPortalAt(int x, int y) const
 	return &(*it);
 }
 
+const std::vector<SpawnZone> &Map::getSpawnZones() const
+{
+	return spawnZones;
+}
+
 void Map::clearPortals()
 {
 	portals.clear();
 }
 
-int Map::getCabinCount() const
+void Map::clearSpawnZones()
 {
-	int count = std::count_if(
-		entities.begin(), entities.end(), [](const auto &entity) {
-			return entity.type == EntityType::Cabin;
-		});
-	return count;
+	spawnZones.clear();
 }

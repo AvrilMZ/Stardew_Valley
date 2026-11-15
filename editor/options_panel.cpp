@@ -59,6 +59,10 @@ void OptionsPanel::addTileOption(const TileOption &option)
 void OptionsPanel::showTileOptions(const std::vector<TileOption> &options)
 {
 	clear();
+	auto *backButton = new QPushButton("Volver", this);
+	optionsLayout->addWidget(backButton);
+	connect(backButton, &QPushButton::clicked, this,
+		&OptionsPanel::backToCategories);
 	for (const TileOption &option : options) {
 		addTileOption(option);
 	}
@@ -68,11 +72,6 @@ void OptionsPanel::showTileOptions(const std::vector<TileOption> &options)
 void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 {
 	clear();
-	auto *backButton = new QPushButton("Volver", this);
-	optionsLayout->addWidget(backButton);
-
-	connect(backButton, &QPushButton::clicked, this,
-		[this, type]() { emit backToCategories(); });
 	optionsLayout->addWidget(new QLabel(category, this));
 	switch (type) {
 	case MapType::Farm:
@@ -106,6 +105,9 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		if (category == "Terreno") {
 			showTileOptions(
 				sheet.getOptions(type, TileCategory::Ground));
+		} else if (category == "Objetos") {
+			showTileOptions(
+				sheet.getOptions(type, TileCategory::Object));
 		} else if (category == "NPCs") {
 			showTileOptions(
 				sheet.getOptions(type, TileCategory::NPC));
@@ -121,18 +123,15 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		if (category == "Pisos y paredes") {
 			showTileOptions(sheet.getOptions(
 				type, TileCategory::FloorAndWall));
-		} else if (category == "Trampas") {
+		} else if (category == "Objetos") {
 			showTileOptions(
-				sheet.getOptions(type, TileCategory::Trap));
-		} else if (category == "Minerales") {
-			showTileOptions(
-				sheet.getOptions(type, TileCategory::Mineral));
+				sheet.getOptions(type, TileCategory::Object));
 		} else if (category == "Entradas y salidas") {
 			showTileOptions(sheet.getOptions(
 				type, TileCategory::EntranceAndExit));
 		} else {
-			showTileOptions(
-				sheet.getOptions(type, TileCategory::Object));
+			showTileOptions(sheet.getOptions(
+				type, TileCategory::Decoration));
 		}
 		break;
 	default:

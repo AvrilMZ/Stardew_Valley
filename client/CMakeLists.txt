@@ -39,6 +39,7 @@ target_sources(sv_client
         src/view/entities/crop_view.cpp
         src/view/world_view.cpp
 
+        src/view/HUD/chat_view.cpp
         src/view/HUD/cursor_view.cpp
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/nine_slice.cpp
@@ -98,6 +99,7 @@ target_sources(sv_client
         src/net/client_sender.h
         src/net/client_receiver.h
 
+        src/view/HUD/chat_view.h
         src/view/HUD/cursor_view.h
         src/view/HUD/hotbar_view.h
         src/view/HUD/nine_slice.h

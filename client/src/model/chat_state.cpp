@@ -40,9 +40,6 @@ void ChatState::append(const std::string &text)
 
 void ChatState::erase_last()
 {
-	while (!current_line.empty() && (current_line.back() & 0xC0) == 0x80) {
-		current_line.pop_back();
-	}
 	if (!current_line.empty()) {
 		current_line.pop_back();
 	}

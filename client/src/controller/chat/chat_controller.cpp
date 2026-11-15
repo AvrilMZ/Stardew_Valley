@@ -33,7 +33,7 @@ bool ChatController::handle_closed(const SDL_Event &event)
 		return false;
 	}
 	SDL_Scancode key = event.key.keysym.scancode;
-	if (key == SDL_SCANCODE_RETURN) {
+	if (key == SDL_SCANCODE_T) {
 		open();
 		return true;
 	}

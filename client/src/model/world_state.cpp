@@ -59,3 +59,13 @@ void WorldState::update_stats(const PlayerStats &new_stats)
 {
 	local_stats = new_stats;
 }
+
+ChatState &WorldState::chat()
+{
+	return chat_state;
+}
+
+const ChatState &WorldState::chat() const
+{
+	return chat_state;
+}

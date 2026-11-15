@@ -35,4 +35,14 @@ std::unique_ptr<ChatUpdate> ChatUpdate::deserialize(Socket &skt)
 	// return std::make_unique<ChatUpdate>(sender, sender_name, text);
 }
 
+const std::string &ChatUpdate::get_sender_name() const
+{
+	return sender_name;
+}
+
+const std::string &ChatUpdate::get_text() const
+{
+	return text;
+}
+
 }

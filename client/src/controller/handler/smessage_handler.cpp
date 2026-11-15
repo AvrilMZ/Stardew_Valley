@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -12,6 +13,7 @@
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
+using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::PlayerInventory;
@@ -36,8 +38,16 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_player_stats(m); } },
 		{ Opcode::MULTIPLAYER_CODE,
 		  [this](const ServerMsg &m) { handle_multiplayer_code(m); } },
+		{ Opcode::CHAT,
+		  [this](const ServerMsg &m) { handle_chat_update(m); } },
 	}
 {
+}
+
+void SmessageHandler::handle_chat_update(const ServerMsg &msg)
+{
+	const auto &chat = static_cast<const ChatUpdate &>(msg);
+	world_state.chat().add_message(chat.get_sender_name(), chat.get_text());
 }
 
 void SmessageHandler::handle_welcome(const ServerMsg &msg)

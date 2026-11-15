@@ -7,9 +7,10 @@
 
 struct TileProperties {
 	bool walkable = false;
-	bool tillable = false;
-	bool plantable = false;
+	bool tillable = false; // pasto, tierra, etc
 	bool interactable = false; // cofre, cama, etc
+	bool spawn_zone = false;
+	bool mineral_zone = false;
 };
 
 #endif //STARDEW_VALLEY_TILE_PROPERTIES_H

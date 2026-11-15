@@ -7,6 +7,7 @@
 #include "common/map_sheet.h"
 #include "common/math/coordinate.h"
 #include "server/domain/farming/crop.h"
+#include "server/domain/mining/mineral_node.h"
 #include "common/tile_properties.h"
 
 #include <cstdint>
@@ -54,15 +55,15 @@ struct TileCollision {
 	 * @param coordinate Coordenada que se desea comprobar.
 	 * @return true si `coordinate` cae dentro del rectángulo de colisión.
 	 */
-	[[nodiscard]] bool covers(const math::Coordinate origin,
-				  const math::Coordinate coordinate) const noexcept
+	[[nodiscard]] bool
+	covers(const math::Coordinate origin,
+	       const math::Coordinate coordinate) const noexcept
 	{
 		const int left = origin.x + offset_x;
 		const int top = origin.y + offset_y;
 		return coordinate.x >= left &&
 		       coordinate.x < left + footprint_w &&
-		       coordinate.y >= top &&
-		       coordinate.y < top + footprint_h;
+		       coordinate.y >= top && coordinate.y < top + footprint_h;
 	}
 
 	/**
@@ -72,8 +73,9 @@ struct TileCollision {
 	 * @param coordinate Coordenada que se desea comprobar.
 	 * @return true si la colisión es sólida y cubre la coordenada.
 	 */
-	[[nodiscard]] bool occupies(const math::Coordinate origin,
-				    const math::Coordinate coordinate) const noexcept
+	[[nodiscard]] bool
+	occupies(const math::Coordinate origin,
+		 const math::Coordinate coordinate) const noexcept
 	{
 		return solid && covers(origin, coordinate);
 	}
@@ -101,6 +103,11 @@ struct Tile {
 	 * @brief Cultivo vivo plantado en el tile, si existe.
 	 */
 	std::optional<domain::farming::Crop> crop{};
+
+	/**
+	 * @brief Piedra con mineral incrustado, si existe.
+	 */
+	std::optional<domain::mining::MineralNode> mineral{};
 
 	/**
 	 * @brief Recorte del sprite dentro de la hoja indicada por `asset_id`.

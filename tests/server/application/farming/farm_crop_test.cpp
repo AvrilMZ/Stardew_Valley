@@ -128,6 +128,7 @@ std::unique_ptr<Map> make_farm()
 			Tile tile{};
 			tile.properties.walkable = true;
 			tile.properties.tillable = true;
+			tile.properties.plantable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
 	}

@@ -1,5 +1,6 @@
 #include "game_loop.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -91,6 +92,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
+	, mining_service_(players_, items, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -107,12 +109,14 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
-					       &farm_service_);
+					       &farm_service_,
+					       &mining_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
+		mining_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -163,6 +167,11 @@ application::time::TimeEvents &GameLoop::get_time_events() noexcept
 application::market::MarketService &GameLoop::get_market_service() noexcept
 {
 	return market_service_;
+}
+
+void GameLoop::spawn_initial_minerals() const
+{
+	mining_service_.spawn_minerals();
 }
 
 void GameLoop::process_requests()
@@ -239,8 +248,7 @@ void GameLoop::send_map_to_new_player(Player &player)
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		MapTile map_tile =
-			to_map_tile(element.tile, element.position);
+		MapTile map_tile = to_map_tile(element.tile, element.position);
 		elements.push_back(map_tile);
 	}
 	// Creación y envío de mensaje

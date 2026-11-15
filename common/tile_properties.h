@@ -8,6 +8,7 @@
 struct TileProperties {
 	bool walkable = false;
 	bool tillable = false; // pasto, tierra, etc
+	bool plantable = false;
 	bool interactable = false; // cofre, cama, etc
 	bool spawn_zone = false;
 	bool mineral_zone = false;

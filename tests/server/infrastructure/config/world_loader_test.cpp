@@ -182,13 +182,28 @@ std::string overlay_block(const std::string &prefix, const int x, const int y)
 	return tile_block(prefix, "overlays", "Overlay", x, y);
 }
 
+std::string spawn_zone_block(const std::string &prefix, const int x,
+			     const int y, const int width, const int height,
+			     const std::string &type)
+{
+	std::ostringstream out;
+	out << "[[" << prefix << ".spawn_zones]]\n"
+	    << "x = " << x << "\n"
+	    << "y = " << y << "\n"
+	    << "width = " << width << "\n"
+	    << "height = " << height << "\n"
+	    << "type = \"" << type << "\"\n";
+	return out.str();
+}
+
 std::string map_body(const std::string &prefix, const int width,
 		     const int height,
 		     const std::vector<std::string> &walls = {},
 		     const std::vector<std::string> &entities = {},
 		     const std::vector<std::string> &overlays = {},
 		     const std::vector<std::string> &portals = {},
-		     const std::vector<std::string> &npcs = {})
+		     const std::vector<std::string> &npcs = {},
+		     const std::vector<std::string> &spawn_zones = {})
 {
 	std::ostringstream out;
 	out << "width = " << width << "\n"
@@ -207,6 +222,9 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	if (portals.empty()) {
 		out << "portals = []\n";
+	}
+	if (spawn_zones.empty()) {
+		out << "spawn_zones = []\n";
 	}
 
 	for (int y = 0; y < height; ++y) {
@@ -228,6 +246,9 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	for (const std::string &portal : portals) {
 		out << portal;
+	}
+	for (const std::string &zone : spawn_zones) {
+		out << zone;
 	}
 	return out.str();
 }
@@ -264,6 +285,7 @@ struct WorldFixture {
 	std::vector<std::string> town_entities;
 	std::vector<std::string> town_portals;
 	std::vector<std::string> town_npcs;
+	std::vector<std::string> cavern_spawn_zones;
 	std::optional<std::string> farm_body_override;
 
 	[[nodiscard]] std::string build() const
@@ -313,7 +335,8 @@ struct WorldFixture {
 			    << "number = " << level + cavern_number_offset
 			    << "\n"
 			    << map_body("cavern_levels", cavern_width,
-					cavern_height);
+					cavern_height, {}, {}, {}, {}, {},
+					cavern_spawn_zones);
 		}
 		return out.str();
 	}
@@ -345,6 +368,39 @@ void expect_load(const std::string &contents)
 	EXPECT_NO_THROW(loader.load(world, file.path()));
 }
 } // namespace
+
+// Comprueba que el loader conserve las zonas de minerales y el número de
+// sala de cada nivel de la caverna.
+TEST(TomlWorldLoaderTest, LoadsMineralZonesAndCavernLevels)
+{
+	WorldFixture fixture;
+	fixture.cavern_levels = 6;
+	fixture.cavern_spawn_zones = {
+		spawn_zone_block("cavern_levels", 0, 0, 2, 2, "MINERALS"),
+		spawn_zone_block("cavern_levels", 1, 1, 2, 2, "MONSTERS"),
+	};
+
+	const TempWorld file{ "sv_world_mineral_zones.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *cavern = world.find_map(core::MapId{ 3 });
+	ASSERT_NE(cavern, nullptr);
+	EXPECT_EQ(cavern->get_cavern_level(), 1);
+	const std::vector<domain::world::SpawnZone> &zones =
+		cavern->get_spawn_zones();
+	ASSERT_EQ(zones.size(), 2U);
+	EXPECT_EQ(zones[0].type, domain::world::SpawnZoneType::Minerals);
+	EXPECT_EQ(zones[0].origin, (math::Coordinate{ 0, 0 }));
+	EXPECT_EQ(zones[0].width, 2);
+	EXPECT_EQ(zones[0].height, 2);
+	EXPECT_EQ(zones[1].type, domain::world::SpawnZoneType::Monsters);
+
+	const Map *last = world.find_map(core::MapId{ 8 });
+	ASSERT_NE(last, nullptr);
+	EXPECT_EQ(last->get_cavern_level(), 6);
+}
 
 // Comprueba que el mapa TOML exportado desde el editor cargue tiles, elementos y asignaciones.
 TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)

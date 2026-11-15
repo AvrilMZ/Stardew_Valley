@@ -23,6 +23,7 @@
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
+#include "server/application/mining/mining_service.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
@@ -45,6 +46,7 @@ class GameLoop : public Thread {
 	application::ports::IPlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
+	application::mining::MiningService mining_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
@@ -67,6 +69,12 @@ class GameLoop : public Thread {
 	 */
 	std::vector<TilledTile>
 	tilled_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene las piedras con mineral del mapa para el snapshot.
+	 */
+	std::vector<domain::mining::MineralNode>
+	minerals_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
@@ -160,6 +168,14 @@ class GameLoop : public Thread {
 	 * @return Referencia al servicio que resuelve compras y ventas.
 	 */
 	application::market::MarketService &get_market_service() noexcept;
+
+	/**
+	 * @brief Genera los minerales iniciales de las cavernas.
+	 *
+	 * Debe llamarse después de cargar el mundo, porque las zonas de spawn
+	 * solo existen una vez leído el mapa.
+	 */
+	void spawn_initial_minerals() const;
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

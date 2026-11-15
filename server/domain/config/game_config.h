@@ -77,6 +77,49 @@ struct GameConfig {
 		PriceTable decorations;
 	} prices;
 
+	/**
+	 * @brief Comportamiento de una piedra con mineral.
+	 */
+	struct MineralStats {
+		std::int32_t spawn_weight{ 0 };
+		std::int32_t hits{ 1 };
+		double break_chance{ 0.0 };
+		double orc_herd_chance{ 0.0 };
+		std::int32_t min_cavern_level{ 0 };
+	};
+
+	/**
+	 * @brief Configuración del sistema de minería.
+	 */
+	struct Mining {
+		double action_radius{ 2.5 };
+		double spawn_density{ 0.08 };
+		std::uint32_t max_nodes_per_zone{ 8 };
+		std::unordered_map<std::string, MineralStats> minerals{
+			{ "coal", MineralStats{ .spawn_weight = 60,
+						.hits = 1,
+						.break_chance = 0.0,
+						.orc_herd_chance = 0.0,
+						.min_cavern_level = 0 } },
+			{ "lapis_lazuli",
+			  MineralStats{ .spawn_weight = 25,
+					.hits = 2,
+					.break_chance = 0.15,
+					.orc_herd_chance = 0.0,
+					.min_cavern_level = 0 } },
+			{ "silver", MineralStats{ .spawn_weight = 12,
+						  .hits = 3,
+						  .break_chance = 0.0,
+						  .orc_herd_chance = 0.10,
+						  .min_cavern_level = 0 } },
+			{ "gold", MineralStats{ .spawn_weight = 3,
+						.hits = 4,
+						.break_chance = 0.0,
+						.orc_herd_chance = 0.0,
+						.min_cavern_level = 5 } },
+		};
+	} mining;
+
 	struct EnemyStats {
 		std::int32_t health{ 0 };
 		std::int32_t damage{ 0 };

@@ -65,6 +65,7 @@ class TomlWorldLoader final {
 		std::string name;
 		domain::world::MapType type;
 		std::string context;
+		int cavern_level{ 0 };
 	};
 
 	[[noreturn]] void fail(const std::string &path,
@@ -125,6 +126,11 @@ class TomlWorldLoader final {
 		std::string_view context,
 		const std::unordered_map<std::string, core::MapId> &map_ids,
 		domain::world::Map &map) const;
+
+	void parse_spawn_zones(const toml::table &table,
+			       const std::string &path,
+			       std::string_view context,
+			       domain::world::Map &map) const;
 
 	std::optional<math::Coordinate>
 	find_bed_spawn(const domain::world::Map &map,

@@ -11,12 +11,13 @@
 namespace domain::world
 {
 Map::Map(const core::MapId &id, const std::string &name, const int width,
-	 const int height, const MapType type)
+	 const int height, const MapType type, const int cavern_level)
 	: id_(id)
 	, name_(name)
 	, width_(width)
 	, height_(height)
 	, type_(type)
+	, cavern_level_(cavern_level)
 {
 	if (width <= 0 || height <= 0) {
 		throw std::invalid_argument(
@@ -60,6 +61,11 @@ bool Map::is_farm() const noexcept
 	return type_ == MapType::Farm;
 }
 
+int Map::get_cavern_level() const noexcept
+{
+	return cavern_level_;
+}
+
 bool Map::in_bounds(const math::Coordinate c) const noexcept
 {
 	return c.x >= 0 && c.x < width_ && c.y >= 0 && c.y < height_;
@@ -76,7 +82,7 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	if (t == nullptr || !t->properties.walkable) {
+	if (t == nullptr || !t->properties.walkable || t->mineral.has_value()) {
 		return false;
 	}
 
@@ -88,8 +94,7 @@ bool Map::is_walkable(const math::Coordinate c) const noexcept
 
 	// El portal puede compartir coordenada con un elemento colisionable,
 	// pero debe seguir siendo transitable para permitir la entrada.
-	return portal_at(c).has_value() ||
-	       tile_blocks_[index(c)].elements == 0;
+	return portal_at(c).has_value() || tile_blocks_[index(c)].elements == 0;
 }
 
 bool Map::can_till(const math::Coordinate c) const noexcept
@@ -224,6 +229,97 @@ std::vector<math::Coordinate> Map::tilled_positions() const
 		}
 	}
 	return positions;
+}
+
+const mining::MineralNode *
+Map::mineral_at(const math::Coordinate c) const noexcept
+{
+	if (!in_bounds(c)) {
+		return nullptr;
+	}
+
+	const std::optional<mining::MineralNode> &mineral =
+		tiles_[index(c)].mineral;
+	if (mineral.has_value()) {
+		return &*mineral;
+	}
+	return nullptr;
+}
+
+bool Map::can_place_mineral(const math::Coordinate c) const noexcept
+{
+	const Tile *t = tile_at(c);
+	return t != nullptr && t->properties.walkable && !t->tilled &&
+	       !t->crop.has_value() && !t->mineral.has_value() &&
+	       !is_blocked(c) && !portal_at(c).has_value();
+}
+
+bool Map::place_mineral(const math::Coordinate c,
+			mining::MineralNode node) noexcept
+{
+	if (!can_place_mineral(c)) {
+		return false;
+	}
+
+	tiles_[index(c)].mineral = node;
+	return true;
+}
+
+bool Map::hit_mineral(const math::Coordinate c,
+		      const std::int32_t damage) noexcept
+{
+	if (!in_bounds(c) || damage <= 0) {
+		return false;
+	}
+
+	std::optional<mining::MineralNode> &mineral = tiles_[index(c)].mineral;
+	if (!mineral.has_value()) {
+		return false;
+	}
+
+	mineral->hits_remaining -= damage;
+	if (mineral->hits_remaining <= 0) {
+		mineral.reset();
+	}
+	return true;
+}
+
+std::vector<math::Coordinate> Map::mineral_positions() const
+{
+	std::vector<math::Coordinate> positions;
+	for (int y = 0; y < height_; ++y) {
+		for (int x = 0; x < width_; ++x) {
+			const math::Coordinate coordinate{ x, y };
+			if (tiles_[index(coordinate)].mineral.has_value()) {
+				positions.push_back(coordinate);
+			}
+		}
+	}
+	return positions;
+}
+
+void Map::clear_minerals() noexcept
+{
+	for (Tile &tile : tiles_) {
+		tile.mineral.reset();
+	}
+}
+
+bool Map::add_spawn_zone(const SpawnZone &zone) noexcept
+{
+	if (zone.width <= 0 || zone.height <= 0 || zone.origin.x < 0 ||
+	    zone.origin.y < 0 || zone.origin.x + zone.width > width_ ||
+	    zone.origin.y + zone.height > height_) {
+		return false;
+	}
+
+	spawn_zones_.push_back(zone);
+	return true;
+}
+
+const std::vector<SpawnZone> &Map::get_spawn_zones() const noexcept
+{
+	return spawn_zones_;
 }
 
 void Map::set_tile(const math::Coordinate c, const Tile t)
@@ -403,8 +499,8 @@ std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
 	return std::nullopt;
 }
 
-void Map::adjust_tile_collision(const math::Coordinate origin,
-				const Tile &tile, const int delta) noexcept
+void Map::adjust_tile_collision(const math::Coordinate origin, const Tile &tile,
+				const int delta) noexcept
 {
 	if (!tile.collision.solid) {
 		return;
@@ -412,12 +508,11 @@ void Map::adjust_tile_collision(const math::Coordinate origin,
 
 	const int left = std::max(0, origin.x + tile.collision.offset_x);
 	const int top = std::max(0, origin.y + tile.collision.offset_y);
-	const int right = std::min(
-		width_, origin.x + tile.collision.offset_x +
-				tile.collision.footprint_w);
-	const int bottom = std::min(
-		height_, origin.y + tile.collision.offset_y +
-				 tile.collision.footprint_h);
+	const int right = std::min(width_, origin.x + tile.collision.offset_x +
+						   tile.collision.footprint_w);
+	const int bottom =
+		std::min(height_, origin.y + tile.collision.offset_y +
+					  tile.collision.footprint_h);
 
 	for (int y = top; y < bottom; ++y) {
 		for (int x = left; x < right; ++x) {
@@ -442,12 +537,12 @@ void Map::adjust_element_collision(const MapElement &element,
 	const TileCollision &collision = element.tile.collision;
 	const int left = std::max(0, element.position.x + collision.offset_x);
 	const int top = std::max(0, element.position.y + collision.offset_y);
-	const int right = std::min(width_, element.position.x +
-						collision.offset_x +
-						collision.footprint_w);
-	const int bottom = std::min(height_, element.position.y +
-						 collision.offset_y +
-						 collision.footprint_h);
+	const int right =
+		std::min(width_, element.position.x + collision.offset_x +
+					 collision.footprint_w);
+	const int bottom =
+		std::min(height_, element.position.y + collision.offset_y +
+					  collision.footprint_h);
 
 	for (int y = top; y < bottom; ++y) {
 		for (int x = left; x < right; ++x) {

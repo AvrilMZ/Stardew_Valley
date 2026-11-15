@@ -157,7 +157,9 @@ void TomlWorldLoader::load(domain::world::World &world,
 				 .name = "Cavern Level " +
 					 std::to_string(index + 1),
 				 .type = domain::world::MapType::Cavern,
-				 .context = context },
+				 .context = context,
+				 .cavern_level =
+					 static_cast<int>(index) + 1 },
 			path, map_ids, next_placeable_id));
 	}
 
@@ -549,6 +551,66 @@ void TomlWorldLoader::parse_portals(
 	}
 }
 
+void TomlWorldLoader::parse_spawn_zones(
+	const toml::table &table, const std::string &path,
+	const std::string_view context, domain::world::Map &map) const
+{
+	const toml::node *node = table.get("spawn_zones");
+	if (node == nullptr) {
+		return;
+	}
+
+	const toml::array *zones = node->as_array();
+	if (zones == nullptr) {
+		fail(path, context, "'spawn_zones' debe ser un arreglo");
+	}
+
+	for (std::size_t index = 0; index < zones->size(); ++index) {
+		const std::string zone_context = std::string{ context } +
+						 ".spawn_zones[" +
+						 std::to_string(index) + "]";
+		const toml::table *zone = (*zones)[index].as_table();
+		if (zone == nullptr) {
+			fail(path, zone_context, "debe ser una tabla");
+		}
+
+		const std::string type =
+			to_lower(require_string(*zone, "type", path,
+						zone_context));
+		domain::world::SpawnZoneType spawn_type;
+		if (type == "minerals" || type == "minerales") {
+			spawn_type = domain::world::SpawnZoneType::Minerals;
+		} else if (type == "monsters" || type == "monstruos") {
+			spawn_type = domain::world::SpawnZoneType::Monsters;
+		} else {
+			fail(path, zone_context,
+			     "tipo de zona de spawn desconocido '" + type +
+				     "'");
+		}
+
+		const int x = require_int(*zone, "x", path, zone_context);
+		const int y = require_int(*zone, "y", path, zone_context);
+		const int width = require_int(*zone, "width", path, zone_context);
+		const int height =
+			require_int(*zone, "height", path, zone_context);
+		if (width <= 0 || height <= 0) {
+			fail(path, zone_context,
+			     "las dimensiones de la zona deben ser mayores que cero");
+		}
+
+		const domain::world::SpawnZone parsed{
+			.type = spawn_type,
+			.origin = math::Coordinate{ x, y },
+			.width = width,
+			.height = height,
+		};
+		if (!map.add_spawn_zone(parsed)) {
+			fail(path, zone_context,
+			     "la zona de spawn está fuera de los límites del mapa");
+		}
+	}
+}
+
 std::optional<math::Coordinate> TomlWorldLoader::find_bed_spawn(
 	const domain::world::Map &map,
 	const domain::world::MapElement &bed) const noexcept
@@ -616,7 +678,8 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 	}
 
 	auto map = std::make_unique<domain::world::Map>(
-		spec.id, spec.name, width, height, spec.type);
+		spec.id, spec.name, width, height, spec.type,
+		spec.cavern_level);
 
 	std::vector<bool> seen_tiles(
 		static_cast<std::size_t>(tile_count), false);
@@ -832,6 +895,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 	}
 
 	parse_portals(table, path, spec.context, map_ids, *map);
+	parse_spawn_zones(table, path, spec.context, *map);
 
 	for (const PendingBed &pending : pending_beds) {
 		const std::optional<math::Coordinate> spawn =

@@ -77,15 +77,13 @@ void World::configureFarmCavernPortals()
 
 void World::configureCavernsLevelsPortals()
 {
-	int middleX = MAP_WIDTH / 2;
-	for (int i = 0; i < 9; i++) {
-		Map &current = cavernLevels[i];
-		Map &next = cavernLevels[i + 1];
-		current.addPortal({ middleX, current.getHeight() - 1,
-				    MapType::Cavern, i + 2, -1, middleX, 1 });
-		next.addPortal({ middleX, 0, MapType::Cavern, i + 1, -1,
-				 middleX, current.getHeight() - 2 });
-	}
+    int middleY = MAP_HEIGHT / 2;
+    for (int i = 0; i < getCountCavernLevels() - 1; i++) {
+        Map &current = cavernLevels[i];
+        Map &next = cavernLevels[i + 1];
+        current.addPortal({current.getWidth() - 1, middleY, MapType::Cavern, i + 2, -1, 0, middleY});
+        next.addPortal({0, middleY, MapType::Cavern, i + 1, -1, current.getWidth() - 2, middleY});
+    }
 }
 
 void World::configureCavernSpawnZones(int level)

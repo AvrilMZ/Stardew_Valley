@@ -16,7 +16,6 @@ namespace Protocol::Server::Message
 
 class MapLayout : public MessageBase {
     private:
-	const std::vector<std::string> asset_paths;
 	const uint32_t width;
 	const uint32_t height;
 	const std::vector<DTO::MapTile> tiles;
@@ -24,16 +23,14 @@ class MapLayout : public MessageBase {
 	const std::vector<DTO::MapTile> elements;
 
     public:
-	MapLayout(const std::vector<std::string> &asset_paths, uint32_t width,
-		  uint32_t height, const std::vector<DTO::MapTile> &tiles,
+	MapLayout(uint32_t width, uint32_t height,
+		  const std::vector<DTO::MapTile> &tiles,
 		  const std::vector<DTO::MapTile> &overlays,
 		  const std::vector<DTO::MapTile> &elements);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<MapLayout> deserialize(Socket &skt);
-
-	const std::vector<std::string> &get_asset_paths() const;
 
 	uint32_t get_width() const;
 

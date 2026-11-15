@@ -1,10 +1,5 @@
 #include "map_state.h"
 
-#include <algorithm>
-#include <iterator>
-
-#include "map_sheet_parser.h"
-
 using MapTile = Protocol::Server::Message::DTO::MapTile;
 using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
@@ -16,17 +11,12 @@ MapState::MapState()
 }
 
 void MapState::update(uint32_t new_width, uint32_t new_height,
-		      const std::vector<std::string> &new_paths,
 		      const std::vector<MapTile> &new_tiles,
 		      const std::vector<MapTile> &new_overlays,
 		      const std::vector<MapTile> &new_elements)
 {
 	width = new_width;
 	height = new_height;
-	sheets.clear();
-	std::transform(new_paths.begin(), new_paths.end(),
-		       std::back_inserter(sheets), sheet_from_server_path);
-
 	tiles = new_tiles;
 	overlays = new_overlays;
 	elements = new_elements;
@@ -55,7 +45,10 @@ void MapState::known_change()
 
 MapSheet MapState::sheet_of(const MapTile &tile) const
 {
-	return sheets.at(tile.path_index);
+	if (tile.asset_id > static_cast<uint32_t>(MapSheet::NPC_ROBIN)) {
+		return MapSheet::NONE;
+	}
+	return static_cast<MapSheet>(tile.asset_id);
 }
 
 const std::vector<MapTile> &MapState::get_tiles() const

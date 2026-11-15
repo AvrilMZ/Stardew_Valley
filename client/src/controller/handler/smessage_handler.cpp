@@ -50,8 +50,8 @@ void SmessageHandler::handle_map_layout(const ServerMsg &msg)
 {
 	const auto &map = static_cast<const MapLayout &>(msg);
 	world_state.map().update(map.get_width(), map.get_height(),
-				 map.get_asset_paths(), map.get_tiles(),
-				 map.get_overlays(), map.get_elements());
+				 map.get_tiles(), map.get_overlays(),
+				 map.get_elements());
 }
 
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)

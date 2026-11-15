@@ -19,7 +19,6 @@ class MapState {
 	uint32_t height;
 	bool changed;
 
-	std::vector<MapSheet> sheets;
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
 	std::vector<MapTile> elements;
@@ -32,7 +31,6 @@ class MapState {
 	MapState();
 
 	void update(uint32_t new_width, uint32_t new_height,
-		    const std::vector<std::string> &new_paths,
 		    const std::vector<MapTile> &new_tiles,
 		    const std::vector<MapTile> &new_overlays,
 		    const std::vector<MapTile> &new_elements);

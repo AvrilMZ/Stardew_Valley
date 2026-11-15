@@ -14,7 +14,7 @@ class WorldSerializer {
 	/*
     * Cargamos un archivo .toml en un World
     */
-	static World load(SpriteSheet &sheet, const std::string &path);
+	static World load(const SpriteSheet &sheet, const std::string &path);
 };
 
 #endif // EDITOR_WORLD_SERIALIZER_H_

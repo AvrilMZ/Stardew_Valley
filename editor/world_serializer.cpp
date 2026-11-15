@@ -111,6 +111,28 @@ NPCName stringToNPCName(const std::string &value)
 	throw std::runtime_error("Nombre de NPC desconocido");
 }
 
+std::string spawnTypeToString(SpawnType type)
+{
+	switch (type) {
+	case SpawnType::MINERALS:
+		return "MINERALS";
+	case SpawnType::MONSTERS:
+		return "MONSTERS";
+	}
+	throw std::runtime_error("Tipo de spawn inválido");
+}
+
+SpawnType stringToSpawnType(const std::string &value)
+{
+	if (value == "MINERALS") {
+		return SpawnType::MINERALS;
+	}
+	if (value == "MONSTERS") {
+		return SpawnType::MONSTERS;
+	}
+	throw std::runtime_error("Tipo de spawn desconocido");
+}
+
 std::string mapTypeToString(MapType type)
 {
 	switch (type) {
@@ -144,75 +166,77 @@ MapType stringToMapType(const std::string &value)
 
 std::string collisionTypeToString(CollisionType type)
 {
-    switch (type) {
-    case CollisionType::NONE:
-        return "NONE";
-    case CollisionType::CELL:
-        return "CELL";
-    case CollisionType::BASE:
-        return "BASE";
+	switch (type) {
+	case CollisionType::NONE:
+		return "NONE";
+	case CollisionType::CELL:
+		return "CELL";
+	case CollisionType::BASE:
+		return "BASE";
 	case CollisionType::TOP:
 		return "TOP";
-    case CollisionType::FULL:
-        return "FULL";
-    }
-    throw std::runtime_error("Tipo de colisión inválido");
+	case CollisionType::FULL:
+		return "FULL";
+	}
+	throw std::runtime_error("Tipo de colisión inválido");
 }
 
 CollisionType stringToCollisionType(const std::string &value)
 {
-    if (value == "NONE") {
-        return CollisionType::NONE;
-    }
-    if (value == "CELL") {
-        return CollisionType::CELL;
-    }
-    if (value == "BASE") {
-        return CollisionType::BASE;
-    }
+	if (value == "NONE") {
+		return CollisionType::NONE;
+	}
+	if (value == "CELL") {
+		return CollisionType::CELL;
+	}
+	if (value == "BASE") {
+		return CollisionType::BASE;
+	}
 	if (value == "TOP") {
 		return CollisionType::TOP;
 	}
-    if (value == "FULL") {
-        return CollisionType::FULL;
-    }
-    throw std::runtime_error("Tipo de colisión desconocido");
+	if (value == "FULL") {
+		return CollisionType::FULL;
+	}
+	throw std::runtime_error("Tipo de colisión desconocido");
 }
 
 toml::table collisionToToml(const Collision &collision)
 {
-    return toml::table{
-        {"type", collisionTypeToString(collision.collType)},
-        {"is_solid", collision.isSolid},
-        {"footprint_w", collision.footprintW},
-        {"footprint_h", collision.footprintH}, 
-		{"offset_x", collision.offsetX}, 
-		{"offset_y", collision.offsetY}
-    };
+	return toml::table{ { "type",
+			      collisionTypeToString(collision.collType) },
+			    { "is_solid", collision.isSolid },
+			    { "footprint_w", collision.footprintW },
+			    { "footprint_h", collision.footprintH },
+			    { "offset_x", collision.offsetX },
+			    { "offset_y", collision.offsetY } };
 }
 
 Collision collisionFromToml(const toml::table &data)
 {
-    Collision collision{};
-    auto type = data["type"].value<std::string>();
-    auto isSolid = data["is_solid"].value<bool>();
-    auto width = data["footprint_w"].value<int>();
-    auto height = data["footprint_h"].value<int>();
+	Collision collision{};
+	auto type = data["type"].value<std::string>();
+	auto isSolid = data["is_solid"].value<bool>();
+	auto width = data["footprint_w"].value<int>();
+	auto height = data["footprint_h"].value<int>();
 	auto offsetX = data["offset_x"].value<int>();
 	auto offsetY = data["offset_y"].value<int>();
-    if (!type || !isSolid || !width || !height || !offsetX || !offsetY) {
-        throw std::runtime_error("Datos de colisión incompletos");
-    }
-    if (*width <= 0 || *height <= 0) {
-        throw std::runtime_error("Dimensiones de colisión inválidas");
-    }
-    collision.collType = stringToCollisionType(*type);
-    collision.isSolid = *isSolid;
-    collision.footprintW = *width;
-    collision.footprintH = *height;
+	if (!type || !isSolid || !width || !height || !offsetX || !offsetY) {
+		throw std::runtime_error("Datos de colisión incompletos");
+	}
+	if (*width <= 0 || *height <= 0) {
+		throw std::runtime_error("Dimensiones de colisión inválidas");
+	}
+	if (*offsetX < 0 || *offsetY < 0) {
+		throw std::runtime_error("Offsets de colisión inválidos");
+	}
+	collision.collType = stringToCollisionType(*type);
+	collision.isSolid = *isSolid;
+	collision.footprintW = *width;
+	collision.footprintH = *height;
 	collision.offsetX = *offsetX;
 	collision.offsetY = *offsetY;
-    return collision;
+	return collision;
 }
 
 toml::table tileToToml(const Tile &tile, int x, int y)
@@ -224,11 +248,11 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
 			    { "sprite_width", tile.spriteWidth },
-			    { "sprite_height", tile.spriteHeight }, 
-				{ "collision", collisionToToml(tile.collision)}};
+			    { "sprite_height", tile.spriteHeight },
+			    { "collision", collisionToToml(tile.collision) } };
 }
 
-Tile tileFromToml(const toml::table &data, SpriteSheet &sheet)
+Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 {
 	Tile tile{};
 	auto x = data["sprite_x"].value<int>();
@@ -253,10 +277,10 @@ Tile tileFromToml(const toml::table &data, SpriteSheet &sheet)
 	}
 	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
-    auto collisionData = data["collision"].as_table();
-    if (collisionData) {
+	auto collisionData = data["collision"].as_table();
+	if (collisionData) {
 		tile.collision = collisionFromToml(*collisionData);
-    }
+	}
 	const TileOption *option = sheet.findTile(tile);
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
@@ -316,6 +340,18 @@ toml::table mapToToml(const Map &map)
 				{ "destination_y", portal.destinationY }
 			};
 		});
+	const auto &zones = map.getSpawnZones();
+	toml::array spawnZones;
+	std::transform(
+		zones.begin(), zones.end(), std::back_inserter(spawnZones),
+		[](const SpawnZone &zone) {
+			return toml::table{ { "type", spawnTypeToString(
+							      zone.spawnType) },
+					    { "x", zone.x },
+					    { "y", zone.y },
+					    { "width", zone.width },
+					    { "height", zone.height } };
+		});
 	return toml::table{ { "width", map.getWidth() },
 			    { "height", map.getHeight() },
 			    { "tiles", std::move(tiles) },
@@ -323,10 +359,11 @@ toml::table mapToToml(const Map &map)
 			    { "walls", std::move(walls) },
 			    { "entities", std::move(entities) },
 			    { "npcs", std::move(npcs) },
-			    { "portals", std::move(portals) } };
+			    { "portals", std::move(portals) },
+			    { "spawn_zones", std::move(spawnZones) } };
 }
 
-void loadMap(const toml::table &data, Map &map, SpriteSheet &sheet)
+void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 {
 	auto width = data["width"].value<int>();
 	auto height = data["height"].value<int>();
@@ -336,6 +373,7 @@ void loadMap(const toml::table &data, Map &map, SpriteSheet &sheet)
 			"Las dimensiones del mapa no coinciden");
 	}
 	map.clearPortals();
+	map.clearSpawnZones();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {
@@ -474,6 +512,35 @@ void loadMap(const toml::table &data, Map &map, SpriteSheet &sheet)
 				  *destinationY };
 		map.addPortal(portal);
 	}
+	auto spawn_zones = data["spawn_zones"].as_array();
+	if (spawn_zones) {
+		for (const auto &node : *spawn_zones) {
+			auto spawnZone = node.as_table();
+			if (!spawnZone) {
+				throw std::runtime_error(
+					"Faltan zonas de spawneo");
+			}
+			auto x = (*spawnZone)["x"].value<int>();
+			auto y = (*spawnZone)["y"].value<int>();
+			auto spawnWidth = (*spawnZone)["width"].value<int>();
+			auto spawnHeight = (*spawnZone)["height"].value<int>();
+			auto type = (*spawnZone)["type"].value<std::string>();
+			if (!x || !y || !type || !spawnWidth || !spawnHeight) {
+				throw std::runtime_error(
+					"Datos de NPC incompletos");
+			}
+			if (*spawnWidth <= 0 || *spawnHeight <= 0 || *x < 0 ||
+			    *y < 0 || *x + *spawnWidth > map.getWidth() ||
+			    *y + *spawnHeight > map.getHeight()) {
+				throw std::runtime_error(
+					"Dimensiones o coordenadas de zona de spawneo inválidas");
+			}
+			SpawnType spawnType = stringToSpawnType(*type);
+			SpawnZone zone{ spawnType, *x, *y, *spawnWidth,
+					*spawnHeight };
+			map.addSpawnZone(zone);
+		}
+	}
 }
 }
 
@@ -482,12 +549,12 @@ void WorldSerializer::save(World &world, const std::string &path)
 	toml::table root;
 	root.insert("world",
 		    toml::table{ { "name", world.getName() },
-				 { "version", 1 },
 				 { "max_players", world.getMaxPlayers() } });
 	root.insert("farm", mapToToml(world.getFarm()));
 	root.insert("town", mapToToml(world.getTown()));
 	root.insert("home_interior",
 		    mapToToml(world.getHomeInteriorTemplate()));
+	root.insert("cavern_template", mapToToml(world.getCavernTemplate()));
 	world.generateHomeInteriors();
 	toml::array interiors;
 	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
@@ -496,6 +563,7 @@ void WorldSerializer::save(World &world, const std::string &path)
 		interiors.push_back(std::move(interior));
 	}
 	root.insert("home_interiors", std::move(interiors));
+	world.generateCavernLevels();
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
 		toml::table level = mapToToml(world.getCavernLevel(i));
@@ -514,7 +582,7 @@ void WorldSerializer::save(World &world, const std::string &path)
 	}
 }
 
-World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
+World WorldSerializer::load(const SpriteSheet &sheet, const std::string &path)
 {
 	toml::table root;
 	try {
@@ -527,19 +595,19 @@ World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
 		throw std::runtime_error("Falta la sección [world]");
 	}
 	auto name = (*worldData)["name"].value<std::string>();
-	auto version = (*worldData)["version"].value<int>();
 	auto maxPlayers = (*worldData)["max_players"].value<int>();
-	if (!name || name->empty() || !version || *version != 1 ||
-	    !maxPlayers || *maxPlayers < 0) {
+	if (!name || name->empty() || !maxPlayers || *maxPlayers < 0) {
 		throw std::runtime_error("Nombre o versión de mundo inválidos");
 	}
 	World world(*name);
 	auto farm = root["farm"].as_table();
 	auto town = root["town"].as_table();
 	auto home = root["home_interior"].as_table();
+	auto cavernTemplate = root["cavern_template"].as_table();
 	auto homesInteriors = root["home_interiors"].as_array();
 	auto levels = root["cavern_levels"].as_array();
-	if (!farm || !home || !homesInteriors || !town || !levels) {
+	if (!farm || !home || !homesInteriors || !town || !cavernTemplate ||
+	    !levels) {
 		throw std::runtime_error("Faltan mapas obligatorios del mundo");
 	}
 	if (levels->size() != 10) {
@@ -549,6 +617,7 @@ World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
 	loadMap(*farm, world.getFarm(), sheet);
 	loadMap(*town, world.getTown(), sheet);
 	loadMap(*home, world.getHomeInteriorTemplate(), sheet);
+	loadMap(*cavernTemplate, world.getCavernTemplate(), sheet);
 	world.generateHomeInteriors();
 	if (homesInteriors->size() !=
 	    static_cast<std::size_t>(world.getHomeInteriorCount())) {
@@ -565,8 +634,10 @@ World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
 			throw std::runtime_error(
 				"Numeración de interiores inválida");
 		}
-		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)), sheet);
+		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)),
+			sheet);
 	}
+	world.generateCavernLevels();
 	for (std::size_t i = 0; i < levels->size(); ++i) {
 		auto level = (*levels)[i].as_table();
 		if (!level) {
@@ -577,7 +648,8 @@ World WorldSerializer::load(SpriteSheet &sheet, const std::string &path)
 			throw std::runtime_error(
 				"Numeración de niveles inválida");
 		}
-		loadMap(*level, world.getCavernLevel(static_cast<int>(i + 1)), sheet);
+		loadMap(*level, world.getCavernLevel(static_cast<int>(i + 1)),
+			sheet);
 	}
 	if (world.getMaxPlayers() != *maxPlayers) {
 		throw std::runtime_error(

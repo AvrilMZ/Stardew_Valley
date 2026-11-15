@@ -18,6 +18,7 @@ class World {
 	Map town;
 	Map homeInterior;
 	std::vector<Map> homeInteriors;
+	Map cavernTemplate;
 	std::vector<Map> cavernLevels;
 
 	/*
@@ -36,9 +37,14 @@ class World {
 	void configureFarmCavernPortals();
 
 	/*
-	* Conecto los niveles de las cavernas
+	* Configuramos los niveles de las cavernas
 	*/
 	void configureCavernsLevelsPortals();
+
+	/*
+	* Configuramos las zonas de los spawn de la caverna dada
+	*/
+	void configureCavernSpawnZones(int level);
 
     public:
 	/*
@@ -82,6 +88,11 @@ class World {
 	Map &getTown();
 
 	/*
+	* Devuelve el mapa plantilla de las cavernas
+	*/
+	Map &getCavernTemplate();
+
+	/*
     * Devuelve el mapa de la caverna del nivel indicado
     */
 	Map &getCavernLevel(int level);
@@ -105,6 +116,11 @@ class World {
 	* Genera los interiores según las cabañas existentes
 	*/
 	void generateHomeInteriors();
+
+	/*
+	* Genera los niveles de las cavernas
+	*/
+	void generateCavernLevels();
 
 	/*
 	* Verifica que el pueblo tenga todos los NPCs obligatorios

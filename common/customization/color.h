@@ -12,6 +12,6 @@ struct Color {
 	uint8_t b;
 };
 
-}
+} // namespace Customization
 
 #endif // CUSTOMIZATION_COLOR_H

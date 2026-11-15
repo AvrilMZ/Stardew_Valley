@@ -46,9 +46,9 @@ void add_string_with_sz_to_buffer(std::vector<uint8_t> &buffer,
 void add_buffer_to_buffer(const std::vector<uint8_t> &src,
 			  std::vector<uint8_t> &dst);
 void add_appearance_to_buffer(std::vector<uint8_t> &buffer,
-			      Customization::Appearance appearance);
+			      const Customization::Appearance &appearance);
 void add_character_to_buffer(std::vector<uint8_t> &buffer,
-			     Customization::Character character);
+			     const Customization::Character &character);
 
 } // namespace Helpers
 

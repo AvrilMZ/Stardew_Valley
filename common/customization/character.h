@@ -4,7 +4,6 @@
 #include <string>
 
 #include "appearance.h"
-#include "common/protocol/protocol_helpers.h"
 
 namespace Customization
 {

@@ -149,7 +149,8 @@ void Protocol::Helpers::add_buffer_to_buffer(const std::vector<uint8_t> &src,
 }
 
 void Protocol::Helpers::add_appearance_to_buffer(
-	std::vector<uint8_t> &buffer, Customization::Appearance appearance)
+	std::vector<uint8_t> &buffer,
+	const Customization::Appearance &appearance)
 {
 	buffer.push_back(static_cast<uint8_t>(appearance.hair));
 	buffer.push_back(static_cast<uint8_t>(appearance.shirt));
@@ -162,7 +163,7 @@ void Protocol::Helpers::add_appearance_to_buffer(
 }
 
 void Protocol::Helpers::add_character_to_buffer(
-	std::vector<uint8_t> &buffer, Customization::Character character)
+	std::vector<uint8_t> &buffer, const Customization::Character &character)
 {
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, character.name);
 	Protocol::Helpers::add_appearance_to_buffer(buffer,

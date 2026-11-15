@@ -58,29 +58,75 @@ class TempWorld {
 	std::filesystem::path path_;
 };
 
+std::string collision_block(const std::string &prefix,
+			    const std::string &array,
+			    const std::string &type, const bool solid,
+			    const int width = 1, const int height = 1,
+			    const int offset_x = 0, const int offset_y = 0)
+{
+	std::ostringstream out;
+	out << "\n    [" << prefix << "." << array << ".collision]\n"
+	    << "    type = \"" << type << "\"\n"
+	    << "    is_solid = " << (solid ? "true" : "false") << "\n"
+	    << "    footprint_w = " << width << "\n"
+	    << "    footprint_h = " << height << "\n"
+	    << "    offset_x = " << offset_x << "\n"
+	    << "    offset_y = " << offset_y << "\n";
+	return out.str();
+}
+
+/*
+* Genera una entrada de tile con el formato nuevo del editor. `asset_id`
+* identifica la hoja visual y `with_collision` permite que el test agregue
+* una colisión propia sin duplicar la tabla TOML.
+*/
 std::string tile_block(const std::string &prefix, const std::string &array,
 		       const std::string &layer, const int x, const int y,
-		       const int width = 16, const int height = 16)
+		       const int width = 16, const int height = 16,
+		       const int asset_id = 1, const bool with_collision = true,
+		       const bool walkable = true, const bool tillable = true,
+		       const bool plantable = true,
+		       const bool interactable = false,
+		       const bool with_properties = true,
+		       const int sprite_x = 0, const int sprite_y = 0)
 {
 	std::ostringstream out;
 	out << "[[" << prefix << "." << array << "]]\n"
 	    << "x = " << x << "\n"
 	    << "y = " << y << "\n"
 	    << "asset_path = \"test.png\"\n"
+	    << "asset_id = " << asset_id << "\n"
 	    << "layer = \"" << layer << "\"\n"
-	    << "sprite_x = 0\n"
-	    << "sprite_y = 0\n"
+	    << "sprite_x = " << sprite_x << "\n"
+	    << "sprite_y = " << sprite_y << "\n"
 	    << "sprite_width = " << width << "\n"
 	    << "sprite_height = " << height << "\n";
+	if (with_properties) {
+		out << "walkable = " << (walkable ? "true" : "false") << "\n"
+		    << "tillable = " << (tillable ? "true" : "false") << "\n"
+		    << "plantable = " << (plantable ? "true" : "false")
+		    << "\n"
+		    << "interactable = "
+		    << (interactable ? "true" : "false") << "\n";
+	}
+	if (with_collision) {
+		out << collision_block(prefix, array, "NONE", false);
+	}
 	return out.str();
 }
 
 std::string entity_block(const std::string &prefix, const int x, const int y,
 			 const std::string &type, const int width = 16,
-			 const int height = 16)
+			 const int height = 16, const int asset_id = 4,
+			 const bool with_collision = true)
 {
-	return tile_block(prefix, "entities", "Entity", x, y, width, height) +
-	       "type = \"" + type + "\"\n";
+	std::string out = tile_block(prefix, "entities", "Entity", x, y, width,
+				     height, asset_id, false) +
+			  "type = \"" + type + "\"\n";
+	if (with_collision) {
+		out += collision_block(prefix, "entities", "CELL", true);
+	}
+	return out;
 }
 
 std::string portal_block(const std::string &prefix, const int x, const int y,
@@ -88,10 +134,11 @@ std::string portal_block(const std::string &prefix, const int x, const int y,
 			 const int target_y)
 {
 	std::ostringstream out;
-	out << entity_block(prefix, x, y, "Portal") << "target_map = \""
-	    << target_map << "\"\n"
+	out << entity_block(prefix, x, y, "Portal", 16, 16, 1, false)
+	    << "target_map = \"" << target_map << "\"\n"
 	    << "target_x = " << target_x << "\n"
-	    << "target_y = " << target_y << "\n";
+	    << "target_y = " << target_y << "\n"
+	    << collision_block(prefix, "entities", "NONE", false);
 	return out.str();
 }
 
@@ -115,15 +162,19 @@ std::string editor_portal_block(const std::string &prefix, const int x,
 std::string wall_block(const std::string &prefix, const int x, const int y,
 		       const int width = 16, const int height = 16)
 {
-	return tile_block(prefix, "walls", "Wall", x, y, width, height);
+	return tile_block(prefix, "walls", "Wall", x, y, width, height, 2,
+			  false) +
+	       collision_block(prefix, "walls", "CELL", true);
 }
 
 std::string npc_block(const std::string &prefix, const int x, const int y,
 		      const std::string &name, const int width = 16,
 		      const int height = 32)
 {
-	return tile_block(prefix, "npcs", "NPC", x, y, width, height) +
-	       "name = \"" + name + "\"\n";
+	return tile_block(prefix, "npcs", "NPC", x, y, width, height, 9,
+			  false) +
+	       "name = \"" + name + "\"\n" +
+	       collision_block(prefix, "npcs", "BASE", true);
 }
 
 std::string overlay_block(const std::string &prefix, const int x, const int y)
@@ -150,6 +201,12 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	if (entities.empty()) {
 		out << "entities = []\n";
+	}
+	if (npcs.empty()) {
+		out << "npcs = []\n";
+	}
+	if (portals.empty()) {
+		out << "portals = []\n";
 	}
 
 	for (int y = 0; y < height; ++y) {
@@ -305,12 +362,14 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_EQ(farm->get_type(), MapType::Farm);
 	EXPECT_EQ(farm->get_cabin_count(), 1);
 	EXPECT_GT(farm->get_elements().size(), 0U);
-	EXPECT_GT(farm->get_collidables().size(), 0U);
+	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
-	// La puerta de la cabaña es un portal dentro del sprite del edificio.
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
+	// La cabaña colisiona en el área declarada por el editor (5x5), no en
+	// todo el tamaño visual de su sprite (5x7). La puerta es un portal.
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 6 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 10 }));
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 10 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
@@ -322,23 +381,24 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);
 	EXPECT_EQ(home->get_type(), MapType::HomeInterior);
-	EXPECT_EQ(home->bed_count(), 1U);
+	EXPECT_EQ(home->bed_count(), 13U);
 	EXPECT_TRUE(home->has_element_type(MapElementType::Bed));
-	// El borde superior debe estar cerrado en todo el ancho. Antes faltaban
-	// las dos últimas columnas y se podía caminar fuera de la habitación.
-	for (int x = 0; x < home->get_width(); ++x) {
-		EXPECT_TRUE(home->is_blocked(math::Coordinate{ x, 6 }))
-			<< "hueco en la pared superior, x=" << x;
-	}
+	// Las paredes declaran una colisión de 1x3 tiles en vertical.
+	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 6 }));
+	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 8 }));
+	EXPECT_FALSE(home->is_blocked(math::Coordinate{ 0, 9 }));
 
 	const Map *town = world.find_map(core::MapId{ 2 });
 	ASSERT_NE(town, nullptr);
 	EXPECT_EQ(town->get_type(), MapType::Town);
 	EXPECT_EQ(town->get_width(), 35);
 	EXPECT_EQ(town->get_height(), 30);
-	// Los NPCs exportados por el editor ahora forman parte del mapa.
+	// El edificio del pueblo ocupa x=6..15, y=0..7. Pierre, parado en
+	// (11,7), colisiona en su fila inferior BASE, es decir (11,8).
 	EXPECT_TRUE(town->has_element_type(MapElementType::Npc));
+	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 7 }));
 	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 8 }));
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 12, 8 }));
 
 	const std::optional<domain::world::MapPosition> town_to_farm =
 		town->portal_at(math::Coordinate{ 0, 10 });
@@ -742,39 +802,205 @@ TEST(TomlWorldLoaderTest, RejectsUnknownEntityType)
 	expect_error(fixture.build(), "tipo de entidad desconocido");
 }
 
-// Comprueba el tratamiento del loader para una entidad ubicada fuera de los límites del mapa.
-TEST(TomlWorldLoaderTest, LoadsEntityOutsideMapBounds)
+// Comprueba que una entidad fuera de los límites del mapa sea rechazada.
+TEST(TomlWorldLoaderTest, RejectsEntityOutsideMapBounds)
 {
 	WorldFixture fixture;
 	fixture.farm_entities = {
-		entity_block("farm", 4, 4, "Cabin", 48, 64),
+		entity_block("farm", 5, 4, "Cabin", 48, 64),
 	};
-	expect_load(fixture.build());
+	expect_error(fixture.build(), "fuera de los límites");
 }
 
-// Comprueba que varias entradas para la misma coordenada no impidan cargar el mapa.
-TEST(TomlWorldLoaderTest, LoadsDuplicateTileCoordinates)
+// Comprueba que una coordenada de tile repetida sea rechazada.
+TEST(TomlWorldLoaderTest, RejectsDuplicateTileCoordinates)
 {
 	WorldFixture fixture;
 	std::string body = "width = 2\nheight = 2\noverlays = []\nwalls = []\n"
-			   "entities = []\n";
+			   "entities = []\nnpcs = []\nportals = []\n";
 	body += tile_block("farm", "tiles", "Ground", 0, 0);
 	body += tile_block("farm", "tiles", "Ground", 1, 0);
 	body += tile_block("farm", "tiles", "Ground", 0, 1);
 	body += tile_block("farm", "tiles", "Ground", 0, 0);
 	fixture.farm_body_override = body;
-	expect_load(fixture.build());
+	expect_error(fixture.build(), "repetida");
 }
 
-// Comprueba que el mapa pueda cargarse aunque el arreglo de tiles no cubra todas las coordenadas.
-TEST(TomlWorldLoaderTest, LoadsMapWithIncompleteTileArray)
+// Comprueba que el loader exija que la capa de tiles cubra todo el mapa.
+TEST(TomlWorldLoaderTest, RejectsIncompleteTileArray)
 {
 	WorldFixture fixture;
 	std::string body = "width = 3\nheight = 3\noverlays = []\nwalls = []\n"
-			   "entities = []\n";
+			   "entities = []\nnpcs = []\nportals = []\n";
 	body += tile_block("farm", "tiles", "Ground", 0, 0);
 	fixture.farm_body_override = body;
-	expect_load(fixture.build());
+	expect_error(fixture.build(), "no cubre todo el mapa");
+}
+
+// Comprueba que un tile sin `asset_id` sea rechazado.
+TEST(TomlWorldLoaderTest, RejectsMissingAssetId)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n"
+			   "[[farm.tiles]]\n"
+			   "x = 0\ny = 0\nasset_path = \"test.png\"\n"
+			   "layer = \"Ground\"\nsprite_x = 0\nsprite_y = 0\n"
+			   "sprite_width = 16\nsprite_height = 16\n"
+			   "\n    [farm.tiles.collision]\n"
+			   "    type = \"NONE\"\n    is_solid = false\n"
+			   "    footprint_w = 1\n    footprint_h = 1\n"
+			   "    offset_x = 0\n    offset_y = 0\n";
+	fixture.farm_body_override = body;
+	expect_error(fixture.build(), "asset_id");
+}
+
+// Comprueba que un `asset_id` desconocido sea rechazado.
+TEST(TomlWorldLoaderTest, RejectsUnknownAssetId)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0, 16, 16, 99);
+	fixture.farm_body_override = body;
+	expect_error(fixture.build(), "fuera de rango");
+}
+
+// Comprueba que todos los tiles declaren explícitamente su colisión.
+TEST(TomlWorldLoaderTest, RejectsMissingCollision)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0, 16, 16, 1,
+			   false);
+	fixture.farm_body_override = body;
+	expect_error(fixture.build(), "falta 'collision'");
+}
+
+// Comprueba que el formato nuevo exija los arreglos de NPCs y portales.
+TEST(TomlWorldLoaderTest, RejectsMissingNpcsArray)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0);
+	fixture.farm_body_override = body;
+	expect_error(fixture.build(), "npcs");
+}
+
+TEST(TomlWorldLoaderTest, RejectsMissingPortalsArray)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0);
+	fixture.farm_body_override = body;
+	expect_error(fixture.build(), "portals");
+}
+
+// Comprueba que un tile de suelo sin hoja visual sea tratado como vacío y
+// no transitable.
+TEST(TomlWorldLoaderTest, MarksVoidTilesAsNotWalkable)
+{
+	WorldFixture fixture;
+	fixture.farm_width = 2;
+	fixture.farm_height = 1;
+	std::string body = "width = 2\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0);
+	body += tile_block("farm", "tiles", "Ground", 1, 0, 16, 16, 0);
+	fixture.farm_body_override = body;
+
+	const TempWorld file{ "sv_world_void_tiles.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 0, 0 }));
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 1, 0 }));
+	EXPECT_FALSE(farm->can_till(math::Coordinate{ 1, 0 }));
+}
+
+TEST(TomlWorldLoaderTest, PreservesLogicalTileProperties)
+{
+	WorldFixture fixture;
+	fixture.farm_width = 3;
+	fixture.farm_height = 1;
+	std::string body = "width = 3\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0, 16, 16, 1,
+			   true, true, true, true);
+	body += tile_block("farm", "tiles", "Ground", 1, 0, 32, 32, 2,
+			   true, true, false, false);
+	body += tile_block("farm", "tiles", "Ground", 2, 0, 16, 16, 1,
+			   true, true, false, false, true);
+	fixture.farm_body_override = body;
+
+	const TempWorld file{ "sv_world_tillable_metadata.toml",
+			      fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 0, 0 }));
+	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
+	ASSERT_NE(farm->tile_at(math::Coordinate{ 0, 0 }), nullptr);
+	EXPECT_TRUE(farm->tile_at(math::Coordinate{ 0, 0 })
+			    ->properties.plantable);
+	EXPECT_FALSE(farm->tile_at(math::Coordinate{ 0, 0 })
+			     ->properties.interactable);
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 1, 0 }));
+	EXPECT_FALSE(farm->can_till(math::Coordinate{ 1, 0 }));
+	EXPECT_TRUE(farm->tile_at(math::Coordinate{ 2, 0 })
+			    ->properties.interactable);
+}
+
+TEST(TomlWorldLoaderTest, RejectsTilesWithoutLogicalProperties)
+{
+	WorldFixture fixture;
+	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	body += tile_block("farm", "tiles", "Ground", 0, 0, 16, 16, 1,
+			   true, true, true, true, false, false);
+	fixture.farm_body_override = body;
+
+	const TempWorld file{ "sv_world_missing_tile_properties.toml",
+			      fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	EXPECT_THROW(loader.load(world, file.path()), WorldLoadError);
+}
+
+// Comprueba que una colisión BASE sin desplazamiento se ubique en la franja
+// inferior del sprite, como espera el editor.
+TEST(TomlWorldLoaderTest, NormalizesBaseCollisionToBottomRow)
+{
+	WorldFixture fixture;
+	fixture.farm_width = 4;
+	fixture.farm_height = 8;
+	fixture.farm_entities = {
+		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false) +
+			collision_block("farm", "entities", "BASE", true, 1, 1,
+					0, 0),
+	};
+
+	const TempWorld file{ "sv_world_base_collision.toml",
+			      fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	// El sprite mide 3x6 tiles; BASE ocupa su última fila (y + 5).
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 1 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 5 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 6 }));
 }
 
 // Comprueba que la sección de niveles de caverna pueda estar vacía.
@@ -847,8 +1073,12 @@ TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
 {
 	WorldFixture fixture;
 	fixture.town_entities = {
-		entity_block("town", 1, 1, "Npc") + "npc_id = \"marnie\"\n",
-		entity_block("town", 2, 1, "Npc") + "id = \"clint\"\n",
+		entity_block("town", 1, 1, "Npc", 16, 16, 4, false) +
+			"npc_id = \"marnie\"\n" +
+			collision_block("town", "entities", "CELL", true),
+		entity_block("town", 2, 1, "Npc", 16, 16, 4, false) +
+			"id = \"clint\"\n" +
+			collision_block("town", "entities", "CELL", true),
 		entity_block("town", 3, 1, "Npc"),
 	};
 
@@ -883,12 +1113,13 @@ TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
 	EXPECT_FALSE(unlabeled_id.has_value());
 }
 
-// Comprueba que la colisión de un NPC use su posición y no el tamaño del sprite.
-TEST(TomlWorldLoaderTest, LoadsEditorNpcsCollidingOnlyAtTheirPosition)
+// Comprueba que la colisión BASE de un NPC se ubique en la fila inferior de
+// su sprite y no en todo el sprite.
+TEST(TomlWorldLoaderTest, AppliesNpcBaseCollisionToBottomRow)
 {
 	WorldFixture fixture;
 	fixture.town_npcs = {
-		npc_block("town", 2, 2, "Marnie", 32, 32),
+		npc_block("town", 2, 2, "Marnie", 16, 32),
 	};
 
 	const TempWorld file{ "sv_world_editor_npcs.toml", fixture.build() };
@@ -908,9 +1139,69 @@ TEST(TomlWorldLoaderTest, LoadsEditorNpcsCollidingOnlyAtTheirPosition)
 	ASSERT_NE(marnie, nullptr);
 	EXPECT_EQ(marnie->npc_id, std::optional<std::string>{ "marnie" });
 
-	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 2, 2 }));
-	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 2, 3 }));
-	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 3, 2 }));
+	// El sprite mide 1x2 tiles; BASE ocupa la segunda fila (y + 1).
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 2, 3 }));
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 3, 3 }));
+}
+
+// Comprueba que la colisión declarada por el tile de suelo se aplique a la
+// transitabilidad (por ejemplo, el agua).
+TEST(TomlWorldLoaderTest, AppliesTileCollisionToWalkability)
+{
+	WorldFixture fixture;
+	std::string body = "width = 3\nheight = 3\noverlays = []\nwalls = []\n"
+			   "entities = []\nnpcs = []\nportals = []\n";
+	for (int y = 0; y < 3; ++y) {
+		for (int x = 0; x < 3; ++x) {
+			body += tile_block("farm", "tiles", "Ground", x, y, 16,
+					   16, 1, !(x == 1 && y == 1), true);
+			if (x == 1 && y == 1) {
+				body += collision_block("farm", "tiles", "CELL",
+							true);
+			}
+		}
+	}
+	fixture.farm_body_override = body;
+
+	const TempWorld file{ "sv_world_tile_collision.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 1, 1 }));
+	EXPECT_FALSE(farm->can_till(math::Coordinate{ 1, 1 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 0, 0 }));
+	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
+}
+
+// Comprueba que un elemento colisionable use el rectángulo declarado por el
+// editor en lugar del tamaño visual de su sprite.
+TEST(TomlWorldLoaderTest, UsesElementCollisionFootprint)
+{
+	WorldFixture fixture;
+	fixture.farm_entities = {
+		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false) +
+			collision_block("farm", "entities", "BASE", true, 2, 1,
+					0, 1),
+	};
+
+	const TempWorld file{ "sv_world_entity_collision.toml",
+			      fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+
+	// El sprite mide 3x6 tiles, pero la colisión es de 2x1 y empieza en (1,2).
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 1 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 2 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 3 }));
 }
 
 // Comprueba que el spawn de la cama quede en un tile libre junto a ella,

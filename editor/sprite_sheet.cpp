@@ -20,6 +20,9 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
     tile.spriteY = region.y;
     tile.spriteWidth = region.width;
     tile.spriteHeight = region.height;
+    tile.properties = metadata.properties;
+    tile.properties.walkable =
+	    tile.properties.walkable && !collision.isSolid;
     tile.collision = collision;
     QPixmap sprite = tileset.copy(region.x, region.y, region.width, region.height);
     SpriteKey key{tile.assetPath, tile.spriteX, tile.spriteY};
@@ -34,19 +37,23 @@ void SpriteSheet::preloadTerrain(MapType type)
 	QString asset_floorAndWalls =
 		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
 
-	createTile({"Hierba", type, TileCategory::Ground}, asset_water, 
+    createTile({"Hierba", type, TileCategory::Ground,
+        TileProperties{ true, true, true, false }}, asset_water,
 		TileLayer::Ground, {0, 304, TILE_SIZE, TILE_SIZE});
 
-	createTile({"Tierra", type, TileCategory::Ground}, asset_floorAndWalls, 
+    createTile({"Tierra", type, TileCategory::Ground,
+            TileProperties{ true, true, true, false }}, asset_floorAndWalls,
 		TileLayer::Ground, {128, 496, DOUBLE_SIZE, DOUBLE_SIZE});
 
-	createTile({"Camino de piedra", type, TileCategory::Ground}, asset_floorAndWalls, 
+    createTile({"Camino de piedra", type, TileCategory::Ground,
+            TileProperties{ true, false, false, false }}, asset_floorAndWalls,
 		TileLayer::Ground, {160, 784, DOUBLE_SIZE, DOUBLE_SIZE});
 
 	createTile({"Arena", type, TileCategory::Ground}, asset_floorAndWalls, 
 		TileLayer::Ground, {0, 528, DOUBLE_SIZE, DOUBLE_SIZE});
 
-	createTile({"Agua", type, TileCategory::Ground}, asset_water, 
+    createTile({"Agua", type, TileCategory::Ground,
+            TileProperties{ false, false, false, false }}, asset_water,
 		TileLayer::Ground, {0, 160, TILE_SIZE, TILE_SIZE}, 
 		{CollisionType::CELL, true});
 
@@ -216,8 +223,9 @@ void SpriteSheet::preloadHomeInterior()
 		{0, 568, DOUBLE_SIZE, 40},
         Collision{CollisionType::BASE, true, 2, 1});
 
-    createTile({"Cama", interior, TileCategory::Object},
-        asset_furniture,TileLayer::Entity,
+    createTile({"Cama", interior, TileCategory::Object,
+            TileProperties{ false, false, false, true }},
+        asset_furniture, TileLayer::Entity,
 		{0, 1032, DOUBLE_SIZE, BED_HEIGHT},
         Collision{CollisionType::TOP, true, 2, 2},
         EntityType::Bed);

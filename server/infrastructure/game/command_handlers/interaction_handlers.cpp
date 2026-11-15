@@ -42,11 +42,15 @@ void InteractionHandlers::handle_interact(
 		return;
 	}
 
-	// La cosecha reutiliza INTERACT; se atiende en este único handler para
-	// no pisar el registro del opcode con el de la cama.
+	// El riego y la cosecha reutilizan INTERACT; se atienden en este único
+	// handler para no pisar el registro del opcode con el de la cama.
 	if (farm != nullptr) {
-		(void)farm->water(request.player_id);
-		(void)farm->harvest(request.player_id);
+		const math::Coordinate &clicked = interact->get_coordinate();
+		if (farm->use_selected_tool(request.player_id, clicked).handled) {
+			return;
+		}
+		(void)farm->water(request.player_id, clicked);
+		(void)farm->harvest(request.player_id, clicked);
 	}
 }
 

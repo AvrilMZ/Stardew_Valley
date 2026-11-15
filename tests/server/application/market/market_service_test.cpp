@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "server/application/item/item_registry.h"
+#include "common/map_sheet.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/item/item.h"
 #include "server/domain/market/vendor.h"
@@ -446,7 +447,7 @@ TEST(MarketServiceTest, DoesNotFindVendorPositionByAssetName)
 	MapElement element;
 	element.type = MapElementType::Npc;
 	element.position = math::Coordinate{ 2, 2 };
-	element.tile.asset_path = "assets/npcs/Marnie.png";
+	element.tile.asset_id = MapSheet::NPC_MARNIE;
 	town->add_element(std::move(element));
 	fixture.world.add_map(std::move(town));
 	const auto position = fixture.service().vendor_position("marnie");

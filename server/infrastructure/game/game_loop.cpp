@@ -50,42 +50,18 @@ Direction to_protocol_direction(const core::Direction direction)
 }
 
 /**
- * @brief Devuelve el índice del path recibido dentro del vector
- * asset_paths. Si aún no está, lo agrega al final y lo registra
- * en el map path_indexes
- * 
- * @return Posición del path dentro del vector asset_paths.
- */
-uint32_t path_index_of(const std::string &path,
-		       std::vector<std::string> &asset_paths,
-		       std::unordered_map<std::string, uint32_t> &path_indexes)
-{
-	auto it = path_indexes.find(path);
-	if (it != path_indexes.end()) {
-		// El path ya fue registrado
-		return it->second;
-	}
-	// El path no existe en el map; se lo agrega
-	uint32_t index = static_cast<uint32_t>(asset_paths.size());
-	asset_paths.push_back(path);
-	path_indexes[path] = index;
-	return index;
-}
-
-/**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
  * mapa del server.
- * 
+ *
+ * Sólo se envía el ID de la hoja y el recorte del sprite: el servidor no
+ * conoce las rutas de las imágenes.
+ *
  * @return DTO MapTile
  */
-MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord,
-		    std::vector<std::string> &asset_paths,
-		    std::unordered_map<std::string, uint32_t> &indexes)
+MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 {
-	uint32_t path_index =
-		path_index_of(tile.asset_path, asset_paths, indexes);
 	return MapTile{ coord,
-			path_index,
+			static_cast<uint32_t>(tile.asset_id),
 			static_cast<uint32_t>(tile.sprite_x),
 			static_cast<uint32_t>(tile.sprite_y),
 			static_cast<uint32_t>(tile.sprite_width),
@@ -234,28 +210,24 @@ void GameLoop::send_map_to_new_player(Player &player)
 	uint32_t width = static_cast<uint32_t>(map->get_width());
 	uint32_t height = static_cast<uint32_t>(map->get_height());
 
-	std::vector<std::string> asset_paths;
-	std::unordered_map<std::string, uint32_t> indexes;
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
 
-	// Path assets + Tiles + Overlays
+	// Tiles + Overlays
 	for (uint32_t y = 0; y < height; y++) {
 		for (uint32_t x = 0; x < width; x++) {
 			// Tile
 			math::Coordinate coordinate(x, y);
 			const domain::world::Tile *tile =
 				map->tile_at(coordinate);
-			MapTile map_tile = to_map_tile(*tile, coordinate,
-						       asset_paths, indexes);
+			MapTile map_tile = to_map_tile(*tile, coordinate);
 			tiles.push_back(map_tile);
 			// Overlay
 			const domain::world::Tile *overlay =
 				map->get_overlay_at(coordinate);
 			if (overlay) {
 				MapTile overlay_map_tile =
-					to_map_tile(*overlay, coordinate,
-						    asset_paths, indexes);
+					to_map_tile(*overlay, coordinate);
 				overlays.push_back(overlay_map_tile);
 			}
 		}
@@ -267,14 +239,14 @@ void GameLoop::send_map_to_new_player(Player &player)
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		MapTile map_tile = to_map_tile(element.tile, element.position,
-					       asset_paths, indexes);
+		MapTile map_tile =
+			to_map_tile(element.tile, element.position);
 		elements.push_back(map_tile);
 	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),
-			std::make_shared<MapLayout>(asset_paths, width, height,
-						    tiles, overlays, elements));
+			std::make_shared<MapLayout>(width, height, tiles,
+						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
 }
 

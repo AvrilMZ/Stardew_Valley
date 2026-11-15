@@ -185,7 +185,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	FarmService farm{ players, items, world, &crops, &config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
-	const auto used_seed = farm.use_selected_tool(PLAYER_ID);
+	const auto used_seed = farm.use_selected_tool(PLAYER_ID, TARGET);
 	EXPECT_TRUE(used_seed.handled);
 	EXPECT_TRUE(used_seed.success);
 	EXPECT_EQ(player.get_inventory().count(STRAWBERRY_SEED), 1);
@@ -195,9 +195,9 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 
 	give_watering_can(inventory);
-	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
-	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
-	EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID).success);
+	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+	EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 
 	std::vector<application::farming::WateringNotice> notices =
 		farm.advance_day();
@@ -211,8 +211,8 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 
 	for (int day = 2; day <= 4; ++day) {
 		SCOPED_TRACE(day);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		notices = farm.advance_day();
 		if (day < 4) {
 			ASSERT_EQ(notices.size(), 1U);
@@ -224,7 +224,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
 	const std::optional<domain::farming::HarvestResult> first =
-		farm.harvest(PLAYER_ID, 1.0);
+		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(first.has_value());
 	EXPECT_EQ(first->product_id, STRAWBERRY);
 	EXPECT_EQ(first->quantity, 1);
@@ -243,8 +243,8 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 
 	for (int day = 0; day < 2; ++day) {
 		SCOPED_TRACE(day);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		(void)farm.advance_day();
 	}
 
@@ -252,7 +252,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
 	const std::optional<domain::farming::HarvestResult> second =
-		farm.harvest(PLAYER_ID, 1.0);
+		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(second.has_value());
 	EXPECT_EQ(second->quantity, 1);
 	EXPECT_EQ(second->quality, Quality::PERFECT);
@@ -280,13 +280,13 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 	FarmService farm{ players, items, world, &crops, &config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
-	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	give_watering_can(inventory);
 
 	for (int day = 0; day < 3; ++day) {
 		SCOPED_TRACE(day);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
-		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+		EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		(void)farm.advance_day();
 	}
 
@@ -295,7 +295,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 	EXPECT_FALSE(map->crop_at(TARGET)->is_ready());
 
-	EXPECT_FALSE(farm.harvest(PLAYER_ID, 1.0).has_value());
+	EXPECT_FALSE(farm.harvest(PLAYER_ID, TARGET, 1.0).has_value());
 	EXPECT_EQ(player.get_inventory().count(STRAWBERRY), 0);
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 	EXPECT_FALSE(map->crop_at(TARGET)->was_harvested());
@@ -320,15 +320,15 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	FarmService farm{ players, items, world, &crops, &config };
 
 	give_seed(inventory, GREEN_ONION_SEED);
-	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	give_watering_can(inventory);
 
 	for (int day = 0; day < 2; ++day) {
 		SCOPED_TRACE(day);
 		for (int watering = 0; watering < 3; ++watering) {
-			EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID).success);
+			EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		}
-		EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID).success);
+		EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		(void)farm.advance_day();
 	}
 
@@ -338,7 +338,7 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
 	const std::optional<domain::farming::HarvestResult> harvest =
-		farm.harvest(PLAYER_ID, 1.0);
+		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(harvest.has_value());
 	EXPECT_EQ(harvest->product_id, GREEN_ONION);
 	EXPECT_FALSE(harvest->regenerates);

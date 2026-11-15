@@ -73,4 +73,5 @@ target_sources(sv_common
         thread.h
         constant_rate_loop.h
         string_utils.h
+		tile_properties.h
 )

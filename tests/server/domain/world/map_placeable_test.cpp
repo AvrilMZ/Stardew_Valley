@@ -7,6 +7,7 @@
 #include "server/domain/decoration/bed.h"
 #include "server/domain/decoration/chest.h"
 #include "server/domain/world/world.h"
+#include "common/map_sheet.h"
 
 using domain::decoration::Bed;
 using domain::decoration::Chest;
@@ -79,13 +80,21 @@ TEST(MapPlaceableTest, CollidableElementsBlockWalkability)
 		.tile = domain::world::Tile{},
 		.collidable = true,
 	});
+	map->add_element(MapElement{
+		.type = MapElementType::Generic,
+		.position = math::Coordinate{ 4, 4 },
+		.tile = domain::world::Tile{},
+		.collidable = false,
+	});
 	domain::world::Tile overlay{};
-	overlay.asset_path = "fence.png";
+	overlay.asset_id = MapSheet::FENCE;
 	map->set_overlay(math::Coordinate{ 3, 3 }, overlay);
 
-	EXPECT_EQ(map->get_elements().size(), 1U);
-	EXPECT_EQ(map->get_collidables().size(), 1U);
+	EXPECT_EQ(map->get_elements().size(), 2U);
+	EXPECT_TRUE(map->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(map->is_blocked(math::Coordinate{ 4, 4 }));
 	EXPECT_FALSE(map->is_walkable(math::Coordinate{ 2, 2 }));
+	EXPECT_TRUE(map->is_walkable(math::Coordinate{ 4, 4 }));
 	EXPECT_TRUE(map->has_overlay(math::Coordinate{ 3, 3 }));
 	EXPECT_TRUE(map->is_walkable(math::Coordinate{ 3, 3 }));
 

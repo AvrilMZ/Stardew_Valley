@@ -89,7 +89,6 @@ target_sources(sv_server
 	domain/world/map_element.h
 	domain/world/map_position.h
 	domain/world/tile.h
-	domain/world/tile_properties.h
 	domain/world/world.h
 	infrastructure/game/command_handler.h
 	infrastructure/game/command_handlers/day_handlers.h

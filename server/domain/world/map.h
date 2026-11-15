@@ -203,8 +203,8 @@ class Map {
 	/**
 	 * @brief Registra una entidad del mapa.
 	 *
-	 * Además de conservar sus datos visuales, si el elemento es colisionable
-	 * se agrega a la lista consultada por el movimiento.
+	 * Conserva sus datos visuales y registra su colisión por celda si
+	 * corresponde.
 	 */
 	void add_element(MapElement element);
 
@@ -213,12 +213,6 @@ class Map {
 	 */
 	[[nodiscard]] const std::vector<MapElement> &
 	get_elements() const noexcept;
-
-	/**
-	 * @brief Obtiene los elementos colisionables.
-	 */
-	[[nodiscard]] const std::vector<MapElement> &
-	get_collidables() const noexcept;
 
 	/**
 	 * @brief Indica si una coordenada está ocupada por un elemento
@@ -361,6 +355,11 @@ class Map {
 	Map &operator=(const Map &) = delete;
 
     private:
+	struct TileBlockCounts {
+		std::uint16_t tiles{ 0 };
+		std::uint16_t elements{ 0 };
+	};
+
 	core::MapId id_;
 	std::string name_;
 	int width_;
@@ -370,7 +369,7 @@ class Map {
 	std::vector<std::optional<Tile> > overlays_;
 	std::vector<MapElement>
 		elements_; // Todos los elementos del mapa para luego pasarle al cliente
-	std::vector<MapElement> collidables_;
+	std::vector<TileBlockCounts> tile_blocks_;
 	PlaceableRegistry placeables_;
 
 	/**
@@ -380,6 +379,21 @@ class Map {
 	 * @pre c está dentro de los límites del mapa.
 	 */
 	[[nodiscard]] std::size_t index(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Suma o resta la cobertura de colisión de un tile.
+	 *
+	 * Se usa para mantener el mapa de celdas bloqueadas cuando se reemplaza
+	 * un tile o un overlay.
+	 *
+	 * @param origin Posición del tile u overlay.
+	 * @param tile Tile cuya colisión se agregará o quitará.
+	 * @param delta 1 para agregar, -1 para quitar.
+	 */
+	void adjust_tile_collision(math::Coordinate origin, const Tile &tile,
+				   int delta) noexcept;
+	void adjust_element_collision(const MapElement &element,
+				      int delta) noexcept;
 };
 } // namespace domain::world
 

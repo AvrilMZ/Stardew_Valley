@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "common/protocol/client/message/message.h"
+#include "common/protocol/client/message/msg_use_item.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -31,6 +32,11 @@ std::shared_ptr<MessageBase> make_message(const Opcode opcode)
 {
 	return std::make_shared<MessageBase>(opcode);
 }
+
+std::shared_ptr<MessageBase> make_use_item()
+{
+	return std::make_shared<Protocol::Client::Message::UseItem>();
+}
 } // namespace
 
 // Comprueba que el handler procese el comando de uso sobre el objeto seleccionado.
@@ -51,7 +57,7 @@ TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		player.get_id(),
-		make_message(Opcode::USE_ITEM),
+		make_use_item(),
 	});
 
 	EXPECT_EQ(player.get_inventory().count(CONSUMABLE), 1);
@@ -98,6 +104,6 @@ TEST(InventoryCommandHandlerTest, IgnoresUnknownPlayers)
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		core::PlayerId{ 99 },
-		make_message(Opcode::USE_ITEM),
+		make_use_item(),
 	}));
 }

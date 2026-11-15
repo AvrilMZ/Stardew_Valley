@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <QString>
+#include "common/tile_properties.h"
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
@@ -20,14 +21,6 @@ enum class CollisionType {
     FULL
 };
 
-/*
-* Representa a la colisión de cada celda, donde se tienen los atributos:
-* - collType: es el tipo de colisión
-* - isSolid: indica si hay colisión o no
-* - footprintW: es el ancho de la colisión
-* - footprintH: es la altura de la colisión
-* - (offsetX, offsetY) son las coordenadas donde empieza la colisión
-*/
 struct Collision {
 	CollisionType collType = CollisionType::NONE;
 	bool isSolid = false;
@@ -52,6 +45,7 @@ struct Tile {
 	int spriteY = 0;
 	int spriteWidth = 16;
 	int spriteHeight = 16;
+	TileProperties properties;
 	Collision collision;
 };
 

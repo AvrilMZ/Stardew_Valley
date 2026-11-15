@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "common/protocol/client/message/message.h"
@@ -10,6 +11,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -43,7 +45,8 @@ std::shared_ptr<MessageBase> make_use_item()
 TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 7 }, "Player");
+	auto &player = players.add(core::PlayerId{ 7 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService inventory{ players, items };
 
@@ -57,7 +60,8 @@ TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		player.get_id(),
-		make_use_item(),
+		std::nullopt,
+		make_message(Opcode::USE_ITEM),
 	});
 
 	EXPECT_EQ(player.get_inventory().count(CONSUMABLE), 1);
@@ -67,7 +71,8 @@ TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 TEST(InventoryCommandHandlerTest, IgnoresMessagesWithoutAvailablePayload)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 7 }, "Player");
+	auto &player = players.add(core::PlayerId{ 7 },
+				   tests::make_character("Player"));
 	ItemRegistry items = make_registry();
 	InventoryService inventory{ players, items };
 
@@ -78,12 +83,14 @@ TEST(InventoryCommandHandlerTest, IgnoresMessagesWithoutAvailablePayload)
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		player.get_id(),
+		std::nullopt,
 		make_message(Opcode::SELECT_SLOT),
 	}));
 
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		player.get_id(),
+		std::nullopt,
 		make_message(Opcode::MOVE_ITEM),
 	}));
 
@@ -104,6 +111,7 @@ TEST(InventoryCommandHandlerTest, IgnoresUnknownPlayers)
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message,
 		core::PlayerId{ 99 },
-		make_use_item(),
+		std::nullopt,
+		make_message(Opcode::USE_ITEM),
 	}));
 }

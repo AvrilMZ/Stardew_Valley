@@ -15,6 +15,7 @@
 #include "server/domain/decoration/bed.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/world.h"
+#include "tests/server/support/test_character.h"
 
 using domain::world::Map;
 using domain::world::MapElementType;
@@ -476,7 +477,8 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_EQ(last_cavern->get_type(), MapType::Cavern);
 	EXPECT_EQ(world.find_map(core::MapId{ 13 }), nullptr);
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	auto *bed = world.find_bed(core::PlayerId{ 1 });
 	ASSERT_NE(bed, nullptr);
@@ -519,7 +521,8 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 			auto *player = world.add_player(
 				core::PlayerId{
 					static_cast<std::uint16_t>(index) },
-				"Player " + std::to_string(index));
+				tests::make_character("Player " +
+						      std::to_string(index)));
 			ASSERT_NE(player, nullptr)
 				<< filename << " jugador " << index;
 			// Hay un interior por cabaña: el jugador i recibe una cama
@@ -565,8 +568,10 @@ TEST(TomlWorldLoaderTest, AssignsBedsAndFallsBackToHomeInterior)
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 2, 2 }));
 	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 0 }));
 
-	auto *first = world.add_player(core::PlayerId{ 1 }, "First");
-	auto *second = world.add_player(core::PlayerId{ 2 }, "Second");
+	auto *first = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("First"));
+	auto *second = world.add_player(core::PlayerId{ 2 },
+					tests::make_character("Second"));
 	ASSERT_NE(first, nullptr);
 	ASSERT_NE(second, nullptr);
 
@@ -592,7 +597,8 @@ TEST(TomlWorldLoaderTest, LoadsWorldWithoutBedAndUsesHomeSpawn)
 	TomlWorldLoader loader;
 	ASSERT_NO_THROW(loader.load(world, file.path()));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	EXPECT_EQ(world.find_bed(core::PlayerId{ 1 }), nullptr);
 	EXPECT_EQ(player->get_position().map_id, core::MapId{ 1 });
@@ -634,8 +640,10 @@ TEST(TomlWorldLoaderTest, LoadsMultipleCabinInteriors)
 	ASSERT_NE(first_cavern, nullptr);
 	EXPECT_EQ(first_cavern->get_type(), MapType::Cavern);
 
-	auto *first = world.add_player(core::PlayerId{ 1 }, "First");
-	auto *second = world.add_player(core::PlayerId{ 2 }, "Second");
+	auto *first = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("First"));
+	auto *second = world.add_player(core::PlayerId{ 2 },
+					tests::make_character("Second"));
 	ASSERT_NE(first, nullptr);
 	ASSERT_NE(second, nullptr);
 	EXPECT_EQ(first->get_position().map_id, core::MapId{ 1 });
@@ -1189,6 +1197,7 @@ TEST(TomlWorldLoaderTest, AppliesNpcBaseCollisionToBottomRow)
 	const domain::world::MapElement *marnie = nullptr;
 	for (const auto &element : town->get_elements()) {
 		if (element.type == MapElementType::Npc) {
+			// cppcheck-suppress useStlAlgorithm
 			marnie = &element;
 		}
 	}
@@ -1275,7 +1284,8 @@ TEST(TomlWorldLoaderTest, BedSpawnIsAdjacentAndWalkable)
 	TomlWorldLoader loader;
 	ASSERT_NO_THROW(loader.load(world, file.path()));
 
-	auto *player = world.add_player(core::PlayerId{ 1 }, "Player");
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);

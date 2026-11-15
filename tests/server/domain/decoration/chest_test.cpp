@@ -7,6 +7,7 @@
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -49,7 +50,8 @@ TEST(ChestTest, ImplementsTheContainerCapability)
 TEST(ChestTest, WorksAsAContainerForThePlayerInventory)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	const core::ItemId item{ "item_a" };
 	ItemRegistry items{ std::vector<Item>{
 		{ item, "A", ItemCategory::Material, 5, false, false },

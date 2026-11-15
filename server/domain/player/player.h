@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 
+#include "common/customization/character.h"
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_container.h"
 #include "server/domain/capabilities/i_locatable.h"
@@ -33,7 +34,7 @@ class Player : public capabilities::ILocatable,
 	       public capabilities::IDamageable,
 	       public capabilities::IContainer {
     public:
-	Player(core::PlayerId id, std::string_view name,
+	Player(core::PlayerId id, const Customization::Character &character,
 	       world::MapPosition spawn, Vitals vitals = {});
 
 	/**
@@ -49,6 +50,14 @@ class Player : public capabilities::ILocatable,
 	 * @return Vista del nombre almacenado por el jugador.
 	 */
 	[[nodiscard]] std::string_view get_name() const noexcept override;
+
+	/**
+	 * @brief Obtiene la apariencia y nombre del jugador.
+	 *
+	 * @return Character con name y Appearance del jugador.
+	 */
+	[[nodiscard]] const Customization::Character &
+	get_character() const noexcept;
 
 	/**
 	 * @brief Obtiene la posición actual del jugador.
@@ -290,7 +299,7 @@ class Player : public capabilities::ILocatable,
 
     private:
 	const core::PlayerId id_;
-	const std::string name_;
+	const Customization::Character character_;
 	world::MapPosition pos_; // tiles
 	math::Coordinate units_; // pos exacta
 	MovementState movement_{};

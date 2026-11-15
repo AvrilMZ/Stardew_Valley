@@ -95,6 +95,16 @@ class GameLoop : public Thread {
 	void send_changed_map_layouts();
 
 	/**
+	 * @brief Envía el listado de personajes a todos los jugadores (ID y Character
+	 * asociado) para que los clientes conozcan la customización de los jugadores.
+	 *
+	 * Se envía únicamente al detectar una nueva conexión, porque es cuando el nuevo
+	 * jugador debe conocer la apariencia de todos los demás jugadores a renderizar,
+	 * y el resto debe conocer la del nuevo jugador.
+	 */
+	void send_characters_to_all_players() const;
+
+	/**
 	 * @brief Construye y envía el estado actual del mundo a todos los jugadores.
 	 * Se crea un snapshot por mapa. De esta forma, cada jugador conoce únicamente
 	 * los datos necesarios para el renderizado, sin recibir datos adicionales que

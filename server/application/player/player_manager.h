@@ -4,6 +4,10 @@
 
 #ifndef STARDEW_VALLEY_PLAYER_MANAGER_H
 #define STARDEW_VALLEY_PLAYER_MANAGER_H
+
+#include <vector>
+
+#include "common/customization/character.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/core/types.h"
@@ -16,8 +20,9 @@ class PlayerManager final : public ports::IPlayerManager {
 	PlayerManager(domain::world::World &world,
 		      PlayerInitializer &initializer);
 
-	domain::player::Player &add(core::PlayerId id,
-				    std::string name) override;
+	domain::player::Player &
+	add(core::PlayerId id,
+	    const Customization::Character &character) override;
 	void remove(core::PlayerId id) override;
 	domain::player::Player *find(core::PlayerId id) override;
 	std::vector<domain::player::Player *> all() override;

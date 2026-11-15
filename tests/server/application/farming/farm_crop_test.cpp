@@ -17,6 +17,7 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::farming::CropRegistry;
 using application::farming::FarmService;
@@ -171,7 +172,7 @@ void expect_product_quality(const domain::player::Player &player,
 TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, "Player");
+	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -266,7 +267,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, "Player");
+	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -306,7 +307,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, "Player");
+	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 

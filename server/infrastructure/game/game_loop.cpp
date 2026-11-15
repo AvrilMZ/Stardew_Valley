@@ -10,8 +10,10 @@
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
+#include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
@@ -182,7 +184,7 @@ void GameLoop::process_requests()
 		case application::ClientRequest::Type::Connected: {
 			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
-				"pepe"); // FIXME: cambiar nombre
+				request.character.value());
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));
@@ -191,6 +193,7 @@ void GameLoop::process_requests()
 			player.set_stats_changed(true);
 			player.get_inventory().set_changed(true);
 			send_map_to_new_player(player);
+			send_characters_to_all_players();
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
@@ -267,6 +270,21 @@ void GameLoop::send_changed_map_layouts()
 			send_map_to_new_player(*player);
 		}
 	}
+}
+
+void GameLoop::send_characters_to_all_players() const
+{
+	using Characters = Protocol::Server::Message::Characters;
+	using PlayerCharacter = Protocol::Server::Message::DTO::PlayerCharacter;
+
+	std::vector<PlayerCharacter> characters;
+	for (const Player *player : players_.all()) {
+		// cppcheck-suppress useStlAlgorithm
+		characters.push_back(PlayerCharacter{
+			player->get_id().value(), player->get_character() });
+	}
+
+	monitor.broadcast(std::make_shared<Characters>(characters));
 }
 
 void GameLoop::send_world_snapshot_to_all_players() const

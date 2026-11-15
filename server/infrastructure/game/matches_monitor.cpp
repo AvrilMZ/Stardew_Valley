@@ -49,16 +49,18 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-MatchHandle MatchesMonitor::create_and_join(const std::string &match_name,
-					    const std::string &username,
-					    const PlayerHandle &player_handle)
+MatchHandle
+MatchesMonitor::create_and_join(const std::string &match_name,
+				const std::string &username,
+				const Customization::Character &character,
+				const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		match = &create_match(match_name);
-		player_id = match->add_member(username);
+		player_id = match->add_member(username, character);
 	}
 	match->start();
 	match->get_clients_monitor().add_client_queue(
@@ -69,6 +71,7 @@ MatchHandle MatchesMonitor::create_and_join(const std::string &match_name,
 
 MatchHandle MatchesMonitor::join(core::MatchId match_id,
 				 const std::string &username,
+				 const Customization::Character &character,
 				 const PlayerHandle &player_handle)
 {
 	Match *match = nullptr;
@@ -85,7 +88,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			    match->get_info().max_players) {
 				throw MatchFull();
 			}
-			player_id = match->add_member(username);
+			player_id = match->add_member(username, character);
 			match->set_multiplayer_mode();
 		}
 	}

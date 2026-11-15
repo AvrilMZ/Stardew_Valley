@@ -85,7 +85,7 @@ LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 	if (create_msg == nullptr) {
 		return MatchHandle{};
 	}
-	return create(create_msg->get_name());
+	return create(create_msg->get_name(), create_msg->get_character());
 }
 
 LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
@@ -97,7 +97,8 @@ LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 	if (join_msg == nullptr) {
 		return MatchHandle{};
 	}
-	return join(core::MatchId{ join_msg->get_code() });
+	return join(core::MatchId{ join_msg->get_code() },
+		    join_msg->get_character());
 }
 
 LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
@@ -126,20 +127,24 @@ void LobbyHandler::login(const std::string &username)
 	}
 }
 
-LobbyHandler::MatchHandle LobbyHandler::create(const std::string &match_name)
+LobbyHandler::MatchHandle
+LobbyHandler::create(const std::string &match_name,
+		     const Customization::Character &character)
 {
-	MatchHandle handle =
-		matches.create_and_join(match_name, username_.value(), player);
+	MatchHandle handle = matches.create_and_join(
+		match_name, username_.value(), character, player);
 	player.sender_queue.push(
 		std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
 	return handle;
 }
 
-LobbyHandler::MatchHandle LobbyHandler::join(core::MatchId match_id)
+LobbyHandler::MatchHandle
+LobbyHandler::join(core::MatchId match_id,
+		   const Customization::Character &character)
 {
 	try {
-		MatchHandle handle =
-			matches.join(match_id, username_.value(), player);
+		MatchHandle handle = matches.join(match_id, username_.value(),
+						  character, player);
 		player.sender_queue.push(
 			std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
 		return handle;

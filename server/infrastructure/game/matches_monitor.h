@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/queue.h"
+#include "common/customization/character.h"
 #include "server/application/farming/crop_registry.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
@@ -90,6 +91,7 @@ class MatchesMonitor {
      */
 	MatchHandle create_and_join(const std::string &match_name,
 				    const std::string &username,
+				    const Customization::Character &character,
 				    const PlayerHandle &player_handle);
 
 	/**
@@ -103,6 +105,7 @@ class MatchesMonitor {
 	 * los recursos se devuelven en nullptr.
      */
 	MatchHandle join(core::MatchId match_id, const std::string &username,
+			 const Customization::Character &character,
 			 const PlayerHandle &player_handle);
 
 	/**

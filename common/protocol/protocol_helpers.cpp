@@ -9,6 +9,7 @@
 #include "common/socket.h"
 #include "common/customization/accessory.h"
 #include "common/customization/character.h"
+#include "common/customization/color.h"
 #include "common/customization/hair.h"
 #include "common/customization/hat.h"
 #include "common/customization/pants.h"
@@ -98,12 +99,16 @@ Customization::Appearance Protocol::Helpers::recv_appearance(Socket &skt)
 	uint8_t pants = Protocol::Helpers::recv_uint8(skt);
 	uint8_t hat = Protocol::Helpers::recv_uint8(skt);
 	uint8_t accessory = Protocol::Helpers::recv_uint8(skt);
+	uint8_t r = Protocol::Helpers::recv_uint8(skt);
+	uint8_t g = Protocol::Helpers::recv_uint8(skt);
+	uint8_t b = Protocol::Helpers::recv_uint8(skt);
 	return Customization::Appearance{
 		static_cast<Customization::Hair>(hair),
 		static_cast<Customization::Shirt>(shirt),
 		static_cast<Customization::Pants>(pants),
 		static_cast<Customization::Accessory>(accessory),
 		static_cast<Customization::Hat>(hat),
+		Customization::Color{ r, g, b },
 	};
 }
 
@@ -151,6 +156,9 @@ void Protocol::Helpers::add_appearance_to_buffer(
 	buffer.push_back(static_cast<uint8_t>(appearance.pants));
 	buffer.push_back(static_cast<uint8_t>(appearance.accessory));
 	buffer.push_back(static_cast<uint8_t>(appearance.hat));
+	buffer.push_back(static_cast<uint8_t>(appearance.hair_color.r));
+	buffer.push_back(static_cast<uint8_t>(appearance.hair_color.g));
+	buffer.push_back(static_cast<uint8_t>(appearance.hair_color.b));
 }
 
 void Protocol::Helpers::add_character_to_buffer(

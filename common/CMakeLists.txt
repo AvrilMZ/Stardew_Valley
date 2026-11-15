@@ -35,6 +35,7 @@ target_sources(sv_common
         customization/accessory.h
         customization/appearance.h
         customization/character.h
+        customization/color.h
         customization/hair.h
         customization/hat.h
         customization/pants.h

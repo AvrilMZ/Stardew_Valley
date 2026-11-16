@@ -71,6 +71,7 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.update_game_time(snapshot.get_game_time());
 	world_state.map().update_mineral_tiles(snapshot.get_mineral_tiles());
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
+	world_state.map().update_enemies(snapshot.get_enemies());
 
 	std::vector<uint16_t> present;
 	for (const auto &p : snapshot.get_players()) {

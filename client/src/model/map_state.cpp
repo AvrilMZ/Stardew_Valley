@@ -82,3 +82,13 @@ void MapState::update_tilled_tiles(const std::vector<TilledTile> &new_tiles)
 {
 	tilled_tiles = new_tiles;
 }
+
+const std::vector<MapState::EnemyState> &MapState::get_enemies() const
+{
+	return enemies;
+}
+
+void MapState::update_enemies(const std::vector<EnemyState> &new_enemies)
+{
+	enemies = new_enemies;
+}

@@ -403,8 +403,16 @@ EnemyService::select_group_kind(const std::vector<EnemyKind> &options)
 {
 	std::vector<double> weights;
 	for (const EnemyKind kind : options) {
-		const auto stats = stats_for(kind);
-		weights.push_back(stats->spawn_weight);
+		double weight = 0.0;
+		if (kind == EnemyKind::Skull) {
+			weight = skull_.spawn_weight;
+		} else {
+			const auto *stats = stats_for(kind);
+			if (stats != nullptr) {
+				weight = stats->spawn_weight;
+			}
+		}
+		weights.push_back(weight);
 	}
 
 	std::discrete_distribution<std::size_t> distribution(weights.begin(),

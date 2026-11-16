@@ -1,8 +1,5 @@
 #include "map_state.h"
 
-using MapTile = Protocol::Server::Message::DTO::MapTile;
-using TilledTile = Protocol::Server::Message::DTO::TilledTile;
-
 MapState::MapState()
 	: width(0)
 	, height(0)
@@ -51,22 +48,32 @@ MapSheet MapState::sheet_of(const MapTile &tile) const
 	return static_cast<MapSheet>(tile.asset_id);
 }
 
-const std::vector<MapTile> &MapState::get_tiles() const
+const std::vector<MapState::MapTile> &MapState::get_tiles() const
 {
 	return tiles;
 }
 
-const std::vector<MapTile> &MapState::get_overlays() const
+const std::vector<MapState::MapTile> &MapState::get_overlays() const
 {
 	return overlays;
 }
 
-const std::vector<MapTile> &MapState::get_elements() const
+const std::vector<MapState::MapTile> &MapState::get_elements() const
 {
 	return elements;
 }
 
-const std::vector<TilledTile> &MapState::get_tilled_tiles() const
+const std::vector<MapState::MineralTile> &MapState::get_mineral_tiles() const
+{
+	return mineral_tiles;
+}
+
+void MapState::update_mineral_tiles(const std::vector<MineralTile> &new_tiles)
+{
+	mineral_tiles = new_tiles;
+}
+
+const std::vector<MapState::TilledTile> &MapState::get_tilled_tiles() const
 {
 	return tilled_tiles;
 }

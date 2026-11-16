@@ -13,6 +13,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
@@ -35,6 +36,7 @@ namespace infrastructure::game
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	core::MatchId match_id_;
@@ -71,10 +73,13 @@ class GameLoop : public Thread {
 	tilled_tiles_of(const domain::world::Map &map) const;
 
 	/**
-	 * @brief Obtiene las piedras con mineral del mapa para el snapshot.
+	 * @brief Obtiene las piedras con mineral del mapa para el snapshot y construye,
+	 * por cada tile, un DTO Mineral Tile.
+	 * 
+	 * @return Vector de DTOs MineralTile para enviar por snapshot.
 	 */
-	std::vector<domain::mining::MineralNode>
-	minerals_of(const domain::world::Map &map) const;
+	std::vector<MineralTile>
+	mineral_tiles_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el

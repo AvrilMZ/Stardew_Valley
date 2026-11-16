@@ -34,11 +34,6 @@ std::shared_ptr<MessageBase> make_message(const Opcode opcode)
 {
 	return std::make_shared<MessageBase>(opcode);
 }
-
-std::shared_ptr<MessageBase> make_use_item()
-{
-	return std::make_shared<Protocol::Client::Message::UseItem>();
-}
 } // namespace
 
 // Comprueba que el handler procese el comando de uso sobre el objeto seleccionado.

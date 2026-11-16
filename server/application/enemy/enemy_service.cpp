@@ -33,7 +33,7 @@ constexpr std::size_t MAX_STEPS_PER_UPDATE = 256;
 }
 
 [[nodiscard]] domain::config::GameConfig::EnemyStats
-stats_or(const domain::config::GameConfig &config, const std::string_view kind)
+stats_or(const domain::config::GameConfig &config, const std::string_view &kind)
 {
 	const auto found = config.enemies.find(std::string{ kind });
 	if (found == config.enemies.end()) {
@@ -122,7 +122,10 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 	update_wounded_players();
 
+	// cppcheck-suppress unassignedVariable
 	for (auto &[id, enemy] : enemies_) {
+		enemy.hurt_remaining =
+			std::max(0.0, enemy.hurt_remaining - seconds);
 		if (!enemy.alive) {
 			if (enemy.revive_remaining <= 0.0) {
 				continue;
@@ -253,6 +256,7 @@ std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 	std::vector<const Enemy *> result;
 	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
+		// cppcheck-suppress useStlAlgorithm
 		result.push_back(&entry.second);
 	}
 	return result;
@@ -287,6 +291,7 @@ bool EnemyService::has_enemy_kind(const domain::world::Map &map,
 {
 	for (const auto &entry : enemies_) {
 		if (entry.second.position.map_id == map.get_id() &&
+		    // cppcheck-suppress useStlAlgorithm
 		    entry.second.kind == kind) {
 			return true;
 		}
@@ -338,7 +343,7 @@ EnemyService::make_enemy(const EnemyKind kind,
 	return enemy;
 }
 
-void EnemyService::spawn_in_zone(domain::world::Map &map,
+void EnemyService::spawn_in_zone(const domain::world::Map &map,
 				 const domain::world::SpawnZone &zone)
 {
 	if (zone.type != domain::world::SpawnZoneType::Monsters) {
@@ -372,6 +377,7 @@ EnemyService::select_group(const std::vector<const IEnemyBehavior *> &options)
 	std::vector<double> weights;
 	weights.reserve(options.size());
 	for (const IEnemyBehavior *behavior : options) {
+		// cppcheck-suppress useStlAlgorithm
 		weights.push_back(
 			behavior != nullptr ?
 				static_cast<double>(std::max<std::int32_t>(
@@ -460,6 +466,7 @@ bool EnemyService::is_occupied(const math::Coordinate &coordinate,
 	for (const domain::player::Player *player : players_.all()) {
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
+		    // cppcheck-suppress useStlAlgorithm
 		    player->get_position().coordinate == coordinate) {
 			return true;
 		}
@@ -467,6 +474,7 @@ bool EnemyService::is_occupied(const math::Coordinate &coordinate,
 
 	for (const auto &entry : enemies_) {
 		if (entry.second.position.map_id == map.get_id() &&
+		    // cppcheck-suppress useStlAlgorithm
 		    entry.second.position.coordinate == coordinate) {
 			return true;
 		}
@@ -492,12 +500,17 @@ void EnemyService::move_enemy(Enemy &enemy, const domain::world::Map &map) const
 		// Recorta primero el eje cartesiano más lejano al jugador.
 		if (std::abs(dx) >= std::abs(dy)) {
 			next.x += sign_of(dx);
+			enemy.direction = dx > 0 ? core::Direction::East :
+						   core::Direction::West;
 		} else {
 			next.y += sign_of(dy);
+			enemy.direction = dy > 0 ? core::Direction::South :
+						   core::Direction::North;
 		}
 	} else {
 		// Avanzo en cualquiera de las 4 posiciones.
 		const auto direction = static_cast<core::Direction>(rng_() % 4);
+		enemy.direction = direction;
 		const auto offset = core::DirectionUtils::offset(direction);
 
 		next.x += offset.x;
@@ -562,7 +575,8 @@ bool EnemyService::is_gravely_wounded(
 
 void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 {
-	for (auto &[id, enemy] : enemies_) {
+	for (auto &entry : enemies_) {
+		Enemy &enemy = entry.second;
 		if (enemy.alive || !enemy.is_vampire() ||
 		    enemy.position.map_id != position.map_id ||
 		    enemy.revive_remaining > 0.0) {

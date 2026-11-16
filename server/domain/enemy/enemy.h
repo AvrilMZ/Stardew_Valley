@@ -26,6 +26,7 @@ class Enemy : public capabilities::IDamageable {
 	core::EnemyId id{};
 	EnemyKind kind{ EnemyKind::Skeleton };
 	world::MapPosition position{};
+	core::Direction direction{ core::Direction::South };
 	std::int32_t health{ 0 };
 	std::int32_t max_health{ 0 };
 	std::int32_t damage{ 0 };
@@ -34,6 +35,7 @@ class Enemy : public capabilities::IDamageable {
 	bool alive{ true };
 	bool frenzied{ false };
 	double revive_remaining{ 0.0 };
+	double hurt_remaining{ 0.0 };
 	std::optional<core::EnemyId> partner_id{};
 
 	void take_damage(int amount) override;

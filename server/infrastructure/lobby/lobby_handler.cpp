@@ -161,18 +161,14 @@ LobbyHandler::join(core::MatchId match_id,
 	return MatchHandle{};
 }
 
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-// TODO IMPORTANTE: FILTRAR DESPUÉS POR PARTIDAS DEL JUGADOR
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 void LobbyHandler::list_matches()
 {
 	std::vector<MatchSummary> matches_list;
-	for (const auto &match : matches.list()) {
+	for (const auto &match : matches.list(username_.value())) {
 		// cppcheck-suppress useStlAlgorithm
-		matches_list.push_back(MatchSummary{
-			match.id.value(), match.name, match.mode,
-			"pepe", // TODO: cambiar por player.name cuando exista
-		});
+		matches_list.push_back(
+			MatchSummary{ match.info.id.value(), match.info.name,
+				      match.info.mode, match.character });
 	}
 	player.sender_queue.push(std::make_shared<ListMatches>(matches_list));
 }

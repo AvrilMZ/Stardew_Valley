@@ -106,13 +106,17 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			    &match->get_clients_monitor() };
 }
 
-std::vector<MatchInfo> MatchesMonitor::list()
+std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
-	std::vector<MatchInfo> matches_info;
+	std::vector<MemberMatch> matches_info;
 	for (const auto &match : matches) {
-		// cppcheck-suppress useStlAlgorithm
-		matches_info.push_back(match.second.get_info());
+		if (!match.second.is_member(username)) {
+			continue;
+		}
+		matches_info.push_back(
+			MemberMatch{ match.second.get_info(),
+				     match.second.member_character(username) });
 	}
 	return matches_info;
 }

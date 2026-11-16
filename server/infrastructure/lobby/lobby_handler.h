@@ -80,17 +80,16 @@ class LobbyHandler {
 
 	/**
 	 * @brief Envía al cliente un mensaje ListMatches con un resumen de
-	 * las partidas existentes.
+	 * las partidas de las que el usuario es miembro.
 	 * - ID / Código de invitación
 	 * - Nombre
 	 * - Modo: Single player / Multiplayer
-	 * - Nombre del personaje de quien realiza el pedido
-	 * - Customización del personaje de quien realiza el pedido
+	 * - Customización del personaje de quien realiza el pedido (nombre
+	 * y apariencia del jugador).
+	 * 
+	 * El ID no se utiliza para mostrar en el listado, sino para obtener
+	 * internamente el ID al elegir la partida y querer retomar.
 	 */
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO IMPORTANTE: FILTRAR DESPUÉS POR PARTIDAS DEL JUGADOR
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	void list_matches();
 
     public:

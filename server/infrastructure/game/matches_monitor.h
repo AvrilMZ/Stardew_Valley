@@ -15,7 +15,7 @@
 #include "server/domain/config/game_data.h"
 #include "server/domain/config/game_config.h"
 #include "server/infrastructure/game/match.h"
-#include "server/infrastructure/game/match_info.h"
+#include "server/infrastructure/game/member_match.h"
 #include "server/infrastructure/game/match_handle.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
@@ -118,9 +118,10 @@ class MatchesMonitor {
 
 	/**
      * @brief Devuelve un listado de la información asociada a las
-     * partidas existentes (id y nombre).
+     * partidas existentes y la customización del jugador que solicita
+	 * el listado.
      */
-	std::vector<MatchInfo> list();
+	std::vector<MemberMatch> list(const std::string &username);
 };
 
 } // namespace infrastructure::game

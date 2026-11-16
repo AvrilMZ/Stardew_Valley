@@ -9,6 +9,7 @@
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
@@ -116,8 +117,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
-					       &farm_service_,
-					       &mining_service_,
+					       &farm_service_, &mining_service_,
 					       &dungeon_chest_service_,
 					       &combat_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
@@ -154,8 +154,8 @@ void GameLoop::run()
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
 		// Los eventos de ataque todavía no se envían a los clientes.
-		(void)combat_service_.update(frame_time_ *
-					     static_cast<double>(elapsed_frames));
+		(void)combat_service_.update(
+			frame_time_ * static_cast<double>(elapsed_frames));
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -304,6 +304,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
+	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 
 	// La hora es común a todos los jugadores, indistintamente de su mapa.
 	domain::time::GameTime sv_game_time = time_service_.now();
@@ -347,10 +348,10 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(game_time,
-							player_states,
-							tilled_tiles,
-							mineral_tiles);
+			std::make_shared<WorldSnapshot>(
+				game_time, player_states,
+				std::vector<EnemyState>{}, tilled_tiles,
+				mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);

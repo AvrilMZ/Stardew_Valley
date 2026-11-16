@@ -11,6 +11,7 @@
 
 #include "character/character_options.h"
 #include "character/character_render.h"
+#include "common/customization/appearance.h"
 
 class CustomizeWindow : public QWidget {
 	Q_OBJECT
@@ -75,7 +76,7 @@ class CustomizeWindow : public QWidget {
     * Cambia el atributo de la apariencia dado
     */
 	void changeAttribute(CustomType type, QRect &attribute, int index,
-			     bool allowNone = false);
+			     int &selectedIndex, bool allowNone = false);
 
 	/*
     * Cambia el color de pelo
@@ -91,10 +92,10 @@ class CustomizeWindow : public QWidget {
 	/*
     * Obtiene la apariencia seleccionada
     */
-	Appearance getSelectedAppearance() const;
+	Customization::Appearance getCustomization() const;
 
     signals:
-	void appearanceSaved(const CharacterAppearance &appearance);
+	void appearanceSaved(const Customization::Appearance &appearance);
 	void backRequested();
 };
 

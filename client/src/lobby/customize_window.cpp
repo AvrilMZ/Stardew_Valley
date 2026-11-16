@@ -144,7 +144,7 @@ void CustomizeWindow::updatePreview()
 
 void CustomizeWindow::saveCustomization()
 {
-	emit appearanceSaved(appearance);
+	emit appearanceSaved(getCustomization());
 	emit backRequested();
 }
 
@@ -197,25 +197,29 @@ void CustomizeWindow::setupCustomizationControls()
 
 	connect(hairCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(HAIR, appearance.hair, index);
+			changeAttribute(HAIR, appearance.hair, index,
+					appearance.hairIndex);
 		});
 	connect(shirtCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(SHIRTS, appearance.shirt, index);
+			changeAttribute(SHIRTS, appearance.shirt, index,
+					appearance.shirtIndex);
 		});
 	connect(pantsCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(PANTS, appearance.pants, index);
+			changeAttribute(PANTS, appearance.pants, index,
+					appearance.pantsIndex);
 		});
 	connect(hatCombo, qOverload<int>(&QComboBox::currentIndexChanged), this,
 		[this](int index) {
-			changeAttribute(HATS, appearance.hats, index, true);
+			changeAttribute(HATS, appearance.hats, index,
+					appearance.hatIndex, true);
 		});
 	connect(accessoriesCombo,
 		qOverload<int>(&QComboBox::currentIndexChanged), this,
 		[this](int index) {
 			changeAttribute(ACCESSORIES, appearance.accessories,
-					index, true);
+					index, appearance.accessoryIndex, true);
 		});
 	connect(hairColorButton, &QPushButton::clicked, this, [this]() {
 		QColor color = QColorDialog::getColor(
@@ -227,10 +231,12 @@ void CustomizeWindow::setupCustomizationControls()
 }
 
 void CustomizeWindow::changeAttribute(CustomType type, QRect &attribute,
-				      int index, bool allowNone)
+				      int index, int &selectedIndex,
+				      bool allowNone)
 {
 	if (allowNone && index == 0) {
 		attribute = QRect();
+		selectedIndex = -1;
 		updatePreview();
 		return;
 	}
@@ -244,6 +250,7 @@ void CustomizeWindow::changeAttribute(CustomType type, QRect &attribute,
 		return;
 	}
 	attribute = sprites[spriteIndex].sourceRect;
+	selectedIndex = spriteIndex;
 	updatePreview();
 }
 
@@ -256,7 +263,27 @@ void CustomizeWindow::changeHairColor(const QColor &color)
 	updatePreview();
 }
 
-Appearance CustomizeWindow::getSelectedAppearance() const
+Customization::Appearance CustomizeWindow::getCustomization() const
 {
-	return options.toAppearance(appearance);
+	Customization::Accessory accessory;
+	if (appearance.accessoryIndex == -1) {
+		accessory = Customization::Accessory::NONE;
+	} else {
+		accessory = static_cast<Customization::Accessory>(
+			appearance.accessoryIndex + 1);
+	}
+	Customization::Hat hat;
+	if (appearance.hatIndex == -1) {
+		hat = Customization::Hat::NONE;
+	} else {
+		hat = static_cast<Customization::Hat>(appearance.hatIndex + 1);
+	}
+	return { static_cast<Customization::Hair>(appearance.hairIndex),
+		 static_cast<Customization::Shirt>(appearance.shirtIndex),
+		 static_cast<Customization::Pants>(appearance.pantsIndex),
+		 accessory,
+		 hat,
+		 { static_cast<uint8_t>(appearance.hairColor.red()),
+		   static_cast<uint8_t>(appearance.hairColor.green()),
+		   static_cast<uint8_t>(appearance.hairColor.blue()) } };
 }

@@ -20,6 +20,11 @@ struct CharacterAppearance {
 	QRect hats;
 	QRect accessories;
 	QColor hairColor = QColor(80, 45, 25);
+	int hairIndex = 0;
+	int shirtIndex = 0;
+	int pantsIndex = 0;
+	int hatIndex = -1;
+	int accessoryIndex = -1;
 };
 
 struct SpriteAsset {
@@ -33,13 +38,6 @@ struct CroppedSprite {
 	FarmerBaseType base_type = FarmerBaseType::NONE;
 	QRect sourceRect;
 	QPoint destination;
-};
-
-struct SpriteOption {
-	CroppedSprite down;
-	CroppedSprite up;
-	CroppedSprite left;
-	CroppedSprite right;
 };
 
 #endif // __LOBBY_CHARACTER_UTILS_H__

@@ -34,6 +34,7 @@ class GamesWindow : public QWidget {
 	void backRequested();
 	void createGameRequested();
 	void joinGameRequested(int gameIndex);
+	void resumeGameRequested(int gameIndex);
 };
 
 #endif // __GAMES_WINDOW_H__

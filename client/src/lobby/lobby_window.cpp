@@ -230,11 +230,17 @@ bool LobbyWindow::askUsername()
 	}
 }
 
+const Customization::Character
+LobbyWindow::createCharacter(const std::string &name,
+			     const Customization::Appearance &appearance)
+{
+	return { name, appearance };
+}
+
 void LobbyWindow::createGame()
 {
-	// TODO: reemplazar por el nombre y la apariencia elegidos en el lobby
-	const Customization::Character character{ getUsername(),
-						  TEST_APPEARANCE };
+	const Customization::Character character =
+		createCharacter(getUsername(), selectedAppearance);
 
 	const JoinMatchStatus status =
 		handler.create(TEST_MATCH_NAME, character);
@@ -253,9 +259,8 @@ void LobbyWindow::createGame()
 void LobbyWindow::joinGame(int gameIndex)
 {
 	(void)gameIndex;
-	// TODO: reemplazar por el nombre y la apariencia elegidos en el lobby
-	const Customization::Character character{ getUsername(),
-						  TEST_APPEARANCE };
+	const Customization::Character character =
+		createCharacter(getUsername(), selectedAppearance);
 
 	// TODO (provisorio): por ahora hay un solo botón para unirse y retomar.
 	// Se intenta retomar; si no es miembro, se une como miembro nuevo.
@@ -304,11 +309,8 @@ void LobbyWindow::openCustomize()
 		connect(customize, &CustomizeWindow::backRequested, this,
 			&LobbyWindow::showMainScreen);
 		connect(customize, &CustomizeWindow::appearanceSaved, this,
-			[this](const CharacterAppearance &appearance) {
+			[this](const Customization::Appearance &appearance) {
 				selectedAppearance = appearance;
-				Appearance selected =
-					customize->getSelectedAppearance();
-				playerAppearances.down = selected;
 			});
 	}
 	screens->setCurrentWidget(customize);

@@ -16,6 +16,7 @@
 #include "games_window.h"
 #include "player_appearance.h"
 #include "client/src/net/lobby_handler.h"
+#include "common/customization/character.h"
 
 #define LOBBY_WIDTH 900
 #define LOBBY_HEIGHT 600
@@ -41,8 +42,11 @@ class LobbyWindow : public QMainWindow {
 	QPushButton *exitButton;
 
 	QString username;
-	CharacterAppearance selectedAppearance;
-	PlayerAppearance playerAppearances;
+	Customization::Appearance selectedAppearance{
+		Customization::Hair::HAIR_1,   Customization::Shirt::SHIRT_1,
+		Customization::Pants::PANTS_1, Customization::Accessory::NONE,
+		Customization::Hat::NONE,      { 80, 45, 25 }
+	};
 
 	QMediaPlayer *lobbyMusic;
 	QAudioOutput *audioOutput;
@@ -72,6 +76,13 @@ class LobbyWindow : public QMainWindow {
 	* Obtiene el nombre de usuario
 	*/
 	bool askUsername();
+
+	/*
+	* Creo el personaje con la apariencia y el nombre seleccionado
+	*/
+	const Customization::Character
+	createCharacter(const std::string &name,
+			const Customization::Appearance &appearance);
 
 	/*
     * Muestra la pantalla principal
@@ -104,9 +115,9 @@ class LobbyWindow : public QMainWindow {
 	void joinGame(int gameIndex);
 
 	/*
-	* Devuelve el nombre de usuario
+	* Retoma una partida a la cual se unió anteriormente
 	*/
-	std::string getUsername() const;
+	void resumeGame(int gameIndex);
 
     public:
 	/*
@@ -120,9 +131,14 @@ class LobbyWindow : public QMainWindow {
 	bool entered_match() const;
 
 	/*
-	* Devuelve la apariencia del jugador con sus 4 direcciones
+	* Devuelve el nombre de usuario
 	*/
-	PlayerAppearance getPlayerAppearances() const;
+	std::string getUsername() const;
+
+	/*
+	* Devuelve la apariencia del jugador
+	*/
+	Customization::Appearance getAppearances() const;
 };
 
 #endif // __LOBBY_WINDOW_H__

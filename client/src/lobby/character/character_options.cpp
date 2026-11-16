@@ -3,6 +3,10 @@
 #include <QString>
 #include <QPainter>
 #include <QPixmap>
+#include <QImage>
+#include <QTransform>
+#include <stdexcept>
+#include <utility>
 
 CharacterOptions::CharacterOptions()
 {
@@ -10,15 +14,9 @@ CharacterOptions::CharacterOptions()
 }
 
 
-void CharacterOptions::createOption(CustomType type, const QRect& down, const QRect& up, const QRect& left, const QRect& right, const QPoint& destination)
+void CharacterOptions::createOption(CustomType type, const QRect& rect, const QPoint& destination)
 {
-    SpriteOption option = {
-        {type, FarmerBaseType::NONE, down, destination},
-        {type, FarmerBaseType::NONE, up, destination},
-        {type, FarmerBaseType::NONE, left, destination},
-        {type, FarmerBaseType::NONE, right, destination}
-    };
-    options[type].push_back(option);
+    sprites.push_back({type, FarmerBaseType::NONE, rect, destination});
 }
 
 void CharacterOptions::loadOptions(SpriteAsset& asset) {
@@ -28,29 +26,20 @@ void CharacterOptions::loadOptions(SpriteAsset& asset) {
         sprites.push_back({FARMER_BASE, FarmerBaseType::ARMS, QRect(96, 0, 16, 32), QPoint(0, 0)});
         break;
     case HAIR:
-        createOption(
-            HAIR, QRect(0, 0, 16, 12), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
+        createOption(HAIR, QRect(0, 0, 16, 12), QPoint(0, 0));
         break;
     case SHIRTS:
-        createOption(SHIRTS, QRect(0, 0, 8, 8), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
-        createOption(SHIRTS, QRect(8, 0, 8, 8), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
+        createOption(SHIRTS, QRect(0, 0, 8, 8), QPoint(0, 0));
+        createOption(SHIRTS, QRect(8, 0, 8, 8), QPoint(8, 0));
         break;
     case PANTS:
-        createOption(PANTS, QRect(0, 0, 16, 32), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
-        
+        createOption(PANTS, QRect(0, 0, 16, 32), QPoint(0, 0));
         break;
     case HATS:
-        createOption(HATS, QRect(0, 0, 16, 20), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
+        createOption(HATS, QRect(0, 0, 16, 20), QPoint(0, 0));
         break;
     case ACCESSORIES:
-        createOption(ACCESSORIES, 
-            QRect(0, 0, 20, 20), QRect(/* up */),
-            QRect(/* left */), QRect(/* right */), QPoint(0, 0));
+        createOption(ACCESSORIES, QRect(0, 0, 20, 20), QPoint(0, 0));
         break;
     default:
         break;
@@ -96,7 +85,7 @@ CharacterAppearance CharacterOptions::getAppearance() const
     return appearance;
 }
 
-const std::vector<CroppedSprite>& CharacterOptions::getSprites(CustomType type) const
+const std::vector<CroppedSprite> CharacterOptions::getSprites(CustomType type) const
 {
     std::vector<CroppedSprite> result;
     for (const CroppedSprite& sprite : sprites) {
@@ -110,20 +99,6 @@ const std::vector<CroppedSprite>& CharacterOptions::getSprites(CustomType type) 
 QPixmap CharacterOptions::getSprite(CustomType type, int x, int y, int width, int height) const
 {
     return (getSpritesheet(type)).copy(x, y, width, height);
-}
-
-const SpriteOption& CharacterOptions::getOption(CustomType type,size_t index) const
-{
-    return getOptions(type).at(index);
-}
-
-const std::vector<SpriteOption>& CharacterOptions::getOptions(CustomType type) const
-{
-    auto it = options.find(type);
-    if (it == options.end()) {
-        throw std::runtime_error("No hay opciones para este tipo");
-    }
-    return it->second;
 }
 
 QPixmap CharacterOptions::colorizeHair(const QPixmap& hair, const QColor& color) const

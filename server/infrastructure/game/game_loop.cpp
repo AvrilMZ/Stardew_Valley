@@ -330,13 +330,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(
-				game_time, player_states, tilled_tiles,
-				std::vector<MineralTile>{});
-		// TODO: construir minerales dtos
+			std::make_shared<WorldSnapshot>(game_time,
+							player_states,
+							tilled_tiles,
+							mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -362,6 +363,21 @@ GameLoop::tilled_tiles_of(const domain::world::Map &map) const
 		}
 	}
 	return tilled_tiles;
+}
+
+std::vector<GameLoop::MineralTile>
+GameLoop::mineral_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::MineralTile> mineral_tiles;
+	for (const auto &position : map.mineral_positions()) {
+		const auto *mineral = map.mineral_at(position);
+		if (!mineral) {
+			continue;
+		}
+		mineral_tiles.push_back(
+			MineralTile{ position, mineral->mineral_id.value() });
+	}
+	return mineral_tiles;
 }
 
 void GameLoop::send_inventory_update(Player &player)

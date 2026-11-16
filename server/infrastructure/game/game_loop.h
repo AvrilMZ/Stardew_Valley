@@ -73,10 +73,13 @@ class GameLoop : public Thread {
 	tilled_tiles_of(const domain::world::Map &map) const;
 
 	/**
-	 * @brief Obtiene las piedras con mineral del mapa para el snapshot.
+	 * @brief Obtiene las piedras con mineral del mapa para el snapshot y construye,
+	 * por cada tile, un DTO Mineral Tile.
+	 * 
+	 * @return Vector de DTOs MineralTile para enviar por snapshot.
 	 */
-	std::vector<domain::mining::MineralNode>
-	minerals_of(const domain::world::Map &map) const;
+	std::vector<MineralTile>
+	mineral_tiles_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el

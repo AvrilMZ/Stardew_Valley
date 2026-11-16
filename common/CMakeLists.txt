@@ -13,6 +13,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_create_match.cpp
         protocol/client/message/lobby/msg_join_match.cpp
         protocol/client/message/lobby/msg_login.cpp
+        protocol/client/message/lobby/msg_resume_match.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
@@ -61,6 +62,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_create_match.h
         protocol/client/message/lobby/msg_join_match.h
         protocol/client/message/lobby/msg_login.h
+        protocol/client/message/lobby/msg_resume_match.h
         protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/lobby/msg_login_result.h
         protocol/server/message/message.h

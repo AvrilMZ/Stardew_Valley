@@ -17,8 +17,10 @@ void InteractionHandlers::handle_interact(
 	application::day::DayService &day_service, domain::world::World &world,
 	application::market::MarketService &market,
 	infrastructure::net::ClientsMonitor &monitor,
-	application::farming::FarmService *farm,
-	application::mining::MiningService *mining,
+	const application::farming::FarmService *farm,
+	const application::mining::MiningService *mining,
+	application::dungeon::DungeonChestService *chests,
+	application::enemy::CombatService *combat,
 	const application::ClientRequest &request)
 {
 	const auto *interact =
@@ -43,10 +45,23 @@ void InteractionHandlers::handle_interact(
 		return;
 	}
 
-	// El riego, la cosecha y la minería reutilizan INTERACT; se atienden
-	// en este único handler para no pisar el registro del opcode con el
-	// de la cama.
 	const math::Coordinate &clicked = interact->get_coordinate();
+
+	if (chests != nullptr) {
+		const domain::decoration::DungeonChestOpenResult result =
+			chests->open_at(request.player_id, clicked);
+		if (result.handled) {
+			return;
+		}
+	}
+
+	if (combat != nullptr) {
+		const application::enemy::CombatResult result =
+			combat->player_attack(request.player_id, clicked);
+		if (result.handled) {
+			return;
+		}
+	}
 
 	if (mining != nullptr) {
 		const application::mining::MiningResult result =
@@ -153,14 +168,16 @@ void InteractionHandlers::register_handlers(
 	domain::world::World &world, application::market::MarketService &market,
 	infrastructure::net::ClientsMonitor &monitor,
 	application::farming::FarmService *farm,
-	application::mining::MiningService *mining)
+	application::mining::MiningService *mining,
+	application::dungeon::DungeonChestService *chests,
+	application::enemy::CombatService *combat)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service, &world, &market, &monitor, farm,
-		 mining](const application::ClientRequest &request) {
+		[&day_service, &world, &market, &monitor, farm, mining, chests,
+		 combat](const application::ClientRequest &request) {
 			handle_interact(day_service, world, market, monitor,
-					farm, mining, request);
+					farm, mining, chests, combat, request);
 		});
 }
 

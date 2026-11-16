@@ -95,6 +95,11 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
 	, mining_service_(players_, items, world_, config)
+	, enemy_service_(players_, world_, config)
+	, combat_service_(players_, items, world_, enemy_service_, config)
+	, dungeon_chest_service_(players_, world_, enemy_service_, config)
+	, dungeon_service_(mining_service_, enemy_service_,
+			   dungeon_chest_service_)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -112,13 +117,16 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
 					       &farm_service_,
-					       &mining_service_);
+					       &mining_service_,
+					       &dungeon_chest_service_,
+					       &combat_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
-		mining_service_.advance_day();
+		dungeon_service_.advance_day();
+		combat_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -143,6 +151,11 @@ void GameLoop::run()
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		enemy_service_.update(frame_time_ *
+				      static_cast<double>(elapsed_frames));
+		// Los eventos de ataque todavía no se envían a los clientes.
+		(void)combat_service_.update(frame_time_ *
+					     static_cast<double>(elapsed_frames));
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -171,9 +184,9 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 	return market_service_;
 }
 
-void GameLoop::spawn_initial_minerals() const
+void GameLoop::spawn_initial_dungeon()
 {
-	mining_service_.spawn_minerals();
+	dungeon_service_.spawn_initial();
 }
 
 void GameLoop::process_requests()
@@ -330,11 +343,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(
-				game_time, player_states, tilled_tiles);
+			std::make_shared<WorldSnapshot>(game_time,
+							player_states,
+							tilled_tiles,
+							mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -360,6 +376,21 @@ GameLoop::tilled_tiles_of(const domain::world::Map &map) const
 		}
 	}
 	return tilled_tiles;
+}
+
+std::vector<GameLoop::MineralTile>
+GameLoop::mineral_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::MineralTile> mineral_tiles;
+	for (const auto &position : map.mineral_positions()) {
+		const auto *mineral = map.mineral_at(position);
+		if (!mineral) {
+			continue;
+		}
+		mineral_tiles.push_back(
+			MineralTile{ position, mineral->mineral_id.value() });
+	}
+	return mineral_tiles;
 }
 
 void GameLoop::send_inventory_update(Player &player)

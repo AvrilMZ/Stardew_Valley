@@ -85,15 +85,39 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(skeleton.health, 50);
 	EXPECT_EQ(skeleton.damage, 5);
 	EXPECT_DOUBLE_EQ(skeleton.speed_multiplier, 1.0);
+	EXPECT_EQ(skeleton.spawn_weight, 50);
+	EXPECT_EQ(skeleton.min_group, 1);
+	EXPECT_EQ(skeleton.max_group, 1);
+	EXPECT_DOUBLE_EQ(skeleton.revive_seconds, 8.0);
+
+	const auto orc = config.enemies.at("orc");
+	EXPECT_EQ(orc.min_group, 3);
+	EXPECT_EQ(orc.max_group, 6);
+	EXPECT_DOUBLE_EQ(orc.drop_chance, 0.20);
+	EXPECT_EQ(orc.gold_reward, 10);
 
 	const auto vampire = config.enemies.at("vampire_female");
 	EXPECT_EQ(vampire.health, 80);
 	EXPECT_EQ(vampire.damage, 8);
 	EXPECT_DOUBLE_EQ(vampire.speed_multiplier, 1.5);
 
+	EXPECT_DOUBLE_EQ(config.enemy_ai.move_speed_tiles_per_second, 2.0);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.aggro_radius, 6.0);
+	EXPECT_EQ(config.enemy_ai.groups_per_zone, 1U);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_cooldown_seconds, 1.2);
+
+	EXPECT_DOUBLE_EQ(config.combat.player_attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.dungeon.chests.spawn_chance, 0.35);
+	EXPECT_EQ(config.dungeon.chests.max_per_map, 1U);
+	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
+	EXPECT_EQ(config.dungeon.chests.gold_max, 80);
+	EXPECT_DOUBLE_EQ(config.dungeon.chests.interaction_radius, 2.0);
+
 	EXPECT_EQ(config.skull.health, 99999);
 	EXPECT_EQ(config.skull.damage_flame_green, 10);
 	EXPECT_DOUBLE_EQ(config.skull.speed_flame_green, 0.5);
+	EXPECT_EQ(config.skull.spawn_weight, 5);
 
 	const auto spikes = config.traps.at("spikes");
 	EXPECT_EQ(spikes.damage, 8);
@@ -124,7 +148,13 @@ TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
 	EXPECT_EQ(config.player.weapon_damage, 10);
 	EXPECT_DOUBLE_EQ(config.player.move_speed_tiles_per_second, 4.0);
 	EXPECT_TRUE(config.prices.materials.empty());
-	EXPECT_TRUE(config.enemies.empty());
+	EXPECT_FALSE(config.enemies.empty());
+	EXPECT_EQ(config.enemies.at("skeleton").health, 50);
+	EXPECT_EQ(config.enemies.at("orc").min_group, 3);
+	EXPECT_EQ(config.enemy_ai.aggro_radius, 6.0);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.combat.player_attack_radius, 1.5);
+	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
 }
 
 // Comprueba que se rechace un rango de oro inicial inválido en la configuración.

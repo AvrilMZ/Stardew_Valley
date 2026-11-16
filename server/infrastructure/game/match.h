@@ -66,6 +66,12 @@ class Match {
 	 * @brief Devuelve el id de un miembro existente de la partida.
 	 */
 	core::PlayerId member_id(const std::string &username) const;
+
+	/**
+	 * @brief Devuelve la customización de un miembro existente de la partida.
+	 */
+	Customization::Character
+	member_character(const std::string &username) const;
 };
 
 } // namespace infrastructure::game

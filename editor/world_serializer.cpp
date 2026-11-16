@@ -34,15 +34,16 @@ int assetIdFromPath(const QString &path)
 		{ "NPC_Marnie.png", MapSheet::NPC_MARNIE },
 		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
 		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
+		{ "Environment-Grass.png", MapSheet::GRASS },
+		{ "Dungeon_Tileset.png", MapSheet::DUNGEON },
 	};
 
 	const std::string value = path.toStdString();
-	const std::string file =
-		value.substr(value.find_last_of('/') + 1);
+	const std::string file = value.substr(value.find_last_of('/') + 1);
 	const auto found = files.find(file);
 	if (found == files.end()) {
-		throw std::runtime_error(
-			"No se pudo asignar un ID al asset " + file);
+		throw std::runtime_error("No se pudo asignar un ID al asset " +
+					 file);
 	}
 	return static_cast<int>(found->second);
 }
@@ -284,12 +285,12 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
 			    { "sprite_width", tile.spriteWidth },
-			    { "sprite_height", tile.spriteHeight }, 
+			    { "sprite_height", tile.spriteHeight },
 			    { "walkable", tile.properties.walkable },
 			    { "tillable", tile.properties.tillable },
 			    { "plantable", tile.properties.plantable },
 			    { "interactable", tile.properties.interactable },
-				{ "collision", collisionToToml(tile.collision)}};
+			    { "collision", collisionToToml(tile.collision) } };
 }
 
 Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
@@ -308,14 +309,6 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	tile.spriteY = *y;
 	tile.spriteWidth = width.value_or(16);
 	tile.spriteHeight = height.value_or(16);
-	const auto walkable = data["walkable"].value<bool>();
-	const auto tillable = data["tillable"].value<bool>();
-	const auto plantable = data["plantable"].value<bool>();
-	const auto interactable = data["interactable"].value<bool>();
-	if (!walkable || !tillable || !plantable || !interactable) {
-		throw std::runtime_error("Faltan propiedades lógicas del tile");
-	}
-	tile.properties = { *walkable, *tillable, *plantable, *interactable };
 	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
@@ -325,16 +318,27 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	}
 	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
+	const TileOption *option = sheet.findTile(tile);
+	if (option != nullptr) {
+		tile.properties = option->tile.properties;
+	} else if (tile.assetPath.isEmpty()) {
+		tile.properties = TileProperties{};
+	} else {
+		throw std::runtime_error(
+			"Tile desconocido en la hoja de sprites (" +
+			*assetPath + " " + std::to_string(tile.spriteX) + "," +
+			std::to_string(tile.spriteY) + ")");
+	}
+
 	auto collisionData = data["collision"].as_table();
 	if (collisionData) {
 		tile.collision = collisionFromToml(*collisionData);
 	}
-	const TileOption *option = sheet.findTile(tile);
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
-	tile.properties.walkable =
-		tile.properties.walkable && !tile.collision.isSolid;
+	tile.properties.walkable = tile.properties.walkable &&
+				   !tile.collision.isSolid;
 	return tile;
 }
 
@@ -424,6 +428,9 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 	}
 	map.clearPortals();
 	map.clearSpawnZones();
+	map.clearEntities();
+	map.clearOverlays();
+	map.clearWalls();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {

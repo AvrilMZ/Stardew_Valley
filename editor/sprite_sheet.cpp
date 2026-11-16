@@ -61,9 +61,8 @@ void SpriteSheet::preloadTerrain(MapType type)
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 0, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Agua", type, TileCategory::Ground },
-		   asset_water, TileLayer::Ground,
-		   { 0, 160, TILE_SIZE, TILE_SIZE },
+	createTile({ "Agua", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 0, 160, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
 	QString asset_grass = AssetPaths::Farm::Environment::Grass;
@@ -129,34 +128,34 @@ void SpriteSheet::preloadFarm()
 	QString asset_fence = AssetPaths::Farm::Environment::Fence;
 	createTile({ "Cerca esquina superior izquierda", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 0, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina superior derecha", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 32, 0, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca conectada horizontal", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 16, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca conectada vertical", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 16, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina inferior izquierda", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina inferior derecha", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 32, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca desconectada", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 16, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 

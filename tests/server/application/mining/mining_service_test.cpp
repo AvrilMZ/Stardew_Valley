@@ -15,6 +15,7 @@
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -74,10 +75,10 @@ ItemRegistry make_items()
 	} };
 }
 
-GameConfig make_config(
-	const std::vector<std::pair<std::string, GameConfig::MineralStats>>
-		&minerals,
-	const std::uint32_t max_nodes = 4)
+GameConfig
+make_config(const std::vector<std::pair<std::string, GameConfig::MineralStats> >
+		    &minerals,
+	    const std::uint32_t max_nodes = 4)
 {
 	GameConfig config;
 	config.mining.action_radius = 2.5;
@@ -107,9 +108,9 @@ GameConfig::MineralStats mineral(const std::int32_t weight,
 
 std::unique_ptr<Map> make_cavern(const int level = 1, const int size = 6)
 {
-	auto map = std::make_unique<Map>(CAVERN_ID, "Cavern Level " +
-							 std::to_string(level),
-					 size, size, MapType::Cavern, level);
+	auto map = std::make_unique<Map>(
+		CAVERN_ID, "Cavern Level " + std::to_string(level), size, size,
+		MapType::Cavern, level);
 	for (int y = 0; y < size; ++y) {
 		for (int x = 0; x < size; ++x) {
 			Tile tile{};
@@ -142,9 +143,10 @@ class MiningFixture {
 		, inventory(players, items)
 		, service(players, items, world, &building_config)
 	{
-		player = &players.add(PLAYER_ID, "Player");
-		player->set_position(domain::world::MapPosition{
-			CAVERN_ID, { 2, 2 } });
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
+		player->set_position(
+			domain::world::MapPosition{ CAVERN_ID, { 2, 2 } });
 		world.add_map(make_cavern(cavern_level));
 	}
 
@@ -166,8 +168,7 @@ class MiningFixture {
 // Comprueba que los minerales se generen dentro de la zona declarada.
 TEST(MiningServiceTest, SpawnsMineralsInsideTheMineralZone)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 
 	fixture.service.spawn_minerals();
@@ -188,11 +189,9 @@ TEST(MiningServiceTest, SpawnsMineralsInsideTheMineralZone)
 // Comprueba que sin el pico equipado la acción de minar no se dispare.
 TEST(MiningServiceTest, RequiresThePickaxeToBeSelected)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
-	ASSERT_TRUE(
-		fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
+	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
 	give_selected(fixture.inventory, SHOVEL);
 
 	const MiningResult result =
@@ -207,11 +206,9 @@ TEST(MiningServiceTest, RequiresThePickaxeToBeSelected)
 // el material al inventario.
 TEST(MiningServiceTest, CoalIsObtainedAfterOneHit)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
-	ASSERT_TRUE(
-		fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
+	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
 	give_selected(fixture.inventory, PICKAXE);
 
 	const MiningResult result =
@@ -257,8 +254,8 @@ TEST(MiningServiceTest, LapisRequiresSeveralHits)
 // Comprueba que la probabilidad de rotura del lapislázuli descarte el material.
 TEST(MiningServiceTest, LapisCanBreakWithoutObtainingTheMaterial)
 {
-	const GameConfig config = make_config(
-		{ { LAPIS.value(), mineral(100, 1, 1.0) } });
+	const GameConfig config =
+		make_config({ { LAPIS.value(), mineral(100, 1, 1.0) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 1 }));
 	give_selected(fixture.inventory, PICKAXE);
@@ -277,8 +274,8 @@ TEST(MiningServiceTest, LapisCanBreakWithoutObtainingTheMaterial)
 // que el jugador obtenga el material.
 TEST(MiningServiceTest, SilverCanTriggerAnOrcHerd)
 {
-	const GameConfig config = make_config(
-		{ { SILVER.value(), mineral(100, 1, 0.0, 1.0) } });
+	const GameConfig config =
+		make_config({ { SILVER.value(), mineral(100, 1, 0.0, 1.0) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { SILVER, 1 }));
 	give_selected(fixture.inventory, PICKAXE);
@@ -314,8 +311,7 @@ TEST(MiningServiceTest, GoldOnlySpawnsFromTheFifthCavernLevel)
 // Comprueba que un click fuera del radio de acción no golpee la piedra.
 TEST(MiningServiceTest, RejectsClicksOutsideTheActionRadius)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 0, 0 }, { COAL, 1 }));
 	give_selected(fixture.inventory, PICKAXE);
@@ -331,8 +327,7 @@ TEST(MiningServiceTest, RejectsClicksOutsideTheActionRadius)
 // Comprueba que el click sobre un tile sin piedra no realice ninguna acción.
 TEST(MiningServiceTest, DoesNothingOnATileWithoutAMineral)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	give_selected(fixture.inventory, PICKAXE);
 
@@ -346,8 +341,7 @@ TEST(MiningServiceTest, DoesNothingOnATileWithoutAMineral)
 // Comprueba que al avanzar el día se renueven las piedras consumidas.
 TEST(MiningServiceTest, RefreshesMineralsOnANewDay)
 {
-	const GameConfig config =
-		make_config({ { "coal", mineral(100, 1) } });
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	fixture.service.spawn_minerals();
 

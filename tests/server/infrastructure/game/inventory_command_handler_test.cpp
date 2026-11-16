@@ -5,7 +5,6 @@
 #include <vector>
 
 #include "common/protocol/client/message/message.h"
-#include "common/protocol/client/message/msg_use_item.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/game/command_handler.h"

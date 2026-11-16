@@ -6,6 +6,8 @@
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
 #include "server/application/day/day_service.h"
+#include "server/application/dungeon/dungeon_chest_service.h"
+#include "server/application/enemy/combat_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
 #include "server/application/mining/mining_service.h"
@@ -20,14 +22,16 @@ namespace infrastructure::game
  */
 class InteractionHandlers final {
     public:
-	static void
-	register_handlers(CommandHandler &handler,
-			  application::day::DayService &day_service,
-			  domain::world::World &world,
-			  application::market::MarketService &market,
-			  infrastructure::net::ClientsMonitor &monitor,
-			  application::farming::FarmService *farm = nullptr,
-			  application::mining::MiningService *mining = nullptr);
+	static void register_handlers(
+		CommandHandler &handler,
+		application::day::DayService &day_service,
+		domain::world::World &world,
+		application::market::MarketService &market,
+		infrastructure::net::ClientsMonitor &monitor,
+		application::farming::FarmService *farm = nullptr,
+		application::mining::MiningService *mining = nullptr,
+		application::dungeon::DungeonChestService *chests = nullptr,
+		application::enemy::CombatService *combat = nullptr);
 
     private:
 	static void
@@ -35,8 +39,10 @@ class InteractionHandlers final {
 			domain::world::World &world,
 			application::market::MarketService &market,
 			infrastructure::net::ClientsMonitor &monitor,
-			application::farming::FarmService *farm,
-			application::mining::MiningService *mining,
+			const application::farming::FarmService *farm,
+			const application::mining::MiningService *mining,
+			application::dungeon::DungeonChestService *chests,
+			application::enemy::CombatService *combat,
 			const application::ClientRequest &request);
 
 	/**

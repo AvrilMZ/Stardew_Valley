@@ -16,7 +16,7 @@
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
 
-using application::enemy::EnemyDamageResult;
+using domain::enemy::AttackOutcome;
 using application::enemy::EnemyService;
 using domain::config::GameConfig;
 using domain::enemy::Enemy;
@@ -229,10 +229,10 @@ TEST(EnemyServiceTest, SpawnsAtMostOneSkullPerRoom)
 	EXPECT_NE(skull->flame, FlameType::None);
 	EXPECT_GT(skull->damage, 0);
 
-	const EnemyDamageResult result =
+	const AttackOutcome result =
 		fixture.service.damage_enemy(skull->id, 99999);
 	EXPECT_TRUE(result.hit);
-	EXPECT_FALSE(result.killed);
+	EXPECT_FALSE(result.target_died);
 	EXPECT_TRUE(fixture.service.find(skull->id)->alive);
 }
 
@@ -289,8 +289,8 @@ TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 
 	const Enemy *enemy = fixture.enemies().front();
 	const core::EnemyId id = enemy->id;
-	const EnemyDamageResult death = fixture.service.damage_enemy(id, 999);
-	ASSERT_TRUE(death.killed);
+	const AttackOutcome death = fixture.service.damage_enemy(id, 999);
+	ASSERT_TRUE(death.target_died);
 	ASSERT_FALSE(fixture.service.find(id)->alive);
 
 	fixture.service.update(std::chrono::duration<double>{ 4.0 });
@@ -321,9 +321,9 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 	const core::EnemyId male_id = male->id;
 	const std::int32_t base_damage = male->damage;
 
-	const EnemyDamageResult result =
+	const AttackOutcome result =
 		fixture.service.damage_enemy(female->id, 999);
-	ASSERT_TRUE(result.killed);
+	ASSERT_TRUE(result.target_died);
 
 	const Enemy *frenzied = fixture.service.find(male_id);
 	ASSERT_NE(frenzied, nullptr);
@@ -348,7 +348,7 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 	const core::EnemyId male_id =
 		fixture.first_of(EnemyKind::VampireMale)->id;
 
-	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).killed);
+	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
 	ASSERT_FALSE(fixture.service.find(female_id)->alive);
 
 	// La sangre de un jugador herido cerca alcanza a la vampira muerta.
@@ -378,7 +378,7 @@ TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 	fixture.player->set_position(female->position);
 	fixture.player->take_damage(90);
 
-	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).killed);
+	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
 	EXPECT_TRUE(fixture.service.find(female_id)->alive);

@@ -8,6 +8,16 @@
 
 namespace domain::enemy
 {
+void Enemy::take_damage(const int amount)
+{
+	(void)apply_damage(amount);
+}
+
+int Enemy::get_health() const noexcept
+{
+	return health;
+}
+
 std::string_view Enemy::enemy_kind_id(const EnemyKind kind) noexcept
 {
 	switch (kind) {

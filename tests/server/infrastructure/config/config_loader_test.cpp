@@ -104,6 +104,15 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_DOUBLE_EQ(config.enemy_ai.move_speed_tiles_per_second, 2.0);
 	EXPECT_DOUBLE_EQ(config.enemy_ai.aggro_radius, 6.0);
 	EXPECT_EQ(config.enemy_ai.groups_per_zone, 1U);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_cooldown_seconds, 1.2);
+
+	EXPECT_DOUBLE_EQ(config.combat.player_attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.dungeon.chests.spawn_chance, 0.35);
+	EXPECT_EQ(config.dungeon.chests.max_per_map, 1U);
+	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
+	EXPECT_EQ(config.dungeon.chests.gold_max, 80);
+	EXPECT_DOUBLE_EQ(config.dungeon.chests.interaction_radius, 2.0);
 
 	EXPECT_EQ(config.skull.health, 99999);
 	EXPECT_EQ(config.skull.damage_flame_green, 10);
@@ -143,6 +152,9 @@ TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
 	EXPECT_EQ(config.enemies.at("skeleton").health, 50);
 	EXPECT_EQ(config.enemies.at("orc").min_group, 3);
 	EXPECT_EQ(config.enemy_ai.aggro_radius, 6.0);
+	EXPECT_DOUBLE_EQ(config.enemy_ai.attack_radius, 1.5);
+	EXPECT_DOUBLE_EQ(config.combat.player_attack_radius, 1.5);
+	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
 }
 
 // Comprueba que se rechace un rango de oro inicial inválido en la configuración.

@@ -124,6 +124,14 @@ inline constexpr SheetRect COW{ 3, 10, 22, 22 };
 inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
 } // namespace ItemIcons
 
+namespace OreRocks
+{
+inline constexpr SheetRect SILVER{ 4, 2, 26, 25 };
+inline constexpr SheetRect COAL{ 4, 34, 26, 25 };
+inline constexpr SheetRect LAPIS_LAZULI{ 4, 66, 26, 25 };
+inline constexpr SheetRect GOLD{ 4, 98, 26, 25 };
+} // namespace OreRocks
+
 namespace Cursor
 {
 inline constexpr int CELL_PX = 16;

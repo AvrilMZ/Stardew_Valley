@@ -30,6 +30,7 @@ target_sources(sv_client
         src/net/client_protocol.cpp
         src/net/client_sender.cpp
         src/net/client_receiver.cpp
+        src/net/lobby_handler.cpp
 
         src/view/entities/player_view.cpp
         src/view/entities/map_view.cpp
@@ -60,7 +61,6 @@ target_sources(sv_client
         src/model/world_state.h
         src/model/players_state.h
         src/model/map_state.h
-        src/model/map_sheet_parser.h
         src/model/inventory.h
         src/model/entities/player.h
 
@@ -91,6 +91,7 @@ target_sources(sv_client
         src/net/client_protocol.h
         src/net/client_sender.h
         src/net/client_receiver.h
+        src/net/lobby_handler.h
 
         src/view/HUD/cursor_view.h
         src/view/HUD/hotbar_view.h

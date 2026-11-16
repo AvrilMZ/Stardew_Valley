@@ -1,5 +1,6 @@
 #include "game_loop.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -52,42 +53,18 @@ Direction to_protocol_direction(const core::Direction direction)
 }
 
 /**
- * @brief Devuelve el índice del path recibido dentro del vector
- * asset_paths. Si aún no está, lo agrega al final y lo registra
- * en el map path_indexes
- * 
- * @return Posición del path dentro del vector asset_paths.
- */
-uint32_t path_index_of(const std::string &path,
-		       std::vector<std::string> &asset_paths,
-		       std::unordered_map<std::string, uint32_t> &path_indexes)
-{
-	auto it = path_indexes.find(path);
-	if (it != path_indexes.end()) {
-		// El path ya fue registrado
-		return it->second;
-	}
-	// El path no existe en el map; se lo agrega
-	uint32_t index = static_cast<uint32_t>(asset_paths.size());
-	asset_paths.push_back(path);
-	path_indexes[path] = index;
-	return index;
-}
-
-/**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
  * mapa del server.
- * 
+ *
+ * Sólo se envía el ID de la hoja y el recorte del sprite: el servidor no
+ * conoce las rutas de las imágenes.
+ *
  * @return DTO MapTile
  */
-MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord,
-		    std::vector<std::string> &asset_paths,
-		    std::unordered_map<std::string, uint32_t> &indexes)
+MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 {
-	uint32_t path_index =
-		path_index_of(tile.asset_path, asset_paths, indexes);
 	return MapTile{ coord,
-			path_index,
+			static_cast<uint32_t>(tile.asset_id),
 			static_cast<uint32_t>(tile.sprite_x),
 			static_cast<uint32_t>(tile.sprite_y),
 			static_cast<uint32_t>(tile.sprite_width),
@@ -117,6 +94,8 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
+	, mining_service_(players_, items, world_, config)
+	, enemy_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -133,12 +112,15 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
-					       &farm_service_);
+					       &farm_service_,
+					       &mining_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
+		mining_service_.advance_day();
+		enemy_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -163,6 +145,8 @@ void GameLoop::run()
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		enemy_service_.update(frame_time_ *
+				      static_cast<double>(elapsed_frames));
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -189,6 +173,16 @@ application::time::TimeEvents &GameLoop::get_time_events() noexcept
 application::market::MarketService &GameLoop::get_market_service() noexcept
 {
 	return market_service_;
+}
+
+void GameLoop::spawn_initial_minerals() const
+{
+	mining_service_.spawn_minerals();
+}
+
+void GameLoop::spawn_initial_enemies()
+{
+	enemy_service_.spawn_enemies();
 }
 
 void GameLoop::process_requests()
@@ -237,28 +231,24 @@ void GameLoop::send_map_to_new_player(Player &player)
 	uint32_t width = static_cast<uint32_t>(map->get_width());
 	uint32_t height = static_cast<uint32_t>(map->get_height());
 
-	std::vector<std::string> asset_paths;
-	std::unordered_map<std::string, uint32_t> indexes;
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
 
-	// Path assets + Tiles + Overlays
+	// Tiles + Overlays
 	for (uint32_t y = 0; y < height; y++) {
 		for (uint32_t x = 0; x < width; x++) {
 			// Tile
 			math::Coordinate coordinate(x, y);
 			const domain::world::Tile *tile =
 				map->tile_at(coordinate);
-			MapTile map_tile = to_map_tile(*tile, coordinate,
-						       asset_paths, indexes);
+			MapTile map_tile = to_map_tile(*tile, coordinate);
 			tiles.push_back(map_tile);
 			// Overlay
 			const domain::world::Tile *overlay =
 				map->get_overlay_at(coordinate);
 			if (overlay) {
 				MapTile overlay_map_tile =
-					to_map_tile(*overlay, coordinate,
-						    asset_paths, indexes);
+					to_map_tile(*overlay, coordinate);
 				overlays.push_back(overlay_map_tile);
 			}
 		}
@@ -270,14 +260,13 @@ void GameLoop::send_map_to_new_player(Player &player)
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		MapTile map_tile = to_map_tile(element.tile, element.position,
-					       asset_paths, indexes);
+		MapTile map_tile = to_map_tile(element.tile, element.position);
 		elements.push_back(map_tile);
 	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),
-			std::make_shared<MapLayout>(asset_paths, width, height,
-						    tiles, overlays, elements));
+			std::make_shared<MapLayout>(width, height, tiles,
+						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
 }
 
@@ -350,11 +339,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(
-				game_time, player_states, tilled_tiles);
+			std::make_shared<WorldSnapshot>(game_time,
+							player_states,
+							tilled_tiles,
+							mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -380,6 +372,21 @@ GameLoop::tilled_tiles_of(const domain::world::Map &map) const
 		}
 	}
 	return tilled_tiles;
+}
+
+std::vector<GameLoop::MineralTile>
+GameLoop::mineral_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::MineralTile> mineral_tiles;
+	for (const auto &position : map.mineral_positions()) {
+		const auto *mineral = map.mineral_at(position);
+		if (!mineral) {
+			continue;
+		}
+		mineral_tiles.push_back(
+			MineralTile{ position, mineral->mineral_id.value() });
+	}
+	return mineral_tiles;
 }
 
 void GameLoop::send_inventory_update(Player &player)

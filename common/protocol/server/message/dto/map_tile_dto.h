@@ -13,7 +13,7 @@ namespace Protocol::Server::Message::DTO
 
 struct MapTile {
 	math::Coordinate coordinate;
-	uint32_t path_index;
+	uint32_t asset_id;
 	uint32_t sprite_x;
 	uint32_t sprite_y;
 	uint32_t sprite_width;
@@ -25,7 +25,7 @@ struct MapTile {
 		uint32_t y = static_cast<uint32_t>(coordinate.y);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, x);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, y);
-		Protocol::Helpers::add_uint32_to_buffer(buffer, path_index);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, asset_id);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_x);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_y);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_width);
@@ -37,12 +37,12 @@ struct MapTile {
 		uint32_t x = Protocol::Helpers::recv_uint32(skt);
 		uint32_t y = Protocol::Helpers::recv_uint32(skt);
 		math::Coordinate coordinate(x, y);
-		uint32_t path_index = Protocol::Helpers::recv_uint32(skt);
+		uint32_t asset_id = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_x = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_y = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_width = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_height = Protocol::Helpers::recv_uint32(skt);
-		return MapTile{ coordinate, path_index,	  sprite_x,
+		return MapTile{ coordinate, asset_id,	   sprite_x,
 				sprite_y,   sprite_width, sprite_height };
 	}
 

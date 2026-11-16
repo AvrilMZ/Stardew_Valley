@@ -10,9 +10,11 @@ target_sources(sv_server
 	application/farming/crop_registry.cpp
 	application/farming/farm_service.cpp
 	application/day/day_service.cpp
+	application/enemy/enemy_service.cpp
 	application/inventory/inventory_service.cpp
 	application/item/item_registry.cpp
 	application/market/market_service.cpp
+	application/mining/mining_service.cpp
 	application/player/player_initializer.cpp
 	application/player/player_manager.cpp
 	application/time/time_service.cpp
@@ -20,6 +22,7 @@ target_sources(sv_server
 	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
 	domain/decoration/placeable_registry.cpp
+	domain/enemy/enemy.cpp
 	domain/farming/crop.cpp
 	domain/farming/quality_utils.cpp
 	domain/inventory/inventory.cpp
@@ -60,9 +63,11 @@ target_sources(sv_server
 	application/farming/crop_registry.h
 	application/farming/farm_service.h
 	application/day/day_service.h
+	application/enemy/enemy_service.h
 	application/inventory/inventory_service.h
 	application/item/item_registry.h
 	application/market/market_service.h
+	application/mining/mining_service.h
 	application/player/player_initializer.h
 	application/player/player_manager.h
 	application/ports/i_player_manager.h
@@ -75,6 +80,7 @@ target_sources(sv_server
 	domain/inventory/inventory_slot.h
 	domain/item/item.h
 	domain/market/vendor.h
+	domain/mining/mineral_node.h
 	domain/player/movement_state.h
 	domain/player/player.h
 	domain/time/game_clock.h
@@ -83,13 +89,14 @@ target_sources(sv_server
 	domain/decoration/chest.h
 	domain/decoration/placeable.h
 	domain/decoration/placeable_registry.h
+	domain/enemy/enemy.h
 	domain/farming/crop.h
 	domain/farming/quality_utils.h
 	domain/world/map.h
 	domain/world/map_element.h
 	domain/world/map_position.h
+	domain/world/spawn_zone.h
 	domain/world/tile.h
-	domain/world/tile_properties.h
 	domain/world/world.h
 	infrastructure/game/command_handler.h
 	infrastructure/game/command_handlers/day_handlers.h

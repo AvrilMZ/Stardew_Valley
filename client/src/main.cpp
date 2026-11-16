@@ -19,17 +19,16 @@ int main(int argc, char *argv[])
 	}
 
 	QApplication app(argc, argv);
-	LobbyWindow lobby;
-	lobby.show();
-	app.exec();
-	LobbyAction action = lobby.getSelectedAction();
-	if (action == LobbyAction::NONE) {
-		return 0;
-	}
 
 	try {
-		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX],
-			      action, lobby.getUsername());
+		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX]);
+
+		LobbyWindow lobby(client.get_lobby_handler());
+		lobby.show();
+		app.exec();
+		if (!lobby.entered_match()) {
+			return 0;
+		}
 		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;

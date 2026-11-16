@@ -13,6 +13,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
@@ -20,9 +21,11 @@
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/enemy/enemy_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
+#include "server/application/mining/mining_service.h"
 #include "server/application/ports/i_player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
@@ -34,6 +37,7 @@ namespace infrastructure::game
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	core::MatchId match_id_;
@@ -45,6 +49,8 @@ class GameLoop : public Thread {
 	application::ports::IPlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
+	application::mining::MiningService mining_service_;
+	application::enemy::EnemyService enemy_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
@@ -67,6 +73,15 @@ class GameLoop : public Thread {
 	 */
 	std::vector<TilledTile>
 	tilled_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene las piedras con mineral del mapa para el snapshot y construye,
+	 * por cada tile, un DTO Mineral Tile.
+	 * 
+	 * @return Vector de DTOs MineralTile para enviar por snapshot.
+	 */
+	std::vector<MineralTile>
+	mineral_tiles_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
@@ -170,6 +185,22 @@ class GameLoop : public Thread {
 	 * @return Referencia al servicio que resuelve compras y ventas.
 	 */
 	application::market::MarketService &get_market_service() noexcept;
+
+	/**
+	 * @brief Genera los minerales iniciales de las cavernas.
+	 *
+	 * Debe llamarse después de cargar el mundo, porque las zonas de spawn
+	 * solo existen una vez leído el mapa.
+	 */
+	void spawn_initial_minerals() const;
+
+	/**
+	 * @brief Genera los enemigos iniciales de las cavernas.
+	 *
+	 * Debe llamarse después de cargar el mundo y de generar los minerales,
+	 * para no colocar enemigos sobre piedras.
+	 */
+	void spawn_initial_enemies();
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

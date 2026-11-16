@@ -11,7 +11,6 @@ visualId = 1
 walkable = true
 tillable = true
 plantable = true
-water = false
 interactable = false
 
 [[tiles]]
@@ -20,7 +19,6 @@ visualId = 2
 walkable = true
 tillable = true
 plantable = true
-water = false
 interactable = false
 
 [[tiles]]
@@ -29,7 +27,6 @@ visualId = 3
 walkable = true
 tillable = false
 plantable = true
-water = false
 interactable = false
 
 [[tiles]]
@@ -38,7 +35,6 @@ visualId = 4
 walkable = false
 tillable = false
 plantable = false
-water = true
 interactable = false
 
 [[tiles]]
@@ -47,7 +43,6 @@ visualId = 5
 walkable = false
 tillable = false
 plantable = false
-water = false
 interactable = false
 
 [[tiles]]
@@ -56,7 +51,6 @@ visualId = 6
 walkable = false
 tillable = false
 plantable = false
-water = false
 interactable = false
 
 [[tiles]]
@@ -65,7 +59,6 @@ visualId = 7
 walkable = true
 tillable = false
 plantable = false
-water = false
 interactable = false
 
 [[tiles]]
@@ -74,7 +67,6 @@ visualId = 8
 walkable = true
 tillable = false
 plantable = false
-water = false
 interactable = false
 
 [[tiles]]
@@ -92,7 +84,6 @@ visualId = 10
 walkable = true
 tillable = false
 plantable = false
-water = false
 interactable = false
 
 [[tiles]]
@@ -101,7 +92,6 @@ visualId = 20
 walkable = false
 tillable = false
 plantable = false
-water = false
 interactable = true
 
 [[tiles]]
@@ -119,5 +109,4 @@ visualId = 22
 walkable = false
 tillable = false
 plantable = false
-water = false
 interactable = true

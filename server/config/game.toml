@@ -124,24 +124,80 @@ buy = 100
 sell = 50
 
 
+# ─── Minería ────────────────────────────────────────────────
+[mining]
+action_radius = 2.5
+# Probabilidad de que aparezca un mineral.
+spawn_density = 0.08
+# Tope de piedras por zona, por nivel de caverna.
+max_nodes_per_zone = 8
+
+[mining.minerals.coal]
+spawn_weight = 60
+hits = 1
+break_chance = 0.0
+orc_herd_chance = 0.0
+min_cavern_level = 0
+
+[mining.minerals.lapis_lazuli]
+spawn_weight = 25
+hits = 2
+break_chance = 0.15
+orc_herd_chance = 0.0
+min_cavern_level = 0
+
+[mining.minerals.silver]
+spawn_weight = 12
+hits = 3
+break_chance = 0.0
+orc_herd_chance = 0.10
+min_cavern_level = 0
+
+[mining.minerals.gold]
+spawn_weight = 3
+hits = 4
+break_chance = 0.0
+orc_herd_chance = 0.0
+min_cavern_level = 5
+
+
 # ─── Enemigos ───────────────────────────────────────────────
 [enemies.skeleton]
 health = 50
 damage = 5
+spawn_weight = 50 # Probabilidad de spawn
+min_group = 1
+max_group = 1
+min_cavern_level = 1
+revive_seconds = 8.0
 
 [enemies.orc]
 health = 100
 damage = 10
+spawn_weight = 30
+min_group = 3
+max_group = 6
+min_cavern_level = 1
+drop_chance = 0.20
+gold_reward = 10
 
 [enemies.vampire_female]
 health = 80
 damage = 8
 speed_multiplier = 1.5
+spawn_weight = 15
+min_group = 1
+max_group = 1
+min_cavern_level = 1
 
 [enemies.vampire_male]
 health = 120
 damage = 15
 speed_multiplier = 1.0
+spawn_weight = 15
+min_group = 1
+max_group = 1
+min_cavern_level = 1
 
 # Frenesí: al morir la pareja, se multiplica la especialidad
 [enemies.frenzy]
@@ -149,11 +205,22 @@ female_speed_multiplier = 3.0
 male_damage_multiplier = 2.0
 
 [enemies.skull]
-health = 99999          # no puede morir
+health = 99999 # no puede morir
 damage_flame_blue = 5
 damage_flame_green = 10 # el doble
 speed_flame_blue = 1.0
 speed_flame_green = 0.5 # la mitad de rápida
+spawn_weight = 5
+min_cavern_level = 1
+
+# ─── IA y spawn de enemigos ─────────────────────────────────
+[enemy_ai]
+move_speed_tiles_per_second = 2.0
+aggro_radius = 6.0 # Radio de deteccion de jugadores
+groups_per_zone = 1
+blood_radius = 3.0
+blood_revive_seconds = 6.0
+grave_health_fraction = 0.20 # Porcentaje de vida para estado grave
 
 
 # ─── Trampas ────────────────────────────────────────────────

@@ -284566,6 +284566,215 @@ width = 25
     [[home_interiors.entities]]
     asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
     layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 568
+    type = 'Generic'
+    x = 8
+    y = 16
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 16
+    sprite_x = 64
+    sprite_y = 728
+    type = 'Generic'
+    x = 16
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 1
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 48
+    sprite_width = 32
+    sprite_x = 80
+    sprite_y = 640
+    type = 'Generic'
+    x = 9
+    y = 7
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 48
+    sprite_width = 48
+    sprite_x = 0
+    sprite_y = 640
+    type = 'Generic'
+    x = 11
+    y = 7
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 3
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 160
+    sprite_y = 688
+    type = 'Generic'
+    x = 8
+    y = 16
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 40
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 568
+    type = 'Generic'
+    x = 5
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 48
+    sprite_y = 688
+    type = 'Generic'
+    x = 6
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 128
+    sprite_y = 688
+    type = 'Generic'
+    x = 14
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 48
+    sprite_x = 0
+    sprite_y = 256
+    type = 'Generic'
+    x = 8
+    y = 13
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 3
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 32
+    sprite_width = 16
+    sprite_x = 0
+    sprite_y = 0
+    type = 'Generic'
+    x = 7
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 1
+        footprint_w = 1
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'BASE'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
+    sprite_height = 56
+    sprite_width = 32
+    sprite_x = 0
+    sprite_y = 1032
+    type = 'Bed'
+    x = 18
+    y = 8
+
+        [home_interiors.entities.collision]
+        footprint_h = 2
+        footprint_w = 2
+        is_solid = true
+        offset_x = 0
+        offset_y = 0
+        type = 'TOP'
+
+    [[home_interiors.entities]]
+    asset_path = ':/assets/assets/Farm/Environment/Tilesets_Furniture.png'
+    layer = 'Entity'
     sprite_height = 56
     sprite_width = 32
     sprite_x = 0

@@ -7,6 +7,10 @@
 namespace infrastructure::game
 {
 
+/**
+ * @brief Almacena la información de un miembro de la partida,
+ * tanto su ID dentro de la partida como su nombre y apariencia.
+ */
 struct MatchMember {
 	core::PlayerId id;
 	Customization::Character character;

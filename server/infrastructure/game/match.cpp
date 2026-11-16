@@ -105,6 +105,12 @@ core::PlayerId Match::member_id(const std::string &username) const
 	return members.at(username).id;
 }
 
+Customization::Character
+Match::member_character(const std::string &username) const
+{
+	return members.at(username).character;
+}
+
 void Match::start()
 {
 	loop.start();

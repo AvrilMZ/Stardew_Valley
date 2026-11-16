@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "client/src/net/client_protocol.h"
 #include "common/customization/character.h"
@@ -44,6 +45,10 @@ class LobbyHandler {
 
 	JoinMatchStatus join(const std::string &code,
 			     const Customization::Character &character);
+
+	std::vector<MatchSummary> list();
+
+	JoinMatchStatus resume(const std::string &match_id);
 
 	LobbyHandler(const LobbyHandler &) = delete;
 	LobbyHandler &operator=(const LobbyHandler &) = delete;

@@ -34,13 +34,14 @@ FarmService::FarmService(ports::IPlayerManager &players,
 	if (config != nullptr) {
 		crop_prices_ = config->prices.crops;
 		quality_multipliers_ = config->quality_multipliers;
+		action_energy_cost_ = config->player.action_energy_cost;
 	}
 }
 
 bool FarmService::till(const core::PlayerId player_id,
 		       const math::Coordinate &target) const
 {
-	const domain::player::Player *player = players_.find(player_id);
+	domain::player::Player *player = players_.find(player_id);
 	const domain::item::Item *item = player == nullptr
 		? nullptr
 		: selected_item(*player);
@@ -66,17 +67,29 @@ ToolUseResult FarmService::use_selected_tool(
 	const domain::item::Item *item = selected_item(*player);
 	if (is_tool(item, SHOVEL_TOOL_KIND) || is_tool(item, HOE_TOOL_KIND)) {
 		result.handled = true;
+		if (!player->perform_action(action_energy_cost_)) {
+			result.success = false;
+			return result;
+		}
 		result.success = till_at(*player, target);
 		return result;
 	}
 	if (is_tool(item, WATERING_CAN_TOOL_KIND)) {
 		result.handled = true;
+		if (!player->perform_action(action_energy_cost_)) {
+			result.success = false;
+			return result;
+		}
 		result.success = water_at(*player, target);
 		return result;
 	}
 	if (item != nullptr &&
 	    item->category == domain::item::ItemCategory::Seed) {
 		result.handled = true;
+		if (!player->perform_action(action_energy_cost_)) {
+			result.success = false;
+			return result;
+		}
 		result.success = plant_at(*player, target);
 		return result;
 	}

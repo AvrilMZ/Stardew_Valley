@@ -134,7 +134,7 @@ class MarketService final {
 	 * Si el jugador ya está en el listado, se actualiza el id del vendedor
 	 * asociado. Caso contrario, se agrega una nueva entrada al diccionario.
 	 */
-	void start_talking(const core::PlayerId player_id,
+	bool start_talking(const core::PlayerId player_id,
 			   const std::string_view &vendor_id);
 
 	/**
@@ -154,6 +154,7 @@ class MarketService final {
 	};
 
 	ports::IPlayerManager &players_;
+	int action_energy_cost_{ 5 };
 	const item::ItemRegistry &items_;
 	std::vector<domain::market::Vendor> vendors_;
 	std::unordered_map<core::PlayerId, std::string> trade_connections_;

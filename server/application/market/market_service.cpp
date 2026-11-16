@@ -16,6 +16,7 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_element.h"
 #include "server/domain/world/world.h"
+#include "server/domain/player/player.h"
 
 namespace application::market
 {
@@ -38,6 +39,7 @@ MarketService::MarketService(ports::IPlayerManager &players,
 	prices_ = config->prices;
 	quality_multipliers_ = config->quality_multipliers;
 	catalog_size_ = config->market.robin_catalog_size;
+	action_energy_cost_ = config->player.action_energy_cost;
 }
 
 void MarketService::set_day(const std::uint32_t day) noexcept
@@ -266,10 +268,15 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 	};
 }
 
-void MarketService::start_talking(const core::PlayerId player_id,
+bool MarketService::start_talking(const core::PlayerId player_id,
 				  const std::string_view &vendor_id)
 {
+	domain::player::Player *player = players_.find(player_id);
+	if (player != nullptr && !player->perform_action(action_energy_cost_)) {
+		return false;
+	}
 	trade_connections_[player_id] = vendor_id;
+	return true;
 }
 
 std::optional<std::string>

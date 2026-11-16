@@ -99,6 +99,7 @@ class CombatService final {
 	domain::config::GameConfig::Combat combat_;
 	domain::config::GameConfig::EnemyAI ai_;
 	std::int32_t weapon_damage_{ 10 };
+	int action_energy_cost_{ 5 };
 	std::unordered_map<core::EnemyId, double> attack_cooldowns_;
 
 	[[nodiscard]] const domain::item::Item *

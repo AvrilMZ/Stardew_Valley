@@ -41,7 +41,12 @@ CombatService::CombatService(ports::IPlayerManager &players,
 		  config != nullptr ?
 			  config->player.weapon_damage :
 			  domain::config::GameConfig{}.player.weapon_damage)
+	, action_energy_cost_(
+		  config != nullptr ? config->player.action_energy_cost : 5)
 {
+	if (action_energy_cost_ <= 0) {
+		action_energy_cost_ = 5;
+	}
 }
 
 CombatResult CombatService::player_attack(const core::PlayerId player_id,
@@ -55,6 +60,10 @@ CombatResult CombatService::player_attack(const core::PlayerId player_id,
 	}
 
 	if (!is_sword(selected_item(*player))) {
+		return result;
+	}
+
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 

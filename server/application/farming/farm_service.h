@@ -161,6 +161,7 @@ class FarmService final {
 	const CropRegistry *crops_{ nullptr };
 	domain::config::PriceTable crop_prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
+	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 
 	/**

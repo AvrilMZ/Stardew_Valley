@@ -6,6 +6,7 @@
 
 #include "common/protocol/client/message/msg_interact.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "server/domain/player/player.h"
 
 const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
 const float CLICK_RADIUS = 1.0f; // TODO: mover constante al toml
@@ -146,7 +147,9 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (is_near(player_position, *vendor_position)) {
-			market.start_talking(player_id, vendor.id);
+			if (!market.start_talking(player_id, vendor.id)) {
+				return true;
+			}
 			std::ostringstream text;
 			text << "¡Hola! Estos son los comandos que reconozco:"
 			     << "\n/consultar_catalogo"

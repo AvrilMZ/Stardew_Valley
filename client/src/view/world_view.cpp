@@ -31,6 +31,7 @@ WorldView::WorldView(const WindowConfig &config)
 		      config.height)
 	, status_view(renderer, hud_catalog, config.width)
 	, vitals_view(renderer, hud_catalog, config.width, config.height)
+	, chat_view(renderer, hud_catalog, config.height)
 	, crop_view(renderer, crop_catalog)
 	, mineral_view(mineral_catalog)
 {
@@ -58,6 +59,7 @@ void WorldView::update_screen_size()
 	hotbar_view.set_screen_size(size.x, size.y);
 	status_view.set_screen_width(size.x);
 	vitals_view.set_screen_size(size.x, size.y);
+	chat_view.set_screen_size(size.x, size.y);
 }
 
 void WorldView::set_map(const MapState &map)
@@ -106,6 +108,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	hotbar_view.draw(state.inventory());
 	status_view.draw(state.get_game_time(), state.get_stats());
 	vitals_view.draw(state.get_stats());
+	chat_view.draw(state.chat());
 
 	renderer.Present();
 }

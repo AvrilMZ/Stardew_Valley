@@ -15,6 +15,7 @@
 #include "catalogs/crop_catalog.h"
 #include "catalogs/mineral_catalog.h"
 
+#include "HUD/chat_view.h"
 #include "HUD/cursor_view.h"
 #include "HUD/hotbar_view.h"
 #include "HUD/status_view.h"
@@ -50,6 +51,7 @@ class WorldView {
 	HotbarView hotbar_view;
 	StatusView status_view;
 	VitalsView vitals_view;
+	ChatView chat_view;
 	CropView crop_view;
 	MineralView mineral_view;
 

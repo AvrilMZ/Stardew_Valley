@@ -8,6 +8,7 @@ target_sources(sv_client
         src/model/world_state.cpp
         src/model/players_state.cpp
         src/model/map_state.cpp
+        src/model/chat_state.cpp
         src/model/inventory.cpp
 
         src/model/entities/player.cpp
@@ -22,9 +23,11 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.cpp
 
         src/controller/game_controller.cpp
+        src/controller/chat/parser.cpp
         src/controller/input/movement_controller.cpp
         src/controller/input/hotbar_controller.cpp
         src/controller/input/click_controller.cpp
+        src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
         src/net/client_protocol.cpp
@@ -37,6 +40,7 @@ target_sources(sv_client
         src/view/entities/crop_view.cpp
         src/view/world_view.cpp
 
+        src/view/HUD/chat_view.cpp
         src/view/HUD/cursor_view.cpp
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/nine_slice.cpp
@@ -61,6 +65,7 @@ target_sources(sv_client
         src/model/world_state.h
         src/model/players_state.h
         src/model/map_state.h
+        src/model/chat_state.h
         src/model/inventory.h
         src/model/entities/player.h
 
@@ -83,9 +88,11 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.h
 
         src/controller/game_controller.h
+        src/controller/chat/parser.h
         src/controller/input/movement_controller.h
         src/controller/input/hotbar_controller.h
         src/controller/input/click_controller.h
+        src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 
         src/net/client_protocol.h
@@ -93,6 +100,7 @@ target_sources(sv_client
         src/net/client_receiver.h
         src/net/lobby_handler.h
 
+        src/view/HUD/chat_view.h
         src/view/HUD/cursor_view.h
         src/view/HUD/hotbar_view.h
         src/view/HUD/nine_slice.h

@@ -14,6 +14,7 @@
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
 
+#include "HUD/chat_view.h"
 #include "HUD/cursor_view.h"
 #include "HUD/hotbar_view.h"
 #include "HUD/status_view.h"
@@ -47,6 +48,7 @@ class WorldView {
 	HotbarView hotbar_view;
 	StatusView status_view;
 	VitalsView vitals_view;
+	ChatView chat_view;
 	CropView crop_view;
 
 	Uint32 window_flags(const WindowConfig &config) const;

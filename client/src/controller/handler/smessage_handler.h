@@ -28,6 +28,7 @@ class SmessageHandler {
 	void handle_player_inventory(const ServerMsg &msg);
 	void handle_player_stats(const ServerMsg &msg);
 	void handle_multiplayer_code(const ServerMsg &msg);
+	void handle_chat_update(const ServerMsg &msg);
 
 	SmessageHandler(const SmessageHandler &) = delete;
 	SmessageHandler &operator=(const SmessageHandler &) = delete;

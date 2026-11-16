@@ -61,9 +61,8 @@ void SpriteSheet::preloadTerrain(MapType type)
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 0, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Agua", type, TileCategory::Ground },
-		   asset_water, TileLayer::Ground,
-		   { 0, 160, TILE_SIZE, TILE_SIZE },
+	createTile({ "Agua", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 0, 160, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
 	QString asset_grass = AssetPaths::Farm::Environment::Grass;

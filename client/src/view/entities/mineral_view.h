@@ -13,8 +13,7 @@ class MineralView {
 
 	const MineralCatalog &catalog;
 
-	SDL2pp::Rect mineral_rect(const MineralTile &tile,
-				  const Sprite &rock) const;
+	SDL2pp::Rect mineral_rect(const MineralTile &tile) const;
 
 	MineralView(const MineralView &) = delete;
 	MineralView &operator=(const MineralView &) = delete;

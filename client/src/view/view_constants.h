@@ -242,6 +242,14 @@ namespace World
 inline constexpr int SEARCH_MARGIN_TILES = 2;
 } // namespace World
 
+namespace Mining
+{
+inline constexpr int ROCK_W_PX = Tiles::PX_PER_TILE;
+inline constexpr int ROCK_H_PX = ROCK_W_PX * SpriteSizes::OreRocks::GOLD.h /
+				 SpriteSizes::OreRocks::GOLD.w;
+inline constexpr int ROCK_OFFSET_X_PX = (Tiles::PX_PER_TILE - ROCK_W_PX) / 2;
+} // namespace Mining
+
 namespace Hotbar
 {
 inline constexpr int SLOT_PX = SpriteSizes::Hud::SLOT_PX;

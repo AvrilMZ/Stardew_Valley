@@ -9,28 +9,17 @@
 #include <optional>
 #include <string_view>
 
+#include "common/enemy_kind.h"
+#include "common/flame_type.h"
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_damageable.h"
 #include "server/domain/world/map_position.h"
 
 namespace domain::enemy
 {
-enum class EnemyKind : std::uint8_t {
-	Skeleton,
-	Orc,
-	VampireFemale,
-	VampireMale,
-	Skull,
-};
 
-/**
- * @brief Tipo de llama que puede lanzar una calavera.
- */
-enum class FlameType : std::uint8_t {
-	None,
-	Blue,
-	Green,
-};
+using ::EnemyKind;
+using ::FlameType;
 
 class Enemy : public capabilities::IDamageable {
     public:

@@ -64,3 +64,15 @@ Sprite HudCatalog::energy_bar() const
 {
 	return cut(Sheets::HUD_PANELS, Hud::ENERGY_BAR);
 }
+
+NineSlice HudCatalog::chat_history_box() const
+{
+	return NineSlice(cut(Sheets::CHAT, SpriteSizes::Chat::HISTORY_BOX),
+			 SpriteSizes::Chat::CORNER_PX);
+}
+
+NineSlice HudCatalog::chat_input_box() const
+{
+	return NineSlice(cut(Sheets::CHAT, SpriteSizes::Chat::INPUT_BOX),
+			 SpriteSizes::Chat::CORNER_PX);
+}

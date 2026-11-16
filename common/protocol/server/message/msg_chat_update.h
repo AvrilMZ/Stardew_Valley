@@ -24,6 +24,9 @@ class ChatUpdate : public MessageBase {
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<ChatUpdate> deserialize(Socket &skt);
+
+	const std::string &get_sender_name() const;
+	const std::string &get_text() const;
 };
 
 } // namespace Protocol::Server::Message

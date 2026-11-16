@@ -47,6 +47,20 @@ struct PlayerNameTaken : public std::runtime_error {
 	}
 };
 
+struct NotMember : public std::runtime_error {
+	NotMember()
+		: std::runtime_error("You are not a member of this match.")
+	{
+	}
+};
+
+struct AlreadyMember : public std::runtime_error {
+	AlreadyMember()
+		: std::runtime_error("You are already a member of this match.")
+	{
+	}
+};
+
 class MatchesMonitor {
     private:
 	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
@@ -111,17 +125,37 @@ class MatchesMonitor {
      * @return Devuelve los recursos necesarios para comunicarse con
      * la partida a la que se unió. Si la acción no pudo efectuarse,
 	 * los recursos se devuelven en nullptr.
+	 * 
+	 * @throws
+	 * - MatchNotFound si no se encuentra la partida con ID recibido.
+	 * - MatchFull si la partida alcanzó el máximo de jugadores.
+	 * - PlayerNameTaken si ya existo otro jugador dentro de la partida
+	 *   con el mismo nombre de personaje ingresado.
+	 * - AlreadyMember si el usuario ya es miembro de la partida.
      */
 	MatchHandle join(core::MatchId match_id, const std::string &username,
 			 const Customization::Character &character,
 			 const PlayerHandle &player_handle);
 
 	/**
-     * @brief Devuelve un listado de la información asociada a las
-     * partidas existentes y la customización del jugador que solicita
-	 * el listado.
+     * @brief Devuelve un listado de la información asociada a las partidas
+     * en las que el solicitante es miembro y la customización de su jugador.
      */
 	std::vector<MemberMatch> list(const std::string &username);
+
+	/**
+     * @brief Une al usuario solicitante a la partida elegida para
+	 * retomarla, utilizando para ello el ID de la misma.
+     * 
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió.
+	 * 
+	 * @throws
+	 * - MatchNotFound si no se encuentra la partida con ID recibido.
+	 * - NotMember si el usuario no es miembro de la partida seleccionada.
+     */
+	MatchHandle resume(core::MatchId match_id, const std::string &username,
+			   const PlayerHandle &player_handle);
 };
 
 } // namespace infrastructure::game

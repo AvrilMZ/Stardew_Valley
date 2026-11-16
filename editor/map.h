@@ -171,6 +171,21 @@ class Map {
 	void clearSpawnZones();
 
 	/*
+	* Limpiamos las entidades del mapa
+	*/
+	void clearEntities();
+
+	/*
+	* Limpiamos las capas superiores del mapa
+	*/
+	void clearOverlays();
+
+	/*
+	* Limpiamos las paredes del mapa
+	*/
+	void clearWalls();
+
+	/*
 	* Obtenemos la cantidad de cabañas dentro del mapa
 	*/
 	int getCabinCount() const;

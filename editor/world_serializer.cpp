@@ -428,6 +428,9 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 	}
 	map.clearPortals();
 	map.clearSpawnZones();
+	map.clearEntities();
+	map.clearOverlays();
+	map.clearWalls();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {

@@ -42,7 +42,7 @@ void MapState::known_change()
 
 MapSheet MapState::sheet_of(const MapTile &tile) const
 {
-	if (tile.asset_id > static_cast<uint32_t>(MapSheet::DUNGEON)) {
+	if (tile.asset_id > static_cast<uint32_t>(MapSheet::LAST)) {
 		return MapSheet::NONE;
 	}
 	return static_cast<MapSheet>(tile.asset_id);

@@ -350,7 +350,7 @@ TomlWorldLoader::parse_tile(const toml::table &table, const std::string &path,
 			    const std::string_view context) const
 {
 	constexpr int MIN_ASSET_ID = static_cast<int>(MapSheet::NONE);
-	constexpr int MAX_ASSET_ID = static_cast<int>(MapSheet::DUNGEON);
+	constexpr int MAX_ASSET_ID = static_cast<int>(MapSheet::LAST);
 
 	ParsedTile parsed;
 	parsed.coordinate = math::Coordinate{

@@ -16,6 +16,8 @@ enum class MapSheet : uint8_t {
 	NPC_MARNIE,
 	NPC_PIERRE,
 	NPC_ROBIN,
+	GRASS,
+	DUNGEON,
 };
 
 #endif // __MAP_SHEET_H__

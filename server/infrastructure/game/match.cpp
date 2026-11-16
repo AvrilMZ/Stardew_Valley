@@ -45,6 +45,7 @@ void Match::setup_world(const domain::config::GameConfig &config)
 	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
 	loader.load(world, config.game.map_path);
 	loop.spawn_initial_minerals();
+	loop.spawn_initial_enemies();
 }
 
 const MatchInfo &Match::get_info() const

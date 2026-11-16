@@ -20,6 +20,7 @@
 #include "server/application/client_request.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/enemy/enemy_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
@@ -47,6 +48,7 @@ class GameLoop : public Thread {
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
 	application::mining::MiningService mining_service_;
+	application::enemy::EnemyService enemy_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
@@ -186,6 +188,14 @@ class GameLoop : public Thread {
 	 * solo existen una vez leído el mapa.
 	 */
 	void spawn_initial_minerals() const;
+
+	/**
+	 * @brief Genera los enemigos iniciales de las cavernas.
+	 *
+	 * Debe llamarse después de cargar el mundo y de generar los minerales,
+	 * para no colocar enemigos sobre piedras.
+	 */
+	void spawn_initial_enemies();
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

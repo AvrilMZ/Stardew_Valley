@@ -15,6 +15,7 @@
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -142,7 +143,8 @@ class MiningFixture {
 		, inventory(players, items)
 		, service(players, items, world, &building_config)
 	{
-		player = &players.add(PLAYER_ID, "Player");
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
 		player->set_position(domain::world::MapPosition{
 			CAVERN_ID, { 2, 2 } });
 		world.add_map(make_cavern(cavern_level));

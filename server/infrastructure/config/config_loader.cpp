@@ -295,6 +295,21 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 						.value<double>()
 						.value_or(
 							values.speed_flame_green);
+				values.spawn_weight =
+					(*enemy)["spawn_weight"]
+						.value<std::int32_t>()
+						.value_or(values.spawn_weight);
+				values.min_cavern_level =
+					(*enemy)["min_cavern_level"]
+						.value<std::int32_t>()
+						.value_or(
+							values.min_cavern_level);
+				if (values.spawn_weight < 0 ||
+				    values.min_cavern_level < 0) {
+					throw ConfigError(
+						path +
+						": valores inválidos en 'enemies.skull'");
+				}
 				continue;
 			}
 
@@ -315,6 +330,10 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			}
 
 			domain::config::GameConfig::EnemyStats values;
+			if (const auto existing = config.enemies.find(name);
+			    existing != config.enemies.end()) {
+				values = existing->second;
+			}
 			values.health = (*enemy)["health"]
 						.value<std::int32_t>()
 						.value_or(values.health);
@@ -325,7 +344,78 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				(*enemy)["speed_multiplier"]
 					.value<double>()
 					.value_or(values.speed_multiplier);
-			config.enemies.emplace(name, values);
+			values.spawn_weight =
+				(*enemy)["spawn_weight"]
+					.value<std::int32_t>()
+					.value_or(values.spawn_weight);
+			values.min_group = (*enemy)["min_group"]
+						   .value<std::int32_t>()
+						   .value_or(values.min_group);
+			values.max_group = (*enemy)["max_group"]
+						   .value<std::int32_t>()
+						   .value_or(values.max_group);
+			values.min_cavern_level =
+				(*enemy)["min_cavern_level"]
+					.value<std::int32_t>()
+					.value_or(values.min_cavern_level);
+			values.revive_seconds =
+				(*enemy)["revive_seconds"]
+					.value<double>()
+					.value_or(values.revive_seconds);
+			values.drop_chance =
+				(*enemy)["drop_chance"].value<double>().value_or(
+					values.drop_chance);
+			values.gold_reward =
+				(*enemy)["gold_reward"]
+					.value<std::int32_t>()
+					.value_or(values.gold_reward);
+
+			if (values.health <= 0 || values.damage < 0 ||
+			    values.speed_multiplier <= 0.0 ||
+			    values.spawn_weight < 0 || values.min_group <= 0 ||
+			    values.max_group < values.min_group ||
+			    values.min_cavern_level < 0 ||
+			    values.revive_seconds < 0.0 ||
+			    values.drop_chance < 0.0 ||
+			    values.drop_chance > 1.0) {
+				throw ConfigError(
+					path +
+					": valores inválidos en 'enemies." +
+					name + "'");
+			}
+			config.enemies.insert_or_assign(name, values);
+		}
+	}
+
+	if (const toml::table *ai = root["enemy_ai"].as_table()) {
+		domain::config::GameConfig::EnemyAI &values = config.enemy_ai;
+		values.move_speed_tiles_per_second =
+			(*ai)["move_speed_tiles_per_second"]
+				.value<double>()
+				.value_or(values.move_speed_tiles_per_second);
+		values.aggro_radius =
+			(*ai)["aggro_radius"].value<double>().value_or(
+				values.aggro_radius);
+		values.groups_per_zone =
+			(*ai)["groups_per_zone"].value<std::uint32_t>().value_or(
+				values.groups_per_zone);
+		values.blood_radius =
+			(*ai)["blood_radius"].value<double>().value_or(
+				values.blood_radius);
+		values.blood_revive_seconds =
+			(*ai)["blood_revive_seconds"].value<double>().value_or(
+				values.blood_revive_seconds);
+		values.grave_health_fraction =
+			(*ai)["grave_health_fraction"].value<double>().value_or(
+				values.grave_health_fraction);
+
+		if (values.move_speed_tiles_per_second <= 0.0 ||
+		    values.aggro_radius < 0.0 || values.blood_radius < 0.0 ||
+		    values.blood_revive_seconds < 0.0 ||
+		    values.grave_health_fraction < 0.0 ||
+		    values.grave_health_fraction > 1.0) {
+			throw ConfigError(path +
+					  ": valores inválidos en 'enemy_ai'");
 		}
 	}
 

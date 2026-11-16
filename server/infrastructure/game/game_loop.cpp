@@ -95,6 +95,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
 	, mining_service_(players_, items, world_, config)
+	, enemy_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -119,6 +120,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 						   &event) {
 		market_service_.set_day(event.new_day);
 		mining_service_.advance_day();
+		enemy_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -143,6 +145,8 @@ void GameLoop::run()
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		enemy_service_.update(frame_time_ *
+				      static_cast<double>(elapsed_frames));
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -174,6 +178,11 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 void GameLoop::spawn_initial_minerals() const
 {
 	mining_service_.spawn_minerals();
+}
+
+void GameLoop::spawn_initial_enemies()
+{
+	enemy_service_.spawn_enemies();
 }
 
 void GameLoop::process_requests()

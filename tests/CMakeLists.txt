@@ -12,6 +12,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/enemy_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/market/market_service.cpp
@@ -23,6 +24,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable_registry.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/enemy/enemy.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/crop.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/quality_utils.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/inventory/inventory.cpp

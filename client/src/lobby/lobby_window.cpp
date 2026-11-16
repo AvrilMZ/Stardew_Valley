@@ -62,6 +62,8 @@ const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
 	{ JoinMatchStatus::MATCH_FULL, "La partida está llena." },
 	{ JoinMatchStatus::PLAYER_NAME_TAKEN,
 	  "Ese nombre ya está en uso en la partida." },
+	{ JoinMatchStatus::NOT_MEMBER, "No sos miembro de esta partida." },
+	{ JoinMatchStatus::ALREADY_MEMBER, "Ya sos miembro de esta partida." },
 };
 
 QString join_error_text(const JoinMatchStatus status)
@@ -255,8 +257,16 @@ void LobbyWindow::joinGame(int gameIndex)
 	const Customization::Character character{ getUsername(),
 						  TEST_APPEARANCE };
 
-	// TODO: reemplazar por el código ingresado por el usuario
-	const JoinMatchStatus status = handler.join(TEST_MATCH_CODE, character);
+	// TODO (provisorio): por ahora hay un solo botón para unirse y retomar.
+	// Se intenta retomar; si no es miembro, se une como miembro nuevo.
+	// Cuando la vista separe "Unirse a nueva partida" de "Retomar", cada botón
+	// llama a su método, se muestran los mensajes adecuados y esto se borra.
+	JoinMatchStatus status = handler.resume(TEST_MATCH_CODE);
+	if (status == JoinMatchStatus::NOT_MEMBER) {
+		status = handler.join(TEST_MATCH_CODE, character);
+	}
+	// FIN PROVISORIO !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 	if (status != JoinMatchStatus::OK) {
 		QMessageBox::warning(this, "No se pudo unir a la partida",
 				     join_error_text(status));

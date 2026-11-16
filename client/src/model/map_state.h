@@ -3,16 +3,17 @@
 
 #include <cstdint>
 #include <vector>
-#include <string>
 
 #include "common/map_sheet.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
+#include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 
 // Stores the last map layout sent by the server.
 class MapState {
     private:
 	using MapTile = Protocol::Server::Message::DTO::MapTile;
+	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	uint32_t width;
@@ -22,6 +23,7 @@ class MapState {
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
 	std::vector<MapTile> elements;
+	std::vector<MineralTile> mineral_tiles;
 	std::vector<TilledTile> tilled_tiles;
 
 	MapState(const MapState &) = delete;
@@ -51,6 +53,9 @@ class MapState {
 	const std::vector<MapTile> &get_overlays() const;
 
 	const std::vector<MapTile> &get_elements() const;
+
+	const std::vector<MineralTile> &get_mineral_tiles() const;
+	void update_mineral_tiles(const std::vector<MineralTile> &new_tiles);
 
 	const std::vector<TilledTile> &get_tilled_tiles() const;
 	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);

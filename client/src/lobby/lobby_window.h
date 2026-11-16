@@ -11,11 +11,11 @@
 #include <QString>
 #include <string>
 
-#include "lobby_action.h"
 #include "customize_window.h"
 #include "settings_window.h"
 #include "games_window.h"
 #include "player_appearance.h"
+#include "client/src/net/lobby_handler.h"
 
 #define LOBBY_WIDTH 900
 #define LOBBY_HEIGHT 600
@@ -25,6 +25,9 @@
 class LobbyWindow : public QMainWindow {
 	Q_OBJECT
     private:
+	bool entered = false;
+	LobbyHandler &handler;
+
 	QStackedWidget *screens;
 	QWidget *mainScreen;
 
@@ -38,12 +41,12 @@ class LobbyWindow : public QMainWindow {
 	QPushButton *exitButton;
 
 	QString username;
-	LobbyAction selectedAction = LobbyAction::NONE;
 	CharacterAppearance selectedAppearance;
 	PlayerAppearance playerAppearances;
 
 	QMediaPlayer *lobbyMusic;
 	QAudioOutput *audioOutput;
+
 	/*
     * Agrega el fondo de la pantalla
     */
@@ -100,21 +103,21 @@ class LobbyWindow : public QMainWindow {
 	*/
 	void joinGame(int gameIndex);
 
-    public:
-	/*
-    * Crea la vista del lobby
-    */
-	LobbyWindow();
-
 	/*
 	* Devuelve el nombre de usuario
 	*/
 	std::string getUsername() const;
 
+    public:
 	/*
-    * Devuelve la acción seleccionada en el lobby (crear partida o unirse)
+    * Crea la vista del lobby
     */
-	LobbyAction getSelectedAction() const;
+	explicit LobbyWindow(LobbyHandler &handler);
+
+	/**
+	 * Indica si se ingresó a la partida o no.
+	 */
+	bool entered_match() const;
 
 	/*
 	* Devuelve la apariencia del jugador con sus 4 direcciones

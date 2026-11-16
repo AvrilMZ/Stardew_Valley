@@ -37,12 +37,11 @@ int assetIdFromPath(const QString &path)
 	};
 
 	const std::string value = path.toStdString();
-	const std::string file =
-		value.substr(value.find_last_of('/') + 1);
+	const std::string file = value.substr(value.find_last_of('/') + 1);
 	const auto found = files.find(file);
 	if (found == files.end()) {
-		throw std::runtime_error(
-			"No se pudo asignar un ID al asset " + file);
+		throw std::runtime_error("No se pudo asignar un ID al asset " +
+					 file);
 	}
 	return static_cast<int>(found->second);
 }
@@ -284,12 +283,12 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "sprite_x", tile.spriteX },
 			    { "sprite_y", tile.spriteY },
 			    { "sprite_width", tile.spriteWidth },
-			    { "sprite_height", tile.spriteHeight }, 
+			    { "sprite_height", tile.spriteHeight },
 			    { "walkable", tile.properties.walkable },
 			    { "tillable", tile.properties.tillable },
 			    { "plantable", tile.properties.plantable },
 			    { "interactable", tile.properties.interactable },
-				{ "collision", collisionToToml(tile.collision)}};
+			    { "collision", collisionToToml(tile.collision) } };
 }
 
 Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
@@ -333,8 +332,8 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
-	tile.properties.walkable =
-		tile.properties.walkable && !tile.collision.isSolid;
+	tile.properties.walkable = tile.properties.walkable &&
+				   !tile.collision.isSolid;
 	return tile;
 }
 

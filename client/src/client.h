@@ -2,14 +2,13 @@
 #define CLIENT_H
 
 #include <memory>
-#include <string>
 
-#include "client/src/lobby/lobby_action.h"
 #include "common/queue.h"
 #include "common/socket.h"
 #include "net/client_protocol.h"
 #include "net/client_sender.h"
 #include "net/client_receiver.h"
+#include "net/lobby_handler.h"
 #include "controller/handler/smessage_handler.h"
 
 #include "model/world_state.h"
@@ -21,8 +20,6 @@ class Client {
 	using ServerMsg = ClientProtocol::ServerMsg;
 
 	bool started = false;
-	std::string username;
-	LobbyAction action;
 	Socket socket;
 	ClientProtocol protocol;
 
@@ -32,20 +29,20 @@ class Client {
 	ClientSender sender;
 	ClientReceiver receiver;
 
+	LobbyHandler lobby_handler;
 	WindowConfig config;
 	WorldState world_state;
 	SmessageHandler smessage_handler;
-
-	void enter_match();
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;
 
     public:
-	Client(const char *hostname, const char *port, const LobbyAction action,
-	       const std::string &username);
+	Client(const char *hostname, const char *port);
 
 	void run();
+
+	LobbyHandler &get_lobby_handler();
 
 	~Client();
 };

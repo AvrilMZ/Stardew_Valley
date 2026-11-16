@@ -277,6 +277,9 @@ Collision collisionFromToml(const toml::table &data)
 
 toml::table tileToToml(const Tile &tile, int x, int y)
 {
+	Collision serializedCollision = tile.collision;
+	serializedCollision.isSolid = !tile.properties.walkable;
+
 	return toml::table{ { "x", x },
 			    { "y", y },
 			    { "asset_path", tile.assetPath.toStdString() },
@@ -290,7 +293,7 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "tillable", tile.properties.tillable },
 			    { "plantable", tile.properties.plantable },
 			    { "interactable", tile.properties.interactable },
-			    { "collision", collisionToToml(tile.collision) } };
+			    { "collision", collisionToToml(serializedCollision) } };
 }
 
 Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
@@ -337,8 +340,7 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
-	tile.properties.walkable = tile.properties.walkable &&
-				   !tile.collision.isSolid;
+	tile.properties.walkable = !tile.collision.isSolid;
 	return tile;
 }
 

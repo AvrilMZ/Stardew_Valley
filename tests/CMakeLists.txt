@@ -12,6 +12,14 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_chest_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/combat_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/orc_behavior.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/skeleton_behavior.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/skull_behavior.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/stats_enemy_behavior.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/vampire_behavior.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/enemy_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp

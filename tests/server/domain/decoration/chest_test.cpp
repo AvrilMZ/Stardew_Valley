@@ -22,7 +22,7 @@ TEST(ChestTest, UsesTheDefaultCapacity)
 
 	EXPECT_EQ(chest.get_type(), core::ItemId{ "chest" });
 	EXPECT_EQ(chest.get_inventory().capacity(),
-		  domain::decoration::CHEST_SLOTS);
+		  Chest::CHEST_SLOTS);
 	EXPECT_FALSE(chest.get_inventory().is_full());
 }
 

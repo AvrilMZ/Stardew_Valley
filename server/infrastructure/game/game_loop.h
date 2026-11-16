@@ -19,8 +19,11 @@
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
 #include "server/application/client_request.h"
-#include "server/application/farming/farm_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/dungeon/dungeon_chest_service.h"
+#include "server/application/dungeon/dungeon_service.h"
+#include "server/application/farming/farm_service.h"
+#include "server/application/enemy/combat_service.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
@@ -51,6 +54,9 @@ class GameLoop : public Thread {
 	application::farming::FarmService farm_service_;
 	application::mining::MiningService mining_service_;
 	application::enemy::EnemyService enemy_service_;
+	application::enemy::CombatService combat_service_;
+	application::dungeon::DungeonChestService dungeon_chest_service_;
+	application::dungeon::DungeonService dungeon_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
@@ -187,20 +193,11 @@ class GameLoop : public Thread {
 	application::market::MarketService &get_market_service() noexcept;
 
 	/**
-	 * @brief Genera los minerales iniciales de las cavernas.
+	 * @brief Genera los elementos iniciales de las mazmorras.
 	 *
-	 * Debe llamarse después de cargar el mundo, porque las zonas de spawn
-	 * solo existen una vez leído el mapa.
+	 * @pre Debe llamarse después de cargar el mundo.
 	 */
-	void spawn_initial_minerals() const;
-
-	/**
-	 * @brief Genera los enemigos iniciales de las cavernas.
-	 *
-	 * Debe llamarse después de cargar el mundo y de generar los minerales,
-	 * para no colocar enemigos sobre piedras.
-	 */
-	void spawn_initial_enemies();
+	void spawn_initial_dungeon();
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

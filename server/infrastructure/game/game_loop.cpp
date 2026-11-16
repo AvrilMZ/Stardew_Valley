@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/config.h"
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
@@ -304,7 +305,6 @@ void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
-	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 
 	// La hora es común a todos los jugadores, indistintamente de su mapa.
 	domain::time::GameTime sv_game_time = time_service_.now();
@@ -343,15 +343,16 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		}
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<EnemyState> enemies = enemies_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(
-				game_time, player_states,
-				std::vector<EnemyState>{}, tilled_tiles,
-				mineral_tiles);
+			std::make_shared<WorldSnapshot>(game_time,
+							player_states, enemies,
+							tilled_tiles,
+							mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -392,6 +393,24 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 			MineralTile{ position, mineral->mineral_id.value() });
 	}
 	return mineral_tiles;
+}
+
+std::vector<GameLoop::EnemyState>
+GameLoop::enemies_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::EnemyState> enemies;
+	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		enemies.push_back(EnemyState{
+			enemy->id.value(),
+			math::Coordinate{
+				enemy->position.coordinate.x * UNITS_PER_TILE,
+				enemy->position.coordinate.y * UNITS_PER_TILE },
+			to_protocol_direction(enemy->direction), enemy->kind,
+			enemy->flame, enemy->alive,
+			enemy->hurt_remaining > 0.0 });
+	}
+	return enemies;
 }
 
 void GameLoop::send_inventory_update(Player &player)

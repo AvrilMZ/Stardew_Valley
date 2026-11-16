@@ -5,9 +5,11 @@
 #include <QRect>
 #include <QPoint>
 #include <vector>
+#include <map>
 #include <QString>
 #include "utils.h"
 #include "client/src/lobby/player_appearance.h"
+#include "common/direction.h"
 
 
 class CharacterOptions {
@@ -15,11 +17,12 @@ private:
     std::vector<SpriteAsset> assets;
     std::vector<CroppedSprite> sprites;
     CharacterAppearance appearance;
+    std::map<CustomType, std::vector<SpriteOption>> options;
 
     /*
     * Crea la opción pasada por parámetro
     */
-    void createOption(CustomType type, FarmerBaseType typeFB, QRect source, QPoint destination);
+    void createOption(CustomType type, const QRect& down, const QRect& up, const QRect& left, const QRect& right, const QPoint& destination);
 
     /*
     * Carga la opción de una de las categorías
@@ -38,11 +41,6 @@ public:
     CharacterOptions();
 
     /*
-    * Obtengo la apariencia serializada para el cliente
-    */
-    Appearance toAppearance(const CharacterAppearance& appearance) const;
-
-    /*
     * Obtiene la apariencia del personaje
     */
     CharacterAppearance getAppearance() const;
@@ -55,13 +53,28 @@ public:
     /*
     * Devuelve los sprites recortados
     */
-    std::vector<CroppedSprite> getSprites(CustomType type) const;
+    const std::vector<CroppedSprite> &getSprites(CustomType type) const;
+
+    /*
+    * Obtiene las opciones del tipo de customización
+    */
+    const std::vector<SpriteOption>& getOptions(CustomType type) const;
+
+    /*
+    * Obtiene la opción pedida
+    */
+    const SpriteOption& getOption(CustomType type,size_t index) const;
 
     /*
     * Obtiene el sprite dado por la imagen
     */
     QPixmap getSprite(CustomType type, int x, int y, int width, int height) const;
     
+    /*
+    * Obtiene el sprite de una dirección dada
+    */
+    const CroppedSprite& getDirectionalSprite(const SpriteOption& option, Direction direction);
+
     /*
     * Cambio el color del pelo
     */

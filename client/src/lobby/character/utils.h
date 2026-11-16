@@ -35,4 +35,11 @@ struct CroppedSprite {
 	QPoint destination;
 };
 
+struct SpriteOption {
+	CroppedSprite down;
+	CroppedSprite up;
+	CroppedSprite left;
+	CroppedSprite right;
+};
+
 #endif // __LOBBY_CHARACTER_UTILS_H__

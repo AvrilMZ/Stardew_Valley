@@ -81,8 +81,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 		match = &find_match(match_id);
 
 		if (match->is_member(username)) {
-			// El usuario ya es miembro de la partida; retoma con su id
-			player_id = match->member_id(username);
+			throw AlreadyMember();
 		} else {
 			// La partida ya está llena
 			if (match->members_count() >=
@@ -97,24 +96,53 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			match->set_multiplayer_mode();
 		}
 	}
-	// Si el usuario ya es miembro de la partida no se crea una
-	// nueva entrada al map 'members' pero se lo registra igual
-	// al monitor de clientes conectados para retomar la partida.
 	match->get_clients_monitor().add_client_queue(
 		player_id, player_handle.sender_queue);
 	return MatchHandle{ player_id, character, &match->get_requests_queue(),
 			    &match->get_clients_monitor() };
 }
 
-std::vector<MatchInfo> MatchesMonitor::list()
+std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
-	std::vector<MatchInfo> matches_info;
+	std::vector<MemberMatch> matches_info;
 	for (const auto &match : matches) {
-		// cppcheck-suppress useStlAlgorithm
-		matches_info.push_back(match.second.get_info());
+		if (!match.second.is_member(username)) {
+			continue;
+		}
+		matches_info.push_back(
+			MemberMatch{ match.second.get_info(),
+				     match.second.member_character(username) });
 	}
 	return matches_info;
+}
+
+MatchHandle MatchesMonitor::resume(core::MatchId match_id,
+				   const std::string &username,
+				   const PlayerHandle &player_handle)
+{
+	Match *match = nullptr;
+	core::PlayerId player_id;
+	Customization::Character character;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &find_match(match_id);
+
+		if (!match->is_member(username)) {
+			throw NotMember();
+		}
+
+		// El usuario ya es miembro de la partida; retoma con su id
+		player_id = match->member_id(username);
+		character = match->member_character(username);
+	}
+	// Si el usuario es miembro de la partida no se crea una nueva
+	// entrada al map 'members' pero se lo registra igual al monitor
+	// de clientes conectados para retomar la partida.
+	match->get_clients_monitor().add_client_queue(
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
 }
 
 } // namespace infrastructure::game

@@ -44,8 +44,7 @@ void Match::setup_world(const domain::config::GameConfig &config)
 	infrastructure::config::TomlWorldLoader loader;
 	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
 	loader.load(world, config.game.map_path);
-	loop.spawn_initial_minerals();
-	loop.spawn_initial_enemies();
+	loop.spawn_initial_dungeon();
 }
 
 const MatchInfo &Match::get_info() const
@@ -103,6 +102,12 @@ core::PlayerId Match::add_member(const std::string &username,
 core::PlayerId Match::member_id(const std::string &username) const
 {
 	return members.at(username).id;
+}
+
+Customization::Character
+Match::member_character(const std::string &username) const
+{
+	return members.at(username).character;
 }
 
 void Match::start()

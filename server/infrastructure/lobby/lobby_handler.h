@@ -38,6 +38,7 @@ class LobbyHandler {
 	MatchHandle handle_create(const ClientMsg &msg);
 	MatchHandle handle_join(const ClientMsg &msg);
 	MatchHandle handle_list(const ClientMsg &msg);
+	MatchHandle handle_resume(const ClientMsg &msg);
 
 	/**
 	 * @brief Registra al usuario con el username ingresado en el monitor
@@ -68,30 +69,45 @@ class LobbyHandler {
 	 * - JoinMatchStatus::OK si fue posible.
 	 * - JoinMatchStatus::MATCH_NOT_FOUND si el código era inválido.
 	 * - JoinMatchStatus::MATCH_FULL si la partida ya estaba completa.
+	 * - JoinMatchStatus::PLAYER_NAME_TAKEN si ya existo otro jugador
+	 *   dentro de la partida con el mismo nombre de personaje ingresado.
+	 * - JoinMatchStatus::ALREADY_MEMBER si ya es miembro de la partida.
 	 * 
 	 * @return Devuelve los recursos necesarios para comunicarse con
-     * la partida a la que se unió. Si la acción no pudo efectuarse (ya
-	 * sea porque el código ingresado era inválido o porque la partida
-	 * ya cumplía con el máximo de jugadores), los recursos se devuelven
-	 * en nullptr.
+     * la partida a la que se unió. Si la acción no pudo efectuarse, los
+	 * recursos se devuelven en nullptr.
 	 */
 	MatchHandle join(core::MatchId match_id,
 			 const Customization::Character &character);
 
 	/**
 	 * @brief Envía al cliente un mensaje ListMatches con un resumen de
-	 * las partidas existentes.
+	 * las partidas de las que el usuario es miembro.
 	 * - ID / Código de invitación
 	 * - Nombre
 	 * - Modo: Single player / Multiplayer
-	 * - Nombre del personaje de quien realiza el pedido
-	 * - Customización del personaje de quien realiza el pedido
+	 * - Customización del personaje de quien realiza el pedido (nombre
+	 * y apariencia del jugador).
+	 * 
+	 * El ID no se utiliza para mostrar en el listado, sino para obtener
+	 * internamente el ID al elegir la partida y querer retomar.
 	 */
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO IMPORTANTE: FILTRAR DESPUÉS POR PARTIDAS DEL JUGADOR
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	void list_matches();
+
+	/**
+	 * @brief  Une al cliente a la partida seleccionada para retomar.
+	 * Pushea a la queue del cliente un mensaje JoinMatchResult indicando
+	 * el resultado de la acción:
+	 * - JoinMatchStatus::OK si fue posible.
+	 * - JoinMatchStatus::MATCH_NOT_FOUND si no existe una partida con el
+	 *   ID recibido.
+	 * - JoinMatchStatus::NOT_MEMBER si no pertenece a la partida.
+	 * 
+	 * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió. Si la acción no pudo efectuarse, los
+	 * recursos se devuelven en nullptr.
+	 */
+	MatchHandle resume(core::MatchId match_id);
 
     public:
 	LobbyHandler(infrastructure::game::MatchesMonitor &matches_monitor,

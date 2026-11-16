@@ -221,6 +221,22 @@ groups_per_zone = 1
 blood_radius = 3.0
 blood_revive_seconds = 6.0
 grave_health_fraction = 0.20 # Porcentaje de vida para estado grave
+attack_radius = 1.5
+attack_cooldown_seconds = 1.2
+
+
+# ─── Combate ────────────────────────────────────────────────
+[combat]
+player_attack_radius = 1.5 # Distancia de ataque
+
+
+# ─── Mazmorras ──────────────────────────────────────────────
+[dungeon.chests]
+spawn_chance = 0.35 # Probabilidad de encontrar un cofre
+max_per_map = 1
+gold_min = 20
+gold_max = 80
+interaction_radius = 2.0 # Distancia para abrir el cofre
 
 
 # ─── Trampas ────────────────────────────────────────────────

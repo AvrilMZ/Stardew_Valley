@@ -25,6 +25,7 @@
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
+#include "common/protocol/client/message/lobby/msg_resume_match.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -36,10 +37,11 @@ using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::RequestMultiplayerCode;
 using Protocol::Client::Message::SelectSlot;
 using Protocol::Client::Message::UseItem;
+using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
-using Protocol::Client::Message::Lobby::Login;
+using Protocol::Client::Message::Lobby::ResumeMatch;
 using Protocol::Client::Message::Buy;
 using Protocol::Client::Message::Sell;
 using Protocol::Client::Message::Stock;
@@ -55,6 +57,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::CREATE_MATCH, CreateMatch::deserialize },
 		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
 		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },
+		  { ClientOpcode::RESUME_MATCH, ResumeMatch::deserialize },
 		  // Game
 		  { ClientOpcode::DAY_OK, DayOK::deserialize },
 		  { ClientOpcode::MOVE, Move::deserialize },

@@ -96,6 +96,10 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, farm_service_(players_, items, world_, &crops, config)
 	, mining_service_(players_, items, world_, config)
 	, enemy_service_(players_, world_, config)
+	, combat_service_(players_, items, world_, enemy_service_, config)
+	, dungeon_chest_service_(players_, world_, enemy_service_, config)
+	, dungeon_service_(mining_service_, enemy_service_,
+			   dungeon_chest_service_)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -113,14 +117,16 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
 					       &farm_service_,
-					       &mining_service_);
+					       &mining_service_,
+					       &dungeon_chest_service_,
+					       &combat_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
-		mining_service_.advance_day();
-		enemy_service_.advance_day();
+		dungeon_service_.advance_day();
+		combat_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -147,6 +153,9 @@ void GameLoop::run()
 			      static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
+		// Los eventos de ataque todavía no se envían a los clientes.
+		(void)combat_service_.update(frame_time_ *
+					     static_cast<double>(elapsed_frames));
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -175,14 +184,9 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 	return market_service_;
 }
 
-void GameLoop::spawn_initial_minerals() const
+void GameLoop::spawn_initial_dungeon()
 {
-	mining_service_.spawn_minerals();
-}
-
-void GameLoop::spawn_initial_enemies()
-{
-	enemy_service_.spawn_enemies();
+	dungeon_service_.spawn_initial();
 }
 
 void GameLoop::process_requests()

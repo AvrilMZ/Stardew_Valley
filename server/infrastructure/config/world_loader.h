@@ -65,6 +65,7 @@ class TomlWorldLoader final {
 		std::string name;
 		domain::world::MapType type;
 		std::string context;
+		int cavern_level{ 0 };
 	};
 
 	[[noreturn]] void fail(const std::string &path,
@@ -95,8 +96,21 @@ class TomlWorldLoader final {
 			 const std::string &path, std::string_view context,
 			 int fallback) const;
 
+	bool require_bool(const toml::table &table, std::string_view key,
+			  const std::string &path,
+			  std::string_view context) const;
+
+	domain::world::TileCollision
+	parse_collision(const toml::table &table, const std::string &path,
+			std::string_view context) const;
+
 	ParsedTile parse_tile(const toml::table &table, const std::string &path,
 			      std::string_view context) const;
+
+	[[nodiscard]] math::Coordinate
+	require_coordinate(const toml::table &table, const std::string &path,
+			   std::string_view context, int width,
+			   int height) const;
 
 	domain::world::MapElementType
 	parse_entity_type(std::string_view value, const std::string &path,
@@ -113,7 +127,10 @@ class TomlWorldLoader final {
 		const std::unordered_map<std::string, core::MapId> &map_ids,
 		domain::world::Map &map) const;
 
-	bool is_collidable(domain::world::MapElementType type) const noexcept;
+	void parse_spawn_zones(const toml::table &table,
+			       const std::string &path,
+			       std::string_view context,
+			       domain::world::Map &map) const;
 
 	std::optional<math::Coordinate>
 	find_bed_spawn(const domain::world::Map &map,

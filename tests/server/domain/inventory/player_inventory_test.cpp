@@ -1,4 +1,5 @@
 #include "server/domain/player/player.h"
+#include "tests/server/support/test_character.h"
 
 #include <gtest/gtest.h>
 
@@ -7,7 +8,7 @@ using domain::player::Player;
 // Comprueba que el inventario del jugador implemente la interfaz común de contenedores.
 TEST(PlayerInventoryTest, ImplementsTheContainerCapability)
 {
-	Player player{ core::PlayerId{ 1 }, "Player",
+	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
 		       domain::world::MapPosition{} };
 	domain::capabilities::IContainer &container = player;
 
@@ -17,7 +18,7 @@ TEST(PlayerInventoryTest, ImplementsTheContainerCapability)
 // Comprueba que el inventario inicial tenga nueve espacios y seleccione el primero.
 TEST(PlayerInventoryTest, StartsWithNineSlotsAndFirstSlotSelected)
 {
-	Player player{ core::PlayerId{ 1 }, "Player",
+	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
 		       domain::world::MapPosition{} };
 
 	EXPECT_EQ(player.get_inventory().capacity(),
@@ -30,7 +31,7 @@ TEST(PlayerInventoryTest, StartsWithNineSlotsAndFirstSlotSelected)
 // Comprueba que solo se puedan seleccionar posiciones pertenecientes al inventario.
 TEST(PlayerInventoryTest, SelectsOnlySlotsBelongingToTheInventory)
 {
-	Player player{ core::PlayerId{ 1 }, "Player",
+	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
 		       domain::world::MapPosition{} };
 
 	EXPECT_TRUE(player.select_slot(0));
@@ -43,7 +44,7 @@ TEST(PlayerInventoryTest, SelectsOnlySlotsBelongingToTheInventory)
 // Comprueba que la selección devuelva el artículo cuando el espacio no está vacío.
 TEST(PlayerInventoryTest, ReturnsSelectedItemWhenSlotIsNotEmpty)
 {
-	Player player{ core::PlayerId{ 1 }, "Player",
+	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
 		       domain::world::MapPosition{} };
 	const core::ItemId hoe{ "hoe" };
 

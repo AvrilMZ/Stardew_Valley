@@ -5,12 +5,14 @@
 #ifndef STARDEW_VALLEY_MAP_H
 #define STARDEW_VALLEY_MAP_H
 #include "map_element.h"
+#include "spawn_zone.h"
 #include "tile.h"
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
 #include "server/domain/decoration/placeable_registry.h"
 #include "server/domain/decoration/bed.h"
 #include "server/domain/farming/crop.h"
+#include "server/domain/mining/mineral_node.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -27,7 +29,7 @@ enum class MapType : std::uint8_t { Farm, HomeInterior, Town, Cavern };
 class Map {
     public:
 	Map(const core::MapId &id, const std::string &name, int width,
-	    int height, MapType type = MapType::Farm);
+	    int height, MapType type = MapType::Farm, int cavern_level = 0);
 
 	[[nodiscard]] core::MapId get_id() const noexcept;
 	[[nodiscard]] std::string_view get_name() const noexcept;
@@ -35,6 +37,14 @@ class Map {
 	[[nodiscard]] int get_height() const noexcept;
 	[[nodiscard]] MapType get_type() const noexcept;
 	[[nodiscard]] bool is_farm() const noexcept;
+
+	/**
+	 * @brief Obtiene el número de sala de la caverna.
+	 *
+	 * @return Nivel comenzando en 1 para los mapas de caverna; 0 para el
+	 * resto de mapas.
+	 */
+	[[nodiscard]] int get_cavern_level() const noexcept;
 
 	/**
 	 * @brief Indica si una coordenada pertenece a los límites del mapa.
@@ -173,6 +183,64 @@ class Map {
 	[[nodiscard]] std::vector<math::Coordinate> tilled_positions() const;
 
 	/**
+	 * @brief Busca la piedra con mineral de una coordenada.
+	 *
+	 * @param c Coordenada del tile.
+	 * @return Puntero al mineral o nullptr si no existe.
+	 */
+	[[nodiscard]] const mining::MineralNode *
+	mineral_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Indica si una coordenada puede recibir una piedra con mineral.
+	 *
+	 * Requiere un tile transitable, sin cultivo, sin mineral y sin
+	 * elementos colisionables o portales.
+	 */
+	[[nodiscard]] bool can_place_mineral(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Coloca una piedra con mineral en una coordenada válida.
+	 *
+	 * @return false si la coordenada no puede recibir minerales.
+	 */
+	[[nodiscard]] bool place_mineral(math::Coordinate c,
+					 mining::MineralNode node) noexcept;
+
+	/**
+	 * @brief Aplica un golpe de pico sobre la piedra de una coordenada.
+	 *
+	 * Si la dureza llega a cero, la piedra se retira del mapa.
+	 *
+	 * @return false si no hay una piedra en la coordenada.
+	 */
+	[[nodiscard]] bool hit_mineral(math::Coordinate c,
+				       std::int32_t damage = 1) noexcept;
+
+	/**
+	 * @brief Obtiene las coordenadas de todos los minerales del mapa.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate> mineral_positions() const;
+
+	/**
+	 * @brief Elimina todos los minerales del mapa.
+	 */
+	void clear_minerals() noexcept;
+
+	/**
+	 * @brief Registra una zona de spawn declarada por el editor.
+	 *
+	 * @return false si la zona está fuera de los límites del mapa.
+	 */
+	[[nodiscard]] bool add_spawn_zone(const SpawnZone &zone) noexcept;
+
+	/**
+	 * @brief Obtiene las zonas de spawn del mapa.
+	 */
+	[[nodiscard]] const std::vector<SpawnZone> &
+	get_spawn_zones() const noexcept;
+
+	/**
 	 * @brief Reemplaza el tile en una coordenada válida.
 	 *
 	 * No hace nada si la coordenada está fuera de los límites del mapa.
@@ -203,8 +271,8 @@ class Map {
 	/**
 	 * @brief Registra una entidad del mapa.
 	 *
-	 * Además de conservar sus datos visuales, si el elemento es colisionable
-	 * se agrega a la lista consultada por el movimiento.
+	 * Conserva sus datos visuales y registra su colisión por celda si
+	 * corresponde.
 	 */
 	void add_element(MapElement element);
 
@@ -213,12 +281,6 @@ class Map {
 	 */
 	[[nodiscard]] const std::vector<MapElement> &
 	get_elements() const noexcept;
-
-	/**
-	 * @brief Obtiene los elementos colisionables.
-	 */
-	[[nodiscard]] const std::vector<MapElement> &
-	get_collidables() const noexcept;
 
 	/**
 	 * @brief Indica si una coordenada está ocupada por un elemento
@@ -361,16 +423,23 @@ class Map {
 	Map &operator=(const Map &) = delete;
 
     private:
+	struct TileBlockCounts {
+		std::uint16_t tiles{ 0 };
+		std::uint16_t elements{ 0 };
+	};
+
 	core::MapId id_;
 	std::string name_;
 	int width_;
 	int height_;
 	MapType type_;
+	int cavern_level_;
 	std::vector<Tile> tiles_;
 	std::vector<std::optional<Tile> > overlays_;
 	std::vector<MapElement>
 		elements_; // Todos los elementos del mapa para luego pasarle al cliente
-	std::vector<MapElement> collidables_;
+	std::vector<TileBlockCounts> tile_blocks_;
+	std::vector<SpawnZone> spawn_zones_;
 	PlaceableRegistry placeables_;
 
 	/**
@@ -380,6 +449,21 @@ class Map {
 	 * @pre c está dentro de los límites del mapa.
 	 */
 	[[nodiscard]] std::size_t index(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Suma o resta la cobertura de colisión de un tile.
+	 *
+	 * Se usa para mantener el mapa de celdas bloqueadas cuando se reemplaza
+	 * un tile o un overlay.
+	 *
+	 * @param origin Posición del tile u overlay.
+	 * @param tile Tile cuya colisión se agregará o quitará.
+	 * @param delta 1 para agregar, -1 para quitar.
+	 */
+	void adjust_tile_collision(math::Coordinate origin, const Tile &tile,
+				   int delta) noexcept;
+	void adjust_element_collision(const MapElement &element,
+				      int delta) noexcept;
 };
 } // namespace domain::world
 

@@ -4,7 +4,6 @@
 #include "player_manager.h"
 
 #include <stdexcept>
-#include <string>
 #include <vector>
 
 namespace application::player
@@ -16,13 +15,14 @@ PlayerManager::PlayerManager(domain::world::World &world,
 {
 }
 
-domain::player::Player &PlayerManager::add(const core::PlayerId id,
-					   std::string name)
+domain::player::Player &
+PlayerManager::add(const core::PlayerId id,
+		   const Customization::Character &character)
 {
 	const bool exists_connected = world_.find_player(id) != nullptr;
 	const bool exists_disconnected = world_.find_disconnected_player(id) !=
 					 nullptr;
-	domain::player::Player *player = world_.add_player(id, name);
+	domain::player::Player *player = world_.add_player(id, character);
 	if (player == nullptr) {
 		throw std::runtime_error(
 			"No hay una posición de spawn disponible para el jugador");

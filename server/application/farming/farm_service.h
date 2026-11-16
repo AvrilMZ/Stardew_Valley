@@ -63,72 +63,82 @@ class FarmService final {
 		    const domain::config::GameConfig *config = nullptr);
 
 	/**
-	 * @brief Intenta labrar la casilla ubicada delante del jugador.
+	 * @brief Intenta labrar la casilla cliqueada por el jugador.
 	 *
-	 * Comprueba que el jugador exista y tenga una pala seleccionada
-	 * antes de intentar labrar la casilla correspondiente.
+	 * La casilla debe pertenecer al mapa actual del jugador y estar dentro
+	 * del radio de acción permitido.
 	 *
 	 * @param player_id Identificador del jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return true si la casilla pudo ser labrada, false en caso contrario.
 	 */
-	[[nodiscard]] bool till(core::PlayerId player_id) const;
+	[[nodiscard]] bool till(core::PlayerId player_id,
+				const math::Coordinate &target) const;
 
 	/**
 	 * @brief Ejecuta la acción correspondiente al objeto seleccionado.
 	 *
 	 * Reconoce herramientas y semillas para determinar qué operación debe
-	 * realizarse:
-	 * - Pala: intenta labrar la casilla de enfrente.
-	 * - Regadera: intenta regar el cultivo de enfrente.
+	 * realizarse sobre la casilla cliqueada:
+	 * - Pala: intenta labrar.
+	 * - Regadera: intenta regar el cultivo.
 	 * - Semilla: intenta plantar el cultivo correspondiente.
 	 * No consume semillas si la plantación falla.
 	 *
 	 * @param player_id Identificador del jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return Resultado que indica si el objeto fue reconocido y si
 	 * la acción pudo ejecutarse correctamente.
 	 */
 	[[nodiscard]] ToolUseResult
-	use_selected_tool(core::PlayerId player_id) const;
+	use_selected_tool(core::PlayerId player_id,
+			  const math::Coordinate &target) const;
 
 	/**
-	 * @brief Intenta regar el cultivo ubicado delante del jugador.
+	 * @brief Intenta regar el cultivo de la casilla cliqueada.
 	 *
 	 * Comprueba que el jugador exista y tenga una regadera seleccionada
 	 * antes de intentar realizar el riego.
 	 *
 	 * @param player_id Identificador del jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return true si el cultivo recibió el riego, false en caso contrario.
 	 */
-	[[nodiscard]] bool water(core::PlayerId player_id) const;
+	[[nodiscard]] bool water(core::PlayerId player_id,
+				 const math::Coordinate &target) const;
 
 	/**
-	 * @brief Intenta cosechar el cultivo ubicado delante del jugador.
+	 * @brief Intenta cosechar el cultivo de la casilla cliqueada.
 	 *
 	 * Calcula el resultado de la cosecha utilizando el valor de suerte
 	 * proporcionado y comprueba que el inventario tenga espacio suficiente
 	 * para almacenar el producto antes de realizarla.
 	 *
 	 * @param player_id Identificador del jugador que realiza la cosecha.
+	 * @param target Coordenada del tile cliqueado.
 	 * @param luck Valor de suerte entre 0 y 1 utilizado para determinar
 	 * la calidad del producto.
 	 * @return El resultado de la cosecha si se realizó correctamente, o
 	 * std::nullopt si no fue posible cosechar.
 	 */
 	[[nodiscard]] std::optional<domain::farming::HarvestResult>
-	harvest(core::PlayerId player_id, double luck) const;
+	harvest(core::PlayerId player_id, const math::Coordinate &target,
+		double luck) const;
 
 	/**
-	 * @brief Intenta cosechar el cultivo ubicado delante del jugador.
+	 * @brief Intenta cosechar el cultivo de la casilla cliqueada.
 	 *
 	 * Genera un valor de suerte aleatorio entre 0 y 1 y lo utiliza
 	 * para determinar la calidad del producto obtenido.
 	 *
 	 * @param player_id Identificador del jugador que realiza la cosecha.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return El resultado de la cosecha si se realizó correctamente, o
 	 * std::nullopt si no fue posible cosechar.
 	 */
 	[[nodiscard]] std::optional<domain::farming::HarvestResult>
-	harvest(core::PlayerId player_id) const;
+	harvest(core::PlayerId player_id,
+		const math::Coordinate &target) const;
 
 	/**
 	 * @brief Avanza un día el crecimiento de todos los cultivos.
@@ -192,57 +202,56 @@ class FarmService final {
 		std::string_view tool_kind) noexcept;
 
 	/**
-	 * @brief Intenta labrar la casilla ubicada delante del jugador.
-	 *
-	 * Obtiene la posición objetivo y comprueba que el mapa exista y
-	 * permita realizar operaciones agrícolas.
+	 * @brief Intenta labrar una casilla concreta.
 	 *
 	 * @param player Jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return true si la casilla pudo ser labrada, false en caso contrario.
 	 */
 	[[nodiscard]] bool
-	till_in_front(const domain::player::Player &player) const;
+	till_at(const domain::player::Player &player,
+		const math::Coordinate &target) const;
 
 	/**
-	 * @brief Intenta regar el cultivo ubicado delante del jugador.
-	 *
-	 * Obtiene la posición objetivo y solicita al mapa que realice el
-	 * riego correspondiente.
+	 * @brief Intenta regar el cultivo de una casilla concreta.
 	 *
 	 * @param player Jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return true si el cultivo recibió el riego, false en caso contrario.
 	 */
 	[[nodiscard]] bool
-	water_in_front(const domain::player::Player &player) const;
+	water_at(const domain::player::Player &player,
+		 const math::Coordinate &target) const;
 
 	/**
-	 * @brief Intenta plantar la semilla seleccionada delante del jugador.
+	 * @brief Intenta plantar la semilla seleccionada en una casilla concreta.
 	 *
 	 * Busca la definición del cultivo asociada a la semilla seleccionada,
 	 * crea una instancia del cultivo e intenta plantarla en el mapa.
 	 * Si la operación tiene éxito, consume una unidad de la semilla.
 	 *
 	 * @param player Jugador que realiza la plantación.
+	 * @param target Coordenada del tile cliqueado.
 	 * @return true si el cultivo pudo plantarse, false en caso contrario.
 	 */
 	[[nodiscard]] bool
-	plant_in_front(domain::player::Player &player) const;
+	plant_at(domain::player::Player &player,
+		 const math::Coordinate &target) const;
 
 	/**
-	 * @brief Obtiene la posición de la casilla ubicada delante del jugador.
+	 * @brief Valida que la casilla cliqueada sea alcanzable por el jugador.
 	 *
-	 * Calcula las coordenadas objetivo según la posición y dirección
-	 * actual del jugador, y comprueba que el mapa exista y que la
-	 * posición calculada se encuentre dentro de sus límites.
+	 * Comprueba que el mapa exista, que la coordenada esté dentro de sus
+	 * límites y que la distancia al jugador no supere el radio de acción.
 	 *
-	 * @param player Jugador cuya posición y dirección se utilizan para
-	 * calcular la casilla objetivo.
-	 * @return La posición del mapa y las coordenadas objetivo si son
-	 * válidas, o std::nullopt si el mapa no existe o la posición está
-	 * fuera de sus límites.
+	 * @param player Jugador que realiza la acción.
+	 * @param clicked Coordenada cliqueada por el cliente.
+	 * @return La posición del mapa y la coordenada validada, o std::nullopt
+	 * si no es alcanzable.
 	 */
 	[[nodiscard]] std::optional<domain::world::MapPosition>
-	target_in_front(const domain::player::Player &player) const;
+	resolve_target(const domain::player::Player &player,
+		       const math::Coordinate &clicked) const;
 };
 } // namespace application::farming
 

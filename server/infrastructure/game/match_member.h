@@ -1,16 +1,15 @@
 #ifndef MATCH_MEMBER_H
 #define MATCH_MEMBER_H
 
-#include <string>
-
 #include "server/core/types.h"
+#include "common/customization/character.h"
 
 namespace infrastructure::game
 {
 
 struct MatchMember {
 	core::PlayerId id;
-	std::string player_name;
+	Customization::Character character;
 };
 
 } // namespace infrastructure::game

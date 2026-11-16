@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "server/application/item/item_registry.h"
+#include "common/map_sheet.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/item/item.h"
 #include "server/domain/market/vendor.h"
@@ -18,6 +19,7 @@
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
+#include "tests/server/support/test_character.h"
 
 using application::item::ItemRegistry;
 using application::market::MarketService;
@@ -165,7 +167,8 @@ struct MarketFixture {
 	{
 		market = std::make_unique<MarketService>(
 			players, items, &config, vendors, &world);
-		player = &players.add(PLAYER_ID, "Player");
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
 		player->set_gold(1000);
 	}
 
@@ -446,7 +449,7 @@ TEST(MarketServiceTest, DoesNotFindVendorPositionByAssetName)
 	MapElement element;
 	element.type = MapElementType::Npc;
 	element.position = math::Coordinate{ 2, 2 };
-	element.tile.asset_path = "assets/npcs/Marnie.png";
+	element.tile.asset_id = MapSheet::NPC_MARNIE;
 	town->add_element(std::move(element));
 	fixture.world.add_map(std::move(town));
 	const auto position = fixture.service().vendor_position("marnie");

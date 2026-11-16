@@ -1,5 +1,7 @@
 #ifndef EDITOR_UTILS_H
 #define EDITOR_UTILS_H
+#include "common/tile_properties.h"
+
 #include <QString>
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
@@ -46,6 +48,7 @@ struct Tile {
 	int spriteY = 0;
 	int spriteWidth = 16;
 	int spriteHeight = 16;
+	TileProperties properties;
 	Collision collision;
 };
 

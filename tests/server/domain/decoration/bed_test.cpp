@@ -1,4 +1,5 @@
 #include "server/domain/decoration/bed.h"
+#include "tests/server/support/test_character.h"
 
 #include <gtest/gtest.h>
 
@@ -26,9 +27,10 @@ MapPosition spawn_position()
 TEST(BedTest, SleepingRestoresVitalsAndMovesPlayerToTheBedSpawn)
 {
 	Bed bed{ core::PlaceableId{ 1 }, BED, bed_position(),
-		 spawn_position().coordinate};
+		 spawn_position().coordinate };
 	bed.assign_owner(core::PlayerId{ 1 });
-	Player player{ core::PlayerId{ 1 }, "Player", bed_position(),
+	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
+		       bed_position(),
 		       Vitals{ .health = 100,
 			       .max_health = 200,
 			       .energy = 100,
@@ -50,9 +52,10 @@ TEST(BedTest, SleepingRestoresVitalsAndMovesPlayerToTheBedSpawn)
 TEST(BedTest, DoesNotLetAnotherPlayerUseTheBed)
 {
 	Bed bed{ core::PlaceableId{ 1 }, BED, bed_position(),
-		 spawn_position().coordinate};
+		 spawn_position().coordinate };
 	bed.assign_owner(core::PlayerId{ 1 });
-	Player player{ core::PlayerId{ 2 }, "Other", bed_position() };
+	Player player{ core::PlayerId{ 2 }, tests::make_character("Other"),
+		       bed_position() };
 
 	player.take_damage(50);
 	bed.sleep(player);

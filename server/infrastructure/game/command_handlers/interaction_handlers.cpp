@@ -18,6 +18,7 @@ void InteractionHandlers::handle_interact(
 	application::market::MarketService &market,
 	infrastructure::net::ClientsMonitor &monitor,
 	application::farming::FarmService *farm,
+	application::mining::MiningService *mining,
 	const application::ClientRequest &request)
 {
 	const auto *interact =
@@ -42,11 +43,32 @@ void InteractionHandlers::handle_interact(
 		return;
 	}
 
-	// La cosecha reutiliza INTERACT; se atiende en este único handler para
-	// no pisar el registro del opcode con el de la cama.
+	// El riego, la cosecha y la minería reutilizan INTERACT; se atienden
+	// en este único handler para no pisar el registro del opcode con el
+	// de la cama.
+	const math::Coordinate &clicked = interact->get_coordinate();
+
+	if (mining != nullptr) {
+		const application::mining::MiningResult result =
+			mining->use_selected_tool(request.player_id, clicked);
+		if (result.handled) {
+			if (result.orc_herd) {
+				monitor.broadcast(std::make_shared<
+						  Protocol::Server::Message::
+							  ChatUpdate>(
+					"Caverna",
+					"¡Una manada de orcos se aproxima!"));
+			}
+			return;
+		}
+	}
+
 	if (farm != nullptr) {
-		(void)farm->water(request.player_id);
-		(void)farm->harvest(request.player_id);
+		if (farm->use_selected_tool(request.player_id, clicked).handled) {
+			return;
+		}
+		(void)farm->water(request.player_id, clicked);
+		(void)farm->harvest(request.player_id, clicked);
 	}
 }
 
@@ -130,14 +152,15 @@ void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
 	domain::world::World &world, application::market::MarketService &market,
 	infrastructure::net::ClientsMonitor &monitor,
-	application::farming::FarmService *farm)
+	application::farming::FarmService *farm,
+	application::mining::MiningService *mining)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service, &world, &market, &monitor,
-		 farm](const application::ClientRequest &request) {
+		[&day_service, &world, &market, &monitor, farm,
+		 mining](const application::ClientRequest &request) {
 			handle_interact(day_service, world, market, monitor,
-					farm, request);
+					farm, mining, request);
 		});
 }
 

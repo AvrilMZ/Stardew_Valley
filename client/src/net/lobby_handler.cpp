@@ -6,6 +6,7 @@
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
+#include "common/protocol/client/message/lobby/msg_resume_match.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
@@ -16,8 +17,11 @@ using Protocol::Server::Message::Opcode;
 using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Client::Message::Lobby::ListMatches;
+using Protocol::Client::Message::Lobby::ResumeMatch;
 using Protocol::Server::Message::Lobby::LoginResult;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
+using ListMatchesResponse = Protocol::Server::Message::Lobby::ListMatches;
 
 LobbyHandler::LobbyHandler(ClientProtocol &protocol)
 	: protocol(protocol)
@@ -47,6 +51,22 @@ LobbyHandler::join(const std::string &code,
 		   const Customization::Character &character)
 {
 	protocol.send_message(JoinMatch(code, character));
+	const std::unique_ptr<ServerMsg> msg =
+		recv_expected(Opcode::JOIN_MATCH_RESULT);
+	return static_cast<const JoinMatchResult &>(*msg).get_status();
+}
+
+std::vector<LobbyHandler::MatchSummary> LobbyHandler::list()
+{
+	protocol.send_message(ListMatches());
+	const std::unique_ptr<ServerMsg> msg =
+		recv_expected(Opcode::LIST_MATCHES);
+	return static_cast<const ListMatchesResponse &>(*msg).get_matches();
+}
+
+LobbyHandler::JoinMatchStatus LobbyHandler::resume(const std::string &match_id)
+{
+	protocol.send_message(ResumeMatch(match_id));
 	const std::unique_ptr<ServerMsg> msg =
 		recv_expected(Opcode::JOIN_MATCH_RESULT);
 	return static_cast<const JoinMatchResult &>(*msg).get_status();

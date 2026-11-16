@@ -334,7 +334,9 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(
-				game_time, player_states, tilled_tiles);
+				game_time, player_states, tilled_tiles,
+				std::vector<MineralTile>{});
+		// TODO: construir minerales dtos
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);

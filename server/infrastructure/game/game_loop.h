@@ -13,6 +13,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
@@ -35,6 +36,7 @@ namespace infrastructure::game
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
+	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	core::MatchId match_id_;

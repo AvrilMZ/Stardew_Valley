@@ -286,7 +286,8 @@ void SpriteSheet::preloadTown()
 	createTile({ "Centro de la ciudad", town, TileCategory::Structure },
 		   asset_town_structures, TileLayer::Entity,
 		   { 192, 640, 192, 160 },
-		   { CollisionType::FULL, true, 12, 10 });
+		   { CollisionType::FULL, true, 12, 10 },
+		   EntityType::CommunityCenter);
 }
 
 void SpriteSheet::preloadCavernLevel()

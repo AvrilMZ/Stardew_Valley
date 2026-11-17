@@ -206,7 +206,7 @@ class EnemyService final {
 	 * @param map Mapa donde se realizará la aparición.
 	 * @param zone Zona de aparición que se procesará.
 	 */
-	void spawn_in_zone(domain::world::Map &map,
+	void spawn_in_zone(const domain::world::Map &map,
 			   const domain::world::SpawnZone &zone);
 
 	/**

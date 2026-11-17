@@ -6,9 +6,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/config.h"
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
@@ -386,13 +388,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		}
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<EnemyState> enemies = enemies_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
-							player_states,
+							player_states, enemies,
 							tilled_tiles,
 							mineral_tiles);
 
@@ -435,6 +438,24 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 			MineralTile{ position, mineral->mineral_id.value() });
 	}
 	return mineral_tiles;
+}
+
+std::vector<GameLoop::EnemyState>
+GameLoop::enemies_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::EnemyState> enemies;
+	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		enemies.push_back(EnemyState{
+			enemy->id.value(),
+			math::Coordinate{
+				enemy->position.coordinate.x * UNITS_PER_TILE,
+				enemy->position.coordinate.y * UNITS_PER_TILE },
+			to_protocol_direction(enemy->direction), enemy->kind,
+			enemy->flame, enemy->alive,
+			enemy->hurt_remaining > 0.0 });
+	}
+	return enemies;
 }
 
 void GameLoop::send_inventory_update(Player &player)

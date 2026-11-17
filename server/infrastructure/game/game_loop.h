@@ -13,6 +13,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
@@ -42,6 +43,7 @@ class GameLoop : public Thread {
 	using Player = domain::player::Player;
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 
 	core::MatchId match_id_;
 	infrastructure::net::ClientsMonitor &monitor;
@@ -88,6 +90,14 @@ class GameLoop : public Thread {
 	 */
 	std::vector<MineralTile>
 	mineral_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene los enemigos del mapa y construye, por cada uno de ellos,
+	 * un DTO EnemyState.
+	 * 
+	 * @return Vector de DTOs EnemyState para enviar por snapshot.
+	 */
+	std::vector<EnemyState> enemies_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el

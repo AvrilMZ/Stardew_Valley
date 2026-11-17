@@ -49,32 +49,30 @@ namespace
 const core::PlayerId PLAYER_ID{ 1 };
 const core::MapId CAVERN_ID{ 10 };
 constexpr int MAP_SIZE = 24;
-constexpr core::ItemId COAL{ "coal" };
+const core::ItemId COAL{ "coal" };
 
 GameConfig make_config()
 {
 	GameConfig config;
 	config.enemies.clear();
-	config.enemies.emplace("skeleton",
-			       GameConfig::EnemyStats{
-				       .health = 10,
-				       .damage = 1,
-				       .speed_multiplier = 1.0,
-				       .spawn_weight = 100,
-				       .min_group = 1,
-				       .max_group = 1,
-				       .min_cavern_level = 1,
-			       });
+	config.enemies.emplace("skeleton", GameConfig::EnemyStats{
+						   .health = 10,
+						   .damage = 1,
+						   .speed_multiplier = 1.0,
+						   .spawn_weight = 100,
+						   .min_group = 1,
+						   .max_group = 1,
+						   .min_cavern_level = 1,
+					   });
 	config.skull.spawn_weight = 0;
 	config.mining.spawn_density = 0.5;
 	config.mining.max_nodes_per_zone = 4;
 	config.mining.minerals.clear();
-	config.mining.minerals.emplace(
-		"coal", GameConfig::MineralStats{
-				.spawn_weight = 100,
-				.hits = 1,
-				.min_cavern_level = 0,
-			});
+	config.mining.minerals.emplace("coal", GameConfig::MineralStats{
+						       .spawn_weight = 100,
+						       .hits = 1,
+						       .min_cavern_level = 0,
+					       });
 	config.dungeon.chests.spawn_chance = 1.0;
 	config.dungeon.chests.max_per_map = 1;
 	config.dungeon.chests.gold_min = 30;
@@ -101,9 +99,8 @@ ItemRegistry make_items()
 
 std::unique_ptr<Map> make_cavern()
 {
-	auto map =
-		std::make_unique<Map>(CAVERN_ID, "Cavern", MAP_SIZE, MAP_SIZE,
-				      MapType::Cavern, 1);
+	auto map = std::make_unique<Map>(CAVERN_ID, "Cavern", MAP_SIZE,
+					 MAP_SIZE, MapType::Cavern, 1);
 	for (int y = 0; y < MAP_SIZE; ++y) {
 		for (int x = 0; x < MAP_SIZE; ++x) {
 			Tile tile{};
@@ -140,14 +137,14 @@ class DungeonFixture {
 		, dungeon(mining, enemies, chests)
 	{
 		world.add_map(make_cavern());
-		Map *map = world.find_map(CAVERN_ID);
-		(void)map->add_spawn_zone(SpawnZone{
+		Map *cavern = world.find_map(CAVERN_ID);
+		(void)cavern->add_spawn_zone(SpawnZone{
 			.type = SpawnZoneType::Minerals,
 			.origin = { 1, 1 },
 			.width = 8,
 			.height = 8,
 		});
-		(void)map->add_spawn_zone(SpawnZone{
+		(void)cavern->add_spawn_zone(SpawnZone{
 			.type = SpawnZoneType::Monsters,
 			.origin = { 10, 10 },
 			.width = 8,
@@ -156,8 +153,8 @@ class DungeonFixture {
 
 		player = &players.add(PLAYER_ID,
 				      tests::make_character("Player"));
-		player->set_position(
-			MapPosition{ CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
+		player->set_position(MapPosition{
+			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}
 
 	Map *map()

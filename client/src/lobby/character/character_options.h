@@ -8,8 +8,7 @@
 #include <map>
 #include <QString>
 #include "utils.h"
-#include "client/src/lobby/player_appearance.h"
-#include "common/direction.h"
+#include "common/customization/appearance.h"
 
 
 class CharacterOptions {
@@ -42,7 +41,17 @@ public:
     /*
     * Obtiene la apariencia del personaje
     */
-    CharacterAppearance getAppearance() const;
+    CharacterAppearance getCharacterAppearance() const;
+
+    /*
+    * Obtiene la apariencia seleccionada
+    */
+	Customization::Appearance getCustomization() const;
+
+    /*
+    * Seteamos la apariencia
+    */
+    void setCustomization(const Customization::Appearance &appearance);
 
     /*
     * Obtiene la imagen del asset  

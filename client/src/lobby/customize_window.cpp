@@ -6,7 +6,7 @@
 
 CustomizeWindow::CustomizeWindow(QWidget *parent)
 	: QWidget(parent)
-	, appearance(options.getAppearance())
+	, appearance(options.getCharacterAppearance())
 	, renderer(options)
 {
 	setupWindow();
@@ -265,25 +265,5 @@ void CustomizeWindow::changeHairColor(const QColor &color)
 
 Customization::Appearance CustomizeWindow::getCustomization() const
 {
-	Customization::Accessory accessory;
-	if (appearance.accessoryIndex == -1) {
-		accessory = Customization::Accessory::NONE;
-	} else {
-		accessory = static_cast<Customization::Accessory>(
-			appearance.accessoryIndex + 1);
-	}
-	Customization::Hat hat;
-	if (appearance.hatIndex == -1) {
-		hat = Customization::Hat::NONE;
-	} else {
-		hat = static_cast<Customization::Hat>(appearance.hatIndex + 1);
-	}
-	return { static_cast<Customization::Hair>(appearance.hairIndex),
-		 static_cast<Customization::Shirt>(appearance.shirtIndex),
-		 static_cast<Customization::Pants>(appearance.pantsIndex),
-		 accessory,
-		 hat,
-		 { static_cast<uint8_t>(appearance.hairColor.red()),
-		   static_cast<uint8_t>(appearance.hairColor.green()),
-		   static_cast<uint8_t>(appearance.hairColor.blue()) } };
+	return options.getCustomization();
 }

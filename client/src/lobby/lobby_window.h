@@ -10,11 +10,11 @@
 #include <QDialog>
 #include <QString>
 #include <string>
+#include <vector>
 
 #include "customize_window.h"
 #include "settings_window.h"
 #include "games_window.h"
-#include "player_appearance.h"
 #include "client/src/net/lobby_handler.h"
 #include "common/customization/character.h"
 
@@ -22,6 +22,8 @@
 #define LOBBY_HEIGHT 600
 #define BUTTON_WIDTH 200
 #define BUTTON_HEIGHT 60
+
+enum class PendingAction { NONE, CREATE, JOIN };
 
 class LobbyWindow : public QMainWindow {
 	Q_OBJECT
@@ -33,6 +35,7 @@ class LobbyWindow : public QMainWindow {
 	QWidget *mainScreen;
 
 	GamesWindow *games;
+	std::vector<LobbyHandler::MatchSummary> availableMatches;
 	CustomizeWindow *customize;
 	SettingsWindow *settings;
 
@@ -47,6 +50,9 @@ class LobbyWindow : public QMainWindow {
 		Customization::Pants::PANTS_1, Customization::Accessory::NONE,
 		Customization::Hat::NONE,      { 80, 45, 25 }
 	};
+	QString pendingMatchCode;
+	QString pendingMatchName;
+	PendingAction pendingAction = PendingAction::NONE;
 
 	QMediaPlayer *lobbyMusic;
 	QAudioOutput *audioOutput;
@@ -61,6 +67,11 @@ class LobbyWindow : public QMainWindow {
     * Estiliza el botón pasado por parámetro
     */
 	void stylizeButton(QPushButton *button);
+
+	/*
+	* Estiliza el input para ingresar texto
+	*/
+	void stylizeDialog(QDialog &dialog);
 
 	/*
     * Se inicializa la pantalla principal
@@ -78,11 +89,9 @@ class LobbyWindow : public QMainWindow {
 	bool askUsername();
 
 	/*
-	* Creo el personaje con la apariencia y el nombre seleccionado
+	* Termina la customización
 	*/
-	const Customization::Character
-	createCharacter(const std::string &name,
-			const Customization::Appearance &appearance);
+	void finishCustomization(const Customization::Appearance &appearance);
 
 	/*
     * Muestra la pantalla principal
@@ -112,7 +121,7 @@ class LobbyWindow : public QMainWindow {
 	/*
 	* Se une a una partida existente
 	*/
-	void joinGame(int gameIndex);
+	void joinGame();
 
 	/*
 	* Retoma una partida a la cual se unió anteriormente
@@ -138,7 +147,7 @@ class LobbyWindow : public QMainWindow {
 	/*
 	* Devuelve la apariencia del jugador
 	*/
-	Customization::Appearance getAppearances() const;
+	Customization::Appearance getAppearance() const;
 };
 
 #endif // __LOBBY_WINDOW_H__

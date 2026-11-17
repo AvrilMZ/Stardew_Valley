@@ -80,9 +80,72 @@ const QPixmap& CharacterOptions::getSpritesheet(CustomType type) const
     throw std::runtime_error("No se encontro el spritesheet");
 }
 
-CharacterAppearance CharacterOptions::getAppearance() const
+CharacterAppearance CharacterOptions::getCharacterAppearance() const
 {
     return appearance;
+}
+
+Customization::Appearance CharacterOptions::getCustomization() const
+{
+	Customization::Accessory accessory;
+	if (appearance.accessoryIndex == -1) {
+		accessory = Customization::Accessory::NONE;
+	} else {
+		accessory = static_cast<Customization::Accessory>(
+			appearance.accessoryIndex + 1);
+	}
+	Customization::Hat hat;
+	if (appearance.hatIndex == -1) {
+		hat = Customization::Hat::NONE;
+	} else {
+		hat = static_cast<Customization::Hat>(appearance.hatIndex + 1);
+	}
+	return { static_cast<Customization::Hair>(appearance.hairIndex),
+		 static_cast<Customization::Shirt>(appearance.shirtIndex),
+		 static_cast<Customization::Pants>(appearance.pantsIndex),
+		 accessory,
+		 hat,
+		 { static_cast<uint8_t>(appearance.hairColor.red()),
+		   static_cast<uint8_t>(appearance.hairColor.green()),
+		   static_cast<uint8_t>(appearance.hairColor.blue()) } };
+}
+void CharacterOptions::setCustomization(
+    const Customization::Appearance &customization)
+{
+    appearance.hairIndex = static_cast<int>(customization.hair);
+    appearance.shirtIndex = static_cast<int>(customization.shirt);
+    appearance.pantsIndex = static_cast<int>(customization.pants);
+    if (customization.hat == Customization::Hat::NONE) {
+        appearance.hatIndex = -1;
+    } else {
+        appearance.hatIndex = static_cast<int>(customization.hat) - 1;
+    }
+    if (customization.accessory == Customization::Accessory::NONE) {
+        appearance.accessoryIndex = -1;
+    } else {
+        appearance.accessoryIndex = static_cast<int>(customization.accessory) - 1;
+    }
+    appearance.hairColor = QColor(
+        customization.hair_color.r,
+        customization.hair_color.g,
+        customization.hair_color.b
+    );
+    auto setSprite = [this](CustomType type, int index, QRect &rect) {
+        if (index < 0) {
+            rect = QRect();
+            return;
+        }
+        const auto sprites = getSprites(type);
+        if (index >= static_cast<int>(sprites.size())) {
+            return;
+        }
+        rect = sprites[index].sourceRect;
+    };
+    setSprite(HAIR, appearance.hairIndex, appearance.hair);
+    setSprite(SHIRTS, appearance.shirtIndex, appearance.shirt);
+    setSprite(PANTS, appearance.pantsIndex, appearance.pants);
+    setSprite(HATS, appearance.hatIndex, appearance.hats);
+    setSprite(ACCESSORIES, appearance.accessoryIndex, appearance.accessories);
 }
 
 const std::vector<CroppedSprite> CharacterOptions::getSprites(CustomType type) const

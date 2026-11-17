@@ -322,7 +322,7 @@ EnemyService::make_enemy(const EnemyKind kind,
 			 const domain::world::MapPosition position)
 {
 	Enemy enemy;
-	enemy.id = core::EnemyId{ next_id_++ };
+	enemy.id = ++next_id_;
 	enemy.kind = kind;
 	enemy.position = position;
 
@@ -416,6 +416,14 @@ void EnemyService::spawn_group(const domain::world::Map &map,
 	for (std::size_t i = 0; i < count; ++i) {
 		group.push_back(make_enemy(members[i],
 					   { map.get_id(), candidates[i] }));
+	}
+
+	// Todos los integrantes comparten un id de grupo
+	// Sirve para "matar 4 orcos del mismo grupo" del centro comunitario.
+	if (!group.empty()) {
+		for (Enemy &enemy : group) {
+			enemy.group_id = ++next_group_id_;
+		}
 	}
 
 	behavior.link_group(group);

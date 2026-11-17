@@ -46,6 +46,7 @@ class Enemy : public capabilities::IDamageable {
 	bool frenzied{ false };
 	double revive_remaining{ 0.0 };
 	std::optional<core::EnemyId> partner_id{};
+	std::optional<core::EnemyGroupId> group_id{};
 
 	void take_damage(int amount) override;
 	[[nodiscard]] int get_health() const noexcept override;

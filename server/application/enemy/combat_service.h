@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/ports/i_player_manager.h"
@@ -67,6 +68,11 @@ class CombatService final {
 	player_attack(core::PlayerId player_id, const math::Coordinate &target);
 
 	/**
+	 * @brief Registra un observador de muertes de enemigos.
+	 */
+	void add_listener(ICombatEventListener *listener) noexcept;
+
+	/**
 	 * @brief Actualiza los enfriamientos y hace atacar a los enemigos.
 	 *
 	 * @param dt Tiempo transcurrido desde la actualización anterior.
@@ -101,6 +107,11 @@ class CombatService final {
 	std::int32_t weapon_damage_{ 10 };
 	int action_energy_cost_{ 5 };
 	std::unordered_map<core::EnemyId, double> attack_cooldowns_;
+	std::vector<ICombatEventListener *> listeners_;
+
+	void notify_enemy_killed(const domain::enemy::Enemy &enemy,
+				 core::PlayerId player_id,
+				 std::int32_t cavern_level) const;
 
 	[[nodiscard]] const domain::item::Item *
 	selected_item(const domain::player::Player &player) const noexcept;

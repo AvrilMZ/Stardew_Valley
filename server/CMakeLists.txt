@@ -7,6 +7,7 @@ target_sources(sv_server
 	application/command/select_slot_cmd.cpp
 	application/command/move_item_cmd.cpp
 	application/command/use_item_cmd.cpp
+	application/community/community_center_service.cpp
 	application/farming/crop_registry.cpp
 	application/farming/farm_service.cpp
 	application/day/day_service.cpp
@@ -30,6 +31,7 @@ target_sources(sv_server
 	domain/decoration/chest.cpp
 	domain/decoration/placeable.cpp
 	domain/decoration/placeable_registry.cpp
+	domain/community/community_center.cpp
 	domain/enemy/enemy.cpp
 	domain/farming/crop.cpp
 	domain/farming/quality_utils.cpp
@@ -68,11 +70,14 @@ target_sources(sv_server
 	application/command/select_slot_cmd.h
 	application/command/move_item_cmd.h
 	application/command/use_item_cmd.h
+	application/community/community_center_service.h
+        application/community/i_market_bonus_receiver.h
 	application/farming/crop_registry.h
 	application/farming/farm_service.h
 	application/day/day_service.h
 	application/dungeon/dungeon_chest_service.h
 	application/dungeon/dungeon_service.h
+		application/enemy/i_combat_event_listener.h
 	application/enemy/combat_service.h
 	application/enemy/behaviors/i_enemy_behavior.h
 	application/enemy/behaviors/orc_behavior.h
@@ -106,6 +111,8 @@ target_sources(sv_server
 	domain/decoration/chest.h
 	domain/decoration/placeable.h
 	domain/decoration/placeable_registry.h
+	domain/community/community_center.h
+	domain/community/community_set.h
 	domain/enemy/combat.h
 	domain/enemy/enemy.h
 	domain/farming/crop.h

@@ -75,16 +75,16 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(const core::MatchId &match_id,
-		   infrastructure::net::ClientsMonitor &monitor,
-		   domain::world::World &world,
-		   application::ports::IPlayerManager &players,
-		   const application::item::ItemRegistry &items,
-		   const application::farming::CropRegistry &crops,
-		   const std::vector<domain::market::Vendor> &vendors,
-		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate, const int action_energy_cost,
-		   const domain::config::GameConfig *config)
+GameLoop::GameLoop(
+	const core::MatchId &match_id, net::ClientsMonitor &monitor,
+	domain::world::World &world,
+	application::ports::IPlayerManager &players,
+	const application::item::ItemRegistry &items,
+	const application::farming::CropRegistry &crops,
+	const std::vector<domain::community::CommunitySet> &community_sets,
+	const std::vector<domain::market::Vendor> &vendors,
+	const double game_minutes_per_real_second, const uint32_t tick_rate,
+	const int action_energy_cost, const domain::config::GameConfig *config)
 	: match_id_(match_id)
 	, monitor(monitor)
 	, match_requests()
@@ -95,6 +95,7 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
 	, mining_service_(players_, items, world_, config)
+	, community_center_service_(players_, items, community_sets, config)
 	, enemy_service_(players_, world_, config)
 	, combat_service_(players_, items, world_, enemy_service_, config)
 	, dungeon_chest_service_(players_, world_, enemy_service_, config)
@@ -114,14 +115,21 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InventoryHandlers::register_handlers(
 		command_handler_, inventory_service_, &farm_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world, market_service_, monitor,
-					       &farm_service_,
-					       &mining_service_,
-					       &dungeon_chest_service_,
-					       &combat_service_);
+	InteractionHandlers::register_handlers(
+		command_handler_, day_service_, world, market_service_, monitor,
+		&farm_service_, &mining_service_, &dungeon_chest_service_,
+		&combat_service_, &community_center_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
+
+	combat_service_.add_listener(&community_center_service_);
+	community_center_service_.set_market_bonus_receiver(&market_service_);
+	community_center_service_.set_completion_handler([this]() {
+		this->monitor.broadcast(std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+			"Centro Comunitario",
+			"¡Completaste todos los sets del centro comunitario!"));
+	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
@@ -153,9 +161,18 @@ void GameLoop::run()
 			      static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
-		// Los eventos de ataque todavía no se envían a los clientes.
-		(void)combat_service_.update(frame_time_ *
-					     static_cast<double>(elapsed_frames));
+		const std::vector<application::enemy::EnemyAttackEvent>
+			attack_events = combat_service_.update(
+				frame_time_ *
+				static_cast<double>(elapsed_frames));
+		for (const application::enemy::EnemyAttackEvent &event :
+		     attack_events) {
+			if (event.damage > 0) {
+				community_center_service_.record_player_damage(
+					event.player_id);
+			}
+		}
+		observe_community_rooms();
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -217,6 +234,33 @@ void GameLoop::process_requests()
 			command_handler_.handle(request);
 			break;
 		}
+	}
+}
+
+void GameLoop::observe_community_rooms()
+{
+	for (Player *player : players_.all()) {
+		if (player == nullptr) {
+			continue;
+		}
+
+		// Verifico si hay un 'Skull' en ese mapa.
+		const domain::world::MapPosition position =
+			player->get_position();
+		bool has_skull = false;
+		for (const domain::enemy::Enemy *enemy :
+		     enemy_service_.in_map(position.map_id)) {
+			if (enemy != nullptr && enemy->alive &&
+			    enemy->kind == domain::enemy::EnemyKind::Skull) {
+				has_skull = true;
+				break;
+			}
+		}
+
+		// Actualizo el estado del jugador en la habitacion.
+		community_center_service_.observe_player_room(
+			player->get_id(), position.map_id, has_skull,
+			!player->is_unconscious());
 	}
 }
 

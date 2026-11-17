@@ -9,6 +9,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/select_slot_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/move_item_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
@@ -32,6 +33,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable_registry.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/community/community_center.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/enemy/enemy.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/crop.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/farming/quality_utils.cpp

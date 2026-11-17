@@ -6,7 +6,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QColorDialog>
-#include <QResizeEvent>
+#include <QString>
 #include <vector>
 
 #include "character/character_options.h"
@@ -22,6 +22,7 @@ class CustomizeWindow : public QWidget {
 	CharacterRender renderer;
 
 	QLabel *characterPreview;
+	QLineEdit *characterNameInput;
 
 	QPushButton *saveButton;
 	QPushButton *backButton;
@@ -95,7 +96,8 @@ class CustomizeWindow : public QWidget {
 	Customization::Appearance getCustomization() const;
 
     signals:
-	void appearanceSaved(const Customization::Appearance &appearance);
+	void appearanceSaved(const QString &characterName,
+			     const Customization::Appearance &appearance);
 	void backRequested();
 };
 

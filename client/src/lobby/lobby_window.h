@@ -40,7 +40,6 @@ class LobbyWindow : public QMainWindow {
 	SettingsWindow *settings;
 
 	QPushButton *playButton;
-	QPushButton *customizeButton;
 	QPushButton *settingsButton;
 	QPushButton *exitButton;
 
@@ -91,7 +90,8 @@ class LobbyWindow : public QMainWindow {
 	/*
 	* Termina la customización
 	*/
-	void finishCustomization(const Customization::Appearance &appearance);
+	void finishCustomization(const QString &characterName,
+				 const Customization::Appearance &appearance);
 
 	/*
     * Muestra la pantalla principal

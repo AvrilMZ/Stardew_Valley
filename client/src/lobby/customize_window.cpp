@@ -3,6 +3,9 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
+#include <QMessageBox>
+#include <QDialogButtonBox>
+#include <QLineEdit>
 
 CustomizeWindow::CustomizeWindow(QWidget *parent)
 	: QWidget(parent)
@@ -144,8 +147,73 @@ void CustomizeWindow::updatePreview()
 
 void CustomizeWindow::saveCustomization()
 {
-	emit appearanceSaved(getCustomization());
-	emit backRequested();
+	QDialog dialog(this);
+	dialog.setWindowTitle("Nombre del personaje");
+	dialog.setFixedSize(350, 180);
+	QLabel *label = new QLabel("Ingresá el nombre de tu personaje:");
+	QLineEdit *nameInput = new QLineEdit();
+	nameInput->setPlaceholderText("Nombre del personaje...");
+	QDialogButtonBox *buttons = new QDialogButtonBox(
+		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	QVBoxLayout *layout = new QVBoxLayout(&dialog);
+	layout->addWidget(label);
+	layout->addWidget(nameInput);
+	layout->addWidget(buttons);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog,
+		&QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog,
+		&QDialog::reject);
+
+	// clang-format off
+    dialog.setStyleSheet(R"(
+        QDialog {
+            background-color: #EBDDBD;
+        }
+
+        QLabel {
+            color: #65401F;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        QLineEdit {
+            background-color: #FFF4D6;
+            color: #65401F;
+            border: 2px solid #D6A65C;
+            border-radius: 6px;
+            padding: 7px;
+        }
+
+        QPushButton {
+            background-color: #8B5A2B;
+            color: #FFF4D6;
+            border: 2px solid #D6A65C;
+            border-radius: 6px;
+            padding: 6px 15px;
+            font-weight: bold;
+        }
+
+        QPushButton:hover {
+            background-color: #A8733D;
+        }
+    )");
+		// clang-format on
+
+		while (true)
+	{
+		if (dialog.exec() != QDialog::Accepted) {
+			return;
+		}
+		QString characterName = nameInput->text().trimmed();
+		if (characterName.isEmpty()) {
+			QMessageBox::warning(
+				&dialog, "Nombre inválido",
+				"Debés ingresar un nombre para tu personaje.");
+			continue;
+		}
+		emit appearanceSaved(characterName, getCustomization());
+		return;
+	}
 }
 
 void CustomizeWindow::addOptions(QComboBox *comboBox, QString name,

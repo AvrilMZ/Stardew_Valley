@@ -219,11 +219,19 @@ bool LobbyWindow::askUsername()
 }
 
 void LobbyWindow::finishCustomization(
+	const QString &characterName,
 	const Customization::Appearance &appearance)
 {
+	if (characterName.trimmed().isEmpty()) {
+		QMessageBox::warning(
+			this, "Nombre inválido",
+			"Debés ingresar un nombre para tu personaje.");
+		return;
+	}
 	selectedAppearance = appearance;
-	const Customization::Character character = { getUsername(),
-						     selectedAppearance };
+	const Customization::Character character = {
+		characterName.trimmed().toStdString(), selectedAppearance
+	};
 	JoinMatchStatus status;
 	if (pendingAction == PendingAction::CREATE) {
 		status = handler.create(pendingMatchName.toStdString(),
@@ -355,13 +363,13 @@ void LobbyWindow::openGames()
 		connect(games, &GamesWindow::resumeGameRequested, this,
 			&LobbyWindow::resumeGame);
 	}
-	try {
-		availableMatches = handler.list();
-		games->setMatches(availableMatches);
-	} catch (const std::exception &) {
-		QMessageBox::warning(this, "Error",
-				     "No se pudieron cargar las partidas.");
-	}
+	//try {
+	//availableMatches = handler.list();
+	//games->setMatches(availableMatches);
+	//} catch (const std::exception &) {
+	//	QMessageBox::warning(this, "Error",
+	//			     "No se pudieron cargar las partidas");
+	//}
 	screens->setCurrentWidget(games);
 }
 
@@ -408,12 +416,10 @@ void LobbyWindow::setupMainScreen()
 		      "mainScreen");
 
 	playButton = new QPushButton("Jugar");
-	customizeButton = new QPushButton("Customizar");
 	settingsButton = new QPushButton("Configuración");
 	exitButton = new QPushButton("Salir");
 
 	stylizeButton(playButton);
-	stylizeButton(customizeButton);
 	stylizeButton(settingsButton);
 	stylizeButton(exitButton);
 
@@ -422,7 +428,6 @@ void LobbyWindow::setupMainScreen()
 	layout->setSpacing(20);
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->addWidget(playButton);
-	layout->addWidget(customizeButton);
 	layout->addWidget(settingsButton);
 	layout->addWidget(exitButton);
 
@@ -433,8 +438,6 @@ void LobbyWindow::setupMainScreen()
 
 	connect(playButton, &QPushButton::clicked, this,
 		&LobbyWindow::openGames);
-	connect(customizeButton, &QPushButton::clicked, this,
-		&LobbyWindow::openCustomize);
 	connect(settingsButton, &QPushButton::clicked, this,
 		&LobbyWindow::openSettings);
 	connect(exitButton, &QPushButton::clicked, this, &LobbyWindow::close);

@@ -128,34 +128,34 @@ void SpriteSheet::preloadFarm()
 	QString asset_fence = AssetPaths::Farm::Environment::Fence;
 	createTile({ "Cerca esquina superior izquierda", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 0, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina superior derecha", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 32, 0, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca conectada horizontal", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 16, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca conectada vertical", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 16, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina inferior izquierda", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 0, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca esquina inferior derecha", farm,
 		     TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 32, 32, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 	createTile({ "Cerca desconectada", farm, TileCategory::Object },
-		   asset_fence, TileLayer::Entity,
+		   asset_fence, TileLayer::Overlay,
 		   { 16, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 

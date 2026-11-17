@@ -314,14 +314,6 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	tile.spriteY = *y;
 	tile.spriteWidth = width.value_or(16);
 	tile.spriteHeight = height.value_or(16);
-	const auto walkable = data["walkable"].value<bool>();
-	const auto tillable = data["tillable"].value<bool>();
-	const auto plantable = data["plantable"].value<bool>();
-	const auto interactable = data["interactable"].value<bool>();
-	if (!walkable || !tillable || !plantable || !interactable) {
-		throw std::runtime_error("Faltan propiedades lógicas del tile");
-	}
-	tile.properties = { *walkable, *tillable, *plantable, *interactable };
 	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
@@ -331,11 +323,22 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	}
 	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
+	const TileOption *option = sheet.findTile(tile);
+	if (option != nullptr) {
+		tile.properties = option->tile.properties;
+	} else if (tile.assetPath.isEmpty()) {
+		tile.properties = TileProperties{};
+	} else {
+		throw std::runtime_error(
+			"Tile desconocido en la hoja de sprites (" +
+			*assetPath + " " + std::to_string(tile.spriteX) + "," +
+			std::to_string(tile.spriteY) + ")");
+	}
+
 	auto collisionData = data["collision"].as_table();
 	if (collisionData) {
 		tile.collision = collisionFromToml(*collisionData);
 	}
-	const TileOption *option = sheet.findTile(tile);
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
@@ -430,6 +433,9 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 	}
 	map.clearPortals();
 	map.clearSpawnZones();
+	map.clearEntities();
+	map.clearOverlays();
+	map.clearWalls();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {

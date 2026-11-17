@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "chat_state.h"
 #include "inventory.h"
 #include "map_state.h"
 #include "players_state.h"
@@ -22,6 +23,7 @@ class WorldState {
 	GameTime game_time{};
 	Inventory local_inventory;
 	PlayerStats local_stats{};
+	ChatState chat_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -46,6 +48,9 @@ class WorldState {
 
 	Inventory &inventory();
 	const Inventory &inventory() const;
+
+	ChatState &chat();
+	const ChatState &chat() const;
 
 	~WorldState() = default;
 };

@@ -1,0 +1,64 @@
+#ifndef ENEMY_DTO_H
+#define ENEMY_DTO_H
+
+#include <cstdint>
+#include <vector>
+
+#include "common/socket.h"
+#include "common/direction.h"
+#include "common/enemy_kind.h"
+#include "common/flame_type.h"
+#include "common/math/coordinate.h"
+#include "common/protocol/protocol_helpers.h"
+
+namespace Protocol::Server::Message::DTO
+{
+
+struct EnemyState {
+	uint32_t id;
+	math::Coordinate coordinate;
+	Direction direction;
+	EnemyKind kind;
+	FlameType flame;
+	bool alive;
+	bool hurt; // true mientras dura la animación de recibir daño
+
+	void serialize(std::vector<uint8_t> &buffer) const
+	{
+		uint32_t x = static_cast<uint32_t>(coordinate.x);
+		uint32_t y = static_cast<uint32_t>(coordinate.y);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, id);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, x);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, y);
+		buffer.push_back(static_cast<uint8_t>(direction));
+		buffer.push_back(static_cast<uint8_t>(kind));
+		buffer.push_back(static_cast<uint8_t>(flame));
+		buffer.push_back(static_cast<uint8_t>(alive));
+		buffer.push_back(static_cast<uint8_t>(hurt));
+	}
+
+	static EnemyState deserialize(Socket &skt)
+	{
+		uint16_t id = Protocol::Helpers::recv_uint32(skt);
+		uint32_t x = Protocol::Helpers::recv_uint32(skt);
+		uint32_t y = Protocol::Helpers::recv_uint32(skt);
+		uint8_t direction = Protocol::Helpers::recv_uint8(skt);
+		uint8_t kind = Protocol::Helpers::recv_uint8(skt);
+		uint8_t flame = Protocol::Helpers::recv_uint8(skt);
+		uint8_t alive = Protocol::Helpers::recv_uint8(skt);
+		uint8_t hurt = Protocol::Helpers::recv_uint8(skt);
+		return EnemyState{ id,
+				   math::Coordinate(x, y),
+				   static_cast<Direction>(direction),
+				   static_cast<EnemyKind>(kind),
+				   static_cast<FlameType>(flame),
+				   static_cast<bool>(alive),
+				   static_cast<bool>(hurt) };
+	}
+
+	bool operator==(const EnemyState &) const = default;
+};
+
+} // namespace Protocol::Server::Message::DTO
+
+#endif // ENEMY_DTO_H

@@ -1,4 +1,5 @@
 #include "lobby_window.h"
+
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -15,11 +16,69 @@
 #include <QTimer>
 #include <QString>
 #include <string>
+#include <unordered_map>
 
 #define VOLUMEN 0.25
 
-LobbyWindow::LobbyWindow()
-	: screens(new QStackedWidget(this))
+// TODO: Borrar cuando se reciba apariencia del lobby
+#include "common/customization/hair.h"
+#include "common/customization/shirt.h"
+#include "common/customization/pants.h"
+#include "common/customization/hat.h"
+#include "common/customization/accessory.h"
+
+namespace
+{
+// TODO: reemplazar valores por los obtenidos del lobby !!!!!!!
+constexpr const char *TEST_MATCH_NAME = "Test Match";
+constexpr const char *TEST_MATCH_CODE = "0";
+constexpr Customization::Appearance TEST_APPEARANCE{
+	Customization::Hair::HAIR_1,   Customization::Shirt::SHIRT_1,
+	Customization::Pants::PANTS_1, Customization::Accessory::NONE,
+	Customization::Hat::NONE,      { 80, 45, 25 }
+};
+// BORRAR BLOQUE CUANDO SE RECIBA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+using LoginStatus = LobbyHandler::LoginStatus;
+using JoinMatchStatus = LobbyHandler::JoinMatchStatus;
+
+const std::unordered_map<LoginStatus, const char *> LOGIN_ERRORS = {
+	{ LoginStatus::INVALID_USERNAME, "El nombre de usuario no es válido." },
+	{ LoginStatus::ALREADY_CONNECTED, "Ese usuario ya está conectado." },
+};
+
+QString login_error_text(const LoginStatus status)
+{
+	const auto it = LOGIN_ERRORS.find(status);
+	if (it == LOGIN_ERRORS.end()) {
+		return QString::fromUtf8("No se pudo iniciar sesión.");
+	}
+	return QString::fromUtf8(it->second);
+}
+
+const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
+	{ JoinMatchStatus::MATCH_NOT_FOUND,
+	  "No existe una partida con ese código." },
+	{ JoinMatchStatus::MATCH_FULL, "La partida está llena." },
+	{ JoinMatchStatus::PLAYER_NAME_TAKEN,
+	  "Ese nombre ya está en uso en la partida." },
+	{ JoinMatchStatus::NOT_MEMBER, "No sos miembro de esta partida." },
+	{ JoinMatchStatus::ALREADY_MEMBER, "Ya sos miembro de esta partida." },
+};
+
+QString join_error_text(const JoinMatchStatus status)
+{
+	const auto it = JOIN_ERRORS.find(status);
+	if (it == JOIN_ERRORS.end()) {
+		return QString::fromUtf8("No se pudo entrar a la partida.");
+	}
+	return QString::fromUtf8(it->second);
+}
+} // namespace
+
+LobbyWindow::LobbyWindow(LobbyHandler &handler)
+	: handler(handler)
+	, screens(new QStackedWidget(this))
 	, games(nullptr)
 	, customize(nullptr)
 	, settings(nullptr)
@@ -43,6 +102,11 @@ LobbyWindow::LobbyWindow()
 		return;
 	}
 	lobbyMusic->play();
+}
+
+bool LobbyWindow::entered_match() const
+{
+	return entered;
 }
 
 void LobbyWindow::stopLobbyMusic()
@@ -99,8 +163,7 @@ bool LobbyWindow::askUsername()
 	QLineEdit *usernameInput = new QLineEdit();
 	usernameInput->setPlaceholderText("Nombre de usuario...");
 
-	QDialogButtonBox *buttons = new QDialogButtonBox(
-		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok);
 	QVBoxLayout *layout = new QVBoxLayout(&dialog);
 	layout->addWidget(label);
 	layout->addWidget(usernameInput);
@@ -108,8 +171,6 @@ bool LobbyWindow::askUsername()
 
 	connect(buttons, &QDialogButtonBox::accepted, &dialog,
 		&QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog,
-		&QDialog::reject);
 
 	// clang-format off
     dialog.setStyleSheet(R"(
@@ -150,18 +211,40 @@ bool LobbyWindow::askUsername()
 		if (dialog.exec() != QDialog::Accepted) {
 			return false;
 		}
+		// Validación directa del lobby
 		username = usernameInput->text().trimmed();
-		if (!username.isEmpty()) {
+		if (username.isEmpty()) {
+			QMessageBox::warning(
+				&dialog, "Nombre inválido",
+				"Debes ingresar un nombre de usuario.");
+			continue;
+		}
+		// Validaciones del server
+		const LoginStatus status =
+			handler.login(username.toStdString());
+		if (status == LoginStatus::OK) {
 			return true;
 		}
-		QMessageBox::warning(&dialog, "Nombre inválido",
-				     "Debes ingresar un nombre de usuario.");
+		QMessageBox::warning(&dialog, "No se pudo ingresar",
+				     login_error_text(status));
 	}
 }
 
 void LobbyWindow::createGame()
 {
-	selectedAction = LobbyAction::CREATE_MATCH;
+	// TODO: reemplazar por el nombre y la apariencia elegidos en el lobby
+	const Customization::Character character{ getUsername(),
+						  TEST_APPEARANCE };
+
+	const JoinMatchStatus status =
+		handler.create(TEST_MATCH_NAME, character);
+	if (status != JoinMatchStatus::OK) {
+		QMessageBox::warning(this, "No se pudo crear la partida",
+				     join_error_text(status));
+		return;
+	}
+
+	entered = true;
 	stopLobbyMusic();
 	close();
 	QApplication::quit();
@@ -169,8 +252,28 @@ void LobbyWindow::createGame()
 
 void LobbyWindow::joinGame(int gameIndex)
 {
-	selectedAction = LobbyAction::JOIN_MATCH;
 	(void)gameIndex;
+	// TODO: reemplazar por el nombre y la apariencia elegidos en el lobby
+	const Customization::Character character{ getUsername(),
+						  TEST_APPEARANCE };
+
+	// TODO (provisorio): por ahora hay un solo botón para unirse y retomar.
+	// Se intenta retomar; si no es miembro, se une como miembro nuevo.
+	// Cuando la vista separe "Unirse a nueva partida" de "Retomar", cada botón
+	// llama a su método, se muestran los mensajes adecuados y esto se borra.
+	JoinMatchStatus status = handler.resume(TEST_MATCH_CODE);
+	if (status == JoinMatchStatus::NOT_MEMBER) {
+		status = handler.join(TEST_MATCH_CODE, character);
+	}
+	// FIN PROVISORIO !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+	if (status != JoinMatchStatus::OK) {
+		QMessageBox::warning(this, "No se pudo unir a la partida",
+				     join_error_text(status));
+		return;
+	}
+
+	entered = true;
 	stopLobbyMusic();
 	close();
 	QApplication::quit();
@@ -263,11 +366,6 @@ void LobbyWindow::setupMainScreen()
 	connect(settingsButton, &QPushButton::clicked, this,
 		&LobbyWindow::openSettings);
 	connect(exitButton, &QPushButton::clicked, this, &LobbyWindow::close);
-}
-
-LobbyAction LobbyWindow::getSelectedAction() const
-{
-	return selectedAction;
 }
 
 std::string LobbyWindow::getUsername() const

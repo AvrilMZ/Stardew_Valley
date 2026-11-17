@@ -257,3 +257,23 @@ void Map::clearSpawnZones()
 {
 	spawnZones.clear();
 }
+
+void Map::clearEntities()
+{
+	entities.clear();
+}
+
+void Map::clearOverlays()
+{
+	for (int y = 0; y < height; ++y) {
+		for (int x = 0; x < width; ++x) {
+			hasOverlay[y][x] = false;
+			overlays[y][x] = Tile{};
+		}
+	}
+}
+
+void Map::clearWalls()
+{
+	walls.clear();
+}

@@ -8,7 +8,7 @@
 namespace domain::capabilities
 {
 class IDamageable {
-public:
+    public:
 	IDamageable() = default;
 	virtual ~IDamageable() = default;
 
@@ -26,6 +26,9 @@ public:
 
 	IDamageable(const IDamageable &) = delete;
 	IDamageable &operator=(const IDamageable &) = delete;
+
+	IDamageable(IDamageable &&) = default;
+	IDamageable &operator=(IDamageable &&) = default;
 };
 } // namespace domain::capabilities
 

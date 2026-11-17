@@ -124,6 +124,13 @@ struct GameConfig {
 		std::int32_t health{ 0 };
 		std::int32_t damage{ 0 };
 		double speed_multiplier{ 1.0 };
+		std::int32_t spawn_weight{ 0 };
+		std::int32_t min_group{ 1 };
+		std::int32_t max_group{ 1 };
+		std::int32_t min_cavern_level{ 0 };
+		double revive_seconds{ 0.0 };
+		double drop_chance{ 0.0 };
+		std::int32_t gold_reward{ 0 };
 	};
 
 	struct SkullStats {
@@ -132,6 +139,8 @@ struct GameConfig {
 		std::int32_t damage_flame_green{ 10 };
 		double speed_flame_blue{ 1.0 };
 		double speed_flame_green{ 0.5 };
+		std::int32_t spawn_weight{ 5 };
+		std::int32_t min_cavern_level{ 1 };
 	};
 
 	struct Frenzy {
@@ -139,9 +148,77 @@ struct GameConfig {
 		double male_damage_multiplier{ 1.0 };
 	};
 
-	std::unordered_map<std::string, EnemyStats> enemies;
+	struct EnemyAI {
+		double move_speed_tiles_per_second{ 2.0 };
+		double aggro_radius{ 6.0 };
+		std::uint32_t groups_per_zone{ 1 };
+		double blood_radius{ 3.0 };
+		double blood_revive_seconds{ 6.0 };
+		double grave_health_fraction{ 0.20 };
+		double attack_radius{ 1.5 };
+		double attack_cooldown_seconds{ 1.2 };
+	};
+
+	struct Combat {
+		double player_attack_radius{ 1.5 };
+	};
+
+	struct Dungeon {
+		struct Chests {
+			double spawn_chance{ 0.35 };
+			std::uint32_t max_per_map{ 1 };
+			std::int32_t gold_min{ 20 };
+			std::int32_t gold_max{ 80 };
+			double interaction_radius{ 2.0 };
+		} chests;
+	};
+
+	std::unordered_map<std::string, EnemyStats> enemies{
+		{ "skeleton", EnemyStats{ .health = 50,
+					  .damage = 5,
+					  .speed_multiplier = 1.0,
+					  .spawn_weight = 50,
+					  .min_group = 1,
+					  .max_group = 1,
+					  .min_cavern_level = 1,
+					  .revive_seconds = 8.0,
+					  .drop_chance = 0.0,
+					  .gold_reward = 0 } },
+		{ "orc", EnemyStats{ .health = 100,
+				     .damage = 10,
+				     .speed_multiplier = 1.0,
+				     .spawn_weight = 30,
+				     .min_group = 3,
+				     .max_group = 6,
+				     .min_cavern_level = 1,
+				     .drop_chance = 0.20,
+				     .gold_reward = 10 } },
+		{ "vampire_female", EnemyStats{ .health = 80,
+						.damage = 8,
+						.speed_multiplier = 1.5,
+						.spawn_weight = 15,
+						.min_group = 1,
+						.max_group = 1,
+						.min_cavern_level = 1,
+						.revive_seconds = 0.0,
+						.drop_chance = 0.0,
+						.gold_reward = 0 } },
+		{ "vampire_male", EnemyStats{ .health = 120,
+					      .damage = 15,
+					      .speed_multiplier = 1.0,
+					      .spawn_weight = 15,
+					      .min_group = 1,
+					      .max_group = 1,
+					      .min_cavern_level = 1,
+					      .revive_seconds = 0.0,
+					      .drop_chance = 0.0,
+					      .gold_reward = 0 } },
+	};
 	SkullStats skull;
 	Frenzy frenzy;
+	EnemyAI enemy_ai;
+	Combat combat;
+	Dungeon dungeon;
 
 	struct TrapStats {
 		std::int32_t damage{ 0 };

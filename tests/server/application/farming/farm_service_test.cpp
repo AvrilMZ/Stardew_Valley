@@ -119,7 +119,8 @@ TEST(FarmServiceTest, TillsTheClickedTileWhenShovelIsSelected)
 TEST(FarmServiceTest, TillsTheClickedTileWhenHoeIsSelected)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 
 	const ItemRegistry items = make_registry();
@@ -225,7 +226,8 @@ TEST(FarmServiceTest, DoesNotTillATileThatIsNotTillable)
 TEST(FarmServiceTest, RejectsClickOutsideTheActionRadius)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 
 	const ItemRegistry items = make_registry();
@@ -247,7 +249,8 @@ TEST(FarmServiceTest, RejectsClickOutsideTheActionRadius)
 TEST(FarmServiceTest, RejectsClickOutsideMapBounds)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	auto &player = players.add(core::PlayerId{ 1 },
+				   tests::make_character("Player"));
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 
 	const ItemRegistry items = make_registry();

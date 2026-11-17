@@ -8,11 +8,15 @@ namespace Protocol::Server::Message
 
 WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
 			     const std::vector<DTO::PlayerState> &players,
-			     const std::vector<DTO::TilledTile> &tilled_tiles)
+			     const std::vector<DTO::EnemyState> &enemies,
+			     const std::vector<DTO::TilledTile> &tilled_tiles,
+			     const std::vector<DTO::MineralTile> &mineral_tiles)
 	: MessageBase(Opcode::WORLD_SNAPSHOT)
 	, game_time(game_time)
 	, match_players(players)
+	, enemies(enemies)
 	, tilled_tiles(tilled_tiles)
+	, mineral_tiles(mineral_tiles)
 {
 }
 
@@ -27,11 +31,23 @@ std::vector<uint8_t> WorldSnapshot::serialize() const
 	for (const DTO::PlayerState &player : match_players) {
 		player.serialize(buffer);
 	}
+	// enemies
+	uint32_t enemies_sz = static_cast<uint32_t>(enemies.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, enemies_sz);
+	for (const DTO::EnemyState &enemy : enemies) {
+		enemy.serialize(buffer);
+	}
 	// tilled tiles
-	uint32_t tiles_sz = static_cast<uint32_t>(tilled_tiles.size());
-	Protocol::Helpers::add_uint32_to_buffer(buffer, tiles_sz);
+	uint32_t tilled_sz = static_cast<uint32_t>(tilled_tiles.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, tilled_sz);
 	for (const DTO::TilledTile &tilled_tile : tilled_tiles) {
 		tilled_tile.serialize(buffer);
+	}
+	// mineral tiles
+	uint32_t mineral_sz = static_cast<uint32_t>(mineral_tiles.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, mineral_sz);
+	for (const DTO::MineralTile &mineral_tile : mineral_tiles) {
+		mineral_tile.serialize(buffer);
 	}
 	return buffer;
 }
@@ -46,14 +62,26 @@ std::unique_ptr<WorldSnapshot> WorldSnapshot::deserialize(Socket &skt)
 	for (uint32_t i = 0; i < players_sz; i++) {
 		match_players.push_back(DTO::PlayerState::deserialize(skt));
 	}
+	// enemies
+	uint32_t enemies_sz = Protocol::Helpers::recv_uint32(skt);
+	std::vector<DTO::EnemyState> enemies;
+	for (uint32_t i = 0; i < enemies_sz; i++) {
+		enemies.push_back(DTO::EnemyState::deserialize(skt));
+	}
 	// tilled tiles
 	uint32_t tiles_sz = Protocol::Helpers::recv_uint32(skt);
 	std::vector<DTO::TilledTile> tilled_tiles;
 	for (uint32_t i = 0; i < tiles_sz; i++) {
 		tilled_tiles.push_back(DTO::TilledTile::deserialize(skt));
 	}
-	return std::make_unique<WorldSnapshot>(game_time, match_players,
-					       tilled_tiles);
+	// mineral tiles
+	uint32_t mineral_sz = Protocol::Helpers::recv_uint32(skt);
+	std::vector<DTO::MineralTile> mineral_tiles;
+	for (uint32_t i = 0; i < mineral_sz; i++) {
+		mineral_tiles.push_back(DTO::MineralTile::deserialize(skt));
+	}
+	return std::make_unique<WorldSnapshot>(
+		game_time, match_players, enemies, tilled_tiles, mineral_tiles);
 }
 
 const DTO::GameTime &WorldSnapshot::get_game_time() const
@@ -66,9 +94,19 @@ const std::vector<DTO::PlayerState> &WorldSnapshot::get_players() const
 	return match_players;
 }
 
+const std::vector<DTO::EnemyState> &WorldSnapshot::get_enemies() const
+{
+	return enemies;
+}
+
 const std::vector<DTO::TilledTile> &WorldSnapshot::get_tilled_tiles() const
 {
 	return tilled_tiles;
+}
+
+const std::vector<DTO::MineralTile> &WorldSnapshot::get_mineral_tiles() const
+{
+	return mineral_tiles;
 }
 
 } // namespace Protocol::Server::Message

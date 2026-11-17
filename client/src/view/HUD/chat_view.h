@@ -1,0 +1,47 @@
+#ifndef __CHAT_VIEW_H__
+#define __CHAT_VIEW_H__
+
+#include <cstddef>
+#include <deque>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "client/src/model/chat_state.h"
+#include "client/src/view/catalogs/hud_catalog.h"
+#include "text_label.h"
+
+// Draws the last chat messages and, while the chat is open, the line being
+// written. Anchored to the bottom-left corner of the screen.
+class ChatView {
+    private:
+	SDL2pp::Renderer &renderer;
+	const HudCatalog &hud;
+	int screen_height;
+
+	SDL2pp::Font font;
+	std::vector<std::unique_ptr<TextLabel> > lines;
+	TextLabel input_label;
+
+	SDL2pp::Rect input_rect() const;
+	SDL2pp::Rect history_rect(std::size_t count) const;
+	void draw_history(const std::deque<ChatMessage> &messages);
+	void draw_input(const std::string &text);
+	std::string format(const ChatMessage &message) const;
+
+	ChatView(const ChatView &) = delete;
+	ChatView &operator=(const ChatView &) = delete;
+
+    public:
+	ChatView(SDL2pp::Renderer &renderer, const HudCatalog &hud,
+		 int screen_h);
+
+	void set_screen_size(int screen_w, int screen_h);
+	void draw(const ChatState &chat);
+
+	~ChatView() = default;
+};
+
+#endif // __CHAT_VIEW_H__

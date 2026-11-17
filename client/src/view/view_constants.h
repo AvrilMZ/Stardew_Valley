@@ -36,6 +36,7 @@ inline const std::string MILK = "Farm/Animals/milk.png";
 inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
 inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
 inline const std::string CHEST = "Misc/chest.png";
+inline const std::string CHAT = "hud/chat_box.png";
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -52,6 +53,8 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::NPC_MARNIE, "Market/NPCs/NPC_Marnie.png" },
 	{ MapSheet::NPC_PIERRE, "Market/NPCs/NPC_Pierre.png" },
 	{ MapSheet::NPC_ROBIN, "Market/NPCs/NPC_Robin.png" },
+	{ MapSheet::GRASS, "Farm/Environment/Environment-Grass.png" },
+	{ MapSheet::DUNGEON, "Caverns/Environment/Dungeon_Tileset.png" },
 };
 } // namespace Sheets
 
@@ -162,6 +165,13 @@ inline constexpr SheetRect HEALTH_BAR{ 268, 408, 12, 56 };
 inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 } // namespace Hud
 
+namespace Chat
+{
+inline constexpr SheetRect INPUT_BOX{ 0, 0, 75, 14 };
+inline constexpr SheetRect HISTORY_BOX{ 0, 14, 75, 57 };
+inline constexpr int CORNER_PX = 4;
+} // namespace Chat
+
 namespace Ground
 {
 inline constexpr SheetCell GRASS{ 2, 2 };
@@ -192,12 +202,15 @@ inline const std::map<std::string, CropFrames> FRAMES = {
 
 namespace HudStyle
 {
-inline const std::string FONT = "fonts/PressStart2P-Regular.ttf";
+inline const std::string FONT = "fonts/Press_Start_2P/PressStart2P-Regular.ttf";
+inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
 inline constexpr int FONT_PX = 16;
+inline constexpr int CHAT_FONT_PX = 28;
 
 inline const std::string DAY_LABEL = "Day";
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
+inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
@@ -243,6 +256,16 @@ inline constexpr int BAR_GAP_PX = 6;
 inline constexpr int BAR_W = SpriteSizes::Hud::HEALTH_BAR.w * Tiles::SCALE;
 inline constexpr int BAR_H = SpriteSizes::Hud::HEALTH_BAR.h * Tiles::SCALE;
 } // namespace Vitals
+
+namespace Chat
+{
+inline constexpr int WIDTH_PX = 640;
+inline constexpr int PADDING_PX = 12;
+inline constexpr int LINE_GAP_PX = 0;
+inline constexpr int LINE_HEIGHT_PX = HudStyle::CHAT_FONT_PX + LINE_GAP_PX;
+inline const std::string EMPTY_INPUT = "|";
+} // namespace Chat
+
 } // namespace Layout
 
 #endif // __VIEW_CONSTANTS_H__

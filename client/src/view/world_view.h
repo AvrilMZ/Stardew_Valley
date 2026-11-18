@@ -25,6 +25,7 @@
 #include "entities/player_view.h"
 #include "entities/crop_view.h"
 #include "entities/mineral_view.h"
+#include "entities/enemy_view.h"
 #include "render/camera.h"
 #include "render/z_renderer.h"
 
@@ -56,6 +57,7 @@ class WorldView {
 	ChatView chat_view;
 	CropView crop_view;
 	MineralView mineral_view;
+	EnemyView enemy_view;
 
 	Uint32 window_flags(const WindowConfig &config) const;
 	void update_screen_size();

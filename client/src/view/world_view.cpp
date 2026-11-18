@@ -35,6 +35,7 @@ WorldView::WorldView(const WindowConfig &config)
 	, chat_view(renderer, hud_catalog, config.height)
 	, crop_view(renderer, crop_catalog)
 	, mineral_view(mineral_catalog)
+	, enemy_view(enemy_catalog)
 {
 	window.Show();
 }
@@ -115,6 +116,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	player_view.collect(state.players(), moving);
 	crop_view.collect(state.map(), moving);
 	mineral_view.collect(state.map(), moving);
+	enemy_view.collect(state.map(), moving);
 	z_renderer.render_in_z_order(moving, camera);
 
 	place_hotbar(state);

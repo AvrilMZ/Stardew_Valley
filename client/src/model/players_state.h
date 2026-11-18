@@ -39,6 +39,8 @@ class PlayersState {
 	void update(uint16_t id, int x, int y, Direction dir, bool moving);
 	void remove_missing(const std::vector<uint16_t> &present);
 
+	void start_local_tool_use(ToolAction action);
+
 	const std::unordered_map<uint16_t, Player> &get_all() const;
 	const Player &get_local() const;
 

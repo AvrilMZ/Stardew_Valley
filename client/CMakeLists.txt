@@ -12,6 +12,7 @@ target_sources(sv_client
         src/model/inventory.cpp
 
         src/model/entities/player.cpp
+        src/model/actions/tool_action.cpp
 
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
@@ -41,6 +42,7 @@ target_sources(sv_client
         src/view/entities/map_view.cpp
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
+        src/view/entities/enemy_view.cpp
         src/view/world_view.cpp
 
         src/view/HUD/chat_view.cpp
@@ -76,6 +78,7 @@ target_sources(sv_client
         src/view/entities/map_view.h
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h
+        src/view/entities/enemy_view.h
         src/view/world_view.h
 
         src/view/animation/animation.h

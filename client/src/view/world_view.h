@@ -58,6 +58,7 @@ class WorldView {
 	Uint32 window_flags(const WindowConfig &config) const;
 	void update_screen_size();
 	void follow_local_player(const WorldState &state);
+	void place_hotbar(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;

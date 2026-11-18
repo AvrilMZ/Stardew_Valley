@@ -20,13 +20,16 @@ HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
 	: renderer(sdl_renderer)
 	, catalog(catalog)
 	, hud(hud)
-	, font(AssetPaths::getAssetsPath(HudStyle::FONT), HudStyle::FONT_PX)
+	, font(AssetPaths::getAssetsPath(HudStyle::FONT),
+	       HudStyle::QUANTITY_FONT_PX)
 	, screen_width(screen_w)
 	, screen_height(screen_h)
 {
 	for (std::size_t i = 0; i < INVENTORY_SLOTS; ++i)
 		quantities.push_back(std::make_unique<TextLabel>(
-			renderer, font, HudStyle::TEXT));
+			renderer, font, HudStyle::QUANTITY_TEXT,
+			TextOutline{ HudStyle::QUANTITY_OUTLINE,
+				     HudStyle::QUANTITY_OUTLINE_PX }));
 }
 
 void HotbarView::set_screen_size(int screen_w, int screen_h)
@@ -35,11 +38,19 @@ void HotbarView::set_screen_size(int screen_w, int screen_h)
 	screen_height = screen_h;
 }
 
-void HotbarView::draw(const Inventory &inventory)
+void HotbarView::set_on_top(bool top)
 {
-	hud.panel().draw(renderer, bar_rect());
-	for (std::size_t i = 0; i < inventory.size(); ++i)
-		draw_slot(inventory.slot(i), i, i == inventory.get_selected());
+	on_top = top;
+}
+
+int HotbarView::bar_height() const
+{
+	return SLOT_PX + 2 * HudStyle::BORDER_PX;
+}
+
+int HotbarView::bottom_y() const
+{
+	return screen_height - bar_height() - SCREEN_MARGIN_PX;
 }
 
 SDL2pp::Rect HotbarView::bar_rect() const
@@ -47,9 +58,15 @@ SDL2pp::Rect HotbarView::bar_rect() const
 	int slots = static_cast<int>(INVENTORY_SLOTS);
 	int w = slots * SLOT_PX + (slots - 1) * GAP_PX +
 		2 * HudStyle::BORDER_PX;
-	int h = SLOT_PX + 2 * HudStyle::BORDER_PX;
-	return SDL2pp::Rect((screen_width - w) / 2,
-			    screen_height - h - SCREEN_MARGIN_PX, w, h);
+	int y = on_top ? SCREEN_MARGIN_PX : bottom_y();
+	return SDL2pp::Rect((screen_width - w) / 2, y, w, bar_height());
+}
+
+void HotbarView::draw(const Inventory &inventory)
+{
+	hud.panel().draw(renderer, bar_rect());
+	for (std::size_t i = 0; i < inventory.size(); ++i)
+		draw_slot(inventory.slot(i), i, i == inventory.get_selected());
 }
 
 SDL2pp::Rect HotbarView::slot_rect(std::size_t index) const
@@ -116,9 +133,8 @@ void HotbarView::draw_quantity(const InventorySlot &slot, std::size_t index,
 
 	std::string text = std::to_string(slot.quantity);
 	label.set_text(text);
-	int text_w = static_cast<int>(text.size()) * HudStyle::FONT_PX;
-	label.draw(cell.x + cell.w - text_w - QUANTITY_MARGIN_PX,
-		   cell.y + cell.h - HudStyle::FONT_PX - QUANTITY_MARGIN_PX);
+	label.draw(cell.x + cell.w - label.width() - QUANTITY_MARGIN_PX,
+		   cell.y + cell.h - label.height() - QUANTITY_MARGIN_PX);
 }
 
 void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)

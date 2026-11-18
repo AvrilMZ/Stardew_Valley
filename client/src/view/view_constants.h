@@ -226,6 +226,11 @@ inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
+inline const SDL2pp::Color QUANTITY_TEXT(255, 250, 235);
+inline const SDL2pp::Color QUANTITY_OUTLINE(40, 16, 6);
+inline constexpr int QUANTITY_OUTLINE_PX = 2;
+inline constexpr int QUANTITY_FONT_PX = 14;
+
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle

@@ -7,7 +7,7 @@
 
 #include "server/application/farming/crop_registry.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/farming/crop.h"
@@ -56,7 +56,7 @@ struct WateringNotice {
  */
 class FarmService final {
     public:
-	FarmService(ports::IPlayerManager &players,
+	FarmService(player::PlayerManager &players,
 		    const item::ItemRegistry &items,
 		    domain::world::World &world,
 		    const CropRegistry *crops = nullptr,
@@ -155,7 +155,7 @@ class FarmService final {
 	FarmService &operator=(const FarmService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	const CropRegistry *crops_{ nullptr };

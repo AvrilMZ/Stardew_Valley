@@ -6,7 +6,7 @@
 
 namespace application::inventory
 {
-InventoryService::InventoryService(ports::IPlayerManager &players,
+InventoryService::InventoryService(player::PlayerManager &players,
 				   const item::ItemRegistry &items,
 				   const int action_energy_cost)
 	: players_(players)

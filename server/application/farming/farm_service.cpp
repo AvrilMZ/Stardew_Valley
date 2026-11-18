@@ -20,7 +20,7 @@ constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
 constexpr double MAX_FARM_ACTION_DISTANCE = 2.5;
 
-FarmService::FarmService(ports::IPlayerManager &players,
+FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
 			 domain::world::World &world,
 			 const CropRegistry *crops,

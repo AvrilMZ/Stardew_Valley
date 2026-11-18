@@ -17,7 +17,6 @@
 #include "server/application/command/cheats/restore_energy.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
-#include "server/application/ports/i_player_manager.h"
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 
@@ -30,22 +29,22 @@ class CheatsHandlers final {
     public:
 	static void register_handlers(
 		const CommandHandler &handler,
-		const application::ports::IPlayerManager &players,
+		const application::player::PlayerManager &players,
 		const application::day::DayService &day,
 		const domain::world::World &world,
 		const application::community::CommunityCenterService &community);
 
 	static void handle_add_gold(const application::ClientRequest &request,
-				    application::ports::IPlayerManager &players,
+				    application::player::PlayerManager &players,
 				    std::int32_t amount = 1000);
 
 	static void
 	handle_heal_player(const application::ClientRequest &request,
-			   application::ports::IPlayerManager &players);
+			   application::player::PlayerManager &players);
 
 	static void
 	handle_restore_energy(const application::ClientRequest &request,
-			      application::ports::IPlayerManager &players);
+			      application::player::PlayerManager &players);
 
 	static void
 	handle_advance_day(const application::ClientRequest &request,

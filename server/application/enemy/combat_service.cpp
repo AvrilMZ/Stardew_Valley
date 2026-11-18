@@ -25,7 +25,7 @@ constexpr std::string_view SWORD_TOOL_KIND = "sword";
 constexpr double CLICK_TOLERANCE = 1.0;
 } // namespace
 
-CombatService::CombatService(ports::IPlayerManager &players,
+CombatService::CombatService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world, EnemyService &enemies,
 			     const domain::config::GameConfig *config)

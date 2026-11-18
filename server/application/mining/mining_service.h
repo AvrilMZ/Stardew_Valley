@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/world/map.h"
@@ -49,7 +49,7 @@ struct MiningResult {
  */
 class MiningService final {
     public:
-	MiningService(ports::IPlayerManager &players,
+	MiningService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world,
 		      const domain::config::GameConfig *config = nullptr);
@@ -92,7 +92,7 @@ class MiningService final {
 		std::int32_t weight{ 0 };
 	};
 
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	domain::config::GameConfig::Mining mining_;

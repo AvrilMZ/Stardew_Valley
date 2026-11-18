@@ -13,7 +13,7 @@
 #include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/player/player.h"
@@ -53,7 +53,7 @@ struct CombatResult {
  */
 class CombatService final {
     public:
-	CombatService(ports::IPlayerManager &players,
+	CombatService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world, EnemyService &enemies,
 		      const domain::config::GameConfig *config = nullptr);
@@ -98,7 +98,7 @@ class CombatService final {
 	CombatService &operator=(const CombatService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	EnemyService &enemies_;

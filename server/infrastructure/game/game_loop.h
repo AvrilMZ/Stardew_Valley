@@ -31,7 +31,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
 #include "server/application/mining/mining_service.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -47,12 +47,12 @@ class GameLoop : public Thread {
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 
 	core::MatchId match_id_;
-	infrastructure::net::ClientsMonitor &monitor;
+	net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
-	application::ports::IPlayerManager &players_;
+	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
 	application::mining::MiningService mining_service_;
@@ -172,10 +172,9 @@ class GameLoop : public Thread {
 	void send_changed_stats();
 
     public:
-	GameLoop(const core::MatchId &match_id,
-		 infrastructure::net::ClientsMonitor &monitor,
+	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,
 		 domain::world::World &world,
-		 application::ports::IPlayerManager &players,
+		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
 		 const std::vector<domain::community::CommunitySet>

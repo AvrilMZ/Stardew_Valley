@@ -17,7 +17,7 @@
 #include <vector>
 
 #include "behaviors/i_enemy_behavior.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
@@ -37,7 +37,7 @@ namespace application::enemy
  */
 class EnemyService final {
     public:
-	EnemyService(ports::IPlayerManager &players,
+	EnemyService(player::PlayerManager &players,
 		     domain::world::World &world,
 		     const domain::config::GameConfig *config = nullptr);
 
@@ -141,7 +141,7 @@ class EnemyService final {
 	using Enemy = domain::enemy::Enemy;
 	using EnemyKind = domain::enemy::EnemyKind;
 
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	domain::world::World &world_;
 	domain::config::GameConfig::EnemyAI ai_;
 	std::vector<std::unique_ptr<IEnemyBehavior> > behaviors_;

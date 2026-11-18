@@ -16,7 +16,7 @@ namespace application::mining
 {
 constexpr std::string_view PICKAXE_TOOL_KIND = "pickaxe";
 
-MiningService::MiningService(ports::IPlayerManager &players,
+MiningService::MiningService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world,
 			     const domain::config::GameConfig *config)

@@ -80,7 +80,7 @@ namespace infrastructure::game
 GameLoop::GameLoop(
 	const core::MatchId &match_id, net::ClientsMonitor &monitor,
 	domain::world::World &world,
-	application::ports::IPlayerManager &players,
+	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
 	const std::vector<domain::community::CommunitySet> &community_sets,

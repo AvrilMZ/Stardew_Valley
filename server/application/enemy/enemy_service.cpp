@@ -43,7 +43,7 @@ stats_or(const domain::config::GameConfig &config, const std::string_view &kind)
 }
 } // namespace
 
-EnemyService::EnemyService(ports::IPlayerManager &players,
+EnemyService::EnemyService(player::PlayerManager &players,
 			   domain::world::World &world,
 			   const domain::config::GameConfig *config)
 	: players_(players)

@@ -14,7 +14,7 @@ namespace infrastructure::game
 using application::command::AddGoldCommand;
 using application::community::CommunityCenterService;
 using application::day::DayService;
-using application::ports::IPlayerManager;
+using application::player::PlayerManager;
 using domain::world::World;
 using application::command::AdvanceDayCommand;
 using application::command::AdvanceDungeonLevelCommand;
@@ -25,7 +25,7 @@ using application::command::HealPlayerCommand;
 using application::command::RestoreEnergyCommand;
 
 void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
-				     IPlayerManager &players,
+				     PlayerManager &players,
 				     const std::int32_t amount)
 {
 	AddGoldCommand command{ request.player_id, players, amount };
@@ -33,14 +33,14 @@ void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
 }
 
 void CheatsHandlers::handle_heal_player(
-	const application::ClientRequest &request, IPlayerManager &players)
+	const application::ClientRequest &request, PlayerManager &players)
 {
 	HealPlayerCommand command{ request.player_id, players };
 	command.execute();
 }
 
 void CheatsHandlers::handle_restore_energy(
-	const application::ClientRequest &request, IPlayerManager &players)
+	const application::ClientRequest &request, PlayerManager &players)
 {
 	RestoreEnergyCommand command{ request.player_id, players };
 	command.execute();
@@ -88,7 +88,7 @@ void CheatsHandlers::handle_complete_all_bundles(
 }
 
 void CheatsHandlers::register_handlers(const CommandHandler &handler,
-				       const IPlayerManager &players,
+				       const PlayerManager &players,
 				       const DayService &day,
 				       const World &world,
 				       const CommunityCenterService &community)

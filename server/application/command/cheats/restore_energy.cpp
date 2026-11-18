@@ -1,12 +1,11 @@
 #include "restore_energy.h"
 
-#include "server/application/ports/i_player_manager.h"
 #include "server/domain/player/player.h"
 
 namespace application::command
 {
 RestoreEnergyCommand::RestoreEnergyCommand(const core::PlayerId id,
-					   ports::IPlayerManager &players)
+					   player::PlayerManager &players)
 	: id_(id)
 	, players_(players)
 {

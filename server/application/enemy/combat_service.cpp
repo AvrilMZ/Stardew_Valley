@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <string_view>
-#include <utility>
 
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/item/item_registry.h"
@@ -19,11 +18,9 @@
 
 namespace application::enemy
 {
-namespace
-{
 constexpr std::string_view SWORD_TOOL_KIND = "sword";
+// TODO: Unificar con INTERACTION_RADIUS
 constexpr double CLICK_TOLERANCE = 1.0;
-} // namespace
 
 CombatService::CombatService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
@@ -33,16 +30,10 @@ CombatService::CombatService(player::PlayerManager &players,
 	, items_(items)
 	, world_(world)
 	, enemies_(enemies)
-	, combat_(config != nullptr ? config->combat :
-				      domain::config::GameConfig::Combat{})
-	, ai_(config != nullptr ? config->enemy_ai :
-				  domain::config::GameConfig::EnemyAI{})
-	, weapon_damage_(
-		  config != nullptr ?
-			  config->player.weapon_damage :
-			  domain::config::GameConfig{}.player.weapon_damage)
-	, action_energy_cost_(
-		  config != nullptr ? config->player.action_energy_cost : 5)
+	, combat_(config->combat)
+	, ai_(config->enemy_ai)
+	, weapon_damage_(config->player.weapon_damage)
+	, action_energy_cost_(config->player.action_energy_cost)
 {
 	if (action_energy_cost_ <= 0) {
 		action_energy_cost_ = 5;
@@ -63,32 +54,67 @@ CombatResult CombatService::player_attack(const core::PlayerId player_id,
 		return result;
 	}
 
+	// Selecciono la espada
+	result.handled = true;
+
+	// Verifico mapa + bounds + radio + enemigo.
+	const std::optional<AttackTarget> target_info =
+		resolve_attack_target(*player, target);
+	if (!target_info) {
+		return result;
+	}
+
+	// Consumo energía si hay objetivo.
 	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 
-	// La espada está seleccionada; el clic corresponde al combate aunque
-	// no haya un enemigo al alcance.
-	result.handled = true;
+	apply_attack(*player, *target_info, result);
+	return result;
+}
 
-	domain::world::Map *map =
-		world_.find_map(player->get_position().map_id);
+std::optional<CombatService::AttackTarget>
+CombatService::resolve_attack_target(const domain::player::Player &player,
+				     const math::Coordinate &target) const
+{
+	domain::world::Map *map = world_.find_map(player.get_position().map_id);
 	if (map == nullptr || !map->in_bounds(target)) {
-		return result;
+		return std::nullopt;
 	}
 
-	if (player->get_position().coordinate.distance_to(target) >
+	// El clic debe estar dentro del radio de ataque del jugador.
+	if (player.get_position().coordinate.distance_to(target) >
 	    combat_.player_attack_radius) {
-		return result;
+		return std::nullopt;
 	}
 
-	const domain::enemy::Enemy *enemy = find_attack_target(*player, target);
+	// Busco el enemigo vivo más cercano al clic dentro del radio.
+	const domain::enemy::Enemy *enemy = find_attack_target(player, target);
 	if (enemy == nullptr) {
-		return result;
+		return std::nullopt;
 	}
+
+	return AttackTarget{ .map = *map, .enemy = *enemy };
+}
+
+void CombatService::apply_attack(domain::player::Player &player,
+				 const AttackTarget &target,
+				 CombatResult &result)
+{
+	// Snapshot de los datos del enemigo antes de `damage_enemy` porque si
+	// se muere lo pierdo.
+	const domain::community::EnemyDefeat defeat{
+		.player_id = player.get_id(),
+		.enemy_id = target.enemy.id,
+		.enemy_type = std::string{ domain::enemy::Enemy::enemy_kind_id(
+			target.enemy.kind) },
+		.group_id = target.enemy.group_id,
+		.partner_id = target.enemy.partner_id,
+		.cavern_level = target.map.get_cavern_level(),
+	};
 
 	const domain::enemy::AttackOutcome damage =
-		enemies_.damage_enemy(enemy->id, weapon_damage_);
+		enemies_.damage_enemy(target.enemy.id, weapon_damage_);
 	result.hit = damage.hit;
 	result.target_died = damage.target_died;
 	if (result.hit) {
@@ -96,15 +122,13 @@ CombatResult CombatService::player_attack(const core::PlayerId player_id,
 	}
 
 	if (damage.gold_reward > 0) {
-		player->set_gold(player->get_gold() + damage.gold_reward);
+		player.set_gold(player.get_gold() + damage.gold_reward);
 		result.gold_reward = damage.gold_reward;
 	}
 
 	if (damage.target_died) {
-		notify_enemy_killed(*enemy, player_id, map->get_cavern_level());
+		notify_enemy_killed(defeat);
 	}
-
-	return result;
 }
 
 void CombatService::add_listener(ICombatEventListener *listener) noexcept
@@ -115,19 +139,8 @@ void CombatService::add_listener(ICombatEventListener *listener) noexcept
 }
 
 void CombatService::notify_enemy_killed(
-	const domain::enemy::Enemy &enemy, const core::PlayerId player_id,
-	const std::int32_t cavern_level) const
+	const domain::community::EnemyDefeat &event) const
 {
-	const domain::community::EnemyDefeat event{
-		.player_id = player_id,
-		.enemy_id = enemy.id,
-		.enemy_type = std::string{ domain::enemy::Enemy::enemy_kind_id(
-			enemy.kind) },
-		.group_id = enemy.group_id,
-		.partner_id = enemy.partner_id,
-		.cavern_level = cavern_level,
-	};
-
 	for (ICombatEventListener *listener : listeners_) {
 		if (listener != nullptr) {
 			listener->on_enemy_killed(event);
@@ -149,6 +162,7 @@ CombatService::update(const std::chrono::duration<double> dt)
 			continue;
 		}
 
+		// Cooldown de ataque enemigo
 		double &remaining = attack_cooldowns_[enemy->id];
 		if (remaining > 0.0) {
 			remaining = std::max(0.0, remaining - seconds);
@@ -157,6 +171,7 @@ CombatService::update(const std::chrono::duration<double> dt)
 			continue;
 		}
 
+		// Ataca al jugador mas cercano
 		domain::player::Player *target = nearest_player(*enemy);
 		if (target == nullptr) {
 			continue;
@@ -190,11 +205,11 @@ CombatService::apply_damage(domain::capabilities::IDamageable &target,
 		return 0;
 	}
 
-	const int before = target.get_health();
+	const std::int32_t before = target.get_health();
 	target.take_damage(amount);
-	const int after = target.get_health();
+	const std::int32_t after = target.get_health();
 
-	return std::max(0, before - after);
+	return std::max<std::int32_t>(0, before - after);
 }
 
 const domain::item::Item *CombatService::selected_item(
@@ -229,12 +244,14 @@ CombatService::find_attack_target(const domain::player::Player &player,
 			continue;
 		}
 
+		// El enemigo debe estar dentro del radio de ataque del jugador.
 		if (enemy->position.coordinate.distance_to(
 			    position.coordinate) >
 		    combat_.player_attack_radius) {
 			continue;
 		}
 
+		// Entre los candidatos, me quedo con el más cercano al clic.
 		const double click_distance =
 			enemy->position.coordinate.distance_to(target);
 		if (click_distance <= best_click_distance) {
@@ -253,6 +270,7 @@ CombatService::nearest_player(const domain::enemy::Enemy &enemy) const
 	double best_distance = ai_.attack_radius;
 
 	for (domain::player::Player *player : players_.all()) {
+		// Solo jugadores activos en el mismo mapa que el enemigo.
 		if (player == nullptr || !player->can_act() ||
 		    player->get_position().map_id != enemy.position.map_id) {
 			continue;

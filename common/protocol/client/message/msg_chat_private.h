@@ -22,6 +22,10 @@ class ChatPrivate : public MessageBase {
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<ChatPrivate> deserialize(Socket &skt);
+
+	const std::string &get_target() const;
+
+	const std::string &get_text() const;
 };
 
 } // namespace Protocol::Client::Message

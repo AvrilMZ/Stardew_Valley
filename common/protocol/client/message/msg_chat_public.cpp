@@ -29,4 +29,9 @@ std::unique_ptr<ChatPublic> ChatPublic::deserialize(Socket &skt)
 	return std::make_unique<ChatPublic>(text);
 }
 
+const std::string &ChatPublic::get_text() const
+{
+	return text;
+}
+
 }

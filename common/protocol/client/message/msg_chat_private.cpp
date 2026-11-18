@@ -31,4 +31,14 @@ std::unique_ptr<ChatPrivate> ChatPrivate::deserialize(Socket &skt)
 	return std::make_unique<ChatPrivate>(target, text);
 }
 
+const std::string &ChatPrivate::get_target() const
+{
+	return target;
 }
+
+const std::string &ChatPrivate::get_text() const
+{
+	return text;
+}
+
+} // namespace Protocol::Client::Message

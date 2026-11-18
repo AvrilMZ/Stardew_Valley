@@ -1,7 +1,6 @@
 #include "world_serializer.h"
 #include "common/map_sheet.h"
 #include <toml++/toml.hpp>
-#include <iostream>
 #include <fstream>
 #include <map>
 #include <stdexcept>
@@ -279,6 +278,50 @@ Collision collisionFromToml(const toml::table &data)
 	collision.offsetY = *offsetY;
 	return collision;
 }
+std::vector<EntityCell> expandEntity(const MapEntity &entity, int entityId,
+				     const SpriteSheet &sheet)
+{
+	std::vector<EntityCell> result;
+	const TileOption *option = sheet.findTile(entity.tile);
+	if (!option) {
+		throw std::runtime_error(
+			"No se encontró la definición de la entidad");
+	}
+	for (std::size_t i = 0; i < option->cells.size(); ++i) {
+		const TileCell &definition = option->cells[i];
+		const int col = definition.offsetX / TILE_SIZE;
+		const int row = definition.offsetY / TILE_SIZE;
+		EntityCell cell;
+		cell.x = entity.x + col;
+		cell.y = entity.y + row;
+		cell.width = definition.width;
+		cell.height = definition.height;
+		cell.entityId = entityId;
+		cell.entityType = entity.type;
+		cell.isMain = (i == 0);
+		cell.properties = definition.properties;
+		result.push_back(std::move(cell));
+	}
+	return result;
+}
+
+toml::table entityCellToToml(const EntityCell &cell)
+{
+	return toml::table{ { "x", cell.x },
+			    { "y", cell.y },
+			    { "width", cell.width },
+			    { "height", cell.height },
+			    { "entity_id", cell.entityId },
+			    { "entity_type",
+			      entityTypeToString(cell.entityType) },
+			    { "is_main", cell.isMain },
+			    { "walkable", cell.properties.walkable },
+			    { "tillable", cell.properties.tillable },
+			    { "plantable", cell.properties.plantable },
+			    { "interactable", cell.properties.interactable },
+			    { "spawn_zone", cell.properties.spawn_zone },
+			    { "mineral_zone", cell.properties.mineral_zone } };
+}
 
 toml::table tileToToml(const Tile &tile, int x, int y)
 {
@@ -295,7 +338,30 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "tillable", tile.properties.tillable },
 			    { "plantable", tile.properties.plantable },
 			    { "interactable", tile.properties.interactable },
+			    { "spawn_zone", tile.properties.spawn_zone },
+			    { "mineral_zone", tile.properties.mineral_zone },
 			    { "collision", collisionToToml(tile.collision) } };
+}
+TileProperties propertiesFromToml(const toml::table &data)
+{
+	TileProperties properties{};
+	auto walkable = data["walkable"].value<bool>();
+	auto tillable = data["tillable"].value<bool>();
+	auto plantable = data["plantable"].value<bool>();
+	auto interactable = data["interactable"].value<bool>();
+	auto spawnZone = data["spawn_zone"].value<bool>();
+	auto mineralZone = data["mineral_zone"].value<bool>();
+	if (!walkable || !tillable || !plantable || !interactable ||
+	    !spawnZone || !mineralZone) {
+		throw std::runtime_error("Propiedades del tile incompletas");
+	}
+	properties.walkable = *walkable;
+	properties.tillable = *tillable;
+	properties.plantable = *plantable;
+	properties.interactable = *interactable;
+	properties.spawn_zone = *spawnZone;
+	properties.mineral_zone = *mineralZone;
+	return properties;
 }
 
 Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
@@ -324,17 +390,7 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	tile.assetPath = QString::fromStdString(*assetPath);
 	tile.layer = stringToLayer(*layer);
 	const TileOption *option = sheet.findTile(tile);
-	if (option != nullptr) {
-		tile.properties = option->tile.properties;
-	} else if (tile.assetPath.isEmpty()) {
-		tile.properties = TileProperties{};
-	} else {
-		throw std::runtime_error(
-			"Tile desconocido en la hoja de sprites (" +
-			*assetPath + " " + std::to_string(tile.spriteX) + "," +
-			std::to_string(tile.spriteY) + ")");
-	}
-
+	tile.properties = propertiesFromToml(data);
 	auto collisionData = data["collision"].as_table();
 	if (collisionData) {
 		tile.collision = collisionFromToml(*collisionData);
@@ -342,12 +398,10 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	if (option != nullptr) {
 		tile.collision = option->tile.collision;
 	}
-	tile.properties.walkable = tile.properties.walkable &&
-				   !tile.collision.isSolid;
 	return tile;
 }
 
-toml::table mapToToml(const Map &map)
+toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 {
 	toml::array tiles;
 	toml::array overlays;
@@ -368,11 +422,20 @@ toml::table mapToToml(const Map &map)
 		       });
 	const auto &mapEntities = map.getEntities();
 	toml::array entities;
+	toml::array entityCells;
+	int entityId = 0;
 	for (const MapEntity &entity : mapEntities) {
 		toml::table entityData =
 			tileToToml(entity.tile, entity.x, entity.y);
 		entityData.insert("type", entityTypeToString(entity.type));
 		entities.push_back(std::move(entityData));
+		const auto cells = expandEntity(entity, entityId, sheet);
+		std::transform(cells.begin(), cells.end(),
+			       std::back_inserter(entityCells),
+			       [](const EntityCell &cell) {
+				       return entityCellToToml(cell);
+			       });
+		entityId++;
 	}
 	const auto &mapNPCs = map.getNPCs();
 	toml::array npcs;
@@ -417,6 +480,7 @@ toml::table mapToToml(const Map &map)
 			    { "overlays", std::move(overlays) },
 			    { "walls", std::move(walls) },
 			    { "entities", std::move(entities) },
+			    { "entity_cells", std::move(entityCells) },
 			    { "npcs", std::move(npcs) },
 			    { "portals", std::move(portals) },
 			    { "spawn_zones", std::move(spawnZones) } };
@@ -436,6 +500,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 	map.clearEntities();
 	map.clearOverlays();
 	map.clearWalls();
+	map.clearEntityCells();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {
@@ -520,6 +585,70 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 		}
 		EntityType entityType = stringToEntityType(*type);
 		map.addEntity(*x, *y, tile, entityType);
+	}
+	auto entityCells = data["entity_cells"].as_array();
+	if (entityCells) {
+		for (const auto &node : *entityCells) {
+			auto cellData = node.as_table();
+			if (!cellData) {
+				throw std::runtime_error("Faltan celdas");
+			}
+			auto x = (*cellData)["x"].value<int>();
+			auto y = (*cellData)["y"].value<int>();
+			auto entity_id = (*cellData)["entity_id"].value<int>();
+			auto entityType =
+				(*cellData)["entity_type"].value<std::string>();
+			auto isMain = (*cellData)["is_main"].value<bool>();
+			auto walkable = (*cellData)["walkable"].value<bool>();
+			auto tillable = (*cellData)["tillable"].value<bool>();
+			auto plantable = (*cellData)["plantable"].value<bool>();
+			auto interactable =
+				(*cellData)["interactable"].value<bool>();
+			auto spawn_zone =
+				(*cellData)["spawn_zone"].value<bool>();
+			auto mineral_zone =
+				(*cellData)["mineral_zone"].value<bool>();
+			if (!x || !y || !entity_id || !entityType || !isMain ||
+			    !walkable || !tillable || !plantable ||
+			    !interactable || !spawn_zone || !mineral_zone) {
+				throw std::runtime_error(
+					"Datos de celda incompletos");
+			}
+			if (*x < 0 || *x >= map.getWidth() || *y < 0 ||
+			    *y >= map.getHeight()) {
+				throw std::runtime_error(
+					"Coordenadas de entity_cell inválidas");
+			}
+			if (*entity_id < 0 ||
+			    static_cast<std::size_t>(*entity_id) >=
+				    map.getEntities().size()) {
+				throw std::runtime_error(
+					"ID de entidad inválido");
+			}
+			const MapEntity &entity = map.getEntities()[*entity_id];
+			EntityType type = stringToEntityType(*entityType);
+			if (type != entity.type) {
+				throw std::runtime_error(
+					"El tipo de entity_cell no coincide con su entidad");
+			}
+			if (*x < entity.x || *y < entity.y) {
+				throw std::runtime_error(
+					"La celda está fuera de la entidad correspondiente");
+			}
+			EntityCell cell{};
+			cell.x = *x;
+			cell.y = *y;
+			cell.entityId = *entity_id;
+			cell.entityType = type;
+			cell.isMain = *isMain;
+			cell.properties.walkable = *walkable;
+			cell.properties.tillable = *tillable;
+			cell.properties.plantable = *plantable;
+			cell.properties.interactable = *interactable;
+			cell.properties.spawn_zone = *spawn_zone;
+			cell.properties.mineral_zone = *mineral_zone;
+			map.addEntityCell(cell);
+		}
 	}
 	auto npcs = data["npcs"].as_array();
 	if (npcs) {
@@ -606,21 +735,24 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 }
 }
 
-void WorldSerializer::save(World &world, const std::string &path)
+void WorldSerializer::save(World &world, const SpriteSheet &sheet,
+			   const std::string &path)
 {
 	toml::table root;
 	root.insert("world",
 		    toml::table{ { "name", world.getName() },
 				 { "max_players", world.getMaxPlayers() } });
-	root.insert("farm", mapToToml(world.getFarm()));
-	root.insert("town", mapToToml(world.getTown()));
+	root.insert("farm", mapToToml(world.getFarm(), sheet));
+	root.insert("town", mapToToml(world.getTown(), sheet));
 	root.insert("home_interior",
-		    mapToToml(world.getHomeInteriorTemplate()));
-	root.insert("cavern_template", mapToToml(world.getCavernTemplate()));
+		    mapToToml(world.getHomeInteriorTemplate(), sheet));
+	root.insert("cavern_template",
+		    mapToToml(world.getCavernTemplate(), sheet));
 	world.generateHomeInteriors();
 	toml::array interiors;
 	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
-		toml::table interior = mapToToml(world.getHomeInterior(i));
+		toml::table interior =
+			mapToToml(world.getHomeInterior(i), sheet);
 		interior.insert("number", i);
 		interiors.push_back(std::move(interior));
 	}
@@ -628,7 +760,7 @@ void WorldSerializer::save(World &world, const std::string &path)
 	world.generateCavernLevels();
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
-		toml::table level = mapToToml(world.getCavernLevel(i));
+		toml::table level = mapToToml(world.getCavernLevel(i), sheet);
 		level.insert("number", i);
 		levels.push_back(std::move(level));
 	}

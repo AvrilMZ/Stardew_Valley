@@ -137,6 +137,11 @@ bool Map::removeEntity(int x, int y)
 	return true;
 }
 
+void Map::addEntityCell(const EntityCell &cell)
+{
+	entityCells.push_back(cell);
+}
+
 bool Map::hasPortalAt(int x, int y) const
 {
 	return getPortalAt(x, y) != nullptr;
@@ -145,6 +150,10 @@ bool Map::hasPortalAt(int x, int y) const
 void Map::addPortal(MapPortal portal)
 {
 	validPos(portal.x, portal.y);
+	if (portal.destinationX < 0 || portal.destinationY < 0) {
+		throw std::out_of_range(
+			"Las coordenadas de destino del portal son inválidas.");
+	}
 	removePortal(portal.x, portal.y);
 	portals.push_back(portal);
 }
@@ -190,6 +199,7 @@ void Map::addNPC(int x, int y, Tile tile, NPCName name)
 
 bool Map::removeNPC(int x, int y)
 {
+	validPos(x, y);
 	auto it =
 		std::find_if(npcs.begin(), npcs.end(), [x, y](const NPC &npc) {
 			return npc.x == x && npc.y == y;
@@ -214,6 +224,11 @@ const std::vector<MapEntity> &Map::getWalls() const
 const std::vector<MapEntity> &Map::getEntities() const
 {
 	return entities;
+}
+
+const std::vector<EntityCell> &Map::getEntityCells() const
+{
+	return entityCells;
 }
 
 int Map::getCabinCount() const
@@ -276,4 +291,9 @@ void Map::clearOverlays()
 void Map::clearWalls()
 {
 	walls.clear();
+}
+
+void Map::clearEntityCells()
+{
+	entityCells.clear();
 }

@@ -53,6 +53,20 @@ struct Tile {
 };
 
 /*
+* Representa la celda de una entidad
+*/
+struct EntityCell {
+	int x;
+	int y;
+	int entityId = -1;
+	int width = 16;
+	int height = 16;
+	EntityType entityType = EntityType::Generic;
+	bool isMain = false;
+	TileProperties properties;
+};
+
+/*
 * Almacenamos las estructuras u objetos grandes
 */
 struct MapEntity {

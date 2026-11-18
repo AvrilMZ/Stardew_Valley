@@ -68,7 +68,7 @@ void EditorWindow::saveWorld()
 		path += ".toml";
 	}
 	try {
-		WorldSerializer::save(world, path.toStdString());
+		WorldSerializer::save(world, sheet, path.toStdString());
 		QMessageBox::information(this, "Mundo guardado",
 					 "El mundo se guardó correctamente.");
 	} catch (const std::exception &error) {

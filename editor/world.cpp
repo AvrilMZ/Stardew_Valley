@@ -77,7 +77,7 @@ void World::configureFarmCavernPortals()
 
 void World::configureCavernsLevelsPortals()
 {
-	int middleY = MAP_HEIGHT / 2;
+	int middleY = (MAP_HEIGHT - 1) / 2;
 	for (int i = 0; i < getCountCavernLevels() - 1; i++) {
 		Map &current = cavernLevels[i];
 		Map &next = cavernLevels[i + 1];

@@ -4,11 +4,63 @@
 #include <tuple>
 #include <QPixmap>
 #include <vector>
+#include <algorithm>
+#include <utility>
 
 SpriteSheet::SpriteSheet(AssetsManager &assetsManager)
 	: assetsManager(assetsManager)
 {
 }
+
+namespace Cell
+{
+std::vector<TileCell> generateCells(const TileMetadata &metadata,
+				    const SpriteRegion &region,
+				    const Collision &collision)
+{
+	std::vector<TileCell> cells;
+	const int columns = (region.width + TILE_SIZE - 1) / TILE_SIZE;
+	const int rows = (region.height + TILE_SIZE - 1) / TILE_SIZE;
+	for (int row = 0; row < rows; ++row) {
+		for (int col = 0; col < columns; ++col) {
+			TileCell cell;
+			cell.offsetX = col * TILE_SIZE;
+			cell.offsetY = row * TILE_SIZE;
+			cell.width = std::min(TILE_SIZE,
+					      region.width - cell.offsetX);
+			cell.height = std::min(TILE_SIZE,
+					       region.height - cell.offsetY);
+			cell.properties = metadata.properties;
+			int collisionLeft = collision.offsetX * TILE_SIZE;
+			int collisionTop = collision.offsetY * TILE_SIZE;
+			int collisionRight =
+				(collision.offsetX + collision.footprintW) *
+				TILE_SIZE;
+			int collisionBottom =
+				(collision.offsetY + collision.footprintH) *
+				TILE_SIZE;
+			int cellRight = cell.offsetX + cell.width;
+			int cellBottom = cell.offsetY + cell.height;
+			const bool intersects = cell.offsetX < collisionRight &&
+						cellRight > collisionLeft &&
+						cell.offsetY <
+							collisionBottom &&
+						cellBottom > collisionTop;
+
+			const bool solid =
+				collision.isSolid &&
+				collision.collType != CollisionType::NONE &&
+				(collision.collType == CollisionType::FULL ||
+				 intersects);
+
+			cell.properties.walkable =
+				metadata.properties.walkable && !solid;
+			cells.push_back(cell);
+		}
+	}
+	return cells;
+}
+} // namespace Cell
 
 void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 			     TileLayer layer, const SpriteRegion &region,
@@ -24,15 +76,20 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 	tile.spriteWidth = region.width;
 	tile.spriteHeight = region.height;
 	tile.properties = metadata.properties;
-	tile.properties.walkable = tile.properties.walkable &&
-				   !collision.isSolid;
 	tile.collision = collision;
 	QPixmap sprite =
 		tileset.copy(region.x, region.y, region.width, region.height);
 	SpriteKey key{ tile.assetPath, tile.spriteX, tile.spriteY };
 	sprites.emplace(key, sprite);
-	tiles.push_back(TileOption{ metadata.name, metadata.mapType, tile,
-				    metadata.category, entityType, npc });
+	TileOption option;
+	option.name = metadata.name;
+	option.mapType = metadata.mapType;
+	option.tile = tile;
+	option.category = metadata.category;
+	option.entityType = entityType;
+	option.npc = npc;
+	option.cells = Cell::generateCells(metadata, region, collision);
+	tiles.push_back(std::move(option));
 }
 
 void SpriteSheet::preloadTerrain(MapType type)

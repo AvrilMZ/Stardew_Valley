@@ -9,6 +9,14 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/select_slot_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/move_item_cmd.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/use_item_cmd.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/add_gold.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/advance_day.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/advance_dungeon_level.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/care_all_crops.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/complete_all_bundles.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/complete_bundle.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/heal_player.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp

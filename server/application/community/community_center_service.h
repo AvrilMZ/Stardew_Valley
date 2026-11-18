@@ -148,6 +148,20 @@ class CommunityCenterService final
 	[[nodiscard]] bool all_claimed() const noexcept;
 
 	/**
+	 * @brief Fuerza la completitud de un set.
+	 *
+	 * Pensado para cheats de servidor.
+	 */
+	void force_complete(std::string_view set_id);
+
+	/**
+	 * @brief Fuerza la completitud de todos los sets.
+	 *
+	 * Pensado para cheats de servidor.
+	 */
+	void force_complete_all();
+
+	/**
 	 * @brief Acceso de sólo lectura al estado de dominio.
 	 */
 	[[nodiscard]] const domain::community::CommunityCenter &

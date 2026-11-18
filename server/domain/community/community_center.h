@@ -131,6 +131,14 @@ class CommunityCenter {
 	[[nodiscard]] bool all_claimed() const noexcept;
 
 	/**
+	 * @brief Marca forzosamente un set como completo.
+	 *
+	 * Pensado para cheats de servidor: completa todos sus requisitos sin
+	 * necesidad de aportar progreso real.
+	 */
+	void force_complete(std::size_t set_index) noexcept;
+
+	/**
 	 * @brief Suma progreso a un requisito de item u oro.
 	 *
 	 * No descuenta inventarios ni oro: eso lo resuelve la capa de aplicación

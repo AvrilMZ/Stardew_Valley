@@ -341,6 +341,22 @@ bool CommunityCenterService::all_claimed() const noexcept
 	return center_.all_claimed();
 }
 
+void CommunityCenterService::force_complete(const std::string_view set_id)
+{
+	const std::optional<std::size_t> index = center_.index_of(set_id);
+	if (!index) {
+		return;
+	}
+	center_.force_complete(*index);
+}
+
+void CommunityCenterService::force_complete_all()
+{
+	for (std::size_t i = 0; i < center_.size(); ++i) {
+		center_.force_complete(i);
+	}
+}
+
 const domain::community::CommunityCenter &
 CommunityCenterService::center() const noexcept
 {

@@ -155,6 +155,22 @@ bool CommunityCenter::all_claimed() const noexcept
 	return true;
 }
 
+void CommunityCenter::force_complete(const std::size_t set_index) noexcept
+{
+	if (set_index >= sets_.size() || set_index >= states_.size()) {
+		return;
+	}
+	SetState &state = states_[set_index];
+	for (std::size_t i = 0; i < state.requirements.size(); ++i) {
+		if (i >= sets_[set_index].requirements.size()) {
+			break;
+		}
+		state.requirements[i].current = sets_[set_index].requirements[i].target();
+		state.requirements[i].complete = true;
+	}
+	state.complete = true;
+}
+
 std::int32_t CommunityCenter::add_progress(const std::size_t set_index,
 					   const std::size_t requirement_index,
 					   const std::int32_t amount) noexcept

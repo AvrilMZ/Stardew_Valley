@@ -98,6 +98,12 @@ bool DayService::is_waiting_for_day() const noexcept
 	return waiting_;
 }
 
+void DayService::skip_to_next_day()
+{
+	process_day_end(false);
+	time_.sleep_until_next_day();
+}
+
 void DayService::process_day_end(const bool forced)
 {
 	if (forced) {

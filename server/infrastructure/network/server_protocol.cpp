@@ -80,16 +80,6 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
 		  // Cheats with quantity
-		  { ClientOpcode::CHEAT_HEALTH,
-		    [](Socket &skt) {
-			    return CheatAmount::deserialize(
-				    skt, ClientOpcode::CHEAT_HEALTH);
-		    } },
-		  { ClientOpcode::CHEAT_ENERGY,
-		    [](Socket &skt) {
-			    return CheatAmount::deserialize(
-				    skt, ClientOpcode::CHEAT_ENERGY);
-		    } },
 		  { ClientOpcode::CHEAT_GOLD,
 		    [](Socket &skt) {
 			    return CheatAmount::deserialize(
@@ -99,6 +89,16 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::CHEAT_COMPLETE_BUNDLE,
 		    CompleteBundle::deserialize },
 		  // Cheats base
+		  { ClientOpcode::CHEAT_HEALTH,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_HEALTH);
+		    } },
+		  { ClientOpcode::CHEAT_ENERGY,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_ENERGY);
+		    } },
 		  { ClientOpcode::CHEAT_COMPLETE_ALL_BUNDLES,
 		    [](Socket &skt) {
 			    return Cheat::deserialize(

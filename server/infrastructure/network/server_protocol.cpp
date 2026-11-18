@@ -26,6 +26,9 @@
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/client/message/lobby/msg_resume_match.h"
+#include "common/protocol/client/message/cheats/msg_cheat.h"
+#include "common/protocol/client/message/cheats/msg_cheat_amount.h"
+#include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -37,14 +40,17 @@ using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::RequestMultiplayerCode;
 using Protocol::Client::Message::SelectSlot;
 using Protocol::Client::Message::UseItem;
+using Protocol::Client::Message::Buy;
+using Protocol::Client::Message::Sell;
+using Protocol::Client::Message::Stock;
 using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
 using Protocol::Client::Message::Lobby::ResumeMatch;
-using Protocol::Client::Message::Buy;
-using Protocol::Client::Message::Sell;
-using Protocol::Client::Message::Stock;
+using Protocol::Client::Message::Cheats::Cheat;
+using Protocol::Client::Message::Cheats::CheatAmount;
+using Protocol::Client::Message::Cheats::CompleteBundle;
 
 namespace infrastructure::net
 {
@@ -73,6 +79,48 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::BUY, Buy::deserialize },
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
+		  // Cheats with quantity
+		  { ClientOpcode::CHEAT_HEALTH,
+		    [](Socket &skt) {
+			    return CheatAmount::deserialize(
+				    skt, ClientOpcode::CHEAT_HEALTH);
+		    } },
+		  { ClientOpcode::CHEAT_ENERGY,
+		    [](Socket &skt) {
+			    return CheatAmount::deserialize(
+				    skt, ClientOpcode::CHEAT_ENERGY);
+		    } },
+		  { ClientOpcode::CHEAT_GOLD,
+		    [](Socket &skt) {
+			    return CheatAmount::deserialize(
+				    skt, ClientOpcode::CHEAT_GOLD);
+		    } },
+		  // Cheat with text
+		  { ClientOpcode::CHEAT_COMPLETE_BUNDLE,
+		    CompleteBundle::deserialize },
+		  // Cheats base
+		  { ClientOpcode::CHEAT_COMPLETE_ALL_BUNDLES,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt,
+				    ClientOpcode::CHEAT_COMPLETE_ALL_BUNDLES);
+		    } },
+		  { ClientOpcode::CHEAT_NEXT_DUNGEON_LEVEL,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt,
+				    ClientOpcode::CHEAT_NEXT_DUNGEON_LEVEL);
+		    } },
+		  { ClientOpcode::CHEAT_CARE_ALL_CROPS,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_CARE_ALL_CROPS);
+		    } },
+		  { ClientOpcode::CHEAT_ADVANCE_DAY,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_ADVANCE_DAY);
+		    } },
 		  // ...
 	  })
 {

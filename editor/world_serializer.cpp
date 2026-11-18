@@ -35,7 +35,7 @@ int assetIdFromPath(const QString &path)
 		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
 		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
 		{ "Environment-Grass.png", MapSheet::GRASS },
-		{ "Dungeon_Tileset.png", MapSheet::DUNGEON },
+		{ "Dungeon_Tileset.png", MapSheet::DUNGEON }
 	};
 
 	const std::string value = path.toStdString();
@@ -94,6 +94,8 @@ std::string entityTypeToString(EntityType type)
 		return "Cabin";
 	case EntityType::Bed:
 		return "Bed";
+	case EntityType::CommunityCenter:
+		return "CommunityCenter";
 	default:
 		throw std::runtime_error("Tipo de entidad inválido");
 	}
@@ -109,6 +111,9 @@ EntityType stringToEntityType(const std::string &value)
 	}
 	if (value == "Bed") {
 		return EntityType::Bed;
+	}
+	if (value == "CommunityCenter") {
+		return EntityType::CommunityCenter;
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
 }

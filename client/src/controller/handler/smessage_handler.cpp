@@ -102,7 +102,8 @@ void SmessageHandler::handle_player_inventory(const ServerMsg &msg)
 	const std::vector<ItemSlot> inventory = inv_msg.get_inventory();
 	for (size_t i = 0; i < inventory.size(); i++) {
 		ItemSlot slot = inventory[i];
-		world_state.inventory().set_slot(i, slot.name, slot.quantity);
+		world_state.inventory().set_slot(i, slot.name, slot.quantity,
+						 slot.quality);
 	}
 }
 

@@ -27,6 +27,7 @@ inline const std::string WEAPONS = "tools/weapons.png";
 inline const std::string CURSORS = "hud/cursors.png";
 inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
+inline const std::string QUALITY_STARS = "hud/quality_stars.png";
 inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
 inline const std::string SPRING_CROPS = "Farm/Crops/Spring_Crops.png";
@@ -214,6 +215,7 @@ inline const std::string FONT = "fonts/Press_Start_2P/PressStart2P-Regular.ttf";
 inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
 inline constexpr int FONT_PX = 16;
 inline constexpr int CHAT_FONT_PX = 28;
+inline constexpr int QUALITY_STAR_PX = 8;
 
 inline const std::string DAY_LABEL = "Day";
 
@@ -256,6 +258,8 @@ inline constexpr int SLOT_PX = SpriteSizes::Hud::SLOT_PX;
 inline constexpr int GAP_PX = 0;
 inline constexpr int ICON_PX = Tiles::PX_PER_TILE;
 inline constexpr int QUANTITY_MARGIN_PX = 6;
+inline constexpr int STAR_PX = HudStyle::QUALITY_STAR_PX * Tiles::SCALE;
+inline constexpr int STAR_MARGIN_PX = 6;
 } // namespace Hotbar
 
 namespace Clock

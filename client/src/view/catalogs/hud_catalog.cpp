@@ -33,6 +33,18 @@ NineSlice HudCatalog::selected_slot() const
 			 Hud::SELECTED_SLOT_CORNER_PX, 1);
 }
 
+bool HudCatalog::has_quality_star(Quality quality) const
+{
+	return quality != Quality::BASE;
+}
+
+Sprite HudCatalog::quality_star(Quality quality) const
+{
+	int index = static_cast<int>(quality) - 1;
+	int size = HudStyle::QUALITY_STAR_PX;
+	return cut(Sheets::QUALITY_STARS, { index * size, 0, size, size });
+}
+
 Sprite HudCatalog::clock() const
 {
 	return cut(Sheets::HUD_PANELS, Hud::CLOCK);

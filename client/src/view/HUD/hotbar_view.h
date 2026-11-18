@@ -34,6 +34,7 @@ class HotbarView {
 	void draw_icon(const std::string &item_id, const SDL2pp::Rect &cell);
 	void draw_quantity(const InventorySlot &slot, std::size_t index,
 			   const SDL2pp::Rect &cell);
+	void draw_quality(const InventorySlot &slot, const SDL2pp::Rect &cell);
 
 	HotbarView(const HotbarView &) = delete;
 	HotbarView &operator=(const HotbarView &) = delete;

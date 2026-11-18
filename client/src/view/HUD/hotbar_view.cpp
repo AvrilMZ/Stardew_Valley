@@ -11,6 +11,8 @@ using Layout::Hotbar::GAP_PX;
 using Layout::Hotbar::ICON_PX;
 using Layout::Hotbar::QUANTITY_MARGIN_PX;
 using Layout::Hotbar::SLOT_PX;
+using Layout::Hotbar::STAR_MARGIN_PX;
+using Layout::Hotbar::STAR_PX;
 
 HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
 		       const ItemCatalog &catalog, const HudCatalog &hud,
@@ -81,6 +83,7 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 
 	if (!slot.empty()) {
 		draw_icon(slot.item_id, cell);
+		draw_quality(slot, cell);
 		draw_quantity(slot, index, cell);
 	}
 
@@ -88,13 +91,17 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 		hud.selected_slot().draw(renderer, selection_rect(cell));
 }
 
-void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)
+void HotbarView::draw_quality(const InventorySlot &slot,
+			      const SDL2pp::Rect &cell)
 {
-	if (!catalog.has_icon(item_id))
+	if (!hud.has_quality_star(slot.quality))
 		return;
 
-	Sprite icon = catalog.icon(item_id);
-	renderer.Copy(icon.texture.get(), icon.src, icon_rect(cell));
+	Sprite star = hud.quality_star(slot.quality);
+	SDL2pp::Rect dst(cell.x + STAR_MARGIN_PX,
+			 cell.y + cell.h - STAR_PX - STAR_MARGIN_PX, STAR_PX,
+			 STAR_PX);
+	renderer.Copy(star.texture.get(), star.src, dst);
 }
 
 // Only for stacks
@@ -112,4 +119,13 @@ void HotbarView::draw_quantity(const InventorySlot &slot, std::size_t index,
 	int text_w = static_cast<int>(text.size()) * HudStyle::FONT_PX;
 	label.draw(cell.x + cell.w - text_w - QUANTITY_MARGIN_PX,
 		   cell.y + cell.h - HudStyle::FONT_PX - QUANTITY_MARGIN_PX);
+}
+
+void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)
+{
+	if (!catalog.has_icon(item_id))
+		return;
+
+	Sprite icon = catalog.icon(item_id);
+	renderer.Copy(icon.texture.get(), icon.src, icon_rect(cell));
 }

@@ -16,7 +16,7 @@
 #include "server/application/community/i_market_bonus_receiver.h"
 #include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/community/community_center.h"
 #include "server/domain/config/game_config.h"
@@ -67,7 +67,7 @@ class CommunityCenterService final
 	: public enemy::ICombatEventListener {
     public:
 	CommunityCenterService(
-		ports::IPlayerManager &players,
+		player::PlayerManager &players,
 		const item::ItemRegistry &items,
 		std::vector<domain::community::CommunitySet> sets,
 		const domain::config::GameConfig *config = nullptr);
@@ -182,7 +182,7 @@ class CommunityCenterService final
 	CommunityCenterService &operator=(const CommunityCenterService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::community::CommunityCenter center_;
 	IMarketBonusReceiver *market_bonus_{ nullptr };

@@ -43,7 +43,7 @@ stats_or(const domain::config::GameConfig &config, const std::string_view &kind)
 }
 } // namespace
 
-EnemyService::EnemyService(ports::IPlayerManager &players,
+EnemyService::EnemyService(player::PlayerManager &players,
 			   domain::world::World &world,
 			   const domain::config::GameConfig *config)
 	: players_(players)
@@ -343,34 +343,6 @@ EnemyService::make_enemy(const EnemyKind kind,
 	return enemy;
 }
 
-void EnemyService::spawn_in_zone(const domain::world::Map &map,
-				 const domain::world::SpawnZone &zone)
-{
-	if (zone.type != domain::world::SpawnZoneType::Monsters) {
-		return;
-	}
-
-	for (std::uint32_t group = 0; group < ai_.groups_per_zone; ++group) {
-		const auto options = group_options(map);
-		if (options.empty()) {
-			return;
-		}
-
-		const IEnemyBehavior *behavior = select_group(options);
-		if (behavior == nullptr) {
-			continue;
-		}
-
-		auto candidates = available_tiles(map, zone);
-		if (candidates.empty()) {
-			return;
-		}
-
-		sort_by_distance(candidates);
-		spawn_group(map, *behavior, candidates);
-	}
-}
-
 const IEnemyBehavior *
 EnemyService::select_group(const std::vector<const IEnemyBehavior *> &options)
 {
@@ -438,27 +410,46 @@ void EnemyService::spawn_group(const domain::world::Map &map,
 	}
 }
 
-void EnemyService::spawn_in_map(domain::world::Map &map)
+void EnemyService::spawn_in_map(const domain::world::Map &map)
 {
 	if (map.get_type() != domain::world::MapType::Cavern) {
 		return;
 	}
 
-	for (const domain::world::SpawnZone &zone : map.get_spawn_zones()) {
-		spawn_in_zone(map, zone);
+	for (std::uint32_t group = 0; group < ai_.groups_per_zone; ++group) {
+		// Los grupos son validos en este contexto
+		const auto options = group_options(map);
+		if (options.empty()) {
+			return;
+		}
+
+		// Comportamiento que determina el tipo de enemigo
+		const IEnemyBehavior *behavior = select_group(options);
+		if (behavior == nullptr) {
+			continue;
+		}
+
+		// Posiciones donde pueden spawnear
+		auto candidates = available_tiles(map);
+		if (candidates.empty()) {
+			return;
+		}
+
+		sort_by_distance(candidates);
+		spawn_group(map, *behavior, candidates);
 	}
 }
 
 std::vector<math::Coordinate>
-EnemyService::available_tiles(const domain::world::Map &map,
-			      const domain::world::SpawnZone &zone) const
+EnemyService::available_tiles(const domain::world::Map &map) const
 {
 	std::vector<math::Coordinate> result;
-	for (int y = zone.origin.y; y < zone.origin.y + zone.height; ++y) {
-		for (int x = zone.origin.x; x < zone.origin.x + zone.width;
-		     ++x) {
+	for (int y = 0; y < map.get_height(); ++y) {
+		for (int x = 0; x < map.get_width(); ++x) {
 			const math::Coordinate coordinate{ x, y };
-			if (zone.contains(coordinate) &&
+			const domain::world::Tile *tile =
+				map.tile_at(coordinate);
+			if (tile != nullptr && tile->properties.spawn_zone &&
 			    map.is_walkable(coordinate) &&
 			    !is_occupied(coordinate, map)) {
 				result.push_back(coordinate);

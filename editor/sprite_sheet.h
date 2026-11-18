@@ -32,6 +32,13 @@ enum class TileCategory {
 	FloorAndWall,
 	EntranceAndExit
 };
+struct TileCell {
+	int offsetX = 0;
+	int offsetY = 0;
+	int width = TILE_SIZE;
+	int height = TILE_SIZE;
+	TileProperties properties{};
+};
 
 struct TileOption {
 	QString name;
@@ -40,6 +47,7 @@ struct TileOption {
 	TileCategory category;
 	EntityType entityType = EntityType::Generic;
 	NPCName npc = NPCName::NONE;
+	std::vector<TileCell> cells;
 };
 
 struct TileMetadata {

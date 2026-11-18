@@ -53,7 +53,7 @@ condition_name(const domain::community::KillCondition condition) noexcept
 } // namespace
 
 CommunityCenterService::CommunityCenterService(
-	ports::IPlayerManager &players, const item::ItemRegistry &items,
+	player::PlayerManager &players, const item::ItemRegistry &items,
 	std::vector<domain::community::CommunitySet> sets,
 	const domain::config::GameConfig *config)
 	: players_(players)

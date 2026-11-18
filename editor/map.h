@@ -14,6 +14,7 @@ class Map {
 	std::vector<std::vector<bool> > hasOverlay;
 	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
+	std::vector<Cell> cells;
 	std::vector<NPC> npcs;
 	std::vector<MapPortal> portals;
 	std::vector<SpawnZone> spawnZones;
@@ -91,6 +92,11 @@ class Map {
 		       EntityType type = EntityType::Generic);
 
 	/*
+	* Agregamos una celda de una entidad al mapa
+	*/
+	void addCell(const Cell &cell);
+
+	/*
 	* Agregamos un NPC al mapa
 	*/
 	void addNPC(int x, int y, Tile tile, NPCName name);
@@ -108,7 +114,8 @@ class Map {
 	/*
 	* Agregamos una zona de spawn al mapa
 	*/
-	void addSpawnZone(const SpawnZone &zone);
+	void addSpawnZone(const SpawnZone &zone,
+			  bool updateTileProperties = true);
 
 	/*
 	* Eliminamos el portal de una posición
@@ -139,6 +146,11 @@ class Map {
 	* Obtenemos las entidades del mapa
 	*/
 	const std::vector<MapEntity> &getEntities() const;
+
+	/* 
+	* Obtenemos las celdas de las entidades
+	*/
+	const std::vector<Cell> &getCells() const;
 
 	/*
 	* Obtenemos todos los NPCs del mapa
@@ -184,6 +196,11 @@ class Map {
 	* Limpiamos las paredes del mapa
 	*/
 	void clearWalls();
+
+	/*
+	* Limpiamos las celdas de las entidades
+	*/
+	void clearCells();
 
 	/*
 	* Obtenemos la cantidad de cabañas dentro del mapa

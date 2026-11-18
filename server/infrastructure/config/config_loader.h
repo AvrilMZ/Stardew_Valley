@@ -4,7 +4,7 @@
 
 #ifndef STARDEW_VALLEY_CONFIG_LOADER_H
 #define STARDEW_VALLEY_CONFIG_LOADER_H
-#include "server/application/ports/i_config_loader.h"
+#include "server/application/config/i_config_loader.h"
 
 #include <stdexcept>
 #include <string>

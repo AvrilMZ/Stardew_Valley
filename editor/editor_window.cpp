@@ -39,7 +39,7 @@ void EditorWindow::openWorld()
 	}
 	try {
 		World loadedWorld =
-			WorldSerializer::load(sheet, path.toStdString());
+			WorldSerializer::load(path.toStdString(), sheet);
 		world.swap(loadedWorld);
 		changeZone(currentType);
 		setWindowTitle(
@@ -68,7 +68,7 @@ void EditorWindow::saveWorld()
 		path += ".toml";
 	}
 	try {
-		WorldSerializer::save(world, path.toStdString());
+		WorldSerializer::save(world, sheet, path.toStdString());
 		QMessageBox::information(this, "Mundo guardado",
 					 "El mundo se guardó correctamente.");
 	} catch (const std::exception &error) {

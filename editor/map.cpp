@@ -137,6 +137,11 @@ bool Map::removeEntity(int x, int y)
 	return true;
 }
 
+void Map::addCell(const Cell &cell)
+{
+	cells.push_back(cell);
+}
+
 bool Map::hasPortalAt(int x, int y) const
 {
 	return getPortalAt(x, y) != nullptr;
@@ -145,6 +150,10 @@ bool Map::hasPortalAt(int x, int y) const
 void Map::addPortal(MapPortal portal)
 {
 	validPos(portal.x, portal.y);
+	if (portal.destinationX < 0 || portal.destinationY < 0) {
+		throw std::out_of_range(
+			"Las coordenadas de destino del portal son inválidas.");
+	}
 	removePortal(portal.x, portal.y);
 	portals.push_back(portal);
 }
@@ -163,7 +172,7 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
-void Map::addSpawnZone(const SpawnZone &zone)
+void Map::addSpawnZone(const SpawnZone &zone, bool updateTileProperties)
 {
 	if (zone.width <= 0 || zone.height <= 0 || zone.x < 0 || zone.y < 0 ||
 	    zone.x > width - zone.width || zone.y > height - zone.height) {
@@ -171,6 +180,18 @@ void Map::addSpawnZone(const SpawnZone &zone)
 			"La zona de spawneo excede los límites del mapa");
 	}
 	spawnZones.push_back(zone);
+	if (!updateTileProperties) {
+		return;
+	}
+	for (int y = 0; y < zone.height; y++) {
+		for (int x = 0; x < zone.width; x++) {
+			Tile tile = getTile(zone.x + x, zone.y + y);
+			tile.properties.mineral_zone =
+				(zone.spawnType == SpawnType::MINERALS);
+			tile.properties.spawn_zone = true;
+			setTile(zone.x + x, zone.y + y, tile);
+		}
+	}
 }
 
 bool Map::isNPCInMap(NPCName name) const
@@ -190,6 +211,7 @@ void Map::addNPC(int x, int y, Tile tile, NPCName name)
 
 bool Map::removeNPC(int x, int y)
 {
+	validPos(x, y);
 	auto it =
 		std::find_if(npcs.begin(), npcs.end(), [x, y](const NPC &npc) {
 			return npc.x == x && npc.y == y;
@@ -214,6 +236,11 @@ const std::vector<MapEntity> &Map::getWalls() const
 const std::vector<MapEntity> &Map::getEntities() const
 {
 	return entities;
+}
+
+const std::vector<Cell> &Map::getCells() const
+{
+	return cells;
 }
 
 int Map::getCabinCount() const
@@ -276,4 +303,9 @@ void Map::clearOverlays()
 void Map::clearWalls()
 {
 	walls.clear();
+}
+
+void Map::clearCells()
+{
+	cells.clear();
 }

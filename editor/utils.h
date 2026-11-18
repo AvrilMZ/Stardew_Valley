@@ -16,6 +16,8 @@ enum class CollisionType { NONE, CELL, BASE, TOP, FULL };
 
 enum class SpawnType { MINERALS, MONSTERS };
 
+enum class CellOwner { Entity, NPC };
+
 /*
 * Representa a la colisión de cada celda, donde se tienen los atributos:
 * - collType: es el tipo de colisión
@@ -50,6 +52,24 @@ struct Tile {
 	int spriteHeight = 16;
 	TileProperties properties;
 	Collision collision;
+};
+
+/*
+* Representa la celda de una entidad
+*/
+struct Cell {
+	int x;
+	int y;
+	int ownerId = -1;
+	CellOwner owner = CellOwner::Entity;
+	int offsetX = 0;
+	int offsetY = 0;
+	int width = 16;
+	int height = 16;
+	EntityType entityType = EntityType::Generic;
+	NPCName npcName = NPCName::NONE;
+	bool isMain = false;
+	TileProperties properties;
 };
 
 /*

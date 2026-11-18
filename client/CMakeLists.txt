@@ -12,6 +12,7 @@ target_sources(sv_client
         src/model/inventory.cpp
 
         src/model/entities/player.cpp
+        src/model/actions/tool_action.cpp
 
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp

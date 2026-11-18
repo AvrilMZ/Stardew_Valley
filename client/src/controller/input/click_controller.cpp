@@ -10,14 +10,22 @@ using Protocol::Client::Message::UseItem;
 
 ClickController::ClickController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
-	const WorldView &world_view)
+	const WorldView &world_view, const Inventory &inventory,
+	PlayersState &players)
 	: command_queue(command_queue)
 	, world_view(world_view)
+	, inventory(inventory)
+	, players(players)
 {
 }
 
 void ClickController::use_item()
 {
+	const InventorySlot &slot = inventory.slot(inventory.get_selected());
+	ToolAction action = tool_action_of(slot.item_id);
+	if (action != ToolAction::NONE) {
+		players.start_local_tool_use(action);
+	}
 	command_queue.push(std::make_shared<UseItem>());
 }
 

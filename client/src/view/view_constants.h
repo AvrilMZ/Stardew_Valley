@@ -5,11 +5,13 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "common/map_sheet.h"
+#include "client/src/model/actions/tool_action.h"
 
 // Every constant of the view, grouped by namespace:
 //  - Sheets: image files, relative to the assets folder.
@@ -95,6 +97,155 @@ inline constexpr int ARMS_OFFSET_PX = 96;
 inline const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
 inline constexpr uint32_t STEP_MS = 133;
 } // namespace Farmer
+
+// Script of each tool animation: what to draw on every step of the swing.
+// Starting values: offsets and angles are meant to be tuned in game.
+namespace ToolUse
+{
+inline constexpr uint32_t STEP_MS = 100;
+
+struct Step {
+	// Pose of body and arms in the farmer sheet.
+	SheetCell farmer;
+	// Tool sprite inside its sheet.
+	SheetRect tool;
+	// Tool position (sheet px, unscaled) from the body's top-left corner.
+	SheetPoint offset;
+	// Rotation in degrees.
+	double angle;
+	// Drawn behind the body.
+	bool behind;
+};
+
+// Rows of the base tier in tools.png (16x32 poses).
+inline constexpr int HOE_Y = 16;
+inline constexpr int PICKAXE_Y = 80;
+// Columns of the poses of a long tool.
+inline constexpr int RAISED_X = 0;
+inline constexpr int FRONT_X = 16;
+inline constexpr int SIDE_X = 32;
+inline constexpr int LONG_W = 16;
+inline constexpr int LONG_H = 32;
+
+// Watering can (16x16) poses in tools.png.
+inline constexpr SheetRect CAN_FRONT{ 0, 224, 16, 16 };
+inline constexpr SheetRect CAN_TILTED{ 16, 224, 16, 16 };
+inline constexpr SheetRect CAN_SIDE{ 32, 224, 16, 16 };
+inline constexpr SheetRect CAN_POURING{ 48, 224, 16, 16 };
+inline constexpr SheetRect CAN_BACK{ 64, 224, 16, 16 };
+
+inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };
+
+inline constexpr SheetRect long_tool(int x, int tool_y)
+{
+	return SheetRect{ x, tool_y, LONG_W, LONG_H };
+}
+
+// Hoe and pickaxe share the same swing; only the tool row changes.
+inline std::vector<Step> swing_down(int tool_y)
+{
+	SheetRect raised = long_tool(RAISED_X, tool_y);
+	SheetRect front = long_tool(FRONT_X, tool_y);
+	return {
+		{ { 0, 11 }, raised, { 0, -10 }, 0.0, false },
+		{ { 1, 11 }, raised, { 0, -12 }, 0.0, false },
+		{ { 2, 11 }, front, { 0, 0 }, 0.0, false },
+		{ { 3, 11 }, front, { 0, 6 }, 0.0, false },
+		{ { 4, 11 }, front, { 0, 6 }, 0.0, false },
+	};
+}
+
+// Drawn facing right; mirrored for left.
+inline std::vector<Step> swing_side(int tool_y)
+{
+	SheetRect side = long_tool(SIDE_X, tool_y);
+	return {
+		{ { 0, 8 }, side, { -4, -10 }, -30.0, false },
+		{ { 1, 8 }, side, { -2, -12 }, 0.0, false },
+		{ { 2, 8 }, side, { 4, -6 }, 45.0, false },
+		{ { 3, 8 }, side, { 8, 2 }, 90.0, false },
+		{ { 4, 8 }, side, { 8, 2 }, 90.0, false },
+	};
+}
+
+inline std::vector<Step> swing_up(int tool_y)
+{
+	SheetRect raised = long_tool(RAISED_X, tool_y);
+	return {
+		{ { 0, 6 }, raised, { 0, -10 }, 0.0, true },
+		{ { 1, 6 }, raised, { 0, -12 }, 0.0, true },
+		{ { 2, 6 }, raised, { 0, -8 }, 0.0, true },
+		{ { 3, 10 }, raised, { 0, -4 }, 0.0, true },
+		{ { 2, 10 }, raised, { 0, -4 }, 0.0, true },
+	};
+}
+
+// Sheet that holds each tool.
+inline const std::map<ToolAction, std::string> SHEET = {
+	{ ToolAction::TILL, Sheets::TOOLS },
+	{ ToolAction::WATER, Sheets::TOOLS },
+	{ ToolAction::MINE, Sheets::TOOLS },
+	{ ToolAction::ATTACK, Sheets::WEAPONS },
+};
+
+// Key: { action, direction row (0 down, 1 side, 2 up) }.
+inline const std::map<std::pair<ToolAction, int>, std::vector<Step> > STEPS = {
+	{ { ToolAction::TILL, 0 }, swing_down(HOE_Y) },
+	{ { ToolAction::TILL, 1 }, swing_side(HOE_Y) },
+	{ { ToolAction::TILL, 2 }, swing_up(HOE_Y) },
+
+	{ { ToolAction::MINE, 0 }, swing_down(PICKAXE_Y) },
+	{ { ToolAction::MINE, 1 }, swing_side(PICKAXE_Y) },
+	{ { ToolAction::MINE, 2 }, swing_up(PICKAXE_Y) },
+
+	{ { ToolAction::WATER, 0 },
+	  {
+		  { { 0, 9 }, CAN_FRONT, { 0, 14 }, 0.0, false },
+		  { { 1, 9 }, CAN_TILTED, { 0, 16 }, 0.0, false },
+		  { { 1, 9 }, CAN_TILTED, { 0, 16 }, 0.0, false },
+	  } },
+	{ { ToolAction::WATER, 1 },
+	  {
+		  { { 4, 9 }, CAN_SIDE, { 8, 12 }, 0.0, false },
+		  { { 5, 9 }, CAN_POURING, { 10, 12 }, 0.0, false },
+		  { { 5, 9 }, CAN_POURING, { 10, 12 }, 0.0, false },
+	  } },
+	{ { ToolAction::WATER, 2 },
+	  {
+		  { { 2, 10 }, CAN_BACK, { 0, 8 }, 0.0, true },
+		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
+		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
+	  } },
+
+	{ { ToolAction::ATTACK, 0 },
+	  {
+		  { { 0, 4 }, SWORD, { 10, 8 }, -45.0, false },
+		  { { 1, 4 }, SWORD, { 8, 14 }, 0.0, false },
+		  { { 2, 4 }, SWORD, { 4, 18 }, 45.0, false },
+		  { { 3, 4 }, SWORD, { 0, 20 }, 90.0, false },
+		  { { 4, 4 }, SWORD, { -4, 18 }, 135.0, false },
+		  { { 5, 4 }, SWORD, { -6, 14 }, 180.0, false },
+	  } },
+	{ { ToolAction::ATTACK, 1 },
+	  {
+		  { { 0, 5 }, SWORD, { 2, -4 }, -90.0, true },
+		  { { 1, 5 }, SWORD, { 8, -2 }, -45.0, false },
+		  { { 2, 5 }, SWORD, { 12, 4 }, 0.0, false },
+		  { { 3, 5 }, SWORD, { 12, 10 }, 45.0, false },
+		  { { 4, 5 }, SWORD, { 10, 16 }, 90.0, false },
+		  { { 5, 5 }, SWORD, { 6, 18 }, 135.0, false },
+	  } },
+	{ { ToolAction::ATTACK, 2 },
+	  {
+		  { { 0, 6 }, SWORD, { -6, 2 }, -135.0, true },
+		  { { 1, 6 }, SWORD, { -4, -4 }, -90.0, true },
+		  { { 2, 6 }, SWORD, { 0, -8 }, -45.0, true },
+		  { { 3, 6 }, SWORD, { 4, -8 }, 0.0, true },
+		  { { 4, 6 }, SWORD, { 8, -4 }, 45.0, true },
+		  { { 5, 6 }, SWORD, { 10, 2 }, 90.0, true },
+	  } },
+};
+} // namespace ToolUse
 
 namespace ItemIcons
 {

@@ -5,11 +5,11 @@
 GameController::GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
 			       const Inventory &inventory,
 			       const WorldView &world_view,
-			       ChatState &chat_state)
+			       ChatState &chat_state, PlayersState &players)
 	: chat(command_queue, chat_state)
 	, movement(command_queue)
 	, hotbar(command_queue, inventory)
-	, click(command_queue, world_view)
+	, click(command_queue, world_view, inventory, players)
 {
 }
 

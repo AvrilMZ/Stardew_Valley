@@ -101,11 +101,11 @@ void CheatsHandlers::handle_complete_all_bundles(
 	command.execute();
 }
 
-void CheatsHandlers::register_handlers(const CommandHandler &handler,
-				       const PlayerManager &players,
-				       const DayService &day,
-				       const World &world,
-				       const CommunityCenterService &community)
+void CheatsHandlers::register_handlers(CommandHandler &handler,
+				       PlayerManager &players,
+				       DayService &day,
+				       World &world,
+				       CommunityCenterService &community)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_GOLD,

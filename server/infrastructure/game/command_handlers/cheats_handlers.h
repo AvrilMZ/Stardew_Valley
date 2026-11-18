@@ -28,11 +28,11 @@ namespace infrastructure::game
 class CheatsHandlers final {
     public:
 	static void register_handlers(
-		const CommandHandler &handler,
-		const application::player::PlayerManager &players,
-		const application::day::DayService &day,
-		const domain::world::World &world,
-		const application::community::CommunityCenterService &community);
+		CommandHandler &handler,
+		application::player::PlayerManager &players,
+		application::day::DayService &day,
+		domain::world::World &world,
+		application::community::CommunityCenterService &community);
 
 	static void handle_add_gold(const application::ClientRequest &request,
 				    application::player::PlayerManager &players);

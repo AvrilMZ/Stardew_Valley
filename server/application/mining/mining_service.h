@@ -17,7 +17,6 @@
 #include "server/domain/config/game_config.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/world.h"
 
 namespace application::mining
@@ -42,8 +41,8 @@ struct MiningResult {
 /**
  * @brief Gestiona la aparición de minerales y la acción de minar.
  *
- * Los minerales se generan dentro de las zonas declaradas por el editor
- * (`spawn_zones` de tipo MINERALS) y se renuevan al comenzar un nuevo día.
+ * Los minerales se generan en tiles marcados como `mineral_zone` por el
+ * editor y se renuevan al comenzar un nuevo día.
  * Minar requiere tener el pico seleccionado y cliquea un tile dentro del
  * radio de acción del jugador.
  */
@@ -168,12 +167,6 @@ class MiningService final {
 	 */
 	[[nodiscard]] std::vector<MineralOption>
 	options_for(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Genera los minerales de una zona rectangular.
-	 */
-	void spawn_in_zone(domain::world::Map &map,
-			   const domain::world::SpawnZone &zone) const;
 
 	void spawn_in_map(domain::world::Map &map) const;
 };

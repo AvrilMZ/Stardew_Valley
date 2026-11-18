@@ -247,11 +247,10 @@ MiningService::options_for(const domain::world::Map &map) const
 	return options;
 }
 
-void MiningService::spawn_in_zone(domain::world::Map &map,
-				  const domain::world::SpawnZone &zone) const
+void MiningService::spawn_in_map(domain::world::Map &map) const
 {
-	if (zone.type != domain::world::SpawnZoneType::Minerals ||
-	    mining_.spawn_density <= 0.0 || mining_.max_nodes_per_zone == 0) {
+	map.clear_minerals();
+	if (mining_.spawn_density <= 0.0 || mining_.max_nodes_per_zone == 0) {
 		return;
 	}
 
@@ -271,11 +270,11 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 
 	// Uso las tiles que sean de mineral_zone
 	std::vector<math::Coordinate> candidates;
-	for (int y = zone.origin.y; y < zone.origin.y + zone.height; ++y) {
-		for (int x = zone.origin.x; x < zone.origin.x + zone.width;
-		     ++x) {
+	for (int y = 0; y < map.get_height(); ++y) {
+		for (int x = 0; x < map.get_width(); ++x) {
 			const math::Coordinate coordinate{ x, y };
-			if (!zone.contains(coordinate) ||
+			const domain::world::Tile *tile = map.tile_at(coordinate);
+			if (tile == nullptr || !tile->properties.mineral_zone ||
 			    !map.can_place_mineral(coordinate)) {
 				continue;
 			}
@@ -341,14 +340,6 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 				.mineral_id = core::ItemId{ option.id },
 				.hits_remaining = hits,
 			});
-	}
-}
-
-void MiningService::spawn_in_map(domain::world::Map &map) const
-{
-	map.clear_minerals();
-	for (const domain::world::SpawnZone &zone : map.get_spawn_zones()) {
-		spawn_in_zone(map, zone);
 	}
 }
 } // namespace application::mining

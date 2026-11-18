@@ -20,7 +20,6 @@
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy
@@ -28,9 +27,9 @@ namespace application::enemy
 /**
  * @brief Gestiona la aparición, el movimiento y las habilidades de enemigos.
  *
- * Los enemigos sólo aparecen en las zonas `MONSTERS` declaradas por el editor
- * para mapas de caverna. Si un jugador está dentro del radio de cercanía, el
- * enemigo lo persigue; en caso contrario se mueve en una dirección aleatoria.
+ * Los enemigos sólo aparecen en los tiles marcados como `spawn_zone`.
+ * Si un jugador está dentro del radio de cercanía, el enemigo lo persigue,
+ * en caso contrario se mueve en una dirección aleatoria.
  */
 class EnemyService final {
     public:
@@ -48,11 +47,10 @@ class EnemyService final {
 	void advance_day();
 
 	/**
-	 * @brief Elimina los enemigos actuales y genera los de todas las
-	 * zonas de monstruos del mundo.
+	 * @brief Elimina los enemigos actuales y genera los de todos los tiles
+	 * marcados para spawns en el mundo.
 	 *
-	 * Sólo se consideran mapas de tipo caverna y zonas configuradas
-	 * para la aparición de monstruos.
+	 * Sólo se consideran mapas de tipo caverna.
 	 */
 	void spawn_enemies();
 
@@ -194,19 +192,6 @@ class EnemyService final {
 				       domain::world::MapPosition position);
 
 	/**
-	 * @brief Genera un grupo de enemigos en una zona de aparición.
-	 *
-	 * Ignora las zonas que no estén configuradas para monstruos.
-	 * Selecciona los grupos permitidos según el nivel de la caverna
-	 * y las posiciones disponibles.
-	 *
-	 * @param map Mapa donde se realizará la aparición.
-	 * @param zone Zona de aparición que se procesará.
-	 */
-	void spawn_in_zone(const domain::world::Map &map,
-			   const domain::world::SpawnZone &zone);
-
-	/**
 	 * @brief Selecciona aleatoriamente un comportamiento de enemigo.
 	 *
 	 * La selección utiliza los pesos de aparición configurados
@@ -242,29 +227,25 @@ class EnemyService final {
 	void sort_by_distance(std::vector<math::Coordinate> &candidates);
 
 	/**
-	 * @brief Genera enemigos en todas las zonas de aparición del mapa.
+	 * @brief Genera enemigos en los tiles marcados para spawns del mapa.
 	 *
 	 * Sólo procesa mapas de tipo caverna.
 	 *
 	 * @param map Mapa donde se generarán los enemigos.
 	 */
-	void spawn_in_map(domain::world::Map &map);
+	void spawn_in_map(const domain::world::Map &map);
 
 	/**
-	 * @brief Obtiene las posiciones disponibles dentro de una zona
-	 * de aparición.
+	 * @brief Obtiene los tiles disponibles marcados para spawns.
 	 *
-	 * Considera únicamente coordenadas contenidas en la zona,
-	 * transitables y que no estén ocupadas por jugadores u otros
-	 * enemigos.
+	 * Considera únicamente tiles marcados como `spawn_zone`, transitables
+	 * y que no estén ocupados por jugadores u otros enemigos.
 	 *
 	 * @param map Mapa donde se encuentran las posiciones.
-	 * @param zone Zona que delimita las posiciones candidatas.
 	 * @return Coordenadas disponibles para generar enemigos.
 	 */
 	[[nodiscard]] std::vector<math::Coordinate>
-	available_tiles(const domain::world::Map &map,
-			const domain::world::SpawnZone &zone) const;
+	available_tiles(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Comprueba si una coordenada está ocupada en un mapa.

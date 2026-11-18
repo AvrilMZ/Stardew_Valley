@@ -21,6 +21,7 @@ target_sources(sv_client
         src/view/catalogs/item_catalog.cpp
         src/view/catalogs/hud_catalog.cpp
         src/view/catalogs/crop_catalog.cpp
+        src/view/catalogs/mineral_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/chat/parser.cpp
@@ -38,6 +39,7 @@ target_sources(sv_client
         src/view/entities/player_view.cpp
         src/view/entities/map_view.cpp
         src/view/entities/crop_view.cpp
+        src/view/entities/mineral_view.cpp
         src/view/world_view.cpp
 
         src/view/HUD/chat_view.cpp
@@ -72,6 +74,7 @@ target_sources(sv_client
         src/view/entities/player_view.h
         src/view/entities/map_view.h
         src/view/entities/crop_view.h
+        src/view/entities/mineral_view.h
         src/view/world_view.h
 
         src/view/animation/animation.h
@@ -86,6 +89,7 @@ target_sources(sv_client
         src/view/catalogs/item_catalog.h
         src/view/catalogs/hud_catalog.h
         src/view/catalogs/crop_catalog.h
+        src/view/catalogs/mineral_catalog.h
 
         src/controller/game_controller.h
         src/controller/chat/parser.h

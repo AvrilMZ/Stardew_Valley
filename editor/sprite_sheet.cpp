@@ -188,22 +188,26 @@ void SpriteSheet::preloadHomeInterior()
 	MapType interior = MapType::HomeInterior;
 	QString asset_floorAndWalls =
 		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
-	createTile({ "Piso de madera", interior, TileCategory::FloorAndWall },
+	createTile({ "Piso de madera", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 64, 496, DOUBLE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Piso con azulejos", interior,
-		     TileCategory::FloorAndWall },
+		     TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 192, 432, DOUBLE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Piso blanco y negro", interior,
-		     TileCategory::FloorAndWall },
+		     TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 192, 496, DOUBLE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Piso de ladrillos", interior,
-		     TileCategory::FloorAndWall },
+		     TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 160, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 

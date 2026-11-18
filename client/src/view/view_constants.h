@@ -125,6 +125,14 @@ inline constexpr SheetRect COW{ 3, 10, 22, 22 };
 inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
 } // namespace ItemIcons
 
+namespace OreRocks
+{
+inline constexpr SheetRect SILVER{ 4, 2, 26, 25 };
+inline constexpr SheetRect COAL{ 4, 34, 26, 25 };
+inline constexpr SheetRect LAPIS_LAZULI{ 4, 66, 26, 25 };
+inline constexpr SheetRect GOLD{ 4, 98, 26, 25 };
+} // namespace OreRocks
+
 namespace Cursor
 {
 inline constexpr int CELL_PX = 16;
@@ -233,6 +241,14 @@ namespace World
 // How far (in tiles) beyond the view the camera looks for things to draw.
 inline constexpr int SEARCH_MARGIN_TILES = 2;
 } // namespace World
+
+namespace Mining
+{
+inline constexpr int ROCK_W_PX = Tiles::PX_PER_TILE;
+inline constexpr int ROCK_H_PX = ROCK_W_PX * SpriteSizes::OreRocks::GOLD.h /
+				 SpriteSizes::OreRocks::GOLD.w;
+inline constexpr int ROCK_OFFSET_X_PX = (Tiles::PX_PER_TILE - ROCK_W_PX) / 2;
+} // namespace Mining
 
 namespace Hotbar
 {

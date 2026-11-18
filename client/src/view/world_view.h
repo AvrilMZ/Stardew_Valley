@@ -13,6 +13,7 @@
 #include "catalogs/farmer_catalog.h"
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
+#include "catalogs/mineral_catalog.h"
 
 #include "HUD/chat_view.h"
 #include "HUD/cursor_view.h"
@@ -22,6 +23,7 @@
 #include "entities/map_view.h"
 #include "entities/player_view.h"
 #include "entities/crop_view.h"
+#include "entities/mineral_view.h"
 #include "render/camera.h"
 #include "render/z_renderer.h"
 
@@ -40,6 +42,7 @@ class WorldView {
 	ItemCatalog item_catalog;
 	HudCatalog hud_catalog;
 	CropCatalog crop_catalog;
+	MineralCatalog mineral_catalog;
 
 	ZRenderer z_renderer;
 	MapView map_view;
@@ -50,6 +53,7 @@ class WorldView {
 	VitalsView vitals_view;
 	ChatView chat_view;
 	CropView crop_view;
+	MineralView mineral_view;
 
 	Uint32 window_flags(const WindowConfig &config) const;
 	void update_screen_size();

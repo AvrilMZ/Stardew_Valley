@@ -15,6 +15,8 @@
 namespace application::mining
 {
 constexpr std::string_view PICKAXE_TOOL_KIND = "pickaxe";
+constexpr double DIST_MINERAL_PLAYER =
+	1.0; // Evita que aparezcan piedras sobre jugadores.
 
 MiningService::MiningService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
@@ -43,87 +45,125 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 		return result;
 	}
 
+	// El pico está seleccionado
+	result.handled = true;
+
+	const std::optional<MiningTarget> mining_target =
+		resolve_mining_target(*player, target);
+	if (!mining_target) {
+		return result;
+	}
+
+	// Valido inventario antes de romper el mineral
+	if (mining_target->will_deplete &&
+	    !can_receive_mineral(*player, mining_target->mineral_id)) {
+		return result;
+	}
+
+	if (!mining_target->map.hit_mineral(mining_target->coordinate)) {
+		return result;
+	}
+
 	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 
-	result.handled = true;
+	apply_hit(*player, *mining_target, result);
+	return result;
+}
 
+std::optional<MiningService::MiningTarget>
+MiningService::resolve_mining_target(const domain::player::Player &player,
+				     const math::Coordinate &target) const
+{
 	const std::optional<domain::world::MapPosition> resolved =
-		resolve_target(*player, target);
+		resolve_target(player, target);
 	if (!resolved) {
-		return result;
+		return std::nullopt;
 	}
 
 	domain::world::Map *map = world_.find_map(resolved->map_id);
 	if (map == nullptr) {
-		return result;
+		return std::nullopt;
 	}
 
 	const domain::mining::MineralNode *node =
 		map->mineral_at(resolved->coordinate);
 	if (node == nullptr) {
-		return result;
+		return std::nullopt;
 	}
 
-	const core::ItemId mineral_id = node->mineral_id;
-	const std::int32_t hits_remaining = node->hits_remaining;
-	const bool depletes = hits_remaining <= 1;
+	return MiningTarget{
+		.map = *map,
+		.coordinate = resolved->coordinate,
+		.mineral_id = node->mineral_id,
+		.hits_remaining = node->hits_remaining,
+		.will_deplete = node->hits_remaining <= 1,
+	};
+}
 
-	// Necesario validar el inventario cuando el golpe agota el nodo
+bool MiningService::can_receive_mineral(const domain::player::Player &player,
+					const core::ItemId &mineral_id) const
+{
 	const domain::item::Item *item = items_.find(mineral_id);
-	if (depletes) {
-		if (item == nullptr) {
-			return result;
-		}
-
-		const domain::item::ItemStack stack{ mineral_id, 1,
-						     Quality::BASE };
-		if (player->get_inventory().free_space_for(
-			    stack, item->max_stack) < 1) {
-			return result;
-		}
+	if (item == nullptr) {
+		return false;
 	}
 
-	// El nodo recibe el golpe después de comprobar que el jugador
-	// puede recolectar el mineral si este se agota.
-	if (!map->hit_mineral(resolved->coordinate)) {
-		return result;
-	}
+	const domain::item::ItemStack stack{ .id = mineral_id,
+					     .quantity = 1,
+					     .quality = Quality::BASE };
+	return player.get_inventory().free_space_for(stack, item->max_stack) >=
+	       1;
+}
 
+void MiningService::apply_hit(domain::player::Player &player,
+			      const MiningTarget &target,
+			      MiningResult &result) const
+{
 	result.success = true;
-	result.mineral_id = mineral_id;
-	result.depleted = depletes;
-	result.hits_remaining = depletes ? 0 : std::max(0, hits_remaining - 1);
+	result.mineral_id = target.mineral_id;
+	result.depleted = target.will_deplete;
+	result.hits_remaining = std::max(0, target.hits_remaining - 1);
 
-	if (!depletes) {
-		return result;
+	if (!target.will_deplete) {
+		return;
 	}
-
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
 
 	const domain::config::GameConfig::MineralStats *stats =
-		mineral_stats(mineral_id);
+		mineral_stats(target.mineral_id);
+
+	// Probabilidad de que el material se rompa y no pueda obtenerse.
 	if (stats != nullptr && stats->break_chance > 0.0 &&
-	    probability(rng_) < stats->break_chance) {
-		// El material se rompe y no puede obtenerse.
+	    roll() < stats->break_chance) {
 		result.broke = true;
-		return result;
+		return;
 	}
 
-	const domain::item::ItemStack stack{ mineral_id, 1, Quality::BASE };
+	// Ya se valide si entra en el inventario con use_selected_tool.
+	const domain::item::Item *item = items_.find(target.mineral_id);
+	if (item == nullptr) {
+		return;
+	}
+
+	const domain::item::ItemStack stack{ .id = target.mineral_id,
+					     .quantity = 1,
+					     .quality = Quality::BASE };
 	const std::uint16_t remaining =
-		player->get_inventory().add(stack, item->max_stack);
+		player.get_inventory().add(stack, item->max_stack);
 	result.item_obtained = remaining == 0;
 
-	// La aparición de una manada se evalúa independientemente
-	// de la obtención del mineral.
+	// Probabilidad de manada de orcos
 	if (stats != nullptr && stats->orc_herd_chance > 0.0 &&
-	    probability(rng_) < stats->orc_herd_chance) {
+	    roll() < stats->orc_herd_chance) {
 		result.orc_herd = true;
 	}
+}
 
-	return result;
+double MiningService::roll() const
+{
+	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	return probability(rng_);
 }
 
 void MiningService::advance_day() const
@@ -220,6 +260,7 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 		return;
 	}
 
+	// Verifico que los minerales no aparezcan sobre los jugadores
 	std::vector<math::Coordinate> occupied;
 	for (const domain::player::Player *player : players_.all()) {
 		if (player != nullptr &&
@@ -228,13 +269,28 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 		}
 	}
 
+	// Uso las tiles que sean de mineral_zone
 	std::vector<math::Coordinate> candidates;
 	for (int y = zone.origin.y; y < zone.origin.y + zone.height; ++y) {
 		for (int x = zone.origin.x; x < zone.origin.x + zone.width;
 		     ++x) {
 			const math::Coordinate coordinate{ x, y };
-			if (zone.contains(coordinate) &&
-			    map.can_place_mineral(coordinate)) {
+			if (!zone.contains(coordinate) ||
+			    !map.can_place_mineral(coordinate)) {
+				continue;
+			}
+
+			bool blocked_by_player = false;
+			for (const math::Coordinate &occupied_coordinate :
+			     occupied) {
+				if (coordinate.distance_to(
+					    occupied_coordinate) <
+				    DIST_MINERAL_PLAYER) {
+					blocked_by_player = true;
+					break;
+				}
+			}
+			if (!blocked_by_player) {
 				candidates.push_back(coordinate);
 			}
 		}
@@ -243,8 +299,7 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 		return;
 	}
 
-	// Mezcla las posiciones para evitar que los minerales aparezcan
-	// siempre con el mismo patrón dentro de la zona.
+	// Para que no sigan el mismo orden siempre y que sea mas aleatorio
 	std::shuffle(candidates.begin(), candidates.end(), rng_);
 
 	const std::size_t max_nodes =
@@ -261,7 +316,7 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 	count = std::min(count, max_nodes);
 	count = std::min(count, candidates.size());
 
-	// Probabilidad relativa de aparición de cada mineral
+	// Probabilidad relativa de aparición de cada mineral.
 	std::vector<double> weights;
 	weights.reserve(options.size());
 	for (const MineralOption &option : options) {
@@ -274,9 +329,11 @@ void MiningService::spawn_in_zone(domain::world::Map &map,
 		const MineralOption &option = options[pick(rng_)];
 		const auto stats = mineral_stats(core::ItemId{ option.id });
 
-		// Si no hay estadísticas configuradas para el mineral,
-		// utiliza un único golpe como valor predeterminado.
-		const std::int32_t hits = stats != nullptr ? stats->hits : 1;
+		// Si no tiene estadisticas que sea de golpe unico
+		std::int32_t hits = 1;
+		if (stats != nullptr) {
+			hits = stats->hits;
+		}
 
 		(void)map.place_mineral(
 			candidates[index],

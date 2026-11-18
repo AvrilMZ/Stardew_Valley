@@ -92,6 +92,14 @@ class MiningService final {
 		std::int32_t weight{ 0 };
 	};
 
+	struct MiningTarget {
+		domain::world::Map &map;
+		math::Coordinate coordinate;
+		core::ItemId mineral_id{};
+		std::int32_t hits_remaining{ 0 };
+		bool will_deplete{ false };
+	};
+
 	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
@@ -111,6 +119,46 @@ class MiningService final {
 	[[nodiscard]] std::optional<domain::world::MapPosition>
 	resolve_target(const domain::player::Player &player,
 		       const math::Coordinate &clicked) const;
+
+	/**
+	 * @brief Resuelve mapa, coordenada y nodo de mineral del target.
+	 *
+	 * Valida alcance, existencia del mapa y que haya un nodo de mineral
+	 * vivo en la casilla. Devuelve nullopt si no se puede minar ahí.
+	 *
+	 * @param player Jugador que mina.
+	 * @param target Coordenada cliqueada.
+	 * @return Objetivo de minado con datos del nodo, o nullopt.
+	 */
+	[[nodiscard]] std::optional<MiningTarget>
+	resolve_mining_target(const domain::player::Player &player,
+			      const math::Coordinate &target) const;
+
+	/**
+	 * @brief Comprueba que el inventario pueda recibir el mineral.
+	 *
+	 * @param player Jugador que mina.
+	 * @param mineral_id Mineral que se entregaría.
+	 * @return true si hay espacio y el item existe en el registro.
+	 */
+	[[nodiscard]] bool
+	can_receive_mineral(const domain::player::Player &player,
+			    const core::ItemId &mineral_id) const;
+
+	/**
+	 * @brief Aplica el golpe al nodo y completa el resultado.
+	 *
+	 * @param player Jugador que mina.
+	 * @param target Objetivo ya validado.
+	 * @param result Resultado a completar.
+	 */
+	void apply_hit(domain::player::Player &player,
+		       const MiningTarget &target, MiningResult &result) const;
+
+	/**
+	 * @brief Tira una probabilidad uniforme [0, 1).
+	 */
+	[[nodiscard]] double roll() const;
 
 	/**
 	 * @brief Reúne los minerales que pueden aparecer en un mapa.

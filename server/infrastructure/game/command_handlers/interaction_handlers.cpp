@@ -92,7 +92,7 @@ void InteractionHandlers::handle_interact(
 			return;
 		}
 		(void)farm->water(request.player_id, clicked);
-		(void)farm->harvest(request.player_id, clicked);
+		(void)farm->harvest_with_random_luck(request.player_id, clicked);
 	}
 }
 

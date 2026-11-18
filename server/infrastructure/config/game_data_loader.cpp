@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <utility>
 
 #include "server/infrastructure/config/config_loader.h"
@@ -120,6 +121,27 @@ domain::config::GameData TomlGameDataLoader::load(const std::string &path) const
 						  "' está duplicado");
 			}
 			data.vendors.push_back(std::move(vendor));
+		}
+	}
+
+	if (const toml::array *sets = root["community_sets"].as_array()) {
+		std::unordered_set<std::string> ids;
+		for (const toml::node &node : *sets) {
+			const toml::table *table = node.as_table();
+			if (table == nullptr) {
+				throw ConfigError(
+					path +
+					": cada entrada de 'community_sets' debe ser una tabla");
+			}
+
+			domain::community::CommunitySet set =
+				parse_community_set(*table, path, data.items);
+			if (!ids.insert(set.id).second) {
+				throw ConfigError(
+					path + ": el set del centro comunitario '" +
+					set.id + "' está duplicado");
+			}
+			data.community_sets.push_back(std::move(set));
 		}
 	}
 
@@ -239,6 +261,271 @@ domain::market::Vendor TomlGameDataLoader::parse_vendor(
 	return vendor;
 }
 
+domain::community::CommunitySet TomlGameDataLoader::parse_community_set(
+	const toml::table &table, const std::string &path,
+	const std::vector<domain::item::Item> &items) const
+{
+	domain::community::CommunitySet set;
+	set.id = require_string(table, "id", path, "community_sets");
+	set.name = table["name"].value<std::string>().value_or(set.id);
+	if (set.name.empty()) {
+		set.name = set.id;
+	}
+
+	const std::string context = "community_sets." + set.id;
+	const toml::array *requirements = table["requirements"].as_array();
+	if (requirements == nullptr || requirements->empty()) {
+		throw ConfigError(path + ": '" + context +
+				  ".requirements' debe declarar al menos un requisito");
+	}
+
+	for (const toml::node &node : *requirements) {
+		const toml::table *requirement = node.as_table();
+		if (requirement == nullptr) {
+			throw ConfigError(
+				path + ": cada requisito de '" + context +
+				"' debe ser una tabla");
+		}
+		set.requirements.push_back(parse_requirement(
+			*requirement, path, context + ".requirements", items));
+	}
+
+	const toml::table *reward = table["reward"].as_table();
+	if (reward == nullptr) {
+		throw ConfigError(path + ": '" + context +
+				  ".reward' es obligatorio");
+	}
+	set.reward = parse_reward(*reward, path, context + ".reward", items);
+
+	return set;
+}
+
+domain::community::Requirement TomlGameDataLoader::parse_requirement(
+	const toml::table &table, const std::string &path,
+	const std::string_view context,
+	const std::vector<domain::item::Item> &items) const
+{
+	domain::community::Requirement requirement;
+	const std::string kind =
+		require_string(table, "kind", path, context);
+
+	if (kind == "item") {
+		requirement.kind = domain::community::RequirementKind::Item;
+		requirement.item_id = core::ItemId{ require_string(
+			table, "itemId", path, context) };
+		require_known_item(requirement.item_id, items, path,
+				   context);
+		requirement.quantity = read_int(table, "quantity", 0);
+		if (requirement.quantity <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".quantity' debe ser positivo");
+		}
+
+		const std::string quality =
+			table["minQuality"].value<std::string>().value_or(
+				"base");
+		requirement.min_quality =
+			parse_quality(quality, path, context);
+		return requirement;
+	}
+
+	if (kind == "donate_gold") {
+		requirement.kind =
+			domain::community::RequirementKind::DonateGold;
+		requirement.amount = read_int(table, "amount", 0);
+		if (requirement.amount <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".amount' debe ser positivo");
+		}
+		return requirement;
+	}
+
+	if (kind == "kill") {
+		requirement.kind =
+			domain::community::RequirementKind::KillEnemy;
+		requirement.enemy_id =
+			require_string(table, "enemyId", path, context);
+		requirement.quantity = read_int(table, "quantity", 0);
+		if (requirement.quantity <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".quantity' debe ser positivo");
+		}
+
+		const std::string condition =
+			table["condition"].value<std::string>().value_or(
+				"none");
+		if (condition.empty() || condition == "none") {
+			requirement.condition =
+				domain::community::KillCondition::None;
+		} else if (condition == "consecutive_rooms") {
+			requirement.condition =
+				domain::community::KillCondition::
+					ConsecutiveRooms;
+		} else if (condition == "same_pair") {
+			requirement.condition =
+				domain::community::KillCondition::SamePair;
+		} else if (condition == "same_group") {
+			requirement.condition =
+				domain::community::KillCondition::SameGroup;
+		} else {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				".condition' tiene un valor desconocido '" +
+				condition + "'");
+		}
+		return requirement;
+	}
+
+	if (kind == "survive") {
+		requirement.kind =
+			domain::community::RequirementKind::SurviveEnemy;
+		requirement.enemy_id =
+			require_string(table, "enemyId", path, context);
+		requirement.quantity = read_int(table, "quantity", 0);
+		if (requirement.quantity <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".quantity' debe ser positivo");
+		}
+
+		const std::string condition =
+			table["condition"].value<std::string>().value_or(
+				"none");
+		if (condition == "no_damage_taken_in_room" ||
+		    condition.empty() || condition == "none") {
+			requirement.condition =
+				domain::community::KillCondition::
+					NoDamageInRoom;
+		} else {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				".condition' tiene un valor desconocido '" +
+				condition + "'");
+		}
+		return requirement;
+	}
+
+	throw ConfigError(path + ": '" + std::string{ context } +
+			  ".kind' tiene un valor desconocido '" + kind + "'");
+}
+
+domain::community::Reward TomlGameDataLoader::parse_reward(
+	const toml::table &table, const std::string &path,
+	const std::string_view context,
+	const std::vector<domain::item::Item> &items) const
+{
+	domain::community::Reward reward;
+	const std::string kind =
+		require_string(table, "kind", path, context);
+
+	if (kind == "seeds") {
+		reward.kind = domain::community::RewardKind::Seeds;
+		reward.seeds_each = read_int(table, "seedsEach", 0);
+		if (reward.seeds_each <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".seedsEach' debe ser positivo");
+		}
+		reward.seeds = parse_item_ids(table, "seeds", path, context,
+					      items);
+		if (reward.seeds.empty()) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".seeds' debe declarar al menos un item");
+		}
+		return reward;
+	}
+
+	if (kind == "gold") {
+		reward.kind = domain::community::RewardKind::Gold;
+		reward.amount = read_int(table, "amount", 0);
+		if (reward.amount <= 0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".amount' debe ser positivo");
+		}
+		return reward;
+	}
+
+	if (kind == "animals") {
+		reward.kind = domain::community::RewardKind::Animals;
+		reward.fallback_to_gold_if_at_cap =
+			table["fallbackToGoldIfAtCap"]
+				.value<bool>()
+				.value_or(false);
+
+		const toml::array *animals = table["animals"].as_array();
+		if (animals == nullptr || animals->empty()) {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				".animals' debe declarar al menos un animal");
+		}
+
+		for (const toml::node &node : *animals) {
+			const toml::table *animal = node.as_table();
+			if (animal == nullptr) {
+				throw ConfigError(
+					path + ": cada entrada de '" +
+					std::string{ context } +
+					".animals' debe ser una tabla");
+			}
+
+			domain::community::AnimalReward entry;
+			entry.animal_id = core::AnimalId{ require_string(
+				*animal, "id", path,
+				std::string{ context } + ".animals") };
+			require_known_item(
+				core::ItemId{ entry.animal_id.value() }, items,
+				path,
+				std::string{ context } + ".animals");
+			entry.quantity = read_int(*animal, "quantity", 0);
+			if (entry.quantity <= 0) {
+				throw ConfigError(
+					path + ": '" +
+					std::string{ context } +
+					".animals.quantity' debe ser positivo");
+			}
+			reward.animals.push_back(entry);
+		}
+		return reward;
+	}
+
+	if (kind == "stats") {
+		reward.kind = domain::community::RewardKind::Stats;
+		reward.health_pct = read_double(table, "healthPct", 0.0);
+		reward.energy_pct = read_double(table, "energyPct", 0.0);
+		if (reward.health_pct < 0.0 || reward.energy_pct < 0.0) {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				".healthPct' y '.energyPct' no pueden ser negativos");
+		}
+		if (reward.health_pct == 0.0 && reward.energy_pct == 0.0) {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				"' debe aumentar la vida o la energía");
+		}
+		return reward;
+	}
+
+	if (kind == "market_bonus") {
+		reward.kind = domain::community::RewardKind::MarketBonus;
+		reward.next_day_discount =
+			read_double(table, "nextDayDiscount", 0.0);
+		reward.next_day_sell_bonus =
+			read_double(table, "nextDaySellBonus", 1.0);
+		if (reward.next_day_discount < 0.0 ||
+		    reward.next_day_discount >= 1.0) {
+			throw ConfigError(
+				path + ": '" + std::string{ context } +
+				".nextDayDiscount' debe estar en [0, 1)");
+		}
+		if (reward.next_day_sell_bonus <= 0.0) {
+			throw ConfigError(path + ": '" + std::string{ context } +
+					  ".nextDaySellBonus' debe ser positivo");
+		}
+		return reward;
+	}
+
+	throw ConfigError(path + ": '" + std::string{ context } +
+			  ".kind' tiene un valor desconocido '" + kind + "'");
+}
+
 std::vector<core::ItemId> TomlGameDataLoader::parse_item_ids(
 	const toml::table &table, const std::string_view key,
 	const std::string &path, const std::string_view context,
@@ -332,6 +619,75 @@ TomlGameDataLoader::parse_category(const std::string_view value,
 
 	throw ConfigError(path + ": categoría de item desconocida '" +
 			  std::string{ value } + "'");
+}
+
+Quality TomlGameDataLoader::parse_quality(const std::string_view value,
+					  const std::string &path,
+					  const std::string_view context) const
+{
+	if (value == "base") {
+		return Quality::BASE;
+	}
+	if (value == "good") {
+		return Quality::GOOD;
+	}
+	if (value == "excellent") {
+		return Quality::EXCELLENT;
+	}
+	if (value == "amazing") {
+		return Quality::AMAZING;
+	}
+	if (value == "perfect") {
+		return Quality::PERFECT;
+	}
+
+	throw ConfigError(path + ": '" + std::string{ context } +
+			  ".minQuality' tiene un valor desconocido '" +
+			  std::string{ value } + "'");
+}
+
+std::int32_t TomlGameDataLoader::read_int(const toml::table &table,
+					  const std::string_view key,
+					  const std::int32_t fallback) noexcept
+{
+	const std::optional<std::int64_t> value =
+		table[key].value<std::int64_t>();
+	if (!value.has_value()) {
+		return fallback;
+	}
+	return static_cast<std::int32_t>(*value);
+}
+
+double TomlGameDataLoader::read_double(const toml::table &table,
+				       const std::string_view key,
+				       const double fallback) noexcept
+{
+	if (const std::optional<double> value =
+		    table[key].value<double>()) {
+		return *value;
+	}
+	if (const std::optional<std::int64_t> value =
+		    table[key].value<std::int64_t>()) {
+		return static_cast<double>(*value);
+	}
+	return fallback;
+}
+
+void TomlGameDataLoader::require_known_item(
+	const core::ItemId &item_id,
+	const std::vector<domain::item::Item> &items, const std::string &path,
+	const std::string_view context)
+{
+	const bool exists =
+		std::any_of(items.begin(), items.end(),
+			    [&item_id](const domain::item::Item &item) {
+				    return item.id == item_id;
+			    });
+	if (!exists) {
+		throw ConfigError(path + ": '" + std::string{ context } +
+				  "' referencia al item desconocido '" +
+				  item_id.value() + "'");
+	}
 }
 
 std::string TomlGameDataLoader::require_string(

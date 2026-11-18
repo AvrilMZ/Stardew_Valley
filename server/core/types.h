@@ -18,7 +18,9 @@ struct MapTag {};
 struct VisualTileTag {};
 struct PlaceableTag {};
 struct ItemTag {};
+struct AnimalTag {};
 struct EnemyTag {};
+struct EnemyGroupTag {};
 
 using MatchId = StrongId<MatchTag, std::string>;
 using PlayerId = StrongId<PlayerTag, std::uint16_t>;
@@ -26,7 +28,9 @@ using MapId = StrongId<MapTag, std::uint16_t>;
 using VisualTileId = StrongId<VisualTileTag, std::uint16_t>;
 using PlaceableId = StrongId<PlaceableTag, std::uint32_t>;
 using ItemId = StrongId<ItemTag, std::string>;
+using AnimalId = StrongId<AnimalTag, std::string>;
 using EnemyId = StrongId<EnemyTag, std::uint32_t>;
+using EnemyGroupId = StrongId<EnemyGroupTag, std::uint32_t>;
 
 enum class Direction : std::uint8_t {
 	North,

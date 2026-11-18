@@ -482,3 +482,59 @@ TEST(MarketServiceTest, RejectsZeroQuantity)
 	EXPECT_EQ(result.status, TradeStatus::INVALID_QUANTITY);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 }
+
+// Comprueba que el bonus del centro comunitario se active el día siguiente,
+// afecte compras y ventas, y expire al terminar ese día.
+TEST(MarketServiceTest, AppliesNextDayMarketBonus)
+{
+	MarketFixture fixture;
+	fixture.service().apply_next_day_bonus(0.5, 2.0);
+
+	EXPECT_DOUBLE_EQ(fixture.service().current_buy_discount(), 0.0);
+	EXPECT_DOUBLE_EQ(fixture.service().current_sell_bonus(), 1.0);
+
+	fixture.service().set_day(2);
+	EXPECT_DOUBLE_EQ(fixture.service().current_buy_discount(), 0.5);
+	EXPECT_DOUBLE_EQ(fixture.service().current_sell_bonus(), 2.0);
+
+	const auto stock = fixture.service().stock("marnie");
+	ASSERT_EQ(stock.size(), 2U);
+	EXPECT_EQ(stock[0].buy_price, 40);
+
+	const application::market::TradeResult purchase =
+		fixture.service().buy(PLAYER_ID, "marnie", COW);
+	EXPECT_EQ(purchase.status, TradeStatus::OK);
+	EXPECT_EQ(purchase.total, 40);
+	EXPECT_EQ(fixture.get_player().get_gold(), 960);
+
+	auto &inventory = fixture.get_player().get_inventory();
+	ASSERT_EQ(inventory.add(domain::item::ItemStack{ STRAWBERRY, 1,
+							 Quality::BASE },
+				50),
+		  0);
+	const application::market::TradeResult sale = fixture.service().sell(
+		PLAYER_ID, "pierre", STRAWBERRY, Quality::BASE, 1);
+	EXPECT_EQ(sale.status, TradeStatus::OK);
+	// 12 de venta base * 2.0 del bonus = 24 por unidad.
+	EXPECT_EQ(sale.total, 24);
+	EXPECT_EQ(fixture.get_player().get_gold(), 984);
+
+	fixture.service().set_day(3);
+	EXPECT_DOUBLE_EQ(fixture.service().current_buy_discount(), 0.0);
+	EXPECT_DOUBLE_EQ(fixture.service().current_sell_bonus(), 1.0);
+	EXPECT_EQ(fixture.service().stock("marnie")[0].buy_price, 80);
+}
+
+// Comprueba que un bonus con valores fuera de rango sea ignorado.
+TEST(MarketServiceTest, IgnoresInvalidMarketBonus)
+{
+	MarketFixture fixture;
+	fixture.service().apply_next_day_bonus(1.0, 2.0);
+	fixture.service().apply_next_day_bonus(-0.1, 2.0);
+	fixture.service().apply_next_day_bonus(0.5, 0.0);
+	fixture.service().set_day(2);
+
+	EXPECT_DOUBLE_EQ(fixture.service().current_buy_discount(), 0.0);
+	EXPECT_DOUBLE_EQ(fixture.service().current_sell_bonus(), 1.0);
+	EXPECT_EQ(fixture.service().stock("marnie")[0].buy_price, 80);
+}

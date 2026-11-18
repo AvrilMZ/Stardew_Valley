@@ -30,7 +30,7 @@ inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
 inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
-inline const std::string SPRING_CROPS = "Farm/Crops/Spring_Crops.png";
+inline const std::string ITEMS = "Farm/crops/various_items.png";
 inline const std::string ORE = "Caverns/Mining/ore.png";
 inline const std::string EGG = "Farm/Animals/egg.png";
 inline const std::string MILK = "Farm/Animals/milk.png";
@@ -104,15 +104,17 @@ inline constexpr SheetRect WATERING_CAN{ 32, 224, 16, 16 };
 inline constexpr SheetRect PICKAXE{ 80, 96, 16, 16 };
 inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };
 
-inline constexpr SheetRect STRAWBERRY_SEED{ 112, 16, 16, 16 };
-inline constexpr SheetRect GREEN_ONION_SEED{ 112, 48, 16, 16 };
-inline constexpr SheetRect POTATO_SEED{ 112, 80, 16, 16 };
-inline constexpr SheetRect PUMPKIN_SEED{ 0, 304, 16, 16 };
+// Seed packets, in Sheets::ITEMS.
+inline constexpr SheetRect STRAWBERRY_SEED{ 16, 496, 16, 16 };
+inline constexpr SheetRect GREEN_ONION_SEED{ 240, 320, 16, 16 };
+inline constexpr SheetRect POTATO_SEED{ 304, 304, 16, 16 };
+inline constexpr SheetRect PUMPKIN_SEED{ 160, 320, 16, 16 };
 
-inline constexpr SheetRect STRAWBERRY{ 128, 16, 16, 16 };
-inline constexpr SheetRect GREEN_ONION{ 128, 48, 16, 16 };
-inline constexpr SheetRect POTATO{ 128, 80, 16, 16 };
-inline constexpr SheetRect PUMPKIN{ 96, 304, 16, 16 };
+// Harvested crops, in Sheets::ITEMS.
+inline constexpr SheetRect STRAWBERRY{ 256, 256, 16, 16 };
+inline constexpr SheetRect GREEN_ONION{ 240, 256, 16, 16 };
+inline constexpr SheetRect POTATO{ 0, 128, 16, 16 };
+inline constexpr SheetRect PUMPKIN{ 192, 176, 16, 16 };
 
 inline constexpr SheetRect SILVER{ 100, 17, 10, 10 };
 inline constexpr SheetRect COAL{ 100, 49, 10, 10 };

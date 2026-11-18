@@ -150,7 +150,8 @@ class EnemyService final {
 	std::unordered_map<core::EnemyId, double> move_accumulators_;
 	std::unordered_set<core::PlayerId> wounded_players_;
 	mutable std::mt19937 rng_;
-	std::uint32_t next_id_{ 1 };
+	core::EnemyId next_id_{ 1 };
+	core::EnemyGroupId next_group_id_{ 1 };
 
 	/**
 	 * @brief Busca el comportamiento asociado a un tipo de enemigo.

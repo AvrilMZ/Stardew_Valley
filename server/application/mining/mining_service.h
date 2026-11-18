@@ -96,6 +96,7 @@ class MiningService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	domain::config::GameConfig::Mining mining_;
+	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 
 	[[nodiscard]] const domain::item::Item *

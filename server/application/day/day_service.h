@@ -79,6 +79,14 @@ class DayService {
 	 */
 	[[nodiscard]] bool is_waiting_for_day() const noexcept;
 
+	/**
+	 * @brief Fuerza el cierre del día actual y avanza al siguiente.
+	 *
+	 * Pensado para cheats de servidor: procesa el fin de día sin desmayar a
+	 * los jugadores y avanza el reloj al comienzo del día siguiente.
+	 */
+	void skip_to_next_day();
+
     private:
 	/**
 	 * @brief Procesa las operaciones correspondientes al cierre del día.

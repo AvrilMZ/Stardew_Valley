@@ -33,7 +33,8 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
 	, loop(info.id, clients_monitor, world, players, items, crops,
-	       game_data.vendors, config.time.game_minutes_per_real_second(),
+	       game_data.community_sets, game_data.vendors,
+	       config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
 	setup_world(config);
@@ -41,7 +42,7 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 
 void Match::setup_world(const domain::config::GameConfig &config)
 {
-	infrastructure::config::TomlWorldLoader loader;
+	config::TomlWorldLoader loader;
 	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
 	loader.load(world, config.game.map_path);
 	loop.spawn_initial_dungeon();
@@ -57,7 +58,7 @@ Queue<application::ClientRequest> &Match::get_requests_queue()
 	return loop.get_requests_queue();
 }
 
-infrastructure::net::ClientsMonitor &Match::get_clients_monitor()
+net::ClientsMonitor &Match::get_clients_monitor()
 {
 	return clients_monitor;
 }

@@ -355,14 +355,7 @@ TileProperties propertiesFromToml(const toml::table &data)
 	auto mineralZone = data["mineral_zone"].value<bool>();
 	if (!walkable || !tillable || !plantable || !interactable ||
 	    !spawnZone || !mineralZone) {
-		//	throw std::runtime_error("Propiedades del tile incompletas");
-		properties.walkable = data["walkable"].value_or(true);
-		properties.tillable = data["tillable"].value_or(false);
-		properties.plantable = data["plantable"].value_or(false);
-		properties.interactable = data["interactable"].value_or(false);
-		properties.spawn_zone = data["spawn_zone"].value_or(false);
-		properties.mineral_zone = data["mineral_zone"].value_or(false);
-		return properties;
+		throw std::runtime_error("Propiedades del tile incompletas");
 	}
 	properties.walkable = *walkable;
 	properties.tillable = *tillable;

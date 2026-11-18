@@ -21,6 +21,7 @@ WorldView::WorldView(const WindowConfig &config)
 	, item_catalog(sprite_factory)
 	, hud_catalog(sprite_factory)
 	, crop_catalog(sprite_factory)
+	, mineral_catalog(sprite_factory)
 	, z_renderer(renderer)
 	, map_view(renderer, sprite_factory)
 	, camera(config.width, config.height,
@@ -32,6 +33,7 @@ WorldView::WorldView(const WindowConfig &config)
 	, vitals_view(renderer, hud_catalog, config.width, config.height)
 	, chat_view(renderer, hud_catalog, config.height)
 	, crop_view(renderer, crop_catalog)
+	, mineral_view(mineral_catalog)
 {
 	window.Show();
 }
@@ -100,6 +102,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	std::vector<Drawable> moving;
 	player_view.collect(state.players(), moving);
 	crop_view.collect(state.map(), moving);
+	mineral_view.collect(state.map(), moving);
 	z_renderer.render_in_z_order(moving, camera);
 
 	hotbar_view.draw(state.inventory());

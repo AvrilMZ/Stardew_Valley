@@ -716,10 +716,9 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		++seen_count;
 
 		domain::world::Tile tile = parsed.tile;
-		// Un tile de suelo sin hoja visual es void y no debe ser transitable.
-		tile.properties.walkable = tile.properties.walkable &&
-					   tile.asset_id != MapSheet::NONE &&
-					   !tile.collision.solid;
+		tile.properties.walkable =
+	(tile.properties.walkable || !tile.collision.solid) &&
+	tile.asset_id != MapSheet::NONE;
 		tile.properties.tillable =
 			tile.properties.tillable && tile.properties.walkable &&
 			spec.type == domain::world::MapType::Farm;

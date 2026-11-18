@@ -112,7 +112,9 @@ class FarmService final {
 	 *
 	 * Calcula el resultado de la cosecha utilizando el valor de suerte
 	 * proporcionado y comprueba que el inventario tenga espacio suficiente
-	 * para almacenar el producto antes de realizarla.
+	 * para almacenar el producto antes de realizarla. El valor de suerte
+	 * debe ser determinista para que la validación de inventario coincida
+	 * con el producto finalmente obtenido.
 	 *
 	 * @param player_id Identificador del jugador que realiza la cosecha.
 	 * @param target Coordenada del tile cliqueado.
@@ -126,10 +128,12 @@ class FarmService final {
 		double luck) const;
 
 	/**
-	 * @brief Intenta cosechar el cultivo de la casilla cliqueada.
+	 * @brief Intenta cosechar generando un valor de suerte aleatorio.
 	 *
-	 * Genera un valor de suerte aleatorio entre 0 y 1 y lo utiliza
-	 * para determinar la calidad del producto obtenido.
+	 * Delega en harvest(player_id, target, luck) tras obtener un valor
+	 * uniforme en [0, 1) desde el generador interno. Es el punto de
+	 * entrada de gameplay: encapsula la fuente de aleatoriedad para que
+	 * los llamadores no gestionen su propio RNG.
 	 *
 	 * @param player_id Identificador del jugador que realiza la cosecha.
 	 * @param target Coordenada del tile cliqueado.
@@ -137,8 +141,8 @@ class FarmService final {
 	 * std::nullopt si no fue posible cosechar.
 	 */
 	[[nodiscard]] std::optional<domain::farming::HarvestResult>
-	harvest(core::PlayerId player_id,
-		const math::Coordinate &target) const;
+	harvest_with_random_luck(core::PlayerId player_id,
+				 const math::Coordinate &target) const;
 
 	/**
 	 * @brief Avanza un día el crecimiento de todos los cultivos.
@@ -155,6 +159,21 @@ class FarmService final {
 	FarmService &operator=(const FarmService &) = delete;
 
     private:
+	/**
+	 * @brief Tile de granja ya validado (mapa + coordenada).
+	 */
+	struct FarmTile {
+		domain::world::Map &map;
+		math::Coordinate coordinate;
+	};
+
+	struct HarvestContext {
+		domain::player::Player &player;
+		domain::world::Map &map;
+		math::Coordinate coordinate;
+		const domain::farming::Crop &crop;
+	};
+
 	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
@@ -165,6 +184,30 @@ class FarmService final {
 	mutable std::mt19937 rng_;
 
 	/**
+	 * @brief Resuelve target y valida que sea un tile de granja.
+	 *
+	 * Centraliza el patrón resolve_target + find_map + is_farm.
+	 *
+	 * @return nullopt si el target no es alcanzable o el mapa no es de
+	 * granja.
+	 */
+	[[nodiscard]] std::optional<FarmTile>
+	resolve_farm_tile(const domain::player::Player &player,
+			  const math::Coordinate &target) const;
+
+	/**
+	 * @brief Resuelve jugador, mapa, coordenada y cultivo para cosechar.
+	 *
+	 * @param player_id Identificador del jugador que realiza la cosecha.
+	 * @param target Coordenada del tile cliqueado.
+	 * @return Contexto con las entidades resueltas, o std::nullopt si no
+	 * se puede cosechar en esa casilla.
+	 */
+	[[nodiscard]] std::optional<HarvestContext>
+	resolve_harvest_context(core::PlayerId player_id,
+				const math::Coordinate &target) const;
+
+	/**
 	 * @brief Completa el precio de una cosecha según la configuración.
 	 *
 	 * Busca el precio de venta del producto y aplica el multiplicador de
@@ -173,8 +216,8 @@ class FarmService final {
 	 *
 	 * @param result Resultado de la cosecha que se desea completar.
 	 */
-	void apply_pricing(
-		domain::farming::HarvestResult &result) const noexcept;
+	void
+	apply_pricing(domain::farming::HarvestResult &result) const noexcept;
 
 	/**
 	 * @brief Obtiene el objeto seleccionado actualmente por el jugador.
@@ -190,6 +233,42 @@ class FarmService final {
 	selected_item(const domain::player::Player &player) const noexcept;
 
 	/**
+	 * @brief Ejecuta el uso de pala o azada sobre el tile cliqueado.
+	 *
+	 * @param player Jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
+	 * @return Resultado con `handled` siempre true (la herramienta aplica)
+	 * y `success` indicando si se labró la casilla.
+	 */
+	[[nodiscard]] ToolUseResult
+	use_shovel_or_hoe(domain::player::Player &player,
+			  const math::Coordinate &target) const;
+
+	/**
+	 * @brief Ejecuta el uso de la regadera sobre el tile cliqueado.
+	 *
+	 * @param player Jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
+	 * @return Resultado con `handled` siempre true (la herramienta aplica)
+	 * y `success` indicando si se regó el cultivo.
+	 */
+	[[nodiscard]] ToolUseResult
+	use_watering_can(domain::player::Player &player,
+			 const math::Coordinate &target) const;
+
+	/**
+	 * @brief Ejecuta la plantación de la semilla seleccionada.
+	 *
+	 * @param player Jugador que realiza la acción.
+	 * @param target Coordenada del tile cliqueado.
+	 * @return Resultado con `handled` siempre true (la semilla aplica)
+	 * y `success` indicando si se plantó el cultivo.
+	 */
+	[[nodiscard]] ToolUseResult
+	use_seed(domain::player::Player &player,
+		 const math::Coordinate &target) const;
+
+	/**
 	 * @brief Comprueba si un objeto es una herramienta de un tipo
 	 * específico.
 	 *
@@ -198,46 +277,25 @@ class FarmService final {
 	 * @return true si el objeto es una herramienta del tipo indicado,
 	 * false en caso contrario.
 	 */
-	[[nodiscard]] static bool
-	is_tool(const domain::item::Item *item,
-		std::string_view tool_kind) noexcept;
+	[[nodiscard]] static bool is_tool(const domain::item::Item *item,
+					  std::string_view tool_kind) noexcept;
 
 	/**
-	 * @brief Intenta labrar una casilla concreta.
+	 * @brief Ejecuta el plantado sobre un tile ya validado.
 	 *
-	 * @param player Jugador que realiza la acción.
-	 * @param target Coordenada del tile cliqueado.
-	 * @return true si la casilla pudo ser labrada, false en caso contrario.
-	 */
-	[[nodiscard]] bool
-	till_at(const domain::player::Player &player,
-		const math::Coordinate &target) const;
-
-	/**
-	 * @brief Intenta regar el cultivo de una casilla concreta.
+	 * Asume que `tile` es de granja y que `definition` corresponde a la
+	 * semilla seleccionada. Solo planta y consume la semilla,
+	 * no revalida ni cobra energía.
 	 *
-	 * @param player Jugador que realiza la acción.
-	 * @param target Coordenada del tile cliqueado.
-	 * @return true si el cultivo recibió el riego, false en caso contrario.
-	 */
-	[[nodiscard]] bool
-	water_at(const domain::player::Player &player,
-		 const math::Coordinate &target) const;
-
-	/**
-	 * @brief Intenta plantar la semilla seleccionada en una casilla concreta.
-	 *
-	 * Busca la definición del cultivo asociada a la semilla seleccionada,
-	 * crea una instancia del cultivo e intenta plantarla en el mapa.
-	 * Si la operación tiene éxito, consume una unidad de la semilla.
-	 *
-	 * @param player Jugador que realiza la plantación.
-	 * @param target Coordenada del tile cliqueado.
+	 * @param player Jugador que realiza la plantación
+	 * @param tile Tile de granja se plantará.
+	 * @param definition Definición de cultivo asociada a la semilla
+	 * seleccionada, ya validada contra el catálogo.
 	 * @return true si el cultivo pudo plantarse, false en caso contrario.
 	 */
 	[[nodiscard]] bool
-	plant_at(domain::player::Player &player,
-		 const math::Coordinate &target) const;
+	plant_at(domain::player::Player &player, const FarmTile &tile,
+		 const domain::config::Crop &definition) const;
 
 	/**
 	 * @brief Valida que la casilla cliqueada sea alcanzable por el jugador.

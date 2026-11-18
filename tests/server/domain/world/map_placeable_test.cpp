@@ -12,6 +12,7 @@
 using domain::decoration::Bed;
 using domain::decoration::Chest;
 using domain::world::Map;
+using domain::world::MapCell;
 using domain::world::MapElement;
 using domain::world::MapElementType;
 using domain::world::MapPosition;
@@ -62,8 +63,9 @@ TEST(MapPlaceableTest, AddsBedAndAssignsSpawnToPlayer)
 	EXPECT_EQ(spawn->y, 2);
 }
 
-// Comprueba que los elementos colisionables bloqueen el paso, pero los overlays no.
-TEST(MapPlaceableTest, CollidableElementsBlockWalkability)
+// Comprueba que sólo las celdas no transitables bloqueen el paso y que los
+// elementos lógicos no aporten colisión por sí mismos.
+TEST(MapPlaceableTest, OccupiedCellsBlockWalkability)
 {
 	auto map = std::make_unique<Map>(core::MapId{ 0 }, "Farm", 5, 5);
 	for (int y = 0; y < 5; ++y) {
@@ -74,23 +76,25 @@ TEST(MapPlaceableTest, CollidableElementsBlockWalkability)
 		}
 	}
 
+	map->add_cell(MapCell{
+		.position = math::Coordinate{ 2, 2 },
+		.properties = TileProperties{ .walkable = false },
+	});
+	map->add_cell(MapCell{
+		.position = math::Coordinate{ 4, 4 },
+		.properties = TileProperties{ .walkable = true },
+	});
 	map->add_element(MapElement{
 		.type = MapElementType::Generic,
 		.position = math::Coordinate{ 2, 2 },
 		.tile = domain::world::Tile{},
-		.collidable = true,
-	});
-	map->add_element(MapElement{
-		.type = MapElementType::Generic,
-		.position = math::Coordinate{ 4, 4 },
-		.tile = domain::world::Tile{},
-		.collidable = false,
 	});
 	domain::world::Tile overlay{};
 	overlay.asset_id = MapSheet::FENCE;
+	overlay.properties.walkable = true;
 	map->set_overlay(math::Coordinate{ 3, 3 }, overlay);
 
-	EXPECT_EQ(map->get_elements().size(), 2U);
+	EXPECT_EQ(map->get_elements().size(), 1U);
 	EXPECT_TRUE(map->is_blocked(math::Coordinate{ 2, 2 }));
 	EXPECT_FALSE(map->is_blocked(math::Coordinate{ 4, 4 }));
 	EXPECT_FALSE(map->is_walkable(math::Coordinate{ 2, 2 }));
@@ -104,9 +108,9 @@ TEST(MapPlaceableTest, CollidableElementsBlockWalkability)
 		MapPosition{ core::MapId{ 0 }, math::Coordinate{ 2, 2 } }));
 }
 
-// Comprueba que el tamaño visual no amplíe la colisión y que un portal siga
-// siendo transitable cuando coincide con la coordenada de un edificio.
-TEST(MapPlaceableTest, PortalsRemainWalkableInsideCollidableElements)
+// Comprueba que un portal siga siendo transitable aunque su coordenada esté
+// ocupada por una celda de un edificio.
+TEST(MapPlaceableTest, PortalsRemainWalkableInsideOccupiedCells)
 {
 	Map map{ core::MapId{ 0 }, "Farm", 5, 5 };
 	for (int y = 0; y < 5; ++y) {
@@ -117,20 +121,19 @@ TEST(MapPlaceableTest, PortalsRemainWalkableInsideCollidableElements)
 		}
 	}
 
-	domain::world::Tile door{};
-	door.sprite_width = 48;
-	door.sprite_height = 64;
+	map.add_cell(MapCell{
+		.position = math::Coordinate{ 1, 0 },
+		.properties = TileProperties{ .walkable = false },
+	});
 	map.add_element(MapElement{
 		.type = MapElementType::Cabin,
 		.position = math::Coordinate{ 1, 0 },
-		.tile = door,
-		.collidable = true,
+		.tile = domain::world::Tile{},
 	});
 	map.add_element(MapElement{
 		.type = MapElementType::Portal,
 		.position = math::Coordinate{ 1, 0 },
 		.tile = domain::world::Tile{},
-		.collidable = false,
 		.target = MapPosition{ core::MapId{ 1 },
 				       math::Coordinate{ 0, 0 } },
 	});

@@ -256,7 +256,7 @@ void SpriteSheet::preloadFarm()
 				  TileProperties{ true, false, false, false } },
 				asset_cabins, TileLayer::Entity,
 				{ x, y, CABIN_WIDTH, CABIN_HEIGHT },
-				{ CollisionType::TOP, true, 5, 5 },
+				{ CollisionType::BASE, true, 5, 2, 0, 5 },
 				EntityType::Cabin);
 			num_cabin++;
 		}

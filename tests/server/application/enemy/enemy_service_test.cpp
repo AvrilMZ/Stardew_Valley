@@ -11,6 +11,7 @@
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/world/map.h"
+#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
@@ -24,7 +25,6 @@ using domain::enemy::EnemyKind;
 using domain::enemy::FlameType;
 using domain::world::Map;
 using domain::world::MapType;
-using domain::world::SpawnZone;
 using domain::world::SpawnZoneType;
 using domain::world::Tile;
 using domain::world::World;
@@ -85,16 +85,21 @@ std::unique_ptr<Map> make_cavern(const int level = 1)
 	return map;
 }
 
-void add_zone(Map &map, const SpawnZoneType type,
-	      const math::Coordinate origin = { 1, 1 }, const int width = 8,
-	      const int height = 8)
+void mark_spawn_tiles(Map &map, const SpawnZoneType type,
+		      const math::Coordinate origin = { 1, 1 },
+		      const int width = 8, const int height = 8)
 {
-	ASSERT_TRUE(map.add_spawn_zone(SpawnZone{
-		.type = type,
-		.origin = origin,
-		.width = width,
-		.height = height,
-	}));
+	for (int y = origin.y; y < origin.y + height; ++y) {
+		for (int x = origin.x; x < origin.x + width; ++x) {
+			Tile tile = *map.tile_at({ x, y });
+			if (type == SpawnZoneType::Monsters) {
+				tile.properties.spawn_zone = true;
+			} else {
+				tile.properties.mineral_zone = true;
+			}
+			map.set_tile({ x, y }, tile);
+		}
+	}
 }
 
 class EnemyFixture {
@@ -140,14 +145,14 @@ class EnemyFixture {
 
 } // namespace
 
-// Comprueba que los enemigos se generen dentro de la zona de monstruos.
-TEST(EnemyServiceTest, SpawnsOnlyInsideMonsterZones)
+// Comprueba que los enemigos aparezcan sólo en los tiles marcados para spawn.
+TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 {
 	GameConfig config = make_config();
 	config.enemies.emplace("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters,
-		 math::Coordinate{ 3, 4 }, 5, 6);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 3, 4 }, 5, 6);
 
 	fixture.service.spawn_enemies();
 
@@ -160,13 +165,13 @@ TEST(EnemyServiceTest, SpawnsOnlyInsideMonsterZones)
 	EXPECT_LT(enemy->position.coordinate.y, 10);
 }
 
-// Comprueba que las zonas de minerales no generen enemigos.
+// Comprueba que los tiles marcados sólo para minerales no generen enemigos.
 TEST(EnemyServiceTest, IgnoresMineralZones)
 {
 	GameConfig config = make_config();
 	config.enemies.emplace("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Minerals);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Minerals);
 
 	fixture.service.spawn_enemies();
 
@@ -179,7 +184,7 @@ TEST(EnemyServiceTest, OrcsSpawnInGroups)
 	GameConfig config = make_config();
 	config.enemies.emplace("orc", stats(10, 1, 100, 3, 6));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
 	fixture.service.spawn_enemies();
 
@@ -197,7 +202,7 @@ TEST(EnemyServiceTest, VampiresSpawnAsLinkedPairs)
 	config.enemies.emplace("vampire_female", stats(10, 4, 50));
 	config.enemies.emplace("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
 	fixture.service.spawn_enemies();
 
@@ -219,7 +224,7 @@ TEST(EnemyServiceTest, SpawnsAtMostOneSkullPerRoom)
 	config.skull.spawn_weight = 100;
 	config.enemy_ai.groups_per_zone = 3;
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
 	fixture.service.spawn_enemies();
 
@@ -243,7 +248,7 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 	config.enemies.emplace("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
@@ -268,7 +273,7 @@ TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 	config.enemy_ai.aggro_radius = 1.0;
 	config.enemy_ai.move_speed_tiles_per_second = 4.0;
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	fixture.service.update(std::chrono::duration<double>{ 10.0 });
@@ -284,7 +289,7 @@ TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 	GameConfig config = make_config();
 	config.enemies.emplace("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
@@ -311,7 +316,7 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 	config.frenzy.female_speed_multiplier = 2.0;
 	config.frenzy.male_damage_multiplier = 3.0;
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
@@ -339,7 +344,7 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 	config.enemies.emplace("vampire_female", stats(10, 4, 50));
 	config.enemies.emplace("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
@@ -368,7 +373,7 @@ TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 	config.enemies.emplace("vampire_female", stats(10, 4, 50));
 	config.enemies.emplace("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);

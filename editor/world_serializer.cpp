@@ -415,13 +415,27 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 	}
 	const auto &mapWalls = map.getWalls();
 	toml::array walls;
+	toml::array cells;
 	std::transform((mapWalls).begin(), (mapWalls).end(),
 		       std::back_inserter(walls), [](const auto &wall) {
 			       return tileToToml(wall.tile, wall.x, wall.y);
 		       });
+	int wallId = 0;
+	for (const MapEntity &wall : mapWalls) {
+		auto cells_wall = expandCells(
+			wall.tile, wall.x, wall.y, wallId++, CellOwner::Entity,
+			sheet, wall.type);
+		for (Cell &cell : cells_wall) {
+			const Tile &ground = map.getTile(cell.x, cell.y);
+			cell.properties.spawn_zone =
+				ground.properties.spawn_zone;
+			cell.properties.mineral_zone =
+				ground.properties.mineral_zone;
+			cells.push_back(cellToToml(cell));
+		}
+	}
 	const auto &mapEntities = map.getEntities();
 	toml::array entities;
-	toml::array cells;
 	int entityId = 0;
 	for (const MapEntity &entity : mapEntities) {
 		entities.push_back(entityToToml(entity));
@@ -792,6 +806,10 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 			   const std::string &path)
 {
+	world.generateHomeInteriors();
+	world.generateCavernLevels();
+	world.configurePortals();
+
 	toml::table root;
 	root.insert("world",
 		    toml::table{ { "name", world.getName() },
@@ -802,7 +820,6 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		    mapToToml(world.getHomeInteriorTemplate(), sheet));
 	root.insert("cavern_template",
 		    mapToToml(world.getCavernTemplate(), sheet));
-	world.generateHomeInteriors();
 	toml::array interiors;
 	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
 		toml::table interior =
@@ -811,7 +828,6 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		interiors.push_back(std::move(interior));
 	}
 	root.insert("home_interiors", std::move(interiors));
-	world.generateCavernLevels();
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
 		toml::table level = mapToToml(world.getCavernLevel(i), sheet);

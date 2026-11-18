@@ -1,12 +1,11 @@
 #include "heal_player.h"
 
-#include "server/application/ports/i_player_manager.h"
 #include "server/domain/player/player.h"
 
 namespace application::command
 {
 HealPlayerCommand::HealPlayerCommand(const core::PlayerId id,
-				     ports::IPlayerManager &players)
+				     player::PlayerManager &players)
 	: id_(id)
 	, players_(players)
 {

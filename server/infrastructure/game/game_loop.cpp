@@ -29,6 +29,7 @@
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
@@ -80,7 +81,7 @@ namespace infrastructure::game
 GameLoop::GameLoop(
 	const core::MatchId &match_id, net::ClientsMonitor &monitor,
 	domain::world::World &world,
-	application::ports::IPlayerManager &players,
+	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
 	const std::vector<domain::community::CommunitySet> &community_sets,
@@ -123,6 +124,9 @@ GameLoop::GameLoop(
 		&combat_service_, &community_center_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
+	CheatsHandlers::register_handlers(command_handler_, players_,
+					  day_service_, world_,
+					  community_center_service_);
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
@@ -253,6 +257,7 @@ void GameLoop::observe_community_rooms()
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->alive &&
+			    // cppcheck-suppress useStlAlgorithm
 			    enemy->kind == domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;

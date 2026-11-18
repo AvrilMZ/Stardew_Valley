@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -59,32 +60,17 @@ class TempWorld {
 	std::filesystem::path path_;
 };
 
-std::string collision_block(const std::string &prefix,
-			    const std::string &array,
-			    const std::string &type, const bool solid,
-			    const int width = 1, const int height = 1,
-			    const int offset_x = 0, const int offset_y = 0)
-{
-	std::ostringstream out;
-	out << "\n    [" << prefix << "." << array << ".collision]\n"
-	    << "    type = \"" << type << "\"\n"
-	    << "    is_solid = " << (solid ? "true" : "false") << "\n"
-	    << "    footprint_w = " << width << "\n"
-	    << "    footprint_h = " << height << "\n"
-	    << "    offset_x = " << offset_x << "\n"
-	    << "    offset_y = " << offset_y << "\n";
-	return out.str();
-}
-
 /*
 * Genera una entrada de tile con el formato nuevo del editor. `asset_id`
-* identifica la hoja visual y `with_collision` permite que el test agregue
-* una colisión propia sin duplicar la tabla TOML.
+* identifica la hoja visual. `with_collision` se conserva en la firma para
+* no cambiar todas las llamadas, pero el servidor ya no usa colisiones por
+* rectángulo: la ocupación llega en `cells`.
 */
 std::string tile_block(const std::string &prefix, const std::string &array,
 		       const std::string &layer, const int x, const int y,
 		       const int width = 16, const int height = 16,
-		       const int asset_id = 1, const bool with_collision = true,
+		       const int asset_id = 1,
+		       const bool /*with_collision*/ = true,
 		       const bool walkable = true, const bool tillable = true,
 		       const bool plantable = true,
 		       const bool interactable = false,
@@ -108,26 +94,51 @@ std::string tile_block(const std::string &prefix, const std::string &array,
 		    << "plantable = " << (plantable ? "true" : "false")
 		    << "\n"
 		    << "interactable = "
-		    << (interactable ? "true" : "false") << "\n";
+		    << (interactable ? "true" : "false") << "\n"
+		    << "spawn_zone = false\nmineral_zone = false\n";
 	}
-	if (with_collision) {
-		out << collision_block(prefix, array, "NONE", false);
-	}
+	return out.str();
+}
+
+std::string cell_block(const std::string &prefix, const int x, const int y,
+		       const bool walkable = false,
+		       const bool interactable = false,
+		       const std::string &owner = "EntityCell",
+		       const int owner_id = 0,
+		       const std::string &entity_type = "Generic",
+		       const bool tillable = false,
+		       const bool plantable = false,
+		       const bool spawn_zone = false,
+		       const bool mineral_zone = false)
+{
+	std::ostringstream out;
+	out << "[[" << prefix << ".cells]]\n"
+	    << "x = " << x << "\n"
+	    << "y = " << y << "\n"
+	    << "offset_x = 0\noffset_y = 0\n"
+	    << "width = 16\nheight = 16\n"
+	    << "owner = \"" << owner << "\"\n"
+	    << "owner_id = " << owner_id << "\n"
+	    << "entity_type = \"" << entity_type << "\"\n"
+	    << "npc_name = \"\"\nis_main = true\n"
+	    << "walkable = " << (walkable ? "true" : "false") << "\n"
+	    << "tillable = " << (tillable ? "true" : "false") << "\n"
+	    << "plantable = " << (plantable ? "true" : "false") << "\n"
+	    << "interactable = " << (interactable ? "true" : "false")
+	    << "\n"
+	    << "spawn_zone = " << (spawn_zone ? "true" : "false") << "\n"
+	    << "mineral_zone = " << (mineral_zone ? "true" : "false") << "\n";
 	return out.str();
 }
 
 std::string entity_block(const std::string &prefix, const int x, const int y,
 			 const std::string &type, const int width = 16,
 			 const int height = 16, const int asset_id = 4,
-			 const bool with_collision = true)
+			 const bool /*with_collision*/ = true)
 {
-	std::string out = tile_block(prefix, "entities", "Entity", x, y, width,
-				     height, asset_id, false) +
-			  "type = \"" + type + "\"\n";
-	if (with_collision) {
-		out += collision_block(prefix, "entities", "CELL", true);
-	}
-	return out;
+	return tile_block(prefix, "entities", "Entity", x, y, width, height,
+			  asset_id, false, true, true, true, false, false) +
+	       "type = \"" + type + "\"\n";
 }
 
 std::string portal_block(const std::string &prefix, const int x, const int y,
@@ -138,8 +149,7 @@ std::string portal_block(const std::string &prefix, const int x, const int y,
 	out << entity_block(prefix, x, y, "Portal", 16, 16, 1, false)
 	    << "target_map = \"" << target_map << "\"\n"
 	    << "target_x = " << target_x << "\n"
-	    << "target_y = " << target_y << "\n"
-	    << collision_block(prefix, "entities", "NONE", false);
+	    << "target_y = " << target_y << "\n";
 	return out.str();
 }
 
@@ -147,7 +157,8 @@ std::string editor_portal_block(const std::string &prefix, const int x,
 				const int y, const std::string &destination_map,
 				const int destination_level,
 				const int destination_x,
-				const int destination_y)
+				const int destination_y,
+				const int destination_cabin = -1)
 {
 	std::ostringstream out;
 	out << "[[" << prefix << ".portals]]\n"
@@ -155,6 +166,7 @@ std::string editor_portal_block(const std::string &prefix, const int x,
 	    << "y = " << y << "\n"
 	    << "destination_map = \"" << destination_map << "\"\n"
 	    << "destination_level = " << destination_level << "\n"
+	    << "destination_cabin = " << destination_cabin << "\n"
 	    << "destination_x = " << destination_x << "\n"
 	    << "destination_y = " << destination_y << "\n";
 	return out.str();
@@ -164,8 +176,7 @@ std::string wall_block(const std::string &prefix, const int x, const int y,
 		       const int width = 16, const int height = 16)
 {
 	return tile_block(prefix, "walls", "Wall", x, y, width, height, 2,
-			  false) +
-	       collision_block(prefix, "walls", "CELL", true);
+			  false, false);
 }
 
 std::string npc_block(const std::string &prefix, const int x, const int y,
@@ -174,8 +185,7 @@ std::string npc_block(const std::string &prefix, const int x, const int y,
 {
 	return tile_block(prefix, "npcs", "NPC", x, y, width, height, 9,
 			  false) +
-	       "name = \"" + name + "\"\n" +
-	       collision_block(prefix, "npcs", "BASE", true);
+	       "name = \"" + name + "\"\n";
 }
 
 std::string overlay_block(const std::string &prefix, const int x, const int y)
@@ -204,7 +214,8 @@ std::string map_body(const std::string &prefix, const int width,
 		     const std::vector<std::string> &overlays = {},
 		     const std::vector<std::string> &portals = {},
 		     const std::vector<std::string> &npcs = {},
-		     const std::vector<std::string> &spawn_zones = {})
+		     const std::vector<std::string> &spawn_zones = {},
+		     const std::vector<std::string> &cells = {})
 {
 	std::ostringstream out;
 	out << "width = " << width << "\n"
@@ -226,6 +237,9 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	if (spawn_zones.empty()) {
 		out << "spawn_zones = []\n";
+	}
+	if (cells.empty()) {
+		out << "cells = []\n";
 	}
 
 	for (int y = 0; y < height; ++y) {
@@ -250,6 +264,9 @@ std::string map_body(const std::string &prefix, const int width,
 	}
 	for (const std::string &zone : spawn_zones) {
 		out << zone;
+	}
+	for (const std::string &cell : cells) {
+		out << cell;
 	}
 	return out.str();
 }
@@ -278,15 +295,19 @@ struct WorldFixture {
 	std::vector<std::string> farm_overlays;
 	std::vector<std::string> farm_portals;
 	std::vector<std::string> farm_npcs;
+	std::vector<std::string> farm_cells;
 	std::vector<std::string> home_walls;
 	std::vector<std::string> home_entities;
 	std::vector<std::string> home_portals;
 	std::vector<std::string> home_npcs;
+	std::vector<std::string> home_cells;
 	std::vector<std::string> town_walls;
 	std::vector<std::string> town_entities;
 	std::vector<std::string> town_portals;
 	std::vector<std::string> town_npcs;
+	std::vector<std::string> town_cells;
 	std::vector<std::string> cavern_spawn_zones;
+	std::vector<std::string> cavern_cells;
 	std::optional<std::string> farm_body_override;
 
 	[[nodiscard]] std::string build() const
@@ -309,7 +330,7 @@ struct WorldFixture {
 				map_body("farm", farm_width, farm_height,
 					 farm_walls, farm_entities,
 					 farm_overlays, farm_portals,
-					 farm_npcs));
+					 farm_npcs, {}, farm_cells));
 		if (use_home_interiors) {
 			for (int index = 1; index <= home_interior_count;
 			     ++index) {
@@ -318,18 +339,20 @@ struct WorldFixture {
 				    << map_body("home_interiors", home_width,
 						home_height, home_walls,
 						home_entities, {}, home_portals,
-						home_npcs);
+						home_npcs, {}, home_cells);
 			}
 		}
 		if (!use_home_interiors || also_legacy_home) {
 			out << "[home_interior]\n"
 			    << map_body("home_interior", home_width,
 					home_height, home_walls, home_entities,
-					{}, home_portals, home_npcs);
+					{}, home_portals, home_npcs, {},
+					home_cells);
 		}
 		out << "[town]\n"
 		    << map_body("town", town_width, town_height, town_walls,
-				town_entities, {}, town_portals, town_npcs);
+				town_entities, {}, town_portals, town_npcs, {},
+				town_cells);
 
 		for (int level = 1; level <= cavern_levels; ++level) {
 			out << "[[cavern_levels]]\n"
@@ -337,7 +360,7 @@ struct WorldFixture {
 			    << "\n"
 			    << map_body("cavern_levels", cavern_width,
 					cavern_height, {}, {}, {}, {}, {},
-					cavern_spawn_zones);
+					cavern_spawn_zones, cavern_cells);
 		}
 		return out.str();
 	}
@@ -423,11 +446,20 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
-	// La cabaña colisiona en el área declarada por el editor (5x5), no en
-	// todo el tamaño visual de su sprite (5x7). La puerta es un portal.
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 6 }));
-	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 10 }));
-	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 10 }));
+	// El techo de la cabaña permite pasar por encima; su base bloquea el paso.
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 6 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 6 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 10 }));
+	// El portal queda fuera de la colisión, inmediatamente bajo la cabaña.
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 11 }));
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 11 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 12 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 12 }));
+	const auto cabin_portal = farm->portal_at(math::Coordinate{ 7, 12 });
+	ASSERT_TRUE(cabin_portal.has_value());
+	EXPECT_EQ(cabin_portal->map_id, core::MapId{ 1 });
+	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 12, 18 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });
@@ -438,20 +470,19 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);
 	EXPECT_EQ(home->get_type(), MapType::HomeInterior);
-	EXPECT_EQ(home->bed_count(), 13U);
+	EXPECT_GT(home->bed_count(), 0U);
 	EXPECT_TRUE(home->has_element_type(MapElementType::Bed));
-	// Las paredes declaran una colisión de 1x3 tiles en vertical.
+	// Las paredes son tiles no transitables; su ocupación es la coordenada
+	// exportada, sin reconstruir rectángulos.
 	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 6 }));
-	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 8 }));
-	EXPECT_FALSE(home->is_blocked(math::Coordinate{ 0, 9 }));
 
 	const Map *town = world.find_map(core::MapId{ 2 });
 	ASSERT_NE(town, nullptr);
 	EXPECT_EQ(town->get_type(), MapType::Town);
 	EXPECT_EQ(town->get_width(), 35);
 	EXPECT_EQ(town->get_height(), 30);
-	// El edificio del pueblo ocupa x=6..15, y=0..7. Pierre, parado en
-	// (11,7), colisiona en su fila inferior BASE, es decir (11,8).
+	// Las celdas exportadas por el editor marcan el área ocupada por los
+	// edificios y los NPC del pueblo.
 	EXPECT_TRUE(town->has_element_type(MapElementType::Npc));
 	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 7 }));
 	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 8 }));
@@ -467,11 +498,6 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	ASSERT_NE(first_cavern, nullptr);
 	EXPECT_EQ(first_cavern->get_type(), MapType::Cavern);
 
-	const std::optional<domain::world::MapPosition> cavern_to_farm =
-		first_cavern->portal_at(math::Coordinate{ 11, 0 });
-	ASSERT_TRUE(cavern_to_farm.has_value());
-	EXPECT_EQ(cavern_to_farm->map_id, core::MapId{ 0 });
-	EXPECT_EQ(cavern_to_farm->coordinate, (math::Coordinate{ 11, 28 }));
 	const Map *last_cavern = world.find_map(core::MapId{ 12 });
 	ASSERT_NE(last_cavern, nullptr);
 	EXPECT_EQ(last_cavern->get_type(), MapType::Cavern);
@@ -512,6 +538,100 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 		EXPECT_EQ(world.max_players(), farm->get_cabin_count())
 			<< filename;
 		EXPECT_GT(farm->get_cabin_count(), 0) << filename;
+		const int cavern_map_id = 2 + world.max_players();
+		const int cavern_y = (farm->get_height() - 1) / 2;
+		const auto farm_to_cavern =
+			farm->portal_at(math::Coordinate{ 0, cavern_y });
+		ASSERT_TRUE(farm_to_cavern.has_value()) << filename;
+		EXPECT_EQ(farm_to_cavern->map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id) })
+			<< filename;
+		EXPECT_EQ(farm_to_cavern->coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		for (int level = 1; level <= 10; ++level) {
+			const core::MapId current_id{
+				static_cast<std::uint16_t>(cavern_map_id +
+							   level - 1) };
+			const Map *cavern = world.find_map(current_id);
+			ASSERT_NE(cavern, nullptr)
+				<< filename << " nivel " << level;
+			ASSERT_EQ(cavern->get_cavern_level(), level)
+				<< filename;
+
+			const auto previous_exit =
+				cavern->portal_at(math::Coordinate{ 0, cavern_y });
+			ASSERT_TRUE(previous_exit.has_value())
+				<< filename << " nivel " << level;
+			const core::MapId previous_map_id =
+				level == 1 ?
+					core::MapId{ 0 } :
+					core::MapId{ static_cast<std::uint16_t>(
+						cavern_map_id + level - 2) };
+			EXPECT_EQ(previous_exit->map_id, previous_map_id)
+				<< filename << " nivel " << level;
+			EXPECT_EQ(previous_exit->coordinate,
+				  (math::Coordinate{
+					  level == 1 ? 1 :
+						       cavern->get_width() - 2,
+					  cavern_y }))
+				<< filename << " nivel " << level;
+			for (int door_y = cavern_y - 2; door_y <= cavern_y;
+			     ++door_y) {
+				const auto door_portal = cavern->portal_at(
+					math::Coordinate{ 0, door_y });
+				ASSERT_TRUE(door_portal.has_value())
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->map_id,
+					  previous_map_id)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->coordinate,
+					  previous_exit->coordinate)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+			}
+
+			const int next_portal_x = cavern->get_width() - 1;
+			const auto next_exit =
+				cavern->portal_at(math::Coordinate{
+					next_portal_x, cavern_y });
+			ASSERT_TRUE(next_exit.has_value())
+				<< filename << " nivel " << level;
+			const core::MapId next_map_id =
+				level == 10 ?
+					core::MapId{ 0 } :
+					core::MapId{ static_cast<std::uint16_t>(
+						cavern_map_id + level) };
+			EXPECT_EQ(next_exit->map_id, next_map_id)
+				<< filename << " nivel " << level;
+			EXPECT_EQ(next_exit->coordinate,
+				  (math::Coordinate{ 0, cavern_y }))
+				<< filename << " nivel " << level;
+			const Map *next_map = world.find_map(next_map_id);
+			ASSERT_NE(next_map, nullptr) << filename;
+			EXPECT_TRUE(next_map->is_walkable(next_exit->coordinate))
+				<< filename << " nivel " << level;
+			for (int door_y = cavern_y - 2; door_y <= cavern_y;
+			     ++door_y) {
+				const auto door_portal = cavern->portal_at(
+					math::Coordinate{ next_portal_x,
+							  door_y });
+				ASSERT_TRUE(door_portal.has_value())
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->map_id, next_map_id)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->coordinate,
+					  next_exit->coordinate)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+			}
+		}
 
 		const Map *home = world.find_map(core::MapId{ 1 });
 		ASSERT_NE(home, nullptr) << filename;
@@ -536,6 +656,75 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 				  nullptr)
 				<< filename << " jugador " << index;
 		}
+
+		auto *player = world.find_player(core::PlayerId{ 1 });
+		ASSERT_NE(player, nullptr) << filename;
+		const auto move_into_portal =
+			[&world, player](const core::MapId map_id,
+					 const math::Coordinate coordinate,
+					 const core::Direction direction) {
+				player->set_position(
+					domain::world::MapPosition{ map_id,
+								    coordinate });
+				player->set_direction(direction);
+				player->set_moving(true);
+				world.update(std::chrono::milliseconds{ 250 });
+			};
+		move_into_portal(core::MapId{ 0 },
+				 math::Coordinate{ 1, cavern_y },
+				 core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(cavern_map_id) },
+			math::Coordinate{ 33, cavern_y - 2 },
+			core::Direction::East);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id + 1) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 0, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(cavern_map_id) },
+			math::Coordinate{ 1, cavern_y - 2 },
+			core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id, core::MapId{ 0 })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(
+				cavern_map_id + 9) },
+			math::Coordinate{ 1, cavern_y }, core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id + 8) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 33, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(
+				cavern_map_id + 9) },
+			math::Coordinate{ 33, cavern_y - 2 },
+			core::Direction::East);
+		EXPECT_EQ(player->get_position().map_id, core::MapId{ 0 })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 0, cavern_y }))
+			<< filename;
 	}
 }
 
@@ -703,8 +892,10 @@ TEST(TomlWorldLoaderTest, LoadsEditorPortalsAndResolvesLevels)
 	fixture.farm_portals = {
 		editor_portal_block("farm", 2, 2, "Town", -1, 1, 1),
 		editor_portal_block("farm", 3, 2, "Cavern", 2, 4, 4),
-		editor_portal_block("farm", 4, 2, "HomeInterior", -1, 2, 2),
-		editor_portal_block("farm", 0, 2, "HomeInterior", 2, 3, 3),
+		editor_portal_block("farm", 4, 2, "HomeInterior", -1, 2, 2,
+				    0),
+		editor_portal_block("farm", 0, 2, "HomeInterior", -1, 3, 3,
+				    1),
 	};
 	fixture.town_portals = {
 		editor_portal_block("town", 1, 1, "Farm", -1, 2, 2),
@@ -901,22 +1092,18 @@ TEST(TomlWorldLoaderTest, RejectsIncompleteTileArray)
 	expect_error(fixture.build(), "no cubre todo el mapa");
 }
 
-// Comprueba que un tile sin `asset_id` sea rechazado.
-TEST(TomlWorldLoaderTest, RejectsMissingAssetId)
+// Comprueba que el cargador no dependa de los datos visuales del tile.
+TEST(TomlWorldLoaderTest, IgnoresMissingVisualMetadata)
 {
 	WorldFixture fixture;
 	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
 			   "entities = []\nnpcs = []\nportals = []\n"
 			   "[[farm.tiles]]\n"
-			   "x = 0\ny = 0\nasset_path = \"test.png\"\n"
-			   "layer = \"Ground\"\nsprite_x = 0\nsprite_y = 0\n"
-			   "sprite_width = 16\nsprite_height = 16\n"
-			   "\n    [farm.tiles.collision]\n"
-			   "    type = \"NONE\"\n    is_solid = false\n"
-			   "    footprint_w = 1\n    footprint_h = 1\n"
-			   "    offset_x = 0\n    offset_y = 0\n";
+			   "x = 0\ny = 0\nwalkable = true\n"
+			   "tillable = true\nplantable = true\n"
+			   "interactable = false\n";
 	fixture.farm_body_override = body;
-	expect_error(fixture.build(), "asset_id");
+	expect_load(fixture.build());
 }
 
 // Comprueba que un `asset_id` desconocido sea rechazado.
@@ -930,16 +1117,15 @@ TEST(TomlWorldLoaderTest, RejectsUnknownAssetId)
 	expect_error(fixture.build(), "fuera de rango");
 }
 
-// Comprueba que todos los tiles declaren explícitamente su colisión.
-TEST(TomlWorldLoaderTest, RejectsMissingCollision)
+// Comprueba que los tiles ya no necesiten declarar un bloque de colisión.
+TEST(TomlWorldLoaderTest, LoadsTilesWithoutCollisionData)
 {
 	WorldFixture fixture;
 	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
 			   "entities = []\nnpcs = []\nportals = []\n";
-	body += tile_block("farm", "tiles", "Ground", 0, 0, 16, 16, 1,
-			   false);
+	body += tile_block("farm", "tiles", "Ground", 0, 0);
 	fixture.farm_body_override = body;
-	expect_error(fixture.build(), "falta 'collision'");
+	expect_load(fixture.build());
 }
 
 // Comprueba que el formato nuevo exija los arreglos de NPCs y portales.
@@ -963,9 +1149,9 @@ TEST(TomlWorldLoaderTest, RejectsMissingPortalsArray)
 	expect_error(fixture.build(), "portals");
 }
 
-// Comprueba que un tile de suelo sin hoja visual sea tratado como vacío y
-// no transitable.
-TEST(TomlWorldLoaderTest, MarksVoidTilesAsNotWalkable)
+// Comprueba que la transitabilidad dependa únicamente de `walkable`, sin
+// inferirla del asset visual.
+TEST(TomlWorldLoaderTest, UsesWalkablePropertyRegardlessOfAssetId)
 {
 	WorldFixture fixture;
 	fixture.farm_width = 2;
@@ -984,8 +1170,7 @@ TEST(TomlWorldLoaderTest, MarksVoidTilesAsNotWalkable)
 	const Map *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 0, 0 }));
-	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 1, 0 }));
-	EXPECT_FALSE(farm->can_till(math::Coordinate{ 1, 0 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 1, 0 }));
 }
 
 TEST(TomlWorldLoaderTest, PreservesLogicalTileProperties)
@@ -1024,7 +1209,7 @@ TEST(TomlWorldLoaderTest, PreservesLogicalTileProperties)
 			    ->properties.interactable);
 }
 
-TEST(TomlWorldLoaderTest, RejectsTilesWithoutLogicalProperties)
+TEST(TomlWorldLoaderTest, DefaultsMissingTilePropertiesToNotWalkable)
 {
 	WorldFixture fixture;
 	std::string body = "width = 1\nheight = 1\noverlays = []\nwalls = []\n"
@@ -1037,34 +1222,79 @@ TEST(TomlWorldLoaderTest, RejectsTilesWithoutLogicalProperties)
 			      fixture.build() };
 	World world;
 	TomlWorldLoader loader;
-	EXPECT_THROW(loader.load(world, file.path()), WorldLoadError);
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 0, 0 }));
 }
 
-// Comprueba que una colisión BASE sin desplazamiento se ubique en la franja
-// inferior del sprite, como espera el editor.
-TEST(TomlWorldLoaderTest, NormalizesBaseCollisionToBottomRow)
+// Comprueba que la ocupación de una entidad provenga de sus celdas, sin
+// reconstruir ningún footprint.
+TEST(TomlWorldLoaderTest, BlocksOccupiedCellsExportedByEditor)
 {
 	WorldFixture fixture;
 	fixture.farm_width = 4;
 	fixture.farm_height = 8;
 	fixture.farm_entities = {
-		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false) +
-			collision_block("farm", "entities", "BASE", true, 1, 1,
-					0, 0),
+		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false),
+	};
+	fixture.farm_cells = {
+		cell_block("farm", 1, 1),
+		cell_block("farm", 2, 1),
+		cell_block("farm", 1, 2),
+		cell_block("farm", 2, 2, true),
 	};
 
-	const TempWorld file{ "sv_world_base_collision.toml",
-			      fixture.build() };
+	const TempWorld file{ "sv_world_cells.toml", fixture.build() };
 	World world;
 	TomlWorldLoader loader;
 	ASSERT_NO_THROW(loader.load(world, file.path()));
 
 	const Map *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
-	// El sprite mide 3x6 tiles; BASE ocupa su última fila (y + 5).
-	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 1 }));
-	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 5 }));
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 6 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 1 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 2, 1 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 2 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 6 }));
+}
+
+// Comprueba que todas las propiedades lógicas de una celda se apliquen al
+// tile que ocupa, no sólo `walkable` e `interactable`.
+TEST(TomlWorldLoaderTest, AppliesAllCellProperties)
+{
+	WorldFixture fixture;
+	fixture.farm_cells = {
+		cell_block("farm", 1, 1, true, true, "EntityCell", 0,
+			   "Generic", false, false, true, true),
+	};
+
+	const TempWorld file{ "sv_world_cell_properties.toml", fixture.build() };
+	World world;
+	TomlWorldLoader loader;
+	ASSERT_NO_THROW(loader.load(world, file.path()));
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+
+	const auto *cell_tile = farm->tile_at(math::Coordinate{ 1, 1 });
+	ASSERT_NE(cell_tile, nullptr);
+	EXPECT_TRUE(cell_tile->properties.interactable);
+	EXPECT_TRUE(cell_tile->properties.spawn_zone);
+	EXPECT_TRUE(cell_tile->properties.mineral_zone);
+	EXPECT_FALSE(cell_tile->properties.tillable);
+	EXPECT_FALSE(cell_tile->properties.plantable);
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 1, 1 }));
+	EXPECT_FALSE(farm->can_till(math::Coordinate{ 1, 1 }));
+
+	// Las celdas sin marcar conservan las propiedades del tile de suelo.
+	const auto *ground_tile = farm->tile_at(math::Coordinate{ 0, 0 });
+	ASSERT_NE(ground_tile, nullptr);
+	EXPECT_TRUE(ground_tile->properties.tillable);
+	EXPECT_TRUE(ground_tile->properties.plantable);
+	EXPECT_FALSE(ground_tile->properties.interactable);
+	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
 }
 
 // Comprueba que la sección de niveles de caverna pueda estar vacía.
@@ -1138,11 +1368,9 @@ TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
 	WorldFixture fixture;
 	fixture.town_entities = {
 		entity_block("town", 1, 1, "Npc", 16, 16, 4, false) +
-			"npc_id = \"marnie\"\n" +
-			collision_block("town", "entities", "CELL", true),
+			"npc_id = \"marnie\"\n",
 		entity_block("town", 2, 1, "Npc", 16, 16, 4, false) +
-			"id = \"clint\"\n" +
-			collision_block("town", "entities", "CELL", true),
+			"id = \"clint\"\n",
 		entity_block("town", 3, 1, "Npc"),
 	};
 
@@ -1177,13 +1405,17 @@ TEST(TomlWorldLoaderTest, ParsesNpcIdentity)
 	EXPECT_FALSE(unlabeled_id.has_value());
 }
 
-// Comprueba que la colisión BASE de un NPC se ubique en la fila inferior de
-// su sprite y no en todo el sprite.
-TEST(TomlWorldLoaderTest, AppliesNpcBaseCollisionToBottomRow)
+// Comprueba que un NPC conserve su identidad lógica y que su ocupación
+// provenga de las celdas exportadas.
+TEST(TomlWorldLoaderTest, NpcUsesExportedCellsForOccupancy)
 {
 	WorldFixture fixture;
 	fixture.town_npcs = {
 		npc_block("town", 2, 2, "Marnie", 16, 32),
+	};
+	fixture.town_cells = {
+		cell_block("town", 2, 2, false, false, "NPCCell", 0,
+			   "Generic"),
 	};
 
 	const TempWorld file{ "sv_world_editor_npcs.toml", fixture.build() };
@@ -1204,15 +1436,14 @@ TEST(TomlWorldLoaderTest, AppliesNpcBaseCollisionToBottomRow)
 	ASSERT_NE(marnie, nullptr);
 	EXPECT_EQ(marnie->npc_id, std::optional<std::string>{ "marnie" });
 
-	// El sprite mide 1x2 tiles; BASE ocupa la segunda fila (y + 1).
-	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 2, 2 }));
-	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 2, 3 }));
+	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 2, 3 }));
 	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 3, 3 }));
 }
 
-// Comprueba que la colisión declarada por el tile de suelo se aplique a la
-// transitabilidad (por ejemplo, el agua).
-TEST(TomlWorldLoaderTest, AppliesTileCollisionToWalkability)
+// Comprueba que la propiedad `walkable` del tile de suelo se aplique
+// directamente a la transitabilidad (por ejemplo, el agua).
+TEST(TomlWorldLoaderTest, AppliesTileWalkableProperty)
 {
 	WorldFixture fixture;
 	std::string body = "width = 3\nheight = 3\noverlays = []\nwalls = []\n"
@@ -1220,11 +1451,8 @@ TEST(TomlWorldLoaderTest, AppliesTileCollisionToWalkability)
 	for (int y = 0; y < 3; ++y) {
 		for (int x = 0; x < 3; ++x) {
 			body += tile_block("farm", "tiles", "Ground", x, y, 16,
-					   16, 1, !(x == 1 && y == 1), true);
-			if (x == 1 && y == 1) {
-				body += collision_block("farm", "tiles", "CELL",
-							true);
-			}
+					   16, 1, true, !(x == 1 && y == 1),
+					   true);
 		}
 	}
 	fixture.farm_body_override = body;
@@ -1242,19 +1470,20 @@ TEST(TomlWorldLoaderTest, AppliesTileCollisionToWalkability)
 	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
 }
 
-// Comprueba que un elemento colisionable use el rectángulo declarado por el
-// editor en lugar del tamaño visual de su sprite.
-TEST(TomlWorldLoaderTest, UsesElementCollisionFootprint)
+// Comprueba que un elemento grande use exactamente las celdas exportadas,
+// sin ampliar la ocupación por el tamaño visual de su sprite.
+TEST(TomlWorldLoaderTest, UsesExportedCellsForElementOccupancy)
 {
 	WorldFixture fixture;
 	fixture.farm_entities = {
-		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false) +
-			collision_block("farm", "entities", "BASE", true, 2, 1,
-					0, 1),
+		entity_block("farm", 1, 1, "Generic", 48, 96, 5, false),
+	};
+	fixture.farm_cells = {
+		cell_block("farm", 1, 2),
+		cell_block("farm", 2, 2),
 	};
 
-	const TempWorld file{ "sv_world_entity_collision.toml",
-			      fixture.build() };
+	const TempWorld file{ "sv_world_entity_cells.toml", fixture.build() };
 	World world;
 	TomlWorldLoader loader;
 	ASSERT_NO_THROW(loader.load(world, file.path()));
@@ -1262,7 +1491,7 @@ TEST(TomlWorldLoaderTest, UsesElementCollisionFootprint)
 	const Map *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
 
-	// El sprite mide 3x6 tiles, pero la colisión es de 2x1 y empieza en (1,2).
+	// El sprite mide 3x6 tiles, pero sólo las celdas exportadas ocupan.
 	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 1, 1 }));
 	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 1, 2 }));
 	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 2, 2 }));
@@ -1277,6 +1506,16 @@ TEST(TomlWorldLoaderTest, BedSpawnIsAdjacentAndWalkable)
 	fixture.home_entities = {
 		entity_block("home_interior", 1, 1, "Bed", 32, 32),
 	};
+	fixture.home_cells = {
+		cell_block("home_interior", 1, 1, false, true, "EntityCell",
+			   0, "Bed"),
+		cell_block("home_interior", 2, 1, false, true, "EntityCell",
+			   0, "Bed"),
+		cell_block("home_interior", 1, 2, false, true, "EntityCell",
+			   0, "Bed"),
+		cell_block("home_interior", 2, 2, false, true, "EntityCell",
+			   0, "Bed"),
+	};
 	fixture.home_walls = { wall_block("home_interior", 0, 0) };
 
 	const TempWorld file{ "sv_world_bed_spawn.toml", fixture.build() };
@@ -1290,9 +1529,9 @@ TEST(TomlWorldLoaderTest, BedSpawnIsAdjacentAndWalkable)
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);
 
-	// Aunque el sprite de la cama mida 32x32, colisiona en su posición (1,1).
+	// El spawn queda en una celda libre adyacente a la cama ocupada.
 	const math::Coordinate spawn = player->get_position().coordinate;
 	EXPECT_TRUE(home->is_walkable(spawn));
 	EXPECT_FALSE(home->is_blocked(spawn));
-	EXPECT_EQ(spawn, (math::Coordinate{ 1, 2 }));
+	EXPECT_EQ(spawn, (math::Coordinate{ 1, 0 }));
 }

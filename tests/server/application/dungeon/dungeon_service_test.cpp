@@ -22,7 +22,6 @@
 #include "server/domain/player/player.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
@@ -39,8 +38,6 @@ using domain::item::ItemCategory;
 using domain::world::Map;
 using domain::world::MapPosition;
 using domain::world::MapType;
-using domain::world::SpawnZone;
-using domain::world::SpawnZoneType;
 using domain::world::Tile;
 using domain::world::World;
 
@@ -138,18 +135,20 @@ class DungeonFixture {
 	{
 		world.add_map(make_cavern());
 		Map *cavern = world.find_map(CAVERN_ID);
-		(void)cavern->add_spawn_zone(SpawnZone{
-			.type = SpawnZoneType::Minerals,
-			.origin = { 1, 1 },
-			.width = 8,
-			.height = 8,
-		});
-		(void)cavern->add_spawn_zone(SpawnZone{
-			.type = SpawnZoneType::Monsters,
-			.origin = { 10, 10 },
-			.width = 8,
-			.height = 8,
-		});
+		for (int y = 1; y < 9; ++y) {
+			for (int x = 1; x < 9; ++x) {
+				Tile tile = *cavern->tile_at({ x, y });
+				tile.properties.mineral_zone = true;
+				cavern->set_tile({ x, y }, tile);
+			}
+		}
+		for (int y = 10; y < 18; ++y) {
+			for (int x = 10; x < 18; ++x) {
+				Tile tile = *cavern->tile_at({ x, y });
+				tile.properties.spawn_zone = true;
+				cavern->set_tile({ x, y }, tile);
+			}
+		}
 
 		player = &players.add(PLAYER_ID,
 				      tests::make_character("Player"));

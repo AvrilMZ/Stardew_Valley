@@ -6,14 +6,14 @@
 #define STARDEW_VALLEY_RESTORE_ENERGY_H
 
 #include "i_cheat_command.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 
 namespace application::command
 {
 class RestoreEnergyCommand final : public ICheatCommand {
     public:
-	RestoreEnergyCommand(core::PlayerId id, ports::IPlayerManager &players);
+	RestoreEnergyCommand(core::PlayerId id, player::PlayerManager &players);
 
 	void execute() override;
 	[[nodiscard]] std::string_view name() const noexcept override
@@ -26,7 +26,7 @@ class RestoreEnergyCommand final : public ICheatCommand {
 
     private:
 	core::PlayerId id_;
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 };
 } // namespace application::command
 

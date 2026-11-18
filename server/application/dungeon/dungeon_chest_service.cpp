@@ -13,7 +13,7 @@
 namespace application::dungeon
 {
 DungeonChestService::DungeonChestService(
-	ports::IPlayerManager &players, domain::world::World &world,
+	player::PlayerManager &players, domain::world::World &world,
 	enemy::EnemyService &enemies, const domain::config::GameConfig *config)
 	: players_(players)
 	, world_(world)

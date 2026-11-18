@@ -717,8 +717,8 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 
 		domain::world::Tile tile = parsed.tile;
 		tile.properties.walkable =
-	(tile.properties.walkable || !tile.collision.solid) &&
-	tile.asset_id != MapSheet::NONE;
+			(tile.properties.walkable || !tile.collision.solid) &&
+			tile.asset_id != MapSheet::NONE;
 		tile.properties.tillable =
 			tile.properties.tillable && tile.properties.walkable &&
 			spec.type == domain::world::MapType::Farm;
@@ -899,6 +899,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			domain::world::MapPosition{
 				.map_id = spec.id,
 				.coordinate = pending.element.position },
+			// cppcheck-suppress internalAstError
 			spawn.value_or(pending.element.position));
 		++next_placeable_id;
 		if (!map->add_placeable(std::move(bed))) {

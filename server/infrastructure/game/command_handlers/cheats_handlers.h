@@ -35,8 +35,7 @@ class CheatsHandlers final {
 		const application::community::CommunityCenterService &community);
 
 	static void handle_add_gold(const application::ClientRequest &request,
-				    application::player::PlayerManager &players,
-				    std::int32_t amount = 1000);
+				    application::player::PlayerManager &players);
 
 	static void
 	handle_heal_player(const application::ClientRequest &request,
@@ -60,8 +59,7 @@ class CheatsHandlers final {
 
 	static void handle_complete_bundle(
 		const application::ClientRequest &request,
-		application::community::CommunityCenterService &community,
-		const std::string &bundle_id);
+		application::community::CommunityCenterService &community);
 
 	static void handle_complete_all_bundles(
 		const application::ClientRequest &request,

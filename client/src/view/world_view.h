@@ -14,6 +14,7 @@
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
 #include "catalogs/mineral_catalog.h"
+#include "catalogs/enemy_catalog.h"
 
 #include "HUD/chat_view.h"
 #include "HUD/cursor_view.h"
@@ -43,6 +44,7 @@ class WorldView {
 	HudCatalog hud_catalog;
 	CropCatalog crop_catalog;
 	MineralCatalog mineral_catalog;
+	EnemyCatalog enemy_catalog;
 
 	ZRenderer z_renderer;
 	MapView map_view;

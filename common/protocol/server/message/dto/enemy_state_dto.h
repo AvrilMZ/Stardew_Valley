@@ -39,7 +39,7 @@ struct EnemyState {
 
 	static EnemyState deserialize(Socket &skt)
 	{
-		uint16_t id = Protocol::Helpers::recv_uint32(skt);
+		uint32_t id = Protocol::Helpers::recv_uint32(skt);
 		uint32_t x = Protocol::Helpers::recv_uint32(skt);
 		uint32_t y = Protocol::Helpers::recv_uint32(skt);
 		uint8_t direction = Protocol::Helpers::recv_uint8(skt);

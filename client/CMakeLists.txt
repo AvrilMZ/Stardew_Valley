@@ -22,6 +22,7 @@ target_sources(sv_client
         src/view/catalogs/hud_catalog.cpp
         src/view/catalogs/crop_catalog.cpp
         src/view/catalogs/mineral_catalog.cpp
+        src/view/catalogs/enemy_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/chat/parser.cpp
@@ -78,6 +79,7 @@ target_sources(sv_client
         src/view/world_view.h
 
         src/view/animation/animation.h
+        src/view/animation/enemy_pose.h
         src/view/SDL/window_config.h
         src/view/SDL/texture_manager.h
         src/view/SDL/sprite.h
@@ -90,6 +92,7 @@ target_sources(sv_client
         src/view/catalogs/hud_catalog.h
         src/view/catalogs/crop_catalog.h
         src/view/catalogs/mineral_catalog.h
+        src/view/catalogs/enemy_catalog.h
 
         src/controller/game_controller.h
         src/controller/chat/parser.h

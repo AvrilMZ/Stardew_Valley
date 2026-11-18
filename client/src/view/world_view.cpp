@@ -22,6 +22,7 @@ WorldView::WorldView(const WindowConfig &config)
 	, hud_catalog(sprite_factory)
 	, crop_catalog(sprite_factory)
 	, mineral_catalog(sprite_factory)
+	, enemy_catalog(sprite_factory)
 	, z_renderer(renderer)
 	, map_view(renderer, sprite_factory)
 	, camera(config.width, config.height,

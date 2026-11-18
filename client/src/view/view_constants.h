@@ -9,7 +9,10 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/enemy_kind.h"
+#include "common/flame_type.h"
 #include "common/map_sheet.h"
+#include "client/src/view/animation/enemy_pose.h"
 
 // Every constant of the view, grouped by namespace:
 //  - Sheets: image files, relative to the assets folder.
@@ -96,6 +99,92 @@ inline constexpr int ARMS_OFFSET_PX = 96;
 inline const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
 inline constexpr uint32_t STEP_MS = 133;
 } // namespace Farmer
+
+// Every sheet of an enemy is a horizontal strip of frames facing right.
+namespace Enemies
+{
+inline constexpr uint32_t STEP_MS = 100;
+
+// One animation: a strip of `frames` cells.
+struct Strip {
+	std::string sheet;
+	int frames;
+};
+
+// How one kind of enemy is drawn.
+struct Look {
+	int cell_w;
+	SheetRect frame;
+	std::map<EnemyPose, Strip> strips;
+};
+
+inline const std::string DIR = "enemies/";
+
+inline Look skeleton()
+{
+	const std::string path = DIR + "skeleton/enemies-skeleton1_";
+	return { 32,
+		 { 0, 0, 32, 32 },
+		 {
+			 { EnemyPose::IDLE, { path + "idle.png", 6 } },
+			 { EnemyPose::WALK, { path + "movement.png", 10 } },
+			 { EnemyPose::HURT, { path + "take_damage.png", 5 } },
+			 { EnemyPose::DEATH, { path + "death.png", 17 } },
+		 } };
+}
+
+inline Look vampire(const std::string &folder)
+{
+	const std::string path =
+		DIR + "vampire/" + folder + "/enemies-vampire_";
+	return { 32,
+		 { 0, 0, 32, 32 },
+		 {
+			 { EnemyPose::IDLE, { path + "idle.png", 6 } },
+			 { EnemyPose::WALK, { path + "movement.png", 8 } },
+			 { EnemyPose::HURT, { path + "take_damage.png", 5 } },
+			 { EnemyPose::DEATH, { path + "death.png", 14 } },
+		 } };
+}
+
+// Cells are 100x100, but the orc is only in the middle of them.
+inline Look orc()
+{
+	const std::string path = DIR + "orc/Orc_";
+	return { 100,
+		 { 26, 26, 48, 32 },
+		 {
+			 { EnemyPose::IDLE, { path + "Idle.png", 6 } },
+			 { EnemyPose::WALK, { path + "Walk.png", 8 } },
+			 { EnemyPose::HURT, { path + "Hurt.png", 4 } },
+			 { EnemyPose::DEATH, { path + "Death.png", 4 } },
+		 } };
+}
+
+inline Look skull()
+{
+	return { 16,
+		 { 0, 0, 16, 16 },
+		 {
+			 { EnemyPose::IDLE,
+			   { DIR + "skull/skull_idle.png", 4 } },
+		 } };
+}
+
+inline const std::map<EnemyKind, Look> LOOKS = {
+	{ EnemyKind::Skeleton, skeleton() },
+	{ EnemyKind::Orc, orc() },
+	{ EnemyKind::VampireMale, vampire("vampire_male") },
+	{ EnemyKind::VampireFemale, vampire("vampire_female") },
+	{ EnemyKind::Skull, skull() },
+};
+
+inline constexpr SheetRect FLAME{ 0, 0, 51, 55 };
+inline const std::map<FlameType, std::string> FLAMES = {
+	{ FlameType::Blue, DIR + "skull/fire/flame_blue.png" },
+	{ FlameType::Green, DIR + "skull/fire/flame_green.png" },
+};
+} // namespace Enemies
 
 namespace ItemIcons
 {

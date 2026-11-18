@@ -59,6 +59,12 @@ void Map::setTile(int x, int y, const Tile &tile)
 	tiles[y][x] = tile;
 }
 
+void Map::removeTile(int x, int y)
+{
+	validPos(x, y);
+	tiles[y][x] = Tile{};
+}
+
 void Map::setOverlay(int x, int y, Tile tile)
 {
 	validPos(x, y);
@@ -134,6 +140,20 @@ bool Map::removeEntity(int x, int y)
 		return false;
 	}
 	entities.erase(it);
+	return true;
+}
+
+bool Map::removeWall(int x, int y)
+{
+	validPos(x, y);
+	auto it = std::find_if(walls.begin(), walls.end(),
+			       [x, y](const MapEntity &wall) {
+				       return wall.x == x && wall.y == y;
+			       });
+	if (it == walls.end()) {
+		return false;
+	}
+	walls.erase(it);
 	return true;
 }
 

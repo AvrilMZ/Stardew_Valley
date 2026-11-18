@@ -327,6 +327,16 @@ void SpriteSheet::preloadHomeInterior()
 		   { 0, 1032, DOUBLE_SIZE, BED_HEIGHT },
 		   { CollisionType::TOP, true, 2, 2 }, EntityType::Bed);
 
+	int num_door = 1;
+	int y_door = 376;
+	for (int x = 522; x < 714; x += DOUBLE_SIZE) {
+		createTile({ QString("Puerta %1").arg(num_door), interior,
+			     TileCategory::Object },
+			   asset_furniture, TileLayer::Entity,
+			   { x, y_door, TILE_SIZE, DOUBLE_SIZE });
+		num_door++;
+	}
+
 	createTile({ "Vidriero", interior, TileCategory::Decoration },
 		   asset_furniture, TileLayer::Entity,
 		   { 0, 640, TRIPLE_SIZE, TRIPLE_SIZE },

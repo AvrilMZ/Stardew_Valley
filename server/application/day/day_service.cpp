@@ -12,7 +12,7 @@ const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
 namespace application::day
 {
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
-		       ports::IPlayerManager &players,
+		       player::PlayerManager &players,
 		       domain::world::World &world)
 	: time_(time)
 	, players_(players)

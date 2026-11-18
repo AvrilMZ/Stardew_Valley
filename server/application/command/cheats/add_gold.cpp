@@ -1,12 +1,11 @@
 #include "add_gold.h"
 
-#include "server/application/ports/i_player_manager.h"
 #include "server/domain/player/player.h"
 
 namespace application::command
 {
 AddGoldCommand::AddGoldCommand(const core::PlayerId id,
-			      ports::IPlayerManager &players,
+			      player::PlayerManager &players,
 			      const std::int32_t amount)
 	: id_(id)
 	, players_(players)

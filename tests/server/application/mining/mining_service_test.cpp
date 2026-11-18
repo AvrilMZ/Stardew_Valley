@@ -26,8 +26,6 @@ using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::world::Map;
 using domain::world::MapType;
-using domain::world::SpawnZone;
-using domain::world::SpawnZoneType;
 using domain::world::Tile;
 using domain::world::World;
 
@@ -115,15 +113,10 @@ std::unique_ptr<Map> make_cavern(const int level = 1, const int size = 6)
 		for (int x = 0; x < size; ++x) {
 			Tile tile{};
 			tile.properties.walkable = true;
+			tile.properties.mineral_zone = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
 	}
-	EXPECT_TRUE(map->add_spawn_zone(SpawnZone{
-		.type = SpawnZoneType::Minerals,
-		.origin = math::Coordinate{ 0, 0 },
-		.width = size,
-		.height = size,
-	}));
 	return map;
 }
 
@@ -165,8 +158,8 @@ class MiningFixture {
 };
 } // namespace
 
-// Comprueba que los minerales se generen dentro de la zona declarada.
-TEST(MiningServiceTest, SpawnsMineralsInsideTheMineralZone)
+// Comprueba que los minerales se generen en tiles marcados por el editor.
+TEST(MiningServiceTest, SpawnsMineralsOnMarkedTiles)
 {
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
@@ -184,6 +177,31 @@ TEST(MiningServiceTest, SpawnsMineralsInsideTheMineralZone)
 		ASSERT_NE(map->mineral_at(position), nullptr);
 		EXPECT_EQ(map->mineral_at(position)->mineral_id, COAL);
 	}
+}
+
+TEST(MiningServiceTest, SpawnsOnlyOnTilesMarkedAsMineralZone)
+{
+	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
+	MiningFixture fixture{ config };
+	Map *map = fixture.map();
+	ASSERT_NE(map, nullptr);
+
+	for (int y = 0; y < map->get_height(); ++y) {
+		for (int x = 0; x < map->get_width(); ++x) {
+			Tile tile = *map->tile_at({ x, y });
+			tile.properties.mineral_zone = false;
+			map->set_tile({ x, y }, tile);
+		}
+	}
+	Tile marked = *map->tile_at({ 1, 1 });
+	marked.properties.mineral_zone = true;
+	map->set_tile({ 1, 1 }, marked);
+
+	fixture.service.spawn_minerals();
+
+	const auto positions = map->mineral_positions();
+	ASSERT_EQ(positions.size(), 1U);
+	EXPECT_EQ(positions.front(), (math::Coordinate{ 1, 1 }));
 }
 
 // Comprueba que sin el pico equipado la acción de minar no se dispare.

@@ -269,10 +269,10 @@ class Map {
 	get_overlay_at(math::Coordinate c) const noexcept;
 
 	/**
-	 * @brief Registra una entidad del mapa.
+	 * @brief Registra una entidad lógica del mapa.
 	 *
-	 * Conserva sus datos visuales y registra su colisión por celda si
-	 * corresponde.
+	 * Las entidades no bloquean celdas por sí mismas: la ocupación física
+	 * llega en las celdas exportadas por el editor.
 	 */
 	void add_element(MapElement element);
 
@@ -283,8 +283,16 @@ class Map {
 	get_elements() const noexcept;
 
 	/**
-	 * @brief Indica si una coordenada está ocupada por un elemento
-	 * colisionable.
+	 * @brief Registra una celda física del editor.
+	 *
+	 * Combina sus propiedades lógicas con las del tile que ocupa la celda.
+	 * Si la celda no es transitable, además incrementa la ocupación de su
+	 * coordenada.
+	 */
+	void add_cell(const MapCell &cell);
+
+	/**
+	 * @brief Indica si una coordenada está ocupada por una celda física.
 	 */
 	[[nodiscard]] bool is_blocked(math::Coordinate c) const noexcept;
 
@@ -423,11 +431,6 @@ class Map {
 	Map &operator=(const Map &) = delete;
 
     private:
-	struct TileBlockCounts {
-		std::uint16_t tiles{ 0 };
-		std::uint16_t elements{ 0 };
-	};
-
 	core::MapId id_;
 	std::string name_;
 	int width_;
@@ -438,7 +441,7 @@ class Map {
 	std::vector<std::optional<Tile> > overlays_;
 	std::vector<MapElement>
 		elements_; // Todos los elementos del mapa para luego pasarle al cliente
-	std::vector<TileBlockCounts> tile_blocks_;
+	std::vector<std::uint16_t> blocked_cells_;
 	std::vector<SpawnZone> spawn_zones_;
 	PlaceableRegistry placeables_;
 
@@ -449,21 +452,6 @@ class Map {
 	 * @pre c está dentro de los límites del mapa.
 	 */
 	[[nodiscard]] std::size_t index(math::Coordinate c) const noexcept;
-
-	/**
-	 * @brief Suma o resta la cobertura de colisión de un tile.
-	 *
-	 * Se usa para mantener el mapa de celdas bloqueadas cuando se reemplaza
-	 * un tile o un overlay.
-	 *
-	 * @param origin Posición del tile u overlay.
-	 * @param tile Tile cuya colisión se agregará o quitará.
-	 * @param delta 1 para agregar, -1 para quitar.
-	 */
-	void adjust_tile_collision(math::Coordinate origin, const Tile &tile,
-				   int delta) noexcept;
-	void adjust_element_collision(const MapElement &element,
-				      int delta) noexcept;
 };
 } // namespace domain::world
 

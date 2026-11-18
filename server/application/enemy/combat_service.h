@@ -6,14 +6,13 @@
 #define STARDEW_VALLEY_COMBAT_SERVICE_H
 
 #include <chrono>
-#include <cstdint>
 #include <unordered_map>
 #include <vector>
 
 #include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/player/player.h"
@@ -53,7 +52,7 @@ struct CombatResult {
  */
 class CombatService final {
     public:
-	CombatService(ports::IPlayerManager &players,
+	CombatService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world, EnemyService &enemies,
 		      const domain::config::GameConfig *config = nullptr);
@@ -63,6 +62,10 @@ class CombatService final {
 	 *
 	 * Requiere que el jugador tenga una espada seleccionada y que el
 	 * objetivo esté dentro del radio de ataque configurado.
+	 *
+	 * @param player_id Identificador del jugador que ataca.
+	 * @param target Coordenada del tile cliqueado.
+	 * @return Resultado con `handled`, `hit`, `target_died`, daño y oro.
 	 */
 	[[nodiscard]] CombatResult
 	player_attack(core::PlayerId player_id, const math::Coordinate &target);
@@ -98,7 +101,12 @@ class CombatService final {
 	CombatService &operator=(const CombatService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	struct AttackTarget {
+		domain::world::Map &map;
+		const domain::enemy::Enemy &enemy;
+	};
+
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	EnemyService &enemies_;
@@ -109,20 +117,75 @@ class CombatService final {
 	std::unordered_map<core::EnemyId, double> attack_cooldowns_;
 	std::vector<ICombatEventListener *> listeners_;
 
-	void notify_enemy_killed(const domain::enemy::Enemy &enemy,
-				 core::PlayerId player_id,
-				 std::int32_t cavern_level) const;
+	/**
+	 * @brief Notifica a los listeners la muerte de un enemigo.
+	 *
+	 * @param event Datos del enemigo derrotado y del jugador que lo mató.
+	 */
+	void
+	notify_enemy_killed(const domain::community::EnemyDefeat &event) const;
 
+	/**
+	 * @brief Obtiene el objeto seleccionado actualmente por el jugador.
+	 *
+	 * @param player Jugador cuyo objeto seleccionado se consulta.
+	 * @return Puntero al objeto seleccionado o nullptr si no tiene uno válido.
+	 */
 	[[nodiscard]] const domain::item::Item *
 	selected_item(const domain::player::Player &player) const noexcept;
 
+	/**
+	 * @brief Determina si un objeto corresponde a una espada.
+	 *
+	 * @param item Objeto que se desea comprobar.
+	 * @return true si el objeto es una espada, false en caso contrario.
+	 */
 	[[nodiscard]] static bool
 	is_sword(const domain::item::Item *item) noexcept;
 
+	/**
+	 * @brief Resuelve mapa, bounds, radio y enemigo objetivo del ataque.
+	 *
+	 * Valida que el mapa del jugador exista, que el clic esté dentro de
+	 * sus límites y del radio de ataque, y busca el enemigo vivo más
+	 * cercano al clic dentro del radio.
+	 *
+	 * @param player Jugador que ataca.
+	 * @param target Coordenada cliqueada.
+	 * @return Mapa y enemigo resueltos, o std::nullopt si no hay objetivo
+	 * válido al alcance.
+	 */
+	[[nodiscard]] std::optional<AttackTarget>
+	resolve_attack_target(const domain::player::Player &player,
+			      const math::Coordinate &target) const;
+
+	/**
+	 * @brief Aplica el ataque al enemigo y completa el resultado.
+	 *
+	 * @param player Jugador que ataca.
+	 * @param target Enemigo y mapa ya validados.
+	 * @param result Resultado de combate.
+	 */
+	void apply_attack(domain::player::Player &player,
+			  const AttackTarget &target, CombatResult &result);
+
+	/**
+	 * @brief Busca un enemigo que pueda ser atacado en una posición determinada.
+	 *
+	 * @param player Jugador que realiza el ataque.
+	 * @param target Coordenada hacia la que se dirige el ataque.
+	 * @return Puntero al enemigo encontrado o nullptr si no hay un objetivo válido.
+	 */
 	[[nodiscard]] const domain::enemy::Enemy *
 	find_attack_target(const domain::player::Player &player,
 			   const math::Coordinate &target) const;
 
+	/**
+	 * @brief Busca al jugador más cercano a un enemigo.
+	 *
+	 * @param enemy Enemigo desde cuya posición se calcula la distancia.
+	 * @return Puntero al jugador más cercano o nullptr si no hay jugadores disponibles.
+	 */
 	[[nodiscard]] domain::player::Player *
 	nearest_player(const domain::enemy::Enemy &enemy) const;
 };

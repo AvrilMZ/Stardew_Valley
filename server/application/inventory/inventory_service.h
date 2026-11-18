@@ -11,7 +11,7 @@
 
 #include "common/quality.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_container.h"
 #include "server/domain/inventory/inventory.h"
@@ -29,7 +29,7 @@ struct UseItemResult {
 
 class InventoryService {
     public:
-	InventoryService(ports::IPlayerManager &players,
+	InventoryService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
 			 int action_energy_cost = 0);
 
@@ -134,7 +134,7 @@ class InventoryService {
 	InventoryService &operator=(const InventoryService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	int action_energy_cost_;
 

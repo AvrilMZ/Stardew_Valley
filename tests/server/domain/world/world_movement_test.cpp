@@ -39,13 +39,11 @@ TEST(WorldMovementTest, AssignsInteriorsByCabinRatherThanElementIndex)
 	farm->add_element(domain::world::MapElement{
 		.type = domain::world::MapElementType::Generic,
 		.position = math::Coordinate{ 0, 0 },
-		.collidable = false,
 	});
 	for (int x : { 1, 3 }) {
 		farm->add_element(domain::world::MapElement{
 			.type = domain::world::MapElementType::Cabin,
 			.position = math::Coordinate{ x, 1 },
-			.collidable = false,
 		});
 	}
 
@@ -76,7 +74,6 @@ TEST(WorldMovementTest, AssignsBedFromPlayersCabinInterior)
 		farm->add_element(domain::world::MapElement{
 			.type = domain::world::MapElementType::Cabin,
 			.position = math::Coordinate{ x, 1 },
-			.collidable = false,
 		});
 	}
 	world.add_map(std::move(farm));
@@ -139,7 +136,6 @@ TEST(WorldMovementTest, TeleportsPlayerWhenSteppingOnPortal)
 	farm->add_element(domain::world::MapElement{
 		.type = domain::world::MapElementType::Portal,
 		.position = math::Coordinate{ 3, 2 },
-		.collidable = false,
 		.target =
 			domain::world::MapPosition{
 				.map_id = core::MapId{ 1 },
@@ -174,7 +170,6 @@ TEST(WorldMovementTest, IgnoresPortalWithUnknownDestination)
 	farm->add_element(domain::world::MapElement{
 		.type = domain::world::MapElementType::Portal,
 		.position = math::Coordinate{ 3, 2 },
-		.collidable = false,
 		.target =
 			domain::world::MapPosition{
 				.map_id = core::MapId{ 9 },

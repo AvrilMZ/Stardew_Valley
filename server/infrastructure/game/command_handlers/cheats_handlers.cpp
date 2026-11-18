@@ -18,7 +18,7 @@ using Protocol::Client::Message::Cheats::CompleteBundle;
 using application::command::AddGoldCommand;
 using application::community::CommunityCenterService;
 using application::day::DayService;
-using application::ports::IPlayerManager;
+using application::player::PlayerManager;
 using domain::world::World;
 using application::command::AdvanceDayCommand;
 using application::command::AdvanceDungeonLevelCommand;
@@ -29,11 +29,10 @@ using application::command::HealPlayerCommand;
 using application::command::RestoreEnergyCommand;
 
 void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
-				     IPlayerManager &players)
+				     PlayerManager &players)
 {
-	const auto *cheat = dynamic_cast<
-		const Protocol::Client::Message::Cheats::CheatAmount *>(
-		request.msg.get());
+	const auto *cheat =
+		dynamic_cast<const CheatAmount *>(request.msg.get());
 	if (cheat == nullptr) {
 		return;
 	}
@@ -43,14 +42,14 @@ void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
 }
 
 void CheatsHandlers::handle_heal_player(
-	const application::ClientRequest &request, IPlayerManager &players)
+	const application::ClientRequest &request, PlayerManager &players)
 {
 	HealPlayerCommand command{ request.player_id, players };
 	command.execute();
 }
 
 void CheatsHandlers::handle_restore_energy(
-	const application::ClientRequest &request, IPlayerManager &players)
+	const application::ClientRequest &request, PlayerManager &players)
 {
 	RestoreEnergyCommand command{ request.player_id, players };
 	command.execute();
@@ -103,7 +102,8 @@ void CheatsHandlers::handle_complete_all_bundles(
 }
 
 void CheatsHandlers::register_handlers(CommandHandler &handler,
-				       IPlayerManager &players, DayService &day,
+				       PlayerManager &players,
+				       DayService &day,
 				       World &world,
 				       CommunityCenterService &community)
 {

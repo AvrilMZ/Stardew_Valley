@@ -110,7 +110,6 @@ target_sources(sv_server
         application/mining/mining_service.h
         application/player/player_initializer.h
         application/player/player_manager.h
-        application/ports/i_player_manager.h
         application/time/time_service.h
         application/time/time_events.h
         core/strong_id.h

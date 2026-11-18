@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "server/application/enemy/enemy_service.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/world/map.h"
@@ -27,7 +27,7 @@ namespace application::dungeon
  */
 class DungeonChestService final {
     public:
-	DungeonChestService(ports::IPlayerManager &players,
+	DungeonChestService(player::PlayerManager &players,
 			    domain::world::World &world,
 			    enemy::EnemyService &enemies,
 			    const domain::config::GameConfig *config = nullptr);
@@ -69,7 +69,7 @@ class DungeonChestService final {
 	DungeonChestService &operator=(const DungeonChestService &) = delete;
 
     private:
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	domain::world::World &world_;
 	enemy::EnemyService &enemies_;
 	domain::config::GameConfig::Dungeon::Chests config_;

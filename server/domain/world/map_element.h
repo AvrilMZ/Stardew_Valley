@@ -27,17 +27,16 @@ enum class MapElementType : std::uint8_t {
 };
 
 /**
- * @brief Estructura visual y de colisión de una entidad o pared del mapa.
+ * @brief Entidad lógica del mapa.
  *
- * Las paredes y entidades ocupan un rectángulo medido en tiles. Además de
- * conservar los datos visuales del editor, el servidor registra sus
- * colisiones por celda.
+ * Conserva identidad, posición y datos de dominio (camas, portales, NPC).
+ * El tile asociado sólo aporta información visual para el cliente: la
+ * ocupación física del objeto llega por separado en las celdas del editor.
  */
 struct MapElement {
 	MapElementType type{ MapElementType::Generic };
 	math::Coordinate position{};
 	Tile tile{};
-	bool collidable{ true };
 
 	/**
 	 * @brief Destino de un portal.
@@ -75,30 +74,19 @@ struct MapElement {
 		}
 		return "Generic";
 	}
+};
 
-	[[nodiscard]] int width_in_tiles() const noexcept
-	{
-		return std::max(1, tile.collision.footprint_w);
-	}
-
-	[[nodiscard]] int height_in_tiles() const noexcept
-	{
-		return std::max(1, tile.collision.footprint_h);
-	}
-
-	/**
-	 * @brief Indica si el área de colisión del elemento cubre una coordenada.
-	 *
-	 * Utiliza el rectángulo declarado por el editor (`collision`) en lugar del
-	 * tamaño visual del sprite. El flag `collidable` es el que decide si el
-	 * elemento participa de las colisiones.
-	 */
-	[[nodiscard]] bool
-	occupies(const math::Coordinate coordinate) const noexcept
-	{
-		return collidable &&
-		       tile.collision.covers(position, coordinate);
-	}
+/**
+ * @brief Celda física exportada por el editor.
+ *
+ * El editor subdivide los objetos grandes en celdas. Cada celda trae su
+ * propia coordenada y las mismas propiedades lógicas que un tile. El
+ * servidor no reconstruye el objeto ni recalcula su footprint: aplica esas
+ * propiedades sobre la celda correspondiente del mapa.
+ */
+struct MapCell {
+	math::Coordinate position{};
+	TileProperties properties{};
 };
 } // namespace domain::world
 

@@ -20,6 +20,7 @@
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
 #include "server/application/client_request.h"
+#include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
@@ -55,6 +56,7 @@ class GameLoop : public Thread {
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
 	application::mining::MiningService mining_service_;
+	application::community::CommunityCenterService community_center_service_;
 	application::enemy::EnemyService enemy_service_;
 	application::enemy::CombatService combat_service_;
 	application::dungeon::DungeonChestService dungeon_chest_service_;
@@ -72,6 +74,12 @@ class GameLoop : public Thread {
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
 	 */
 	void process_requests();
+
+	/**
+	 * @brief Observa la sala de cada jugador para el requisito de
+	 * supervivencia del centro comunitario.
+	 */
+	void observe_community_rooms();
 
 	/**
 	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
@@ -170,6 +178,8 @@ class GameLoop : public Thread {
 		 application::ports::IPlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
+		 const std::vector<domain::community::CommunitySet>
+			 &community_sets,
 		 const std::vector<domain::market::Vendor> &vendors,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
 		 int action_energy_cost = 0,

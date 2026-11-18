@@ -23,8 +23,8 @@ MiningService::MiningService(ports::IPlayerManager &players,
 	: players_(players)
 	, items_(items)
 	, world_(world)
-	, mining_(config != nullptr ? config->mining :
-				      domain::config::GameConfig::Mining{})
+	, mining_(config->mining)
+	, action_energy_cost_(config->player.action_energy_cost)
 	, rng_(std::random_device{}())
 {
 	if (mining_.minerals.empty()) {
@@ -40,6 +40,10 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 
 	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr || !is_pickaxe(selected_item(*player))) {
+		return result;
+	}
+
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 

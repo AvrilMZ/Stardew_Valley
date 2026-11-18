@@ -41,7 +41,12 @@ CombatService::CombatService(ports::IPlayerManager &players,
 		  config != nullptr ?
 			  config->player.weapon_damage :
 			  domain::config::GameConfig{}.player.weapon_damage)
+	, action_energy_cost_(
+		  config != nullptr ? config->player.action_energy_cost : 5)
 {
+	if (action_energy_cost_ <= 0) {
+		action_energy_cost_ = 5;
+	}
 }
 
 CombatResult CombatService::player_attack(const core::PlayerId player_id,
@@ -55,6 +60,10 @@ CombatResult CombatService::player_attack(const core::PlayerId player_id,
 	}
 
 	if (!is_sword(selected_item(*player))) {
+		return result;
+	}
+
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 
@@ -91,7 +100,39 @@ CombatResult CombatService::player_attack(const core::PlayerId player_id,
 		result.gold_reward = damage.gold_reward;
 	}
 
+	if (damage.target_died) {
+		notify_enemy_killed(*enemy, player_id, map->get_cavern_level());
+	}
+
 	return result;
+}
+
+void CombatService::add_listener(ICombatEventListener *listener) noexcept
+{
+	if (listener != nullptr) {
+		listeners_.push_back(listener);
+	}
+}
+
+void CombatService::notify_enemy_killed(
+	const domain::enemy::Enemy &enemy, const core::PlayerId player_id,
+	const std::int32_t cavern_level) const
+{
+	const domain::community::EnemyDefeat event{
+		.player_id = player_id,
+		.enemy_id = enemy.id,
+		.enemy_type = std::string{ domain::enemy::Enemy::enemy_kind_id(
+			enemy.kind) },
+		.group_id = enemy.group_id,
+		.partner_id = enemy.partner_id,
+		.cavern_level = cavern_level,
+	};
+
+	for (ICombatEventListener *listener : listeners_) {
+		if (listener != nullptr) {
+			listener->on_enemy_killed(event);
+		}
+	}
 }
 
 std::vector<EnemyAttackEvent>

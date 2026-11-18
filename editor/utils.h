@@ -6,7 +6,7 @@
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
-enum class EntityType { Generic, Cabin, Bed };
+enum class EntityType { Generic, Cabin, Bed, CommunityCenter };
 
 enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };
 

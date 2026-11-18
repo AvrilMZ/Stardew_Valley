@@ -447,6 +447,7 @@ TomlWorldLoader::parse_entity_type(const std::string_view value,
 
 core::MapId TomlWorldLoader::resolve_portal_target(
 	const std::string_view destination_map, const int destination_level,
+	const int destination_cabin,
 	const std::unordered_map<std::string, core::MapId> &map_ids,
 	const std::string &path, const std::string_view context) const
 {
@@ -460,7 +461,12 @@ core::MapId TomlWorldLoader::resolve_portal_target(
 	} else if (normalized == "homeinterior" ||
 		   normalized == "home_interior" ||
 		   normalized == "home interior" || normalized == "home") {
-		if (destination_level > 0) {
+		if (destination_cabin >= 0) {
+			key = "home_interior_" +
+			      std::to_string(
+				      static_cast<long long>(destination_cabin) +
+				      1);
+		} else if (destination_level > 0) {
 			key = "home_interior_" +
 			      std::to_string(destination_level);
 		} else if (map_ids.contains("home_interior")) {
@@ -513,14 +519,22 @@ void TomlWorldLoader::parse_portals(
 		const int destination_level =
 			optional_int(*portal_data, "destination_level", path,
 				     portal_context, -1);
+		const int destination_cabin =
+			optional_int(*portal_data, "destination_cabin", path,
+				     portal_context, -1);
+		if (destination_level < -1 || destination_cabin < -1) {
+			fail(path, portal_context,
+			     "el nivel y el índice de cabaña destino deben ser "
+			     "mayores o iguales a -1");
+		}
 		const int destination_x = require_int(
 			*portal_data, "destination_x", path, portal_context);
 		const int destination_y = require_int(
 			*portal_data, "destination_y", path, portal_context);
 
 		const core::MapId target_map = resolve_portal_target(
-			destination_map, destination_level, map_ids, path,
-			portal_context);
+			destination_map, destination_level, destination_cabin,
+			map_ids, path, portal_context);
 
 		map.add_element(domain::world::MapElement{
 			.type = domain::world::MapElementType::Portal,

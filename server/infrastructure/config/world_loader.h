@@ -122,6 +122,7 @@ class TomlWorldLoader final {
 
 	core::MapId resolve_portal_target(
 		std::string_view destination_map, int destination_level,
+		int destination_cabin,
 		const std::unordered_map<std::string, core::MapId> &map_ids,
 		const std::string &path, std::string_view context) const;
 

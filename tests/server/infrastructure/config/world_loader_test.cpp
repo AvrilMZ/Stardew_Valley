@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -156,7 +157,8 @@ std::string editor_portal_block(const std::string &prefix, const int x,
 				const int y, const std::string &destination_map,
 				const int destination_level,
 				const int destination_x,
-				const int destination_y)
+				const int destination_y,
+				const int destination_cabin = -1)
 {
 	std::ostringstream out;
 	out << "[[" << prefix << ".portals]]\n"
@@ -164,6 +166,7 @@ std::string editor_portal_block(const std::string &prefix, const int x,
 	    << "y = " << y << "\n"
 	    << "destination_map = \"" << destination_map << "\"\n"
 	    << "destination_level = " << destination_level << "\n"
+	    << "destination_cabin = " << destination_cabin << "\n"
 	    << "destination_x = " << destination_x << "\n"
 	    << "destination_y = " << destination_y << "\n";
 	return out.str();
@@ -443,11 +446,20 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
-	// La ocupación de la cabaña llega desglosada en celdas. Las celdas con
-	// `walkable = false` bloquean; la celda de la puerta sigue transitable.
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 6 }));
-	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 10 }));
-	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 10 }));
+	// El techo de la cabaña permite pasar por encima; su base bloquea el paso.
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 6 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 6 }));
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 10 }));
+	// El portal queda fuera de la colisión, inmediatamente bajo la cabaña.
+	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 11 }));
+	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 11 }));
+	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 12 }));
+	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 12 }));
+	const auto cabin_portal = farm->portal_at(math::Coordinate{ 7, 12 });
+	ASSERT_TRUE(cabin_portal.has_value());
+	EXPECT_EQ(cabin_portal->map_id, core::MapId{ 1 });
+	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 12, 18 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });
@@ -526,6 +538,100 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 		EXPECT_EQ(world.max_players(), farm->get_cabin_count())
 			<< filename;
 		EXPECT_GT(farm->get_cabin_count(), 0) << filename;
+		const int cavern_map_id = 2 + world.max_players();
+		const int cavern_y = (farm->get_height() - 1) / 2;
+		const auto farm_to_cavern =
+			farm->portal_at(math::Coordinate{ 0, cavern_y });
+		ASSERT_TRUE(farm_to_cavern.has_value()) << filename;
+		EXPECT_EQ(farm_to_cavern->map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id) })
+			<< filename;
+		EXPECT_EQ(farm_to_cavern->coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		for (int level = 1; level <= 10; ++level) {
+			const core::MapId current_id{
+				static_cast<std::uint16_t>(cavern_map_id +
+							   level - 1) };
+			const Map *cavern = world.find_map(current_id);
+			ASSERT_NE(cavern, nullptr)
+				<< filename << " nivel " << level;
+			ASSERT_EQ(cavern->get_cavern_level(), level)
+				<< filename;
+
+			const auto previous_exit =
+				cavern->portal_at(math::Coordinate{ 0, cavern_y });
+			ASSERT_TRUE(previous_exit.has_value())
+				<< filename << " nivel " << level;
+			const core::MapId previous_map_id =
+				level == 1 ?
+					core::MapId{ 0 } :
+					core::MapId{ static_cast<std::uint16_t>(
+						cavern_map_id + level - 2) };
+			EXPECT_EQ(previous_exit->map_id, previous_map_id)
+				<< filename << " nivel " << level;
+			EXPECT_EQ(previous_exit->coordinate,
+				  (math::Coordinate{
+					  level == 1 ? 1 :
+						       cavern->get_width() - 2,
+					  cavern_y }))
+				<< filename << " nivel " << level;
+			for (int door_y = cavern_y - 2; door_y <= cavern_y;
+			     ++door_y) {
+				const auto door_portal = cavern->portal_at(
+					math::Coordinate{ 0, door_y });
+				ASSERT_TRUE(door_portal.has_value())
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->map_id,
+					  previous_map_id)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->coordinate,
+					  previous_exit->coordinate)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+			}
+
+			const int next_portal_x = cavern->get_width() - 1;
+			const auto next_exit =
+				cavern->portal_at(math::Coordinate{
+					next_portal_x, cavern_y });
+			ASSERT_TRUE(next_exit.has_value())
+				<< filename << " nivel " << level;
+			const core::MapId next_map_id =
+				level == 10 ?
+					core::MapId{ 0 } :
+					core::MapId{ static_cast<std::uint16_t>(
+						cavern_map_id + level) };
+			EXPECT_EQ(next_exit->map_id, next_map_id)
+				<< filename << " nivel " << level;
+			EXPECT_EQ(next_exit->coordinate,
+				  (math::Coordinate{ 0, cavern_y }))
+				<< filename << " nivel " << level;
+			const Map *next_map = world.find_map(next_map_id);
+			ASSERT_NE(next_map, nullptr) << filename;
+			EXPECT_TRUE(next_map->is_walkable(next_exit->coordinate))
+				<< filename << " nivel " << level;
+			for (int door_y = cavern_y - 2; door_y <= cavern_y;
+			     ++door_y) {
+				const auto door_portal = cavern->portal_at(
+					math::Coordinate{ next_portal_x,
+							  door_y });
+				ASSERT_TRUE(door_portal.has_value())
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->map_id, next_map_id)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+				EXPECT_EQ(door_portal->coordinate,
+					  next_exit->coordinate)
+					<< filename << " nivel " << level
+					<< " y=" << door_y;
+			}
+		}
 
 		const Map *home = world.find_map(core::MapId{ 1 });
 		ASSERT_NE(home, nullptr) << filename;
@@ -550,6 +656,75 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 				  nullptr)
 				<< filename << " jugador " << index;
 		}
+
+		auto *player = world.find_player(core::PlayerId{ 1 });
+		ASSERT_NE(player, nullptr) << filename;
+		const auto move_into_portal =
+			[&world, player](const core::MapId map_id,
+					 const math::Coordinate coordinate,
+					 const core::Direction direction) {
+				player->set_position(
+					domain::world::MapPosition{ map_id,
+								    coordinate });
+				player->set_direction(direction);
+				player->set_moving(true);
+				world.update(std::chrono::milliseconds{ 250 });
+			};
+		move_into_portal(core::MapId{ 0 },
+				 math::Coordinate{ 1, cavern_y },
+				 core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(cavern_map_id) },
+			math::Coordinate{ 33, cavern_y - 2 },
+			core::Direction::East);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id + 1) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 0, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(cavern_map_id) },
+			math::Coordinate{ 1, cavern_y - 2 },
+			core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id, core::MapId{ 0 })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 1, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(
+				cavern_map_id + 9) },
+			math::Coordinate{ 1, cavern_y }, core::Direction::West);
+		EXPECT_EQ(player->get_position().map_id,
+			  core::MapId{ static_cast<std::uint16_t>(
+				  cavern_map_id + 8) })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 33, cavern_y }))
+			<< filename;
+
+		move_into_portal(
+			core::MapId{ static_cast<std::uint16_t>(
+				cavern_map_id + 9) },
+			math::Coordinate{ 33, cavern_y - 2 },
+			core::Direction::East);
+		EXPECT_EQ(player->get_position().map_id, core::MapId{ 0 })
+			<< filename;
+		EXPECT_EQ(player->get_position().coordinate,
+			  (math::Coordinate{ 0, cavern_y }))
+			<< filename;
 	}
 }
 
@@ -717,8 +892,10 @@ TEST(TomlWorldLoaderTest, LoadsEditorPortalsAndResolvesLevels)
 	fixture.farm_portals = {
 		editor_portal_block("farm", 2, 2, "Town", -1, 1, 1),
 		editor_portal_block("farm", 3, 2, "Cavern", 2, 4, 4),
-		editor_portal_block("farm", 4, 2, "HomeInterior", -1, 2, 2),
-		editor_portal_block("farm", 0, 2, "HomeInterior", 2, 3, 3),
+		editor_portal_block("farm", 4, 2, "HomeInterior", -1, 2, 2,
+				    0),
+		editor_portal_block("farm", 0, 2, "HomeInterior", -1, 3, 3,
+				    1),
 	};
 	fixture.town_portals = {
 		editor_portal_block("town", 1, 1, "Farm", -1, 2, 2),

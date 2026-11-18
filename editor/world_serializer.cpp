@@ -806,6 +806,10 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 			   const std::string &path)
 {
+	world.generateHomeInteriors();
+	world.generateCavernLevels();
+	world.configurePortals();
+
 	toml::table root;
 	root.insert("world",
 		    toml::table{ { "name", world.getName() },
@@ -816,7 +820,6 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		    mapToToml(world.getHomeInteriorTemplate(), sheet));
 	root.insert("cavern_template",
 		    mapToToml(world.getCavernTemplate(), sheet));
-	world.generateHomeInteriors();
 	toml::array interiors;
 	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
 		toml::table interior =
@@ -825,7 +828,6 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		interiors.push_back(std::move(interior));
 	}
 	root.insert("home_interiors", std::move(interiors));
-	world.generateCavernLevels();
 	toml::array levels;
 	for (int i = 1; i <= world.getCountCavernLevels(); ++i) {
 		toml::table level = mapToToml(world.getCavernLevel(i), sheet);

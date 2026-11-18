@@ -17,7 +17,6 @@
 #include "server/application/command/cheats/restore_energy.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
-#include "server/application/ports/i_player_manager.h"
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 
@@ -29,23 +28,22 @@ namespace infrastructure::game
 class CheatsHandlers final {
     public:
 	static void register_handlers(
-		const CommandHandler &handler,
-		const application::ports::IPlayerManager &players,
-		const application::day::DayService &day,
-		const domain::world::World &world,
-		const application::community::CommunityCenterService &community);
+		CommandHandler &handler,
+		application::player::PlayerManager &players,
+		application::day::DayService &day,
+		domain::world::World &world,
+		application::community::CommunityCenterService &community);
 
 	static void handle_add_gold(const application::ClientRequest &request,
-				    application::ports::IPlayerManager &players,
-				    std::int32_t amount = 1000);
+				    application::player::PlayerManager &players);
 
 	static void
 	handle_heal_player(const application::ClientRequest &request,
-			   application::ports::IPlayerManager &players);
+			   application::player::PlayerManager &players);
 
 	static void
 	handle_restore_energy(const application::ClientRequest &request,
-			      application::ports::IPlayerManager &players);
+			      application::player::PlayerManager &players);
 
 	static void
 	handle_advance_day(const application::ClientRequest &request,
@@ -61,8 +59,7 @@ class CheatsHandlers final {
 
 	static void handle_complete_bundle(
 		const application::ClientRequest &request,
-		application::community::CommunityCenterService &community,
-		const std::string &bundle_id);
+		application::community::CommunityCenterService &community);
 
 	static void handle_complete_all_bundles(
 		const application::ClientRequest &request,

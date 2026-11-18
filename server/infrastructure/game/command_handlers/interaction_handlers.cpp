@@ -92,7 +92,7 @@ void InteractionHandlers::handle_interact(
 			return;
 		}
 		(void)farm->water(request.player_id, clicked);
-		(void)farm->harvest(request.player_id, clicked);
+		(void)farm->harvest_with_random_luck(request.player_id, clicked);
 	}
 }
 
@@ -193,10 +193,8 @@ bool InteractionHandlers::try_use_community_center(
 		}
 
 		const bool clicked_on_element =
-			element.tile.collision.covers(element.position,
-						      clicked_coordinate) ||
 			element.position.distance_to(clicked_coordinate) <=
-				CLICK_RADIUS;
+			CLICK_RADIUS;
 		if (!clicked_on_element) {
 			continue;
 		}

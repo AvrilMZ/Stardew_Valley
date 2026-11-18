@@ -16,7 +16,7 @@
 #include "server/application/community/i_market_bonus_receiver.h"
 #include "server/application/market/trade_status.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/market/vendor.h"
@@ -58,7 +58,7 @@ struct TradeResult {
 class MarketService final
 	: public community::IMarketBonusReceiver {
     public:
-	MarketService(ports::IPlayerManager &players,
+	MarketService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      const domain::config::GameConfig *config,
 		      std::vector<domain::market::Vendor> vendors,
@@ -185,7 +185,7 @@ class MarketService final
 		double sell_bonus{ 1.0 };
 	};
 
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	int action_energy_cost_{ 5 };
 	const item::ItemRegistry &items_;
 	std::vector<domain::market::Vendor> vendors_;

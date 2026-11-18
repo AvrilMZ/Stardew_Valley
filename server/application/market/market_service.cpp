@@ -23,7 +23,7 @@ namespace application::market
 {
 constexpr float VENDOR_INTERACTION_RADIUS = 2.0f;
 
-MarketService::MarketService(ports::IPlayerManager &players,
+MarketService::MarketService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     const domain::config::GameConfig *config,
 			     std::vector<domain::market::Vendor> vendors,

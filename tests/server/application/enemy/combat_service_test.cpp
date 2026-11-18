@@ -20,7 +20,6 @@
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/map.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
@@ -41,8 +40,6 @@ using domain::player::Vitals;
 using domain::world::Map;
 using domain::world::MapPosition;
 using domain::world::MapType;
-using domain::world::SpawnZone;
-using domain::world::SpawnZoneType;
 using domain::world::Tile;
 using domain::world::World;
 
@@ -134,16 +131,16 @@ std::unique_ptr<Map> make_cavern(const int level = 1)
 	return map;
 }
 
-void add_zone(Map &map, const SpawnZoneType type,
-	      const math::Coordinate origin = { 1, 1 }, const int width = 8,
-	      const int height = 8)
+void mark_spawn_tiles(Map &map, const math::Coordinate origin = { 1, 1 },
+		      const int width = 8, const int height = 8)
 {
-	ASSERT_TRUE(map.add_spawn_zone(SpawnZone{
-		.type = type,
-		.origin = origin,
-		.width = width,
-		.height = height,
-	}));
+	for (int y = origin.y; y < origin.y + height; ++y) {
+		for (int x = origin.x; x < origin.x + width; ++x) {
+			Tile tile = *map.tile_at({ x, y });
+			tile.properties.spawn_zone = true;
+			map.set_tile({ x, y }, tile);
+		}
+	}
 }
 
 math::Coordinate adjacent_to(const math::Coordinate &coordinate)
@@ -212,7 +209,7 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 	config.player.weapon_damage = 7;
 	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 	fixture.give_selected(SWORD);
@@ -237,7 +234,7 @@ TEST(CombatServiceTest, RequiresSelectedSwordToAttack)
 	GameConfig config = make_config();
 	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 	fixture.give_selected(PICKAXE);
@@ -261,7 +258,7 @@ TEST(CombatServiceTest, PlayerAttackRespectsRadius)
 	config.combat.player_attack_radius = 1.0;
 	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 	fixture.player->set_position(
@@ -288,7 +285,7 @@ TEST(CombatServiceTest, KillingEnemyAwardsGold)
 	config.enemies.emplace("orc",
 			       stats(10, 3, 100, 1, 1, 1, 0.0, 1.0, 25));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 	fixture.give_selected(SWORD);
@@ -319,7 +316,7 @@ TEST(CombatServiceTest, EnemyAttackUsesConfiguredDamageAndCooldown)
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
 	config.enemies.emplace("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 
@@ -352,7 +349,7 @@ TEST(CombatServiceTest, EnemyAttackCanKillPlayer)
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
 	config.enemies.emplace("skeleton", stats(100, 10, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 	fixture.player->set_vitals(
@@ -381,7 +378,7 @@ TEST(CombatServiceTest, EnemyAttackRespectsRadius)
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemies.emplace("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 
 	const std::vector<EnemyAttackEvent> events =
@@ -398,7 +395,7 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemies.emplace("skeleton", stats(10, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
-	add_zone(*fixture.map(), SpawnZoneType::Monsters);
+	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
 
@@ -412,4 +409,3 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 	EXPECT_TRUE(events.empty());
 	EXPECT_EQ(fixture.player->get_health(), 100);
 }
-

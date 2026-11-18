@@ -92,13 +92,13 @@ void World::configureCavernSpawnZones(int level)
 {
 	Map &cavern = cavernLevels[level - 1];
 	cavern.clearSpawnZones();
-	int spawnWidth = (cavern.getWidth() / 2);
+	int spawnWidth = (cavern.getWidth() / 4);
 	int spawnHeight = (cavern.getHeight() / 3) - 2;
 	int marginY = (cavern.getHeight() / 3);
 	int monsterX = (cavern.getWidth() / 4);
 	cavern.addSpawnZone({ SpawnType::MONSTERS, monsterX, marginY,
 			      spawnWidth, spawnHeight });
-	int mineralX = (cavern.getWidth() / 3);
+	int mineralX = (cavern.getWidth() / 2);
 	cavern.addSpawnZone({ SpawnType::MINERALS, mineralX, marginY,
 			      spawnWidth, spawnHeight });
 }

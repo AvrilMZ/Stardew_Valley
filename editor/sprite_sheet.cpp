@@ -12,8 +12,31 @@ SpriteSheet::SpriteSheet(AssetsManager &assetsManager)
 {
 }
 
-namespace Cell
+namespace Cells
 {
+bool calculateIsSolid(const Collision &collision, const bool intersects)
+{
+	bool solid = false;
+	switch (collision.collType) {
+	case CollisionType::NONE:
+		solid = false;
+		break;
+	case CollisionType::CELL:
+		solid = true;
+		break;
+	case CollisionType::FULL:
+		solid = true;
+		break;
+	case CollisionType::BASE:
+		solid = intersects;
+		break;
+	case CollisionType::TOP:
+		solid = intersects;
+		break;
+	}
+	return solid;
+}
+
 std::vector<TileCell> generateCells(const TileMetadata &metadata,
 				    const SpriteRegion &region,
 				    const Collision &collision)
@@ -46,13 +69,10 @@ std::vector<TileCell> generateCells(const TileMetadata &metadata,
 						cell.offsetY <
 							collisionBottom &&
 						cellBottom > collisionTop;
-
-			const bool solid =
-				collision.isSolid &&
-				collision.collType != CollisionType::NONE &&
-				(collision.collType == CollisionType::FULL ||
-				 intersects);
-
+			bool solid = false;
+			if (collision.isSolid) {
+				solid = calculateIsSolid(collision, intersects);
+			}
 			cell.properties.walkable =
 				metadata.properties.walkable && !solid;
 			cells.push_back(cell);
@@ -60,7 +80,7 @@ std::vector<TileCell> generateCells(const TileMetadata &metadata,
 	}
 	return cells;
 }
-} // namespace Cell
+} // namespace Cells
 
 void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 			     TileLayer layer, const SpriteRegion &region,
@@ -88,7 +108,7 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 	option.category = metadata.category;
 	option.entityType = entityType;
 	option.npc = npc;
-	option.cells = Cell::generateCells(metadata, region, collision);
+	option.cells = Cells::generateCells(metadata, region, collision);
 	tiles.push_back(std::move(option));
 }
 
@@ -217,8 +237,9 @@ void SpriteSheet::preloadFarm()
 		   { CollisionType::CELL, true });
 
 	QString asset_trees = AssetPaths::Farm::Environment::Trees;
-	createTile({ "Árbol", farm, TileCategory::Structure }, asset_trees,
-		   TileLayer::Entity, { 0, 0, 48, 96 },
+	createTile({ "Árbol", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
 		   { CollisionType::BASE, true, 2, 1, 0, 5 });
 	createTile({ "Raíz del árbol", farm, TileCategory::Structure },
 		   asset_trees, TileLayer::Entity,
@@ -229,12 +250,14 @@ void SpriteSheet::preloadFarm()
 	int num_cabin = 1;
 	for (int y = 0; y < 784; y += CABIN_HEIGHT) {
 		for (int x = 0; x < 240; x += CABIN_WIDTH) {
-			createTile({ QString("Cabaña %1").arg(num_cabin), farm,
-				     TileCategory::Structure },
-				   asset_cabins, TileLayer::Entity,
-				   { x, y, CABIN_WIDTH, CABIN_HEIGHT },
-				   { CollisionType::TOP, true, 5, 5 },
-				   EntityType::Cabin);
+			createTile(
+				{ QString("Cabaña %1").arg(num_cabin), farm,
+				  TileCategory::Structure,
+				  TileProperties{ true, false, false, false } },
+				asset_cabins, TileLayer::Entity,
+				{ x, y, CABIN_WIDTH, CABIN_HEIGHT },
+				{ CollisionType::TOP, true, 5, 5 },
+				EntityType::Cabin);
 			num_cabin++;
 		}
 	}
@@ -245,22 +268,24 @@ void SpriteSheet::preloadHomeInterior()
 	MapType interior = MapType::HomeInterior;
 	QString asset_floorAndWalls =
 		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
-	createTile({ "Piso de madera", interior, TileCategory::FloorAndWall },
+	createTile({ "Piso de madera", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 64, 496, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Piso con azulejos", interior,
-		     TileCategory::FloorAndWall },
+	createTile({ "Piso con azulejos", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 192, 432, DOUBLE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Piso blanco y negro", interior,
-		     TileCategory::FloorAndWall },
+		     TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 192, 496, DOUBLE_SIZE, DOUBLE_SIZE });
 
-	createTile({ "Piso de ladrillos", interior,
-		     TileCategory::FloorAndWall },
+	createTile({ "Piso de ladrillos", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 160, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 
@@ -417,16 +442,20 @@ void SpriteSheet::preloadCavernLevel()
 		   { 80, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::FULL, true });
 
-	createTile({ "Piso 1", cavern, TileCategory::FloorAndWall },
+	createTile({ "Piso 1", cavern, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Ground,
 		   { 112, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Piso 2", cavern, TileCategory::FloorAndWall },
+	createTile({ "Piso 2", cavern, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Ground,
 		   { 128, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Piso 3", cavern, TileCategory::FloorAndWall },
+	createTile({ "Piso 3", cavern, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Ground,
 		   { 144, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Piso 4", cavern, TileCategory::FloorAndWall },
+	createTile({ "Piso 4", cavern, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Ground,
 		   { 128, 16, TILE_SIZE, TILE_SIZE });
 

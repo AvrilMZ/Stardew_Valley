@@ -47,6 +47,39 @@ int assetIdFromPath(const QString &path)
 	return static_cast<int>(found->second);
 }
 
+QString assetPathFromId(int id)
+{
+	const std::map<MapSheet, std::string> files = {
+		{ MapSheet::NONE, "" },
+		{ MapSheet::TILESETS,
+		  AssetPaths::Farm::Environment::Enviroment },
+		{ MapSheet::WALLS_AND_FLOORS,
+		  AssetPaths::Farm::Environment::TilesetsFloorAndWalls },
+		{ MapSheet::FENCE, AssetPaths::Farm::Environment::Fence },
+		{ MapSheet::FURNITURE,
+		  AssetPaths::Farm::Environment::TilesetsFurniture },
+		{ MapSheet::TREES, AssetPaths::Farm::Environment::Trees },
+		{ MapSheet::CABINS,
+		  AssetPaths::Farm::Environment::TilesetsCabins },
+		{ MapSheet::TOWN_BUILDINGS,
+		  AssetPaths::Market::World::StardewValley::PelicanTownBuildings },
+		{ MapSheet::NPC_CLINT, AssetPaths::Market::NPCs::Clint },
+		{ MapSheet::NPC_MARNIE, AssetPaths::Market::NPCs::Marnie },
+		{ MapSheet::NPC_PIERRE, AssetPaths::Market::NPCs::Pierre },
+		{ MapSheet::NPC_ROBIN, AssetPaths::Market::NPCs::Robin },
+		{ MapSheet::GRASS, AssetPaths::Farm::Environment::Grass },
+		{ MapSheet::DUNGEON,
+		  AssetPaths::Cavern::Environment::DungeonTileset }
+	};
+	const auto found = files.find(static_cast<MapSheet>(id));
+	if (found == files.end()) {
+		throw std::runtime_error(
+			"No se pudo asignar una ruta al asset con ID " +
+			std::to_string(id));
+	}
+	return QString::fromStdString(found->second);
+}
+
 std::string layerToString(TileLayer value)
 {
 	switch (value) {
@@ -131,7 +164,7 @@ std::string npcNameToString(NPCName name)
 	case NPCName::NONE:
 		return "";
 	}
-	throw std::runtime_error("Nombre de NPC inválido");
+	return "";
 }
 
 NPCName stringToNPCName(const std::string &value)
@@ -148,7 +181,7 @@ NPCName stringToNPCName(const std::string &value)
 	if (value == "Robin") {
 		return NPCName::Robin;
 	}
-	throw std::runtime_error("Nombre de NPC desconocido");
+	return NPCName::NONE;
 }
 
 std::string spawnTypeToString(SpawnType type)
@@ -204,100 +237,67 @@ MapType stringToMapType(const std::string &value)
 	throw std::runtime_error("Tipo de mapa desconocido");
 }
 
-std::string collisionTypeToString(CollisionType type)
+std::string cellOwnerToString(CellOwner owner)
 {
-	switch (type) {
-	case CollisionType::NONE:
-		return "NONE";
-	case CollisionType::CELL:
-		return "CELL";
-	case CollisionType::BASE:
-		return "BASE";
-	case CollisionType::TOP:
-		return "TOP";
-	case CollisionType::FULL:
-		return "FULL";
+	switch (owner) {
+	case CellOwner::NPC:
+		return "NPCCell";
+	case CellOwner::Entity:
+		return "EntityCell";
 	}
-	throw std::runtime_error("Tipo de colisión inválido");
+	throw std::runtime_error("Tipo de dueño de la celda inválido");
 }
 
-CollisionType stringToCollisionType(const std::string &value)
+CellOwner stringToCellOwner(const std::string &value)
 {
-	if (value == "NONE") {
-		return CollisionType::NONE;
+	if (value == "NPCCell" || value == "NPC") {
+		return CellOwner::NPC;
 	}
-	if (value == "CELL") {
-		return CollisionType::CELL;
+	if (value == "EntityCell" || value == "CELL") {
+		return CellOwner::Entity;
 	}
-	if (value == "BASE") {
-		return CollisionType::BASE;
-	}
-	if (value == "TOP") {
-		return CollisionType::TOP;
-	}
-	if (value == "FULL") {
-		return CollisionType::FULL;
-	}
-	throw std::runtime_error("Tipo de colisión desconocido");
+	throw std::runtime_error("Tipo de dueño de la celda desconocido");
 }
 
-toml::table collisionToToml(const Collision &collision)
+toml::table entityToToml(const MapEntity &entity)
 {
-	return toml::table{ { "type",
-			      collisionTypeToString(collision.collType) },
-			    { "is_solid", collision.isSolid },
-			    { "footprint_w", collision.footprintW },
-			    { "footprint_h", collision.footprintH },
-			    { "offset_x", collision.offsetX },
-			    { "offset_y", collision.offsetY } };
+	const Tile &tile = entity.tile;
+	return toml::table{ { "x", entity.x },
+			    { "y", entity.y },
+			    { "asset_path", tile.assetPath.toStdString() },
+			    { "asset_id", assetIdFromPath(tile.assetPath) },
+			    { "layer", layerToString(tile.layer) },
+			    { "sprite_x", tile.spriteX },
+			    { "sprite_y", tile.spriteY },
+			    { "sprite_width", tile.spriteWidth },
+			    { "sprite_height", tile.spriteHeight },
+			    { "type", entityTypeToString(entity.type) } };
 }
 
-Collision collisionFromToml(const toml::table &data)
+std::vector<Cell> expandCells(const Tile &tile, int x, int y, int ownerId,
+			      CellOwner owner, const SpriteSheet &sheet,
+			      EntityType entityType = EntityType::Generic,
+			      NPCName npcName = NPCName::NONE)
 {
-	Collision collision{};
-	auto type = data["type"].value<std::string>();
-	auto isSolid = data["is_solid"].value<bool>();
-	auto width = data["footprint_w"].value<int>();
-	auto height = data["footprint_h"].value<int>();
-	auto offsetX = data["offset_x"].value<int>();
-	auto offsetY = data["offset_y"].value<int>();
-	if (!type || !isSolid || !width || !height || !offsetX || !offsetY) {
-		throw std::runtime_error("Datos de colisión incompletos");
-	}
-	if (*width <= 0 || *height <= 0) {
-		throw std::runtime_error("Dimensiones de colisión inválidas");
-	}
-	if (*offsetX < 0 || *offsetY < 0) {
-		throw std::runtime_error("Offsets de colisión inválidos");
-	}
-	collision.collType = stringToCollisionType(*type);
-	collision.isSolid = *isSolid;
-	collision.footprintW = *width;
-	collision.footprintH = *height;
-	collision.offsetX = *offsetX;
-	collision.offsetY = *offsetY;
-	return collision;
-}
-std::vector<EntityCell> expandEntity(const MapEntity &entity, int entityId,
-				     const SpriteSheet &sheet)
-{
-	std::vector<EntityCell> result;
-	const TileOption *option = sheet.findTile(entity.tile);
+	std::vector<Cell> result;
+	const TileOption *option = sheet.findTile(tile);
 	if (!option) {
 		throw std::runtime_error(
-			"No se encontró la definición de la entidad");
+			"No se encontró la definición del sprite");
 	}
 	for (std::size_t i = 0; i < option->cells.size(); ++i) {
 		const TileCell &definition = option->cells[i];
-		const int col = definition.offsetX / TILE_SIZE;
-		const int row = definition.offsetY / TILE_SIZE;
-		EntityCell cell;
-		cell.x = entity.x + col;
-		cell.y = entity.y + row;
+		Cell cell;
+		cell.x = x + definition.offsetX / TILE_SIZE;
+		cell.y = y + definition.offsetY / TILE_SIZE;
+		cell.offsetX = definition.offsetX;
+		cell.offsetY = definition.offsetY;
 		cell.width = definition.width;
 		cell.height = definition.height;
-		cell.entityId = entityId;
-		cell.entityType = entity.type;
+		cell.ownerId = ownerId;
+		cell.owner = owner;
+		cell.entityType = entityType;
+		cell.npcName = npcName;
 		cell.isMain = (i == 0);
 		cell.properties = definition.properties;
 		result.push_back(std::move(cell));
@@ -305,15 +305,19 @@ std::vector<EntityCell> expandEntity(const MapEntity &entity, int entityId,
 	return result;
 }
 
-toml::table entityCellToToml(const EntityCell &cell)
+toml::table cellToToml(const Cell &cell)
 {
 	return toml::table{ { "x", cell.x },
 			    { "y", cell.y },
+			    { "offset_x", cell.offsetX },
+			    { "offset_y", cell.offsetY },
 			    { "width", cell.width },
 			    { "height", cell.height },
-			    { "entity_id", cell.entityId },
+			    { "owner", cellOwnerToString(cell.owner) },
+			    { "owner_id", cell.ownerId },
 			    { "entity_type",
 			      entityTypeToString(cell.entityType) },
+			    { "npc_name", npcNameToString(cell.npcName) },
 			    { "is_main", cell.isMain },
 			    { "walkable", cell.properties.walkable },
 			    { "tillable", cell.properties.tillable },
@@ -327,7 +331,6 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 {
 	return toml::table{ { "x", x },
 			    { "y", y },
-			    { "asset_path", tile.assetPath.toStdString() },
 			    { "asset_id", assetIdFromPath(tile.assetPath) },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
@@ -339,8 +342,7 @@ toml::table tileToToml(const Tile &tile, int x, int y)
 			    { "plantable", tile.properties.plantable },
 			    { "interactable", tile.properties.interactable },
 			    { "spawn_zone", tile.properties.spawn_zone },
-			    { "mineral_zone", tile.properties.mineral_zone },
-			    { "collision", collisionToToml(tile.collision) } };
+			    { "mineral_zone", tile.properties.mineral_zone } };
 }
 TileProperties propertiesFromToml(const toml::table &data)
 {
@@ -353,7 +355,14 @@ TileProperties propertiesFromToml(const toml::table &data)
 	auto mineralZone = data["mineral_zone"].value<bool>();
 	if (!walkable || !tillable || !plantable || !interactable ||
 	    !spawnZone || !mineralZone) {
-		throw std::runtime_error("Propiedades del tile incompletas");
+		//	throw std::runtime_error("Propiedades del tile incompletas");
+		properties.walkable = data["walkable"].value_or(true);
+		properties.tillable = data["tillable"].value_or(false);
+		properties.plantable = data["plantable"].value_or(false);
+		properties.interactable = data["interactable"].value_or(false);
+		properties.spawn_zone = data["spawn_zone"].value_or(false);
+		properties.mineral_zone = data["mineral_zone"].value_or(false);
+		return properties;
 	}
 	properties.walkable = *walkable;
 	properties.tillable = *tillable;
@@ -383,20 +392,17 @@ Tile tileFromToml(const toml::table &data, const SpriteSheet &sheet)
 	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
 		throw std::runtime_error("Dimensiones de sprite inválidas");
 	}
-	auto assetPath = data["asset_path"].value<std::string>();
-	if (!assetPath) {
-		throw std::runtime_error("Falta la ruta del asset en el tile");
+	auto assetId = data["asset_id"].value<int>();
+	if (!assetId) {
+		throw std::runtime_error("Falta el ID del asset");
 	}
-	tile.assetPath = QString::fromStdString(*assetPath);
+	tile.assetPath = assetPathFromId(*assetId);
 	tile.layer = stringToLayer(*layer);
 	const TileOption *option = sheet.findTile(tile);
-	tile.properties = propertiesFromToml(data);
-	auto collisionData = data["collision"].as_table();
-	if (collisionData) {
-		tile.collision = collisionFromToml(*collisionData);
-	}
 	if (option != nullptr) {
-		tile.collision = option->tile.collision;
+		tile.properties = option->tile.properties;
+	} else {
+		tile.properties = propertiesFromToml(data);
 	}
 	return tile;
 }
@@ -422,27 +428,39 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 		       });
 	const auto &mapEntities = map.getEntities();
 	toml::array entities;
-	toml::array entityCells;
+	toml::array cells;
 	int entityId = 0;
 	for (const MapEntity &entity : mapEntities) {
-		toml::table entityData =
-			tileToToml(entity.tile, entity.x, entity.y);
-		entityData.insert("type", entityTypeToString(entity.type));
-		entities.push_back(std::move(entityData));
-		const auto cells = expandEntity(entity, entityId, sheet);
-		std::transform(cells.begin(), cells.end(),
-			       std::back_inserter(entityCells),
-			       [](const EntityCell &cell) {
-				       return entityCellToToml(cell);
-			       });
+		entities.push_back(entityToToml(entity));
+		auto cells_entity = expandCells(entity.tile, entity.x, entity.y,
+						entityId, CellOwner::Entity,
+						sheet, entity.type);
+		for (Cell &cell : cells_entity) {
+			const Tile &ground = map.getTile(cell.x, cell.y);
+			cell.properties.spawn_zone =
+				ground.properties.spawn_zone;
+			cell.properties.mineral_zone =
+				ground.properties.mineral_zone;
+			cells.push_back(cellToToml(cell));
+		}
 		entityId++;
 	}
 	const auto &mapNPCs = map.getNPCs();
 	toml::array npcs;
+	int npcId = 0;
 	for (const NPC &npc : mapNPCs) {
 		toml::table npcData = tileToToml(npc.tile, npc.x, npc.y);
 		npcData.insert("name", npcNameToString(npc.name));
 		npcs.push_back(std::move(npcData));
+		const auto cells_npc = expandCells(npc.tile, npc.x, npc.y,
+						   npcId, CellOwner::NPC, sheet,
+						   EntityType::Generic,
+						   npc.name);
+		std::transform(cells_npc.begin(), cells_npc.end(),
+			       std::back_inserter(cells), [](const Cell &cell) {
+				       return cellToToml(cell);
+			       });
+		npcId++;
 	}
 	const auto &mapPortals = map.getPortals();
 	toml::array portals;
@@ -480,7 +498,7 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 			    { "overlays", std::move(overlays) },
 			    { "walls", std::move(walls) },
 			    { "entities", std::move(entities) },
-			    { "entity_cells", std::move(entityCells) },
+			    { "cells", std::move(cells) },
 			    { "npcs", std::move(npcs) },
 			    { "portals", std::move(portals) },
 			    { "spawn_zones", std::move(spawnZones) } };
@@ -500,7 +518,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 	map.clearEntities();
 	map.clearOverlays();
 	map.clearWalls();
-	map.clearEntityCells();
+	map.clearCells();
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {
@@ -586,70 +604,6 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 		EntityType entityType = stringToEntityType(*type);
 		map.addEntity(*x, *y, tile, entityType);
 	}
-	auto entityCells = data["entity_cells"].as_array();
-	if (entityCells) {
-		for (const auto &node : *entityCells) {
-			auto cellData = node.as_table();
-			if (!cellData) {
-				throw std::runtime_error("Faltan celdas");
-			}
-			auto x = (*cellData)["x"].value<int>();
-			auto y = (*cellData)["y"].value<int>();
-			auto entity_id = (*cellData)["entity_id"].value<int>();
-			auto entityType =
-				(*cellData)["entity_type"].value<std::string>();
-			auto isMain = (*cellData)["is_main"].value<bool>();
-			auto walkable = (*cellData)["walkable"].value<bool>();
-			auto tillable = (*cellData)["tillable"].value<bool>();
-			auto plantable = (*cellData)["plantable"].value<bool>();
-			auto interactable =
-				(*cellData)["interactable"].value<bool>();
-			auto spawn_zone =
-				(*cellData)["spawn_zone"].value<bool>();
-			auto mineral_zone =
-				(*cellData)["mineral_zone"].value<bool>();
-			if (!x || !y || !entity_id || !entityType || !isMain ||
-			    !walkable || !tillable || !plantable ||
-			    !interactable || !spawn_zone || !mineral_zone) {
-				throw std::runtime_error(
-					"Datos de celda incompletos");
-			}
-			if (*x < 0 || *x >= map.getWidth() || *y < 0 ||
-			    *y >= map.getHeight()) {
-				throw std::runtime_error(
-					"Coordenadas de entity_cell inválidas");
-			}
-			if (*entity_id < 0 ||
-			    static_cast<std::size_t>(*entity_id) >=
-				    map.getEntities().size()) {
-				throw std::runtime_error(
-					"ID de entidad inválido");
-			}
-			const MapEntity &entity = map.getEntities()[*entity_id];
-			EntityType type = stringToEntityType(*entityType);
-			if (type != entity.type) {
-				throw std::runtime_error(
-					"El tipo de entity_cell no coincide con su entidad");
-			}
-			if (*x < entity.x || *y < entity.y) {
-				throw std::runtime_error(
-					"La celda está fuera de la entidad correspondiente");
-			}
-			EntityCell cell{};
-			cell.x = *x;
-			cell.y = *y;
-			cell.entityId = *entity_id;
-			cell.entityType = type;
-			cell.isMain = *isMain;
-			cell.properties.walkable = *walkable;
-			cell.properties.tillable = *tillable;
-			cell.properties.plantable = *plantable;
-			cell.properties.interactable = *interactable;
-			cell.properties.spawn_zone = *spawn_zone;
-			cell.properties.mineral_zone = *mineral_zone;
-			map.addEntityCell(cell);
-		}
-	}
 	auto npcs = data["npcs"].as_array();
 	if (npcs) {
 		for (const auto &node : *npcs) {
@@ -668,6 +622,113 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			Tile tile = tileFromToml(*npcData, sheet);
 			NPCName npcName = stringToNPCName(*name);
 			map.addNPC(*x, *y, tile, npcName);
+		}
+	}
+	auto cells = data["cells"].as_array();
+	if (cells) {
+		for (const auto &node : *cells) {
+			auto cellData = node.as_table();
+			if (!cellData) {
+				throw std::runtime_error("Faltan celdas");
+			}
+			auto x = (*cellData)["x"].value<int>();
+			auto y = (*cellData)["y"].value<int>();
+			auto offsetX = (*cellData)["offset_x"].value<int>();
+			auto offsetY = (*cellData)["offset_y"].value<int>();
+			auto cellWidth = (*cellData)["width"].value<int>();
+			auto cellHeight = (*cellData)["height"].value<int>();
+			auto ownerId = (*cellData)["owner_id"].value<int>();
+			auto ownerStr =
+				(*cellData)["owner"].value<std::string>();
+			auto entityType =
+				(*cellData)["entity_type"].value<std::string>();
+			auto npcNameStr =
+				(*cellData)["npc_name"].value<std::string>();
+			auto isMain = (*cellData)["is_main"].value<bool>();
+			auto properties = propertiesFromToml(*cellData);
+			// DESPUES COMPLETAR VALIDACIÓN
+			// if (!x || !y || !offsetX || !offsetY ||
+			//!cellWidth || !cellHeight || !ownerId ||
+			//!ownerStr || !entityType || !npcNameStr ||
+			//!isMain) {
+			if (!x || !y || !entityType || !isMain) {
+				throw std::runtime_error(
+					"Datos de celda incompletos");
+			}
+			if (!offsetX || !offsetY || !cellWidth || !cellHeight ||
+			    *offsetX < 0 || *offsetY < 0 || *cellWidth <= 0 ||
+			    *cellHeight <= 0 || *cellWidth > TILE_SIZE ||
+			    *cellHeight > TILE_SIZE) {
+				throw std::runtime_error(
+					"Dimensiones u offsets de entity_cell inválidos");
+			}
+			if (*offsetX < 0 || *offsetY < 0 || *cellWidth <= 0 ||
+			    *cellHeight <= 0 || *cellWidth > TILE_SIZE ||
+			    *cellHeight > TILE_SIZE) {
+				throw std::runtime_error(
+					"Dimensiones u offsets de celda inválidos");
+			}
+			if (*ownerId < 0) {
+				throw std::runtime_error(
+					"ID de propietario inválido");
+			}
+			CellOwner owner = stringToCellOwner(*ownerStr);
+			EntityType type = stringToEntityType(*entityType);
+			NPCName npcName = stringToNPCName(*npcNameStr);
+			int ownerX;
+			int ownerY;
+			if (owner == CellOwner::Entity) {
+				if (static_cast<std::size_t>(*ownerId) >=
+				    map.getEntities().size()) {
+					throw std::runtime_error(
+						"ID de entidad inválido");
+				}
+				const MapEntity &entity =
+					map.getEntities()[*ownerId];
+				if (type != entity.type ||
+				    npcName != NPCName::NONE) {
+					throw std::runtime_error(
+						"Los datos de la entidad no coinciden");
+				}
+				ownerX = entity.x;
+				ownerY = entity.y;
+			} else if (owner == CellOwner::NPC) {
+				if (static_cast<std::size_t>(*ownerId) >=
+				    map.getNPCs().size()) {
+					throw std::runtime_error(
+						"ID de NPC inválido");
+				}
+				const NPC &npc = map.getNPCs()[*ownerId];
+				if (npcName != npc.name ||
+				    type != EntityType::Generic) {
+					throw std::runtime_error(
+						"Los datos del NPC no coinciden");
+				}
+				ownerX = npc.x;
+				ownerY = npc.y;
+			} else {
+				throw std::runtime_error(
+					"Tipo de propietario desconocido");
+			}
+			const int expectedX = ownerX + *offsetX / TILE_SIZE;
+			const int expectedY = ownerY + *offsetY / TILE_SIZE;
+			if (*x != expectedX || *y != expectedY) {
+				throw std::runtime_error(
+					"Las coordenadas de la celda no coinciden con sus offsets");
+			}
+			Cell cell{};
+			cell.x = *x;
+			cell.y = *y;
+			cell.offsetX = *offsetX;
+			cell.offsetY = *offsetY;
+			cell.width = *cellWidth;
+			cell.height = *cellHeight;
+			cell.owner = owner;
+			cell.ownerId = *ownerId;
+			cell.entityType = type;
+			cell.isMain = *isMain;
+			cell.properties = properties;
+			map.addCell(cell);
 		}
 	}
 	auto portals = data["portals"].as_array();
@@ -729,7 +790,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			SpawnType spawnType = stringToSpawnType(*type);
 			SpawnZone zone{ spawnType, *x, *y, *spawnWidth,
 					*spawnHeight };
-			map.addSpawnZone(zone);
+			map.addSpawnZone(zone, false);
 		}
 	}
 }
@@ -776,7 +837,7 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 	}
 }
 
-World WorldSerializer::load(const SpriteSheet &sheet, const std::string &path)
+World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 {
 	toml::table root;
 	try {

@@ -137,9 +137,9 @@ bool Map::removeEntity(int x, int y)
 	return true;
 }
 
-void Map::addEntityCell(const EntityCell &cell)
+void Map::addCell(const Cell &cell)
 {
-	entityCells.push_back(cell);
+	cells.push_back(cell);
 }
 
 bool Map::hasPortalAt(int x, int y) const
@@ -172,7 +172,7 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
-void Map::addSpawnZone(const SpawnZone &zone)
+void Map::addSpawnZone(const SpawnZone &zone, bool updateTileProperties)
 {
 	if (zone.width <= 0 || zone.height <= 0 || zone.x < 0 || zone.y < 0 ||
 	    zone.x > width - zone.width || zone.y > height - zone.height) {
@@ -180,6 +180,18 @@ void Map::addSpawnZone(const SpawnZone &zone)
 			"La zona de spawneo excede los límites del mapa");
 	}
 	spawnZones.push_back(zone);
+	if (!updateTileProperties) {
+		return;
+	}
+	for (int y = 0; y < zone.height; y++) {
+		for (int x = 0; x < zone.width; x++) {
+			Tile tile = getTile(zone.x + x, zone.y + y);
+			tile.properties.mineral_zone =
+				(zone.spawnType == SpawnType::MINERALS);
+			tile.properties.spawn_zone = true;
+			setTile(zone.x + x, zone.y + y, tile);
+		}
+	}
 }
 
 bool Map::isNPCInMap(NPCName name) const
@@ -226,9 +238,9 @@ const std::vector<MapEntity> &Map::getEntities() const
 	return entities;
 }
 
-const std::vector<EntityCell> &Map::getEntityCells() const
+const std::vector<Cell> &Map::getCells() const
 {
-	return entityCells;
+	return cells;
 }
 
 int Map::getCabinCount() const
@@ -293,7 +305,7 @@ void Map::clearWalls()
 	walls.clear();
 }
 
-void Map::clearEntityCells()
+void Map::clearCells()
 {
-	entityCells.clear();
+	cells.clear();
 }

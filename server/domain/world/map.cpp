@@ -28,7 +28,7 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 				       static_cast<std::size_t>(height);
 	tiles_.resize(tile_count);
 	overlays_.resize(tile_count);
-	tile_blocks_.resize(tile_count);
+	blocked_cells_.resize(tile_count);
 }
 
 core::MapId Map::get_id() const noexcept
@@ -86,15 +86,9 @@ bool Map::is_walkable(const math::Coordinate c) const noexcept
 		return false;
 	}
 
-	// Tiles y overlays pueden declarar áreas de colisión que cubren celdas
-	// distintas a su posición (por ejemplo, un sprite de varios tiles).
-	if (tile_blocks_[index(c)].tiles > 0) {
-		return false;
-	}
-
-	// El portal puede compartir coordenada con un elemento colisionable,
-	// pero debe seguir siendo transitable para permitir la entrada.
-	return portal_at(c).has_value() || tile_blocks_[index(c)].elements == 0;
+	// El portal puede compartir coordenada con una celda ocupada pero
+	// debe seguir siendo transitable para permitir la entrada.
+	return portal_at(c).has_value() || blocked_cells_[index(c)] == 0;
 }
 
 bool Map::can_till(const math::Coordinate c) const noexcept
@@ -328,9 +322,7 @@ void Map::set_tile(const math::Coordinate c, const Tile t)
 		return;
 	}
 
-	adjust_tile_collision(c, tiles_[index(c)], -1);
 	tiles_[index(c)] = t;
-	adjust_tile_collision(c, tiles_[index(c)], 1);
 }
 
 void Map::set_overlay(const math::Coordinate c, const Tile t)
@@ -339,12 +331,7 @@ void Map::set_overlay(const math::Coordinate c, const Tile t)
 		return;
 	}
 
-	const std::optional<Tile> &current = overlays_[index(c)];
-	if (current.has_value()) {
-		adjust_tile_collision(c, *current, -1);
-	}
 	overlays_[index(c)] = t;
-	adjust_tile_collision(c, t, 1);
 }
 
 bool Map::has_overlay(const math::Coordinate c) const noexcept
@@ -362,7 +349,6 @@ const Tile *Map::get_overlay_at(const math::Coordinate c) const noexcept
 
 void Map::add_element(MapElement element)
 {
-	adjust_element_collision(element, 1);
 	elements_.push_back(std::move(element));
 }
 
@@ -371,13 +357,36 @@ const std::vector<MapElement> &Map::get_elements() const noexcept
 	return elements_;
 }
 
+void Map::add_cell(const MapCell &cell)
+{
+	if (!in_bounds(cell.position)) {
+		return;
+	}
+
+	Tile &tile = tiles_[index(cell.position)];
+	const TileProperties &properties = cell.properties;
+	tile.properties.tillable =
+		tile.properties.tillable && properties.tillable;
+	tile.properties.plantable =
+		tile.properties.plantable && properties.plantable;
+	tile.properties.interactable =
+		tile.properties.interactable || properties.interactable;
+	tile.properties.spawn_zone =
+		tile.properties.spawn_zone || properties.spawn_zone;
+	tile.properties.mineral_zone =
+		tile.properties.mineral_zone || properties.mineral_zone;
+
+	if (!properties.walkable) {
+		++blocked_cells_[index(cell.position)];
+	}
+}
+
 bool Map::is_blocked(const math::Coordinate c) const noexcept
 {
 	if (!in_bounds(c)) {
 		return false;
 	}
-	const TileBlockCounts &blocks = tile_blocks_[index(c)];
-	return blocks.tiles > 0 || blocks.elements > 0;
+	return blocked_cells_[index(c)] > 0;
 }
 
 int Map::get_cabin_count() const noexcept
@@ -401,8 +410,7 @@ Map::portal_at(const math::Coordinate c) const noexcept
 {
 	for (const MapElement &element : elements_) {
 		if (element.type == MapElementType::Portal &&
-		    element.tile.collision.covers(element.position, c) &&
-		    element.target.has_value()) {
+		    element.position == c && element.target.has_value()) {
 			return element.target;
 		}
 	}
@@ -497,64 +505,6 @@ std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
 		}
 	}
 	return std::nullopt;
-}
-
-void Map::adjust_tile_collision(const math::Coordinate origin, const Tile &tile,
-				const int delta) noexcept
-{
-	if (!tile.collision.solid) {
-		return;
-	}
-
-	const int left = std::max(0, origin.x + tile.collision.offset_x);
-	const int top = std::max(0, origin.y + tile.collision.offset_y);
-	const int right = std::min(width_, origin.x + tile.collision.offset_x +
-						   tile.collision.footprint_w);
-	const int bottom =
-		std::min(height_, origin.y + tile.collision.offset_y +
-					  tile.collision.footprint_h);
-
-	for (int y = top; y < bottom; ++y) {
-		for (int x = left; x < right; ++x) {
-			std::uint16_t &blocked =
-				tile_blocks_[index({ x, y })].tiles;
-			if (delta > 0) {
-				++blocked;
-			} else if (blocked > 0) {
-				--blocked;
-			}
-		}
-	}
-}
-
-void Map::adjust_element_collision(const MapElement &element,
-				   const int delta) noexcept
-{
-	if (!element.collidable) {
-		return;
-	}
-
-	const TileCollision &collision = element.tile.collision;
-	const int left = std::max(0, element.position.x + collision.offset_x);
-	const int top = std::max(0, element.position.y + collision.offset_y);
-	const int right =
-		std::min(width_, element.position.x + collision.offset_x +
-					 collision.footprint_w);
-	const int bottom =
-		std::min(height_, element.position.y + collision.offset_y +
-					  collision.footprint_h);
-
-	for (int y = top; y < bottom; ++y) {
-		for (int x = left; x < right; ++x) {
-			std::uint16_t &blocked =
-				tile_blocks_[index({ x, y })].elements;
-			if (delta > 0) {
-				++blocked;
-			} else if (blocked > 0) {
-				--blocked;
-			}
-		}
-	}
 }
 
 std::size_t Map::index(const math::Coordinate c) const noexcept

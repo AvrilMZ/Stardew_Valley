@@ -193,10 +193,8 @@ bool InteractionHandlers::try_use_community_center(
 		}
 
 		const bool clicked_on_element =
-			element.tile.collision.covers(element.position,
-						      clicked_coordinate) ||
 			element.position.distance_to(clicked_coordinate) <=
-				CLICK_RADIUS;
+			CLICK_RADIUS;
 		if (!clicked_on_element) {
 			continue;
 		}

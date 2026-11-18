@@ -96,16 +96,20 @@ class TomlWorldLoader final {
 			 const std::string &path, std::string_view context,
 			 int fallback) const;
 
-	bool require_bool(const toml::table &table, std::string_view key,
-			  const std::string &path,
-			  std::string_view context) const;
+	bool optional_bool(const toml::table &table, std::string_view key,
+			   const std::string &path, std::string_view context,
+			   bool fallback) const;
 
-	domain::world::TileCollision
-	parse_collision(const toml::table &table, const std::string &path,
-			std::string_view context) const;
+	TileProperties parse_properties(const toml::table &table,
+					const std::string &path,
+					std::string_view context) const;
 
 	ParsedTile parse_tile(const toml::table &table, const std::string &path,
 			      std::string_view context) const;
+
+	void parse_cells(const toml::table &table, const std::string &path,
+			 std::string_view context,
+			 domain::world::Map &map) const;
 
 	[[nodiscard]] math::Coordinate
 	require_coordinate(const toml::table &table, const std::string &path,

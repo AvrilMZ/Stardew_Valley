@@ -24,10 +24,18 @@ class Parser {
 
 	std::shared_ptr<ClientMsg>
 	parse_catalog(const std::vector<std::string> &tokens) const;
+
 	std::shared_ptr<ClientMsg>
 	parse_buy(const std::vector<std::string> &tokens) const;
+
 	std::shared_ptr<ClientMsg>
 	parse_sell(const std::vector<std::string> &tokens) const;
+
+	std::shared_ptr<ClientMsg>
+	parse_gold(const std::vector<std::string> &tokens) const;
+
+	std::shared_ptr<ClientMsg>
+	parse_bundle(const std::vector<std::string> &tokens) const;
 
 	std::shared_ptr<ClientMsg> parse_private(const std::string &line) const;
 	std::shared_ptr<ClientMsg> parse_public(const std::string &line) const;

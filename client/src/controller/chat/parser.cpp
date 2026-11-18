@@ -5,12 +5,15 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "common/quality.h"
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
 #include "common/protocol/client/message/msg_market_buy.h"
 #include "common/protocol/client/message/msg_market_sell.h"
 #include "common/protocol/client/message/msg_market_stock.h"
-#include "common/quality.h"
+#include "common/protocol/client/message/cheats/msg_cheat.h"
+#include "common/protocol/client/message/cheats/msg_cheat_amount.h"
+#include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
 
 using ClientMsg = ClientProtocol::ClientMsg;
 
@@ -19,6 +22,10 @@ using Protocol::Client::Message::ChatPrivate;
 using Protocol::Client::Message::ChatPublic;
 using Protocol::Client::Message::Sell;
 using Protocol::Client::Message::Stock;
+using Protocol::Client::Message::Opcode;
+using Protocol::Client::Message::Cheats::Cheat;
+using Protocol::Client::Message::Cheats::CheatAmount;
+using Protocol::Client::Message::Cheats::CompleteBundle;
 
 namespace ChatCommands
 {
@@ -28,12 +35,25 @@ inline const std::string CATALOG = "/consultar_catalogo";
 inline const std::string BUY = "/comprar";
 inline const std::string SELL = "/vender";
 
+// Cheats
+inline const std::string CHEAT_HEALTH = "/vida";
+inline const std::string CHEAT_ENERGY = "/energia";
+inline const std::string CHEAT_GOLD = "/oro";
+inline const std::string CHEAT_COMPLETE_BUNDLE = "/bundle";
+inline const std::string CHEAT_COMPLETE_ALL_BUNDLES = "/bundles";
+inline const std::string CHEAT_NEXT_DUNGEON_LEVEL = "/mazmorra";
+inline const std::string CHEAT_CARE_ALL_CROPS = "/cultivos";
+inline const std::string CHEAT_ADVANCE_DAY = "/dia";
+
 inline constexpr std::size_t CATALOG_ARITY = 1;
 inline constexpr std::size_t TRADE_ARITY = 3;
+inline constexpr std::size_t CHEAT_ARITY = 1;
+inline constexpr std::size_t CHEAT_WITH_ARG_ARITY = 2;
 
 inline constexpr std::size_t COMMAND_TOKEN = 0;
 inline constexpr std::size_t ITEM_TOKEN = 1;
 inline constexpr std::size_t QUANTITY_TOKEN = 2;
+inline constexpr std::size_t CHEAT_ARG_TOKEN = 1;
 
 inline constexpr Quality SELL_QUALITY = Quality::BASE;
 } // namespace ChatCommands
@@ -41,6 +61,7 @@ inline constexpr Quality SELL_QUALITY = Quality::BASE;
 using ChatCommands::COMMAND_TOKEN;
 using ChatCommands::ITEM_TOKEN;
 using ChatCommands::QUANTITY_TOKEN;
+using ChatCommands::CHEAT_ARG_TOKEN;
 
 Parser::Parser()
 	: COMMANDS({
@@ -56,11 +77,66 @@ Parser::Parser()
 		    [this](const std::vector<std::string> &tokens) {
 			    return parse_sell(tokens);
 		    } },
+		  // Cheats with args
+		  { ChatCommands::CHEAT_GOLD,
+		    [this](const std::vector<std::string> &tokens) {
+			    return parse_gold(tokens);
+		    } },
+		  { ChatCommands::CHEAT_COMPLETE_BUNDLE,
+		    [this](const std::vector<std::string> &tokens) {
+			    return parse_bundle(tokens);
+		    } },
+		  // Cheats without args
+		  { ChatCommands::CHEAT_HEALTH,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_HEALTH);
+		    } },
+		  { ChatCommands::CHEAT_ENERGY,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_ENERGY);
+		    } },
+		  { ChatCommands::CHEAT_COMPLETE_ALL_BUNDLES,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_COMPLETE_ALL_BUNDLES);
+		    } },
+		  { ChatCommands::CHEAT_NEXT_DUNGEON_LEVEL,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_NEXT_DUNGEON_LEVEL);
+		    } },
+		  { ChatCommands::CHEAT_CARE_ALL_CROPS,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_CARE_ALL_CROPS);
+		    } },
+		  { ChatCommands::CHEAT_ADVANCE_DAY,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_ADVANCE_DAY);
+		    } },
 	  })
 	, ARITY({
 		  { ChatCommands::CATALOG, ChatCommands::CATALOG_ARITY },
 		  { ChatCommands::BUY, ChatCommands::TRADE_ARITY },
 		  { ChatCommands::SELL, ChatCommands::TRADE_ARITY },
+		  // Cheats
+		  { ChatCommands::CHEAT_HEALTH, ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_ENERGY, ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_GOLD,
+		    ChatCommands::CHEAT_WITH_ARG_ARITY },
+		  { ChatCommands::CHEAT_COMPLETE_BUNDLE,
+		    ChatCommands::CHEAT_WITH_ARG_ARITY },
+		  { ChatCommands::CHEAT_COMPLETE_ALL_BUNDLES,
+		    ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_NEXT_DUNGEON_LEVEL,
+		    ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_CARE_ALL_CROPS,
+		    ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_ADVANCE_DAY,
+		    ChatCommands::CHEAT_ARITY },
 	  })
 {
 }
@@ -125,6 +201,24 @@ Parser::parse_sell(const std::vector<std::string> &tokens) const
 	return std::make_shared<Sell>(tokens[ITEM_TOKEN],
 				      quantity_of(tokens[QUANTITY_TOKEN]),
 				      ChatCommands::SELL_QUALITY);
+}
+
+std::shared_ptr<ClientMsg>
+Parser::parse_gold(const std::vector<std::string> &tokens) const
+{
+	const std::string &text = tokens[CHEAT_ARG_TOKEN];
+	std::istringstream ss(text);
+	int32_t amount = 0;
+	if (!(ss >> amount) || !ss.eof() || amount == 0) {
+		throw std::invalid_argument("Cantidad inválida: " + text);
+	}
+	return std::make_shared<CheatAmount>(Opcode::CHEAT_GOLD, amount);
+}
+
+std::shared_ptr<ClientMsg>
+Parser::parse_bundle(const std::vector<std::string> &tokens) const
+{
+	return std::make_shared<CompleteBundle>(tokens[CHEAT_ARG_TOKEN]);
 }
 
 std::shared_ptr<ClientMsg> Parser::parse_private(const std::string &line) const

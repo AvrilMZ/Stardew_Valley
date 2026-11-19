@@ -19,7 +19,7 @@ enum class MapSheet : uint8_t {
 	GRASS,
 	DUNGEON,
 	FARMHOUSE,
-	LAST = DUNGEON,
+	LAST = FARMHOUSE,
 };
 
 #endif // __MAP_SHEET_H__

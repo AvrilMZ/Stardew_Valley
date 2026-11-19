@@ -16,9 +16,9 @@ std::size_t Inventory::get_selected() const
 }
 
 void Inventory::set_slot(std::size_t index, const std::string &item_id,
-			 uint16_t quantity)
+			 uint16_t quantity, Quality quality)
 {
-	slots.at(index) = { item_id, quantity };
+	slots.at(index) = { item_id, quantity, quality };
 }
 
 void Inventory::select(std::size_t index)

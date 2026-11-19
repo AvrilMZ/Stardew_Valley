@@ -49,6 +49,13 @@ void PlayersState::remove_missing(const std::vector<uint16_t> &present)
 	}
 }
 
+void PlayersState::start_local_tool_use(ToolAction action)
+{
+	auto it = players.find(local_id);
+	if (it != players.end())
+		it->second.start_tool_use(action);
+}
+
 const std::unordered_map<uint16_t, Player> &PlayersState::get_all() const
 {
 	return players;

@@ -6,12 +6,15 @@
 #include <cstdint>
 #include <string>
 
+#include "common/quality.h"
+
 inline constexpr std::size_t INVENTORY_SLOTS = 9;
 
 // One slot of the inventory
 struct InventorySlot {
 	std::string item_id;
 	uint16_t quantity = 0;
+	Quality quality = Quality::BASE;
 
 	bool empty() const
 	{
@@ -19,7 +22,7 @@ struct InventorySlot {
 	}
 };
 
-// The player's inventory (the 9 slots) and the selected slot.
+// The player's inventory (9 slots) and the selected slot.
 class Inventory {
     private:
 	std::array<InventorySlot, INVENTORY_SLOTS> slots;
@@ -33,7 +36,7 @@ class Inventory {
 	std::size_t get_selected() const;
 
 	void set_slot(std::size_t index, const std::string &item_id,
-		      uint16_t quantity);
+		      uint16_t quantity, Quality quality);
 	void select(std::size_t index);
 };
 

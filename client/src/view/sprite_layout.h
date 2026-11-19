@@ -25,6 +25,15 @@ inline SDL2pp::Rect tile_src(int col, int row)
 	return SDL2pp::Rect(col * TILE_PX, row * TILE_PX, TILE_PX, TILE_PX);
 }
 
+// Frame `index` of a horizontal strip whose cells are `cell_w` wide.
+// `frame` is the part of each cell that is drawn.
+inline SDL2pp::Rect strip_frame(int index, int cell_w,
+				const SpriteSizes::SheetRect &frame)
+{
+	return SDL2pp::Rect(index * cell_w + frame.x, frame.y, frame.w,
+			    frame.h);
+}
+
 inline int units_to_px(int units)
 {
 	return units * PX_PER_TILE / UNITS_PER_TILE;

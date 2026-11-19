@@ -74,11 +74,6 @@ public:
     CharacterAppearance getCharacterAppearance() const;
 
     /*
-    * Obtiene la apariencia seleccionada
-    */
-	Customization::Appearance getCustomization() const;
-
-    /*
     * Seteamos la apariencia
     */
     void setCustomization(const Customization::Appearance &appearance);

@@ -19,7 +19,7 @@ constexpr std::string_view HOE_TOOL_KIND = "hoe";
 constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
 // TODO: Unificar con INTERACTION_RADIUS
-constexpr double MAX_FARM_ACTION_DISTANCE = 2.5;
+constexpr double MAX_FARM_ACTION_DISTANCE = 1.5;
 
 FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,

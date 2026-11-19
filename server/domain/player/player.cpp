@@ -67,12 +67,12 @@ math::Coordinate Player::get_units() const noexcept
 void Player::set_units(const math::Coordinate units) noexcept
 {
 	units_ = units;
-	// El tile cambia recién cuando el jugador llega por completo al
-	// siguiente, igual que cuando se movía de a un tile.
-	if (units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0) {
-		pos_.coordinate = math::Coordinate{ units.x / UNITS_PER_TILE,
-						    units.y / UNITS_PER_TILE };
-	}
+	// El tile es el que el jugador ocupa en su mayor parte, aunque esté
+	// detenido entre dos tiles.
+	pos_.coordinate = math::Coordinate{
+		(units.x + UNITS_PER_TILE / 2) / UNITS_PER_TILE,
+		(units.y + UNITS_PER_TILE / 2) / UNITS_PER_TILE
+	};
 }
 
 const MovementState &Player::get_movement() const noexcept

@@ -4,7 +4,7 @@
 #include <optional>
 #include <sstream>
 
-#include "common/protocol/client/message/msg_interact.h"
+#include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "server/domain/player/player.h"
 
@@ -25,7 +25,7 @@ void InteractionHandlers::handle_interact(
 	const application::ClientRequest &request)
 {
 	const auto *interact =
-		dynamic_cast<const Protocol::Client::Message::Interact *>(
+		dynamic_cast<const Protocol::Client::Message::TileAction *>(
 			request.msg.get());
 	if (interact == nullptr) {
 		return;

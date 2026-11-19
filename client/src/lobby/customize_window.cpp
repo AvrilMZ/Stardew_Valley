@@ -3,79 +3,16 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
+#include <QMessageBox>
+#include <QDialogButtonBox>
+#include <QLineEdit>
 
 CustomizeWindow::CustomizeWindow(QWidget *parent)
 	: QWidget(parent)
-	, appearance(options.getAppearance())
+	, appearance(options.getCharacterAppearance())
 	, renderer(options)
 {
 	setupWindow();
-}
-
-void CustomizeWindow::stylizeButton(QPushButton *button)
-{
-	// clang-format off
-    QString buttonStyle =(R"(
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px;
-            font-weight: bold;
-        }
-
-        QPushButton:hover {
-            background-color: #A8733D;
-            border: 2px solid #FFE09A;
-        }
-
-        QPushButton:pressed {
-            background-color: #65401F;
-        }
-    )");
-    // clang-format on
-    button->setStyleSheet(buttonStyle);
-}
-
-void CustomizeWindow::stylizeComboBox(QComboBox *comboBox)
-{
-	// clang-format off
-    QString comboStyle = R"(
-        QComboBox {
-            background-color: #FFF4D6;
-            color: #65401F;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px;
-            font-size: 14px;
-            min-width: 130px;
-        }
-
-        QComboBox:hover {
-            border: 2px solid #FFE09A;
-            background-color: #FFFFFF;
-        }
-
-        QComboBox:focus {
-            border: 2px solid #8B5A2B;
-        }
-
-        QComboBox::drop-down {
-            border: none;
-            width: 25px;
-        }
-        QComboBox QAbstractItemView {
-            background-color: #FFF4D6;
-            color: #65401F;
-            selection-background-color: #D6A65C;
-            selection-color: #FFFFFF;
-            border: 2px solid #D6A65C;
-            outline: none;
-        }
-    )";
-    // clang-format on
-    comboBox->setStyleSheet(comboStyle);
 }
 
 void CustomizeWindow::setupWindow()
@@ -110,8 +47,8 @@ void CustomizeWindow::setupWindow()
 	QHBoxLayout *buttons = new QHBoxLayout();
 	buttons->addWidget(saveButton);
 	buttons->addWidget(backButton);
-	stylizeButton(saveButton);
-	stylizeButton(backButton);
+	Style::stylizeButton(saveButton);
+	Style::stylizeButton(backButton);
 
 	QHBoxLayout *content = new QHBoxLayout();
 	content->addWidget(characterPreview, 0, Qt::AlignVCenter);
@@ -144,8 +81,38 @@ void CustomizeWindow::updatePreview()
 
 void CustomizeWindow::saveCustomization()
 {
-	emit appearanceSaved(appearance);
-	emit backRequested();
+	QDialog dialog(this);
+	dialog.setWindowTitle("Nombre del personaje");
+	dialog.setFixedSize(350, 180);
+	QLabel *label = new QLabel("Ingresá el nombre de tu personaje:");
+	QLineEdit *nameInput = new QLineEdit();
+	nameInput->setPlaceholderText("Nombre del personaje...");
+	QDialogButtonBox *buttons = new QDialogButtonBox(
+		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+	QVBoxLayout *layout = new QVBoxLayout(&dialog);
+	layout->addWidget(label);
+	layout->addWidget(nameInput);
+	layout->addWidget(buttons);
+	connect(buttons, &QDialogButtonBox::accepted, &dialog,
+		&QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dialog,
+		&QDialog::reject);
+	Style::stylizeDialog(dialog);
+
+	while (true) {
+		if (dialog.exec() != QDialog::Accepted) {
+			return;
+		}
+		QString characterName = nameInput->text().trimmed();
+		if (characterName.isEmpty()) {
+			QMessageBox::warning(
+				&dialog, "Nombre inválido",
+				"Debés ingresar un nombre para tu personaje.");
+			continue;
+		}
+		emit appearanceSaved(characterName, getCustomization());
+		return;
+	}
 }
 
 void CustomizeWindow::addOptions(QComboBox *comboBox, QString name,
@@ -165,7 +132,7 @@ void CustomizeWindow::setupCustomizationControls()
 	pantsCombo = new QComboBox();
 	hatCombo = new QComboBox();
 	accessoriesCombo = new QComboBox();
-	hairColorButton = new QPushButton("Elegir color");
+	hairColorButton = new QPushButton("Elegir color de pelo");
 
 	auto hairSprites = options.getSprites(HAIR);
 	auto shirtSprites = options.getSprites(SHIRTS);
@@ -188,34 +155,38 @@ void CustomizeWindow::setupCustomizationControls()
 	form->addRow("Accesorios:", accessoriesCombo);
 	form->addRow("Color del pelo:", hairColorButton);
 
-	stylizeComboBox(hairCombo);
-	stylizeComboBox(shirtCombo);
-	stylizeComboBox(pantsCombo);
-	stylizeComboBox(hatCombo);
-	stylizeComboBox(accessoriesCombo);
-	stylizeButton(hairColorButton);
+	Style::stylizeComboBox(hairCombo);
+	Style::stylizeComboBox(shirtCombo);
+	Style::stylizeComboBox(pantsCombo);
+	Style::stylizeComboBox(hatCombo);
+	Style::stylizeComboBox(accessoriesCombo);
+	Style::stylizeButton(hairColorButton);
 
 	connect(hairCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(HAIR, appearance.hair, index);
+			changeAttribute(HAIR, appearance.hair, index,
+					appearance.hairIndex);
 		});
 	connect(shirtCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(SHIRTS, appearance.shirt, index);
+			changeAttribute(SHIRTS, appearance.shirt, index,
+					appearance.shirtIndex);
 		});
 	connect(pantsCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {
-			changeAttribute(PANTS, appearance.pants, index);
+			changeAttribute(PANTS, appearance.pants, index,
+					appearance.pantsIndex);
 		});
 	connect(hatCombo, qOverload<int>(&QComboBox::currentIndexChanged), this,
 		[this](int index) {
-			changeAttribute(HATS, appearance.hats, index, true);
+			changeAttribute(HATS, appearance.hats, index,
+					appearance.hatIndex, true);
 		});
 	connect(accessoriesCombo,
 		qOverload<int>(&QComboBox::currentIndexChanged), this,
 		[this](int index) {
 			changeAttribute(ACCESSORIES, appearance.accessories,
-					index, true);
+					index, appearance.accessoryIndex, true);
 		});
 	connect(hairColorButton, &QPushButton::clicked, this, [this]() {
 		QColor color = QColorDialog::getColor(
@@ -227,10 +198,12 @@ void CustomizeWindow::setupCustomizationControls()
 }
 
 void CustomizeWindow::changeAttribute(CustomType type, QRect &attribute,
-				      int index, bool allowNone)
+				      int index, int &selectedIndex,
+				      bool allowNone)
 {
 	if (allowNone && index == 0) {
 		attribute = QRect();
+		selectedIndex = -1;
 		updatePreview();
 		return;
 	}
@@ -244,6 +217,7 @@ void CustomizeWindow::changeAttribute(CustomType type, QRect &attribute,
 		return;
 	}
 	attribute = sprites[spriteIndex].sourceRect;
+	selectedIndex = spriteIndex;
 	updatePreview();
 }
 
@@ -256,7 +230,27 @@ void CustomizeWindow::changeHairColor(const QColor &color)
 	updatePreview();
 }
 
-Appearance CustomizeWindow::getSelectedAppearance() const
+Customization::Appearance CustomizeWindow::getCustomization() const
 {
-	return options.toAppearance(appearance);
+	Customization::Accessory accessory;
+	if (appearance.accessoryIndex == -1) {
+		accessory = Customization::Accessory::NONE;
+	} else {
+		accessory = static_cast<Customization::Accessory>(
+			appearance.accessoryIndex + 1);
+	}
+	Customization::Hat hat;
+	if (appearance.hatIndex == -1) {
+		hat = Customization::Hat::NONE;
+	} else {
+		hat = static_cast<Customization::Hat>(appearance.hatIndex + 1);
+	}
+	return { static_cast<Customization::Hair>(appearance.hairIndex),
+		 static_cast<Customization::Shirt>(appearance.shirtIndex),
+		 static_cast<Customization::Pants>(appearance.pantsIndex),
+		 accessory,
+		 hat,
+		 { static_cast<uint8_t>(appearance.hairColor.red()),
+		   static_cast<uint8_t>(appearance.hairColor.green()),
+		   static_cast<uint8_t>(appearance.hairColor.blue()) } };
 }

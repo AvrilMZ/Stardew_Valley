@@ -60,11 +60,10 @@ void ChatHandlers::handle_private_message(
 			return;
 		}
 	}
-	clients_monitor.send_to(
-		request.player_id,
-		std::make_shared<ChatUpdate>("Sistema",
-					     "No hay ningún jugador llamado " +
-						     chat->get_target()));
+	clients_monitor.send_to(request.player_id,
+				std::make_shared<ChatUpdate>(
+					"System", "There is no player named " +
+							  chat->get_target()));
 }
 
 void ChatHandlers::handle_public_message(

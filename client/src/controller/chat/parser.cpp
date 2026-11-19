@@ -31,19 +31,19 @@ namespace ChatCommands
 {
 inline const std::string PREFIX = "/";
 inline const std::string PRIVATE_PREFIX = "@";
-inline const std::string CATALOG = "/consultar_catalogo";
-inline const std::string BUY = "/comprar";
-inline const std::string SELL = "/vender";
+inline const std::string CATALOG = "/catalog";
+inline const std::string BUY = "/buy";
+inline const std::string SELL = "/sell";
 
 // Cheats
-inline const std::string CHEAT_HEALTH = "/vida";
-inline const std::string CHEAT_ENERGY = "/energia";
-inline const std::string CHEAT_GOLD = "/oro";
+inline const std::string CHEAT_HEALTH = "/health";
+inline const std::string CHEAT_ENERGY = "/energy";
+inline const std::string CHEAT_GOLD = "/gold";
 inline const std::string CHEAT_COMPLETE_BUNDLE = "/bundle";
 inline const std::string CHEAT_COMPLETE_ALL_BUNDLES = "/bundles";
-inline const std::string CHEAT_NEXT_DUNGEON_LEVEL = "/mazmorra";
-inline const std::string CHEAT_CARE_ALL_CROPS = "/cultivos";
-inline const std::string CHEAT_ADVANCE_DAY = "/dia";
+inline const std::string CHEAT_NEXT_DUNGEON_LEVEL = "/dungeon";
+inline const std::string CHEAT_CARE_ALL_CROPS = "/crops";
+inline const std::string CHEAT_ADVANCE_DAY = "/day";
 
 inline constexpr std::size_t CATALOG_ARITY = 1;
 inline constexpr std::size_t TRADE_ARITY = 3;
@@ -158,11 +158,11 @@ void Parser::validate_arity(const std::vector<std::string> &tokens) const
 {
 	auto it = ARITY.find(tokens[COMMAND_TOKEN]);
 	if (it == ARITY.end()) {
-		throw std::invalid_argument("Comando desconocido: " +
+		throw std::invalid_argument("Unknown command: " +
 					    tokens[COMMAND_TOKEN]);
 	}
 	if (tokens.size() != it->second) {
-		throw std::invalid_argument("Cantidad de argumentos inválida");
+		throw std::invalid_argument("Invalid number of arguments");
 	}
 }
 
@@ -171,7 +171,7 @@ uint16_t Parser::quantity_of(const std::string &text) const
 	std::size_t read = 0;
 	int quantity = std::stoi(text, &read);
 	if (read != text.size() || quantity <= 0) {
-		throw std::invalid_argument("Cantidad inválida: " + text);
+		throw std::invalid_argument("Invalid amount: " + text);
 	}
 	return static_cast<uint16_t>(quantity);
 }
@@ -210,7 +210,7 @@ Parser::parse_gold(const std::vector<std::string> &tokens) const
 	std::istringstream ss(text);
 	int32_t amount = 0;
 	if (!(ss >> amount) || !ss.eof() || amount == 0) {
-		throw std::invalid_argument("Cantidad inválida: " + text);
+		throw std::invalid_argument("Invalid amount: " + text);
 	}
 	return std::make_shared<CheatAmount>(Opcode::CHEAT_GOLD, amount);
 }
@@ -232,7 +232,7 @@ std::shared_ptr<ClientMsg> Parser::parse_private(const std::string &line) const
 	std::string text;
 	std::getline(ss >> std::ws, text);
 	if (target.empty() || text.empty())
-		throw std::invalid_argument("Sintáxis inválida");
+		throw std::invalid_argument("Invalid syntax");
 	return std::make_shared<ChatPrivate>(target, text);
 }
 

@@ -23,17 +23,17 @@ namespace
  * con la cantidad y el total del TradeResult.
  */
 const std::unordered_map<TradeStatus, std::string> TRADE_STATUS_TEXT = {
-	{ TradeStatus::INVALID_QUANTITY, "La cantidad debe ser mayor a 0." },
-	{ TradeStatus::TOO_FAR, "Estás muy lejos para comerciar conmigo." },
-	{ TradeStatus::UNKNOWN_ITEM, "No conozco ese producto." },
-	{ TradeStatus::NOT_SOLD, "Hoy no vendo eso." },
-	{ TradeStatus::NOT_BOUGHT, "No compro eso." },
-	{ TradeStatus::NOT_ENOUGH_GOLD, "No te alcanza el oro." },
-	{ TradeStatus::INVENTORY_FULL, "No tenés lugar en el inventario." },
-	{ TradeStatus::NOT_ENOUGH_ITEMS, "No tenés esa cantidad para vender." },
-	{ TradeStatus::NOT_SELLABLE, "Eso no se puede vender." },
-	{ TradeStatus::NOT_IN_INVENTORY, "Eso no está en tu inventario." },
-	{ TradeStatus::ERROR, "No se pudo completar la operación." },
+	{ TradeStatus::INVALID_QUANTITY, "The amount must be greater than 0." },
+	{ TradeStatus::TOO_FAR, "You are too far away to trade with me." },
+	{ TradeStatus::UNKNOWN_ITEM, "I don't know that product." },
+	{ TradeStatus::NOT_SOLD, "I don't sell that today." },
+	{ TradeStatus::NOT_BOUGHT, "I don't buy that." },
+	{ TradeStatus::NOT_ENOUGH_GOLD, "You don't have enough gold." },
+	{ TradeStatus::INVENTORY_FULL, "Your inventory is full." },
+	{ TradeStatus::NOT_ENOUGH_ITEMS, "You don't have that many to sell." },
+	{ TradeStatus::NOT_SELLABLE, "That can't be sold." },
+	{ TradeStatus::NOT_IN_INVENTORY, "That's not in your inventory." },
+	{ TradeStatus::ERROR, "The operation could not be completed." },
 };
 
 /**
@@ -50,8 +50,7 @@ current_vendor(const core::PlayerId player_id,
 	if (!vendor_id) {
 		monitor.send_to(player_id,
 				std::make_shared<ChatUpdate>(
-					"Mercado",
-					"Habla con un comerciante."));
+					"Market", "Talk to a merchant first."));
 		return nullptr;
 	}
 	return market.find_vendor(*vendor_id);
@@ -94,9 +93,9 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 	std::ostringstream text;
 
 	if (trade_result.status == TradeStatus::OK) {
-		text << "Vendiste " << trade_result.quantity << " "
-		     << sell->get_item_id() << " por " << trade_result.total
-		     << " monedas de oro.";
+		text << "You sold " << trade_result.quantity << " "
+		     << sell->get_item_id() << " for " << trade_result.total
+		     << " gold.";
 	} else {
 		text << trade_status_text(trade_result.status);
 	}
@@ -125,9 +124,9 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 	std::ostringstream text;
 
 	if (trade_result.status == TradeStatus::OK) {
-		text << "Compraste " << trade_result.quantity << " "
-		     << buy->get_item_id() << " por " << trade_result.total
-		     << " monedas de oro.";
+		text << "You bought " << trade_result.quantity << " "
+		     << buy->get_item_id() << " for " << trade_result.total
+		     << " gold.";
 	} else {
 		text << trade_status_text(trade_result.status);
 	}
@@ -153,10 +152,10 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 		return;
 	}
 	std::ostringstream text;
-	text << "CATÁLOGO DEL DÍA";
+	text << "TODAY'S CATALOG";
 	for (const auto &entry : market.stock(vendor->id)) {
 		text << "\n- " << entry.item_id.value() << ": "
-		     << entry.buy_price << " monedas de oro";
+		     << entry.buy_price << " gold";
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));

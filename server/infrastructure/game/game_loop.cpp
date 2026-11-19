@@ -135,8 +135,8 @@ GameLoop::GameLoop(
 	community_center_service_.set_completion_handler([this]() {
 		this->monitor.broadcast(std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
-			"Centro Comunitario",
-			"¡Completaste todos los sets del centro comunitario!"));
+			"Community Center",
+			"You completed all the Community Center bundles!"));
 	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
@@ -151,9 +151,8 @@ GameLoop::GameLoop(
 
 		this->monitor.broadcast(
 			std::make_shared<Protocol::Server::Message::ChatUpdate>(
-				"Granja",
-				"Hay " + std::to_string(notices.size()) +
-					" cultivo(s) que necesitan riego."));
+				"Farm", std::to_string(notices.size()) +
+						" crop(s) need watering."));
 	});
 }
 

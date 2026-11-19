@@ -5,8 +5,8 @@
 
 namespace ChatText
 {
-inline const std::string SYSTEM_SENDER = "Sistema";
-inline const std::string OWN_SENDER = "Vos";
+inline const std::string SYSTEM_SENDER = "System";
+inline const std::string OWN_SENDER = "You";
 } // namespace ChatText
 
 ChatController::ChatController(

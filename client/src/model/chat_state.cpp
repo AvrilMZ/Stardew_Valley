@@ -7,7 +7,8 @@ ChatState::ChatState()
 
 void ChatState::add_message(const std::string &sender, const std::string &text)
 {
-	history.push_back(ChatMessage{ sender, text });
+	history.push_back(
+		ChatMessage{ sender, text, std::chrono::steady_clock::now() });
 	if (history.size() > ChatLimits::MAX_MESSAGES)
 		history.pop_front();
 }
@@ -15,6 +16,20 @@ void ChatState::add_message(const std::string &sender, const std::string &text)
 const std::deque<ChatMessage> &ChatState::messages() const
 {
 	return history;
+}
+
+std::deque<ChatMessage>
+ChatState::recent_messages(std::chrono::milliseconds max_age) const
+{
+	auto now = std::chrono::steady_clock::now();
+	std::deque<ChatMessage> recent;
+	for (const ChatMessage &message : history) {
+		if (now - message.received_at < max_age) {
+			// cppcheck-suppress useStlAlgorithm
+			recent.push_back(message);
+		}
+	}
+	return recent;
 }
 
 void ChatState::open()
@@ -25,6 +40,11 @@ void ChatState::open()
 void ChatState::close()
 {
 	opened = false;
+	clear_line();
+}
+
+void ChatState::clear_line()
+{
 	current_line.clear();
 }
 

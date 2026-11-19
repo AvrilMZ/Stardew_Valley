@@ -2,6 +2,7 @@
 #define __VIEW_CONSTANTS_H__
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -500,6 +501,8 @@ inline constexpr int PADDING_PX = 12;
 inline constexpr int LINE_GAP_PX = 0;
 inline constexpr int LINE_HEIGHT_PX = HudStyle::CHAT_FONT_PX + LINE_GAP_PX;
 inline const std::string EMPTY_INPUT = "|";
+// How long a message stays on screen while the chat is closed.
+inline constexpr std::chrono::milliseconds MESSAGE_VISIBLE{ 5000 };
 } // namespace Chat
 
 } // namespace Layout

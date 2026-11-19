@@ -10,6 +10,16 @@
 #include "utils.h"
 #include "common/customization/appearance.h"
 
+#define HAIR_WIDTH 16
+#define HAIR_HEIGHT 20
+#define SHIRT_WIDTH 8
+#define SHIRT_HEIGHT 8
+#define PANTS_WIDTH 16
+#define PANTS_HEIGHT 32
+#define HAT_WIDTH 20
+#define HAT_HEIGHT 20
+#define ACCESORIES_WIDTH 16
+#define ACCESORIES_HEIGHT 16
 
 class CharacterOptions {
 private:
@@ -21,6 +31,26 @@ private:
     * Crea la opción pasada por parámetro
     */
     void createOption(CustomType type, const QRect& rect, const QPoint& destination);
+
+    /*
+    * Carga las opciones del pelo
+    */
+    void loadhairOptions();
+
+    /*
+    * Carga las opciones de las remeras
+    */
+    void loadShirtOptions();
+
+    /*
+    * Carga los sombreros
+    */
+    void loadHatsOptions();
+
+    /*
+    * Carga las opciones de accesorios
+    */
+    void loadAccesories();
 
     /*
     * Carga la opción de una de las categorías

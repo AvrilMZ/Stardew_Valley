@@ -15,72 +15,6 @@ CustomizeWindow::CustomizeWindow(QWidget *parent)
 	setupWindow();
 }
 
-void CustomizeWindow::stylizeButton(QPushButton *button)
-{
-	// clang-format off
-    QString buttonStyle =(R"(
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px;
-            font-weight: bold;
-        }
-
-        QPushButton:hover {
-            background-color: #A8733D;
-            border: 2px solid #FFE09A;
-        }
-
-        QPushButton:pressed {
-            background-color: #65401F;
-        }
-    )");
-    // clang-format on
-    button->setStyleSheet(buttonStyle);
-}
-
-void CustomizeWindow::stylizeComboBox(QComboBox *comboBox)
-{
-	// clang-format off
-    QString comboStyle = R"(
-        QComboBox {
-            background-color: #FFF4D6;
-            color: #65401F;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px;
-            font-size: 14px;
-            min-width: 130px;
-        }
-
-        QComboBox:hover {
-            border: 2px solid #FFE09A;
-            background-color: #FFFFFF;
-        }
-
-        QComboBox:focus {
-            border: 2px solid #8B5A2B;
-        }
-
-        QComboBox::drop-down {
-            border: none;
-            width: 25px;
-        }
-        QComboBox QAbstractItemView {
-            background-color: #FFF4D6;
-            color: #65401F;
-            selection-background-color: #D6A65C;
-            selection-color: #FFFFFF;
-            border: 2px solid #D6A65C;
-            outline: none;
-        }
-    )";
-    // clang-format on
-    comboBox->setStyleSheet(comboStyle);
-}
-
 void CustomizeWindow::setupWindow()
 {
 	QLabel *title = new QLabel("Personalizar personaje");
@@ -113,8 +47,8 @@ void CustomizeWindow::setupWindow()
 	QHBoxLayout *buttons = new QHBoxLayout();
 	buttons->addWidget(saveButton);
 	buttons->addWidget(backButton);
-	stylizeButton(saveButton);
-	stylizeButton(backButton);
+	Style::stylizeButton(saveButton);
+	Style::stylizeButton(backButton);
 
 	QHBoxLayout *content = new QHBoxLayout();
 	content->addWidget(characterPreview, 0, Qt::AlignVCenter);
@@ -163,44 +97,9 @@ void CustomizeWindow::saveCustomization()
 		&QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, &dialog,
 		&QDialog::reject);
+	Style::stylizeDialog(dialog);
 
-	// clang-format off
-    dialog.setStyleSheet(R"(
-        QDialog {
-            background-color: #EBDDBD;
-        }
-
-        QLabel {
-            color: #65401F;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        QLineEdit {
-            background-color: #FFF4D6;
-            color: #65401F;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 7px;
-        }
-
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px 15px;
-            font-weight: bold;
-        }
-
-        QPushButton:hover {
-            background-color: #A8733D;
-        }
-    )");
-		// clang-format on
-
-		while (true)
-	{
+	while (true) {
 		if (dialog.exec() != QDialog::Accepted) {
 			return;
 		}
@@ -233,7 +132,7 @@ void CustomizeWindow::setupCustomizationControls()
 	pantsCombo = new QComboBox();
 	hatCombo = new QComboBox();
 	accessoriesCombo = new QComboBox();
-	hairColorButton = new QPushButton("Elegir color");
+	hairColorButton = new QPushButton("Elegir color de pelo");
 
 	auto hairSprites = options.getSprites(HAIR);
 	auto shirtSprites = options.getSprites(SHIRTS);
@@ -256,12 +155,12 @@ void CustomizeWindow::setupCustomizationControls()
 	form->addRow("Accesorios:", accessoriesCombo);
 	form->addRow("Color del pelo:", hairColorButton);
 
-	stylizeComboBox(hairCombo);
-	stylizeComboBox(shirtCombo);
-	stylizeComboBox(pantsCombo);
-	stylizeComboBox(hatCombo);
-	stylizeComboBox(accessoriesCombo);
-	stylizeButton(hairColorButton);
+	Style::stylizeComboBox(hairCombo);
+	Style::stylizeComboBox(shirtCombo);
+	Style::stylizeComboBox(pantsCombo);
+	Style::stylizeComboBox(hatCombo);
+	Style::stylizeComboBox(accessoriesCombo);
+	Style::stylizeButton(hairColorButton);
 
 	connect(hairCombo, qOverload<int>(&QComboBox::currentIndexChanged),
 		this, [this](int index) {

@@ -60,6 +60,7 @@ target_sources(sv_client
         src/lobby/settings_window.cpp
         src/lobby/games_window.cpp
         src/lobby/resources.qrc
+        src/lobby/style.cpp
         src/lobby/character/character_options.cpp
         src/lobby/character/character_render.cpp
 
@@ -125,6 +126,7 @@ target_sources(sv_client
         src/lobby/customize_window.h
         src/lobby/settings_window.h
         src/lobby/games_window.h
+        src/lobby/style.h
         src/lobby/character/character_options.h
         src/lobby/character/character_render.h
         src/lobby/character/utils.h

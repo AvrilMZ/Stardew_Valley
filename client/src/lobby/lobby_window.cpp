@@ -21,8 +21,6 @@
 
 namespace
 {
-// TODO: reemplazar valores por los obtenidos del lobby !!!!!!!
-constexpr const char *TEST_MATCH_NAME = "Test Match";
 
 using LoginStatus = LobbyHandler::LoginStatus;
 using JoinMatchStatus = LobbyHandler::JoinMatchStatus;
@@ -116,63 +114,7 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 void LobbyWindow::stylizeButton(QPushButton *button)
 {
 	button->setFixedSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-	// clang-format off
-    button->setStyleSheet(R"(
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 3px solid #D6A65C;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-        }
-        QPushButton:hover {
-            background-color: #A8733D;
-            border: 3px solid #FFE09A;
-        }
-        QPushButton:pressed {
-            background-color: #65401F;
-        }
-    )");
-	// clang-format on
-}
-
-void LobbyWindow::stylizeDialog(QDialog &dialog)
-{
-	// clang-format off
-	dialog.setStyleSheet(R"(
-        QDialog {
-            background-color: #EBDDBD;
-        }
-
-        QLabel {
-            color: #65401F;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        QLineEdit {
-            background-color: #FFF4D6;
-            color: #65401F;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 7px;
-        }
-
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px 15px;
-            font-weight: bold;
-        }
-
-        QPushButton:hover {
-            background-color: #A8733D;
-        }
-    )");
-	// clang-format on
+	Style::stylizeButton(button);
 }
 
 bool LobbyWindow::askUsername()
@@ -194,7 +136,7 @@ bool LobbyWindow::askUsername()
 	connect(buttons, &QDialogButtonBox::accepted, &dialog,
 		&QDialog::accept);
 
-	stylizeDialog(dialog);
+	Style::stylizeDialog(dialog);
 	while (true) {
 		if (dialog.exec() != QDialog::Accepted) {
 			return false;
@@ -216,6 +158,13 @@ bool LobbyWindow::askUsername()
 		QMessageBox::warning(&dialog, "No se pudo ingresar",
 				     login_error_text(status));
 	}
+}
+
+void LobbyWindow::cancelPendingAction()
+{
+	pendingAction = PendingAction::NONE;
+	pendingMatchCode.clear();
+	pendingMatchName.clear();
 }
 
 void LobbyWindow::finishCustomization(
@@ -275,7 +224,7 @@ void LobbyWindow::createGame()
 		&QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, &dialog,
 		&QDialog::reject);
-	stylizeDialog(dialog);
+	Style::stylizeDialog(dialog);
 
 	if (dialog.exec() != QDialog::Accepted) {
 		return;
@@ -314,7 +263,7 @@ void LobbyWindow::joinGame()
 	connect(buttons, &QDialogButtonBox::rejected, &dialog,
 		&QDialog::reject);
 
-	stylizeDialog(dialog);
+	Style::stylizeDialog(dialog);
 
 	if (dialog.exec() != QDialog::Accepted) {
 		return;
@@ -363,13 +312,13 @@ void LobbyWindow::openGames()
 		connect(games, &GamesWindow::resumeGameRequested, this,
 			&LobbyWindow::resumeGame);
 	}
-	//try {
-	//availableMatches = handler.list();
-	//games->setMatches(availableMatches);
-	//} catch (const std::exception &) {
-	//	QMessageBox::warning(this, "Error",
-	//			     "No se pudieron cargar las partidas");
-	//}
+	try {
+		availableMatches = handler.list();
+		games->setMatches(availableMatches);
+	} catch (const std::exception &) {
+		QMessageBox::warning(this, "Error",
+				     "No se pudieron cargar las partidas");
+	}
 	screens->setCurrentWidget(games);
 }
 
@@ -381,7 +330,10 @@ void LobbyWindow::openCustomize()
 		addBackground(customize, ":/img/fondo_lobby.png",
 			      "customizeWindow");
 		connect(customize, &CustomizeWindow::backRequested, this,
-			&LobbyWindow::showMainScreen);
+			[this]() {
+				cancelPendingAction();
+				showMainScreen();
+			});
 		connect(customize, &CustomizeWindow::appearanceSaved, this,
 			&LobbyWindow::finishCustomization);
 	}

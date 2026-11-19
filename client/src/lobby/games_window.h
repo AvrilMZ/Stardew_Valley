@@ -9,6 +9,7 @@
 #include "common/protocol/server/message/dto/match_summary_dto.h"
 #include "character/character_render.h"
 #include "character/character_options.h"
+#include "style.h"
 
 using MatchSummary = Protocol::Server::Message::DTO::MatchSummary;
 
@@ -28,11 +29,6 @@ class GamesWindow : public QWidget {
     * Inicia la pantalla de las partidas
     */
 	void setupWindow();
-
-	/*
-    * Estiliza el botón
-    */
-	void stylizeButton(QPushButton *button);
 
 	/*
 	* Se completa toda la información de la partida

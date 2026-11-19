@@ -16,32 +16,6 @@ GamesWindow::GamesWindow(QWidget *parent)
 	setupWindow();
 }
 
-void GamesWindow::stylizeButton(QPushButton *button)
-{
-	// clang-format off
-    QString buttonStyle =(R"(
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 2px solid #D6A65C;
-            border-radius: 6px;
-            padding: 6px;
-            font-weight: bold;
-        }
-
-        QPushButton:hover {
-            background-color: #A8733D;
-            border: 2px solid #FFE09A;
-        }
-
-        QPushButton:pressed {
-            background-color: #65401F;
-        }
-    )");
-    // clang-format on
-    button->setStyleSheet(buttonStyle);
-}
-
 void GamesWindow::setupWindow()
 {
 	setWindowTitle("Partidas");
@@ -56,40 +30,16 @@ void GamesWindow::setupWindow()
 	// clang-format on
 
 	gamesList = new QListWidget();
-	// clang-format off
-	gamesList->setStyleSheet(R"(
-		QListWidget {
-			background-color: #EBDDBD;
-			border: 2px solid #A8733D;
-			border-radius: 8px;
-			padding: 8px;
-			outline: none;
-		}
-
-		QListWidget::item {
-			border: none;
-			background: transparent;
-		}
-
-		QListWidget::item:selected {
-			background-color: #D6A65C;
-			border-radius: 8px;
-		}
-	)");
-	// clang-format on
-
-	QLabel *joinLabel = new QLabel("Unirse mediante código:");
-	QLineEdit *input = new QLineEdit();
-	input->setPlaceholderText("Ingrese el código de invitación");
+	Style::stylizeGamesList(gamesList);
 
 	createButton = new QPushButton("Crear partida");
 	joinButton = new QPushButton("Unirse a partida");
 	resumeButton = new QPushButton("Retomar partida");
 	backButton = new QPushButton("Volver");
-	stylizeButton(createButton);
-	stylizeButton(joinButton);
-	stylizeButton(resumeButton);
-	stylizeButton(backButton);
+	Style::stylizeButton(createButton);
+	Style::stylizeButton(joinButton);
+	Style::stylizeButton(resumeButton);
+	Style::stylizeButton(backButton);
 	QHBoxLayout *buttonsLayout = new QHBoxLayout();
 	buttonsLayout->addWidget(createButton);
 	buttonsLayout->addWidget(joinButton);
@@ -99,24 +49,14 @@ void GamesWindow::setupWindow()
 	QVBoxLayout *mainLayout = new QVBoxLayout(this);
 	mainLayout->addWidget(title);
 	mainLayout->addWidget(gamesList);
-	mainLayout->addWidget(joinLabel);
-	mainLayout->addWidget(input);
 	mainLayout->addLayout(buttonsLayout);
 
 	resumeButton->setEnabled(false);
 
 	connect(createButton, &QPushButton::clicked, this,
 		&GamesWindow::createGameRequested);
-	connect(joinButton, &QPushButton::clicked, this, [this, input]() {
-		const QString code = input->text().trimmed();
-		if (code.isEmpty()) {
-			QMessageBox::warning(
-				this, "Código inválido",
-				"Ingrese un código de invitación:");
-			return;
-		}
-		emit joinGameRequested();
-	});
+	connect(joinButton, &QPushButton::clicked, this,
+		&GamesWindow::joinGameRequested);
 	connect(resumeButton, &QPushButton::clicked, this, [this]() {
 		QListWidgetItem *item = gamesList->currentItem();
 		if (!item) {
@@ -151,16 +91,8 @@ QListWidgetItem *GamesWindow::completeGame(const MatchSummary &match,
 	QPixmap scaledCharacter = character.scaled(
 		portrait->size(), Qt::KeepAspectRatio, Qt::FastTransformation);
 	portrait->setPixmap(scaledCharacter);
-	// clang-format off
-	portrait->setStyleSheet(R"(
-		QLabel {
-			background-color: #EBDDBD;
-			border: 2px solid #D6A65C;
-			border-radius: 6px;
-		}
-	)");
-		// clang-format on
-		QVBoxLayout *infoLayout = new QVBoxLayout();
+	Style::stylizePortrait(portrait);
+	QVBoxLayout *infoLayout = new QVBoxLayout();
 	QLabel *matchName = new QLabel(QString::fromStdString(match.name));
 	QLabel *characterName = new QLabel(
 		"Personaje: " + QString::fromStdString(match.character.name));
@@ -177,38 +109,8 @@ QListWidgetItem *GamesWindow::completeGame(const MatchSummary &match,
 	cardLayout->addWidget(portrait);
 	cardLayout->addLayout(infoLayout);
 	cardLayout->addStretch();
-	// clang-format off
-	card->setStyleSheet(R"(
-		QFrame#matchCard {
-			background-color: #FFF4D6;
-			border: 2px solid #A8733D;
-			border-radius: 8px;
-		}
-
-		QLabel#matchName {
-			color: #65401F;
-			font-size: 18px;
-			font-weight: bold;
-			border: none;
-			background: transparent;
-		}
-
-		QLabel#characterName {
-			color: #8B5A2B;
-			font-size: 14px;
-			border: none;
-			background: transparent;
-		}
-
-		QLabel#matchMode {
-			color: #65401F;
-			font-size: 12px;
-			border: none;
-			background: transparent;
-		}
-	)");
-		// clang-format on
-		gamesList->addItem(item);
+	Style::stylizeFrame(card);
+	gamesList->addItem(item);
 	gamesList->setItemWidget(item, card);
 	return item;
 }

@@ -12,6 +12,7 @@
 #include "character/character_options.h"
 #include "character/character_render.h"
 #include "common/customization/appearance.h"
+#include "style.h"
 
 class CustomizeWindow : public QWidget {
 	Q_OBJECT
@@ -51,16 +52,6 @@ class CustomizeWindow : public QWidget {
     * Guarda la customización
     */
 	void saveCustomization();
-
-	/*
-    * Estiliza el botón
-    */
-	void stylizeButton(QPushButton *button);
-
-	/*
-    * Estiliza la caja de las opciones
-    */
-	void stylizeComboBox(QComboBox *comboBox);
 
 	/*
     * Agrego las opciones de la sección pedida

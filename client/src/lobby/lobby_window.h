@@ -68,11 +68,6 @@ class LobbyWindow : public QMainWindow {
 	void stylizeButton(QPushButton *button);
 
 	/*
-	* Estiliza el input para ingresar texto
-	*/
-	void stylizeDialog(QDialog &dialog);
-
-	/*
     * Se inicializa la pantalla principal
     */
 	void setupMainScreen();
@@ -92,6 +87,11 @@ class LobbyWindow : public QMainWindow {
 	*/
 	void finishCustomization(const QString &characterName,
 				 const Customization::Appearance &appearance);
+
+	/*
+	* Cancela la acción pendiente
+	*/
+	void cancelPendingAction();
 
 	/*
     * Muestra la pantalla principal

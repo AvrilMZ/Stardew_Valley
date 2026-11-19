@@ -19,6 +19,33 @@ void CharacterOptions::createOption(CustomType type, const QRect& rect, const QP
     sprites.push_back({type, FarmerBaseType::NONE, rect, destination});
 }
 
+void CharacterOptions::loadhairOptions() {
+    for (int x = 0; x < 256; x+= HAIR_WIDTH) {
+        createOption(HAIR, QRect(x, 0, HAIR_WIDTH, HAIR_HEIGHT), QPoint(x, 0));
+    }
+}
+
+void CharacterOptions::loadShirtOptions() {
+    for (int x = 0; x < 128; x+= SHIRT_WIDTH) {
+        createOption(SHIRTS, QRect(x, 0, SHIRT_WIDTH, SHIRT_HEIGHT), QPoint(x, 0));
+    }
+}
+
+void CharacterOptions::loadHatsOptions() {
+    createOption(HATS, QRect(0, 0, HAT_WIDTH, HAT_HEIGHT), QPoint(0, 0));
+    for (int x = 0; x < 240; x += HAT_WIDTH) {
+        createOption(HATS, QRect(x, 240, HAT_WIDTH, HAT_HEIGHT), QPoint(x, 240));
+    }
+}
+
+void CharacterOptions::loadAccesories() {
+    createOption(ACCESSORIES, QRect(0, 0, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 0));
+    createOption(ACCESSORIES, QRect(96, 0, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(96, 0));
+    createOption(ACCESSORIES, QRect(0, 32, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 32));
+    createOption(ACCESSORIES, QRect(96, 32, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(96, 32));
+    createOption(ACCESSORIES, QRect(0, 64, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 64));
+}
+
 void CharacterOptions::loadOptions(SpriteAsset& asset) {
     switch (asset.type){
     case FARMER_BASE:
@@ -26,20 +53,21 @@ void CharacterOptions::loadOptions(SpriteAsset& asset) {
         sprites.push_back({FARMER_BASE, FarmerBaseType::ARMS, QRect(96, 0, 16, 32), QPoint(0, 0)});
         break;
     case HAIR:
-        createOption(HAIR, QRect(0, 0, 16, 12), QPoint(0, 0));
+        loadhairOptions();
         break;
     case SHIRTS:
-        createOption(SHIRTS, QRect(0, 0, 8, 8), QPoint(0, 0));
-        createOption(SHIRTS, QRect(8, 0, 8, 8), QPoint(8, 0));
+        loadShirtOptions();
         break;
     case PANTS:
-        createOption(PANTS, QRect(0, 0, 16, 32), QPoint(0, 0));
+        createOption(PANTS, QRect(0, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(0, 0));
+        createOption(PANTS, QRect(960, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(960, 0));
+        createOption(PANTS, QRect(1152, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(1152, 0));
         break;
     case HATS:
-        createOption(HATS, QRect(0, 0, 16, 20), QPoint(0, 0));
+        loadHatsOptions();
         break;
-    case ACCESSORIES:
-        createOption(ACCESSORIES, QRect(0, 0, 20, 20), QPoint(0, 0));
+    case ACCESSORIES:        
+        loadAccesories();
         break;
     default:
         break;

@@ -56,6 +56,11 @@ class Map {
 	void setTile(int x, int y, const Tile &tile);
 
 	/*
+	* Se elimina el piso del mapa
+	*/
+	void removeTile(int x, int y);
+
+	/*
 	* Setamos la nueva capa superior del tile dado
 	*/
 	void setOverlay(int x, int y, Tile tile);
@@ -136,6 +141,11 @@ class Map {
 	* Eliminamos el NPC si está en el mapa
 	*/
 	bool removeNPC(int x, int y);
+
+	/*
+	* Eliminamos la pared si está en el mapa
+	*/
+	bool removeWall(int x, int y);
 
 	/*
 	* Obtenemos las paredes del mapa

@@ -1,5 +1,4 @@
 # add_subdirectory(connection)
-# add_subdirectory(lobby)
 
 target_sources(sv_client
 	PRIVATE
@@ -7,55 +6,138 @@ target_sources(sv_client
         src/client.cpp
 
         src/model/world_state.cpp
-        src/model/player_manager.cpp
+        src/model/players_state.cpp
+        src/model/map_state.cpp
+        src/model/chat_state.cpp
         src/model/inventory.cpp
 
-        src/view/world_view.cpp
+        src/model/entities/player.cpp
+        src/model/actions/tool_action.cpp
+
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
+        src/view/SDL/sprite_factory.cpp
+        src/view/SDL/system_cursor.cpp
+        src/view/catalogs/farmer_catalog.cpp
+        src/view/catalogs/clothes_catalog.cpp
+        src/view/catalogs/item_catalog.cpp
+        src/view/catalogs/hud_catalog.cpp
+        src/view/catalogs/crop_catalog.cpp
+        src/view/catalogs/mineral_catalog.cpp
+        src/view/catalogs/enemy_catalog.cpp
 
         src/controller/game_controller.cpp
+        src/controller/chat/parser.cpp
         src/controller/input/movement_controller.cpp
-        src/controller/net/client_protocol.cpp
-        src/controller/net/client_sender.cpp
-        src/controller/net/client_receiver.cpp
+        src/controller/input/hotbar_controller.cpp
+        src/controller/input/click_controller.cpp
+        src/controller/chat/chat_controller.cpp
+        src/controller/handler/smessage_handler.cpp
 
-        src/view/player_view.cpp
-        src/view/map_view.cpp
+        src/net/client_protocol.cpp
+        src/net/client_sender.cpp
+        src/net/client_receiver.cpp
+        src/net/lobby_handler.cpp
+
+        src/view/entities/player_view.cpp
+        src/view/entities/map_view.cpp
+        src/view/entities/crop_view.cpp
+        src/view/entities/mineral_view.cpp
+        src/view/entities/enemy_view.cpp
+        src/view/world_view.cpp
+
+        src/view/HUD/chat_view.cpp
+        src/view/HUD/cursor_view.cpp
         src/view/HUD/hotbar_view.cpp
+        src/view/HUD/nine_slice.cpp
+        src/view/HUD/status_view.cpp
+        src/view/HUD/text_label.cpp
+        src/view/HUD/vitals_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
+
+        src/lobby/lobby_window.cpp
+        src/lobby/customize_window.cpp
+        src/lobby/settings_window.cpp
+        src/lobby/games_window.cpp
+        src/lobby/resources.qrc
+        src/lobby/style.cpp
+        src/lobby/character/character_options.cpp
+        src/lobby/character/character_render.cpp
 
 	PUBLIC
         src/client.h
         src/asset_paths.h
 
         src/model/world_state.h
-        src/model/player_manager.h
+        src/model/players_state.h
+        src/model/map_state.h
+        src/model/chat_state.h
         src/model/inventory.h
+        src/model/entities/player.h
 
+        src/view/entities/player_view.h
+        src/view/entities/map_view.h
+        src/view/entities/crop_view.h
+        src/view/entities/mineral_view.h
+        src/view/entities/enemy_view.h
         src/view/world_view.h
+
         src/view/animation/animation.h
+        src/view/animation/enemy_pose.h
         src/view/SDL/window_config.h
         src/view/SDL/texture_manager.h
+        src/view/SDL/sprite.h
+        src/view/SDL/sprite_factory.h
+        src/view/SDL/system_cursor.h
         src/view/sprite_layout.h
+        src/view/view_constants.h
+        src/view/catalogs/farmer_catalog.h
+        src/view/catalogs/clothes_catalog.h
+        src/customization/clothes_sheets.h
+        src/view/catalogs/item_catalog.h
+        src/view/catalogs/hud_catalog.h
+        src/view/catalogs/crop_catalog.h
+        src/view/catalogs/mineral_catalog.h
+        src/view/catalogs/enemy_catalog.h
 
         src/controller/game_controller.h
+        src/controller/chat/parser.h
         src/controller/input/movement_controller.h
-        src/controller/net/client_protocol.h
-        src/controller/net/client_sender.h
-        src/controller/net/client_receiver.h
+        src/controller/input/hotbar_controller.h
+        src/controller/input/click_controller.h
+        src/controller/chat/chat_controller.h
+        src/controller/handler/smessage_handler.h
 
-        src/view/player_view.h
-        src/view/map_view.h
+        src/net/client_protocol.h
+        src/net/client_sender.h
+        src/net/client_receiver.h
+        src/net/lobby_handler.h
+
+        src/view/HUD/chat_view.h
+        src/view/HUD/cursor_view.h
         src/view/HUD/hotbar_view.h
+        src/view/HUD/nine_slice.h
+        src/view/HUD/status_view.h
+        src/view/HUD/text_label.h
+        src/view/HUD/vitals_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
+        src/view/render/drawable.h
+
+        src/lobby/lobby_window.h
+        src/lobby/customize_window.h
+        src/lobby/settings_window.h
+        src/lobby/games_window.h
+        src/lobby/style.h
+        src/lobby/character/character_options.h
+        src/lobby/character/character_render.h
+        src/lobby/character/utils.h
 )
 
 target_link_libraries(sv_client
         # connection
-        # lobby
+        Qt${QT_VERSION_MAJOR}::Widgets
         tomlplusplus::tomlplusplus)
 
 target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")

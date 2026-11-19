@@ -6,11 +6,11 @@
 
 namespace application::command
 {
-MoveItemCommand::MoveItemCommand(inventory::InventoryService &inventory,
-				 const core::PlayerId id,
+MoveItemCommand::MoveItemCommand(const core::PlayerId id,
+				inventory::InventoryService &inventory,
 				 const std::size_t from, const std::size_t to)
-	: inventory_(inventory)
-	, id_(id)
+	: id_(id)
+	, inventory_(inventory)
 	, from_(from)
 	, to_(to)
 {

@@ -6,25 +6,31 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "camera.h"
-#include "render_item.h"
-#include "../SDL/texture_manager.h"
+#include "drawable.h"
 
-// Draws the items of a frame back to front.
-// Skips what the camera can not see.
+// Painter's algorithm: draws elements from back to front.
 class ZRenderer {
     private:
 	SDL2pp::Renderer &renderer;
-	TextureManager &textures;
+	std::vector<Drawable> statics;
 
-	void draw(const RenderItem &item, const Camera &camera);
+	void draw(const Drawable &item, const Camera &camera);
+	std::size_t draw_moving_behind(const std::vector<Drawable> &moving,
+				       std::size_t next, const Drawable &limit,
+				       const Camera &camera);
+	void draw_remaining(const std::vector<Drawable> &moving,
+			    std::size_t next, const Camera &camera);
 
     public:
-	ZRenderer(SDL2pp::Renderer &sdl_renderer,
-		  TextureManager &texture_manager);
+	explicit ZRenderer(SDL2pp::Renderer &sdl_renderer);
 
-	// Painter's algorithm.
-	void render_in_z_order(std::vector<RenderItem> &items,
+	// Elements from the map, sorted only once and drawn first.
+	void set_statics(std::vector<Drawable> items);
+
+	void render_in_z_order(std::vector<Drawable> &moving,
 			       const Camera &camera);
+
+	~ZRenderer() = default;
 };
 
 #endif // __Z_RENDERER_H__

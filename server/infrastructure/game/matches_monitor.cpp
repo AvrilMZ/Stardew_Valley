@@ -1,0 +1,148 @@
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#include "matches_monitor.h"
+#include "common/match_mode.h"
+
+namespace infrastructure::game
+{
+
+MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
+			       const domain::config::GameData &game_data,
+			       const application::item::ItemRegistry &items,
+			       const application::farming::CropRegistry &crops)
+	: config(config)
+	, game_data(game_data)
+	, items(items)
+	, crops(crops)
+{
+}
+
+core::MatchId MatchesMonitor::generate_id()
+{
+	uint32_t id = match_counter;
+	match_counter++;
+	return core::MatchId{ std::to_string(id) };
+}
+
+Match &MatchesMonitor::create_match(const std::string &match_name)
+{
+	core::MatchId id = generate_id();
+	while (matches.contains(id)) {
+		id = generate_id();
+	}
+	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
+	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
+			config.game.max_players };
+	matches.try_emplace(id, info, config, game_data, items, crops);
+	return matches.at(id);
+}
+
+Match &MatchesMonitor::find_match(core::MatchId match_id)
+{
+	auto it = matches.find(match_id);
+	if (it == matches.end()) {
+		throw MatchNotFound();
+	}
+	return it->second;
+}
+
+MatchHandle
+MatchesMonitor::create_and_join(const std::string &match_name,
+				const std::string &username,
+				const Customization::Character &character,
+				const PlayerHandle &player_handle)
+{
+	Match *match = nullptr;
+	core::PlayerId player_id;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &create_match(match_name);
+		player_id = match->add_member(username, character);
+	}
+	match->start();
+	match->get_clients_monitor().add_client_queue(
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
+}
+
+MatchHandle MatchesMonitor::join(core::MatchId match_id,
+				 const std::string &username,
+				 const Customization::Character &character,
+				 const PlayerHandle &player_handle)
+{
+	Match *match = nullptr;
+	core::PlayerId player_id;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &find_match(match_id);
+
+		if (match->is_member(username)) {
+			throw AlreadyMember();
+		} else {
+			// La partida ya está llena
+			if (match->members_count() >=
+			    match->get_info().max_players) {
+				throw MatchFull();
+			}
+			// Ya hay otro jugador en la partida con mismo nombre
+			if (match->is_name_taken(character.name)) {
+				throw PlayerNameTaken();
+			}
+			player_id = match->add_member(username, character);
+			match->set_multiplayer_mode();
+		}
+	}
+	match->get_clients_monitor().add_client_queue(
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
+}
+
+std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
+{
+	std::lock_guard<std::mutex> lck(mtx);
+	std::vector<MemberMatch> matches_info;
+	for (const auto &match : matches) {
+		if (!match.second.is_member(username)) {
+			continue;
+		}
+		matches_info.push_back(
+			MemberMatch{ match.second.get_info(),
+				     match.second.member_character(username) });
+	}
+	return matches_info;
+}
+
+MatchHandle MatchesMonitor::resume(core::MatchId match_id,
+				   const std::string &username,
+				   const PlayerHandle &player_handle)
+{
+	Match *match = nullptr;
+	core::PlayerId player_id;
+	Customization::Character character;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		match = &find_match(match_id);
+
+		if (!match->is_member(username)) {
+			throw NotMember();
+		}
+
+		// El usuario ya es miembro de la partida; retoma con su id
+		player_id = match->member_id(username);
+		character = match->member_character(username);
+	}
+	// Si el usuario es miembro de la partida no se crea una nueva
+	// entrada al map 'members' pero se lo registra igual al monitor
+	// de clientes conectados para retomar la partida.
+	match->get_clients_monitor().add_client_queue(
+		player_id, player_handle.sender_queue);
+	return MatchHandle{ player_id, character, &match->get_requests_queue(),
+			    &match->get_clients_monitor() };
+}
+
+} // namespace infrastructure::game

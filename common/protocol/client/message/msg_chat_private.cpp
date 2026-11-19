@@ -10,7 +10,7 @@ namespace Protocol::Client::Message
 {
 
 ChatPrivate::ChatPrivate(const std::string &target, const std::string &text)
-	: IMessage(Opcode::CHAT_PRIVATE)
+	: MessageBase(Opcode::CHAT_PRIVATE)
 	, target(target)
 	, text(text)
 {
@@ -18,7 +18,7 @@ ChatPrivate::ChatPrivate(const std::string &target, const std::string &text)
 
 std::vector<uint8_t> ChatPrivate::serialize() const
 {
-	std::vector<uint8_t> buffer = IMessage::serialize();
+	std::vector<uint8_t> buffer = MessageBase::serialize();
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, target);
 	Protocol::Helpers::add_string_with_sz_to_buffer(buffer, text);
 	return buffer;
@@ -31,4 +31,14 @@ std::unique_ptr<ChatPrivate> ChatPrivate::deserialize(Socket &skt)
 	return std::make_unique<ChatPrivate>(target, text);
 }
 
+const std::string &ChatPrivate::get_target() const
+{
+	return target;
 }
+
+const std::string &ChatPrivate::get_text() const
+{
+	return text;
+}
+
+} // namespace Protocol::Client::Message

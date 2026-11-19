@@ -1,51 +1,198 @@
 #include "game_loop.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
-#include <utility>
+#include <unordered_map>
 #include <vector>
 
+#include "common/config.h"
 #include "common/quality.h"
-#include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
+#include "common/protocol/server/message/dto/map_tile_dto.h"
+#include "common/protocol/server/message/dto/player_character_dto.h"
+#include "common/protocol/server/message/dto/player_state_dto.h"
+#include "common/protocol/server/message/dto/player_stats_dto.h"
+#include "common/protocol/server/message/msg_characters.h"
+#include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/infrastructure/game/command_handlers/chat_handlers.h"
+#include "server/infrastructure/game/command_handlers/day_handlers.h"
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
+#include "server/infrastructure/game/command_handlers/market_handlers.h"
+#include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
+
+namespace
+{
+
+using Tile = domain::world::Tile;
+using MapTile = Protocol::Server::Message::DTO::MapTile;
+
+Direction to_protocol_direction(const core::Direction direction)
+{
+	switch (direction) {
+	case core::Direction::North:
+		return UP;
+	case core::Direction::South:
+		return DOWN;
+	case core::Direction::West:
+		return LEFT;
+	case core::Direction::East:
+		return RIGHT;
+	}
+	return DOWN;
+}
+
+/**
+ * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
+ * mapa del server.
+ *
+ * Sólo se envía el ID de la hoja y el recorte del sprite: el servidor no
+ * conoce las rutas de las imágenes.
+ *
+ * @return DTO MapTile
+ */
+MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
+{
+	return MapTile{ coord,
+			static_cast<uint32_t>(tile.asset_id),
+			static_cast<uint32_t>(tile.sprite_x),
+			static_cast<uint32_t>(tile.sprite_y),
+			static_cast<uint32_t>(tile.sprite_width),
+			static_cast<uint32_t>(tile.sprite_height) };
+}
+
+} // namespace
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(ClientsMonitor &monitor, domain::world::World &world,
-		   application::ports::IPlayerManager &players,
-		   const application::item::ItemRegistry &items,
-		   const uint32_t tick_rate)
-	: monitor(monitor)
+GameLoop::GameLoop(
+	const core::MatchId &match_id, net::ClientsMonitor &monitor,
+	domain::world::World &world,
+	application::player::PlayerManager &players,
+	const application::item::ItemRegistry &items,
+	const application::farming::CropRegistry &crops,
+	const std::vector<domain::community::CommunitySet> &community_sets,
+	const std::vector<domain::market::Vendor> &vendors,
+	const double game_minutes_per_real_second, const uint32_t tick_rate,
+	const int action_energy_cost, const domain::config::GameConfig *config)
+	: match_id_(match_id)
+	, monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
 	, players_(players)
-	, inventory_service_(players_, items)
+	, inventory_service_(players_, items, action_energy_cost)
+	, farm_service_(players_, items, world_, &crops, config)
+	, mining_service_(players_, items, world_, config)
+	, community_center_service_(players_, items, community_sets, config)
+	, enemy_service_(players_, world_, config)
+	, combat_service_(players_, items, world_, enemy_service_, config)
+	, dungeon_chest_service_(players_, world_, enemy_service_, config)
+	, dungeon_service_(mining_service_, enemy_service_,
+			   dungeon_chest_service_)
+	, market_service_(players_, items, config, vendors, &world_)
+	, time_events_()
+	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
+						 game_minutes_per_real_second },
+			time_events_)
+	, day_service_(time_service_, time_events_, players_, world_)
 	, command_handler_()
 {
+	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
+					 monitor);
 	MovementHandlers::register_handlers(command_handler_, players_);
-	InventoryHandlers::register_handlers(command_handler_,
-					     inventory_service_);
+	InventoryHandlers::register_handlers(command_handler_, monitor,
+					     inventory_service_, &farm_service_,
+					     &mining_service_,
+					     &combat_service_);
+	DayHandlers::register_handlers(command_handler_, day_service_);
+	InteractionHandlers::register_handlers(command_handler_, day_service_,
+					       world, market_service_, monitor,
+					       &farm_service_,
+					       &dungeon_chest_service_,
+					       &community_center_service_);
+	MarketHandlers::register_handlers(command_handler_, market_service_,
+					  monitor);
+	CheatsHandlers::register_handlers(command_handler_, players_,
+					  day_service_, world_,
+					  community_center_service_);
+	ChatHandlers::register_handlers(command_handler_, players_, monitor);
+
+	combat_service_.add_listener(&community_center_service_);
+	community_center_service_.set_market_bonus_receiver(&market_service_);
+	community_center_service_.set_completion_handler([this]() {
+		this->monitor.broadcast(std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+			"Community Center",
+			"You completed all the Community Center bundles!"));
+	});
+	time_events_.on_day_changed([this](const application::time::DayChanged
+						   &event) {
+		market_service_.set_day(event.new_day);
+		dungeon_service_.advance_day();
+		combat_service_.advance_day();
+		const std::vector<application::farming::WateringNotice> notices =
+			farm_service_.advance_day();
+		if (notices.empty()) {
+			return;
+		}
+
+		this->monitor.broadcast(
+			std::make_shared<Protocol::Server::Message::ChatUpdate>(
+				"Farm", std::to_string(notices.size()) +
+						" crop(s) need watering."));
+	});
 }
 
 void GameLoop::run()
 {
+	const std::chrono::duration<double> frame_duration =
+		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		enemy_service_.update(frame_time_ *
+				      static_cast<double>(elapsed_frames));
+		const std::vector<application::enemy::EnemyAttackEvent>
+			attack_events = combat_service_.update(
+				frame_time_ *
+				static_cast<double>(elapsed_frames));
+		for (const application::enemy::EnemyAttackEvent &event :
+		     attack_events) {
+			if (event.damage > 0) {
+				community_center_service_.record_player_damage(
+					event.player_id);
+			}
+		}
+		observe_community_rooms();
+		// Incluir los ticks perdidos para que el reloj no se atrase si el
+		// bucle tarda más que el intervalo objetivo de un frame.
+		time_service_.update(frame_duration *
+				     static_cast<double>(elapsed_frames));
+		day_service_.update();
 
+		send_changed_map_layouts();
 		send_world_snapshot_to_all_players();
+		send_changed_inventories();
+		send_changed_stats();
 	}
 }
 
@@ -54,20 +201,44 @@ Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 	return match_requests;
 }
 
+application::time::TimeEvents &GameLoop::get_time_events() noexcept
+{
+	return time_events_;
+}
+
+application::market::MarketService &GameLoop::get_market_service() noexcept
+{
+	return market_service_;
+}
+
+void GameLoop::spawn_initial_dungeon()
+{
+	dungeon_service_.spawn_initial();
+}
+
 void GameLoop::process_requests()
 {
 	application::ClientRequest request;
 	while (match_requests.try_pop(request)) {
 		switch (request.type) {
 		case application::ClientRequest::Type::Connected: {
-			const Player &player = players_.add(
+			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
-				"pepe"); // FIXME: cambiar nombre
-			send_inventory_update(player);
+				request.character.value());
+			monitor.send_to(player.get_id(),
+					std::make_shared<Welcome>(
+						player.get_id().value()));
+			// Jugador nuevo o existente que retoma la partida
+			// necesitan recibir stats e inventario.
+			player.set_stats_changed(true);
+			player.get_inventory().set_changed(true);
+			send_map_to_new_player(player);
+			send_characters_to_all_players();
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
 			players_.remove(request.player_id);
+			sent_maps_.erase(request.player_id);
 			break;
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
@@ -76,46 +247,279 @@ void GameLoop::process_requests()
 	}
 }
 
+void GameLoop::observe_community_rooms()
+{
+	for (Player *player : players_.all()) {
+		if (player == nullptr) {
+			continue;
+		}
+
+		// Verifico si hay un 'Skull' en ese mapa.
+		const domain::world::MapPosition position =
+			player->get_position();
+		bool has_skull = false;
+		for (const domain::enemy::Enemy *enemy :
+		     enemy_service_.in_map(position.map_id)) {
+			if (enemy != nullptr && enemy->is_alive() &&
+			    // cppcheck-suppress useStlAlgorithm
+			    enemy->get_kind() == domain::enemy::EnemyKind::Skull) {
+				has_skull = true;
+				break;
+			}
+		}
+
+		// Actualizo el estado del jugador en la habitacion.
+		community_center_service_.observe_player_room(
+			player->get_id(), position.map_id, has_skull,
+			!player->is_unconscious());
+	}
+}
+
+void GameLoop::send_map_to_new_player(Player &player)
+{
+	using MapLayout = Protocol::Server::Message::MapLayout;
+
+	const core::MapId map_id = player.get_position().map_id;
+	const domain::world::Map *map = world_.find_map(map_id);
+
+	if (!map) {
+		return;
+	}
+
+	// Map size
+	uint32_t width = static_cast<uint32_t>(map->get_width());
+	uint32_t height = static_cast<uint32_t>(map->get_height());
+
+	std::vector<MapTile> tiles;
+	std::vector<MapTile> overlays;
+
+	// Tiles + Overlays
+	for (uint32_t y = 0; y < height; y++) {
+		for (uint32_t x = 0; x < width; x++) {
+			// Tile
+			math::Coordinate coordinate(x, y);
+			const domain::world::Tile *tile =
+				map->tile_at(coordinate);
+			MapTile map_tile = to_map_tile(*tile, coordinate);
+			tiles.push_back(map_tile);
+			// Overlay
+			const domain::world::Tile *overlay =
+				map->get_overlay_at(coordinate);
+			if (overlay) {
+				MapTile overlay_map_tile =
+					to_map_tile(*overlay, coordinate);
+				overlays.push_back(overlay_map_tile);
+			}
+		}
+	}
+	// Elements
+	std::vector<MapTile> elements;
+	for (const auto &element : map->get_elements()) {
+		// Los portales no tienen representación visual
+		if (element.type == domain::world::MapElementType::Portal) {
+			continue;
+		}
+		MapTile map_tile = to_map_tile(element.tile, element.position);
+		elements.push_back(map_tile);
+	}
+	// Creación y envío de mensaje
+	monitor.send_to(player.get_id(),
+			std::make_shared<MapLayout>(width, height, tiles,
+						    overlays, elements));
+	sent_maps_[player.get_id()] = map_id;
+}
+
+void GameLoop::send_changed_map_layouts()
+{
+	for (Player *player : players_.all()) {
+		const auto it = sent_maps_.find(player->get_id());
+		if (it == sent_maps_.end() ||
+		    it->second != player->get_position().map_id) {
+			send_map_to_new_player(*player);
+		}
+	}
+}
+
+void GameLoop::send_characters_to_all_players() const
+{
+	using Characters = Protocol::Server::Message::Characters;
+	using PlayerCharacter = Protocol::Server::Message::DTO::PlayerCharacter;
+
+	std::vector<PlayerCharacter> characters;
+	for (const Player *player : players_.all()) {
+		// cppcheck-suppress useStlAlgorithm
+		characters.push_back(PlayerCharacter{
+			player->get_id().value(), player->get_character() });
+	}
+
+	monitor.broadcast(std::make_shared<Characters>(characters));
+}
+
 void GameLoop::send_world_snapshot_to_all_players() const
 {
 	using WorldSnapshot = Protocol::Server::Message::WorldSnapshot;
+	using GameTime = Protocol::Server::Message::DTO::GameTime;
 
-	std::vector<PlayerState> player_states;
-	for (const auto *player : players_.all()) {
-		core::Direction serv_direction =
-			player->get_movement().direction;
-		PlayerState player_state{ player->get_id().value(),
-					  player->get_position().coordinate,
-					  static_cast<Direction>(
-						  serv_direction),
-					  player->get_movement().is_moving };
-		player_states.push_back(player_state);
+	// La hora es común a todos los jugadores, indistintamente de su mapa.
+	domain::time::GameTime sv_game_time = time_service_.now();
+	GameTime game_time{ sv_game_time.day,
+			    static_cast<uint8_t>(sv_game_time.hour),
+			    static_cast<uint8_t>(sv_game_time.minute) };
+
+	// Se envía un snapshot por mapa; los jugadores de un mapa reciben
+	// sólo el estado del mapa en el que se encuentran al momento de
+	// enviar el mensaje, ya que no necesitan conocer a otros jugadores
+	// o elementos de otros mapas.
+	for (const auto *map : world_.all_maps()) {
+		// Armado de DTOs PlayerState de los jugadores del mapa actual.
+		std::vector<PlayerState> player_states;
+		std::vector<core::PlayerId> player_ids;
+		for (const domain::player::Player *player : players_.all()) {
+			if (player->get_position().map_id != map->get_id()) {
+				// Si el jugador no está en el mapa actual, no se
+				// consideran sus datos ni se le envía este snapshot.
+				continue;
+			}
+			core::Direction serv_dir =
+				player->get_movement().direction;
+			PlayerState player_state{
+				player->get_id().value(), player->get_units(),
+				to_protocol_direction(serv_dir),
+				player->get_movement().is_moving
+			};
+			player_states.push_back(player_state);
+			player_ids.push_back(player->get_id());
+		}
+
+		// Si no hay jugadores en el mapa, no hay a quién enviarle el snapshot.
+		if (player_ids.empty()) {
+			continue;
+		}
+
+		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<EnemyState> enemies = enemies_of(*map);
+		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
+		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
+
+		// Un único snapshot por mapa, compartido por todos sus jugadores.
+		const std::shared_ptr<WorldSnapshot> snapshot =
+			std::make_shared<WorldSnapshot>(game_time,
+							player_states, enemies,
+							tilled_tiles,
+							mineral_tiles);
+
+		for (const core::PlayerId &player_id : player_ids) {
+			monitor.send_to(player_id, snapshot);
+		}
 	}
-	monitor.broadcast(std::make_shared<WorldSnapshot>(player_states));
 }
 
-void GameLoop::send_inventory_update(const Player &player) const
+std::vector<GameLoop::TilledTile>
+GameLoop::tilled_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TilledTile> tilled_tiles;
+	for (const auto &position : map.tilled_positions()) {
+		const auto *crop = map.crop_at(position);
+
+		if (crop) {
+			// Tile labrada y cultivada
+			tilled_tiles.push_back(TilledTile{
+				position, crop->get_definition().id,
+				crop->stage(), crop->needs_water() });
+		} else {
+			// Tile labrada sin cultivo
+			tilled_tiles.push_back(TilledTile{ position });
+		}
+	}
+	return tilled_tiles;
+}
+
+std::vector<GameLoop::MineralTile>
+GameLoop::mineral_tiles_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::MineralTile> mineral_tiles;
+	for (const auto &position : map.mineral_positions()) {
+		const auto *mineral = map.mineral_at(position);
+		if (!mineral) {
+			continue;
+		}
+		mineral_tiles.push_back(
+			MineralTile{ position, mineral->mineral_id.value() });
+	}
+	return mineral_tiles;
+}
+
+std::vector<GameLoop::EnemyState>
+GameLoop::enemies_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::EnemyState> enemies;
+	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		enemies.push_back(EnemyState{
+			enemy->get_id().value(), enemy->get_units(),
+			to_protocol_direction(enemy->get_direction()), enemy->get_kind(),
+			enemy->get_flame(), enemy->is_alive(),
+			enemy->get_hurt_remaining() > 0.0 });
+	}
+	return enemies;
+}
+
+void GameLoop::send_inventory_update(Player &player)
 {
 	using Inventory = domain::inventory::Inventory;
 	using InventorySlot = domain::inventory::InventorySlot;
 	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
 	using PlayerInventory = Protocol::Server::Message::PlayerInventory;
 
-	size_t selected_slot = player.get_selected_slot();
-	const Inventory &player_inv = player.get_inventory();
+	Inventory &player_inv = player.get_inventory();
 	std::vector<ItemSlot> inventory;
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
-		inventory.push_back(ItemSlot{
-			slot.id.value(), slot.quantity,
-			Quality::BASE // TODO: actualizar cuando el server contemple calidad !!!
-		});
+		inventory.push_back(ItemSlot{ slot.id.value(), slot.quantity,
+					      slot.quality });
 	}
 
-	monitor.send_to(player.get_id(),
-			std::make_shared<PlayerInventory>(
-				static_cast<uint8_t>(selected_slot),
-				inventory));
+	player_inv.set_changed(false);
+	monitor.send_to(
+		player.get_id(),
+		std::make_shared<PlayerInventory>(
+			static_cast<uint8_t>(player.get_selected_slot()),
+			inventory));
+}
+
+void GameLoop::send_changed_inventories()
+{
+	for (auto *player : players_.all()) {
+		if (player->get_inventory().has_changed()) {
+			send_inventory_update(*player);
+		}
+	}
+}
+
+void GameLoop::send_player_stats_update(Player &player)
+{
+	using Stats = Protocol::Server::Message::DTO::Stats;
+	using PlayerStats = Protocol::Server::Message::PlayerStats;
+
+	Stats stats{
+		static_cast<uint32_t>(player.get_gold()),
+		static_cast<uint32_t>(player.get_health()),
+		static_cast<uint32_t>(player.get_max_health()),
+		static_cast<uint32_t>(player.get_energy()),
+		static_cast<uint32_t>(player.get_max_energy()),
+	};
+
+	player.set_stats_changed(false);
+	monitor.send_to(player.get_id(), std::make_shared<PlayerStats>(stats));
+}
+
+void GameLoop::send_changed_stats()
+{
+	for (auto *player : players_.all()) {
+		if (player->stats_have_changed()) {
+			send_player_stats_update(*player);
+		}
+	}
 }
 
 } // namespace infrastructure::game

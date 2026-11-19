@@ -4,6 +4,7 @@
 
 #ifndef STARDEW_VALLEY_STRONG_ID_H
 #define STARDEW_VALLEY_STRONG_ID_H
+
 #include <cstddef>
 #include <functional>
 

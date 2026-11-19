@@ -11,6 +11,7 @@ namespace domain::capabilities
 {
 class IContainer {
     public:
+	IContainer() = default;
 	virtual ~IContainer() = default;
 
 	/**
@@ -24,6 +25,9 @@ class IContainer {
 	 */
 	[[nodiscard]] virtual const inventory::Inventory &
 	get_inventory() const noexcept = 0;
+
+	IContainer(const IContainer &) = delete;
+	IContainer &operator=(const IContainer &) = delete;
 };
 } // namespace domain::capabilities
 

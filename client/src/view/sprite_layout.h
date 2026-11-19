@@ -1,41 +1,65 @@
 #ifndef __SPRITE_LAYOUT_H__
 #define __SPRITE_LAYOUT_H__
 
-#include <cstdint>
-#include <string>
-#include <vector>
+#include <SDL2pp/SDL2pp.hh>
 
 #include "common/config.h"
+#include "client/src/view/SDL/sprite.h"
+#include "client/src/view/view_constants.h"
 
-inline const std::string FARMER_SHEET = "farmer/farmer_base.png";
-inline const std::string TOOLS_SHEET = "tools/tools.png";
-inline const std::string GROUND_TILESET = "map/ground_01_16x16.png";
-inline constexpr int TILE_PX = 16;
-inline constexpr int SCALE = 3;
-
-inline int tiles_to_px(float tiles)
+// Conversions from tiles / world units to screen pixels.
+namespace Tiles
 {
-	return static_cast<int>(tiles * TILE_PX * SCALE);
+inline int tile_to_px(int tile)
+{
+	return tile * PX_PER_TILE;
 }
 
-inline int feet_x_px(float tile_x)
+inline int px_to_tile(int px)
 {
-	return tiles_to_px(tile_x + 0.5f);
+	return px / PX_PER_TILE;
 }
 
-inline int feet_y_px(float tile_y)
+inline SDL2pp::Rect tile_src(int col, int row)
 {
-	return tiles_to_px(tile_y + 1.0f);
+	return SDL2pp::Rect(col * TILE_PX, row * TILE_PX, TILE_PX, TILE_PX);
 }
 
-struct SpriteLayout {
-	int frame_w = 16;
-	int frame_h = 32;
-	int x_offset = 0;
-	int y_offset = 0;
-	int arms_offset = 96;
-	std::vector<int> walk_sequence = { 0, 1, 0, 2 };
-	uint32_t step_ms = 133;
-};
+// Frame `index` of a horizontal strip whose cells are `cell_w` wide.
+// `frame` is the part of each cell that is drawn.
+inline SDL2pp::Rect strip_frame(int index, int cell_w,
+				const SpriteSizes::SheetRect &frame)
+{
+	return SDL2pp::Rect(index * cell_w + frame.x, frame.y, frame.w,
+			    frame.h);
+}
+
+inline int units_to_px(int units)
+{
+	return units * PX_PER_TILE / UNITS_PER_TILE;
+}
+
+inline int feet_x_px(int x_units)
+{
+	return units_to_px(x_units) + PX_PER_TILE / 2;
+}
+
+inline int feet_y_px(int y_units)
+{
+	return units_to_px(y_units) + PX_PER_TILE;
+}
+
+inline SDL2pp::Rect place_at(const Sprite &sprite, int x, int y)
+{
+	return SDL2pp::Rect(x, y, sprite.src.w * SCALE, sprite.src.h * SCALE);
+}
+
+inline SDL2pp::Rect place_on_feet(const Sprite &sprite, int feet_x, int feet_y)
+{
+	int w = sprite.src.w * SCALE;
+	int h = sprite.src.h * SCALE;
+	return SDL2pp::Rect(feet_x - w / 2, feet_y - h, w, h);
+}
+} // namespace Tiles
 
 #endif //__SPRITE_LAYOUT_H__

@@ -12,7 +12,7 @@ namespace application::item
 {
 ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
 {
-	for (auto &item : items) {
+	for (domain::item::Item &item : items) {
 		if (item.id.value().empty()) {
 			throw std::invalid_argument(
 				"Un item no puede tener ID vacío");
@@ -39,14 +39,21 @@ ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
 const domain::item::Item *
 ItemRegistry::find(const core::ItemId &id) const noexcept
 {
-	const auto it = items_.find(id);
-	return it == items_.end() ? nullptr : &it->second;
+	const std::unordered_map<core::ItemId, domain::item::Item>::const_iterator it =
+		items_.find(id);
+	if (it == items_.end()) {
+		return nullptr;
+	}
+	return &it->second;
 }
 
 const domain::item::Item *
 ItemRegistry::find_by_name(const std::string_view name) const noexcept
 {
-	for (const auto &entry : items_) {
+	for (const std::unordered_map<
+		     core::ItemId,
+		     domain::item::Item>::value_type &entry :
+	     items_) {
 		if (entry.second.name == name) {
 			return &entry.second;
 		}

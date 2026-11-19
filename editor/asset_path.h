@@ -547,6 +547,8 @@ namespace Environment
 {
 constexpr auto Enviroment =
 	":/assets/assets/Farm/Environment/Environment-Stardew-Valley-Tilesets.png";
+constexpr auto Trees = ":/assets/assets/Farm/Environment/Environment-Trees.png";
+constexpr auto Grass = ":/assets/assets/Farm/Environment/Environment-Grass.png";
 constexpr auto Fence = ":/assets/assets/Farm/Environment/Fence.png";
 constexpr auto Ground = ":/assets/assets/Farm/Environment/ground_01_16x16.png";
 constexpr auto House = ":/assets/assets/Farm/Environment/House.png";
@@ -560,6 +562,8 @@ constexpr auto TilesetsFarmhouse =
 	":/assets/assets/Farm/Environment/Tilesets_Farmhouse.png";
 constexpr auto TilesetsFurniture =
 	":/assets/assets/Farm/Environment/Tilesets_Furniture.png";
+constexpr auto TilesetsFloorAndWalls =
+	":/assets/assets/Farm/Environment/Tilesets-WallsAndFloors.png";
 }
 }
 namespace Market

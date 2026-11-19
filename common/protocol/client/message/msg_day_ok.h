@@ -10,10 +10,10 @@
 namespace Protocol::Client::Message
 {
 
-class DayOK : public IMessage {
+class DayOK : public MessageBase {
     public:
 	DayOK()
-		: IMessage(Opcode::DAY_OK)
+		: MessageBase(Opcode::DAY_OK)
 	{
 	}
 

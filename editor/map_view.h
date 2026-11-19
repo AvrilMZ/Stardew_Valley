@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include "map.h"
-#include "assets_manager.h"
+#include "sprite_sheet.h"
 #include <QString>
 #include <QRect>
 #include <QMouseEvent>
@@ -11,17 +11,16 @@
 #include <tuple>
 #include <QPixmap>
 
-#define TILE_SIZE 16
-
-using SpriteKey = std::tuple<TilesetType, int, int>;
-
 class MapView : public QWidget {
 	Q_OBJECT
     private:
 	Map *map;
-	AssetsManager &assetsManager;
+	SpriteSheet &sheet;
 	Tile selectedTile;
-	std::map<std::tuple<TilesetType, int, int>, QPixmap> sprites;
+	EntityType selectedEntityType = EntityType::Generic;
+	NPCName selectedNPC = NPCName::NONE;
+	double zoom = 1.0;
+	bool eraseMode = false;
 
 	/*
     * Actualizamos el tamaño del mapa
@@ -43,7 +42,7 @@ class MapView : public QWidget {
 	/*
     * Creamos el mapa que se muestra en pantalla
     */
-	explicit MapView(Map *map, AssetsManager &assetsManager);
+	explicit MapView(Map *map, SpriteSheet &sheet);
 
 	/*
     * Seteamos un nuevo mapa
@@ -53,22 +52,42 @@ class MapView : public QWidget {
 	/*
     * Cambia el tile que se colocará al hacer click
     */
-	void setSelectedTile(const Tile &tile);
+	void setSelectedTile(const Tile &tile, EntityType type);
 
 	/*
-    * Devuelve el sprite del tile
-    */
-	const QPixmap *getSprite(Tile &tile) const;
-
-	/*
-    * Agrega un tile asociado a su sprite
-    */
-	void addSprite(const Tile &tile, const QPixmap &pixMap);
+	* Cambia el NPC que se colocará al hacer click
+	*/
+	void setSelectedNPC(const Tile &tile, NPCName name);
 
 	/*
     * Actualiza la representación visual del mapa.
     */
 	void refresh();
+
+	/*
+	* Setea el modo de borrar
+	*/
+	void setEraseMode(bool enabled);
+
+	/*
+	* Setea el zoom
+	*/
+	void setZoom(double value);
+
+	/*
+	* Se hace un acercamiento del mapa con el zoom
+	*/
+	void zoomIn();
+
+	/*
+	* Se hace un alejamiento del mapa con el zoom
+	*/
+	void zoomOut();
+
+	/*
+	* Obtiene el zoom actual
+	*/
+	double getZoom() const;
 };
 
 #endif // EDITOR_MAP_VIEW_H_

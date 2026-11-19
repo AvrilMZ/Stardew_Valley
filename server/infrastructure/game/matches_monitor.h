@@ -1,0 +1,163 @@
+#ifndef MATCHES_MONITOR_H
+#define MATCHES_MONITOR_H
+
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "common/queue.h"
+#include "common/customization/character.h"
+#include "server/application/farming/crop_registry.h"
+#include "server/core/types.h"
+#include "server/domain/config/game_data.h"
+#include "server/domain/config/game_config.h"
+#include "server/infrastructure/game/match.h"
+#include "server/infrastructure/game/member_match.h"
+#include "server/infrastructure/game/match_handle.h"
+#include "server/application/item/item_registry.h"
+#include "server/infrastructure/network/server_protocol.h"
+#include "server/infrastructure/network/client_handler/player_handle.h"
+
+namespace infrastructure::game
+{
+
+struct MatchNotFound : public std::runtime_error {
+	MatchNotFound()
+		: std::runtime_error("Match not found")
+	{
+	}
+};
+
+struct MatchFull : public std::runtime_error {
+	MatchFull()
+		: std::runtime_error(
+			  "Match full. New players can no longer join this match.")
+	{
+	}
+};
+
+struct PlayerNameTaken : public std::runtime_error {
+	PlayerNameTaken()
+		: std::runtime_error(
+			  "The entered player name is already used in this match.")
+	{
+	}
+};
+
+struct NotMember : public std::runtime_error {
+	NotMember()
+		: std::runtime_error("You are not a member of this match.")
+	{
+	}
+};
+
+struct AlreadyMember : public std::runtime_error {
+	AlreadyMember()
+		: std::runtime_error("You are already a member of this match.")
+	{
+	}
+};
+
+class MatchesMonitor {
+    private:
+	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
+	using PlayerHandle = infrastructure::net::PlayerHandle;
+
+	std::mutex mtx;
+	std::unordered_map<core::MatchId, Match> matches;
+	uint32_t match_counter{ 0 };
+	// TODO: Cambiar cuando se genere código más seguro
+
+	// Data necesaria para crear una partida
+	const domain::config::GameConfig &config;
+	const domain::config::GameData &game_data;
+	const application::item::ItemRegistry &items;
+	const application::farming::CropRegistry &crops;
+
+	core::MatchId generate_id();
+
+	/**
+	 * @brief Crea una nueva partida a partir del nombre ingresado por el
+	 * usuario, generando un id para la misma. No usa un mutex, pero es
+	 * llamada por funciones con lock.
+	 *
+	 * @return Devuelve una referencia a la partida creada.
+	 */
+	Match &create_match(const std::string &match_name);
+
+	/**
+     * @brief Busca en el map de partidas, la partida asociada al id
+	 * recibido. No usa un mutex, pero es llamada por funciones con lock.
+     * 
+     * @return Devuelve una referencia a la partida buscada.
+	 * @throws MatchNotFound si no existe la partida buscada.
+     */
+	Match &find_match(core::MatchId match_id);
+
+    public:
+	MatchesMonitor(const domain::config::GameConfig &config,
+		       const domain::config::GameData &game_data,
+		       const application::item::ItemRegistry &items,
+		       const application::farming::CropRegistry &crops);
+
+	/**
+     * @brief Crea una nueva partida, la inicializa y une al creador a la
+	 * misma, agregando su queue asociada al monitor de clientes de la partida.
+     * 
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió. Si la acción no pudo efectuarse, los
+	 * recursos se devuelven en nullptr.
+     */
+	MatchHandle create_and_join(const std::string &match_name,
+				    const std::string &username,
+				    const Customization::Character &character,
+				    const PlayerHandle &player_handle);
+
+	/**
+     * @brief Une al usuario solicitante a una partida ya existente
+     * a partir del id (código de invitación) de la partida.
+	 * Si es posible unir al cliente, se cambia el modo de la partida
+	 * a multiplayer. Actualiza el map de miembros de la partida.
+     * 
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió. Si la acción no pudo efectuarse,
+	 * los recursos se devuelven en nullptr.
+	 * 
+	 * @throws
+	 * - MatchNotFound si no se encuentra la partida con ID recibido.
+	 * - MatchFull si la partida alcanzó el máximo de jugadores.
+	 * - PlayerNameTaken si ya existo otro jugador dentro de la partida
+	 *   con el mismo nombre de personaje ingresado.
+	 * - AlreadyMember si el usuario ya es miembro de la partida.
+     */
+	MatchHandle join(core::MatchId match_id, const std::string &username,
+			 const Customization::Character &character,
+			 const PlayerHandle &player_handle);
+
+	/**
+     * @brief Devuelve un listado de la información asociada a las partidas
+     * en las que el solicitante es miembro y la customización de su jugador.
+     */
+	std::vector<MemberMatch> list(const std::string &username);
+
+	/**
+     * @brief Une al usuario solicitante a la partida elegida para
+	 * retomarla, utilizando para ello el ID de la misma.
+     * 
+     * @return Devuelve los recursos necesarios para comunicarse con
+     * la partida a la que se unió.
+	 * 
+	 * @throws
+	 * - MatchNotFound si no se encuentra la partida con ID recibido.
+	 * - NotMember si el usuario no es miembro de la partida seleccionada.
+     */
+	MatchHandle resume(core::MatchId match_id, const std::string &username,
+			   const PlayerHandle &player_handle);
+};
+
+} // namespace infrastructure::game
+
+#endif // MATCHES_MONITOR_H

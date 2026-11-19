@@ -11,7 +11,7 @@
 namespace Protocol::Client::Message
 {
 
-class ChatPrivate : public IMessage {
+class ChatPrivate : public MessageBase {
     private:
 	const std::string target;
 	const std::string text;
@@ -22,6 +22,10 @@ class ChatPrivate : public IMessage {
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<ChatPrivate> deserialize(Socket &skt);
+
+	const std::string &get_target() const;
+
+	const std::string &get_text() const;
 };
 
 } // namespace Protocol::Client::Message

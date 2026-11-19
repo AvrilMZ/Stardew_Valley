@@ -1,34 +1,30 @@
 #include "editor_window.h"
-#include "asset_path.h"
 #include <QAction>
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QStatusBar>
 #include <QToolBar>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QVBoxLayout>
 #include <QComboBox>
 #include <QStringList>
-#include <QLayoutItem>
-#include <QIcon>
-#include <QSize>
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QFile>
-#include <QInputDialog>
+#include <QActionGroup>
+#include <QLabel>
+#include <QPushButton>
 
 EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	: QMainWindow(parent)
 	, world(nameWorld)
 	, assetsManager()
+	, sheet(assetsManager)
 	, currentType(MapType::Farm)
 {
+	sheet.preloadSprites();
 	setWindowTitle("Stardew Valley - Editor de mapas");
 	resize(WIDTH_EDITOR_WINDOW, HEIGHT_EDITOR_WINDOW);
-	topBar();
 	toolsBar();
 	createCentralPanel();
 	statusBar()->showMessage("Editor listo");
@@ -42,7 +38,8 @@ void EditorWindow::openWorld()
 		return;
 	}
 	try {
-		World loadedWorld = WorldSerializer::load(path.toStdString());
+		World loadedWorld =
+			WorldSerializer::load(path.toStdString(), sheet);
 		world.swap(loadedWorld);
 		changeZone(currentType);
 		setWindowTitle(
@@ -71,7 +68,7 @@ void EditorWindow::saveWorld()
 		path += ".toml";
 	}
 	try {
-		WorldSerializer::save(world, path.toStdString());
+		WorldSerializer::save(world, sheet, path.toStdString());
 		QMessageBox::information(this, "Mundo guardado",
 					 "El mundo se guardó correctamente.");
 	} catch (const std::exception &error) {
@@ -81,26 +78,34 @@ void EditorWindow::saveWorld()
 	return;
 }
 
-void EditorWindow::topBar()
+void EditorWindow::toolsBar()
 {
-	QMenu *menuArchivo = menuBar()->addMenu("Archivo");
-	QAction *accionAbrir = menuArchivo->addAction("Abrir mapa");
-	QAction *accionGuardar = menuArchivo->addAction("Guardar mapa");
-	menuArchivo->addSeparator();
-	QAction *accionSalir = menuArchivo->addAction("Salir");
+	QToolBar *herramientas = addToolBar("Herramientas");
+	herramientas->setMovable(false);
+	herramientas->setIconSize(QSize(20, 20));
+	QAction *accionSalir = herramientas->addAction("Salir");
+	QAction *accionAbrir = herramientas->addAction("Abrir mapa");
+	QAction *accionGuardar = herramientas->addAction("Guardar mapa");
+	herramientas->addSeparator();
+
+	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
 	connect(accionAbrir, &QAction::triggered, this,
 		&EditorWindow::openWorld);
 	connect(accionGuardar, &QAction::triggered, this,
 		&EditorWindow::saveWorld);
-	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
-}
 
-void EditorWindow::toolsBar()
-{
-	QToolBar *herramientas = addToolBar("Herramientas");
-	herramientas->addAction("Seleccionar");
-	herramientas->addAction("Terreno");
-	herramientas->addAction("Objetos");
+	QAction *select = herramientas->addAction("Seleccionar");
+	eraseAction = herramientas->addAction("Borrar");
+
+	select->setCheckable(true);
+	eraseAction->setCheckable(true);
+
+	auto *group = new QActionGroup(this);
+	group->setExclusive(true);
+	group->addAction(select);
+	group->addAction(eraseAction);
+	select->setChecked(true);
+	herramientas->addSeparator();
 }
 
 void EditorWindow::createZoneSelector()
@@ -114,6 +119,38 @@ void EditorWindow::createZoneSelector()
 		[this](int index) { changeZone(static_cast<MapType>(index)); });
 }
 
+void EditorWindow::createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout)
+{
+	auto *zoomLayout = new QHBoxLayout();
+	auto *zoomOutButton = new QPushButton("-", mapContainer);
+	auto *zoomInButton = new QPushButton("+", mapContainer);
+	auto *resetZoomButton = new QPushButton("Restablecer", mapContainer);
+
+	zoomLabel = new QLabel("100%", mapContainer);
+	zoomOutButton->setFixedSize(32, 30);
+	zoomInButton->setFixedSize(32, 30);
+	zoomLayout->addStretch();
+	zoomLayout->addWidget(zoomOutButton);
+	zoomLayout->addWidget(zoomLabel);
+	zoomLayout->addWidget(zoomInButton);
+	zoomLayout->addWidget(resetZoomButton);
+	mapLayout->addLayout(zoomLayout);
+	connect(zoomInButton, &QPushButton::clicked, this, [this]() {
+		mapView->zoomIn();
+		zoomLabel->setText(QString("%1%").arg(
+			static_cast<int>(mapView->getZoom() * 100)));
+	});
+	connect(zoomOutButton, &QPushButton::clicked, this, [this]() {
+		mapView->zoomOut();
+		zoomLabel->setText(QString("%1%").arg(
+			static_cast<int>(mapView->getZoom() * 100)));
+	});
+	connect(resetZoomButton, &QPushButton::clicked, this, [this]() {
+		mapView->setZoom(1.0);
+		zoomLabel->setText("100%");
+	});
+}
+
 void EditorWindow::changeZone(MapType type)
 {
 	currentType = type;
@@ -122,16 +159,22 @@ void EditorWindow::changeZone(MapType type)
 		mapView->setMap(world.getFarm());
 		break;
 	case MapType::HomeInterior:
-		mapView->setMap(world.getHomeInterior());
+		mapView->setMap(world.getHomeInteriorTemplate());
 		break;
 	case MapType::Town:
 		mapView->setMap(world.getTown());
 		break;
 	case MapType::Cavern:
-		// después ver que nivel seleccionar
-		mapView->setMap(world.getCavernLevel(1));
+		mapView->setMap(world.getCavernTemplate());
 		break;
 	}
+	double initialZoom = 1.0;
+	if (type == MapType::HomeInterior) {
+		initialZoom = 1.5;
+	}
+	mapView->setZoom(initialZoom);
+	zoomLabel->setText(
+		QString("%1%").arg(static_cast<int>(initialZoom * 100)));
 	updateOptions(type);
 	statusBar()->showMessage("Zona cambiada");
 }
@@ -144,9 +187,10 @@ QStringList EditorWindow::getCategories(MapType type)
 	case MapType::HomeInterior:
 		return { "Pisos y paredes", "Objetos", "Decoración" };
 	case MapType::Town:
-		return { "Terreno", "Estructuras", "NPCs", "Decoración" };
+		return { "Terreno", "Objetos", "Estructuras", "NPCs",
+			 "Decoración" };
 	case MapType::Cavern:
-		return { "Pisos y paredes", "Minerales", "Trampas", "Objetos",
+		return { "Pisos y paredes", "Objetos", "Decoración",
 			 "Entradas y salidas" };
 	}
 	return {};
@@ -169,24 +213,38 @@ void EditorWindow::createCentralPanel()
 	optionsScroll->setFixedWidth(240);
 	optionsScroll->setWidgetResizable(true);
 	optionsScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-	optPanel = new OptionsPanel(assetsManager, optionsScroll);
+	optPanel = new OptionsPanel(sheet, optionsScroll);
 	optionsScroll->setWidget(optPanel);
 	contentLayout->addWidget(optionsScroll);
 
-	mapView = new MapView(&world.getFarm(), assetsManager);
+	mapView = new MapView(&world.getFarm(), sheet);
 	connect(optPanel, &OptionsPanel::tileSelected, mapView,
 		&MapView::setSelectedTile);
-	connect(optPanel, &OptionsPanel::spriteAdded, mapView,
-		&MapView::addSprite);
+	connect(optPanel, &OptionsPanel::npcSelected, mapView,
+		&MapView::setSelectedNPC);
 	connect(optPanel, &OptionsPanel::categorySelected, this,
 		[this](const QString &category) {
 			optPanel->showCategoryOptions(currentType, category);
 		});
-	auto *scrollArea = new QScrollArea(central);
+	connect(optPanel, &OptionsPanel::backToCategories, this,
+		[this]() { updateOptions(currentType); });
+	connect(eraseAction, &QAction::toggled, mapView,
+		&MapView::setEraseMode);
+	auto *mapContainer = new QWidget(central);
+	auto *mapLayout = new QVBoxLayout(mapContainer);
+
+	mapLayout->setContentsMargins(0, 0, 0, 0);
+	mapLayout->setSpacing(6);
+
+	createZoom(mapContainer, mapLayout);
+
+	auto *scrollArea = new QScrollArea(mapContainer);
 	scrollArea->setWidget(mapView);
-	scrollArea->setWidgetResizable(false);
 	scrollArea->setAlignment(Qt::AlignCenter);
-	contentLayout->addWidget(scrollArea, 1);
+	scrollArea->setWidgetResizable(false);
+	mapLayout->addWidget(scrollArea, 1);
+	contentLayout->addWidget(mapContainer, 1);
+
 	mainLayout->addLayout(contentLayout);
 	setCentralWidget(central);
 	updateOptions(currentType);

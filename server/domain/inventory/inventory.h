@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include "server/domain/item/item.h"
@@ -30,6 +31,17 @@ class Inventory {
 	count(const core::ItemId &id) const noexcept;
 
 	/**
+	 * @brief Indica si el inventario fue modificado respecto a la versión
+	 * que tiene el cliente.
+	 */
+	[[nodiscard]] bool has_changed() const noexcept;
+
+	/**
+	 * @brief Actualiza el flag que indica si el inventario fue modificado.
+	 */
+	void set_changed(bool inventory_changed) noexcept;
+
+	/**
 	 * @brief Agrega unidades de un item, primero completando stacks
 	 * existentes y luego ocupando slots libres.
 	 *
@@ -37,6 +49,22 @@ class Inventory {
 	 */
 	[[nodiscard]] std::uint16_t add(item::ItemStack stack,
 					std::uint16_t max_stack);
+
+	/**
+	 * @brief Calcula cuántas unidades de un stack pueden agregarse al
+	 * inventario sin modificarlo.
+	 *
+	 * Considera los slots vacíos y el espacio disponible en los stacks
+	 * que contienen el mismo objeto y tienen la misma calidad.
+	 *
+	 * @param stack Stack que se desea agregar.
+	 * @param max_stack Cantidad máxima de unidades permitidas por slot.
+	 * @return Cantidad de unidades que pueden agregarse, limitada por
+	 * la cantidad del stack recibido.
+	 */
+	[[nodiscard]] std::uint16_t
+	free_space_for(const item::ItemStack &stack,
+		       std::uint16_t max_stack) const noexcept;
 
 	/**
 	 * @brief Quita unidades de un slot.
@@ -67,10 +95,23 @@ class Inventory {
 	[[nodiscard]] bool move_to(Inventory &destination, std::size_t from,
 				   std::size_t to);
 
+	/**
+	 * @brief Busca un slot asociado al item de id y calidad recibidos.
+	 * 
+	 * @return El primer slot encontrado que cumple con las condiciones o
+	 * std::nullopt si no fue posible hallar ningún slot.
+	 */
+	[[nodiscard]] std::optional<std::size_t>
+	find_slot(const core::ItemId &id, Quality quality) const;
+
 	void clear() noexcept;
+
+	Inventory(const Inventory &) = delete;
+	Inventory &operator=(const Inventory &) = delete;
 
     private:
 	std::vector<InventorySlot> slots_;
+	bool changed_{ true };
 
 	[[nodiscard]] bool valid_slot(std::size_t slot) const noexcept;
 	[[nodiscard]] bool move_slot(InventorySlot &source,

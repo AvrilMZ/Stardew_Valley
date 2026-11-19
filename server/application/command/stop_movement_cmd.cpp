@@ -6,7 +6,7 @@
 
 namespace application::command
 {
-StopMovementCommand::StopMovementCommand(ports::IPlayerManager &players,
+StopMovementCommand::StopMovementCommand(player::PlayerManager &players,
 					 const core::PlayerId id)
 	: players_(players)
 	, id_(id)
@@ -15,7 +15,7 @@ StopMovementCommand::StopMovementCommand(ports::IPlayerManager &players,
 
 void StopMovementCommand::execute()
 {
-	auto *player = players_.find(id_);
+	domain::player::Player *player = players_.find(id_);
 	if (!player) {
 		return;
 	}

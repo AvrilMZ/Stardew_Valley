@@ -1,0 +1,79 @@
+#ifndef MATCH_H
+#define MATCH_H
+
+#include <string>
+#include <unordered_map>
+
+#include "common/queue.h"
+#include "common/customization/character.h"
+#include "server/application/item/item_registry.h"
+#include "server/application/player/player_initializer.h"
+#include "server/application/player/player_manager.h"
+#include "server/infrastructure/game/game_loop.h"
+#include "server/infrastructure/game/match_info.h"
+#include "server/infrastructure/game/match_member.h"
+#include "server/infrastructure/network/clients_monitor.h"
+#include "server/domain/world/world.h"
+#include "server/domain/config/game_config.h"
+#include "server/domain/config/game_data.h"
+
+namespace infrastructure::game
+{
+
+class Match {
+    private:
+	MatchInfo info;
+	std::unordered_map<std::string, MatchMember> members;
+	// todos los jugadores
+	infrastructure::net::ClientsMonitor clients_monitor;
+	// jugadores conectados
+	domain::world::World world;
+	application::player::PlayerInitializer initializer;
+	application::player::PlayerManager players;
+	infrastructure::game::GameLoop loop;
+	bool started = false;
+
+	void setup_world(const domain::config::GameConfig &config);
+
+    public:
+	Match(const MatchInfo &info, const domain::config::GameConfig &config,
+	      const domain::config::GameData &game_data,
+	      const application::item::ItemRegistry &items,
+	      const application::farming::CropRegistry &crops);
+	~Match();
+
+	void start();
+
+	const MatchInfo &get_info() const;
+
+	infrastructure::net::ClientsMonitor &get_clients_monitor();
+
+	Queue<application::ClientRequest> &get_requests_queue();
+
+	// Funciones llamadas sólo con mutex por el monitor de partidas
+	void set_multiplayer_mode();
+
+	size_t members_count() const;
+
+	bool is_member(const std::string &username) const;
+
+	bool is_name_taken(const std::string &player_name) const;
+
+	core::PlayerId add_member(const std::string &username,
+				  const Customization::Character &character);
+
+	/**
+	 * @brief Devuelve el id de un miembro existente de la partida.
+	 */
+	core::PlayerId member_id(const std::string &username) const;
+
+	/**
+	 * @brief Devuelve la customización de un miembro existente de la partida.
+	 */
+	Customization::Character
+	member_character(const std::string &username) const;
+};
+
+} // namespace infrastructure::game
+
+#endif // MATCH_H

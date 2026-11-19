@@ -6,66 +6,36 @@
 #include <QPixmap>
 #include <QLayout>
 #include <QVBoxLayout>
+#include <vector>
 #include "map.h"
-#include "assets_manager.h"
+#include "sprite_sheet.h"
+
+#define BUTTON_SIZE_ICON 48
+#define MIN_WIDTH 180
+#define MIN_HEIGHT 90
 
 class OptionsPanel : public QWidget {
 	Q_OBJECT
 
     private:
-	AssetsManager &assetsManager;
+	SpriteSheet &sheet;
 	QVBoxLayout *optionsLayout = nullptr;
-
-	/*
-    * Creamos un tile
-    */
-	void createTile(const QString &name, const QPixmap &tileset,
-			TilesetType tilesetType, GroundType groundType,
-			TileLayer layer, int x, int y, int width, int height);
 
 	/*
     * Agregamos un tile a la paleta de opciones
     */
-	void addTileOption(const QString &name, const QPixmap &sprite,
-			   const Tile &tile);
-
-	/*
-    * Mostramos las distintas paletas de la granja
-    */
-	void showFarmGroundOptions();
-	void showFarmObjectOptions();
-	void showFarmDecorationOptions();
-	void showFarmStructsOptions();
-
-	/*
-    * Mostramos las distintas paletas del interior de la cabaña
-    */
-	void showHouseInteriorFloorAndWallOptions();
-	void showHouseInteriorObjectOptions();
-	void showHouseInteriorDecorationOptions();
-
-	/*
-    * Mostramos las paletas del pueblo
-    */
-	void showTownGroundOptions();
-	void showTownObjectOptions();
-	void showTownDecorationOptions();
-	void showTownStructsOptions();
-
-	/*
-    * Mostramos las paletas de la caverna del nivel dado
-    */
-	void showCavernFloorAndWallOptions(int level);
-	void showCavernOreOptions(int level);
-	void showCavernTrapOptions(int level);
-	void showCavernEntranceAndExitOptions();
+	void addTileOption(const TileOption &option);
 
     public:
 	/*
     * Creamos el panel de las opciones dependiendo de la zona
     */
-	explicit OptionsPanel(AssetsManager &assetsManager,
-			      QWidget *parent = nullptr);
+	explicit OptionsPanel(SpriteSheet &sheet, QWidget *parent = nullptr);
+
+	/*
+	* Mostramos las opciones dadas
+	*/
+	void showTileOptions(const std::vector<TileOption> &options);
 
 	/*
     * Mostramos las diferentes opciones
@@ -83,9 +53,10 @@ class OptionsPanel : public QWidget {
 	void clear();
 
     signals:
-	void tileSelected(const Tile &tile);
-	void spriteAdded(const Tile &tile, const QPixmap &sprite);
+	void tileSelected(const Tile &tile, EntityType type);
+	void npcSelected(const Tile &tile, NPCName name);
 	void categorySelected(const QString &category);
+	void backToCategories();
 };
 
 #endif // EDITOR_OPTIONS_PANEL_H_

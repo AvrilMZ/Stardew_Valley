@@ -1,13 +1,33 @@
 #include "world_state.h"
 
-PlayerManager &WorldState::players()
+const std::string &WorldState::get_multiplayer_code() const
 {
-	return player_manager;
+	return multiplayer_code;
 }
 
-const PlayerManager &WorldState::players() const
+void WorldState::set_multiplayer_code(const std::string &code)
 {
-	return player_manager;
+	multiplayer_code = code;
+}
+
+PlayersState &WorldState::players()
+{
+	return match_players;
+}
+
+const PlayersState &WorldState::players() const
+{
+	return match_players;
+}
+
+MapState &WorldState::map()
+{
+	return current_map;
+}
+
+const MapState &WorldState::map() const
+{
+	return current_map;
 }
 
 Inventory &WorldState::inventory()
@@ -18,4 +38,34 @@ Inventory &WorldState::inventory()
 const Inventory &WorldState::inventory() const
 {
 	return local_inventory;
+}
+
+const WorldState::GameTime &WorldState::get_game_time() const
+{
+	return game_time;
+}
+
+void WorldState::update_game_time(const GameTime &snapshot_game_time)
+{
+	game_time = snapshot_game_time;
+}
+
+const WorldState::PlayerStats &WorldState::get_stats() const
+{
+	return local_stats;
+}
+
+void WorldState::update_stats(const PlayerStats &new_stats)
+{
+	local_stats = new_stats;
+}
+
+ChatState &WorldState::chat()
+{
+	return chat_state;
+}
+
+const ChatState &WorldState::chat() const
+{
+	return chat_state;
 }

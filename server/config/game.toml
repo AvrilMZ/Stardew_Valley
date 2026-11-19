@@ -8,19 +8,33 @@ version = 1
 
 # ─── Jugador ────────────────────────────────────────────────
 [player]
-initial_health   = 100
-initial_energy   = 100
+initial_health = 200
+initial_energy = 200
 initial_gold_min = 0
 initial_gold_max = 100
-max_health       = 200
-max_energy       = 200
+max_health = 200
+max_energy = 200
 
 # Daño que hace el arma básica del jugador
-weapon_damage    = 10
+weapon_damage = 10
+
+# Energía que consume cada acción (usar herramienta, atacar, hablar, etc.)
+action_energy_cost = 5
 
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 
+# ─── Tiempo ─────────────────────────────────────────────────
+[time]
+minutes_per_day = 1200 # 20 h × 60 min
+day_start_hour = 6
+day_end_hour = 2
+
+[time.day_speeds]
+# Duración en minutos reales de un día completo
+slow = 21
+medium = 14
+fast = 7
 
 # ─── Partida ────────────────────────────────────────────────
 [game]
@@ -31,7 +45,10 @@ day_speed = "medium"
 max_players = 4
 
 # Tick rate del game loop (Hz)
-tick_rate        = 30
+tick_rate = 30
+
+# Mapa del mundo exportado por el editor.
+map_path = "maps/mundo_1_jugadores.toml"
 
 
 # ─── Precios ────────────────────────────────────────────────
@@ -39,145 +56,232 @@ tick_rate        = 30
 # sell = precio que recibe el jugador al vender
 
 [prices.materials.coal]
-buy  = 10
+buy = 10
 sell = 5
 
 [prices.materials.lapis_lazuli]
-buy  = 40
+buy = 40
 sell = 20
 
 [prices.materials.silver]
-buy  = 50
+buy = 50
 sell = 25
 
 [prices.materials.gold]
-buy  = 80
+buy = 80
 sell = 40
 
 [prices.crops.strawberry]
-buy  = 25
+buy = 25
 sell = 12
 
 [prices.crops.green_onion]
-buy  = 12
+buy = 12
 sell = 6
 
 [prices.crops.potato]
-buy  = 18
+buy = 18
 sell = 9
 
 [prices.crops.pumpkin]
-buy  = 50
+buy = 50
 sell = 25
 
 [prices.animal_products.milk]
-buy  = 30
+buy = 30
 sell = 15
 
 [prices.animal_products.egg]
-buy  = 3
+buy = 3
 sell = 1
 
 [prices.animals.cow]
-buy  = 80
+buy = 80
 sell = 40
 
 [prices.animals.chicken]
-buy  = 20
+buy = 20
 sell = 10
 
 [prices.seeds.strawberry_seed]
-buy  = 15
+buy = 15
 sell = 7
 
 [prices.seeds.green_onion_seed]
-buy  = 8
+buy = 8
 sell = 4
 
 [prices.seeds.potato_seed]
-buy  = 10
+buy = 10
 sell = 5
 
 [prices.seeds.pumpkin_seed]
-buy  = 30
+buy = 30
 sell = 15
+
+[prices.decorations.chest]
+buy = 100
+sell = 50
+
+
+# ─── Minería ────────────────────────────────────────────────
+[mining]
+action_radius = 2.5
+# Probabilidad de que aparezca un mineral.
+spawn_density = 0.08
+# Tope de piedras por zona, por nivel de caverna.
+max_nodes_per_zone = 8
+
+[mining.minerals.coal]
+spawn_weight = 60
+hits = 1
+break_chance = 0.0
+orc_herd_chance = 0.0
+min_cavern_level = 0
+
+[mining.minerals.lapis_lazuli]
+spawn_weight = 25
+hits = 2
+break_chance = 0.15
+orc_herd_chance = 0.0
+min_cavern_level = 0
+
+[mining.minerals.silver]
+spawn_weight = 12
+hits = 3
+break_chance = 0.0
+orc_herd_chance = 0.10
+min_cavern_level = 0
+
+[mining.minerals.gold]
+spawn_weight = 3
+hits = 4
+break_chance = 0.0
+orc_herd_chance = 0.0
+min_cavern_level = 5
 
 
 # ─── Enemigos ───────────────────────────────────────────────
 [enemies.skeleton]
-health           = 50
-damage           = 5
+health = 50
+damage = 5
+spawn_weight = 50 # Probabilidad de spawn
+min_group = 1
+max_group = 1
+min_cavern_level = 1
+revive_seconds = 8.0
 
 [enemies.orc]
-health           = 100
-damage           = 10
+health = 100
+damage = 10
+spawn_weight = 30
+min_group = 3
+max_group = 6
+min_cavern_level = 1
+drop_chance = 0.20
+gold_reward = 10
 
 [enemies.vampire_female]
-health           = 80
-damage           = 8
+health = 80
+damage = 8
 speed_multiplier = 1.5
+spawn_weight = 15
+min_group = 1
+max_group = 1
+min_cavern_level = 1
 
 [enemies.vampire_male]
-health           = 120
-damage           = 15
+health = 120
+damage = 15
 speed_multiplier = 1.0
+spawn_weight = 15
+min_group = 1
+max_group = 1
+min_cavern_level = 1
 
 # Frenesí: al morir la pareja, se multiplica la especialidad
 [enemies.frenzy]
 female_speed_multiplier = 3.0
-male_damage_multiplier  = 2.0
+male_damage_multiplier = 2.0
 
 [enemies.skull]
-health           = 99999 # no puede morir
-damage_flame_blue  = 5
+health = 99999 # no puede morir
+damage_flame_blue = 5
 damage_flame_green = 10 # el doble
-speed_flame_blue   = 1.0
-speed_flame_green  = 0.5 # la mitad de rápida
+speed_flame_blue = 1.0
+speed_flame_green = 0.5 # la mitad de rápida
+spawn_weight = 5
+min_cavern_level = 1
+
+# ─── IA y spawn de enemigos ─────────────────────────────────
+[enemy_ai]
+move_speed_tiles_per_second = 2.0
+aggro_radius = 6.0 # Radio de deteccion de jugadores
+groups_per_zone = 1
+blood_radius = 3.0
+blood_revive_seconds = 6.0
+grave_health_fraction = 0.20 # Porcentaje de vida para estado grave
+attack_radius = 1.5
+attack_cooldown_seconds = 1.2
+
+
+# ─── Combate ────────────────────────────────────────────────
+[combat]
+player_attack_radius = 1.5 # Distancia de ataque
+
+
+# ─── Mazmorras ──────────────────────────────────────────────
+[dungeon.chests]
+spawn_chance = 0.35 # Probabilidad de encontrar un cofre
+max_per_map = 1
+gold_min = 20
+gold_max = 80
+interaction_radius = 2.0 # Distancia para abrir el cofre
 
 
 # ─── Trampas ────────────────────────────────────────────────
 [traps.spikes]
-damage           = 8
-activation_ms    = 2000
-cooldown_ms      = 1000
+damage = 8
+activation_ms = 2000
+cooldown_ms = 1000
 
 [traps.flamethrower]
-damage           = 12
-activation_ms    = 1500
-cooldown_ms      = 800
+damage = 12
+activation_ms = 1500
+cooldown_ms = 800
 
 
 # ─── Calidad ────────────────────────────────────────────────
 [quality_multipliers]
-base             = 1.0
-good             = 1.25
-excellent        = 2.0
-amazing          = 4.0
-perfect          = 8.0
+base = 1.0
+good = 1.25
+excellent = 2.0
+amazing = 4.0
+perfect = 8.0
 
 
 # ─── Animales ───────────────────────────────────────────────
 [animals.cow]
-max_per_farm     = 5
-production_days  = 2
+max_per_farm = 5
+production_days = 2
 
 [animals.chicken]
-max_per_farm     = 10
-production_days  = 1
+max_per_farm = 10
+production_days = 1
 
 
 # ─── Mercado ────────────────────────────────────────────────
 [market]
-robin_catalog_size   = 7 # productos distintos por día
+robin_catalog_size = 7 # productos distintos por día
 
 
 # ─── Centro comunitario ─────────────────────────────────────
 [community_center]
 # Recompensas
-crops_reward_seeds_each  = 5
-metals_reward_gold       = 500
+crops_reward_seeds_each = 5
+metals_reward_gold = 500
 combat_reward_health_pct = 0.25
 combat_reward_energy_pct = 0.25
-money_reward_donation    = 10000
-money_reward_discount    = 0.50
-money_reward_sell_bonus  = 2.00
+money_reward_donation = 10000
+money_reward_discount = 0.50
+money_reward_sell_bonus = 2.00

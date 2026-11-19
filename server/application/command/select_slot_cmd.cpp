@@ -6,11 +6,11 @@
 
 namespace application::command
 {
-SelectSlotCommand::SelectSlotCommand(inventory::InventoryService &inventory,
-				     const core::PlayerId id,
+SelectSlotCommand::SelectSlotCommand(const core::PlayerId id,
+				inventory::InventoryService &inventory,
 				     const std::size_t slot)
-	: inventory_(inventory)
-	, id_(id)
+	: id_(id)
+	, inventory_(inventory)
 	, slot_(slot)
 {
 }

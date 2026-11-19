@@ -130,13 +130,16 @@ if(SV_SERVER OR SV_TESTS)
         PRIVATE
             server/infrastructure/config/config_loader.cpp
             server/infrastructure/config/game_data_loader.cpp
+            server/infrastructure/config/world_loader.cpp
 
         PUBLIC
-            server/application/ports/i_config_loader.h
+            server/application/config/i_config_loader.h
             server/domain/config/game_config.h
             server/domain/config/game_data.h
+            server/domain/market/vendor.h
             server/infrastructure/config/config_loader.h
             server/infrastructure/config/game_data_loader.h
+            server/infrastructure/config/world_loader.h
     )
 
     target_include_directories(sv_config PUBLIC .)
@@ -236,7 +239,7 @@ if(SV_TESTS)
     target_sources(sv_tests
         PRIVATE
             ${CMAKE_SOURCE_DIR}/server/infrastructure/network/server_protocol.cpp
-            ${CMAKE_SOURCE_DIR}/client/src/controller/net/client_protocol.cpp
+            ${CMAKE_SOURCE_DIR}/client/src/net/client_protocol.cpp
     )
 
     target_include_directories(sv_tests

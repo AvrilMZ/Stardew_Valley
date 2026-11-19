@@ -4,18 +4,46 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_market_buy.cpp
+        protocol/client/message/msg_market_sell.cpp
+        protocol/client/message/msg_move_item.cpp
         protocol/client/message/msg_move.cpp
+        protocol/client/message/msg_select_slot.cpp
+        protocol/client/message/msg_tile_action.cpp
+        protocol/client/message/lobby/msg_create_match.cpp
+        protocol/client/message/lobby/msg_join_match.cpp
+        protocol/client/message/lobby/msg_login.cpp
+        protocol/client/message/lobby/msg_resume_match.cpp
+        protocol/client/message/cheats/msg_cheat_amount.cpp
+        protocol/client/message/cheats/msg_cheat_complete_bundle.cpp
         protocol/server/message/message.cpp
+        protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
+        protocol/server/message/msg_map_layout.cpp
+        protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
+        protocol/server/message/msg_player_stats.cpp
+        protocol/server/message/msg_welcome.cpp
         protocol/server/message/msg_world_snapshot.cpp
+        protocol/server/message/lobby/msg_join_match_result.cpp
+        protocol/server/message/lobby/msg_list_matches.cpp
+        protocol/server/message/lobby/msg_login_result.cpp
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
         socket.cpp
         constant_rate_loop.cpp
+        string_utils.cpp
 
 	PUBLIC
+        customization/accessory.h
+        customization/appearance.h
+        customization/character.h
+        customization/color.h
+        customization/hair.h
+        customization/hat.h
+        customization/pants.h
+        customization/shirt.h
         protocol/protocol_helpers.h
         protocol/client/opcode.h
         protocol/server/opcode.h
@@ -23,12 +51,33 @@ target_sources(sv_common
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
         protocol/client/message/msg_day_ok.h
+        protocol/client/message/msg_market_buy.h
+        protocol/client/message/msg_market_sell.h
+        protocol/client/message/msg_market_stock.h
+        protocol/client/message/msg_move_item.h
         protocol/client/message/msg_move.h
+        protocol/client/message/msg_request_multiplayer_code.h
         protocol/client/message/msg_move_stop.h
+        protocol/client/message/msg_select_slot.h
+        protocol/client/message/msg_tile_action.h
+        protocol/client/message/lobby/msg_create_match.h
+        protocol/client/message/lobby/msg_join_match.h
+        protocol/client/message/lobby/msg_login.h
+        protocol/client/message/lobby/msg_resume_match.h
+        protocol/client/message/lobby/msg_list_matches.h
+        protocol/server/message/lobby/msg_login_result.h
         protocol/server/message/message.h
+        protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_map_layout.h
+        protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h
+        protocol/server/message/msg_player_stats.h
+        protocol/server/message/msg_welcome.h
         protocol/server/message/msg_world_snapshot.h
+        protocol/server/message/lobby/join_match_status.h
+        protocol/server/message/lobby/msg_join_match_result.h
+        protocol/server/message/lobby/msg_list_matches.h
         liberror.h
         queue.h
         resolver.h
@@ -36,4 +85,6 @@ target_sources(sv_common
         socket.h
         thread.h
         constant_rate_loop.h
+        string_utils.h
+        tile_properties.h
 )

@@ -33,6 +33,9 @@ class ItemRegistry final {
 
 	[[nodiscard]] std::size_t size() const noexcept;
 
+	ItemRegistry(const ItemRegistry &) = delete;
+	ItemRegistry &operator=(const ItemRegistry &) = delete;
+
     private:
 	std::unordered_map<core::ItemId, domain::item::Item> items_;
 };

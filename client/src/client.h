@@ -5,9 +5,11 @@
 
 #include "common/queue.h"
 #include "common/socket.h"
-#include "controller/net/client_protocol.h"
-#include "controller/net/client_sender.h"
-#include "controller/net/client_receiver.h"
+#include "net/client_protocol.h"
+#include "net/client_sender.h"
+#include "net/client_receiver.h"
+#include "net/lobby_handler.h"
+#include "controller/handler/smessage_handler.h"
 
 #include "model/world_state.h"
 #include "view/SDL/window_config.h"
@@ -17,6 +19,7 @@ class Client {
 	using ClientMsg = ClientProtocol::ClientMsg;
 	using ServerMsg = ClientProtocol::ServerMsg;
 
+	bool started = false;
 	Socket socket;
 	ClientProtocol protocol;
 
@@ -26,10 +29,10 @@ class Client {
 	ClientSender sender;
 	ClientReceiver receiver;
 
+	LobbyHandler lobby_handler;
 	WindowConfig config;
 	WorldState world_state;
-
-	void process_server_messages();
+	SmessageHandler smessage_handler;
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;
@@ -38,6 +41,8 @@ class Client {
 	Client(const char *hostname, const char *port);
 
 	void run();
+
+	LobbyHandler &get_lobby_handler();
 
 	~Client();
 };

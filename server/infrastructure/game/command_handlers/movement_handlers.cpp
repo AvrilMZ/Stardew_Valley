@@ -27,10 +27,10 @@ core::Direction MovementHandlers::to_domain_direction(const Direction direction)
 	return core::Direction::South;
 }
 
-void MovementHandlers::handle_start_movement(application::ports::IPlayerManager &players,
+void MovementHandlers::handle_start_movement(application::player::PlayerManager &players,
 			   const application::ClientRequest &request)
 {
-	const auto *move =
+	const Protocol::Client::Message::Move *move =
 		dynamic_cast<const Protocol::Client::Message::Move *>(
 			request.msg.get());
 	if (!move) {
@@ -43,7 +43,7 @@ void MovementHandlers::handle_start_movement(application::ports::IPlayerManager 
 	command.execute();
 }
 
-void MovementHandlers::handle_stop_movement(application::ports::IPlayerManager &players,
+void MovementHandlers::handle_stop_movement(application::player::PlayerManager &players,
 			  const application::ClientRequest &request)
 {
 	if (dynamic_cast<const Protocol::Client::Message::StopMove *>(
@@ -58,7 +58,7 @@ void MovementHandlers::handle_stop_movement(application::ports::IPlayerManager &
 }
 
 void MovementHandlers::register_handlers(
-	CommandHandler &handler, application::ports::IPlayerManager &players)
+	CommandHandler &handler, application::player::PlayerManager &players)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::MOVE,

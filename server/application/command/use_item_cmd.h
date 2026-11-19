@@ -5,22 +5,30 @@
 #ifndef STARDEW_VALLEY_USE_ITEM_CMD_H
 #define STARDEW_VALLEY_USE_ITEM_CMD_H
 
+#include "common/math/coordinate.h"
 #include "server/application/command/i_command.h"
 #include "server/application/inventory/inventory_service.h"
+#include "server/application/farming/farm_service.h"
 #include "server/core/types.h"
 
 namespace application::command
 {
 class UseItemCommand final : public ICommand {
     public:
-	UseItemCommand(inventory::InventoryService &inventory,
-		       core::PlayerId id);
+	UseItemCommand(core::PlayerId id, inventory::InventoryService &inventory,
+		       const math::Coordinate &target,
+		       farming::FarmService *farm = nullptr);
 
 	void execute() override;
 
+	UseItemCommand(const UseItemCommand &) = delete;
+	UseItemCommand &operator=(const UseItemCommand &) = delete;
+
     private:
-	inventory::InventoryService &inventory_;
 	core::PlayerId id_;
+	inventory::InventoryService &inventory_;
+	math::Coordinate target_;
+	farming::FarmService *farm_{ nullptr };
 };
 } // namespace application::command
 

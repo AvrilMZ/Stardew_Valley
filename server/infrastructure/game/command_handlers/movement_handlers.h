@@ -6,7 +6,7 @@
 #define STARDEW_VALLEY_MOVEMENT_HANDLERS_H
 
 #include "common/direction.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/command_handler.h"
 
 namespace infrastructure::game
@@ -16,17 +16,22 @@ namespace infrastructure::game
  */
 class MovementHandlers final {
     public:
+	MovementHandlers() = default;
+
 	static void
 	register_handlers(CommandHandler &handler,
-			  application::ports::IPlayerManager &players);
+			  application::player::PlayerManager &players);
+
+	MovementHandlers(const MovementHandlers &) = delete;
+	MovementHandlers &operator=(const MovementHandlers &) = delete;
 
     private:
 	static core::Direction to_domain_direction(Direction direction);
 	static void
-	handle_start_movement(application::ports::IPlayerManager &players,
+	handle_start_movement(application::player::PlayerManager &players,
 			      const application::ClientRequest &request);
 	static void
-	handle_stop_movement(application::ports::IPlayerManager &players,
+	handle_stop_movement(application::player::PlayerManager &players,
 			     const application::ClientRequest &request);
 };
 } // namespace infrastructure::game

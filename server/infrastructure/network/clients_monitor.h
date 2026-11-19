@@ -1,15 +1,16 @@
 #ifndef CLIENTS_MONITOR_H
 #define CLIENTS_MONITOR_H
 
-#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
 
 #include "server_protocol.h"
 #include "common/queue.h"
-#include "common/protocol/server/message/message.h"
 #include "server/core/types.h"
+
+namespace infrastructure::net
+{
 
 class ClientsMonitor {
     public:
@@ -41,16 +42,18 @@ class ClientsMonitor {
 	void broadcast(const std::shared_ptr<ServerMsg> &msg);
 
 	/*
-	 * Obtiene la lista de IDs de todos los clientes actualmente conectados.
-	 *
-	 * Devuelve una lista con los IDs de los clientes conectados.
-	 */
-	// std::list<core::PlayerId> get_connected_clients_ids();    TO-DO (si se necesita)
+	* Envía un mensaje a todos los clientes conectados menos al indicado
+	* (ej.: el que escribió en el chat, que ya ve su propio mensaje).
+	*/
+	void broadcast_except(core::PlayerId excluded_id,
+			      const std::shared_ptr<ServerMsg> &msg);
 
     private:
 	std::mutex mtx;
 	std::unordered_map<core::PlayerId, Queue<std::shared_ptr<ServerMsg> > *>
 		client_queues; // client_id, client queues
 };
+
+} // namespace infrastructure::net
 
 #endif // CLIENTS_MONITOR_H

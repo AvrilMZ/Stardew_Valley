@@ -2,46 +2,7 @@
 #define EDITOR_MAP_H_
 
 #include <vector>
-
-enum class MapType { Farm, HomeInterior, Town, Cavern };
-
-enum class GroundType { Ground, Grass, Road, Water };
-
-enum class TilesetType {
-	FarmGround,
-	FarmEnvironment,
-	Cabins,
-	Interior,
-	Town,
-	Cavern
-};
-
-enum class TileLayer { Ground, Overlay, Entity };
-
-/*
-* Representa a una celda dentro del mapa con tres capas:
-* 1) El piso
-* 2) La capa superior del piso
-* 3) Las entidades que irían por encima de ambas capas
-*/
-struct Tile {
-	GroundType ground = GroundType::Grass;
-	TilesetType tileset = TilesetType::FarmGround;
-	TileLayer layer = TileLayer::Ground;
-	int spriteX;
-	int spriteY;
-	int spriteWidth = 16;
-	int spriteHeight = 16;
-};
-
-/*
-* Almacenamos las estructuras u objetos grandes
-*/
-struct MapEntity {
-	Tile tile;
-	int x;
-	int y;
-};
+#include "utils.h"
 
 class Map {
     private:
@@ -51,7 +12,12 @@ class Map {
 	std::vector<std::vector<Tile> > tiles;
 	std::vector<std::vector<Tile> > overlays;
 	std::vector<std::vector<bool> > hasOverlay;
+	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
+	std::vector<Cell> cells;
+	std::vector<NPC> npcs;
+	std::vector<MapPortal> portals;
+	std::vector<SpawnZone> spawnZones;
 
 	/*
 	* Validamos la posición (x, y) dentro del mapa
@@ -87,7 +53,12 @@ class Map {
 	/*
 	* Seteamos el nuevo valor del tile en la posición (x, y)
 	*/
-	void setTile(int x, int y, Tile tile);
+	void setTile(int x, int y, const Tile &tile);
+
+	/*
+	* Se elimina el piso del mapa
+	*/
+	void removeTile(int x, int y);
 
 	/*
 	* Setamos la nueva capa superior del tile dado
@@ -100,6 +71,11 @@ class Map {
 	bool hasOverlayAt(int x, int y) const;
 
 	/*
+	* Eliminamos el overlay de una posición.
+	*/
+	void removeOverlay(int x, int y);
+
+	/*
 	* Obtiene la capa superior del tile
 	*/
 	Tile getOverlay(int x, int y) const;
@@ -110,14 +86,136 @@ class Map {
 	const std::vector<std::vector<Tile> > &getTiles() const;
 
 	/*
+	* Agregamos una pared al mapa
+	*/
+	void addWall(int x, int y, Tile tile);
+
+	/*
 	* Agregamos una entidad al mapa
 	*/
-	void addEntity(int x, int y, Tile tile);
+	void addEntity(int x, int y, Tile tile,
+		       EntityType type = EntityType::Generic);
+
+	/*
+	* Agregamos una celda de una entidad al mapa
+	*/
+	void addCell(const Cell &cell);
+
+	/*
+	* Agregamos un NPC al mapa
+	*/
+	void addNPC(int x, int y, Tile tile, NPCName name);
+
+	/*
+	* Verifica si un NPC está en el mapa
+	*/
+	bool isNPCInMap(NPCName name) const;
+
+	/*
+	* Agregamos un portal al mapa
+	*/
+	void addPortal(MapPortal portal);
+
+	/*
+	* Agregamos una zona de spawn al mapa
+	*/
+	void addSpawnZone(const SpawnZone &zone,
+			  bool updateTileProperties = true);
+
+	/*
+	* Eliminamos el portal de una posición
+	*/
+	bool removePortal(int x, int y);
+
+	/*
+	* Vemos si hay un portal en esa posición
+	*/
+	bool hasPortalAt(int x, int y) const;
+
+	/*
+	* Eliminamos la entidad que ocupa la posición
+	*/
+	bool removeEntity(int x, int y);
+
+	/*
+	* Eliminamos el NPC si está en el mapa
+	*/
+	bool removeNPC(int x, int y);
+
+	/*
+	* Eliminamos la pared si está en el mapa
+	*/
+	bool removeWall(int x, int y);
+
+	/*
+	* Obtenemos las paredes del mapa
+	*/
+	const std::vector<MapEntity> &getWalls() const;
 
 	/*
 	* Obtenemos las entidades del mapa
 	*/
 	const std::vector<MapEntity> &getEntities() const;
+
+	/* 
+	* Obtenemos las celdas de las entidades
+	*/
+	const std::vector<Cell> &getCells() const;
+
+	/*
+	* Obtenemos todos los NPCs del mapa
+	*/
+	const std::vector<NPC> &getNPCs() const;
+
+	/*
+	* Obtenemos todos los portales
+	*/
+	const std::vector<MapPortal> &getPortals() const;
+
+	/*
+	* Obtenemos un portal basado en una posición
+	*/
+	const MapPortal *getPortalAt(int x, int y) const;
+
+	/*
+	* Limpiamos los portales del mapa
+	*/
+	void clearPortals();
+
+	/*
+	* Obtenemos las zonas de spawn del mapa
+	*/
+	const std::vector<SpawnZone> &getSpawnZones() const;
+
+	/*
+	* Limpiamos las zonas de spawn
+	*/
+	void clearSpawnZones();
+
+	/*
+	* Limpiamos las entidades del mapa
+	*/
+	void clearEntities();
+
+	/*
+	* Limpiamos las capas superiores del mapa
+	*/
+	void clearOverlays();
+
+	/*
+	* Limpiamos las paredes del mapa
+	*/
+	void clearWalls();
+
+	/*
+	* Limpiamos las celdas de las entidades
+	*/
+	void clearCells();
+
+	/*
+	* Obtenemos la cantidad de cabañas dentro del mapa
+	*/
+	int getCabinCount() const;
 };
 
 #endif // EDITOR_MAP_H_

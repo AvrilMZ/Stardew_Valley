@@ -1,69 +1,93 @@
 #include "hotbar_view.h"
 
+#include <memory>
 #include <string>
-#include <unordered_map>
 
-#include "../sprite_layout.h"
+#include "client/src/asset_paths.h"
+#include "client/src/view/view_constants.h"
 
-static const int SLOT_PX = TILE_PX * SCALE; // 48
-static const int GAP_PX = 6;
-static const int BOTTOM_MARGIN_PX = 10;
-static const int SELECTED_BORDER_PX = 3;
-
-static const SDL2pp::Color FRAME(121, 72, 38);
-static const SDL2pp::Color FRAME_EDGE(82, 46, 22);
-static const SDL2pp::Color SLOT(240, 206, 150);
-static const SDL2pp::Color SLOT_SHADOW(206, 162, 104);
-static const SDL2pp::Color SELECTED(220, 40, 40);
-
-static const std::unordered_map<std::string, SDL2pp::Rect> ITEM_ICONS = {
-	{ "shovel", SDL2pp::Rect(80, 32, TILE_PX, TILE_PX) },
-	{ "watering_can", SDL2pp::Rect(32, 224, TILE_PX, TILE_PX) },
-	{ "pickaxe", SDL2pp::Rect(80, 96, TILE_PX, TILE_PX) },
-};
+using Layout::SCREEN_MARGIN_PX;
+using Layout::Hotbar::GAP_PX;
+using Layout::Hotbar::ICON_PX;
+using Layout::Hotbar::QUANTITY_MARGIN_PX;
+using Layout::Hotbar::SLOT_PX;
+using Layout::Hotbar::STAR_MARGIN_PX;
+using Layout::Hotbar::STAR_PX;
 
 HotbarView::HotbarView(SDL2pp::Renderer &sdl_renderer,
-		       TextureManager &texture_manager, int screen_w,
-		       int screen_h)
+		       const ItemCatalog &catalog, const HudCatalog &hud,
+		       int screen_w, int screen_h)
 	: renderer(sdl_renderer)
-	, textures(texture_manager)
+	, catalog(catalog)
+	, hud(hud)
+	, font(AssetPaths::getAssetsPath(HudStyle::FONT),
+	       HudStyle::QUANTITY_FONT_PX)
 	, screen_width(screen_w)
 	, screen_height(screen_h)
 {
+	for (std::size_t i = 0; i < INVENTORY_SLOTS; ++i)
+		quantities.push_back(std::make_unique<TextLabel>(
+			renderer, font, HudStyle::QUANTITY_TEXT,
+			TextOutline{ HudStyle::QUANTITY_OUTLINE,
+				     HudStyle::QUANTITY_OUTLINE_PX }));
+}
+
+void HotbarView::set_screen_size(int screen_w, int screen_h)
+{
+	screen_width = screen_w;
+	screen_height = screen_h;
+}
+
+void HotbarView::set_on_top(bool top)
+{
+	on_top = top;
+}
+
+int HotbarView::bar_height() const
+{
+	return SLOT_PX + 2 * HudStyle::BORDER_PX;
+}
+
+int HotbarView::bottom_y() const
+{
+	return screen_height - bar_height() - SCREEN_MARGIN_PX;
+}
+
+SDL2pp::Rect HotbarView::bar_rect() const
+{
+	int slots = static_cast<int>(INVENTORY_SLOTS);
+	int w = slots * SLOT_PX + (slots - 1) * GAP_PX +
+		2 * HudStyle::BORDER_PX;
+	int y = on_top ? SCREEN_MARGIN_PX : bottom_y();
+	return SDL2pp::Rect((screen_width - w) / 2, y, w, bar_height());
 }
 
 void HotbarView::draw(const Inventory &inventory)
 {
-	draw_background();
+	hud.panel().draw(renderer, bar_rect());
 	for (std::size_t i = 0; i < inventory.size(); ++i)
 		draw_slot(inventory.slot(i), i, i == inventory.get_selected());
-}
-
-// Bar
-SDL2pp::Rect HotbarView::bar_rect() const
-{
-	int slots = static_cast<int>(INVENTORY_SLOTS);
-	int w = slots * SLOT_PX + (slots + 1) * GAP_PX;
-	int h = SLOT_PX + 2 * GAP_PX;
-	return SDL2pp::Rect((screen_width - w) / 2,
-			    screen_height - h - BOTTOM_MARGIN_PX, w, h);
 }
 
 SDL2pp::Rect HotbarView::slot_rect(std::size_t index) const
 {
 	SDL2pp::Rect bar = bar_rect();
 	int i = static_cast<int>(index);
-	return SDL2pp::Rect(bar.x + GAP_PX + i * (SLOT_PX + GAP_PX),
-			    bar.y + GAP_PX, SLOT_PX, SLOT_PX);
+	return SDL2pp::Rect(bar.x + HudStyle::BORDER_PX +
+				    i * (SLOT_PX + GAP_PX),
+			    bar.y + HudStyle::BORDER_PX, SLOT_PX, SLOT_PX);
 }
 
-void HotbarView::draw_background()
+SDL2pp::Rect HotbarView::icon_rect(const SDL2pp::Rect &cell) const
 {
-	SDL2pp::Rect bar = bar_rect();
-	renderer.SetDrawColor(FRAME);
-	renderer.FillRect(bar);
-	renderer.SetDrawColor(FRAME_EDGE);
-	renderer.DrawRect(bar);
+	return SDL2pp::Rect(cell.x + (cell.w - ICON_PX) / 2,
+			    cell.y + (cell.h - ICON_PX) / 2, ICON_PX, ICON_PX);
+}
+
+SDL2pp::Rect HotbarView::selection_rect(const SDL2pp::Rect &cell) const
+{
+	int divider = SpriteSizes::Hud::SLOT_DIVIDER_PX;
+	return SDL2pp::Rect(cell.x - divider, cell.y, cell.w + divider, cell.h);
 }
 
 void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
@@ -71,29 +95,53 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 {
 	SDL2pp::Rect cell = slot_rect(index);
 
-	renderer.SetDrawColor(SLOT_SHADOW);
-	renderer.FillRect(cell);
-	renderer.SetDrawColor(SLOT);
-	renderer.FillRect(
-		SDL2pp::Rect(cell.x + 2, cell.y + 2, cell.w - 2, cell.h - 2));
+	Sprite frame = hud.slot();
+	renderer.Copy(frame.texture.get(), frame.src, cell);
 
-	if (!slot.empty())
-		draw_icon(slot, cell);
-
-	if (selected) {
-		renderer.SetDrawColor(SELECTED);
-		for (int b = 0; b < SELECTED_BORDER_PX; ++b)
-			renderer.DrawRect(SDL2pp::Rect(cell.x - b, cell.y - b,
-						       cell.w + 2 * b,
-						       cell.h + 2 * b));
+	if (!slot.empty()) {
+		draw_icon(slot.item_id, cell);
+		draw_quality(slot, cell);
+		draw_quantity(slot, index, cell);
 	}
+
+	if (selected)
+		hud.selected_slot().draw(renderer, selection_rect(cell));
 }
 
-void HotbarView::draw_icon(const InventorySlot &slot, const SDL2pp::Rect &cell)
+void HotbarView::draw_quality(const InventorySlot &slot,
+			      const SDL2pp::Rect &cell)
 {
-	auto icon = ITEM_ICONS.find(slot.item_id);
-	if (icon == ITEM_ICONS.end())
-		return; // TODO: resto de iconos
+	if (!hud.has_quality_star(slot.quality))
+		return;
 
-	renderer.Copy(textures.get(TOOLS_SHEET), icon->second, cell);
+	Sprite star = hud.quality_star(slot.quality);
+	SDL2pp::Rect dst(cell.x + STAR_MARGIN_PX,
+			 cell.y + cell.h - STAR_PX - STAR_MARGIN_PX, STAR_PX,
+			 STAR_PX);
+	renderer.Copy(star.texture.get(), star.src, dst);
+}
+
+// Only for stacks
+void HotbarView::draw_quantity(const InventorySlot &slot, std::size_t index,
+			       const SDL2pp::Rect &cell)
+{
+	TextLabel &label = *quantities[index];
+	if (slot.quantity <= 1) {
+		label.set_text("");
+		return;
+	}
+
+	std::string text = std::to_string(slot.quantity);
+	label.set_text(text);
+	label.draw(cell.x + cell.w - label.width() - QUANTITY_MARGIN_PX,
+		   cell.y + cell.h - label.height() - QUANTITY_MARGIN_PX);
+}
+
+void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)
+{
+	if (!catalog.has_icon(item_id))
+		return;
+
+	Sprite icon = catalog.icon(item_id);
+	renderer.Copy(icon.texture.get(), icon.src, icon_rect(cell));
 }

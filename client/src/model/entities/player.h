@@ -1,53 +1,36 @@
 #ifndef __PLAYER_H__
 #define __PLAYER_H__
 
+#include <cstdint>
+
 #include "common/direction.h"
+#include "client/src/model/actions/tool_action.h"
 
 // Client-side of a player's state received from the server.
-// Stores what has to be drawn.
+// Position is in world units (UNITS_PER_TILE).
 class Player {
     private:
-	float x;
-	float y;
+	int x;
+	int y;
 	Direction dir;
 	bool moving;
 
+	ToolAction action = ToolAction::NONE;
+	uint8_t action_seq = 0;
+
     public:
-	Player(float start_x, float start_y)
-		: x(start_x)
-		, y(start_y)
-		, dir(DOWN)
-		, moving(false)
-	{
-	}
+	Player(int start_x, int start_y);
 
-	void update(float new_x, float new_y, Direction new_dir, bool walking)
-	{
-		x = new_x;
-		y = new_y;
-		dir = new_dir;
-		moving = walking;
-	}
+	void update(int new_x, int new_y, Direction new_dir, bool walking);
+	void start_tool_use(ToolAction new_action);
 
-	float get_x() const
-	{
-		return x;
-	}
+	int get_x() const;
+	int get_y() const;
+	Direction get_direction() const;
+	bool is_moving() const;
 
-	float get_y() const
-	{
-		return y;
-	}
-
-	Direction get_direction() const
-	{
-		return dir;
-	}
-
-	bool is_moving() const
-	{
-		return moving;
-	}
+	ToolAction get_action() const;
+	uint8_t get_action_seq() const;
 };
 
 #endif // __PLAYER_H__

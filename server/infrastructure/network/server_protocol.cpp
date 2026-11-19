@@ -13,30 +13,120 @@
 #include "common/protocol/client/message/msg_move_stop.h"
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
-// #include "common/protocol/client/message/msg_move_item.h"
-// #include "common/protocol/client/message/msg_select_slot.h"
-// #include "common/protocol/client/message/msg_use_item.h"
+#include "common/protocol/client/message/msg_market_buy.h"
+#include "common/protocol/client/message/msg_market_sell.h"
+#include "common/protocol/client/message/msg_market_stock.h"
+#include "common/protocol/client/message/msg_move_item.h"
+#include "common/protocol/client/message/msg_request_multiplayer_code.h"
+#include "common/protocol/client/message/msg_select_slot.h"
+#include "common/protocol/client/message/msg_tile_action.h"
+#include "common/protocol/client/message/lobby/msg_create_match.h"
+#include "common/protocol/client/message/lobby/msg_join_match.h"
+#include "common/protocol/client/message/lobby/msg_list_matches.h"
+#include "common/protocol/client/message/lobby/msg_login.h"
+#include "common/protocol/client/message/lobby/msg_resume_match.h"
+#include "common/protocol/client/message/cheats/msg_cheat.h"
+#include "common/protocol/client/message/cheats/msg_cheat_amount.h"
+#include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
 using Protocol::Client::Message::ChatPrivate;
 using Protocol::Client::Message::ChatPublic;
-// using Protocol::Client::Message::MoveItem;
-// using Protocol::Client::Message::SelectSlot;
-// using Protocol::Client::Message::UseItem;
+using Protocol::Client::Message::MoveItem;
+using Protocol::Client::Message::RequestMultiplayerCode;
+using Protocol::Client::Message::SelectSlot;
+using Protocol::Client::Message::TileAction;
+using Protocol::Client::Message::Buy;
+using Protocol::Client::Message::Sell;
+using Protocol::Client::Message::Stock;
+using Protocol::Client::Message::Lobby::Login;
+using Protocol::Client::Message::Lobby::CreateMatch;
+using Protocol::Client::Message::Lobby::JoinMatch;
+using Protocol::Client::Message::Lobby::ListMatches;
+using Protocol::Client::Message::Lobby::ResumeMatch;
+using Protocol::Client::Message::Cheats::Cheat;
+using Protocol::Client::Message::Cheats::CheatAmount;
+using Protocol::Client::Message::Cheats::CompleteBundle;
+
+namespace infrastructure::net
+{
 
 ServerProtocol::ServerProtocol(Socket &skt)
 	: socket(skt)
 	, deserializers({
+		  // Lobby
+		  { ClientOpcode::LOGIN, Login::deserialize },
+		  { ClientOpcode::CREATE_MATCH, CreateMatch::deserialize },
+		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
+		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },
+		  { ClientOpcode::RESUME_MATCH, ResumeMatch::deserialize },
+		  // Game
 		  { ClientOpcode::DAY_OK, DayOK::deserialize },
 		  { ClientOpcode::MOVE, Move::deserialize },
 		  { ClientOpcode::STOP_MOVE, StopMove::deserialize },
 		  { ClientOpcode::CHAT_PRIVATE, ChatPrivate::deserialize },
 		  { ClientOpcode::CHAT_PUBLIC, ChatPublic::deserialize },
-		  // { ClientOpcode::SELECT_SLOT, SelectSlot::deserialize },
-		  // { ClientOpcode::MOVE_ITEM, MoveItem::deserialize },
-		  // { ClientOpcode::USE_ITEM, UseItem::deserialize },
+		  { ClientOpcode::SELECT_SLOT, SelectSlot::deserialize },
+		  { ClientOpcode::MOVE_ITEM, MoveItem::deserialize },
+		  { ClientOpcode::INTERACT,
+		    [](Socket &skt) {
+			    return TileAction::deserialize(
+				    skt, ClientOpcode::INTERACT);
+		    } },
+		  { ClientOpcode::USE_ITEM,
+		    [](Socket &skt) {
+			    return TileAction::deserialize(
+				    skt, ClientOpcode::USE_ITEM);
+		    } },
+		  { ClientOpcode::MULTIPLAYER_CODE,
+		    RequestMultiplayerCode::deserialize },
+		  { ClientOpcode::BUY, Buy::deserialize },
+		  { ClientOpcode::SELL, Sell::deserialize },
+		  { ClientOpcode::STOCK, Stock::deserialize },
+		  // Cheats with quantity
+		  { ClientOpcode::CHEAT_GOLD,
+		    [](Socket &skt) {
+			    return CheatAmount::deserialize(
+				    skt, ClientOpcode::CHEAT_GOLD);
+		    } },
+		  // Cheat with text
+		  { ClientOpcode::CHEAT_COMPLETE_BUNDLE,
+		    CompleteBundle::deserialize },
+		  // Cheats base
+		  { ClientOpcode::CHEAT_HEALTH,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_HEALTH);
+		    } },
+		  { ClientOpcode::CHEAT_ENERGY,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_ENERGY);
+		    } },
+		  { ClientOpcode::CHEAT_COMPLETE_ALL_BUNDLES,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt,
+				    ClientOpcode::CHEAT_COMPLETE_ALL_BUNDLES);
+		    } },
+		  { ClientOpcode::CHEAT_NEXT_DUNGEON_LEVEL,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt,
+				    ClientOpcode::CHEAT_NEXT_DUNGEON_LEVEL);
+		    } },
+		  { ClientOpcode::CHEAT_CARE_ALL_CROPS,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_CARE_ALL_CROPS);
+		    } },
+		  { ClientOpcode::CHEAT_ADVANCE_DAY,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_ADVANCE_DAY);
+		    } },
 		  // ...
 	  })
 {
@@ -60,3 +150,5 @@ std::unique_ptr<ServerProtocol::ClientMsg> ServerProtocol::recv_message()
 	auto message = it->second(socket);
 	return message;
 }
+
+} // namespace infrastructure::net

@@ -1,10 +1,12 @@
-#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
 
 #include "clients_monitor.h"
 #include "common/queue.h"
+
+namespace infrastructure::net
+{
 
 void ClientsMonitor::add_client_queue(
 	core::PlayerId client_id, Queue<std::shared_ptr<ServerMsg> > &new_queue)
@@ -36,3 +38,17 @@ void ClientsMonitor::broadcast(const std::shared_ptr<ServerMsg> &msg)
 		entry.second->push(msg);
 	}
 }
+
+void ClientsMonitor::broadcast_except(core::PlayerId excluded_id,
+				      const std::shared_ptr<ServerMsg> &msg)
+{
+	std::lock_guard<std::mutex> lock(mtx);
+	for (auto &entry : client_queues) {
+		if (entry.first == excluded_id) {
+			continue;
+		}
+		entry.second->push(msg);
+	}
+}
+
+} // namespace infrastructure::net

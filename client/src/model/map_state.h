@@ -1,0 +1,75 @@
+#ifndef __MAP_STATE_H__
+#define __MAP_STATE_H__
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include "common/map_sheet.h"
+#include "common/math/coordinate.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
+#include "common/protocol/server/message/dto/map_tile_dto.h"
+#include "common/protocol/server/message/dto/mineral_tile_dto.h"
+#include "common/protocol/server/message/dto/tilled_tile_dto.h"
+
+// Stores the last map layout sent by the server.
+class MapState {
+    private:
+	using MapTile = Protocol::Server::Message::DTO::MapTile;
+	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
+	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
+
+	uint32_t width;
+	uint32_t height;
+	bool changed;
+
+	std::vector<MapTile> tiles;
+	std::vector<MapTile> overlays;
+	std::vector<MapTile> elements;
+	std::vector<MineralTile> mineral_tiles;
+	std::vector<TilledTile> tilled_tiles;
+	std::vector<EnemyState> enemies;
+
+	MapState(const MapState &) = delete;
+	MapState &operator=(const MapState &) = delete;
+
+    public:
+	MapState();
+
+	void update(uint32_t new_width, uint32_t new_height,
+		    const std::vector<MapTile> &new_tiles,
+		    const std::vector<MapTile> &new_overlays,
+		    const std::vector<MapTile> &new_elements);
+
+	uint32_t get_width() const;
+
+	uint32_t get_height() const;
+
+	// True if a new layout arrived.
+	bool has_changed() const;
+
+	void known_change();
+
+	MapSheet sheet_of(const MapTile &tile) const;
+
+	const std::vector<MapTile> &get_tiles() const;
+
+	const std::vector<MapTile> &get_overlays() const;
+
+	const std::vector<MapTile> &get_elements() const;
+
+	const std::vector<MineralTile> &get_mineral_tiles() const;
+	void update_mineral_tiles(const std::vector<MineralTile> &new_tiles);
+
+	const std::vector<TilledTile> &get_tilled_tiles() const;
+	std::optional<TilledTile> tilled_at(const math::Coordinate &tile) const;
+	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);
+
+	const std::vector<EnemyState> &get_enemies() const;
+	void update_enemies(const std::vector<EnemyState> &new_enemies);
+
+	~MapState() = default;
+};
+
+#endif // __MAP_STATE_H__

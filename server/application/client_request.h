@@ -3,7 +3,9 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 
+#include "common/customization/character.h"
 #include "common/protocol/client/message/message.h"
 #include "server/core/types.h"
 
@@ -19,7 +21,8 @@ struct ClientRequest {
 
 	Type type{ Type::Message };
 	core::PlayerId player_id{ 0 };
-	std::shared_ptr<Protocol::Client::Message::IMessage> msg;
+	std::optional<Customization::Character> character;
+	std::shared_ptr<Protocol::Client::Message::MessageBase> msg;
 };
 
 }

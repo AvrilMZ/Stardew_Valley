@@ -92,7 +92,8 @@ void InteractionHandlers::handle_interact(
 			return;
 		}
 		(void)farm->water(request.player_id, clicked);
-		(void)farm->harvest_with_random_luck(request.player_id, clicked);
+		(void)farm->harvest_with_random_luck(request.player_id,
+						     clicked);
 	}
 }
 
@@ -155,6 +156,10 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (is_near(player_position, *vendor_position)) {
+			if (market.talking_to(player_id) == vendor.id) {
+				// Ya hablaba con el npc: no saluda nuevamente
+				return true;
+			}
 			if (!market.start_talking(player_id, vendor.id)) {
 				return true;
 			}

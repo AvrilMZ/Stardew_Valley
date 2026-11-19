@@ -15,6 +15,8 @@ struct Drawable {
 	std::optional<int> sort_y;
 	// Rotation in degrees, around the center of dst.
 	double angle = 0.0;
+	// Multiplies the sprite's colors (e.g. grey hair drawn brown).
+	std::optional<SDL2pp::Color> tint;
 
 	Drawable(const Sprite &sprite, const SDL2pp::Rect &dst,
 		 bool flip = false)

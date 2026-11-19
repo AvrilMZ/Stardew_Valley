@@ -27,6 +27,12 @@
 namespace Sheets
 {
 inline const std::string FARMER = "farmer/farmer_base.png";
+// Clothes, laid out as described in ClothesSheets.
+inline const std::string HAIRSTYLES = "farmer/clothes/hairstyles.png";
+inline const std::string SHIRTS = "farmer/clothes/shirts.png";
+inline const std::string PANTS = "farmer/clothes/pants.png";
+inline const std::string HATS = "farmer/clothes/hats.png";
+inline const std::string ACCESSORIES = "farmer/clothes/accessories.png";
 inline const std::string TOOLS = "tools/tools.png";
 inline const std::string WEAPONS = "tools/weapons.png";
 inline const std::string CURSORS = "hud/cursors.png";
@@ -100,6 +106,38 @@ inline constexpr int FRAME_H = 32;
 inline constexpr int ARMS_OFFSET_PX = 96;
 inline const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
 inline constexpr uint32_t STEP_MS = 133;
+
+// How many sheet pixels the head is lower than when standing, per body cell
+// { col, row } (missing cells: 0). Clothes above the waist follow it.
+// Measured from the top of each cell in farmer_base.png.
+inline const std::map<std::pair<int, int>, int> HEAD_DROP = {
+	// Walking.
+	{ { 1, 0 }, 1 },
+	{ { 2, 0 }, 1 },
+	{ { 1, 1 }, 1 },
+	{ { 2, 1 }, 1 },
+	{ { 1, 2 }, 1 },
+	{ { 2, 2 }, 1 },
+	// Swinging up.
+	{ { 2, 6 }, -1 },
+	// Swinging sideways.
+	{ { 1, 8 }, -1 },
+	{ { 2, 8 }, -2 },
+	{ { 3, 8 }, -3 },
+	{ { 4, 8 }, -2 },
+	// Watering down and sideways.
+	{ { 0, 9 }, 4 },
+	{ { 1, 9 }, 3 },
+	{ { 4, 9 }, 2 },
+	{ { 5, 9 }, 1 },
+	// Watering up.
+	{ { 2, 10 }, 3 },
+	{ { 3, 10 }, 1 },
+	// Swinging down.
+	{ { 0, 11 }, 1 },
+	{ { 2, 11 }, -1 },
+	{ { 3, 11 }, -2 },
+};
 } // namespace Farmer
 
 // Every sheet of an enemy is a horizontal strip of frames facing right.

@@ -33,6 +33,10 @@ class PlayersState {
 	 * @return Character del jugador, o nullptr si no existe.
 	 */
 	const Customization::Character *get_character(uint16_t id) const;
+	// True once the server sent the character of player `id`.
+	bool has_character(uint16_t id) const;
+	// Only valid if has_character(id).
+	const Customization::Character &character_of(uint16_t id) const;
 	void
 	update_characters(const std::vector<PlayerCharacter> &new_characters);
 

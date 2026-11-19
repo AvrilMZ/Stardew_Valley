@@ -1,5 +1,7 @@
 #include "player_view.h"
 
+#include <algorithm>
+#include <iterator>
 #include <numeric>
 #include <utility>
 
@@ -34,17 +36,19 @@ void PlayerView::collect(const PlayersState &players,
 			 std::vector<Drawable> &items) const
 {
 	for (const auto &[id, player] : players.get_all()) {
+		const Look look = look_of(players, id);
 		auto found = anims.find(id);
 		if (found == anims.end()) {
-			add_player(player, 0, items);
+			add_player(player, look, 0, items);
 			continue;
 		}
 
 		const Anim &anim = found->second;
 		if (anim.tool.has_value())
-			add_tool_pose(player, anim, items);
+			add_tool_pose(player, look, anim, items);
 		else
-			add_player(player, anim.walk.current_frame(), items);
+			add_player(player, look, anim.walk.current_frame(),
+				   items);
 	}
 }
 
@@ -128,36 +132,62 @@ SDL2pp::Rect PlayerView::body_dst(const Player &player, const Sprite &body)
 	return Tiles::place_on_feet(body, feet_x, feet_y);
 }
 
-void PlayerView::add_body(SheetCell cell, const SDL2pp::Rect &dst, bool flip,
-			  std::vector<Drawable> &items) const
+PlayerView::Look PlayerView::look_of(const PlayersState &players, uint16_t id)
 {
-	items.push_back({ catalog.body_at(cell), dst, flip });
-	items.push_back({ catalog.arms_at(cell), dst, flip });
+	if (!players.has_character(id))
+		return std::nullopt;
+	return players.character_of(id).appearance;
 }
 
-void PlayerView::add_player(const Player &player, int column,
+Drawable PlayerView::place(const FarmerLayer &layer, const Pose &pose)
+{
+	int w = layer.sprite.src.w;
+	int offset_x = pose.flip ? Farmer::FRAME_W - layer.offset.x - w :
+				   layer.offset.x;
+	SDL2pp::Rect dst(pose.dst.x + offset_x * Tiles::SCALE,
+			 pose.dst.y + layer.offset.y * Tiles::SCALE,
+			 w * Tiles::SCALE, layer.sprite.src.h * Tiles::SCALE);
+	Drawable drawable(layer.sprite, dst, pose.flip);
+	drawable.sort_y = pose.dst.y + pose.dst.h;
+	drawable.tint = layer.tint;
+	return drawable;
+}
+
+void PlayerView::add_body(const Pose &pose, const Look &look,
+			  std::vector<Drawable> &items) const
+{
+	const std::vector<FarmerLayer> layers =
+		catalog.layers(pose.cell, pose.dir, look);
+	std::transform(layers.begin(), layers.end(), std::back_inserter(items),
+		       [&pose](const FarmerLayer &layer) {
+			       return place(layer, pose);
+		       });
+}
+
+void PlayerView::add_player(const Player &player, const Look &look, int column,
 			    std::vector<Drawable> &items) const
 {
 	Direction dir = player.get_direction();
 	SheetCell cell{ column, catalog.row_of(dir) };
-	SDL2pp::Rect dst = body_dst(player, catalog.body_at(cell));
-	add_body(cell, dst, dir == LEFT, items);
+	Pose pose{ cell, dir, body_dst(player, catalog.body_at(cell)),
+		   dir == LEFT };
+	add_body(pose, look, items);
 }
 
-void PlayerView::add_tool_pose(const Player &player, const Anim &anim,
+void PlayerView::add_tool_pose(const Player &player, const Look &look,
+			       const Anim &anim,
 			       std::vector<Drawable> &items) const
 {
 	int index = anim.tool.value().current_frame();
 	const Step &step = steps_of(anim.action, anim.dir).at(index);
-	bool flip = anim.dir == LEFT;
+	Pose pose{ step.farmer, anim.dir,
+		   body_dst(player, catalog.body_at(step.farmer)),
+		   anim.dir == LEFT };
+	Drawable tool = held_tool(anim.action, step, pose.dst, pose.flip);
 
-	SDL2pp::Rect dst = body_dst(player, catalog.body_at(step.farmer));
-	Drawable tool = held_tool(anim.action, step, dst, flip);
-
-	// Same sort_y for all of them: push order decides what goes in front.
 	if (step.behind)
 		items.push_back(tool);
-	add_body(step.farmer, dst, flip, items);
+	add_body(pose, look, items);
 	if (!step.behind)
 		items.push_back(tool);
 }

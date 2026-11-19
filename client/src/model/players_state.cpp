@@ -22,6 +22,16 @@ const Customization::Character *PlayersState::get_character(uint16_t id) const
 	}
 }
 
+bool PlayersState::has_character(uint16_t id) const
+{
+	return characters.find(id) != characters.end();
+}
+
+const Customization::Character &PlayersState::character_of(uint16_t id) const
+{
+	return characters.at(id);
+}
+
 void PlayersState::update_characters(
 	const std::vector<PlayerCharacter> &new_characters)
 {

@@ -6,8 +6,8 @@
 struct Crop {
 	int tile_x;
 	int tile_y;
-	uint8_t type; // que tipo de planta (mas adelante).
-	uint8_t stage; // crecimiento de la planta.
+	uint8_t type;
+	uint8_t stage;
 };
 
 #endif // __CROP_H__

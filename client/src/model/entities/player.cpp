@@ -16,6 +16,12 @@ void Player::update(int new_x, int new_y, Direction new_dir, bool walking)
 	moving = walking;
 }
 
+void Player::start_tool_use(ToolAction new_action)
+{
+	action = new_action;
+	++action_seq;
+}
+
 int Player::get_x() const
 {
 	return x;
@@ -34,4 +40,14 @@ Direction Player::get_direction() const
 bool Player::is_moving() const
 {
 	return moving;
+}
+
+ToolAction Player::get_action() const
+{
+	return action;
+}
+
+uint8_t Player::get_action_seq() const
+{
+	return action_seq;
 }

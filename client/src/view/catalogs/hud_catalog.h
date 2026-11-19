@@ -7,6 +7,7 @@
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
 #include "client/src/view/view_constants.h"
+#include "common/quality.h"
 
 // Sprite catalog for the HUD: panels, inventory slots, the clock with the
 // gold box, and the health and energy bars.
@@ -26,6 +27,8 @@ class HudCatalog {
 	NineSlice panel() const;
 	Sprite slot() const;
 	NineSlice selected_slot() const;
+	bool has_quality_star(Quality quality) const;
+	Sprite quality_star(Quality quality) const;
 
 	Sprite clock() const;
 	Sprite clock_hand() const;

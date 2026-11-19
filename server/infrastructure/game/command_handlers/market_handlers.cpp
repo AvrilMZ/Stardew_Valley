@@ -144,6 +144,14 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 	if (!vendor) {
 		return;
 	}
+	if (!market.can_trade(request.player_id, vendor->id)) {
+		monitor.send_to(
+			request.player_id,
+			std::make_shared<ChatUpdate>(
+				vendor->name,
+				TRADE_STATUS_TEXT.at(TradeStatus::TOO_FAR)));
+		return;
+	}
 	std::ostringstream text;
 	text << "CATÁLOGO DEL DÍA";
 	for (const auto &entry : market.stock(vendor->id)) {

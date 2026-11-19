@@ -55,8 +55,7 @@ struct TradeResult {
  * exige que el jugador esté cerca de él. Mientras el editor no exporte esa
  * posición, el comercio se permite sin comprobar proximidad.
  */
-class MarketService final
-	: public community::IMarketBonusReceiver {
+class MarketService final : public community::IMarketBonusReceiver {
     public:
 	MarketService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
@@ -78,8 +77,7 @@ class MarketService final
 	 * precio de venta. El bonus se activa cuando el reloj cambia al día
 	 * programado y dura únicamente ese día.
 	 */
-	void apply_next_day_bonus(double discount,
-				  double sell_bonus) override;
+	void apply_next_day_bonus(double discount, double sell_bonus) override;
 
 	/**
 	 * @brief Descuento de compra vigente para el día actual.
@@ -118,6 +116,13 @@ class MarketService final
 	 */
 	[[nodiscard]] std::vector<StockEntry>
 	stock(std::string_view vendor_id) const;
+
+	/**
+	 * @brief Indica si el jugador está lo suficientemente cerca del vendedor
+	 * para comerciar con él.
+	 */
+	[[nodiscard]] bool can_trade(core::PlayerId player_id,
+				     std::string_view vendor_id) const;
 
 	/**
 	 * @brief Busca la posición del NPC asociado a un vendedor en el mundo.

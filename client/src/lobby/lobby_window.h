@@ -10,17 +10,20 @@
 #include <QDialog>
 #include <QString>
 #include <string>
+#include <vector>
 
 #include "customize_window.h"
 #include "settings_window.h"
 #include "games_window.h"
-#include "player_appearance.h"
 #include "client/src/net/lobby_handler.h"
+#include "common/customization/character.h"
 
 #define LOBBY_WIDTH 900
 #define LOBBY_HEIGHT 600
 #define BUTTON_WIDTH 200
 #define BUTTON_HEIGHT 60
+
+enum class PendingAction { NONE, CREATE, JOIN };
 
 class LobbyWindow : public QMainWindow {
 	Q_OBJECT
@@ -32,17 +35,23 @@ class LobbyWindow : public QMainWindow {
 	QWidget *mainScreen;
 
 	GamesWindow *games;
+	std::vector<LobbyHandler::MatchSummary> availableMatches;
 	CustomizeWindow *customize;
 	SettingsWindow *settings;
 
 	QPushButton *playButton;
-	QPushButton *customizeButton;
 	QPushButton *settingsButton;
 	QPushButton *exitButton;
 
 	QString username;
-	CharacterAppearance selectedAppearance;
-	PlayerAppearance playerAppearances;
+	Customization::Appearance selectedAppearance{
+		Customization::Hair::HAIR_1,   Customization::Shirt::SHIRT_1,
+		Customization::Pants::PANTS_1, Customization::Accessory::NONE,
+		Customization::Hat::NONE,      { 80, 45, 25 }
+	};
+	QString pendingMatchCode;
+	QString pendingMatchName;
+	PendingAction pendingAction = PendingAction::NONE;
 
 	QMediaPlayer *lobbyMusic;
 	QAudioOutput *audioOutput;
@@ -74,6 +83,17 @@ class LobbyWindow : public QMainWindow {
 	bool askUsername();
 
 	/*
+	* Termina la customización
+	*/
+	void finishCustomization(const QString &characterName,
+				 const Customization::Appearance &appearance);
+
+	/*
+	* Cancela la acción pendiente
+	*/
+	void cancelPendingAction();
+
+	/*
     * Muestra la pantalla principal
     */
 	void showMainScreen();
@@ -101,12 +121,12 @@ class LobbyWindow : public QMainWindow {
 	/*
 	* Se une a una partida existente
 	*/
-	void joinGame(int gameIndex);
+	void joinGame();
 
 	/*
-	* Devuelve el nombre de usuario
+	* Retoma una partida a la cual se unió anteriormente
 	*/
-	std::string getUsername() const;
+	void resumeGame(int gameIndex);
 
     public:
 	/*
@@ -120,9 +140,14 @@ class LobbyWindow : public QMainWindow {
 	bool entered_match() const;
 
 	/*
-	* Devuelve la apariencia del jugador con sus 4 direcciones
+	* Devuelve el nombre de usuario
 	*/
-	PlayerAppearance getPlayerAppearances() const;
+	std::string getUsername() const;
+
+	/*
+	* Devuelve la apariencia del jugador
+	*/
+	Customization::Appearance getAppearance() const;
 };
 
 #endif // __LOBBY_WINDOW_H__

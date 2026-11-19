@@ -3,43 +3,71 @@
 #include <QString>
 #include <QPainter>
 #include <QPixmap>
+#include <QImage>
+#include <QTransform>
+#include <stdexcept>
+#include <utility>
 
 CharacterOptions::CharacterOptions()
 {
     loadSprites();
 }
 
-void CharacterOptions::createOption(CustomType type, FarmerBaseType typeFB, QRect source, QPoint destination) {
-    sprites.push_back({type, typeFB, source, destination});
+
+void CharacterOptions::createOption(CustomType type, const QRect& rect, const QPoint& destination)
+{
+    sprites.push_back({type, FarmerBaseType::NONE, rect, destination});
+}
+
+void CharacterOptions::loadhairOptions() {
+    for (int x = 0; x < 256; x+= HAIR_WIDTH) {
+        createOption(HAIR, QRect(x, 0, HAIR_WIDTH, HAIR_HEIGHT), QPoint(x, 0));
+    }
+}
+
+void CharacterOptions::loadShirtOptions() {
+    for (int x = 0; x < 128; x+= SHIRT_WIDTH) {
+        createOption(SHIRTS, QRect(x, 0, SHIRT_WIDTH, SHIRT_HEIGHT), QPoint(x, 0));
+    }
+}
+
+void CharacterOptions::loadHatsOptions() {
+    createOption(HATS, QRect(0, 0, HAT_WIDTH, HAT_HEIGHT), QPoint(0, 0));
+    for (int x = 0; x < 240; x += HAT_WIDTH) {
+        createOption(HATS, QRect(x, 240, HAT_WIDTH, HAT_HEIGHT), QPoint(x, 240));
+    }
+}
+
+void CharacterOptions::loadAccesories() {
+    createOption(ACCESSORIES, QRect(0, 0, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 0));
+    createOption(ACCESSORIES, QRect(96, 0, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(96, 0));
+    createOption(ACCESSORIES, QRect(0, 32, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 32));
+    createOption(ACCESSORIES, QRect(96, 32, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(96, 32));
+    createOption(ACCESSORIES, QRect(0, 64, ACCESORIES_WIDTH, ACCESORIES_HEIGHT), QPoint(0, 64));
 }
 
 void CharacterOptions::loadOptions(SpriteAsset& asset) {
     switch (asset.type){
     case FARMER_BASE:
-        createOption(FARMER_BASE, FarmerBaseType::BODY,  QRect(0, 0, 16, 32), QPoint(0, 0));
-        createOption(FARMER_BASE, FarmerBaseType::ARMS, QRect(96, 0, 16, 32), QPoint(0, 0));
+        sprites.push_back({FARMER_BASE, FarmerBaseType::BODY, QRect(0, 0, 16, 32), QPoint(0, 0)});
+        sprites.push_back({FARMER_BASE, FarmerBaseType::ARMS, QRect(96, 0, 16, 32), QPoint(0, 0)});
         break;
     case HAIR:
-        createOption(HAIR, FarmerBaseType::NONE,  
-            QRect(0, 0, 16, 12), QPoint(0, 0));
+        loadhairOptions();
         break;
     case SHIRTS:
-        createOption(SHIRTS, FarmerBaseType::NONE,  
-            QRect(0, 0, 8, 8), QPoint(0, 0));
-        createOption(SHIRTS, FarmerBaseType::NONE,  
-            QRect(8, 0, 8, 8), QPoint(8, 0));
+        loadShirtOptions();
         break;
     case PANTS:
-        createOption(PANTS, FarmerBaseType::NONE,  
-            QRect(0, 0, 16, 32), QPoint(0, 0));
+        createOption(PANTS, QRect(0, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(0, 0));
+        createOption(PANTS, QRect(960, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(960, 0));
+        createOption(PANTS, QRect(1152, 0, PANTS_WIDTH, PANTS_HEIGHT), QPoint(1152, 0));
         break;
     case HATS:
-        createOption(HATS, FarmerBaseType::NONE,  
-            QRect(0, 0, 16, 20), QPoint(0, 0));
+        loadHatsOptions();
         break;
-    case ACCESSORIES:
-        createOption(ACCESSORIES, FarmerBaseType::NONE,  
-            QRect(0, 0, 20, 20), QPoint(0, 0));
+    case ACCESSORIES:        
+        loadAccesories();
         break;
     default:
         break;
@@ -80,63 +108,51 @@ const QPixmap& CharacterOptions::getSpritesheet(CustomType type) const
     throw std::runtime_error("No se encontro el spritesheet");
 }
 
-CharacterAppearance CharacterOptions::getAppearance() const
+CharacterAppearance CharacterOptions::getCharacterAppearance() const
 {
     return appearance;
 }
 
-Appearance CharacterOptions::toAppearance(const CharacterAppearance& appearance) const
+void CharacterOptions::setCustomization(
+    const Customization::Appearance &customization)
 {
-    return {
-        {
-            appearance.base.x(),
-            appearance.base.y(),
-            appearance.base.width(),
-            appearance.base.height()
-        },
-        {
-            appearance.arms.x(),
-            appearance.arms.y(),
-            appearance.arms.width(),
-            appearance.arms.height()
-        },
-        {
-            appearance.hair.x(),
-            appearance.hair.y(),
-            appearance.hair.width(),
-            appearance.hair.height()
-        },
-        {
-            appearance.shirt.x(),
-            appearance.shirt.y(),
-            appearance.shirt.width(),
-            appearance.shirt.height()
-        },
-        {
-            appearance.pants.x(),
-            appearance.pants.y(),
-            appearance.pants.width(),
-            appearance.pants.height()
-        },
-        {
-            appearance.hats.x(),
-            appearance.hats.y(),
-            appearance.hats.width(),
-            appearance.hats.height()
-        },
-        {
-            appearance.accessories.x(),
-            appearance.accessories.y(),
-            appearance.accessories.width(),
-            appearance.accessories.height()
-        },
-        static_cast<uint8_t>(appearance.hairColor.red()),
-        static_cast<uint8_t>(appearance.hairColor.green()),
-        static_cast<uint8_t>(appearance.hairColor.blue())
+    appearance.hairIndex = static_cast<int>(customization.hair);
+    appearance.shirtIndex = static_cast<int>(customization.shirt);
+    appearance.pantsIndex = static_cast<int>(customization.pants);
+    if (customization.hat == Customization::Hat::NONE) {
+        appearance.hatIndex = -1;
+    } else {
+        appearance.hatIndex = static_cast<int>(customization.hat) - 1;
+    }
+    if (customization.accessory == Customization::Accessory::NONE) {
+        appearance.accessoryIndex = -1;
+    } else {
+        appearance.accessoryIndex = static_cast<int>(customization.accessory) - 1;
+    }
+    appearance.hairColor = QColor(
+        customization.hair_color.r,
+        customization.hair_color.g,
+        customization.hair_color.b
+    );
+    auto setSprite = [this](CustomType type, int index, QRect &rect) {
+        if (index < 0) {
+            rect = QRect();
+            return;
+        }
+        const auto sprites = getSprites(type);
+        if (index >= static_cast<int>(sprites.size())) {
+            return;
+        }
+        rect = sprites[index].sourceRect;
     };
+    setSprite(HAIR, appearance.hairIndex, appearance.hair);
+    setSprite(SHIRTS, appearance.shirtIndex, appearance.shirt);
+    setSprite(PANTS, appearance.pantsIndex, appearance.pants);
+    setSprite(HATS, appearance.hatIndex, appearance.hats);
+    setSprite(ACCESSORIES, appearance.accessoryIndex, appearance.accessories);
 }
 
-std::vector<CroppedSprite> CharacterOptions::getSprites(CustomType type) const
+const std::vector<CroppedSprite> CharacterOptions::getSprites(CustomType type) const
 {
     std::vector<CroppedSprite> result;
     for (const CroppedSprite& sprite : sprites) {

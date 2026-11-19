@@ -20,6 +20,11 @@ struct CharacterAppearance {
 	QRect hats;
 	QRect accessories;
 	QColor hairColor = QColor(80, 45, 25);
+	int hairIndex = 0;
+	int shirtIndex = 0;
+	int pantsIndex = 0;
+	int hatIndex = -1;
+	int accessoryIndex = -1;
 };
 
 struct SpriteAsset {

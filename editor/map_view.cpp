@@ -36,12 +36,24 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		return;
 	}
 	if (eraseMode) {
-		if (map->removeEntity(tileX, tileY) ||
-		    map->removeNPC(tileX, tileY)) {
+		if (map->removeEntity(tileX, tileY)) {
 			refresh();
 			return;
 		}
-		map->removeOverlay(tileX, tileY);
+		if (map->removeNPC(tileX, tileY)) {
+			refresh();
+			return;
+		}
+		if (map->removeWall(tileX, tileY)) {
+			refresh();
+			return;
+		}
+		if (map->hasOverlayAt(tileX, tileY)) {
+			map->removeOverlay(tileX, tileY);
+			refresh();
+			return;
+		}
+		map->removeTile(tileX, tileY);
 		refresh();
 		return;
 	}

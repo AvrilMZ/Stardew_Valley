@@ -34,7 +34,8 @@ int assetIdFromPath(const QString &path)
 		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
 		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
 		{ "Environment-Grass.png", MapSheet::GRASS },
-		{ "Dungeon_Tileset.png", MapSheet::DUNGEON }
+		{ "Dungeon_Tileset.png", MapSheet::DUNGEON },
+		{ "Tilesets_Farmhouse.png", MapSheet::FARMHOUSE }
 	};
 
 	const std::string value = path.toStdString();
@@ -58,6 +59,8 @@ QString assetPathFromId(int id)
 		{ MapSheet::FENCE, AssetPaths::Farm::Environment::Fence },
 		{ MapSheet::FURNITURE,
 		  AssetPaths::Farm::Environment::TilesetsFurniture },
+		{ MapSheet::FARMHOUSE,
+		  AssetPaths::Farm::Environment::TilesetsFarmhouse },
 		{ MapSheet::TREES, AssetPaths::Farm::Environment::Trees },
 		{ MapSheet::CABINS,
 		  AssetPaths::Farm::Environment::TilesetsCabins },
@@ -237,34 +240,11 @@ MapType stringToMapType(const std::string &value)
 	throw std::runtime_error("Tipo de mapa desconocido");
 }
 
-std::string cellOwnerToString(CellOwner owner)
-{
-	switch (owner) {
-	case CellOwner::NPC:
-		return "NPCCell";
-	case CellOwner::Entity:
-		return "EntityCell";
-	}
-	throw std::runtime_error("Tipo de dueño de la celda inválido");
-}
-
-CellOwner stringToCellOwner(const std::string &value)
-{
-	if (value == "NPCCell" || value == "NPC") {
-		return CellOwner::NPC;
-	}
-	if (value == "EntityCell" || value == "CELL") {
-		return CellOwner::Entity;
-	}
-	throw std::runtime_error("Tipo de dueño de la celda desconocido");
-}
-
 toml::table entityToToml(const MapEntity &entity)
 {
 	const Tile &tile = entity.tile;
 	return toml::table{ { "x", entity.x },
 			    { "y", entity.y },
-			    { "asset_path", tile.assetPath.toStdString() },
 			    { "asset_id", assetIdFromPath(tile.assetPath) },
 			    { "layer", layerToString(tile.layer) },
 			    { "sprite_x", tile.spriteX },
@@ -274,10 +254,8 @@ toml::table entityToToml(const MapEntity &entity)
 			    { "type", entityTypeToString(entity.type) } };
 }
 
-std::vector<Cell> expandCells(const Tile &tile, int x, int y, int ownerId,
-			      CellOwner owner, const SpriteSheet &sheet,
-			      EntityType entityType = EntityType::Generic,
-			      NPCName npcName = NPCName::NONE)
+std::vector<Cell> expandCells(const Tile &tile, int x, int y,
+			      const SpriteSheet &sheet)
 {
 	std::vector<Cell> result;
 	const TileOption *option = sheet.findTile(tile);
@@ -290,15 +268,6 @@ std::vector<Cell> expandCells(const Tile &tile, int x, int y, int ownerId,
 		Cell cell;
 		cell.x = x + definition.offsetX / TILE_SIZE;
 		cell.y = y + definition.offsetY / TILE_SIZE;
-		cell.offsetX = definition.offsetX;
-		cell.offsetY = definition.offsetY;
-		cell.width = definition.width;
-		cell.height = definition.height;
-		cell.ownerId = ownerId;
-		cell.owner = owner;
-		cell.entityType = entityType;
-		cell.npcName = npcName;
-		cell.isMain = (i == 0);
 		cell.properties = definition.properties;
 		result.push_back(std::move(cell));
 	}
@@ -309,16 +278,6 @@ toml::table cellToToml(const Cell &cell)
 {
 	return toml::table{ { "x", cell.x },
 			    { "y", cell.y },
-			    { "offset_x", cell.offsetX },
-			    { "offset_y", cell.offsetY },
-			    { "width", cell.width },
-			    { "height", cell.height },
-			    { "owner", cellOwnerToString(cell.owner) },
-			    { "owner_id", cell.ownerId },
-			    { "entity_type",
-			      entityTypeToString(cell.entityType) },
-			    { "npc_name", npcNameToString(cell.npcName) },
-			    { "is_main", cell.isMain },
 			    { "walkable", cell.properties.walkable },
 			    { "tillable", cell.properties.tillable },
 			    { "plantable", cell.properties.plantable },
@@ -420,11 +379,8 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 		       std::back_inserter(walls), [](const auto &wall) {
 			       return tileToToml(wall.tile, wall.x, wall.y);
 		       });
-	int wallId = 0;
 	for (const MapEntity &wall : mapWalls) {
-		auto cells_wall = expandCells(
-			wall.tile, wall.x, wall.y, wallId++, CellOwner::Entity,
-			sheet, wall.type);
+		auto cells_wall = expandCells(wall.tile, wall.x, wall.y, sheet);
 		for (Cell &cell : cells_wall) {
 			const Tile &ground = map.getTile(cell.x, cell.y);
 			cell.properties.spawn_zone =
@@ -436,12 +392,10 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 	}
 	const auto &mapEntities = map.getEntities();
 	toml::array entities;
-	int entityId = 0;
 	for (const MapEntity &entity : mapEntities) {
 		entities.push_back(entityToToml(entity));
-		auto cells_entity = expandCells(entity.tile, entity.x, entity.y,
-						entityId, CellOwner::Entity,
-						sheet, entity.type);
+		auto cells_entity =
+			expandCells(entity.tile, entity.x, entity.y, sheet);
 		for (Cell &cell : cells_entity) {
 			const Tile &ground = map.getTile(cell.x, cell.y);
 			cell.properties.spawn_zone =
@@ -450,24 +404,19 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 				ground.properties.mineral_zone;
 			cells.push_back(cellToToml(cell));
 		}
-		entityId++;
 	}
 	const auto &mapNPCs = map.getNPCs();
 	toml::array npcs;
-	int npcId = 0;
 	for (const NPC &npc : mapNPCs) {
 		toml::table npcData = tileToToml(npc.tile, npc.x, npc.y);
 		npcData.insert("name", npcNameToString(npc.name));
 		npcs.push_back(std::move(npcData));
-		const auto cells_npc = expandCells(npc.tile, npc.x, npc.y,
-						   npcId, CellOwner::NPC, sheet,
-						   EntityType::Generic,
-						   npc.name);
+		const auto cells_npc =
+			expandCells(npc.tile, npc.x, npc.y, sheet);
 		std::transform(cells_npc.begin(), cells_npc.end(),
 			       std::back_inserter(cells), [](const Cell &cell) {
 				       return cellToToml(cell);
 			       });
-		npcId++;
 	}
 	const auto &mapPortals = map.getPortals();
 	toml::array portals;
@@ -640,100 +589,14 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			}
 			auto x = (*cellData)["x"].value<int>();
 			auto y = (*cellData)["y"].value<int>();
-			auto offsetX = (*cellData)["offset_x"].value<int>();
-			auto offsetY = (*cellData)["offset_y"].value<int>();
-			auto cellWidth = (*cellData)["width"].value<int>();
-			auto cellHeight = (*cellData)["height"].value<int>();
-			auto ownerId = (*cellData)["owner_id"].value<int>();
-			auto ownerStr =
-				(*cellData)["owner"].value<std::string>();
-			auto entityType =
-				(*cellData)["entity_type"].value<std::string>();
-			auto npcNameStr =
-				(*cellData)["npc_name"].value<std::string>();
-			auto isMain = (*cellData)["is_main"].value<bool>();
 			auto properties = propertiesFromToml(*cellData);
-			// DESPUES COMPLETAR VALIDACIÓN
-			// if (!x || !y || !offsetX || !offsetY ||
-			//!cellWidth || !cellHeight || !ownerId ||
-			//!ownerStr || !entityType || !npcNameStr ||
-			//!isMain) {
-			if (!x || !y || !entityType || !isMain) {
+			if (!x || !y) {
 				throw std::runtime_error(
 					"Datos de celda incompletos");
-			}
-			if (!offsetX || !offsetY || !cellWidth || !cellHeight ||
-			    *offsetX < 0 || *offsetY < 0 || *cellWidth <= 0 ||
-			    *cellHeight <= 0 || *cellWidth > TILE_SIZE ||
-			    *cellHeight > TILE_SIZE) {
-				throw std::runtime_error(
-					"Dimensiones u offsets de entity_cell inválidos");
-			}
-			if (*offsetX < 0 || *offsetY < 0 || *cellWidth <= 0 ||
-			    *cellHeight <= 0 || *cellWidth > TILE_SIZE ||
-			    *cellHeight > TILE_SIZE) {
-				throw std::runtime_error(
-					"Dimensiones u offsets de celda inválidos");
-			}
-			if (*ownerId < 0) {
-				throw std::runtime_error(
-					"ID de propietario inválido");
-			}
-			CellOwner owner = stringToCellOwner(*ownerStr);
-			EntityType type = stringToEntityType(*entityType);
-			NPCName npcName = stringToNPCName(*npcNameStr);
-			int ownerX;
-			int ownerY;
-			if (owner == CellOwner::Entity) {
-				if (static_cast<std::size_t>(*ownerId) >=
-				    map.getEntities().size()) {
-					throw std::runtime_error(
-						"ID de entidad inválido");
-				}
-				const MapEntity &entity =
-					map.getEntities()[*ownerId];
-				if (type != entity.type ||
-				    npcName != NPCName::NONE) {
-					throw std::runtime_error(
-						"Los datos de la entidad no coinciden");
-				}
-				ownerX = entity.x;
-				ownerY = entity.y;
-			} else if (owner == CellOwner::NPC) {
-				if (static_cast<std::size_t>(*ownerId) >=
-				    map.getNPCs().size()) {
-					throw std::runtime_error(
-						"ID de NPC inválido");
-				}
-				const NPC &npc = map.getNPCs()[*ownerId];
-				if (npcName != npc.name ||
-				    type != EntityType::Generic) {
-					throw std::runtime_error(
-						"Los datos del NPC no coinciden");
-				}
-				ownerX = npc.x;
-				ownerY = npc.y;
-			} else {
-				throw std::runtime_error(
-					"Tipo de propietario desconocido");
-			}
-			const int expectedX = ownerX + *offsetX / TILE_SIZE;
-			const int expectedY = ownerY + *offsetY / TILE_SIZE;
-			if (*x != expectedX || *y != expectedY) {
-				throw std::runtime_error(
-					"Las coordenadas de la celda no coinciden con sus offsets");
 			}
 			Cell cell{};
 			cell.x = *x;
 			cell.y = *y;
-			cell.offsetX = *offsetX;
-			cell.offsetY = *offsetY;
-			cell.width = *cellWidth;
-			cell.height = *cellHeight;
-			cell.owner = owner;
-			cell.ownerId = *ownerId;
-			cell.entityType = type;
-			cell.isMain = *isMain;
 			cell.properties = properties;
 			map.addCell(cell);
 		}

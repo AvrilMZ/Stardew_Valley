@@ -24,7 +24,7 @@ void TextLabel::set_text(const std::string &new_text)
 		return;
 	}
 
-	texture.emplace(renderer, font.RenderText_Solid(text, color));
+	texture.emplace(renderer, font.RenderUTF8_Solid(text, color));
 	if (outline.has_value())
 		render_outline();
 }

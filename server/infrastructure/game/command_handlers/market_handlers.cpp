@@ -147,9 +147,8 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 	std::ostringstream text;
 	text << "CATÁLOGO DEL DÍA";
 	for (const auto &entry : market.stock(vendor->id)) {
-		text << "\n"
-		     << entry.item_id.value() << ": " << entry.buy_price
-		     << " monedas de oro";
+		text << "\n- " << entry.item_id.value() << ": "
+		     << entry.buy_price << " monedas de oro";
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));

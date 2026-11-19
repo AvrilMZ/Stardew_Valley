@@ -10,6 +10,7 @@
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
 #include "SDL/sprite_factory.h"
+#include "catalogs/clothes_catalog.h"
 #include "catalogs/farmer_catalog.h"
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
@@ -40,6 +41,7 @@ class WorldView {
 
 	TextureManager texture_manager;
 	SpriteFactory sprite_factory;
+	ClothesCatalog clothes_catalog;
 	FarmerCatalog farmer_catalog;
 	ItemCatalog item_catalog;
 	HudCatalog hud_catalog;

@@ -11,12 +11,26 @@
 #include "client/src/view/catalogs/farmer_catalog.h"
 #include "client/src/view/view_constants.h"
 #include "client/src/model/players_state.h"
+#include "common/customization/appearance.h"
 
-// Draws the players in the world: walking, or using a tool.
+// Draws the players in the world, with their clothes: walking, or using a
+// tool.
 class PlayerView {
     private:
 	using SheetCell = SpriteSizes::SheetCell;
 	using Step = SpriteSizes::ToolUse::Step;
+	// Empty until the server sends the player's character.
+	using Look = std::optional<Customization::Appearance>;
+
+	// How the body is drawn this frame.
+	struct Pose {
+		// Cell of the farmer sheet.
+		SheetCell cell;
+		// Where the player looks; picks the clothes' frames.
+		Direction dir;
+		SDL2pp::Rect dst;
+		bool flip;
+	};
 
 	// Animation state of one player.
 	struct Anim {
@@ -47,11 +61,17 @@ class PlayerView {
 					  Direction dir) const;
 
 	static SDL2pp::Rect body_dst(const Player &player, const Sprite &body);
-	void add_body(SheetCell cell, const SDL2pp::Rect &dst, bool flip,
+	static Look look_of(const PlayersState &players, uint16_t id);
+	// Places a layer on screen, mirrored inside the body when flipped.
+	// Every layer sorts at the feet: push order decides what's in front.
+	static Drawable place(const FarmerLayer &layer, const Pose &pose);
+
+	void add_body(const Pose &pose, const Look &look,
 		      std::vector<Drawable> &items) const;
-	void add_player(const Player &player, int column,
+	void add_player(const Player &player, const Look &look, int column,
 			std::vector<Drawable> &items) const;
-	void add_tool_pose(const Player &player, const Anim &anim,
+	void add_tool_pose(const Player &player, const Look &look,
+			   const Anim &anim,
 			   std::vector<Drawable> &items) const;
 	Drawable held_tool(ToolAction action, const Step &step,
 			   const SDL2pp::Rect &body, bool flip) const;

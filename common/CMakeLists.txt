@@ -14,6 +14,8 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_join_match.cpp
         protocol/client/message/lobby/msg_login.cpp
         protocol/client/message/lobby/msg_resume_match.cpp
+        protocol/client/message/cheats/msg_cheat_amount.cpp
+        protocol/client/message/cheats/msg_cheat_complete_bundle.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
@@ -85,5 +87,5 @@ target_sources(sv_common
         thread.h
         constant_rate_loop.h
         string_utils.h
-		tile_properties.h
+        tile_properties.h
 )

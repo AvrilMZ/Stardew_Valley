@@ -12,12 +12,11 @@
 #include <vector>
 
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/world.h"
 
 namespace application::mining
@@ -42,14 +41,14 @@ struct MiningResult {
 /**
  * @brief Gestiona la aparición de minerales y la acción de minar.
  *
- * Los minerales se generan dentro de las zonas declaradas por el editor
- * (`spawn_zones` de tipo MINERALS) y se renuevan al comenzar un nuevo día.
+ * Los minerales se generan en tiles marcados como `mineral_zone` por el
+ * editor y se renuevan al comenzar un nuevo día.
  * Minar requiere tener el pico seleccionado y cliquea un tile dentro del
  * radio de acción del jugador.
  */
 class MiningService final {
     public:
-	MiningService(ports::IPlayerManager &players,
+	MiningService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world,
 		      const domain::config::GameConfig *config = nullptr);
@@ -92,10 +91,19 @@ class MiningService final {
 		std::int32_t weight{ 0 };
 	};
 
-	ports::IPlayerManager &players_;
+	struct MiningTarget {
+		domain::world::Map &map;
+		math::Coordinate coordinate;
+		core::ItemId mineral_id{};
+		std::int32_t hits_remaining{ 0 };
+		bool will_deplete{ false };
+	};
+
+	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	domain::config::GameConfig::Mining mining_;
+	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 
 	[[nodiscard]] const domain::item::Item *
@@ -112,6 +120,46 @@ class MiningService final {
 		       const math::Coordinate &clicked) const;
 
 	/**
+	 * @brief Resuelve mapa, coordenada y nodo de mineral del target.
+	 *
+	 * Valida alcance, existencia del mapa y que haya un nodo de mineral
+	 * vivo en la casilla. Devuelve nullopt si no se puede minar ahí.
+	 *
+	 * @param player Jugador que mina.
+	 * @param target Coordenada cliqueada.
+	 * @return Objetivo de minado con datos del nodo, o nullopt.
+	 */
+	[[nodiscard]] std::optional<MiningTarget>
+	resolve_mining_target(const domain::player::Player &player,
+			      const math::Coordinate &target) const;
+
+	/**
+	 * @brief Comprueba que el inventario pueda recibir el mineral.
+	 *
+	 * @param player Jugador que mina.
+	 * @param mineral_id Mineral que se entregaría.
+	 * @return true si hay espacio y el item existe en el registro.
+	 */
+	[[nodiscard]] bool
+	can_receive_mineral(const domain::player::Player &player,
+			    const core::ItemId &mineral_id) const;
+
+	/**
+	 * @brief Aplica el golpe al nodo y completa el resultado.
+	 *
+	 * @param player Jugador que mina.
+	 * @param target Objetivo ya validado.
+	 * @param result Resultado a completar.
+	 */
+	void apply_hit(domain::player::Player &player,
+		       const MiningTarget &target, MiningResult &result) const;
+
+	/**
+	 * @brief Tira una probabilidad uniforme [0, 1).
+	 */
+	[[nodiscard]] double roll() const;
+
+	/**
 	 * @brief Reúne los minerales que pueden aparecer en un mapa.
 	 *
 	 * Descarta los que todavía no están habilitados para el nivel de
@@ -119,12 +167,6 @@ class MiningService final {
 	 */
 	[[nodiscard]] std::vector<MineralOption>
 	options_for(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Genera los minerales de una zona rectangular.
-	 */
-	void spawn_in_zone(domain::world::Map &map,
-			   const domain::world::SpawnZone &zone) const;
 
 	void spawn_in_map(domain::world::Map &map) const;
 };

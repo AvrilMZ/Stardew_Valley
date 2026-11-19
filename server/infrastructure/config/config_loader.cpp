@@ -408,14 +408,73 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.grave_health_fraction =
 			(*ai)["grave_health_fraction"].value<double>().value_or(
 				values.grave_health_fraction);
+		values.attack_radius =
+			(*ai)["attack_radius"].value<double>().value_or(
+				values.attack_radius);
+		values.attack_cooldown_seconds =
+			(*ai)["attack_cooldown_seconds"]
+				.value<double>()
+				.value_or(values.attack_cooldown_seconds);
 
 		if (values.move_speed_tiles_per_second <= 0.0 ||
 		    values.aggro_radius < 0.0 || values.blood_radius < 0.0 ||
 		    values.blood_revive_seconds < 0.0 ||
 		    values.grave_health_fraction < 0.0 ||
-		    values.grave_health_fraction > 1.0) {
+		    values.grave_health_fraction > 1.0 ||
+		    values.attack_radius < 0.0 ||
+		    values.attack_cooldown_seconds < 0.0) {
 			throw ConfigError(path +
 					  ": valores inválidos en 'enemy_ai'");
+		}
+	}
+
+	if (const toml::table *combat = root["combat"].as_table()) {
+		domain::config::GameConfig::Combat &values = config.combat;
+		values.player_attack_radius =
+			(*combat)["player_attack_radius"]
+				.value<double>()
+				.value_or(values.player_attack_radius);
+
+		if (values.player_attack_radius <= 0.0) {
+			throw ConfigError(path +
+					  ": valores inválidos en 'combat'");
+		}
+	}
+
+	if (const toml::table *dungeon = root["dungeon"].as_table()) {
+		if (const toml::table *chests = (*dungeon)["chests"].as_table()) {
+			domain::config::GameConfig::Dungeon::Chests &values =
+				config.dungeon.chests;
+			values.spawn_chance =
+				(*chests)["spawn_chance"]
+					.value<double>()
+					.value_or(values.spawn_chance);
+			values.max_per_map =
+				(*chests)["max_per_map"]
+					.value<std::uint32_t>()
+					.value_or(values.max_per_map);
+			values.gold_min =
+				(*chests)["gold_min"]
+					.value<std::int32_t>()
+					.value_or(values.gold_min);
+			values.gold_max =
+				(*chests)["gold_max"]
+					.value<std::int32_t>()
+					.value_or(values.gold_max);
+			values.interaction_radius =
+				(*chests)["interaction_radius"]
+					.value<double>()
+					.value_or(values.interaction_radius);
+		}
+
+		if (config.dungeon.chests.spawn_chance < 0.0 ||
+		    config.dungeon.chests.spawn_chance > 1.0 ||
+		    config.dungeon.chests.gold_min < 0 ||
+		    config.dungeon.chests.gold_max <
+			    config.dungeon.chests.gold_min ||
+		    config.dungeon.chests.interaction_radius <= 0.0) {
+			throw ConfigError(path +
+					  ": valores inválidos en 'dungeon.chests'");
 		}
 	}
 

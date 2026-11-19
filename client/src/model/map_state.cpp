@@ -42,7 +42,7 @@ void MapState::known_change()
 
 MapSheet MapState::sheet_of(const MapTile &tile) const
 {
-	if (tile.asset_id > static_cast<uint32_t>(MapSheet::NPC_ROBIN)) {
+	if (tile.asset_id > static_cast<uint32_t>(MapSheet::LAST)) {
 		return MapSheet::NONE;
 	}
 	return static_cast<MapSheet>(tile.asset_id);
@@ -81,4 +81,14 @@ const std::vector<MapState::TilledTile> &MapState::get_tilled_tiles() const
 void MapState::update_tilled_tiles(const std::vector<TilledTile> &new_tiles)
 {
 	tilled_tiles = new_tiles;
+}
+
+const std::vector<MapState::EnemyState> &MapState::get_enemies() const
+{
+	return enemies;
+}
+
+void MapState::update_enemies(const std::vector<EnemyState> &new_enemies)
+{
+	enemies = new_enemies;
 }

@@ -6,7 +6,7 @@
 
 namespace application::command
 {
-StopMovementCommand::StopMovementCommand(ports::IPlayerManager &players,
+StopMovementCommand::StopMovementCommand(player::PlayerManager &players,
 					 const core::PlayerId id)
 	: players_(players)
 	, id_(id)

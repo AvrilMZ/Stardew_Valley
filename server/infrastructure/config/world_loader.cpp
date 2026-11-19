@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <optional>
 #include <string>
@@ -158,8 +159,7 @@ void TomlWorldLoader::load(domain::world::World &world,
 					 std::to_string(index + 1),
 				 .type = domain::world::MapType::Cavern,
 				 .context = context,
-				 .cavern_level =
-					 static_cast<int>(index) + 1 },
+				 .cavern_level = static_cast<int>(index) + 1 },
 			path, map_ids, next_placeable_id));
 	}
 
@@ -271,14 +271,15 @@ int TomlWorldLoader::optional_int(const toml::table &table,
 	return *value;
 }
 
-bool TomlWorldLoader::require_bool(const toml::table &table,
-				   const std::string_view key,
-				   const std::string &path,
-				   const std::string_view context) const
+bool TomlWorldLoader::optional_bool(const toml::table &table,
+				    const std::string_view key,
+				    const std::string &path,
+				    const std::string_view context,
+				    const bool fallback) const
 {
 	const toml::node *node = table.get(key);
 	if (node == nullptr) {
-		fail(path, context, "falta '" + std::string{ key } + "'");
+		return fallback;
 	}
 	const std::optional<bool> value = node->value<bool>();
 	if (!value) {
@@ -288,72 +289,32 @@ bool TomlWorldLoader::require_bool(const toml::table &table,
 	return *value;
 }
 
-domain::world::TileCollision
-TomlWorldLoader::parse_collision(const toml::table &table,
-				 const std::string &path,
-				 const std::string_view context) const
+TileProperties TomlWorldLoader::parse_properties(
+	const toml::table &table, const std::string &path,
+	const std::string_view context) const
 {
-	const toml::node *node = table.get("collision");
-	if (node == nullptr) {
-		fail(path, context,
-		     "falta 'collision' (el editor siempre la declara)");
-	}
-
-	const toml::table *data = node->as_table();
-	if (data == nullptr) {
-		fail(path, context, "'collision' debe ser una tabla");
-	}
-
-	const std::string collision_context =
-		std::string{ context } + ".collision";
-	const std::string type = to_lower(require_string(
-		*data, "type", path, collision_context));
-
-	domain::world::CollisionType collision_type;
-	if (type == "none") {
-		collision_type = domain::world::CollisionType::None;
-	} else if (type == "cell") {
-		collision_type = domain::world::CollisionType::Cell;
-	} else if (type == "base") {
-		collision_type = domain::world::CollisionType::Base;
-	} else if (type == "top") {
-		collision_type = domain::world::CollisionType::Top;
-	} else if (type == "full") {
-		collision_type = domain::world::CollisionType::Full;
-	} else {
-		fail(path, collision_context,
-		     "tipo de colisión desconocido '" + type + "'");
-	}
-
-	domain::world::TileCollision collision;
-	collision.type = collision_type;
-	collision.solid =
-		require_bool(*data, "is_solid", path, collision_context);
-	collision.footprint_w =
-		optional_int(*data, "footprint_w", path, collision_context, 1);
-	collision.footprint_h =
-		optional_int(*data, "footprint_h", path, collision_context, 1);
-	collision.offset_x =
-		optional_int(*data, "offset_x", path, collision_context, 0);
-	collision.offset_y =
-		optional_int(*data, "offset_y", path, collision_context, 0);
-
-	if (collision.footprint_w <= 0 || collision.footprint_h <= 0) {
-		fail(path, collision_context,
-		     "las dimensiones de la colisión deben ser mayores que cero");
-	}
-
-	return collision;
+	TileProperties properties;
+	properties.walkable =
+		optional_bool(table, "walkable", path, context, false);
+	properties.tillable =
+		optional_bool(table, "tillable", path, context, false);
+	properties.plantable =
+		optional_bool(table, "plantable", path, context, false);
+	properties.interactable =
+		optional_bool(table, "interactable", path, context, false);
+	properties.spawn_zone =
+		optional_bool(table, "spawn_zone", path, context, false);
+	properties.mineral_zone =
+		optional_bool(table, "mineral_zone", path, context, false);
+	return properties;
 }
 
 TomlWorldLoader::ParsedTile
 TomlWorldLoader::parse_tile(const toml::table &table, const std::string &path,
 			    const std::string_view context) const
 {
-	constexpr int MIN_ASSET_ID =
-		static_cast<int>(MapSheet::NONE);
-	constexpr int MAX_ASSET_ID =
-		static_cast<int>(MapSheet::NPC_ROBIN);
+	constexpr int MIN_ASSET_ID = static_cast<int>(MapSheet::NONE);
+	constexpr int MAX_ASSET_ID = static_cast<int>(MapSheet::LAST);
 
 	ParsedTile parsed;
 	parsed.coordinate = math::Coordinate{
@@ -361,60 +322,87 @@ TomlWorldLoader::parse_tile(const toml::table &table, const std::string &path,
 		require_int(table, "y", path, context),
 	};
 
-	const int asset_id = require_int(table, "asset_id", path, context);
-	if (asset_id < MIN_ASSET_ID || asset_id > MAX_ASSET_ID) {
-		fail(path, context,
-		     "'asset_id' fuera de rango: " +
-			     std::to_string(asset_id));
+	const toml::node *asset_node = table.get("asset_id");
+	if (asset_node != nullptr) {
+		const std::optional<int> asset_id = asset_node->value<int>();
+		if (!asset_id) {
+			fail(path, context, "'asset_id' debe ser un entero");
+		}
+		if (*asset_id < MIN_ASSET_ID || *asset_id > MAX_ASSET_ID) {
+			fail(path, context,
+			     "'asset_id' fuera de rango: " +
+				     std::to_string(*asset_id));
+		}
+		parsed.tile.asset_id = static_cast<MapSheet>(*asset_id);
 	}
-	parsed.tile.asset_id = static_cast<MapSheet>(asset_id);
+	parsed.tile.sprite_x = optional_int(table, "sprite_x", path, context, 0);
+	parsed.tile.sprite_y = optional_int(table, "sprite_y", path, context, 0);
+	parsed.tile.sprite_width =
+		optional_int(table, "sprite_width", path, context, 16);
+	parsed.tile.sprite_height =
+		optional_int(table, "sprite_height", path, context, 16);
 
-	parsed.tile.sprite_x = require_int(table, "sprite_x", path, context);
-	parsed.tile.sprite_y = require_int(table, "sprite_y", path, context);
-	parsed.tile.sprite_width = require_int(table, "sprite_width", path,
-					      context);
-	parsed.tile.sprite_height = require_int(table, "sprite_height", path,
-					       context);
-	parsed.tile.properties.walkable =
-		require_bool(table, "walkable", path, context);
-	parsed.tile.properties.tillable =
-		require_bool(table, "tillable", path, context);
-	parsed.tile.properties.plantable =
-		require_bool(table, "plantable", path, context);
-	parsed.tile.properties.interactable =
-		require_bool(table, "interactable", path, context);
-	if (parsed.tile.sprite_width <= 0 ||
-	    parsed.tile.sprite_height <= 0) {
-		fail(path, context,
-		     "las dimensiones del sprite deben ser mayores que cero");
-	}
-
-	parsed.tile.collision = parse_collision(table, path, context);
-
-	// Si BASE no trae offset explícito, lo anclamos al fondo del sprite
-	// (sprite_rows - footprint_h) para dejar un offset absoluto.
-	if (parsed.tile.collision.type ==
-		    domain::world::CollisionType::Base &&
-	    parsed.tile.collision.offset_y == 0) {
-		const int sprite_rows = parsed.tile.sprite_height / 16;
-		parsed.tile.collision.offset_y = std::max(
-			0, sprite_rows - parsed.tile.collision.footprint_h);
-	}
+	parsed.tile.properties = parse_properties(table, path, context);
 
 	return parsed;
 }
 
+void TomlWorldLoader::parse_cells(const toml::table &table,
+				  const std::string &path,
+				  const std::string_view context,
+				  domain::world::Map &map) const
+{
+	const toml::node *node = table.get("cells");
+	if (node == nullptr) {
+		return;
+	}
+
+	const toml::array *cells = node->as_array();
+	if (cells == nullptr) {
+		fail(path, context, "'cells' debe ser un arreglo");
+	}
+
+	for (std::size_t index = 0; index < cells->size(); ++index) {
+		const std::string cell_context = std::string{ context } +
+						 ".cells[" +
+						 std::to_string(index) + "]";
+		const toml::table *cell_data = (*cells)[index].as_table();
+		if (cell_data == nullptr) {
+			fail(path, cell_context, "debe ser una tabla");
+		}
+
+		const math::Coordinate position{
+			require_int(*cell_data, "x", path, cell_context),
+			require_int(*cell_data, "y", path, cell_context),
+		};
+		if (!map.in_bounds(position)) {
+			fail(path, cell_context,
+			     "coordenada (" + std::to_string(position.x) +
+				     ", " + std::to_string(position.y) +
+				     ") fuera de los límites del mapa");
+		}
+
+		// El editor ya desglosó cada objeto en sus celdas: se aplican todas
+		// sus propiedades lógicas. El resto de los campos (owner, offsets,
+		// dimensiones, is_main, etc.) es metadata del editor.
+		map.add_cell(domain::world::MapCell{
+			.position = position,
+			.properties = parse_properties(*cell_data, path,
+						       cell_context),
+		});
+	}
+}
+
 math::Coordinate TomlWorldLoader::require_coordinate(
 	const toml::table &table, const std::string &path,
-	const std::string_view context, const int width,
-	const int height) const
+	const std::string_view context, const int width, const int height) const
 {
 	const math::Coordinate coordinate{
 		require_int(table, "x", path, context),
 		require_int(table, "y", path, context),
 	};
-	if (coordinate.x < 0 || coordinate.x >= width ||
-	    coordinate.y < 0 || coordinate.y >= height) {
+	if (coordinate.x < 0 || coordinate.x >= width || coordinate.y < 0 ||
+	    coordinate.y >= height) {
 		fail(path, context,
 		     "coordenada (" + std::to_string(coordinate.x) + ", " +
 			     std::to_string(coordinate.y) +
@@ -459,6 +447,7 @@ TomlWorldLoader::parse_entity_type(const std::string_view value,
 
 core::MapId TomlWorldLoader::resolve_portal_target(
 	const std::string_view destination_map, const int destination_level,
+	const int destination_cabin,
 	const std::unordered_map<std::string, core::MapId> &map_ids,
 	const std::string &path, const std::string_view context) const
 {
@@ -472,7 +461,12 @@ core::MapId TomlWorldLoader::resolve_portal_target(
 	} else if (normalized == "homeinterior" ||
 		   normalized == "home_interior" ||
 		   normalized == "home interior" || normalized == "home") {
-		if (destination_level > 0) {
+		if (destination_cabin >= 0) {
+			key = "home_interior_" +
+			      std::to_string(
+				      static_cast<long long>(destination_cabin) +
+				      1);
+		} else if (destination_level > 0) {
 			key = "home_interior_" +
 			      std::to_string(destination_level);
 		} else if (map_ids.contains("home_interior")) {
@@ -517,28 +511,35 @@ void TomlWorldLoader::parse_portals(
 			fail(path, portal_context, "debe ser una tabla");
 		}
 
-		const math::Coordinate position = require_coordinate(
-			*portal_data, path, portal_context, map.get_width(),
-			map.get_height());
+		const math::Coordinate position =
+			require_coordinate(*portal_data, path, portal_context,
+					   map.get_width(), map.get_height());
 		const std::string destination_map = require_string(
 			*portal_data, "destination_map", path, portal_context);
 		const int destination_level =
 			optional_int(*portal_data, "destination_level", path,
 				     portal_context, -1);
+		const int destination_cabin =
+			optional_int(*portal_data, "destination_cabin", path,
+				     portal_context, -1);
+		if (destination_level < -1 || destination_cabin < -1) {
+			fail(path, portal_context,
+			     "el nivel y el índice de cabaña destino deben ser "
+			     "mayores o iguales a -1");
+		}
 		const int destination_x = require_int(
 			*portal_data, "destination_x", path, portal_context);
 		const int destination_y = require_int(
 			*portal_data, "destination_y", path, portal_context);
 
 		const core::MapId target_map = resolve_portal_target(
-			destination_map, destination_level, map_ids, path,
-			portal_context);
+			destination_map, destination_level, destination_cabin,
+			map_ids, path, portal_context);
 
 		map.add_element(domain::world::MapElement{
 			.type = domain::world::MapElementType::Portal,
 			.position = position,
 			.tile = domain::world::Tile{},
-			.collidable = false,
 			.target =
 				domain::world::MapPosition{
 					.map_id = target_map,
@@ -551,9 +552,10 @@ void TomlWorldLoader::parse_portals(
 	}
 }
 
-void TomlWorldLoader::parse_spawn_zones(
-	const toml::table &table, const std::string &path,
-	const std::string_view context, domain::world::Map &map) const
+void TomlWorldLoader::parse_spawn_zones(const toml::table &table,
+					const std::string &path,
+					const std::string_view context,
+					domain::world::Map &map) const
 {
 	const toml::node *node = table.get("spawn_zones");
 	if (node == nullptr) {
@@ -574,9 +576,8 @@ void TomlWorldLoader::parse_spawn_zones(
 			fail(path, zone_context, "debe ser una tabla");
 		}
 
-		const std::string type =
-			to_lower(require_string(*zone, "type", path,
-						zone_context));
+		const std::string type = to_lower(
+			require_string(*zone, "type", path, zone_context));
 		domain::world::SpawnZoneType spawn_type;
 		if (type == "minerals" || type == "minerales") {
 			spawn_type = domain::world::SpawnZoneType::Minerals;
@@ -590,7 +591,8 @@ void TomlWorldLoader::parse_spawn_zones(
 
 		const int x = require_int(*zone, "x", path, zone_context);
 		const int y = require_int(*zone, "y", path, zone_context);
-		const int width = require_int(*zone, "width", path, zone_context);
+		const int width =
+			require_int(*zone, "width", path, zone_context);
 		const int height =
 			require_int(*zone, "height", path, zone_context);
 		if (width <= 0 || height <= 0) {
@@ -615,37 +617,22 @@ std::optional<math::Coordinate> TomlWorldLoader::find_bed_spawn(
 	const domain::world::Map &map,
 	const domain::world::MapElement &bed) const noexcept
 {
-	const domain::world::TileCollision &collision = bed.tile.collision;
-	const int left = bed.position.x + collision.offset_x;
-	const int top = bed.position.y + collision.offset_y;
-	const int right = left + std::max(1, collision.footprint_w) - 1;
-	const int bottom = top + std::max(1, collision.footprint_h) - 1;
-
-	const auto free_tile = [&map](const int x, const int y) {
-		return map.is_walkable(math::Coordinate{ static_cast<int>(x),
-							 static_cast<int>(y) });
-	};
-
-	// El spawn debe quedar fuera de la cama. Empiezo por el pie (la parte
-	// desde la que se sube) y después pruebo los laterales y la cabecera.
-	for (int x = left; x <= right; ++x) {
-		if (free_tile(x, bottom + 1)) {
-			return math::Coordinate{ x, bottom + 1 };
-		}
-	}
-	for (int y = top; y <= bottom; ++y) {
-		if (free_tile(left - 1, y)) {
-			return math::Coordinate{ left - 1, y };
-		}
-	}
-	for (int y = top; y <= bottom; ++y) {
-		if (free_tile(right + 1, y)) {
-			return math::Coordinate{ right + 1, y };
-		}
-	}
-	for (int x = left; x <= right; ++x) {
-		if (free_tile(x, top - 1)) {
-			return math::Coordinate{ x, top - 1 };
+	const int max_radius = std::max(map.get_width(), map.get_height());
+	for (int radius = 1; radius <= max_radius; ++radius) {
+		for (int dy = -radius; dy <= radius; ++dy) {
+			for (int dx = -radius; dx <= radius; ++dx) {
+				if (std::max(std::abs(dx), std::abs(dy)) !=
+				    radius) {
+					continue;
+				}
+				const math::Coordinate candidate{
+					bed.position.x + dx,
+					bed.position.y + dy,
+				};
+				if (map.is_walkable(candidate)) {
+					return candidate;
+				}
+			}
 		}
 	}
 
@@ -677,12 +664,13 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			     std::to_string(MAX_MAP_TILES) + " tiles)");
 	}
 
-	auto map = std::make_unique<domain::world::Map>(
-		spec.id, spec.name, width, height, spec.type,
-		spec.cavern_level);
+	auto map = std::make_unique<domain::world::Map>(spec.id, spec.name,
+							width, height,
+							spec.type,
+							spec.cavern_level);
 
-	std::vector<bool> seen_tiles(
-		static_cast<std::size_t>(tile_count), false);
+	std::vector<bool> seen_tiles(static_cast<std::size_t>(tile_count),
+				     false);
 	std::size_t seen_count = 0;
 
 	const toml::array &tiles =
@@ -721,14 +709,10 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		++seen_count;
 
 		domain::world::Tile tile = parsed.tile;
-		// Un tile de suelo sin hoja visual es void y no debe ser transitable.
-		tile.properties.walkable =
-			tile.properties.walkable &&
-			tile.asset_id != MapSheet::NONE && !tile.collision.solid;
-		tile.properties.tillable = tile.properties.tillable &&
-					    tile.properties.walkable &&
-					    spec.type ==
-						    domain::world::MapType::Farm;
+		// `walkable` es la única fuente de verdad para la transitabilidad.
+		tile.properties.tillable =
+			tile.properties.tillable && tile.properties.walkable &&
+			spec.type == domain::world::MapType::Farm;
 		tile.properties.plantable = tile.properties.plantable &&
 					    tile.properties.walkable;
 		map->set_tile(parsed.coordinate, std::move(tile));
@@ -759,6 +743,12 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 		}
 
 		map->set_overlay(parsed.coordinate, parsed.tile);
+		if (!parsed.tile.properties.walkable) {
+			map->add_cell(domain::world::MapCell{
+				.position = parsed.coordinate,
+				.properties = parsed.tile.properties,
+			});
+		}
 	}
 
 	const toml::array &walls =
@@ -776,14 +766,21 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			fail(path, context,
 			     "coordenada fuera de los límites del mapa");
 		}
+		if (!parsed.tile.properties.walkable) {
+			map->add_cell(domain::world::MapCell{
+				.position = parsed.coordinate,
+				.properties = parsed.tile.properties,
+			});
+		}
 		domain::world::MapElement element{
 			.type = domain::world::MapElementType::Wall,
 			.position = parsed.coordinate,
 			.tile = parsed.tile,
-			.collidable = parsed.tile.collision.solid,
 		};
 		map->add_element(std::move(element));
 	}
+
+	parse_cells(table, path, spec.context, *map);
 
 	std::vector<PendingBed> pending_beds;
 	const toml::array &entities =
@@ -855,7 +852,6 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			.type = element_type,
 			.position = parsed.coordinate,
 			.tile = parsed.tile,
-			.collidable = parsed.tile.collision.solid,
 			.target = target,
 			.npc_id = std::move(npc_id),
 		};
@@ -869,8 +865,8 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 	const toml::array &npcs =
 		require_array(table, "npcs", path, spec.context);
 	for (std::size_t index = 0; index < npcs.size(); ++index) {
-		const std::string context = spec.context + ".npcs[" +
-					    std::to_string(index) + "]";
+		const std::string context =
+			spec.context + ".npcs[" + std::to_string(index) + "]";
 		const toml::table *npc_data = npcs[index].as_table();
 		if (npc_data == nullptr) {
 			fail(path, context, "debe ser una tabla");
@@ -888,7 +884,6 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			.type = domain::world::MapElementType::Npc,
 			.position = parsed.coordinate,
 			.tile = parsed.tile,
-			.collidable = parsed.tile.collision.solid,
 			.npc_id = to_lower(name),
 		};
 		map->add_element(std::move(element));
@@ -906,6 +901,7 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 			domain::world::MapPosition{
 				.map_id = spec.id,
 				.coordinate = pending.element.position },
+			// cppcheck-suppress internalAstError
 			spawn.value_or(pending.element.position));
 		++next_placeable_id;
 		if (!map->add_placeable(std::move(bed))) {
@@ -919,12 +915,12 @@ std::unique_ptr<domain::world::Map> TomlWorldLoader::parse_map(
 
 std::string TomlWorldLoader::to_lower(const std::string_view value)
 {
-	std::string result;
-	result.reserve(value.size());
-	for (const char character : value) {
-		result.push_back(static_cast<char>(
-			std::tolower(static_cast<unsigned char>(character))));
-	}
+	std::string result(value.size(), '\0');
+	std::transform(value.begin(), value.end(), result.begin(),
+		       [](const char character) {
+			       return static_cast<char>(std::tolower(
+				       static_cast<unsigned char>(character)));
+		       });
 	return result;
 }
 } // namespace infrastructure::config

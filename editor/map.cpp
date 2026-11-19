@@ -3,6 +3,17 @@
 #include <stdexcept>
 #include <algorithm>
 
+namespace
+{
+constexpr int EDITOR_TILE_SIZE = 16;
+
+int cell_count(const int pixels)
+{
+	return pixels / EDITOR_TILE_SIZE +
+	       (pixels % EDITOR_TILE_SIZE == 0 ? 0 : 1);
+}
+} // namespace
+
 Map::Map(int width, int height, MapType type)
 	: width(width)
 	, height(height)
@@ -97,6 +108,16 @@ const std::vector<std::vector<Tile> > &Map::getTiles() const
 void Map::addWall(int x, int y, Tile tile)
 {
 	validPos(x, y);
+	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
+		throw std::out_of_range(
+			"Las dimensiones de la pared son inválidas.");
+	}
+	const int wallWidth = cell_count(tile.spriteWidth);
+	const int wallHeight = cell_count(tile.spriteHeight);
+	if (x + wallWidth > width || y + wallHeight > height) {
+		throw std::out_of_range(
+			"La pared excede los límites del mapa.");
+	}
 	walls.erase(std::remove_if(walls.begin(), walls.end(),
 				   [x, y](const MapEntity &wall) {
 					   return wall.x == x && wall.y == y;
@@ -108,10 +129,13 @@ void Map::addWall(int x, int y, Tile tile)
 void Map::addEntity(int x, int y, Tile tile, EntityType type)
 {
 	validPos(x, y);
-	int entityWidth = tile.spriteWidth / 16;
-	int entityHeight = tile.spriteHeight / 16;
-	if (entityWidth <= 0 || entityHeight <= 0 || x + entityWidth > width ||
-	    y + entityHeight > height) {
+	if (tile.spriteWidth <= 0 || tile.spriteHeight <= 0) {
+		throw std::out_of_range(
+			"Las dimensiones de la entidad son inválidas.");
+	}
+	const int entityWidth = cell_count(tile.spriteWidth);
+	const int entityHeight = cell_count(tile.spriteHeight);
+	if (x + entityWidth > width || y + entityHeight > height) {
 		throw std::out_of_range(
 			"La entidad excede los límites del mapa.");
 	}
@@ -125,8 +149,8 @@ bool Map::removeEntity(int x, int y)
 	auto it = std::find_if(
 		entities.begin(), entities.end(),
 		[x, y](const MapEntity &entity) {
-			int entityWidth = entity.tile.spriteWidth / 16;
-			int entityHeight = entity.tile.spriteHeight / 16;
+			const int entityWidth = cell_count(entity.tile.spriteWidth);
+			const int entityHeight = cell_count(entity.tile.spriteHeight);
 			return x >= entity.x && x < entity.x + entityWidth &&
 			       y >= entity.y && y < entity.y + entityHeight;
 		});
@@ -137,6 +161,11 @@ bool Map::removeEntity(int x, int y)
 	return true;
 }
 
+void Map::addCell(const Cell &cell)
+{
+	cells.push_back(cell);
+}
+
 bool Map::hasPortalAt(int x, int y) const
 {
 	return getPortalAt(x, y) != nullptr;
@@ -145,6 +174,10 @@ bool Map::hasPortalAt(int x, int y) const
 void Map::addPortal(MapPortal portal)
 {
 	validPos(portal.x, portal.y);
+	if (portal.destinationX < 0 || portal.destinationY < 0) {
+		throw std::out_of_range(
+			"Las coordenadas de destino del portal son inválidas.");
+	}
 	removePortal(portal.x, portal.y);
 	portals.push_back(portal);
 }
@@ -163,7 +196,7 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
-void Map::addSpawnZone(const SpawnZone &zone)
+void Map::addSpawnZone(const SpawnZone &zone, bool updateTileProperties)
 {
 	if (zone.width <= 0 || zone.height <= 0 || zone.x < 0 || zone.y < 0 ||
 	    zone.x > width - zone.width || zone.y > height - zone.height) {
@@ -171,6 +204,18 @@ void Map::addSpawnZone(const SpawnZone &zone)
 			"La zona de spawneo excede los límites del mapa");
 	}
 	spawnZones.push_back(zone);
+	if (!updateTileProperties) {
+		return;
+	}
+	for (int y = 0; y < zone.height; y++) {
+		for (int x = 0; x < zone.width; x++) {
+			Tile tile = getTile(zone.x + x, zone.y + y);
+			tile.properties.mineral_zone =
+				(zone.spawnType == SpawnType::MINERALS);
+			tile.properties.spawn_zone = true;
+			setTile(zone.x + x, zone.y + y, tile);
+		}
+	}
 }
 
 bool Map::isNPCInMap(NPCName name) const
@@ -190,6 +235,7 @@ void Map::addNPC(int x, int y, Tile tile, NPCName name)
 
 bool Map::removeNPC(int x, int y)
 {
+	validPos(x, y);
 	auto it =
 		std::find_if(npcs.begin(), npcs.end(), [x, y](const NPC &npc) {
 			return npc.x == x && npc.y == y;
@@ -214,6 +260,11 @@ const std::vector<MapEntity> &Map::getWalls() const
 const std::vector<MapEntity> &Map::getEntities() const
 {
 	return entities;
+}
+
+const std::vector<Cell> &Map::getCells() const
+{
+	return cells;
 }
 
 int Map::getCabinCount() const
@@ -256,4 +307,29 @@ void Map::clearPortals()
 void Map::clearSpawnZones()
 {
 	spawnZones.clear();
+}
+
+void Map::clearEntities()
+{
+	entities.clear();
+}
+
+void Map::clearOverlays()
+{
+	for (int y = 0; y < height; ++y) {
+		for (int x = 0; x < width; ++x) {
+			hasOverlay[y][x] = false;
+			overlays[y][x] = Tile{};
+		}
+	}
+}
+
+void Map::clearWalls()
+{
+	walls.clear();
+}
+
+void Map::clearCells()
+{
+	cells.clear();
 }

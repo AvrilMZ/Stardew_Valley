@@ -21,6 +21,8 @@ WorldView::WorldView(const WindowConfig &config)
 	, item_catalog(sprite_factory)
 	, hud_catalog(sprite_factory)
 	, crop_catalog(sprite_factory)
+	, mineral_catalog(sprite_factory)
+	, enemy_catalog(sprite_factory)
 	, z_renderer(renderer)
 	, map_view(renderer, sprite_factory)
 	, camera(config.width, config.height,
@@ -30,7 +32,10 @@ WorldView::WorldView(const WindowConfig &config)
 		      config.height)
 	, status_view(renderer, hud_catalog, config.width)
 	, vitals_view(renderer, hud_catalog, config.width, config.height)
+	, chat_view(renderer, hud_catalog, config.height)
 	, crop_view(renderer, crop_catalog)
+	, mineral_view(mineral_catalog)
+	, enemy_view(enemy_catalog)
 {
 	window.Show();
 }
@@ -56,6 +61,7 @@ void WorldView::update_screen_size()
 	hotbar_view.set_screen_size(size.x, size.y);
 	status_view.set_screen_width(size.x);
 	vitals_view.set_screen_size(size.x, size.y);
+	chat_view.set_screen_size(size.x, size.y);
 }
 
 void WorldView::set_map(const MapState &map)
@@ -84,6 +90,17 @@ void WorldView::follow_local_player(const WorldState &state)
 		      Tiles::feet_y_px(me.get_y()));
 }
 
+void WorldView::place_hotbar(const WorldState &state)
+{
+	if (!state.players().has_local())
+		return;
+
+	const Player &me = state.players().get_local();
+	int feet_on_screen =
+		Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
+	hotbar_view.set_on_top(feet_on_screen > hotbar_view.bottom_y());
+}
+
 void WorldView::render(const WorldState &state, uint64_t it)
 {
 	renderer.SetDrawColor(WorldStyle::BACKGROUND);
@@ -98,11 +115,15 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	std::vector<Drawable> moving;
 	player_view.collect(state.players(), moving);
 	crop_view.collect(state.map(), moving);
+	mineral_view.collect(state.map(), moving);
+	enemy_view.collect(state.map(), moving);
 	z_renderer.render_in_z_order(moving, camera);
 
+	place_hotbar(state);
 	hotbar_view.draw(state.inventory());
 	status_view.draw(state.get_game_time(), state.get_stats());
 	vitals_view.draw(state.get_stats());
+	chat_view.draw(state.chat());
 
 	renderer.Present();
 }

@@ -7,47 +7,33 @@
 
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
-#include <optional>
+#include <memory>
 #include <random>
-#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
-#include "server/application/ports/i_player_manager.h"
+#include "behaviors/i_enemy_behavior.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/spawn_zone.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy
 {
 /**
- * @brief Resultado de aplicar daño a un enemigo.
- *
- * La interacción de ataque del jugador todavía no existe; este resultado
- * deja preparada la lógica de muerte, drops y reapariciones.
- */
-struct EnemyDamageResult {
-	bool hit{ false };
-	bool killed{ false };
-	std::int32_t gold{ 0 };
-};
-
-/**
  * @brief Gestiona la aparición, el movimiento y las habilidades de enemigos.
  *
- * Los enemigos sólo aparecen en las zonas `MONSTERS` declaradas por el editor
- * para mapas de caverna. Si un jugador está dentro del radio de cercanía, el
- * enemigo lo persigue; en caso contrario se mueve en una dirección aleatoria.
+ * Los enemigos sólo aparecen en los tiles marcados como `spawn_zone`.
+ * Si un jugador está dentro del radio de cercanía, el enemigo lo persigue,
+ * en caso contrario se mueve en una dirección aleatoria.
  */
 class EnemyService final {
     public:
-	EnemyService(ports::IPlayerManager &players,
+	EnemyService(player::PlayerManager &players,
 		     domain::world::World &world,
 		     const domain::config::GameConfig *config = nullptr);
 
@@ -61,11 +47,10 @@ class EnemyService final {
 	void advance_day();
 
 	/**
-	 * @brief Elimina los enemigos actuales y genera los de todas las
-	 * zonas de monstruos del mundo.
+	 * @brief Elimina los enemigos actuales y genera los de todos los tiles
+	 * marcados para spawns en el mundo.
 	 *
-	 * Sólo se consideran mapas de tipo caverna y zonas configuradas
-	 * para la aparición de monstruos.
+	 * Sólo se consideran mapas de tipo caverna.
 	 */
 	void spawn_enemies();
 
@@ -93,8 +78,8 @@ class EnemyService final {
 	 * @return Resultado del impacto, indicando si fue recibido,
 	 * si el enemigo murió y la recompensa de oro obtenida.
 	 */
-	[[nodiscard]] EnemyDamageResult damage_enemy(core::EnemyId id,
-						     std::int32_t amount);
+	[[nodiscard]] domain::enemy::AttackOutcome
+	damage_enemy(core::EnemyId id, std::int32_t amount);
 
 	/**
 	 * @brief Registra que un jugador ha muerto o se encuentra
@@ -151,71 +136,53 @@ class EnemyService final {
 	using Enemy = domain::enemy::Enemy;
 	using EnemyKind = domain::enemy::EnemyKind;
 
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	domain::world::World &world_;
 	domain::config::GameConfig::EnemyAI ai_;
-	std::unordered_map<std::string, domain::config::GameConfig::EnemyStats>
-		stats_;
-	domain::config::GameConfig::SkullStats skull_;
-	domain::config::GameConfig::Frenzy frenzy_;
+	std::vector<std::unique_ptr<IEnemyBehavior> > behaviors_;
+	std::unordered_map<EnemyKind, const IEnemyBehavior *> behavior_by_kind_;
 	std::unordered_map<core::EnemyId, Enemy> enemies_;
 	std::unordered_map<core::EnemyId, double> move_accumulators_;
 	std::unordered_set<core::PlayerId> wounded_players_;
 	mutable std::mt19937 rng_;
-	std::uint32_t next_id_{ 1 };
+	core::EnemyId next_id_{ 1 };
+	core::EnemyGroupId next_group_id_{ 1 };
 
 	/**
-	 * @brief Obtiene las estadísticas configuradas para un tipo de enemigo.
+	 * @brief Busca el comportamiento asociado a un tipo de enemigo.
 	 *
 	 * @param kind Tipo de enemigo.
-	 * @return Puntero constante a sus estadísticas o nullptr si no
-	 * existen estadísticas para ese tipo.
+	 * @return Puntero constante al comportamiento o nullptr si no existe.
 	 */
-	[[nodiscard]] const domain::config::GameConfig::EnemyStats *
-	stats_for(EnemyKind kind) const noexcept;
+	[[nodiscard]] const IEnemyBehavior *
+	behavior_for(EnemyKind kind) const noexcept;
 
 	/**
-	 * @brief Comprueba si el mapa ya contiene una calavera.
+	 * @brief Comprueba si el mapa ya contiene un enemigo de cierto tipo.
 	 *
 	 * @param map Mapa que se desea comprobar.
-	 * @return true si existe una calavera registrada en el mapa;
-	 * false en caso contrario.
+	 * @param kind Tipo de enemigo buscado.
 	 */
-	[[nodiscard]] bool
-	has_skull(const domain::world::Map &map) const noexcept;
+	[[nodiscard]] bool has_enemy_kind(const domain::world::Map &map,
+					  EnemyKind kind) const noexcept;
 
 	/**
-	 * @brief Obtiene los tipos de enemigos que pueden aparecer
-	 * en un mapa.
+	 * @brief Obtiene los comportamientos que pueden aparecer en un mapa.
 	 *
-	 * Considera el nivel de la caverna, las estadísticas de aparición
-	 * y la existencia de otra calavera en el mapa.
+	 * Considera el nivel de la caverna, los pesos de aparición y la
+	 * restricción de unicidad de cada comportamiento.
 	 *
 	 * @param map Mapa donde se generarán los enemigos.
-	 * @return Tipos de enemigos habilitados para aparecer.
+	 * @return Comportamientos habilitados para aparecer.
 	 */
-	[[nodiscard]] std::vector<EnemyKind>
+	[[nodiscard]] std::vector<const IEnemyBehavior *>
 	group_options(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Obtiene los integrantes de un grupo de enemigos.
-	 *
-	 * Los grupos pueden estar formados por un único enemigo,
-	 * varios orcos o una pareja de vampiros.
-	 *
-	 * @param group Tipo de enemigo que identifica al grupo.
-	 * @return Tipos de enemigos que componen el grupo.
-	 */
-	[[nodiscard]] std::vector<EnemyKind>
-	group_members(EnemyKind group) const;
 
 	/**
 	 * @brief Construye un enemigo con sus estadísticas iniciales.
 	 *
-	 * Inicializa su identificador, tipo, posición, salud, daño
-	 * y multiplicador de velocidad según su configuración.
-	 * Para las calaveras también determina aleatoriamente el tipo
-	 * de llama y sus estadísticas asociadas.
+	 * Inicializa su identificador, tipo y posición, y delega en el
+	 * comportamiento del enemigo la configuración de sus estadísticas.
 	 *
 	 * @param kind Tipo de enemigo.
 	 * @param position Posición inicial del enemigo.
@@ -225,42 +192,30 @@ class EnemyService final {
 				       domain::world::MapPosition position);
 
 	/**
-	 * @brief Genera un grupo de enemigos en una zona de aparición.
-	 *
-	 * Ignora las zonas que no estén configuradas para monstruos.
-	 * Selecciona los grupos permitidos según el nivel de la caverna
-	 * y las posiciones disponibles.
-	 *
-	 * @param map Mapa donde se realizará la aparición.
-	 * @param zone Zona de aparición que se procesará.
-	 */
-	void spawn_in_zone(domain::world::Map &map,
-			   const domain::world::SpawnZone &zone);
-
-	/**
-	 * @brief Selecciona aleatoriamente un tipo de grupo de enemigos.
+	 * @brief Selecciona aleatoriamente un comportamiento de enemigo.
 	 *
 	 * La selección utiliza los pesos de aparición configurados
-	 * para cada tipo disponible.
+	 * para cada comportamiento disponible.
 	 *
-	 * @param options Tipos de grupos disponibles.
-	 * @return Tipo de grupo seleccionado.
+	 * @param options Comportamientos disponibles.
+	 * @return Comportamiento seleccionado.
 	 */
-	domain::enemy::EnemyKind
-	select_group_kind(const std::vector<EnemyKind> &options);
+	[[nodiscard]] const IEnemyBehavior *
+	select_group(const std::vector<const IEnemyBehavior *> &options);
 
 	/**
 	 * @brief Genera los integrantes de un grupo en las posiciones
 	 * disponibles.
 	 *
-	 * Para los grupos de vampiros requiere al menos dos posiciones
-	 * y establece la relación entre ambos integrantes.
+	 * El comportamiento decide cuántos enemigos forman el grupo y cómo
+	 * se vinculan entre sí.
 	 *
 	 * @param map Mapa donde aparecerán los enemigos.
-	 * @param kind Tipo de grupo que se generará.
+	 * @param behavior Comportamiento del grupo que se generará.
 	 * @param candidates Coordenadas disponibles para la aparición.
 	 */
-	void spawn_group(const domain::world::Map &map, EnemyKind kind,
+	void spawn_group(const domain::world::Map &map,
+			 const IEnemyBehavior &behavior,
 			 const std::vector<math::Coordinate> &candidates);
 
 	/**
@@ -272,29 +227,25 @@ class EnemyService final {
 	void sort_by_distance(std::vector<math::Coordinate> &candidates);
 
 	/**
-	 * @brief Genera enemigos en todas las zonas de aparición del mapa.
+	 * @brief Genera enemigos en los tiles marcados para spawns del mapa.
 	 *
 	 * Sólo procesa mapas de tipo caverna.
 	 *
 	 * @param map Mapa donde se generarán los enemigos.
 	 */
-	void spawn_in_map(domain::world::Map &map);
+	void spawn_in_map(const domain::world::Map &map);
 
 	/**
-	 * @brief Obtiene las posiciones disponibles dentro de una zona
-	 * de aparición.
+	 * @brief Obtiene los tiles disponibles marcados para spawns.
 	 *
-	 * Considera únicamente coordenadas contenidas en la zona,
-	 * transitables y que no estén ocupadas por jugadores u otros
-	 * enemigos.
+	 * Considera únicamente tiles marcados como `spawn_zone`, transitables
+	 * y que no estén ocupados por jugadores u otros enemigos.
 	 *
 	 * @param map Mapa donde se encuentran las posiciones.
-	 * @param zone Zona que delimita las posiciones candidatas.
 	 * @return Coordenadas disponibles para generar enemigos.
 	 */
 	[[nodiscard]] std::vector<math::Coordinate>
-	available_tiles(const domain::world::Map &map,
-			const domain::world::SpawnZone &zone) const;
+	available_tiles(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Comprueba si una coordenada está ocupada en un mapa.
@@ -358,7 +309,7 @@ class EnemyService final {
 	 * el efecto de sangre cuando corresponde.
 	 */
 	void update_wounded_players();
-	
+
 	/**
 	 * @brief Activa el efecto de sangre en una posición del mundo.
 	 *

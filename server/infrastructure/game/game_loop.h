@@ -13,20 +13,25 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
 #include "server/application/client_request.h"
-#include "server/application/farming/farm_service.h"
+#include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/dungeon/dungeon_chest_service.h"
+#include "server/application/dungeon/dungeon_service.h"
+#include "server/application/farming/farm_service.h"
+#include "server/application/enemy/combat_service.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
 #include "server/application/mining/mining_service.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -39,18 +44,23 @@ class GameLoop : public Thread {
 	using Player = domain::player::Player;
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 
 	core::MatchId match_id_;
-	infrastructure::net::ClientsMonitor &monitor;
+	net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
-	application::ports::IPlayerManager &players_;
+	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
 	application::mining::MiningService mining_service_;
+	application::community::CommunityCenterService community_center_service_;
 	application::enemy::EnemyService enemy_service_;
+	application::enemy::CombatService combat_service_;
+	application::dungeon::DungeonChestService dungeon_chest_service_;
+	application::dungeon::DungeonService dungeon_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
@@ -64,6 +74,12 @@ class GameLoop : public Thread {
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
 	 */
 	void process_requests();
+
+	/**
+	 * @brief Observa la sala de cada jugador para el requisito de
+	 * supervivencia del centro comunitario.
+	 */
+	void observe_community_rooms();
 
 	/**
 	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
@@ -82,6 +98,14 @@ class GameLoop : public Thread {
 	 */
 	std::vector<MineralTile>
 	mineral_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene los enemigos del mapa y construye, por cada uno de ellos,
+	 * un DTO EnemyState.
+	 * 
+	 * @return Vector de DTOs EnemyState para enviar por snapshot.
+	 */
+	std::vector<EnemyState> enemies_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
@@ -148,12 +172,13 @@ class GameLoop : public Thread {
 	void send_changed_stats();
 
     public:
-	GameLoop(const core::MatchId &match_id,
-		 infrastructure::net::ClientsMonitor &monitor,
+	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,
 		 domain::world::World &world,
-		 application::ports::IPlayerManager &players,
+		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
+		 const std::vector<domain::community::CommunitySet>
+			 &community_sets,
 		 const std::vector<domain::market::Vendor> &vendors,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
 		 int action_energy_cost = 0,
@@ -187,20 +212,11 @@ class GameLoop : public Thread {
 	application::market::MarketService &get_market_service() noexcept;
 
 	/**
-	 * @brief Genera los minerales iniciales de las cavernas.
+	 * @brief Genera los elementos iniciales de las mazmorras.
 	 *
-	 * Debe llamarse después de cargar el mundo, porque las zonas de spawn
-	 * solo existen una vez leído el mapa.
+	 * @pre Debe llamarse después de cargar el mundo.
 	 */
-	void spawn_initial_minerals() const;
-
-	/**
-	 * @brief Genera los enemigos iniciales de las cavernas.
-	 *
-	 * Debe llamarse después de cargar el mundo y de generar los minerales,
-	 * para no colocar enemigos sobre piedras.
-	 */
-	void spawn_initial_enemies();
+	void spawn_initial_dungeon();
 
 	GameLoop(const GameLoop &) = delete;
 	GameLoop &operator=(const GameLoop &) = delete;

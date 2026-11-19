@@ -13,9 +13,10 @@
 #include <unordered_map>
 #include <vector>
 
+#include "server/application/community/i_market_bonus_receiver.h"
 #include "server/application/market/trade_status.h"
 #include "server/application/item/item_registry.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/market/vendor.h"
@@ -54,9 +55,10 @@ struct TradeResult {
  * exige que el jugador esté cerca de él. Mientras el editor no exporte esa
  * posición, el comercio se permite sin comprobar proximidad.
  */
-class MarketService final {
+class MarketService final
+	: public community::IMarketBonusReceiver {
     public:
-	MarketService(ports::IPlayerManager &players,
+	MarketService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      const domain::config::GameConfig *config,
 		      std::vector<domain::market::Vendor> vendors,
@@ -68,6 +70,30 @@ class MarketService final {
 	void set_day(std::uint32_t day) noexcept;
 
 	[[nodiscard]] std::uint32_t get_day() const noexcept;
+
+	/**
+	 * @brief Programa el bonus de mercado para el día siguiente.
+	 *
+	 * El descuento se aplica al precio de compra y el bonus multiplica el
+	 * precio de venta. El bonus se activa cuando el reloj cambia al día
+	 * programado y dura únicamente ese día.
+	 */
+	void apply_next_day_bonus(double discount,
+				  double sell_bonus) override;
+
+	/**
+	 * @brief Descuento de compra vigente para el día actual.
+	 *
+	 * @return Fracción en [0, 1); 0 si no hay bonus activo.
+	 */
+	[[nodiscard]] double current_buy_discount() const noexcept;
+
+	/**
+	 * @brief Multiplicador de venta vigente para el día actual.
+	 *
+	 * @return 1 si no hay bonus activo.
+	 */
+	[[nodiscard]] double current_sell_bonus() const noexcept;
 
 	/**
 	 * @brief Obtiene los vendedores cargados.
@@ -134,7 +160,7 @@ class MarketService final {
 	 * Si el jugador ya está en el listado, se actualiza el id del vendedor
 	 * asociado. Caso contrario, se agrega una nueva entrada al diccionario.
 	 */
-	void start_talking(const core::PlayerId player_id,
+	bool start_talking(const core::PlayerId player_id,
 			   const std::string_view &vendor_id);
 
 	/**
@@ -153,7 +179,14 @@ class MarketService final {
 		math::Coordinate position;
 	};
 
-	ports::IPlayerManager &players_;
+	struct DayBonus {
+		std::uint32_t day{ 0 };
+		double discount{ 0.0 };
+		double sell_bonus{ 1.0 };
+	};
+
+	player::PlayerManager &players_;
+	int action_energy_cost_{ 5 };
 	const item::ItemRegistry &items_;
 	std::vector<domain::market::Vendor> vendors_;
 	std::unordered_map<core::PlayerId, std::string> trade_connections_;
@@ -162,6 +195,14 @@ class MarketService final {
 	std::unordered_map<std::string, double> quality_multipliers_;
 	std::uint32_t day_{ 1 };
 	std::size_t catalog_size_{ 7 };
+	std::optional<DayBonus> scheduled_bonus_;
+	std::optional<DayBonus> active_bonus_;
+
+	[[nodiscard]] std::int32_t
+	effective_buy_price(std::int32_t base_price) const noexcept;
+
+	[[nodiscard]] std::int32_t
+	effective_sell_price(std::int32_t base_price) const noexcept;
 
 	[[nodiscard]] const domain::config::PriceTable *
 	price_table_for(const domain::item::Item &item) const noexcept;

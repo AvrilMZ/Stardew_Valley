@@ -22,7 +22,8 @@ void ZRenderer::draw(const Drawable &item, const Camera &camera)
 
 	SDL_RendererFlip flip = item.flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 	renderer.Copy(item.sprite.texture.get(), item.sprite.src,
-		      camera.to_screen(item.dst), 0.0, SDL2pp::NullOpt, flip);
+		      camera.to_screen(item.dst), item.angle, SDL2pp::NullOpt,
+		      flip);
 }
 
 std::size_t ZRenderer::draw_moving_behind(const std::vector<Drawable> &moving,

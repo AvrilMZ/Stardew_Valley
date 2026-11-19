@@ -5,7 +5,10 @@
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
+#include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/dungeon/dungeon_chest_service.h"
+#include "server/application/enemy/combat_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
 #include "server/application/mining/mining_service.h"
@@ -20,24 +23,31 @@ namespace infrastructure::game
  */
 class InteractionHandlers final {
     public:
-	static void
-	register_handlers(CommandHandler &handler,
-			  application::day::DayService &day_service,
-			  domain::world::World &world,
-			  application::market::MarketService &market,
-			  infrastructure::net::ClientsMonitor &monitor,
-			  application::farming::FarmService *farm = nullptr,
-			  application::mining::MiningService *mining = nullptr);
+	static void register_handlers(
+		CommandHandler &handler,
+		application::day::DayService &day_service,
+		domain::world::World &world,
+		application::market::MarketService &market,
+		net::ClientsMonitor &monitor,
+		application::farming::FarmService *farm = nullptr,
+		application::mining::MiningService *mining = nullptr,
+		application::dungeon::DungeonChestService *chests = nullptr,
+		application::enemy::CombatService *combat = nullptr,
+		application::community::CommunityCenterService *community =
+			nullptr);
 
     private:
-	static void
-	handle_interact(application::day::DayService &day_service,
-			domain::world::World &world,
-			application::market::MarketService &market,
-			infrastructure::net::ClientsMonitor &monitor,
-			application::farming::FarmService *farm,
-			application::mining::MiningService *mining,
-			const application::ClientRequest &request);
+	static void handle_interact(
+		application::day::DayService &day_service,
+		domain::world::World &world,
+		application::market::MarketService &market,
+		net::ClientsMonitor &monitor,
+		const application::farming::FarmService *farm,
+		const application::mining::MiningService *mining,
+		application::dungeon::DungeonChestService *chests,
+		application::enemy::CombatService *combat,
+		const application::community::CommunityCenterService *community,
+		const application::ClientRequest &request);
 
 	/**
 	 * @brief Chequea si la distancia entre el jugador y la posición del
@@ -76,7 +86,20 @@ class InteractionHandlers final {
 			     const domain::world::MapPosition &player_position,
 			     const math::Coordinate &clicked_coordinate,
 			     application::market::MarketService &market,
-			     infrastructure::net::ClientsMonitor &monitor);
+			     net::ClientsMonitor &monitor);
+
+	/**
+	 * @brief Detecta un clic sobre el centro comunitario y envía por chat
+	 * el estado de sus sets.
+	 *
+	 * @return Devuelve true si el clic correspondió al centro comunitario.
+	 */
+	static bool try_use_community_center(
+		const core::PlayerId player_id, domain::world::World &world,
+		const domain::world::MapPosition &player_position,
+		const math::Coordinate &clicked_coordinate,
+		const application::community::CommunityCenterService &community,
+		net::ClientsMonitor &monitor);
 };
 } // namespace infrastructure::game
 

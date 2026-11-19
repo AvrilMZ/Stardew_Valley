@@ -5,6 +5,7 @@
 #include "market_service.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <string>
 #include <utility>
@@ -16,12 +17,13 @@
 #include "server/domain/world/map.h"
 #include "server/domain/world/map_element.h"
 #include "server/domain/world/world.h"
+#include "server/domain/player/player.h"
 
 namespace application::market
 {
 constexpr float VENDOR_INTERACTION_RADIUS = 2.0f;
 
-MarketService::MarketService(ports::IPlayerManager &players,
+MarketService::MarketService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     const domain::config::GameConfig *config,
 			     std::vector<domain::market::Vendor> vendors,
@@ -38,20 +40,79 @@ MarketService::MarketService(ports::IPlayerManager &players,
 	prices_ = config->prices;
 	quality_multipliers_ = config->quality_multipliers;
 	catalog_size_ = config->market.robin_catalog_size;
+	action_energy_cost_ = config->player.action_energy_cost;
 }
 
 void MarketService::set_day(const std::uint32_t day) noexcept
 {
-	if (day == 0U) {
+	day_ = day;
+	if (day_ == 0U) {
 		day_ = 1U;
-	} else {
-		day_ = day;
+	}
+
+	if (active_bonus_ && active_bonus_->day != day_) {
+		active_bonus_.reset();
+	}
+
+	if (scheduled_bonus_ && scheduled_bonus_->day <= day_) {
+		active_bonus_ = scheduled_bonus_;
+		active_bonus_->day = day_;
+		scheduled_bonus_.reset();
 	}
 }
 
 std::uint32_t MarketService::get_day() const noexcept
 {
 	return day_;
+}
+
+void MarketService::apply_next_day_bonus(const double discount,
+					 const double sell_bonus)
+{
+	if (discount < 0.0 || discount >= 1.0 || sell_bonus <= 0.0) {
+		return;
+	}
+
+	scheduled_bonus_ = DayBonus{
+		.day = day_ + 1U,
+		.discount = discount,
+		.sell_bonus = sell_bonus,
+	};
+}
+
+double MarketService::current_buy_discount() const noexcept
+{
+	if (!active_bonus_ || active_bonus_->day != day_) {
+		return 0.0;
+	}
+	return active_bonus_->discount;
+}
+
+double MarketService::current_sell_bonus() const noexcept
+{
+	if (!active_bonus_ || active_bonus_->day != day_) {
+		return 1.0;
+	}
+	return active_bonus_->sell_bonus;
+}
+
+std::int32_t
+MarketService::effective_buy_price(const std::int32_t base_price) const noexcept
+{
+	const double multiplier = 1.0 - current_buy_discount();
+	return std::max<std::int32_t>(
+		0, static_cast<std::int32_t>(
+			   std::lround(static_cast<double>(base_price) *
+				       multiplier)));
+}
+
+std::int32_t
+MarketService::effective_sell_price(const std::int32_t base_price) const noexcept
+{
+	return std::max<std::int32_t>(
+		0, static_cast<std::int32_t>(
+			   std::lround(static_cast<double>(base_price) *
+				       current_sell_bonus())));
 }
 
 const std::vector<domain::market::Vendor> &
@@ -90,7 +151,7 @@ MarketService::stock(const std::string_view vendor_id) const
 
 		if (const domain::item::Item *item = items_.find(item_id)) {
 			if (const auto price = price_for(*item)) {
-				buy_price = price->buy;
+				buy_price = effective_buy_price(price->buy);
 			}
 		}
 
@@ -158,9 +219,14 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 		return { TradeStatus::ERROR };
 	}
 
+	const std::int32_t unit_price = effective_buy_price(price->buy);
+	if (unit_price <= 0) {
+		return { TradeStatus::ERROR };
+	}
+
 	const std::int64_t gold = player->get_gold();
 	const std::int64_t total =
-		static_cast<std::int64_t>(price->buy) * quantity;
+		static_cast<std::int64_t>(unit_price) * quantity;
 	if (gold < total) {
 		return { TradeStatus::NOT_ENOUGH_GOLD };
 	}
@@ -237,10 +303,12 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 		return { TradeStatus::ERROR };
 	}
 
-	const std::int32_t unit_price =
+	const std::int32_t quality_price =
 		domain::farming::QualityUtils::adjusted_price(
 			price->sell, inventory_slot.quality,
 			quality_multipliers_);
+	const std::int32_t unit_price =
+		effective_sell_price(quality_price);
 	if (unit_price <= 0) {
 		return { TradeStatus::ERROR };
 	}
@@ -266,10 +334,15 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 	};
 }
 
-void MarketService::start_talking(const core::PlayerId player_id,
+bool MarketService::start_talking(const core::PlayerId player_id,
 				  const std::string_view &vendor_id)
 {
+	domain::player::Player *player = players_.find(player_id);
+	if (player != nullptr && !player->perform_action(action_energy_cost_)) {
+		return false;
+	}
 	trade_connections_[player_id] = vendor_id;
+	return true;
 }
 
 std::optional<std::string>

@@ -1,4 +1,4 @@
-#ifndef EDITOR_WORLD_H_
+#ifndef EDITOR_WORLD_H
 #define EDITOR_WORLD_H
 #pragma once
 #include "map.h"

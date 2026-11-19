@@ -8,6 +8,8 @@
 
 #include "common/direction.h"
 #include "common/queue.h"
+#include "client/src/model/inventory.h"
+#include "client/src/model/players_state.h"
 #include "client/src/net/client_protocol.h"
 #include "client/src/view/world_view.h"
 
@@ -17,6 +19,8 @@ class ClickController {
 
 	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 	const WorldView &world_view;
+	const Inventory &inventory;
+	PlayersState &players;
 
 	void use_item();
 	void interact(int screen_x, int screen_y);
@@ -26,7 +30,8 @@ class ClickController {
 
     public:
 	ClickController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
-			const WorldView &world_view);
+			const WorldView &world_view, const Inventory &inventory,
+			PlayersState &players);
 
 	bool handle_event(const SDL_Event &event);
 

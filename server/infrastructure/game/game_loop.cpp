@@ -6,9 +6,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/config.h"
 #include "common/quality.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
@@ -27,6 +29,7 @@
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
@@ -75,16 +78,16 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 
 namespace infrastructure::game
 {
-GameLoop::GameLoop(const core::MatchId &match_id,
-		   infrastructure::net::ClientsMonitor &monitor,
-		   domain::world::World &world,
-		   application::ports::IPlayerManager &players,
-		   const application::item::ItemRegistry &items,
-		   const application::farming::CropRegistry &crops,
-		   const std::vector<domain::market::Vendor> &vendors,
-		   const double game_minutes_per_real_second,
-		   const uint32_t tick_rate, const int action_energy_cost,
-		   const domain::config::GameConfig *config)
+GameLoop::GameLoop(
+	const core::MatchId &match_id, net::ClientsMonitor &monitor,
+	domain::world::World &world,
+	application::player::PlayerManager &players,
+	const application::item::ItemRegistry &items,
+	const application::farming::CropRegistry &crops,
+	const std::vector<domain::community::CommunitySet> &community_sets,
+	const std::vector<domain::market::Vendor> &vendors,
+	const double game_minutes_per_real_second, const uint32_t tick_rate,
+	const int action_energy_cost, const domain::config::GameConfig *config)
 	: match_id_(match_id)
 	, monitor(monitor)
 	, match_requests()
@@ -95,7 +98,12 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
 	, mining_service_(players_, items, world_, config)
+	, community_center_service_(players_, items, community_sets, config)
 	, enemy_service_(players_, world_, config)
+	, combat_service_(players_, items, world_, enemy_service_, config)
+	, dungeon_chest_service_(players_, world_, enemy_service_, config)
+	, dungeon_service_(mining_service_, enemy_service_,
+			   dungeon_chest_service_)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -110,17 +118,29 @@ GameLoop::GameLoop(const core::MatchId &match_id,
 	InventoryHandlers::register_handlers(
 		command_handler_, inventory_service_, &farm_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world, market_service_, monitor,
-					       &farm_service_,
-					       &mining_service_);
+	InteractionHandlers::register_handlers(
+		command_handler_, day_service_, world, market_service_, monitor,
+		&farm_service_, &mining_service_, &dungeon_chest_service_,
+		&combat_service_, &community_center_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
+	CheatsHandlers::register_handlers(command_handler_, players_,
+					  day_service_, world_,
+					  community_center_service_);
+
+	combat_service_.add_listener(&community_center_service_);
+	community_center_service_.set_market_bonus_receiver(&market_service_);
+	community_center_service_.set_completion_handler([this]() {
+		this->monitor.broadcast(std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+			"Centro Comunitario",
+			"¡Completaste todos los sets del centro comunitario!"));
+	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
-		mining_service_.advance_day();
-		enemy_service_.advance_day();
+		dungeon_service_.advance_day();
+		combat_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
 		if (notices.empty()) {
@@ -147,6 +167,18 @@ void GameLoop::run()
 			      static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
+		const std::vector<application::enemy::EnemyAttackEvent>
+			attack_events = combat_service_.update(
+				frame_time_ *
+				static_cast<double>(elapsed_frames));
+		for (const application::enemy::EnemyAttackEvent &event :
+		     attack_events) {
+			if (event.damage > 0) {
+				community_center_service_.record_player_damage(
+					event.player_id);
+			}
+		}
+		observe_community_rooms();
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -175,14 +207,9 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 	return market_service_;
 }
 
-void GameLoop::spawn_initial_minerals() const
+void GameLoop::spawn_initial_dungeon()
 {
-	mining_service_.spawn_minerals();
-}
-
-void GameLoop::spawn_initial_enemies()
-{
-	enemy_service_.spawn_enemies();
+	dungeon_service_.spawn_initial();
 }
 
 void GameLoop::process_requests()
@@ -213,6 +240,34 @@ void GameLoop::process_requests()
 			command_handler_.handle(request);
 			break;
 		}
+	}
+}
+
+void GameLoop::observe_community_rooms()
+{
+	for (Player *player : players_.all()) {
+		if (player == nullptr) {
+			continue;
+		}
+
+		// Verifico si hay un 'Skull' en ese mapa.
+		const domain::world::MapPosition position =
+			player->get_position();
+		bool has_skull = false;
+		for (const domain::enemy::Enemy *enemy :
+		     enemy_service_.in_map(position.map_id)) {
+			if (enemy != nullptr && enemy->alive &&
+			    // cppcheck-suppress useStlAlgorithm
+			    enemy->kind == domain::enemy::EnemyKind::Skull) {
+				has_skull = true;
+				break;
+			}
+		}
+
+		// Actualizo el estado del jugador en la habitacion.
+		community_center_service_.observe_player_room(
+			player->get_id(), position.map_id, has_skull,
+			!player->is_unconscious());
 	}
 }
 
@@ -338,13 +393,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		}
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
+		std::vector<EnemyState> enemies = enemies_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
-							player_states,
+							player_states, enemies,
 							tilled_tiles,
 							mineral_tiles);
 
@@ -387,6 +443,24 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 			MineralTile{ position, mineral->mineral_id.value() });
 	}
 	return mineral_tiles;
+}
+
+std::vector<GameLoop::EnemyState>
+GameLoop::enemies_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::EnemyState> enemies;
+	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		enemies.push_back(EnemyState{
+			enemy->id.value(),
+			math::Coordinate{
+				enemy->position.coordinate.x * UNITS_PER_TILE,
+				enemy->position.coordinate.y * UNITS_PER_TILE },
+			to_protocol_direction(enemy->direction), enemy->kind,
+			enemy->flame, enemy->alive,
+			enemy->hurt_remaining > 0.0 });
+	}
+	return enemies;
 }
 
 void GameLoop::send_inventory_update(Player &player)

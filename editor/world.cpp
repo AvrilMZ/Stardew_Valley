@@ -53,14 +53,14 @@ void World::configureCabinPortals()
 		const int cabinWidth = (entity.tile.spriteWidth + 15) / 16;
 		const int cabinHeight = (entity.tile.spriteHeight + 15) / 16;
 		int doorX = entity.x + cabinWidth / 2;
-		int doorY = entity.y + cabinHeight - 1;
+		int doorY = entity.y + cabinHeight;
 		Map &interior = homeInteriors[cabinIndex];
 		farm.addPortal({ doorX, doorY, MapType::HomeInterior, -1,
 				 cabinIndex, interior.getWidth() / 2,
 				 interior.getHeight() - 2 });
 		interior.addPortal({ interior.getWidth() / 2,
 				     interior.getHeight() - 1, MapType::Farm,
-				     -1, -1, doorX, doorY + 1 });
+				     -1, -1, doorX, doorY });
 		cabinIndex++;
 	}
 }
@@ -69,22 +69,30 @@ void World::configureFarmCavernPortals()
 {
 	int middleY = (farm.getHeight() - 1) / 2;
 	farm.addPortal({ 0, middleY, MapType::Cavern, 1, -1, 1, middleY });
-	cavernLevels[0].addPortal(
-		{ 0, middleY, MapType::Farm, -1, -1, 1, middleY });
-	cavernLevels[getCountCavernLevels() - 1].addPortal(
-		{ 1, middleY, MapType::Farm, -1, -1, 0, middleY });
+	const int doorTop = middleY - 2;
+	for (int y = doorTop; y <= middleY; ++y) {
+		cavernLevels[0].addPortal(
+			{ 0, y, MapType::Farm, -1, -1, 1, middleY });
+		cavernLevels[getCountCavernLevels() - 1].addPortal(
+			{ cavernLevels.back().getWidth() - 1, y, MapType::Farm,
+			  -1, -1, 0, middleY });
+	}
 }
 
 void World::configureCavernsLevelsPortals()
 {
-	int middleY = MAP_HEIGHT / 2;
+	int middleY = (MAP_HEIGHT - 1) / 2;
+	const int doorTop = middleY - 2;
 	for (int i = 0; i < getCountCavernLevels() - 1; i++) {
 		Map &current = cavernLevels[i];
 		Map &next = cavernLevels[i + 1];
-		current.addPortal({ current.getWidth() - 1, middleY,
-				    MapType::Cavern, i + 2, -1, 0, middleY });
-		next.addPortal({ 0, middleY, MapType::Cavern, i + 1, -1,
-				 current.getWidth() - 2, middleY });
+		for (int y = doorTop; y <= middleY; ++y) {
+			current.addPortal({ current.getWidth() - 1, y,
+					    MapType::Cavern, i + 2, -1, 0,
+					    middleY });
+			next.addPortal({ 0, y, MapType::Cavern, i + 1, -1,
+					 current.getWidth() - 2, middleY });
+		}
 	}
 }
 
@@ -92,13 +100,13 @@ void World::configureCavernSpawnZones(int level)
 {
 	Map &cavern = cavernLevels[level - 1];
 	cavern.clearSpawnZones();
-	int spawnWidth = (cavern.getWidth() / 2);
+	int spawnWidth = (cavern.getWidth() / 4);
 	int spawnHeight = (cavern.getHeight() / 3) - 2;
 	int marginY = (cavern.getHeight() / 3);
 	int monsterX = (cavern.getWidth() / 4);
 	cavern.addSpawnZone({ SpawnType::MONSTERS, monsterX, marginY,
 			      spawnWidth, spawnHeight });
-	int mineralX = (cavern.getWidth() / 3);
+	int mineralX = (cavern.getWidth() / 2);
 	cavern.addSpawnZone({ SpawnType::MINERALS, mineralX, marginY,
 			      spawnWidth, spawnHeight });
 }

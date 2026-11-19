@@ -6,8 +6,22 @@
 
 #include <algorithm>
 
+// Duración de la animación de daño en el cliente: la más larga tiene
+// 5 frames (esqueleto y vampiro) a 133 ms cada uno (STEP_MS de la vista).
+constexpr double HURT_ANIMATION_SECONDS = 0.67;
+
 namespace domain::enemy
 {
+void Enemy::take_damage(const int amount)
+{
+	(void)apply_damage(amount);
+}
+
+int Enemy::get_health() const noexcept
+{
+	return health;
+}
+
 std::string_view Enemy::enemy_kind_id(const EnemyKind kind) noexcept
 {
 	switch (kind) {
@@ -46,6 +60,7 @@ bool Enemy::apply_damage(const std::int32_t amount) noexcept
 	if (health == 0) {
 		alive = false;
 	}
+	hurt_remaining = HURT_ANIMATION_SECONDS;
 	return true;
 }
 

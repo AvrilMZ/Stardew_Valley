@@ -133,7 +133,7 @@ if(SV_SERVER OR SV_TESTS)
             server/infrastructure/config/world_loader.cpp
 
         PUBLIC
-            server/application/ports/i_config_loader.h
+            server/application/config/i_config_loader.h
             server/domain/config/game_config.h
             server/domain/config/game_data.h
             server/domain/market/vendor.h

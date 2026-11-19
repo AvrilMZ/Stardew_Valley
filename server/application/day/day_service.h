@@ -9,7 +9,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
 #include "server/core/types.h"
@@ -37,7 +37,7 @@ class DayService {
 	using DayEndHandler = std::function<void()>;
 
 	DayService(time::TimeService &time, time::TimeEvents &events,
-		   ports::IPlayerManager &players, domain::world::World &world);
+		   player::PlayerManager &players, domain::world::World &world);
 
 	/**
 	 * @brief Revisa si el día debe terminar por un fin forzado o porque
@@ -78,6 +78,14 @@ class DayService {
 	 * final del día.
 	 */
 	[[nodiscard]] bool is_waiting_for_day() const noexcept;
+
+	/**
+	 * @brief Fuerza el cierre del día actual y avanza al siguiente.
+	 *
+	 * Pensado para cheats de servidor: procesa el fin de día sin desmayar a
+	 * los jugadores y avanza el reloj al comienzo del día siguiente.
+	 */
+	void skip_to_next_day();
 
     private:
 	/**
@@ -123,7 +131,7 @@ class DayService {
 	void mark_unconscious_players_ready();
 
 	time::TimeService &time_;
-	ports::IPlayerManager &players_;
+	player::PlayerManager &players_;
 	domain::world::World &world_;
 	std::vector<DayEndHandler> day_end_handlers_;
 	std::unordered_set<core::PlayerId> ready_players_;

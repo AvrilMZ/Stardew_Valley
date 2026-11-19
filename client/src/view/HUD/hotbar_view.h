@@ -13,7 +13,8 @@
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "client/src/view/catalogs/item_catalog.h"
 
-// Draws the inventory bar at the bottom of the screen, in screen coordinates.
+// Draws the inventory bar, in screen coordinates.
+// If it covers the player, it is drawn on top.
 class HotbarView {
     private:
 	SDL2pp::Renderer &renderer;
@@ -23,7 +24,9 @@ class HotbarView {
 	std::vector<std::unique_ptr<TextLabel> > quantities;
 	int screen_width;
 	int screen_height;
+	bool on_top = false;
 
+	int bar_height() const;
 	SDL2pp::Rect bar_rect() const;
 	SDL2pp::Rect slot_rect(std::size_t index) const;
 	SDL2pp::Rect icon_rect(const SDL2pp::Rect &cell) const;
@@ -34,6 +37,7 @@ class HotbarView {
 	void draw_icon(const std::string &item_id, const SDL2pp::Rect &cell);
 	void draw_quantity(const InventorySlot &slot, std::size_t index,
 			   const SDL2pp::Rect &cell);
+	void draw_quality(const InventorySlot &slot, const SDL2pp::Rect &cell);
 
 	HotbarView(const HotbarView &) = delete;
 	HotbarView &operator=(const HotbarView &) = delete;
@@ -43,7 +47,14 @@ class HotbarView {
 		   const HudCatalog &hud, int screen_w, int screen_h);
 
 	void set_screen_size(int screen_w, int screen_h);
+	void set_on_top(bool top);
+	// Top edge of the bar when it is at the bottom, wherever it is now.
+	// Used to decide where to put it without flickering.
+	int bottom_y() const;
+
 	void draw(const Inventory &inventory);
+
+	~HotbarView() = default;
 };
 
 #endif // __HOTBAR_VIEW_H__

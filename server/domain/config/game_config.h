@@ -155,6 +155,22 @@ struct GameConfig {
 		double blood_radius{ 3.0 };
 		double blood_revive_seconds{ 6.0 };
 		double grave_health_fraction{ 0.20 };
+		double attack_radius{ 1.5 };
+		double attack_cooldown_seconds{ 1.2 };
+	};
+
+	struct Combat {
+		double player_attack_radius{ 1.5 };
+	};
+
+	struct Dungeon {
+		struct Chests {
+			double spawn_chance{ 0.35 };
+			std::uint32_t max_per_map{ 1 };
+			std::int32_t gold_min{ 20 };
+			std::int32_t gold_max{ 80 };
+			double interaction_radius{ 2.0 };
+		} chests;
 	};
 
 	std::unordered_map<std::string, EnemyStats> enemies{
@@ -201,6 +217,8 @@ struct GameConfig {
 	SkullStats skull;
 	Frenzy frenzy;
 	EnemyAI enemy_ai;
+	Combat combat;
+	Dungeon dungeon;
 
 	struct TrapStats {
 		std::int32_t damage{ 0 };

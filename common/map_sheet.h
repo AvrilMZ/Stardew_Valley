@@ -18,6 +18,7 @@ enum class MapSheet : uint8_t {
 	NPC_ROBIN,
 	GRASS,
 	DUNGEON,
+	FARMHOUSE,
 	LAST = DUNGEON,
 };
 

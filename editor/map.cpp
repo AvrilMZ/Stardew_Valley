@@ -155,8 +155,10 @@ bool Map::removeEntity(int x, int y)
 	auto it = std::find_if(
 		entities.begin(), entities.end(),
 		[x, y](const MapEntity &entity) {
-			const int entityWidth = cell_count(entity.tile.spriteWidth);
-			const int entityHeight = cell_count(entity.tile.spriteHeight);
+			const int entityWidth =
+				cell_count(entity.tile.spriteWidth);
+			const int entityHeight =
+				cell_count(entity.tile.spriteHeight);
 			return x >= entity.x && x < entity.x + entityWidth &&
 			       y >= entity.y && y < entity.y + entityHeight;
 		});

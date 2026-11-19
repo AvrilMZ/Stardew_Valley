@@ -22,14 +22,10 @@ bool calculateIsSolid(const Collision &collision, const bool intersects)
 		solid = false;
 		break;
 	case CollisionType::CELL:
-		solid = true;
-		break;
 	case CollisionType::FULL:
 		solid = true;
 		break;
 	case CollisionType::BASE:
-		solid = intersects;
-		break;
 	case CollisionType::TOP:
 		solid = intersects;
 		break;
@@ -288,6 +284,22 @@ void SpriteSheet::preloadHomeInterior()
 		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 160, 528, DOUBLE_SIZE, DOUBLE_SIZE });
+	QString asset_farmHouse =
+		AssetPaths::Farm::Environment::TilesetsFarmhouse;
+
+	createTile({ "Borde vertical izquierdo", interior,
+		     TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground,
+		   { 0, 64, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+
+	createTile({ "Borde vertical derecho", interior,
+		     TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground,
+		   { 176, 64, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
 
 	int num_wall = 1;
 	for (int y = 0; y < 432 && num_wall < WALLS_LIMIT; y += WALL_HEIGHT) {
@@ -350,6 +362,7 @@ void SpriteSheet::preloadHomeInterior()
 	createTile({ "Lámpara", interior, TileCategory::Decoration },
 		   asset_furniture, TileLayer::Entity,
 		   { 64, 728, TILE_SIZE, 40 }, { CollisionType::BASE, true });
+
 	int num_plant = 1;
 	int y_plant = 688;
 	for (int x = 0; x < 240; x += TILE_SIZE) {
@@ -499,10 +512,14 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Entity,
 		   { 64, 128, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
-	createTile({ "Rocas 1", cavern, TileCategory::Object }, asset_cavern,
-		   TileLayer::Entity, { 144, 64, TILE_SIZE, TILE_SIZE });
-	createTile({ "Rocas 2", cavern, TileCategory::Object }, asset_cavern,
-		   TileLayer::Entity, { 144, 80, TILE_SIZE, TILE_SIZE });
+	createTile({ "Rocas 1", cavern, TileCategory::Object,
+		     TileProperties{ true, false, false, false } },
+		   asset_cavern, TileLayer::Entity,
+		   { 144, 64, TILE_SIZE, TILE_SIZE });
+	createTile({ "Rocas 2", cavern, TileCategory::Object,
+		     TileProperties{ true, false, false, false } },
+		   asset_cavern, TileLayer::Entity,
+		   { 144, 80, TILE_SIZE, TILE_SIZE });
 
 	createTile({ "Antorcha", cavern, TileCategory::Object }, asset_cavern,
 		   TileLayer::Entity, { 0, 144, TILE_SIZE, TILE_SIZE });
@@ -510,15 +527,19 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Entity,
 		   { 16, 144, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Telaraña", cavern, TileCategory::Decoration },
+	createTile({ "Telaraña", cavern, TileCategory::Decoration,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 64, 96, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Calabera decorativa", cavern, TileCategory::Decoration },
+	createTile({ "Calabera decorativa", cavern, TileCategory::Decoration,
+		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 112, 112, TILE_SIZE, TILE_SIZE });
-	createTile({ "Huesos", cavern, TileCategory::Decoration }, asset_cavern,
-		   TileLayer::Overlay, { 128, 96, TILE_SIZE, TILE_SIZE });
+	createTile({ "Huesos", cavern, TileCategory::Decoration,
+		     TileProperties{ true, false, false, false } },
+		   asset_cavern, TileLayer::Overlay,
+		   { 128, 96, TILE_SIZE, TILE_SIZE });
 }
 
 void SpriteSheet::preloadSprites()

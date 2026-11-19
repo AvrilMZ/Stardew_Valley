@@ -36,6 +36,8 @@ class PlayersState {
 	void
 	update_characters(const std::vector<PlayerCharacter> &new_characters);
 
+	const Customization::Character *get_local_character() const;
+
 	void update(uint16_t id, int x, int y, Direction dir, bool moving);
 	void remove_missing(const std::vector<uint16_t> &present);
 

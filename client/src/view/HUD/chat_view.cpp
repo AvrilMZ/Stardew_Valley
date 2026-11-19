@@ -1,5 +1,8 @@
 #include "chat_view.h"
 
+#include <sstream>
+#include <string>
+
 #include "client/src/asset_paths.h"
 #include "client/src/view/view_constants.h"
 
@@ -51,12 +54,26 @@ SDL2pp::Rect ChatView::history_rect(std::size_t count) const
 
 void ChatView::draw_history(const std::deque<ChatMessage> &messages)
 {
-	SDL2pp::Rect box = history_rect(messages.size());
+	std::vector<std::string> rows;
+	for (const ChatMessage &message : messages) {
+		std::vector<std::string> split = split_message(format(message));
+		for (const std::string &row : split) {
+			// cppcheck-suppress useStlAlgorithm
+			rows.push_back(row);
+		}
+	}
+
+	// If there are more rows than TextLabels, discard the oldest ones.
+	while (rows.size() > lines.size()) {
+		rows.erase(rows.begin());
+	}
+
+	SDL2pp::Rect box = history_rect(rows.size());
 	hud.chat_history_box().draw(renderer, box);
 
-	for (std::size_t i = 0; i < messages.size(); ++i) {
+	for (std::size_t i = 0; i < rows.size(); ++i) {
 		TextLabel &line = *lines[i];
-		line.set_text(format(messages[i]));
+		line.set_text(rows[i]);
 		line.draw(box.x + PADDING_PX,
 			  box.y + PADDING_PX +
 				  static_cast<int>(i) * LINE_HEIGHT_PX);
@@ -80,4 +97,46 @@ void ChatView::draw(const ChatState &chat)
 	if (chat.is_open()) {
 		draw_input(chat.current());
 	}
+}
+
+std::vector<std::string> ChatView::split_message(const std::string &text) const
+{
+	std::stringstream ss(text);
+	std::string row;
+	std::vector<std::string> rows;
+
+	while (std::getline(ss, row)) {
+		std::vector<std::string> row_parts = split_by_width(row);
+		for (const std::string &part : row_parts) {
+			// cppcheck-suppress useStlAlgorithm
+			rows.push_back(part);
+		}
+	}
+
+	return rows;
+}
+
+std::vector<std::string> ChatView::split_by_width(const std::string &row) const
+{
+	std::vector<std::string> row_parts;
+	std::stringstream ss(row);
+	std::string word;
+	std::string current_row;
+
+	while (ss >> word) {
+		std::string new_row = current_row + word + " ";
+		if (current_row.empty() || fits(new_row)) {
+			current_row = new_row;
+			continue;
+		}
+		row_parts.push_back(current_row);
+		current_row = word + " ";
+	}
+	row_parts.push_back(current_row);
+	return row_parts;
+}
+
+bool ChatView::fits(const std::string &text) const
+{
+	return font.GetSizeText(text).x <= WIDTH_PX - 2 * PADDING_PX;
 }

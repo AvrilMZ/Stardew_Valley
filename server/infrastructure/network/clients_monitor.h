@@ -42,11 +42,11 @@ class ClientsMonitor {
 	void broadcast(const std::shared_ptr<ServerMsg> &msg);
 
 	/*
-	 * Obtiene la lista de IDs de todos los clientes actualmente conectados.
-	 *
-	 * Devuelve una lista con los IDs de los clientes conectados.
-	 */
-	// std::list<core::PlayerId> get_connected_clients_ids();    TO-DO (si se necesita)
+	* Envía un mensaje a todos los clientes conectados menos al indicado
+	* (ej.: el que escribió en el chat, que ya ve su propio mensaje).
+	*/
+	void broadcast_except(core::PlayerId excluded_id,
+			      const std::shared_ptr<ServerMsg> &msg);
 
     private:
 	std::mutex mtx;

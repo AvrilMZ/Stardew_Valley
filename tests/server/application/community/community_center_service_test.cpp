@@ -67,7 +67,8 @@ std::vector<Item> make_items()
 {
 	return {
 		make_item(STRAWBERRY, "Strawberry", ItemCategory::Crop),
-		make_item(STRAWBERRY_SEED, "Strawberry Seed", ItemCategory::Seed),
+		make_item(STRAWBERRY_SEED, "Strawberry Seed",
+			  ItemCategory::Seed),
 		make_item(POTATO_SEED, "Potato Seed", ItemCategory::Seed),
 		make_item(COW, "Cow", ItemCategory::Animal),
 		make_item(CHICKEN, "Chicken", ItemCategory::Animal),
@@ -110,9 +111,9 @@ Requirement gold_requirement(const std::int32_t amount)
 	return requirement;
 }
 
-Requirement kill_requirement(const std::string &enemy_id,
-			     const std::int32_t quantity,
-			     const KillCondition condition = KillCondition::None)
+Requirement
+kill_requirement(const std::string &enemy_id, const std::int32_t quantity,
+		 const KillCondition condition = KillCondition::None)
 {
 	Requirement requirement;
 	requirement.kind = RequirementKind::KillEnemy;
@@ -240,10 +241,11 @@ TEST(CommunityCenterServiceTest, SharesItemProgressBetweenPlayers)
 // Comprueba que sólo se donen unidades con la calidad mínima requerida.
 TEST(CommunityCenterServiceTest, FiltersDepositsByMinimumQuality)
 {
-	CommunityFixture fixture{ { make_set(
-		"crops", "Crops",
-		{ item_requirement(STRAWBERRY, 5, Quality::GOOD) },
-		gold_reward(0)) } };
+	CommunityFixture fixture{
+		{ make_set("crops", "Crops",
+			   { item_requirement(STRAWBERRY, 5, Quality::GOOD) },
+			   gold_reward(0)) }
+	};
 	add_item(*fixture.first, STRAWBERRY, 2, Quality::GOOD);
 	add_item(*fixture.first, STRAWBERRY, 3, Quality::BASE);
 
@@ -278,9 +280,9 @@ TEST(CommunityCenterServiceTest, ClampsDepositToRemainingTarget)
 // Comprueba que las donaciones de oro se acumulen y descuenten del jugador.
 TEST(CommunityCenterServiceTest, SharesGoldDonationsBetweenPlayers)
 {
-	CommunityFixture fixture{ { make_set(
-		"money", "Money", { gold_requirement(100) },
-		gold_reward(0)) } };
+	CommunityFixture fixture{ { make_set("money", "Money",
+					     { gold_requirement(100) },
+					     gold_reward(0)) } };
 	fixture.first->set_gold(60);
 	fixture.second->set_gold(50);
 
@@ -307,8 +309,7 @@ TEST(CommunityCenterServiceTest, GrantsGoldRewardToEveryPlayer)
 	fixture.first->set_gold(100);
 	fixture.second->set_gold(100);
 	add_item(*fixture.first, STRAWBERRY, 1);
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0,
-				  std::uint16_t{ 1 })
+	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 1 })
 			  .status,
 		  CommunityActionStatus::Ok);
 
@@ -331,12 +332,12 @@ TEST(CommunityCenterServiceTest, GrantsSeedRewardToEveryPlayer)
 	reward.seeds_each = 5;
 	reward.seeds = { STRAWBERRY_SEED, POTATO_SEED };
 
-	CommunityFixture fixture{ { make_set(
-		"crops", "Crops", { item_requirement(STRAWBERRY, 1) },
-		reward) } };
+	CommunityFixture fixture{
+		{ make_set("crops", "Crops",
+			   { item_requirement(STRAWBERRY, 1) }, reward) }
+	};
 	add_item(*fixture.first, STRAWBERRY, 1);
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0,
-				  std::uint16_t{ 1 })
+	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 1 })
 			  .status,
 		  CommunityActionStatus::Ok);
 
@@ -359,9 +360,10 @@ TEST(CommunityCenterServiceTest, GrantsAnimalsAndFallsBackToGoldAtCap)
 	reward.animals = { AnimalReward{ COW_ANIMAL, 1 },
 			   AnimalReward{ CHICKEN_ANIMAL, 2 } };
 
-	CommunityFixture fixture{ { make_set(
-		"animal_products", "Animal Products",
-		{ item_requirement(STRAWBERRY, 1) }, reward) } };
+	CommunityFixture fixture{
+		{ make_set("animal_products", "Animal Products",
+			   { item_requirement(STRAWBERRY, 1) }, reward) }
+	};
 	add_item(*fixture.first, STRAWBERRY, 1);
 	for (Player *player : { fixture.first, fixture.second }) {
 		add_item(*player, CHICKEN, 2);
@@ -391,9 +393,10 @@ TEST(CommunityCenterServiceTest, GrantsStatsRewardToEveryPlayer)
 	reward.health_pct = 0.25;
 	reward.energy_pct = 0.25;
 
-	CommunityFixture fixture{ { make_set(
-		"combat", "Combat", { item_requirement(STRAWBERRY, 1) },
-		reward) } };
+	CommunityFixture fixture{
+		{ make_set("combat", "Combat",
+			   { item_requirement(STRAWBERRY, 1) }, reward) }
+	};
 	add_item(*fixture.first, STRAWBERRY, 1);
 	for (Player *player : { fixture.first, fixture.second }) {
 		player->set_vitals(Vitals{
@@ -403,8 +406,7 @@ TEST(CommunityCenterServiceTest, GrantsStatsRewardToEveryPlayer)
 			.max_energy = 100,
 		});
 	}
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "combat", 0,
-				  std::uint16_t{ 1 })
+	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "combat", 0, std::uint16_t{ 1 })
 			  .status,
 		  CommunityActionStatus::Ok);
 
@@ -427,14 +429,14 @@ TEST(CommunityCenterServiceTest, SendsMarketBonusToReceiver)
 	reward.next_day_discount = 0.5;
 	reward.next_day_sell_bonus = 2.0;
 
-	CommunityFixture fixture{ { make_set(
-		"money", "Money", { item_requirement(STRAWBERRY, 1) },
-		reward) } };
+	CommunityFixture fixture{
+		{ make_set("money", "Money",
+			   { item_requirement(STRAWBERRY, 1) }, reward) }
+	};
 	FakeMarketBonus market;
 	fixture.service->set_market_bonus_receiver(&market);
 	add_item(*fixture.first, STRAWBERRY, 1);
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "money", 0,
-				  std::uint16_t{ 1 })
+	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "money", 0, std::uint16_t{ 1 })
 			  .status,
 		  CommunityActionStatus::Ok);
 
@@ -486,8 +488,8 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 TEST(CommunityCenterServiceTest, RecordsCombatKills)
 {
 	CommunityFixture fixture{ { make_set(
-		"combat", "Combat",
-		{ kill_requirement("skeleton", 1) }, gold_reward(0)) } };
+		"combat", "Combat", { kill_requirement("skeleton", 1) },
+		gold_reward(0)) } };
 
 	fixture.service->on_enemy_killed(EnemyDefeat{
 		.player_id = PLAYER_ONE,
@@ -508,38 +510,30 @@ TEST(CommunityCenterServiceTest, RejectsInvalidRequests)
 					     gold_reward(0)) } };
 	add_item(*fixture.first, STRAWBERRY, 1);
 
-	EXPECT_EQ(fixture.service
-			  ->deposit_item(PlayerId{ 99 }, "crops", 0, 1)
+	EXPECT_EQ(fixture.service->deposit_item(PlayerId{ 99 }, "crops", 0, 1)
 			  .status,
 		  CommunityActionStatus::UnknownPlayer);
-	EXPECT_EQ(fixture.service
-			  ->deposit_item(PLAYER_ONE, "missing", 0, 1)
+	EXPECT_EQ(fixture.service->deposit_item(PLAYER_ONE, "missing", 0, 1)
 			  .status,
 		  CommunityActionStatus::UnknownSet);
-	EXPECT_EQ(fixture.service
-			  ->deposit_item(PLAYER_ONE, "crops", 9, 1)
-			  .status,
-		  CommunityActionStatus::UnknownRequirement);
-	EXPECT_EQ(fixture.service
-			  ->deposit_item(PLAYER_ONE, "crops", 0, 0)
-			  .status,
-		  CommunityActionStatus::InvalidAmount);
-	EXPECT_EQ(fixture.service
-			  ->deposit_item(PLAYER_ONE, "money", 0, 1)
-			  .status,
-		  CommunityActionStatus::WrongRequirementKind);
-	EXPECT_EQ(fixture.service
-			  ->deposit_gold(PLAYER_ONE, "crops", 0, 10)
-			  .status,
-		  CommunityActionStatus::WrongRequirementKind);
-	EXPECT_EQ(fixture.service
-			  ->deposit_gold(PLAYER_ONE, "money", 0, 0)
-			  .status,
-		  CommunityActionStatus::InvalidAmount);
-	EXPECT_EQ(fixture.service
-			  ->deposit_gold(PLAYER_ONE, "money", 0, 10)
-			  .status,
-		  CommunityActionStatus::NotEnoughGold);
+	EXPECT_EQ(
+		fixture.service->deposit_item(PLAYER_ONE, "crops", 9, 1).status,
+		CommunityActionStatus::UnknownRequirement);
+	EXPECT_EQ(
+		fixture.service->deposit_item(PLAYER_ONE, "crops", 0, 0).status,
+		CommunityActionStatus::InvalidAmount);
+	EXPECT_EQ(
+		fixture.service->deposit_item(PLAYER_ONE, "money", 0, 1).status,
+		CommunityActionStatus::WrongRequirementKind);
+	EXPECT_EQ(
+		fixture.service->deposit_gold(PLAYER_ONE, "crops", 0, 10).status,
+		CommunityActionStatus::WrongRequirementKind);
+	EXPECT_EQ(
+		fixture.service->deposit_gold(PLAYER_ONE, "money", 0, 0).status,
+		CommunityActionStatus::InvalidAmount);
+	EXPECT_EQ(
+		fixture.service->deposit_gold(PLAYER_ONE, "money", 0, 10).status,
+		CommunityActionStatus::NotEnoughGold);
 	EXPECT_EQ(fixture.service->verify(PlayerId{ 99 }, "crops").status,
 		  CommunityActionStatus::UnknownPlayer);
 	EXPECT_EQ(fixture.service->verify(PLAYER_ONE, "missing").status,
@@ -575,10 +569,10 @@ TEST(CommunityCenterServiceTest, RejectsDepositsToCompletedOrClaimedSets)
 // completo y reclamado.
 TEST(CommunityCenterServiceTest, BuildsReadableStatusText)
 {
-	CommunityFixture fixture{ { make_set(
-		"crops", "Crops",
-		{ item_requirement(STRAWBERRY, 1), gold_requirement(10) },
-		gold_reward(0)) } };
+	CommunityFixture fixture{ { make_set("crops", "Crops",
+					     { item_requirement(STRAWBERRY, 1),
+					       gold_requirement(10) },
+					     gold_reward(0)) } };
 	add_item(*fixture.first, STRAWBERRY, 1);
 	fixture.first->set_gold(10);
 
@@ -587,19 +581,19 @@ TEST(CommunityCenterServiceTest, BuildsReadableStatusText)
 		  CommunityActionStatus::Ok);
 
 	std::string text = fixture.service->status_text();
-	EXPECT_NE(text.find("Centro Comunitario"), std::string::npos);
+	EXPECT_NE(text.find("Community Center"), std::string::npos);
 	EXPECT_NE(text.find("Crops (1/2)"), std::string::npos);
 	EXPECT_NE(text.find("strawberry (base): 1/1 [ok]"), std::string::npos);
-	EXPECT_NE(text.find("oro: 0/10"), std::string::npos);
+	EXPECT_NE(text.find("gold: 0/10"), std::string::npos);
 
 	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 1, std::int32_t{ 10 })
 			  .status,
 		  CommunityActionStatus::Ok);
 	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [completo]"), std::string::npos);
+	EXPECT_NE(text.find("Crops (2/2) [completed]"), std::string::npos);
 
 	ASSERT_EQ(fixture.service->verify(PLAYER_ONE, "crops").status,
 		  CommunityActionStatus::Ok);
 	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [reclamado]"), std::string::npos);
+	EXPECT_NE(text.find("Crops (2/2) [claimed]"), std::string::npos);
 }

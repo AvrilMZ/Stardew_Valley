@@ -80,8 +80,8 @@ void InteractionHandlers::handle_interact(
 				monitor.broadcast(std::make_shared<
 						  Protocol::Server::Message::
 							  ChatUpdate>(
-					"Caverna",
-					"¡Una manada de orcos se aproxima!"));
+					"Cavern",
+					"A horde of orcs is approaching!"));
 			}
 			return;
 		}
@@ -92,7 +92,8 @@ void InteractionHandlers::handle_interact(
 			return;
 		}
 		(void)farm->water(request.player_id, clicked);
-		(void)farm->harvest_with_random_luck(request.player_id, clicked);
+		(void)farm->harvest_with_random_luck(request.player_id,
+						     clicked);
 	}
 }
 
@@ -155,14 +156,18 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (is_near(player_position, *vendor_position)) {
+			if (market.talking_to(player_id) == vendor.id) {
+				// Ya hablaba con el npc: no saluda nuevamente
+				return true;
+			}
 			if (!market.start_talking(player_id, vendor.id)) {
 				return true;
 			}
 			std::ostringstream text;
-			text << "¡Hola! Estos son los comandos que reconozco:"
-			     << "\n/consultar_catalogo"
-			     << "\n/comprar <ítem> <cantidad>"
-			     << "\n/vender <ítem> <cantidad> [calidad]";
+			text << "Hi! These are the commands I know:"
+			     << "\n/catalog"
+			     << "\n/buy <item> <amount>"
+			     << "\n/sell <item> <amount> [quality]";
 			monitor.send_to(
 				player_id,
 				std::make_shared<
@@ -208,7 +213,7 @@ bool InteractionHandlers::try_use_community_center(
 				player_id,
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
-					"Centro Comunitario",
+					"Community Center",
 					community.status_text()));
 		}
 		return true;

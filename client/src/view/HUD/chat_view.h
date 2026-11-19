@@ -30,6 +30,14 @@ class ChatView {
 	void draw_history(const std::deque<ChatMessage> &messages);
 	void draw_input(const std::string &text);
 	std::string format(const ChatMessage &message) const;
+	std::vector<std::string> split_message(const std::string &text) const;
+
+	/**
+	 * @brief Parses a row of a message considering the width of the chat.
+	 */
+	std::vector<std::string> split_by_width(const std::string &row) const;
+
+	bool fits(const std::string &text) const;
 
 	ChatView(const ChatView &) = delete;
 	ChatView &operator=(const ChatView &) = delete;

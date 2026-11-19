@@ -40,13 +40,13 @@ condition_name(const domain::community::KillCondition condition) noexcept
 	case domain::community::KillCondition::None:
 		return "";
 	case domain::community::KillCondition::ConsecutiveRooms:
-		return "en salas consecutivas";
+		return "in consecutive rooms";
 	case domain::community::KillCondition::SamePair:
-		return "de la misma pareja";
+		return "from the same pair";
 	case domain::community::KillCondition::SameGroup:
-		return "del mismo grupo";
+		return "from the same group";
 	case domain::community::KillCondition::NoDamageInRoom:
-		return "sin recibir daño";
+		return "without taking damage";
 	}
 	return "";
 }
@@ -256,7 +256,7 @@ CommunityCenterService::statuses() const
 std::string CommunityCenterService::status_text() const
 {
 	std::ostringstream text;
-	text << "Centro Comunitario";
+	text << "Community Center";
 
 	for (const domain::community::SetStatus &status : center_.statuses()) {
 		if (status.definition == nullptr) {
@@ -267,6 +267,7 @@ std::string CommunityCenterService::status_text() const
 		for (const domain::community::RequirementStatus &requirement :
 		     status.requirements) {
 			if (requirement.complete) {
+				// cppcheck-suppress useStlAlgorithm
 				++completed;
 			}
 		}
@@ -275,9 +276,9 @@ std::string CommunityCenterService::status_text() const
 		     << status.definition->name << " (" << completed << "/"
 		     << status.requirements.size() << ")";
 		if (status.claimed) {
-			text << " [reclamado]";
+			text << " [claimed]";
 		} else if (status.complete) {
-			text << " [completo]";
+			text << " [completed]";
 		}
 
 		for (const domain::community::RequirementStatus &requirement :
@@ -298,13 +299,13 @@ std::string CommunityCenterService::status_text() const
 				     << ")";
 				break;
 			case domain::community::RequirementKind::DonateGold:
-				text << "oro";
+				text << "gold";
 				break;
 			case domain::community::RequirementKind::KillEnemy:
 				text << definition.enemy_id;
 				break;
 			case domain::community::RequirementKind::SurviveEnemy:
-				text << "sobrevivir a " << definition.enemy_id;
+				text << "survive " << definition.enemy_id;
 				break;
 			}
 
@@ -527,8 +528,7 @@ void CommunityCenterService::grant_animals(
 
 		const std::uint16_t remaining = player.get_inventory().add(
 			domain::item::ItemStack{
-				item_id,
-				static_cast<std::uint16_t>(to_add),
+				item_id, static_cast<std::uint16_t>(to_add),
 				Quality::BASE },
 			animal->max_stack);
 		const std::int32_t granted = to_add - remaining;

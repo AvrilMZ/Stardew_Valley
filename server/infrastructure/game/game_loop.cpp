@@ -23,6 +23,7 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/infrastructure/game/command_handlers/chat_handlers.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
@@ -127,14 +128,15 @@ GameLoop::GameLoop(
 	CheatsHandlers::register_handlers(command_handler_, players_,
 					  day_service_, world_,
 					  community_center_service_);
+	ChatHandlers::register_handlers(command_handler_, players_, monitor);
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
 	community_center_service_.set_completion_handler([this]() {
 		this->monitor.broadcast(std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
-			"Centro Comunitario",
-			"¡Completaste todos los sets del centro comunitario!"));
+			"Community Center",
+			"You completed all the Community Center bundles!"));
 	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
@@ -149,9 +151,8 @@ GameLoop::GameLoop(
 
 		this->monitor.broadcast(
 			std::make_shared<Protocol::Server::Message::ChatUpdate>(
-				"Granja",
-				"Hay " + std::to_string(notices.size()) +
-					" cultivo(s) que necesitan riego."));
+				"Farm", std::to_string(notices.size()) +
+						" crop(s) need watering."));
 	});
 }
 

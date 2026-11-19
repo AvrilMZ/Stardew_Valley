@@ -49,3 +49,13 @@ const std::string &ChatState::current() const
 {
 	return current_line;
 }
+
+const std::string &ChatState::get_own_name() const
+{
+	return own_name;
+}
+
+void ChatState::set_own_name(const std::string &name)
+{
+	own_name = name;
+}

@@ -21,6 +21,7 @@ class ChatState {
 	std::deque<ChatMessage> history;
 	std::string current_line;
 	bool opened;
+	std::string own_name;
 
 	ChatState(const ChatState &) = delete;
 	ChatState &operator=(const ChatState &) = delete;
@@ -30,6 +31,9 @@ class ChatState {
 
 	void add_message(const std::string &sender, const std::string &text);
 	const std::deque<ChatMessage> &messages() const;
+
+	const std::string &get_own_name() const;
+	void set_own_name(const std::string &name);
 
 	void open();
 	void close();

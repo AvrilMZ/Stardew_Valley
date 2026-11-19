@@ -101,18 +101,17 @@ MarketService::effective_buy_price(const std::int32_t base_price) const noexcept
 {
 	const double multiplier = 1.0 - current_buy_discount();
 	return std::max<std::int32_t>(
-		0, static_cast<std::int32_t>(
-			   std::lround(static_cast<double>(base_price) *
-				       multiplier)));
+		0, static_cast<std::int32_t>(std::lround(
+			   static_cast<double>(base_price) * multiplier)));
 }
 
-std::int32_t
-MarketService::effective_sell_price(const std::int32_t base_price) const noexcept
+std::int32_t MarketService::effective_sell_price(
+	const std::int32_t base_price) const noexcept
 {
-	return std::max<std::int32_t>(
-		0, static_cast<std::int32_t>(
-			   std::lround(static_cast<double>(base_price) *
-				       current_sell_bonus())));
+	return std::max<std::int32_t>(0,
+				      static_cast<std::int32_t>(std::lround(
+					      static_cast<double>(base_price) *
+					      current_sell_bonus())));
 }
 
 const std::vector<domain::market::Vendor> &
@@ -307,8 +306,7 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 		domain::farming::QualityUtils::adjusted_price(
 			price->sell, inventory_slot.quality,
 			quality_multipliers_);
-	const std::int32_t unit_price =
-		effective_sell_price(quality_price);
+	const std::int32_t unit_price = effective_sell_price(quality_price);
 	if (unit_price <= 0) {
 		return { TradeStatus::ERROR };
 	}
@@ -431,6 +429,20 @@ bool MarketService::is_near_vendor(const domain::player::Player &player,
 	return position.map_id == location->map_id &&
 	       position.coordinate.distance_to(location->position) <=
 		       VENDOR_INTERACTION_RADIUS;
+}
+
+bool MarketService::can_trade(const core::PlayerId player_id,
+			      const std::string_view vendor_id) const
+{
+	const domain::player::Player *player = players_.find(player_id);
+	if (!player) {
+		return false;
+	}
+	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	if (!vendor) {
+		return false;
+	}
+	return is_near_vendor(*player, *vendor);
 }
 
 bool MarketService::element_matches_vendor(

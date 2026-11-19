@@ -116,13 +116,16 @@ GameLoop::GameLoop(
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
 					 monitor);
 	MovementHandlers::register_handlers(command_handler_, players_);
-	InventoryHandlers::register_handlers(
-		command_handler_, inventory_service_, &farm_service_);
+	InventoryHandlers::register_handlers(command_handler_, monitor,
+					     inventory_service_, &farm_service_,
+					     &mining_service_,
+					     &combat_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(
-		command_handler_, day_service_, world, market_service_, monitor,
-		&farm_service_, &mining_service_, &dungeon_chest_service_,
-		&combat_service_, &community_center_service_);
+	InteractionHandlers::register_handlers(command_handler_, day_service_,
+					       world, market_service_, monitor,
+					       &farm_service_,
+					       &dungeon_chest_service_,
+					       &community_center_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,

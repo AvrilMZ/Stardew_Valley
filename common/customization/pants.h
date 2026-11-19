@@ -6,7 +6,7 @@
 namespace Customization
 {
 
-enum class Pants : uint8_t { PANTS_1 };
+enum class Pants : uint8_t { PANTS_1, PANTS_2, PANTS_3 };
 
 } // Customization
 

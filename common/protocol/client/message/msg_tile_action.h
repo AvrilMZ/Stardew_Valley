@@ -1,5 +1,5 @@
-#ifndef COMMON_INTERACT_MSG_H
-#define COMMON_INTERACT_MSG_H
+#ifndef COMMON_TILE_ACTION_MSG_H
+#define COMMON_TILE_ACTION_MSG_H
 
 #include <cstdint>
 #include <memory>
@@ -11,20 +11,21 @@
 namespace Protocol::Client::Message
 {
 
-class Interact : public MessageBase {
+class TileAction : public MessageBase {
     private:
 	math::Coordinate selected_coord;
 
     public:
-	explicit Interact(const math::Coordinate &selected_coord);
+	TileAction(Opcode opcode, const math::Coordinate &selected_coord);
 
 	std::vector<uint8_t> serialize() const override;
 
-	static std::unique_ptr<Interact> deserialize(Socket &skt);
+	static std::unique_ptr<TileAction> deserialize(Socket &skt,
+						       Opcode opcode);
 
 	const math::Coordinate &get_coordinate() const;
 };
 
 } // namespace Protocol::Client::Message
 
-#endif // COMMON_INTERACT_MSG_H
+#endif // COMMON_TILE_ACTION_MSG_H

@@ -4,7 +4,7 @@
 #include <optional>
 #include <sstream>
 
-#include "common/protocol/client/message/msg_interact.h"
+#include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "server/domain/player/player.h"
 
@@ -18,14 +18,12 @@ void InteractionHandlers::handle_interact(
 	application::market::MarketService &market,
 	net::ClientsMonitor &monitor,
 	const application::farming::FarmService *farm,
-	const application::mining::MiningService *mining,
 	application::dungeon::DungeonChestService *chests,
-	application::enemy::CombatService *combat,
 	const application::community::CommunityCenterService *community,
 	const application::ClientRequest &request)
 {
 	const auto *interact =
-		dynamic_cast<const Protocol::Client::Message::Interact *>(
+		dynamic_cast<const Protocol::Client::Message::TileAction *>(
 			request.msg.get());
 	if (interact == nullptr) {
 		return;
@@ -37,24 +35,24 @@ void InteractionHandlers::handle_interact(
 		return;
 	}
 
+	const math::Coordinate &clicked = interact->get_coordinate();
+
 	if (try_sleep(day_service, world, request.player_id,
-		      player->get_position(), interact->get_coordinate())) {
+		      player->get_position(), clicked)) {
 		return;
 	}
 
 	if (try_talk_to_merchant(request.player_id, player->get_position(),
-				 interact->get_coordinate(), market, monitor)) {
+				 clicked, market, monitor)) {
 		return;
 	}
 
 	if (community != nullptr &&
-	    try_use_community_center(
-		    request.player_id, world, player->get_position(),
-		    interact->get_coordinate(), *community, monitor)) {
+	    try_use_community_center(request.player_id, world,
+				     player->get_position(), clicked,
+				     *community, monitor)) {
 		return;
 	}
-
-	const math::Coordinate &clicked = interact->get_coordinate();
 
 	if (chests != nullptr) {
 		const domain::decoration::DungeonChestOpenResult result =
@@ -64,34 +62,7 @@ void InteractionHandlers::handle_interact(
 		}
 	}
 
-	if (combat != nullptr) {
-		const application::enemy::CombatResult result =
-			combat->player_attack(request.player_id, clicked);
-		if (result.handled) {
-			return;
-		}
-	}
-
-	if (mining != nullptr) {
-		const application::mining::MiningResult result =
-			mining->use_selected_tool(request.player_id, clicked);
-		if (result.handled) {
-			if (result.orc_herd) {
-				monitor.broadcast(std::make_shared<
-						  Protocol::Server::Message::
-							  ChatUpdate>(
-					"Cavern",
-					"A horde of orcs is approaching!"));
-			}
-			return;
-		}
-	}
-
 	if (farm != nullptr) {
-		if (farm->use_selected_tool(request.player_id, clicked).handled) {
-			return;
-		}
-		(void)farm->water(request.player_id, clicked);
 		(void)farm->harvest_with_random_luck(request.player_id,
 						     clicked);
 	}
@@ -226,18 +197,15 @@ void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
 	domain::world::World &world, application::market::MarketService &market,
 	net::ClientsMonitor &monitor, application::farming::FarmService *farm,
-	application::mining::MiningService *mining,
 	application::dungeon::DungeonChestService *chests,
-	application::enemy::CombatService *combat,
 	application::community::CommunityCenterService *community)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service, &world, &market, &monitor, farm, mining, chests,
-		 combat, community](const application::ClientRequest &request) {
+		[&day_service, &world, &market, &monitor, farm, chests,
+		 community](const application::ClientRequest &request) {
 			handle_interact(day_service, world, market, monitor,
-					farm, mining, chests, combat, community,
-					request);
+					farm, chests, community, request);
 		});
 }
 

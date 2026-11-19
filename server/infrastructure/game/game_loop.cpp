@@ -257,9 +257,9 @@ void GameLoop::observe_community_rooms()
 		bool has_skull = false;
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
-			if (enemy != nullptr && enemy->alive &&
+			if (enemy != nullptr && enemy->is_alive() &&
 			    // cppcheck-suppress useStlAlgorithm
-			    enemy->kind == domain::enemy::EnemyKind::Skull) {
+			    enemy->get_kind() == domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
 			}
@@ -453,13 +453,10 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
-			enemy->id.value(),
-			math::Coordinate{
-				enemy->position.coordinate.x * UNITS_PER_TILE,
-				enemy->position.coordinate.y * UNITS_PER_TILE },
-			to_protocol_direction(enemy->direction), enemy->kind,
-			enemy->flame, enemy->alive,
-			enemy->hurt_remaining > 0.0 });
+			enemy->get_id().value(), enemy->get_units(),
+			to_protocol_direction(enemy->get_direction()), enemy->get_kind(),
+			enemy->get_flame(), enemy->is_alive(),
+			enemy->get_hurt_remaining() > 0.0 });
 	}
 	return enemies;
 }

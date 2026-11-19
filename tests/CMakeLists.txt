@@ -51,6 +51,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp

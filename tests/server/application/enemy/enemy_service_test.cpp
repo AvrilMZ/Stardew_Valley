@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "common/config.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/world/map.h"
@@ -129,7 +130,7 @@ class EnemyFixture {
 	const Enemy *first_of(const EnemyKind kind)
 	{
 		for (const Enemy *enemy : service.all()) {
-			if (enemy->kind == kind) {
+			if (enemy->get_kind() == kind) {
 				return enemy;
 			}
 		}
@@ -158,11 +159,11 @@ TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *enemy = fixture.enemies().front();
-	EXPECT_EQ(enemy->kind, EnemyKind::Skeleton);
-	EXPECT_GE(enemy->position.coordinate.x, 3);
-	EXPECT_LT(enemy->position.coordinate.x, 8);
-	EXPECT_GE(enemy->position.coordinate.y, 4);
-	EXPECT_LT(enemy->position.coordinate.y, 10);
+	EXPECT_EQ(enemy->get_kind(), EnemyKind::Skeleton);
+	EXPECT_GE(enemy->get_position().coordinate.x, 3);
+	EXPECT_LT(enemy->get_position().coordinate.x, 8);
+	EXPECT_GE(enemy->get_position().coordinate.y, 4);
+	EXPECT_LT(enemy->get_position().coordinate.y, 10);
 }
 
 // Comprueba que los tiles marcados sólo para minerales no generen enemigos.
@@ -191,7 +192,7 @@ TEST(EnemyServiceTest, OrcsSpawnInGroups)
 	EXPECT_GE(fixture.service.count(), 3U);
 	EXPECT_LE(fixture.service.count(), 6U);
 	for (const Enemy *enemy : fixture.enemies()) {
-		EXPECT_EQ(enemy->kind, EnemyKind::Orc);
+		EXPECT_EQ(enemy->get_kind(), EnemyKind::Orc);
 	}
 }
 
@@ -211,10 +212,10 @@ TEST(EnemyServiceTest, VampiresSpawnAsLinkedPairs)
 	const Enemy *male = fixture.first_of(EnemyKind::VampireMale);
 	ASSERT_NE(female, nullptr);
 	ASSERT_NE(male, nullptr);
-	ASSERT_TRUE(female->partner_id.has_value());
-	ASSERT_TRUE(male->partner_id.has_value());
-	EXPECT_EQ(*female->partner_id, male->id);
-	EXPECT_EQ(*male->partner_id, female->id);
+	ASSERT_TRUE(female->get_partner_id().has_value());
+	ASSERT_TRUE(male->get_partner_id().has_value());
+	EXPECT_EQ(*female->get_partner_id(), male->get_id());
+	EXPECT_EQ(*male->get_partner_id(), female->get_id());
 }
 
 // Comprueba que sólo haya una calavera por cuarto aunque haya varias zonas.
@@ -230,15 +231,15 @@ TEST(EnemyServiceTest, SpawnsAtMostOneSkullPerRoom)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *skull = fixture.enemies().front();
-	EXPECT_EQ(skull->kind, EnemyKind::Skull);
-	EXPECT_NE(skull->flame, FlameType::None);
-	EXPECT_GT(skull->damage, 0);
+	EXPECT_EQ(skull->get_kind(), EnemyKind::Skull);
+	EXPECT_NE(skull->get_flame(), FlameType::None);
+	EXPECT_GT(skull->get_damage(), 0);
 
 	const AttackOutcome result =
-		fixture.service.damage_enemy(skull->id, 99999);
+		fixture.service.damage_enemy(skull->get_id(), 99999);
 	EXPECT_TRUE(result.hit);
 	EXPECT_FALSE(result.target_died);
-	EXPECT_TRUE(fixture.service.find(skull->id)->alive);
+	EXPECT_TRUE(fixture.service.find(skull->get_id())->is_alive());
 }
 
 // Comprueba que el perseguidor recorte primero el eje más lejano.
@@ -252,7 +253,7 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
-	const math::Coordinate start = enemy->position.coordinate;
+	const math::Coordinate start = enemy->get_position().coordinate;
 	fixture.player->set_position(domain::world::MapPosition{
 		CAVERN_ID, { start.x + 5, start.y + 2 } });
 
@@ -260,8 +261,42 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *moved = fixture.enemies().front();
-	EXPECT_EQ(moved->position.coordinate.x, start.x + 1);
-	EXPECT_EQ(moved->position.coordinate.y, start.y);
+	EXPECT_EQ(moved->get_position().coordinate.x, start.x + 1);
+	EXPECT_EQ(moved->get_position().coordinate.y, start.y);
+}
+
+// Comprueba que el enemigo avance en unidades y conserve el tile hasta
+// completar el paso, igual que el jugador.
+TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenStepCompletes)
+{
+	GameConfig config = make_config();
+	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
+	fixture.service.spawn_enemies();
+
+	const Enemy *enemy = fixture.enemies().front();
+	const math::Coordinate start = enemy->get_position().coordinate;
+	fixture.player->set_position(domain::world::MapPosition{
+		CAVERN_ID, { start.x + 5, start.y } });
+
+	fixture.service.update(std::chrono::duration<double>{ 0.5 });
+
+	const Enemy *halfway = fixture.enemies().front();
+	EXPECT_EQ(halfway->get_position().coordinate, start);
+	EXPECT_EQ(halfway->get_units().x,
+		  start.x * UNITS_PER_TILE + UNITS_PER_TILE / 2);
+	EXPECT_TRUE(halfway->get_movement().is_moving);
+
+	fixture.service.update(std::chrono::duration<double>{ 0.5 });
+
+	const Enemy *completed = fixture.enemies().front();
+	EXPECT_EQ(completed->get_position().coordinate,
+		  (math::Coordinate{ start.x + 1, start.y }));
+	EXPECT_EQ(completed->get_units().x,
+		  (start.x + 1) * UNITS_PER_TILE);
 }
 
 // Comprueba que sin un jugador cercano el movimiento sea aleatorio y no
@@ -280,7 +315,7 @@ TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *enemy = fixture.enemies().front();
-	EXPECT_TRUE(fixture.map()->in_bounds(enemy->position.coordinate));
+	EXPECT_TRUE(fixture.map()->in_bounds(enemy->get_position().coordinate));
 }
 
 // Comprueba que un esqueleto reviva pasado su tiempo configurado.
@@ -293,18 +328,18 @@ TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
-	const core::EnemyId id = enemy->id;
+	const core::EnemyId id = enemy->get_id();
 	const AttackOutcome death = fixture.service.damage_enemy(id, 999);
 	ASSERT_TRUE(death.target_died);
-	ASSERT_FALSE(fixture.service.find(id)->alive);
+	ASSERT_FALSE(fixture.service.find(id)->is_alive());
 
 	fixture.service.update(std::chrono::duration<double>{ 4.0 });
-	EXPECT_FALSE(fixture.service.find(id)->alive);
+	EXPECT_FALSE(fixture.service.find(id)->is_alive());
 
 	fixture.service.update(std::chrono::duration<double>{ 1.5 });
 	const Enemy *revived = fixture.service.find(id);
-	ASSERT_TRUE(revived->alive);
-	EXPECT_EQ(revived->health, revived->max_health);
+	ASSERT_TRUE(revived->is_alive());
+	EXPECT_EQ(revived->get_health(), revived->get_max_health());
 }
 
 // Comprueba que al morir un vampiro su pareja entre en frenesí.
@@ -323,18 +358,18 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 	const Enemy *male = fixture.first_of(EnemyKind::VampireMale);
 	ASSERT_NE(female, nullptr);
 	ASSERT_NE(male, nullptr);
-	const core::EnemyId male_id = male->id;
-	const std::int32_t base_damage = male->damage;
+	const core::EnemyId male_id = male->get_id();
+	const std::int32_t base_damage = male->get_damage();
 
 	const AttackOutcome result =
-		fixture.service.damage_enemy(female->id, 999);
+		fixture.service.damage_enemy(female->get_id(), 999);
 	ASSERT_TRUE(result.target_died);
 
 	const Enemy *frenzied = fixture.service.find(male_id);
 	ASSERT_NE(frenzied, nullptr);
-	EXPECT_TRUE(frenzied->alive);
-	EXPECT_TRUE(frenzied->frenzied);
-	EXPECT_EQ(frenzied->damage, base_damage * 3);
+	EXPECT_TRUE(frenzied->is_alive());
+	EXPECT_TRUE(frenzied->is_frenzied());
+	EXPECT_EQ(frenzied->get_damage(), base_damage * 3);
 }
 
 // Comprueba que un vampiro muerto reviva si cae sangre cerca.
@@ -349,20 +384,20 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
 	ASSERT_NE(female, nullptr);
-	const core::EnemyId female_id = female->id;
+	const core::EnemyId female_id = female->get_id();
 	const core::EnemyId male_id =
-		fixture.first_of(EnemyKind::VampireMale)->id;
+		fixture.first_of(EnemyKind::VampireMale)->get_id();
 
 	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
-	ASSERT_FALSE(fixture.service.find(female_id)->alive);
+	ASSERT_FALSE(fixture.service.find(female_id)->is_alive());
 
 	// La sangre de un jugador herido cerca alcanza a la vampira muerta.
-	fixture.player->set_position(female->position);
+	fixture.player->set_position(female->get_position());
 	fixture.service.notify_player_gravely_wounded(PLAYER_ID);
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
-	EXPECT_TRUE(fixture.service.find(female_id)->alive);
-	EXPECT_TRUE(fixture.service.find(male_id)->alive);
+	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
+	EXPECT_TRUE(fixture.service.find(male_id)->is_alive());
 }
 
 // Comprueba que la sangre de un jugador ya herido al morir el vampiro también
@@ -378,13 +413,13 @@ TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
 	ASSERT_NE(female, nullptr);
-	const core::EnemyId female_id = female->id;
+	const core::EnemyId female_id = female->get_id();
 
-	fixture.player->set_position(female->position);
+	fixture.player->set_position(female->get_position());
 	fixture.player->take_damage(90);
 
 	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
-	EXPECT_TRUE(fixture.service.find(female_id)->alive);
+	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
 }

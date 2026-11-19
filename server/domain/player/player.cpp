@@ -5,8 +5,6 @@
 
 #include <algorithm>
 
-#include "common/config.h"
-
 namespace domain::player
 {
 namespace
@@ -23,11 +21,9 @@ int clamp_to_max(const int value, const int max_value) noexcept
 Player::Player(const core::PlayerId id,
 	       const Customization::Character &character,
 	       world::MapPosition spawn, const Vitals vitals)
-	: id_(id)
+	: MovableEntity(spawn)
+	, id_(id)
 	, character_(character)
-	, pos_(spawn)
-	, units_(spawn.coordinate.x * UNITS_PER_TILE,
-		 spawn.coordinate.y * UNITS_PER_TILE)
 	, health_(std::max(vitals.health, 0))
 	, max_health_(std::max(vitals.max_health, 1))
 	, energy_(std::max(vitals.energy, 0))
@@ -52,32 +48,6 @@ std::string_view Player::get_name() const noexcept
 const Customization::Character &Player::get_character() const noexcept
 {
 	return character_;
-}
-
-world::MapPosition Player::get_position() const noexcept
-{
-	return pos_;
-}
-
-math::Coordinate Player::get_units() const noexcept
-{
-	return units_;
-}
-
-void Player::set_units(const math::Coordinate units) noexcept
-{
-	units_ = units;
-	// El tile cambia recién cuando el jugador llega por completo al
-	// siguiente, igual que cuando se movía de a un tile.
-	if (units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0) {
-		pos_.coordinate = math::Coordinate{ units.x / UNITS_PER_TILE,
-						    units.y / UNITS_PER_TILE };
-	}
-}
-
-const MovementState &Player::get_movement() const noexcept
-{
-	return movement_;
 }
 
 int Player::get_health() const noexcept
@@ -184,7 +154,7 @@ void Player::sleep() noexcept
 	energy_ = max_energy_;
 	unconscious_ = false;
 	sleeping_ = true;
-	movement_.is_moving = false;
+	set_moving(false);
 	set_stats_changed(true);
 }
 
@@ -199,14 +169,14 @@ void Player::wake_up(const bool rested) noexcept
 	}
 	unconscious_ = false;
 	sleeping_ = false;
-	movement_.is_moving = false;
+	set_moving(false);
 	set_stats_changed(true);
 }
 
 void Player::collapse() noexcept
 {
 	unconscious_ = true;
-	movement_.is_moving = false;
+	set_moving(false);
 }
 
 bool Player::is_low_energy() const noexcept
@@ -221,13 +191,6 @@ bool Player::is_low_health() const noexcept
 	       static_cast<long long>(max_health_) * LOW_HEALTH_PERCENT;
 }
 
-void Player::set_position(const world::MapPosition p)
-{
-	pos_ = p;
-	units_ = math::Coordinate{ p.coordinate.x * UNITS_PER_TILE,
-				   p.coordinate.y * UNITS_PER_TILE };
-}
-
 std::int32_t Player::get_gold() const noexcept
 {
 	return gold_;
@@ -237,16 +200,6 @@ void Player::set_gold(const std::int32_t gold) noexcept
 {
 	gold_ = gold;
 	set_stats_changed(true);
-}
-
-void Player::set_moving(const bool moving) noexcept
-{
-	movement_.is_moving = moving;
-}
-
-void Player::set_direction(const core::Direction d) noexcept
-{
-	movement_.direction = d;
 }
 
 inventory::Inventory &Player::get_inventory() noexcept

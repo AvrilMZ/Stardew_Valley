@@ -70,8 +70,8 @@ void VampireBehavior::link_group(std::vector<domain::enemy::Enemy> &group) const
 		return;
 	}
 
-	group[0].partner_id = group[1].id;
-	group[1].partner_id = group[0].id;
+	group[0].set_partner_id(group[1].get_id());
+	group[1].set_partner_id(group[0].get_id());
 }
 
 domain::enemy::DeathResolution
@@ -86,14 +86,14 @@ VampireBehavior::death_effect(std::mt19937 &rng) const
 
 void VampireBehavior::apply_frenzy(domain::enemy::Enemy &enemy) const noexcept
 {
-	if (enemy.kind == domain::enemy::EnemyKind::VampireFemale) {
-		enemy.speed_multiplier *= frenzy_.female_speed_multiplier;
+	if (enemy.get_kind() == domain::enemy::EnemyKind::VampireFemale) {
+		enemy.set_speed_multiplier(enemy.get_speed_multiplier() * frenzy_.female_speed_multiplier);
 		return;
 	}
 
-	enemy.damage = std::max<std::int32_t>(
+	enemy.set_damage(std::max<std::int32_t>(
 		1, static_cast<std::int32_t>(
-			   std::lround(static_cast<double>(enemy.damage) *
-				       frenzy_.male_damage_multiplier)));
+			   std::lround(static_cast<double>(enemy.get_damage()) *
+				       frenzy_.male_damage_multiplier))));
 }
 } // namespace application::enemy

@@ -32,10 +32,10 @@ void StatsEnemyBehavior::configure(domain::enemy::Enemy &enemy,
 				   std::mt19937 &rng) const
 {
 	(void)rng;
-	enemy.max_health = stats_.health;
-	enemy.health = stats_.health;
-	enemy.damage = stats_.damage;
-	enemy.speed_multiplier = stats_.speed_multiplier;
+	enemy.set_max_health(stats_.health);
+	enemy.set_health(stats_.health);
+	enemy.set_damage(stats_.damage);
+	enemy.set_speed_multiplier(stats_.speed_multiplier);
 }
 
 domain::enemy::DeathResolution

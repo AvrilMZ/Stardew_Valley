@@ -190,8 +190,8 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 
 	for (const domain::enemy::Enemy *enemy : enemies_.all()) {
 		if (enemy != nullptr &&
-		    enemy->position.map_id == map.get_id() &&
-		    enemy->position.coordinate == coordinate) {
+		    enemy->get_position().map_id == map.get_id() &&
+		    enemy->get_position().coordinate == coordinate) {
 			return true;
 		}
 	}

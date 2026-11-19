@@ -49,6 +49,7 @@ target_sources(sv_server
         domain/player/player.cpp
         domain/time/game_clock.cpp
         domain/world/map.cpp
+        domain/world/movement/movable_entity.cpp
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
         infrastructure/game/command_handlers/chat_handlers.cpp
@@ -121,7 +122,8 @@ target_sources(sv_server
         domain/item/item.h
         domain/market/vendor.h
         domain/mining/mineral_node.h
-        domain/player/movement_state.h
+        domain/world/movement/movable_entity.h
+        domain/world/movement/movement_state.h
         domain/player/player.h
         domain/time/game_clock.h
         domain/time/game_time.h

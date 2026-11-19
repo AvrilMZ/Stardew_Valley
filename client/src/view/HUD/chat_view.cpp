@@ -9,6 +9,7 @@
 using Layout::SCREEN_MARGIN_PX;
 using Layout::Chat::EMPTY_INPUT;
 using Layout::Chat::LINE_HEIGHT_PX;
+using Layout::Chat::MESSAGE_VISIBLE;
 using Layout::Chat::PADDING_PX;
 using Layout::Chat::WIDTH_PX;
 
@@ -91,11 +92,17 @@ void ChatView::draw_input(const std::string &text)
 
 void ChatView::draw(const ChatState &chat)
 {
-	if (!chat.messages().empty()) {
-		draw_history(chat.messages());
-	}
 	if (chat.is_open()) {
+		if (!chat.messages().empty()) {
+			draw_history(chat.messages());
+		}
 		draw_input(chat.current());
+		return;
+	}
+
+	std::deque<ChatMessage> recent = chat.recent_messages(MESSAGE_VISIBLE);
+	if (!recent.empty()) {
+		draw_history(recent);
 	}
 }
 

@@ -2,9 +2,11 @@
 #define __MAP_STATE_H__
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "common/map_sheet.h"
+#include "common/math/coordinate.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
@@ -61,6 +63,7 @@ class MapState {
 	void update_mineral_tiles(const std::vector<MineralTile> &new_tiles);
 
 	const std::vector<TilledTile> &get_tilled_tiles() const;
+	std::optional<TilledTile> tilled_at(const math::Coordinate &tile) const;
 	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);
 
 	const std::vector<EnemyState> &get_enemies() const;

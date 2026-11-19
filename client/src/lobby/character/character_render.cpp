@@ -40,7 +40,11 @@ QPixmap CharacterRender::render(const CharacterAppearance &appearance) const
 					 appearance.hair.width(),
 					 appearance.hair.height());
 	hair = options.colorizeHair(hair, appearance.hairColor);
-	painter.drawPixmap(0, 1, hair);
+	if (appearance.hair.x() < 128) {
+		painter.drawPixmap(0, 1, hair);
+	} else {
+		painter.drawPixmap(0, 0, hair);
+	}
 
 	if (appearance.hats.isValid()) {
 		QPixmap hats = options.getSprite(HATS, appearance.hats.x(),

@@ -4,6 +4,7 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <optional>
 
 #include "common/quality.h"
 #include "common/protocol/client/message/msg_chat_private.h"
@@ -49,6 +50,9 @@ inline constexpr std::size_t CATALOG_ARITY = 1;
 inline constexpr std::size_t TRADE_ARITY = 3;
 inline constexpr std::size_t CHEAT_ARITY = 1;
 inline constexpr std::size_t CHEAT_WITH_ARG_ARITY = 2;
+
+inline constexpr std::size_t SELL_OPTIONAL_ARGS = 1;
+inline constexpr std::size_t QUALITY_TOKEN = 3;
 
 inline constexpr std::size_t COMMAND_TOKEN = 0;
 inline constexpr std::size_t ITEM_TOKEN = 1;
@@ -138,6 +142,9 @@ Parser::Parser()
 		  { ChatCommands::CHEAT_ADVANCE_DAY,
 		    ChatCommands::CHEAT_ARITY },
 	  })
+	, OPTIONAL_ARGS({
+		  { ChatCommands::SELL, ChatCommands::SELL_OPTIONAL_ARGS },
+	  })
 {
 }
 
@@ -162,8 +169,25 @@ void Parser::validate_arity(const std::vector<std::string> &tokens) const
 					    tokens[COMMAND_TOKEN]);
 	}
 	if (tokens.size() != it->second) {
-		throw std::invalid_argument("Invalid number of arguments");
+		std::size_t max_tokens = it->second;
+		auto optional = OPTIONAL_ARGS.find(tokens[COMMAND_TOKEN]);
+		if (optional != OPTIONAL_ARGS.end()) {
+			max_tokens += optional->second;
+		}
+		if (tokens.size() < it->second || tokens.size() > max_tokens) {
+			throw std::invalid_argument(
+				"Invalid number of arguments");
+		}
 	}
+}
+
+Quality Parser::quality_of(const std::string &text) const
+{
+	std::optional<Quality> quality = QualityUtils::quality_from_name(text);
+	if (!quality.has_value()) {
+		throw std::invalid_argument("Invalid quality: " + text);
+	}
+	return quality.value();
 }
 
 uint16_t Parser::quantity_of(const std::string &text) const
@@ -198,9 +222,16 @@ Parser::parse_buy(const std::vector<std::string> &tokens) const
 std::shared_ptr<ClientMsg>
 Parser::parse_sell(const std::vector<std::string> &tokens) const
 {
+	using ChatCommands::QUALITY_TOKEN;
+
+	Quality quality = ChatCommands::SELL_QUALITY;
+	if (tokens.size() > QUALITY_TOKEN) {
+		quality = quality_of(tokens[QUALITY_TOKEN]);
+	}
+
 	return std::make_shared<Sell>(tokens[ITEM_TOKEN],
 				      quantity_of(tokens[QUANTITY_TOKEN]),
-				      ChatCommands::SELL_QUALITY);
+				      quality);
 }
 
 std::shared_ptr<ClientMsg>

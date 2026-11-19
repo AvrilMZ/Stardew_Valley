@@ -30,6 +30,11 @@ void PlayersState::update_characters(
 	}
 }
 
+const Customization::Character *PlayersState::get_local_character() const
+{
+	return get_character(local_id);
+}
+
 void PlayersState::update(uint16_t id, int x, int y, Direction dir, bool moving)
 {
 	auto it = players.try_emplace(id, x, y).first;

@@ -6,7 +6,6 @@
 namespace ChatText
 {
 inline const std::string SYSTEM_SENDER = "System";
-inline const std::string OWN_SENDER = "You";
 } // namespace ChatText
 
 ChatController::ChatController(
@@ -71,7 +70,7 @@ void ChatController::send()
 	const std::string &line = chat.current();
 	if (line != "") {
 		try {
-			chat.add_message(ChatText::OWN_SENDER, line);
+			chat.add_message(chat.get_own_name(), line);
 			command_queue.push(parser.parse(line));
 		} catch (const std::invalid_argument &e) {
 			chat.add_message(ChatText::SYSTEM_SENDER, e.what());

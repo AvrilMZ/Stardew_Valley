@@ -64,6 +64,10 @@ void SmessageHandler::handle_characters(const ServerMsg &msg)
 {
 	const auto &c_msg = static_cast<const Characters &>(msg);
 	world_state.players().update_characters(c_msg.get_characters());
+	const auto *own = world_state.players().get_local_character();
+	if (own) {
+		world_state.chat().set_own_name(own->name);
+	}
 }
 
 void SmessageHandler::handle_map_layout(const ServerMsg &msg)

@@ -59,28 +59,32 @@ void PlayerView::delete_missing(const PlayersState &players)
 	auto anim = anims.begin();
 	while (anim != anims.end()) {
 		bool still_connected = all.find(anim->first) != all.end();
-		if (still_connected)
+		if (still_connected) {
 			++anim;
-		else
+
+		} else {
 			anim = anims.erase(anim);
+		}
 	}
 }
 
 PlayerView::Anim &PlayerView::anim_of(uint16_t id, const Player &player)
 {
 	auto [entry, created] = anims.try_emplace(id);
-	// A player seen for the first time hasn't swung yet.
-	if (created)
+	if (created) {
 		entry->second.last_seq = player.get_action_seq();
+	}
 	return entry->second;
 }
 
 void PlayerView::update_walk(Anim &anim, const Player &player, uint64_t it)
 {
-	if (player.is_moving())
+	if (player.is_moving()) {
 		anim.walk.update(it);
-	else
+
+	} else {
 		anim.walk.reset();
+	}
 }
 
 void PlayerView::update_tool(Anim &anim, const Player &player,
@@ -105,7 +109,6 @@ void PlayerView::start_tool(Anim &anim, ToolAction action, Direction dir) const
 	if (!has_steps(action, dir))
 		return;
 
-	// The animation plays step indices: 0, 1, ..., n - 1.
 	std::vector<int> indices(steps_of(action, dir).size());
 	std::iota(indices.begin(), indices.end(), 0);
 
@@ -197,7 +200,6 @@ Drawable PlayerView::held_tool(ToolAction action, const Step &step,
 {
 	Sprite sprite = catalog.held_tool(ToolUse::SHEET.at(action), step.tool);
 
-	// Mirrored inside the body's width when facing left.
 	int offset_x = flip ? Farmer::FRAME_W - step.offset.x - step.tool.w :
 			      step.offset.x;
 	SDL2pp::Rect dst(body.x + offset_x * Tiles::SCALE,

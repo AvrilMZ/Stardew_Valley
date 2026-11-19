@@ -10,8 +10,7 @@
 #include "common/customization/appearance.h"
 #include "common/direction.h"
 
-// Sprite catalog for the clothes of the farmer. Facing left uses the right
-// frame: the view mirrors it, like the body.
+// Sprite catalog for the farmer's clothes.
 class ClothesCatalog {
     private:
 	using SheetCell = SpriteSizes::SheetCell;
@@ -31,17 +30,16 @@ class ClothesCatalog {
 
 	Sprite hair(Customization::Hair hair, Direction dir) const;
 	Sprite shirt(Customization::Shirt shirt, Direction dir) const;
-	// Pants follow the body: same cell of the farmer sheet.
 	Sprite pants(Customization::Pants pants, SheetCell cell) const;
 
-	// NONE means nothing is worn. Accessories aren't seen from behind.
 	bool has_hat(Customization::Hat hat) const;
 	Sprite hat(Customization::Hat hat, Direction dir) const;
 	bool has_accessory(Customization::Accessory accessory,
 			   Direction dir) const;
 	Sprite accessory(Customization::Accessory accessory,
 			 Direction dir) const;
-	// Grey accessories (beards) are drawn with the hair color.
+
+	// Hair accesories (beards) are drawn with the hair color.
 	bool takes_hair_color(Customization::Accessory accessory) const;
 
 	~ClothesCatalog() = default;

@@ -61,8 +61,7 @@ class FarmerCatalog {
 	Sprite body(int column, Direction dir) const;
 	Sprite arms(int column, Direction dir) const;
 
-	// Every layer of the farmer in pose `cell`, looking at `dir`, from back
-	// to front. Without a look (character not received yet), just the body.
+	// Every layer of the farmer in pose `cell`, looking at `dir`.
 	std::vector<FarmerLayer>
 	layers(SheetCell cell, Direction dir,
 	       const std::optional<Appearance> &look) const;

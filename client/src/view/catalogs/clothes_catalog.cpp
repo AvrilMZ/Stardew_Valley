@@ -9,7 +9,7 @@ namespace Clothes = ClothesSheets;
 
 namespace
 {
-// Row of the frame for each direction. Left uses the right frame.
+// Row of the frame for each direction.
 const std::map<Direction, int> HAIR_ROWS = { { DOWN, 0 },
 					     { RIGHT, 1 },
 					     { LEFT, 1 },
@@ -19,7 +19,7 @@ const std::map<Direction, int> FOUR_SIDED_ROWS = { { DOWN, 0 },
 						   { RIGHT, 1 },
 						   { LEFT, 1 },
 						   { UP, 3 } };
-// Accessories have no back frame.
+// Accessories
 const std::map<Direction, int> ACCESSORY_ROWS = { { DOWN, 0 },
 						  { RIGHT, 1 },
 						  { LEFT, 1 } };

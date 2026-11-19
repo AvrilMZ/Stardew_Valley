@@ -12,7 +12,7 @@ namespace infrastructure::game
 {
 
 void ChatHandlers::register_handlers(CommandHandler &handler,
-				     application::ports::IPlayerManager &players,
+				     application::player::PlayerManager &players,
 				     ClientsMonitor &clients_monitor)
 {
 	handler.register_handler(
@@ -34,7 +34,7 @@ void ChatHandlers::register_handlers(CommandHandler &handler,
 
 void ChatHandlers::handle_private_message(
 	const application::ClientRequest &request,
-	application::ports::IPlayerManager &players,
+	application::player::PlayerManager &players,
 	ClientsMonitor &clients_monitor)
 {
 	using Protocol::Server::Message::ChatUpdate;
@@ -69,7 +69,7 @@ void ChatHandlers::handle_private_message(
 
 void ChatHandlers::handle_public_message(
 	const application::ClientRequest &request,
-	application::ports::IPlayerManager &players,
+	application::player::PlayerManager &players,
 	ClientsMonitor &clients_monitor)
 {
 	using Protocol::Server::Message::ChatUpdate;

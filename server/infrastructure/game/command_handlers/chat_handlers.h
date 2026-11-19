@@ -4,7 +4,7 @@
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
-#include "server/application/ports/i_player_manager.h"
+#include "server/application/player/player_manager.h"
 
 namespace infrastructure::game
 {
@@ -15,7 +15,7 @@ class ChatHandlers final {
     public:
 	static void
 	register_handlers(CommandHandler &handler,
-			  application::ports::IPlayerManager &players,
+			  application::player::PlayerManager &players,
 			  ClientsMonitor &clients_monitor);
 
 	ChatHandlers(const ChatHandlers &) = delete;
@@ -24,12 +24,12 @@ class ChatHandlers final {
     private:
 	static void
 	handle_private_message(const application::ClientRequest &request,
-			       application::ports::IPlayerManager &players,
+			       application::player::PlayerManager &players,
 			       ClientsMonitor &clients_monitor);
 
 	static void
 	handle_public_message(const application::ClientRequest &request,
-			      application::ports::IPlayerManager &players,
+			      application::player::PlayerManager &players,
 			      ClientsMonitor &clients_monitor);
 };
 } // namespace infrastructure::game

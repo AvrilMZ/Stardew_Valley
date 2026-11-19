@@ -4,7 +4,6 @@
 
 #ifndef STARDEW_VALLEY_PLAYER_H
 #define STARDEW_VALLEY_PLAYER_H
-#include "movement_state.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -14,11 +13,11 @@
 #include "common/customization/character.h"
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_container.h"
-#include "server/domain/capabilities/i_locatable.h"
 #include "server/domain/capabilities/i_nameable.h"
 #include "server/domain/capabilities/i_damageable.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/world/map_position.h"
+#include "server/domain/world/movement/movable_entity.h"
 
 namespace domain::player
 {
@@ -29,7 +28,7 @@ struct Vitals {
 	int max_energy{ 100 };
 };
 
-class Player : public capabilities::ILocatable,
+class Player : public world::MovableEntity,
 	       public capabilities::INameable,
 	       public capabilities::IDamageable,
 	       public capabilities::IContainer {
@@ -58,33 +57,6 @@ class Player : public capabilities::ILocatable,
 	 */
 	[[nodiscard]] const Customization::Character &
 	get_character() const noexcept;
-
-	/**
-	 * @brief Obtiene la posición actual del jugador.
-	 *
-	 * @return Mapa y último tile al que llegó por completo (mientras camina
-	 * entre dos tiles, sigue siendo el de partida).
-	 */
-	[[nodiscard]] world::MapPosition get_position() const noexcept override;
-
-	/**
-	 * @brief Posición exacta del jugador en unidades del mundo
-	 * (UNITS_PER_TILE unidades por tile). Es la que cambia al caminar.
-	 */
-	[[nodiscard]] math::Coordinate get_units() const noexcept;
-
-	/**
-	 * @brief Mueve al jugador a una posición exacta en unidades del mundo,
-	 * dentro del mismo mapa. Actualiza también el tile en el que está.
-	 */
-	void set_units(math::Coordinate units) noexcept;
-
-	/**
-	 * @brief Consulta el estado de movimiento actual.
-	 *
-	 * @return Referencia constante al estado de movimiento.
-	 */
-	[[nodiscard]] const MovementState &get_movement() const noexcept;
 
 	/**
 	 * @brief Obtiene la vida actual del jugador.
@@ -223,28 +195,6 @@ class Player : public capabilities::ILocatable,
 	void set_gold(std::int32_t gold) noexcept;
 
 	/**
-	 * @brief Cambia la posición actual del jugador.
-	 *
-	 * @param p Nueva posición en el mundo, en tiles. El jugador queda
-	 * parado justo sobre ese tile.
-	 */
-	void set_position(world::MapPosition p) override;
-
-	/**
-	 * @brief Indica si el jugador está en movimiento.
-	 *
-	 * @param moving `true` para marcarlo en movimiento; `false` para detenerlo.
-	 */
-	void set_moving(bool moving) noexcept;
-
-	/**
-	 * @brief Establece la dirección de movimiento del jugador.
-	 *
-	 * @param d Nueva dirección.
-	 */
-	void set_direction(core::Direction d) noexcept;
-
-	/**
 	 * @brief Obtiene el inventario modificable del jugador.
 	 *
 	 * @return Referencia al inventario del jugador.
@@ -300,9 +250,6 @@ class Player : public capabilities::ILocatable,
     private:
 	const core::PlayerId id_;
 	const Customization::Character character_;
-	world::MapPosition pos_; // tiles
-	math::Coordinate units_; // pos exacta
-	MovementState movement_{};
 	int health_;
 	int max_health_;
 	int energy_;

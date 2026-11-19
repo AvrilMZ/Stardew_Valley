@@ -261,19 +261,14 @@ class EnemyService final {
 				       const domain::world::Map &map) const;
 
 	/**
-	 * @brief Actualiza la posición de un enemigo.
-	 *
-	 * Si encuentra un jugador activo dentro del radio de agresión,
-	 * intenta avanzar hacia él por uno de los ejes. En caso contrario,
-	 * elige una dirección cardinal aleatoria.
-	 *
-	 * El movimiento sólo se realiza si la posición resultante está
-	 * dentro de los límites del mapa.
+	 * @brief Avanza un enemigo una unidad del mundo.
 	 *
 	 * @param enemy Enemigo cuya posición se actualizará.
 	 * @param map Mapa en el que se encuentra.
+	 * @return `true` si el enemigo avanzó; `false` si quedó bloqueado.
 	 */
-	void move_enemy(Enemy &enemy, const domain::world::Map &map) const;
+	[[nodiscard]] bool move_enemy(Enemy &enemy,
+				      const domain::world::Map &map) const;
 
 	/**
 	 * @brief Busca el jugador activo más cercano a un enemigo.

@@ -188,7 +188,7 @@ class CombatFixture {
 	{
 		ASSERT_NE(first_enemy(), nullptr);
 		player->set_position(MapPosition{
-			CAVERN_ID, adjacent_to(first_enemy()->position.coordinate) });
+			CAVERN_ID, adjacent_to(first_enemy()->get_position().coordinate) });
 	}
 
 	GameConfig config;
@@ -219,13 +219,13 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 
 	const CombatResult result =
 		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->position.coordinate);
+					     enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.hit);
 	EXPECT_FALSE(result.target_died);
 	EXPECT_EQ(result.damage, 7);
-	EXPECT_EQ(fixture.enemies.find(enemy->id)->health, 23);
+	EXPECT_EQ(fixture.enemies.find(enemy->get_id())->get_health(), 23);
 }
 
 // Comprueba que sin una espada seleccionada no se ataque.
@@ -244,11 +244,11 @@ TEST(CombatServiceTest, RequiresSelectedSwordToAttack)
 
 	const CombatResult result =
 		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->position.coordinate);
+					     enemy->get_position().coordinate);
 
 	EXPECT_FALSE(result.handled);
 	EXPECT_FALSE(result.hit);
-	EXPECT_EQ(fixture.enemies.find(enemy->id)->health, 30);
+	EXPECT_EQ(fixture.enemies.find(enemy->get_id())->get_health(), 30);
 }
 
 // Comprueba que un enemigo fuera del alcance de la espada no reciba daño.
@@ -270,11 +270,11 @@ TEST(CombatServiceTest, PlayerAttackRespectsRadius)
 
 	const CombatResult result =
 		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->position.coordinate);
+					     enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_FALSE(result.hit);
-	EXPECT_EQ(fixture.enemies.find(enemy->id)->health, 30);
+	EXPECT_EQ(fixture.enemies.find(enemy->get_id())->get_health(), 30);
 }
 
 // Comprueba que matar a un enemigo entregue su recompensa de oro.
@@ -293,18 +293,18 @@ TEST(CombatServiceTest, KillingEnemyAwardsGold)
 
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
-	ASSERT_EQ(enemy->kind, EnemyKind::Orc);
+	ASSERT_EQ(enemy->get_kind(), EnemyKind::Orc);
 
 	const CombatResult result =
 		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->position.coordinate);
+					     enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.hit);
 	EXPECT_TRUE(result.target_died);
 	EXPECT_EQ(result.gold_reward, 25);
 	EXPECT_EQ(fixture.player->get_gold(), 25);
-	EXPECT_FALSE(fixture.enemies.find(enemy->id)->alive);
+	EXPECT_FALSE(fixture.enemies.find(enemy->get_id())->is_alive());
 }
 
 // Comprueba que los enemigos dañen al jugador según la configuración y que
@@ -401,7 +401,7 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
-	ASSERT_TRUE(fixture.enemies.damage_enemy(enemy->id, 999).target_died);
+	ASSERT_TRUE(fixture.enemies.damage_enemy(enemy->get_id(), 999).target_died);
 
 	const std::vector<EnemyAttackEvent> events =
 		fixture.combat.update(std::chrono::duration<double>{ 1.0 });

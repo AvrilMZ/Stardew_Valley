@@ -6,12 +6,12 @@
 #define STARDEW_VALLEY_MOVEMENT_STATE_H
 #include "server/core/types.h"
 
-namespace domain::player
+namespace domain::world
 {
 struct MovementState {
-	bool is_moving{false};
-	core::Direction direction{core::Direction::South};
+	bool is_moving{ false };
+	core::Direction direction{ core::Direction::South };
 };
-} // namespace domain::player
+} // namespace domain::world
 
 #endif //STARDEW_VALLEY_MOVEMENT_STATE_H

@@ -11,27 +11,26 @@ using domain::world::MovableEntity;
 TEST(MovableEntityTest, ConvertsTilePositionToUnits)
 {
 	MovableEntity entity{ MapPosition{ core::MapId{ 1 },
-					  math::Coordinate{ 3, 4 } } };
+					   math::Coordinate{ 3, 4 } } };
 
 	EXPECT_EQ(entity.get_position().map_id, core::MapId{ 1 });
 	EXPECT_EQ(entity.get_position().coordinate, (math::Coordinate{ 3, 4 }));
 	EXPECT_EQ(entity.get_units(),
-		  (math::Coordinate{ 3 * UNITS_PER_TILE,
-				     4 * UNITS_PER_TILE }));
+		  (math::Coordinate{ 3 * UNITS_PER_TILE, 4 * UNITS_PER_TILE }));
 }
 
-// El tile cambia únicamente al llegar por completo a un tile.
-TEST(MovableEntityTest, KeepsTileUntilTheStepIsComplete)
+// El tile cambia al pasar la mitad del siguiente.
+TEST(MovableEntityTest, ChangesTileWhenPassingHalfTile)
 {
 	MovableEntity entity{ MapPosition{ core::MapId{ 1 },
-					  math::Coordinate{ 2, 2 } } };
+					   math::Coordinate{ 2, 2 } } };
 
-	entity.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 8,
-					  2 * UNITS_PER_TILE });
+	entity.set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
 	EXPECT_EQ(entity.get_position().coordinate, (math::Coordinate{ 2, 2 }));
 
-	entity.set_units(math::Coordinate{ 3 * UNITS_PER_TILE,
-					  2 * UNITS_PER_TILE });
+	entity.set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 8, 2 * UNITS_PER_TILE });
 	EXPECT_EQ(entity.get_position().coordinate, (math::Coordinate{ 3, 2 }));
 }
 
@@ -54,16 +53,15 @@ TEST(MovableEntityTest, StoresMovementState)
 TEST(MovableEntityTest, ResetsUnitsWhenPositionChanges)
 {
 	MovableEntity entity{ MapPosition{ core::MapId{ 1 },
-					  math::Coordinate{ 2, 2 } } };
+					   math::Coordinate{ 2, 2 } } };
 	entity.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 5,
-					  2 * UNITS_PER_TILE + 7 });
+					   2 * UNITS_PER_TILE + 7 });
 
-	entity.set_position(MapPosition{ core::MapId{ 2 },
-					 math::Coordinate{ 6, 3 } });
+	entity.set_position(
+		MapPosition{ core::MapId{ 2 }, math::Coordinate{ 6, 3 } });
 
 	EXPECT_EQ(entity.get_position().map_id, core::MapId{ 2 });
 	EXPECT_EQ(entity.get_position().coordinate, (math::Coordinate{ 6, 3 }));
 	EXPECT_EQ(entity.get_units(),
-		  (math::Coordinate{ 6 * UNITS_PER_TILE,
-				     3 * UNITS_PER_TILE }));
+		  (math::Coordinate{ 6 * UNITS_PER_TILE, 3 * UNITS_PER_TILE }));
 }

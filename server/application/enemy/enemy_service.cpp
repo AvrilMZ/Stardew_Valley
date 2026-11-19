@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <string_view>
 #include <utility>
 
@@ -121,7 +122,8 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 				continue;
 			}
 
-			enemy.set_revive_remaining(enemy.get_revive_remaining() - seconds);
+			enemy.set_revive_remaining(
+				enemy.get_revive_remaining() - seconds);
 			if (enemy.get_revive_remaining() <= 0.0) {
 				enemy.revive();
 			}
@@ -137,7 +139,7 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 		double &accumulator = move_accumulators_[id];
 		// El acumulador trabaja en unidades para que el enemigo avance
-		// igual que el jugador y su tile cambie al completar el paso.
+		// igual que el jugador.
 		accumulator += seconds * UNITS_PER_TILE *
 			       ai_.move_speed_tiles_per_second *
 			       enemy.get_speed_multiplier();

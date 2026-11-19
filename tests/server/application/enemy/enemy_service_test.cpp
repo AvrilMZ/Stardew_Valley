@@ -130,6 +130,7 @@ class EnemyFixture {
 	const Enemy *first_of(const EnemyKind kind)
 	{
 		for (const Enemy *enemy : service.all()) {
+			// cppcheck-suppress useStlAlgorithm
 			if (enemy->get_kind() == kind) {
 				return enemy;
 			}
@@ -266,8 +267,8 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 }
 
 // Comprueba que el enemigo avance en unidades y conserve el tile hasta
-// completar el paso, igual que el jugador.
-TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenStepCompletes)
+// pasar la mitad del siguiente, igual que el jugador.
+TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenPassingHalfTile)
 {
 	GameConfig config = make_config();
 	config.enemies.emplace("skeleton", stats(10, 1, 100));
@@ -282,21 +283,20 @@ TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenStepCompletes)
 	fixture.player->set_position(domain::world::MapPosition{
 		CAVERN_ID, { start.x + 5, start.y } });
 
-	fixture.service.update(std::chrono::duration<double>{ 0.5 });
+	fixture.service.update(std::chrono::duration<double>{ 0.25 });
 
-	const Enemy *halfway = fixture.enemies().front();
-	EXPECT_EQ(halfway->get_position().coordinate, start);
-	EXPECT_EQ(halfway->get_units().x,
-		  start.x * UNITS_PER_TILE + UNITS_PER_TILE / 2);
-	EXPECT_TRUE(halfway->get_movement().is_moving);
+	const Enemy *quarter = fixture.enemies().front();
+	EXPECT_EQ(quarter->get_position().coordinate, start);
+	EXPECT_EQ(quarter->get_units().x,
+		  start.x * UNITS_PER_TILE + UNITS_PER_TILE / 4);
+	EXPECT_TRUE(quarter->get_movement().is_moving);
 
-	fixture.service.update(std::chrono::duration<double>{ 0.5 });
+	fixture.service.update(std::chrono::duration<double>{ 0.75 });
 
 	const Enemy *completed = fixture.enemies().front();
 	EXPECT_EQ(completed->get_position().coordinate,
 		  (math::Coordinate{ start.x + 1, start.y }));
-	EXPECT_EQ(completed->get_units().x,
-		  (start.x + 1) * UNITS_PER_TILE);
+	EXPECT_EQ(completed->get_units().x, (start.x + 1) * UNITS_PER_TILE);
 }
 
 // Comprueba que sin un jugador cercano el movimiento sea aleatorio y no

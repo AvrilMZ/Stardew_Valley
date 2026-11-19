@@ -19,6 +19,7 @@ target_sources(sv_client
         src/view/SDL/sprite_factory.cpp
         src/view/SDL/system_cursor.cpp
         src/view/catalogs/farmer_catalog.cpp
+        src/view/catalogs/clothes_catalog.cpp
         src/view/catalogs/item_catalog.cpp
         src/view/catalogs/hud_catalog.cpp
         src/view/catalogs/crop_catalog.cpp
@@ -92,6 +93,8 @@ target_sources(sv_client
         src/view/sprite_layout.h
         src/view/view_constants.h
         src/view/catalogs/farmer_catalog.h
+        src/view/catalogs/clothes_catalog.h
+        src/customization/clothes_sheets.h
         src/view/catalogs/item_catalog.h
         src/view/catalogs/hud_catalog.h
         src/view/catalogs/crop_catalog.h

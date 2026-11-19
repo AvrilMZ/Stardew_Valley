@@ -78,6 +78,17 @@ const std::vector<MapState::TilledTile> &MapState::get_tilled_tiles() const
 	return tilled_tiles;
 }
 
+std::optional<MapState::TilledTile>
+MapState::tilled_at(const math::Coordinate &tile) const
+{
+	for (const TilledTile &tilled : tilled_tiles) {
+		// cppcheck-suppress useStlAlgorithm
+		if (tilled.coordinate == tile)
+			return tilled;
+	}
+	return std::nullopt;
+}
+
 void MapState::update_tilled_tiles(const std::vector<TilledTile> &new_tiles)
 {
 	tilled_tiles = new_tiles;

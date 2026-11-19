@@ -25,6 +25,7 @@ ChatController::ChatController(
 		  { SDL_SCANCODE_BACKSPACE, [this]() { erase_last(); } },
 	  })
 {
+	SDL_StopTextInput();
 }
 
 bool ChatController::handle_closed(const SDL_Event &event)
@@ -76,7 +77,7 @@ void ChatController::send()
 			chat.add_message(ChatText::SYSTEM_SENDER, e.what());
 		}
 	}
-	close();
+	chat.clear_line();
 }
 
 void ChatController::erase_last()

@@ -8,6 +8,7 @@
 #include "view_constants.h"
 
 using Layout::World::SEARCH_MARGIN_TILES;
+using SpriteSizes::Crops::READY_STAGE;
 
 WorldView::WorldView(const WindowConfig &config)
 	: sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO)
@@ -17,7 +18,8 @@ WorldView::WorldView(const WindowConfig &config)
 	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
 	, texture_manager(renderer)
 	, sprite_factory(texture_manager)
-	, farmer_catalog(sprite_factory)
+	, clothes_catalog(sprite_factory)
+	, farmer_catalog(sprite_factory, clothes_catalog)
 	, item_catalog(sprite_factory)
 	, hud_catalog(sprite_factory)
 	, crop_catalog(sprite_factory)
@@ -101,6 +103,24 @@ void WorldView::place_hotbar(const WorldState &state)
 	hotbar_view.set_on_top(feet_on_screen > hotbar_view.bottom_y());
 }
 
+bool WorldView::is_harvestable(const MapState &map,
+			       const math::Coordinate &tile) const
+{
+	auto tilled = map.tilled_at(tile);
+	return tilled && !tilled->crop_id.empty() &&
+	       tilled->stage == READY_STAGE;
+}
+
+void WorldView::update_cursor(const WorldState &state)
+{
+	int x = 0;
+	int y = 0;
+	SDL_GetMouseState(&x, &y);
+
+	bool ready = is_harvestable(state.map(), tile_at(x, y));
+	cursor.set(ready ? CursorType::HARVEST : CursorType::DEFAULT);
+}
+
 void WorldView::render(const WorldState &state, uint64_t it)
 {
 	renderer.SetDrawColor(WorldStyle::BACKGROUND);
@@ -124,6 +144,7 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	status_view.draw(state.get_game_time(), state.get_stats());
 	vitals_view.draw(state.get_stats());
 	chat_view.draw(state.chat());
+	update_cursor(state);
 
 	renderer.Present();
 }

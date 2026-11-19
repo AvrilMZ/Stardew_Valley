@@ -10,6 +10,7 @@
 #include "SDL/texture_manager.h"
 #include "SDL/window_config.h"
 #include "SDL/sprite_factory.h"
+#include "catalogs/clothes_catalog.h"
 #include "catalogs/farmer_catalog.h"
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
@@ -40,6 +41,7 @@ class WorldView {
 
 	TextureManager texture_manager;
 	SpriteFactory sprite_factory;
+	ClothesCatalog clothes_catalog;
 	FarmerCatalog farmer_catalog;
 	ItemCatalog item_catalog;
 	HudCatalog hud_catalog;
@@ -63,6 +65,9 @@ class WorldView {
 	void update_screen_size();
 	void follow_local_player(const WorldState &state);
 	void place_hotbar(const WorldState &state);
+	bool is_harvestable(const MapState &map,
+			    const math::Coordinate &tile) const;
+	void update_cursor(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;

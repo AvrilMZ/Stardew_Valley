@@ -5,10 +5,21 @@
 #include <QRect>
 #include <QPoint>
 #include <vector>
+#include <map>
 #include <QString>
 #include "utils.h"
-#include "client/src/lobby/player_appearance.h"
+#include "common/customization/appearance.h"
 
+#define HAIR_WIDTH 16
+#define HAIR_HEIGHT 20
+#define SHIRT_WIDTH 8
+#define SHIRT_HEIGHT 8
+#define PANTS_WIDTH 16
+#define PANTS_HEIGHT 32
+#define HAT_WIDTH 20
+#define HAT_HEIGHT 20
+#define ACCESORIES_WIDTH 16
+#define ACCESORIES_HEIGHT 16
 
 class CharacterOptions {
 private:
@@ -19,7 +30,27 @@ private:
     /*
     * Crea la opción pasada por parámetro
     */
-    void createOption(CustomType type, FarmerBaseType typeFB, QRect source, QPoint destination);
+    void createOption(CustomType type, const QRect& rect, const QPoint& destination);
+
+    /*
+    * Carga las opciones del pelo
+    */
+    void loadhairOptions();
+
+    /*
+    * Carga las opciones de las remeras
+    */
+    void loadShirtOptions();
+
+    /*
+    * Carga los sombreros
+    */
+    void loadHatsOptions();
+
+    /*
+    * Carga las opciones de accesorios
+    */
+    void loadAccesories();
 
     /*
     * Carga la opción de una de las categorías
@@ -38,14 +69,14 @@ public:
     CharacterOptions();
 
     /*
-    * Obtengo la apariencia serializada para el cliente
-    */
-    Appearance toAppearance(const CharacterAppearance& appearance) const;
-
-    /*
     * Obtiene la apariencia del personaje
     */
-    CharacterAppearance getAppearance() const;
+    CharacterAppearance getCharacterAppearance() const;
+
+    /*
+    * Seteamos la apariencia
+    */
+    void setCustomization(const Customization::Appearance &appearance);
 
     /*
     * Obtiene la imagen del asset  
@@ -55,13 +86,13 @@ public:
     /*
     * Devuelve los sprites recortados
     */
-    std::vector<CroppedSprite> getSprites(CustomType type) const;
+    const std::vector<CroppedSprite> getSprites(CustomType type) const;
 
     /*
     * Obtiene el sprite dado por la imagen
     */
     QPixmap getSprite(CustomType type, int x, int y, int width, int height) const;
-    
+
     /*
     * Cambio el color del pelo
     */

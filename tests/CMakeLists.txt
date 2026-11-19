@@ -56,6 +56,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/network/clients_monitor.cpp
 )
 
 target_compile_definitions(sv_tests PRIVATE

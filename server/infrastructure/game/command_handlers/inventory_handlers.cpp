@@ -4,8 +4,12 @@
 
 #include "inventory_handlers.h"
 
+#include <memory>
+
 #include "common/protocol/client/message/msg_select_slot.h"
 #include "common/protocol/client/message/msg_move_item.h"
+#include "common/protocol/client/message/msg_tile_action.h"
+#include "common/protocol/server/message/msg_chat_update.h"
 #include "server/application/command/move_item_cmd.h"
 #include "server/application/command/select_slot_cmd.h"
 #include "server/application/command/use_item_cmd.h"
@@ -46,20 +50,57 @@ void InventoryHandlers::handle_move_item(
 }
 
 void InventoryHandlers::handle_use_item(
-	const application::ClientRequest &request,
+	const application::ClientRequest &request, net::ClientsMonitor &monitor,
 	application::inventory::InventoryService &inventory,
-	application::farming::FarmService *)
+	application::farming::FarmService *farm,
+	const application::mining::MiningService *mining,
+	application::enemy::CombatService *combat)
 {
-	application::command::UseItemCommand command{
-		request.player_id, inventory, {}, nullptr
-	};
+	const auto *use_item =
+		dynamic_cast<const Protocol::Client::Message::TileAction *>(
+			request.msg.get());
+
+	if (use_item == nullptr) {
+		return;
+	}
+
+	const math::Coordinate &clicked = use_item->get_coordinate();
+
+	if (combat != nullptr) {
+		const application::enemy::CombatResult result =
+			combat->player_attack(request.player_id, clicked);
+		if (result.handled) {
+			return;
+		}
+	}
+
+	if (mining != nullptr) {
+		const application::mining::MiningResult result =
+			mining->use_selected_tool(request.player_id, clicked);
+		if (result.handled) {
+			if (result.orc_herd) {
+				monitor.broadcast(std::make_shared<
+						  Protocol::Server::Message::
+							  ChatUpdate>(
+					"Cavern",
+					"A horde of orcs is approaching!"));
+			}
+			return;
+		}
+	}
+
+	application::command::UseItemCommand command{ request.player_id,
+						      inventory, clicked,
+						      farm };
 	command.execute();
 }
 
 void InventoryHandlers::register_handlers(
-	CommandHandler &handler,
+	CommandHandler &handler, net::ClientsMonitor &monitor,
 	application::inventory::InventoryService &inventory,
-	application::farming::FarmService *farm)
+	application::farming::FarmService *farm,
+	const application::mining::MiningService *mining,
+	application::enemy::CombatService *combat)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::SELECT_SLOT,
@@ -75,8 +116,10 @@ void InventoryHandlers::register_handlers(
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::USE_ITEM,
-		[&inventory, farm](const application::ClientRequest &request) {
-			handle_use_item(request, inventory, farm);
+		[&inventory, &monitor, farm, mining,
+		 combat](const application::ClientRequest &request) {
+			handle_use_item(request, monitor, inventory, farm,
+					mining, combat);
 		});
 }
 } // namespace infrastructure::game

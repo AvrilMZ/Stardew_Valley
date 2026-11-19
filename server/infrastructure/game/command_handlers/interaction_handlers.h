@@ -8,18 +8,16 @@
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
-#include "server/application/enemy/combat_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
-#include "server/application/mining/mining_service.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
 namespace infrastructure::game
 {
 /**
- * @brief Registra los mensajes relacionados con interacciones cliqueables
- * (cama, comerciantes, regalos de inventario).
+ * @brief Registra los mensajes de interacción con el mundo:
+ * cama, comerciantes, centro comunitario, cofres y cosecha.
  */
 class InteractionHandlers final {
     public:
@@ -30,9 +28,7 @@ class InteractionHandlers final {
 		application::market::MarketService &market,
 		net::ClientsMonitor &monitor,
 		application::farming::FarmService *farm = nullptr,
-		application::mining::MiningService *mining = nullptr,
 		application::dungeon::DungeonChestService *chests = nullptr,
-		application::enemy::CombatService *combat = nullptr,
 		application::community::CommunityCenterService *community =
 			nullptr);
 
@@ -43,9 +39,7 @@ class InteractionHandlers final {
 		application::market::MarketService &market,
 		net::ClientsMonitor &monitor,
 		const application::farming::FarmService *farm,
-		const application::mining::MiningService *mining,
 		application::dungeon::DungeonChestService *chests,
-		application::enemy::CombatService *combat,
 		const application::community::CommunityCenterService *community,
 		const application::ClientRequest &request);
 

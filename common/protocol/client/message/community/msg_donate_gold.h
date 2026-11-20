@@ -17,16 +17,16 @@ namespace Protocol::Client::Message
  */
 class DonateGold : public MessageBase {
     private:
-	const uint32_t amount;
+	const int32_t amount;
 
     public:
-	explicit DonateGold(uint32_t amount);
+	explicit DonateGold(int32_t amount);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<DonateGold> deserialize(Socket &skt);
 
-	uint32_t get_amount() const;
+	int32_t get_amount() const;
 };
 
 } // namespace Protocol::Client::Message

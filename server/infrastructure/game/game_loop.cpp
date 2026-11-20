@@ -24,13 +24,14 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
+#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
-#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
@@ -132,6 +133,8 @@ GameLoop::GameLoop(
 					  day_service_, world_,
 					  community_center_service_);
 	ChatHandlers::register_handlers(command_handler_, players_, monitor);
+	CommunityCenterHandlers::register_handlers(
+		command_handler_, monitor, players_, community_center_service_);
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
@@ -261,8 +264,9 @@ void GameLoop::observe_community_rooms()
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->is_alive() &&
-			    // cppcheck-suppress useStlAlgorithm
-			    enemy->get_kind() == domain::enemy::EnemyKind::Skull) {
+			    enemy->get_kind() ==
+				    // cppcheck-suppress useStlAlgorithm
+				    domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
 			}
@@ -457,9 +461,9 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
 			enemy->get_id().value(), enemy->get_units(),
-			to_protocol_direction(enemy->get_direction()), enemy->get_kind(),
-			enemy->get_flame(), enemy->is_alive(),
-			enemy->get_hurt_remaining() > 0.0 });
+			to_protocol_direction(enemy->get_direction()),
+			enemy->get_kind(), enemy->get_flame(),
+			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
 	}
 	return enemies;
 }

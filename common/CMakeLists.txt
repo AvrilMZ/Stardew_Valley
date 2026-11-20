@@ -16,6 +16,9 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_resume_match.cpp
         protocol/client/message/cheats/msg_cheat_amount.cpp
         protocol/client/message/cheats/msg_cheat_complete_bundle.cpp
+        protocol/client/message/community/msg_donate_item.cpp
+        protocol/client/message/community/msg_donate_gold.cpp
+        protocol/client/message/community/msg_claim_set.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
@@ -66,6 +69,11 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_resume_match.h
         protocol/client/message/lobby/msg_list_matches.h
         protocol/server/message/lobby/msg_login_result.h
+        protocol/client/message/cheats/msg_cheat_amount.h
+        protocol/client/message/cheats/msg_cheat_complete_bundle.h
+        protocol/client/message/community/msg_donate_item.h
+        protocol/client/message/community/msg_donate_gold.h
+        protocol/client/message/community/msg_claim_set.h
         protocol/server/message/message.h
         protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h

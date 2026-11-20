@@ -229,9 +229,18 @@ Quality Parser::quality_of(const std::string &text) const
 
 uint16_t Parser::quantity_of(const std::string &text) const
 {
-	std::size_t read = 0;
-	int quantity = std::stoi(text, &read);
-	if (read != text.size() || quantity <= 0) {
+	std::istringstream ss(text);
+	// Se lee en un tipo más grande que uint16 para poder detectar si el
+	// número se pasa del máximo antes de convertirlo.
+	int32_t quantity = 0;
+
+	// Es inválido si:
+	// - no se pudo leer un número (por no ser número o ser muy grande),
+	// - quedó texto después del número (ej: 12texto),
+	// - es cero o negativo,
+	// - es más grande que lo que entra en el mensaje (que usa uint16_t).
+	if (!(ss >> quantity) || !ss.eof() || quantity <= 0 ||
+	    quantity > UINT16_MAX) {
 		throw std::invalid_argument("Invalid amount: " + text);
 	}
 	return static_cast<uint16_t>(quantity);

@@ -151,7 +151,7 @@ void CommunityCenterHandlers::handle_claim_set(
 		text.str("");
 		const auto *player = players.find(request.player_id);
 		if (player) {
-			text << player->get_name() << "c laimed the "
+			text << player->get_name() << " claimed the "
 			     << claim->get_set_id() << "reward!";
 		} else {
 			text << "The " << claim->get_set_id()

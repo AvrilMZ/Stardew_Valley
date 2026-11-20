@@ -8,11 +8,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
 
+#include "common/quality.h"
 #include "server/application/community/i_market_bonus_receiver.h"
 #include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/item/item_registry.h"
@@ -37,6 +39,7 @@ enum class CommunityActionStatus : std::uint8_t {
 	RequirementComplete,
 	NotEnoughItems,
 	NotEnoughGold,
+	QualityTooLow,
 	SetNotComplete,
 };
 
@@ -63,24 +66,25 @@ struct CommunityActionResult {
  * También observa las muertes de enemigos y las salas de caverna para
  * completar los requisitos de combate.
  */
-class CommunityCenterService final
-	: public enemy::ICombatEventListener {
+class CommunityCenterService final : public enemy::ICombatEventListener {
     public:
 	CommunityCenterService(
-		player::PlayerManager &players,
-		const item::ItemRegistry &items,
+		player::PlayerManager &players, const item::ItemRegistry &items,
 		std::vector<domain::community::CommunitySet> sets,
 		const domain::config::GameConfig *config = nullptr);
 
 	/**
 	 * @brief Deposita unidades de un item en un requisito de tipo item.
 	 *
+	 * Sólo deposita ítems de la calidad indicada.
+	 *
 	 * Si el inventario tiene menos unidades que las pedidas, deposita las
 	 * disponibles.
 	 */
 	[[nodiscard]] CommunityActionResult
-	deposit_item(core::PlayerId player_id, std::string_view set_id,
-		     std::size_t requirement_index, std::uint16_t quantity);
+	deposit_item(core::PlayerId player_id, const std::string_view &set_id,
+		     std::size_t requirement_index, std::uint16_t quantity,
+		     Quality quality);
 
 	/**
 	 * @brief Deposita oro en un requisito de tipo donación.
@@ -88,8 +92,34 @@ class CommunityCenterService final
 	 * Si el jugador no tiene el total del oro pedido, se dona lo disponible.
 	 */
 	[[nodiscard]] CommunityActionResult
-	deposit_gold(core::PlayerId player_id, std::string_view set_id,
+	deposit_gold(core::PlayerId player_id, const std::string_view &set_id,
 		     std::size_t requirement_index, std::int32_t amount);
+
+	/**
+	 * @brief Dona oro al requisito de donación de oro, sin indicar el set.
+	 *
+	 * Busca el requisito de tipo donación y deposita en él. Si el jugador no
+	 * tiene el total pedido, se dona lo disponible.
+	 *
+	 * @return UnknownRequirement si ningún set pide oro; si no, el resultado
+	 * del depósito.
+	 */
+	[[nodiscard]] CommunityActionResult
+	donate_gold(core::PlayerId player_id, std::int32_t amount);
+
+	/**
+	 * @brief Dona unidades de un item, sin indicar el set ni el requisito.
+	 *
+	 * Busca el requisito que pide item_id y deposita sólo unidades de la
+	 * calidad indicada. Si el inventario tiene menos, dona las disponibles.
+	 *
+	 * @return UnknownRequirement si ningún set pide el item, QualityTooLow
+	 * si la calidad no alcanza el mínimo del requisito; si no, el resultado
+	 * del depósito.
+	 */
+	[[nodiscard]] CommunityActionResult
+	donate_item(core::PlayerId player_id, const core::ItemId &item_id,
+		    std::uint16_t quantity, Quality quality);
 
 	/**
 	 * @brief Verifica un set completo y entrega su recompensa a todos.
@@ -98,12 +128,13 @@ class CommunityCenterService final
 	 * último set pendiente.
 	 */
 	[[nodiscard]] CommunityActionResult
-	verify(core::PlayerId player_id, std::string_view set_id);
+	verify(core::PlayerId player_id, const std::string_view &set_id);
 
 	/**
 	 * @brief Registra una muerte de enemigo para los requisitos de combate.
 	 */
-	void on_enemy_killed(const domain::community::EnemyDefeat &event) override;
+	void
+	on_enemy_killed(const domain::community::EnemyDefeat &event) override;
 
 	/**
 	 * @brief Registra daño de enemigo recibido por un jugador.
@@ -152,7 +183,7 @@ class CommunityCenterService final
 	 *
 	 * Pensado para cheats de servidor.
 	 */
-	void force_complete(std::string_view set_id);
+	void force_complete(const std::string_view &set_id);
 
 	/**
 	 * @brief Fuerza la completitud de todos los sets.
@@ -170,8 +201,7 @@ class CommunityCenterService final
 	/**
 	 * @brief Conecta el servicio con el mercado para los bonus diarios.
 	 */
-	void
-	set_market_bonus_receiver(IMarketBonusReceiver *receiver) noexcept;
+	void set_market_bonus_receiver(IMarketBonusReceiver *receiver) noexcept;
 
 	/**
 	 * @brief Registra una acción a ejecutar al completarse la partida.
@@ -179,25 +209,35 @@ class CommunityCenterService final
 	void set_completion_handler(std::function<void()> handler);
 
 	CommunityCenterService(const CommunityCenterService &) = delete;
-	CommunityCenterService &operator=(const CommunityCenterService &) = delete;
+	CommunityCenterService &
+	operator=(const CommunityCenterService &) = delete;
 
     private:
+	/**
+	 * @brief Ubicación de un requisito: el set al que pertenece y su
+	 * posición dentro de ese set.
+	 */
+	struct RequirementLocation {
+		std::string set_id;
+		std::size_t index{ 0 };
+	};
+
 	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::community::CommunityCenter center_;
 	IMarketBonusReceiver *market_bonus_{ nullptr };
-	std::unordered_map<std::string,
-			   domain::config::GameConfig::AnimalStats>
+	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
 	domain::config::PriceTable animal_prices_;
 	std::function<void()> completion_handler_;
 
 	/**
-	 * @brief Cuenta los items del jugador que cumplen calidad y tipo.
+	 * @brief Cuenta los items del jugador que cumplen calidad indicada y tipo.
 	 */
 	[[nodiscard]] std::uint16_t
 	count_items(const domain::player::Player &player,
-		    const domain::community::Requirement &requirement) const;
+		    const domain::community::Requirement &requirement,
+		    Quality quality) const;
 
 	/**
 	 * @brief Descuenta hasta `quantity` items válidos del inventario.
@@ -207,7 +247,7 @@ class CommunityCenterService final
 	[[nodiscard]] std::uint16_t
 	remove_items(domain::player::Player &player,
 		     const domain::community::Requirement &requirement,
-		     std::uint16_t quantity) const;
+		     std::uint16_t quantity, Quality quality) const;
 
 	/**
 	 * @brief Aplica una recompensa a todos los jugadores.
@@ -237,8 +277,9 @@ class CommunityCenterService final
 	/**
 	 * @brief Aumenta vida y energía máximas según los porcentajes.
 	 */
-	static void grant_stats(domain::player::Player &player,
-				const domain::community::Reward &reward) noexcept;
+	static void
+	grant_stats(domain::player::Player &player,
+		    const domain::community::Reward &reward) noexcept;
 
 	/**
 	 * @brief Calcula el oro que compensa un animal que no pudo entregarse.
@@ -252,6 +293,17 @@ class CommunityCenterService final
 	 * @brief Ejecuta el callback de partida completada, si está conectado.
 	 */
 	void notify_completion() const;
+
+	/**
+	 * @brief Busca el requisito del tipo pedido, recorriendo los sets en orden.
+	 *
+	 * Para los de tipo item también compara item_id.
+	 *
+	 * @return Ubicación del requisito o std::nullopt si ningún set lo pide.
+	 */
+	[[nodiscard]] std::optional<RequirementLocation>
+	find_requirement(domain::community::RequirementKind kind,
+			 const core::ItemId &item_id = {}) const;
 };
 } // namespace application::community
 

@@ -113,9 +113,9 @@ void CommunityCenterHandlers::handle_donate_item(
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
 		text << "You donated " << result.amount << " "
-		     << donate->get_item_id() << " with quality "
+		     << donate->get_item_id() << " with "
 		     << QualityUtils::quality_name(donate->get_quality())
-		     << ".";
+		     << " quality.";
 		if (result.set_completed) {
 			text << "\nA set is complete! Use /claim to get the reward.";
 		}

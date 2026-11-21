@@ -7,6 +7,7 @@
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "server/domain/player/player.h"
+#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 
 const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
 const float CLICK_RADIUS = 2.0f; // TODO: mover constante al toml
@@ -186,6 +187,9 @@ bool InteractionHandlers::try_use_community_center(
 					Protocol::Server::Message::ChatUpdate>(
 					"Community Center",
 					community.status_text()));
+			monitor.send_to(player_id,
+					CommunityCenterHandlers::status_message(
+						community));
 		}
 		return true;
 	}

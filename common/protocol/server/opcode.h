@@ -20,6 +20,8 @@ enum class Opcode : uint8_t {
 	MULTIPLAYER_CODE = 0x08,
 	CHAT = 0x09,
 	CHARACTERS = 0x0A,
+	COMMUNITY_STATUS = 0x0B,
+	GAME_COMPLETED = 0x10,
 	// ...
 };
 

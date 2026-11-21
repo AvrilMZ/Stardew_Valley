@@ -61,9 +61,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	TomlGameDataLoader loader;
 	const auto data = loader.load(SV_TEST_GAME_DATA_FILE);
 
-	const auto find_item = [&data](const std::string_view id)
+	const auto find_item = [&data](const std::string_view &id)
 		-> const domain::item::Item * {
 		for (const auto &item : data.items) {
+			// cppcheck-suppress useStlAlgorithm
 			if (item.id.value() == id) {
 				return &item;
 			}
@@ -71,9 +72,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 		return nullptr;
 	};
 
-	const auto find_crop = [&data](const std::string_view id)
+	const auto find_crop = [&data](const std::string_view &id)
 		-> const domain::config::Crop * {
 		for (const auto &crop : data.crops) {
+			// cppcheck-suppress useStlAlgorithm
 			if (crop.id == id) {
 				return &crop;
 			}
@@ -81,9 +83,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 		return nullptr;
 	};
 
-	const auto find_animal = [&data](const std::string_view id)
+	const auto find_animal = [&data](const std::string_view &id)
 		-> const domain::config::Animal * {
 		for (const auto &animal : data.animals) {
+			// cppcheck-suppress useStlAlgorithm
 			if (animal.id == id) {
 				return &animal;
 			}
@@ -91,9 +94,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 		return nullptr;
 	};
 
-	const auto find_vendor = [&data](const std::string_view id)
+	const auto find_vendor = [&data](const std::string_view &id)
 		-> const domain::market::Vendor * {
 		for (const auto &vendor : data.vendors) {
+			// cppcheck-suppress useStlAlgorithm
 			if (vendor.id == id) {
 				return &vendor;
 			}
@@ -101,9 +105,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 		return nullptr;
 	};
 
-	const auto find_set = [&data](const std::string_view id)
+	const auto find_set = [&data](const std::string_view &id)
 		-> const domain::community::CommunitySet * {
 		for (const auto &set : data.community_sets) {
+			// cppcheck-suppress useStlAlgorithm
 			if (set.id == id) {
 				return &set;
 			}
@@ -124,7 +129,8 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(data.starting_items[3].value(), "sword");
 	for (std::size_t index = 4; index < data.starting_items.size();
 	     ++index) {
-		EXPECT_EQ(data.starting_items[index].value(), "strawberry_seed");
+		EXPECT_EQ(data.starting_items[index].value(),
+			  "strawberry_seed");
 	}
 
 	const auto *hoe = find_item("hoe");
@@ -234,7 +240,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	for (const auto &requirement : crops_set->requirements) {
 		EXPECT_EQ(requirement.kind, RequirementKind::Item);
 		EXPECT_EQ(requirement.quantity, 3);
-		EXPECT_EQ(requirement.min_quality, Quality::EXCELLENT);
+		EXPECT_EQ(requirement.min_quality, Quality::AMAZING);
 	}
 	EXPECT_EQ(crops_set->requirements[0].item_id.value(), "strawberry");
 	EXPECT_EQ(crops_set->requirements[3].item_id.value(), "pumpkin");
@@ -289,8 +295,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *money_set = find_set("money_set");
 	ASSERT_NE(money_set, nullptr);
 	ASSERT_EQ(money_set->requirements.size(), 1U);
-	EXPECT_EQ(money_set->requirements[0].kind,
-		  RequirementKind::DonateGold);
+	EXPECT_EQ(money_set->requirements[0].kind, RequirementKind::DonateGold);
 	EXPECT_EQ(money_set->requirements[0].amount, 10000);
 	EXPECT_EQ(money_set->reward.kind, RewardKind::MarketBonus);
 	EXPECT_DOUBLE_EQ(money_set->reward.next_day_discount, 0.50);

@@ -39,6 +39,15 @@ class Parser {
 	parse_gold(const std::vector<std::string> &tokens) const;
 
 	std::shared_ptr<ClientMsg>
+	parse_donate_gold(const std::vector<std::string> &tokens) const;
+
+	std::shared_ptr<ClientMsg>
+	parse_donate_item(const std::vector<std::string> &tokens) const;
+
+	std::shared_ptr<ClientMsg>
+	parse_claim_set(const std::vector<std::string> &tokens) const;
+
+	std::shared_ptr<ClientMsg>
 	parse_bundle(const std::vector<std::string> &tokens) const;
 
 	std::shared_ptr<ClientMsg> parse_private(const std::string &line) const;

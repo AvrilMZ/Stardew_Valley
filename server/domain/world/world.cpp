@@ -418,7 +418,7 @@ void World::update(const std::chrono::duration<double> dt)
 			current_player->set_units(next);
 			accumulator -= 1.0;
 
-			// El tile cambia recién al completar el paso. Sólo en ese
+			// El tile cambia al pasar la mitad del siguiente. Sólo en ese
 			// momento se comprueba si el jugador entró a un portal.
 			const MapPosition position =
 				current_player->get_position();

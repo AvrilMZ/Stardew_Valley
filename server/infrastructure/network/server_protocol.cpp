@@ -28,6 +28,9 @@
 #include "common/protocol/client/message/cheats/msg_cheat.h"
 #include "common/protocol/client/message/cheats/msg_cheat_amount.h"
 #include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
+#include "common/protocol/client/message/community/msg_claim_set.h"
+#include "common/protocol/client/message/community/msg_donate_gold.h"
+#include "common/protocol/client/message/community/msg_donate_item.h"
 
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
@@ -41,6 +44,9 @@ using Protocol::Client::Message::TileAction;
 using Protocol::Client::Message::Buy;
 using Protocol::Client::Message::Sell;
 using Protocol::Client::Message::Stock;
+using Protocol::Client::Message::ClaimSet;
+using Protocol::Client::Message::DonateGold;
+using Protocol::Client::Message::DonateItem;
 using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
@@ -85,6 +91,10 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::BUY, Buy::deserialize },
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
+		  // Community center
+		  { ClientOpcode::CLAIM_SET, ClaimSet::deserialize },
+		  { ClientOpcode::DONATE_GOLD, DonateGold::deserialize },
+		  { ClientOpcode::DONATE_ITEM, DonateItem::deserialize },
 		  // Cheats with quantity
 		  { ClientOpcode::CHEAT_GOLD,
 		    [](Socket &skt) {

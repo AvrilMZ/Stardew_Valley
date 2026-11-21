@@ -13,9 +13,9 @@ namespace domain::world
  * @brief Entidad que ocupa una posición en el mapa y puede desplazarse.
  *
  * Guarda la posición en tiles y la posición exacta en unidades del mundo.
- * El tile (`position.coordinate`) cambia únicamente cuando la entidad llega
- * por completo a él; mientras camina entre dos tiles, conserva el tile de
- * partida.
+ * El tile (`position.coordinate`) es el que la entidad ocupa en su mayor
+ * parte: cambia al pasar la mitad del siguiente, y no queda desactualizado
+ * si la entidad se detiene entre dos tiles.
  *
  * No decide colisiones ni velocidades: cada servicio actualiza el
  * movimiento según el contexto de su mapa.
@@ -32,7 +32,7 @@ class MovableEntity : public capabilities::ILocatable {
 	MovableEntity &operator=(MovableEntity &&) noexcept = default;
 
 	/**
-	 * @brief Obtiene el mapa y el último tile alcanzado por completo.
+	 * @brief Obtiene el mapa y el tile que la entidad ocupa en su mayor parte.
 	 */
 	[[nodiscard]] MapPosition get_position() const noexcept override;
 

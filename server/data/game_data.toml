@@ -358,25 +358,25 @@ name = "Crops Set"
 kind = "item"
 itemId = "strawberry"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "green_onion"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "potato"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "pumpkin"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [community_sets.reward]
 kind = "seeds"

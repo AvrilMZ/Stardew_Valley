@@ -12,6 +12,8 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -23,6 +25,7 @@
 #include "common/protocol/server/message/lobby/msg_login_result.h"
 
 using Protocol::Server::Message::Welcome;
+using Protocol::Server::Message::GameCompleted;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
@@ -30,6 +33,7 @@ using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
+using Protocol::Server::Message::CommunityStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
 using Protocol::Server::Message::Lobby::LoginResult;
@@ -43,8 +47,9 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    JoinMatchResult::deserialize },
 		  { ServOpcode::LIST_MATCHES, ListMatches::deserialize },
 		  // Game
-		  { ServOpcode::MAP, MapLayout::deserialize },
 		  { ServOpcode::WELCOME, Welcome::deserialize },
+		  { ServOpcode::GAME_COMPLETED, GameCompleted::deserialize },
+		  { ServOpcode::MAP, MapLayout::deserialize },
 		  { ServOpcode::WORLD_SNAPSHOT, WorldSnapshot::deserialize },
 		  { ServOpcode::PLAYER_INVENTORY,
 		    PlayerInventory::deserialize },
@@ -53,6 +58,8 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::MULTIPLAYER_CODE,
 		    MultiplayerCode::deserialize },
 		  { ServOpcode::CHARACTERS, Characters::deserialize },
+		  { ServOpcode::COMMUNITY_STATUS,
+		    CommunityStatus::deserialize },
 		  // ...
 	  })
 {

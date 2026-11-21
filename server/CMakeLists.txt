@@ -56,13 +56,14 @@ target_sources(sv_server
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
         infrastructure/game/command_handlers/chat_handlers.cpp
+        infrastructure/game/command_handlers/cheats_handlers.cpp
+        infrastructure/game/command_handlers/community_center_handlers.cpp
         infrastructure/game/command_handlers/day_handlers.cpp
         infrastructure/game/command_handlers/interaction_handlers.cpp
         infrastructure/game/command_handlers/inventory_handlers.cpp
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
-        infrastructure/game/command_handlers/cheats_handlers.cpp
         infrastructure/game/game_loop.cpp
         infrastructure/game/match.cpp
         infrastructure/game/matches_monitor.cpp
@@ -151,13 +152,14 @@ target_sources(sv_server
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h
+        infrastructure/game/command_handlers/cheats_handlers.h
+        infrastructure/game/command_handlers/community_center_handlers.h
         infrastructure/game/command_handlers/day_handlers.h
         infrastructure/game/command_handlers/interaction_handlers.h
         infrastructure/game/command_handlers/inventory_handlers.h
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h
-        infrastructure/game/command_handlers/cheats_handlers.h
         infrastructure/game/game_loop.h
         infrastructure/game/match_handle.h
         infrastructure/game/match_info.h

@@ -27,6 +27,10 @@ enum class Opcode : uint8_t {
 	BUY = 0x0F,
 	SELL = 0x10,
 	STOCK = 0x11,
+	// Community Center
+	DONATE_ITEM = 0x20,
+	DONATE_GOLD = 0x21,
+	CLAIM_SET = 0x22,
 	// Cheats
 	CHEAT_HEALTH = 0x50,
 	CHEAT_ENERGY = 0x51,

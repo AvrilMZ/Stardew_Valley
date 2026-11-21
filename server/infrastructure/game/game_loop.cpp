@@ -25,13 +25,14 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
+#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
-#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
@@ -135,17 +136,13 @@ GameLoop::GameLoop(
 					  day_service_, world_,
 					  community_center_service_);
 	ChatHandlers::register_handlers(command_handler_, players_, monitor);
+	CommunityCenterHandlers::register_handlers(
+		command_handler_, monitor, players_, community_center_service_);
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
 	community_center_service_.set_animal_service(&animal_service_);
 	market_service_.set_animal_service(&animal_service_);
-	community_center_service_.set_completion_handler([this]() {
-		this->monitor.broadcast(std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-			"Community Center",
-			"You completed all the Community Center bundles!"));
-	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);

@@ -11,6 +11,8 @@
 
 #include "common/quality.h"
 #include "server/core/types.h"
+#include "common/community_kill_condition.h"
+#include "common/community_requirement_kind.h"
 
 namespace domain::community
 {
@@ -20,23 +22,9 @@ namespace domain::community
  * El tipo determina qué acción puede hacer avanzar el requisito y qué campo
  * de `Requirement` lleva el objetivo (`quantity` o `amount`).
  */
-enum class RequirementKind : std::uint8_t {
-	Item,
-	DonateGold,
-	KillEnemy,
-	SurviveEnemy,
-};
+using RequirementKind = ::CommunityRequirementKind;
 
-/**
- * @brief Condición extra que acota cómo se cumple un requisito de combate.
- */
-enum class KillCondition : std::uint8_t {
-	None,
-	ConsecutiveRooms, // Esqueletos
-	SamePair, // Vampiros
-	SameGroup, // Orcos
-	NoDamageInRoom, // Calaveras
-};
+using KillCondition = ::KillCondition;
 
 /**
  * @brief Recompensa que entrega un set al reclamarse.

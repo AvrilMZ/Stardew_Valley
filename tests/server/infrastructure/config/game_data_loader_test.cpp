@@ -72,7 +72,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	const auto find_crop = [&data](const std::string_view id)
-		-> const domain::config::Crop * {
+		-> const domain::farming::CropDefinition * {
 		for (const auto &crop : data.crops) {
 			if (crop.id == id) {
 				return &crop;
@@ -82,9 +82,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	const auto find_animal = [&data](const std::string_view id)
-		-> const domain::config::Animal * {
+		-> const domain::animal::AnimalDefinition * {
 		for (const auto &animal : data.animals) {
-			if (animal.id == id) {
+			if (animal.species.value() == id) {
 				return &animal;
 			}
 		}
@@ -181,10 +181,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 
 	const auto *cow = find_animal("cow");
 	ASSERT_NE(cow, nullptr);
-	EXPECT_EQ(cow->name, "Cow");
+	EXPECT_EQ(cow->species.value(), "cow");
 	EXPECT_EQ(cow->product_id.value(), "milk");
 	EXPECT_TRUE(cow->requires_interaction);
-	EXPECT_EQ(cow->interaction_name, "Milk");
 
 	const auto *chicken = find_animal("chicken");
 	ASSERT_NE(chicken, nullptr);

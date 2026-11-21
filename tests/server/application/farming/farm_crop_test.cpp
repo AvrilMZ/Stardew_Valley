@@ -23,7 +23,7 @@ using application::farming::CropRegistry;
 using application::farming::FarmService;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
-using domain::config::Crop;
+using Crop = domain::farming::CropDefinition;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;

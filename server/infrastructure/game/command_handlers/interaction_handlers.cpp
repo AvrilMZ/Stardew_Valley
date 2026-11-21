@@ -6,6 +6,7 @@
 
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 
 const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
@@ -18,6 +19,7 @@ void InteractionHandlers::handle_interact(
 	application::market::MarketService &market,
 	net::ClientsMonitor &monitor,
 	const application::farming::FarmService *farm,
+	application::animal::AnimalService *animals,
 	application::dungeon::DungeonChestService *chests,
 	const application::community::CommunityCenterService *community,
 	const application::ClientRequest &request)
@@ -63,8 +65,32 @@ void InteractionHandlers::handle_interact(
 	}
 
 	if (farm != nullptr) {
-		(void)farm->harvest_with_random_luck(request.player_id,
-						     clicked);
+		const std::optional<domain::farming::HarvestResult> harvested =
+			farm->harvest_with_random_luck(request.player_id,
+						       clicked);
+		if (harvested) {
+			return;
+		}
+	}
+
+	if (animals != nullptr) {
+		const domain::world::Map *map =
+			world.find_map(player->get_position().map_id);
+		if (map != nullptr && map->is_farm()) {
+			const application::animal::MilkResult milked =
+				animals->milk_ready(request.player_id);
+			if (milked.pending_ready > 0) {
+				monitor.send_to(
+					request.player_id,
+					std::make_shared<
+						Protocol::Server::Message::
+							ChatUpdate>(
+						"Farm",
+						"Your inventory is full. "
+						"Make room to collect the "
+						"milk."));
+			}
+		}
 	}
 }
 
@@ -197,15 +223,18 @@ void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
 	domain::world::World &world, application::market::MarketService &market,
 	net::ClientsMonitor &monitor, application::farming::FarmService *farm,
+	application::animal::AnimalService *animals,
 	application::dungeon::DungeonChestService *chests,
 	application::community::CommunityCenterService *community)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
 		[&day_service, &world, &market, &monitor, farm, chests,
-		 community](const application::ClientRequest &request) {
+		 community,
+		 animals](const application::ClientRequest &request) {
 			handle_interact(day_service, world, market, monitor,
-					farm, chests, community, request);
+					farm, animals, chests, community,
+					request);
 		});
 }
 

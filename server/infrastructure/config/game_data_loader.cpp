@@ -187,11 +187,11 @@ domain::item::Item TomlGameDataLoader::parse_item(const toml::table &table,
 	return item;
 }
 
-domain::config::Crop
+domain::farming::CropDefinition
 TomlGameDataLoader::parse_crop(const toml::table &table,
 			       const std::string &path) const
 {
-	domain::config::Crop crop;
+	domain::farming::CropDefinition crop;
 	crop.id = require_string(table, "id", path, "crops");
 	crop.seed_id = core::ItemId{ require_string(table, "seedId", path,
 						    "crops." + crop.id) };
@@ -211,21 +211,21 @@ TomlGameDataLoader::parse_crop(const toml::table &table,
 	return crop;
 }
 
-domain::config::Animal
+domain::animal::AnimalDefinition
 TomlGameDataLoader::parse_animal(const toml::table &table,
 				 const std::string &path) const
 {
-	domain::config::Animal animal;
-	animal.id = require_string(table, "id", path, "animals");
-	animal.name =
-		require_string(table, "name", path, "animals." + animal.id);
+	domain::animal::AnimalDefinition animal;
+	const std::string id = require_string(table, "id", path, "animals");
+	animal.species = core::AnimalId{ id };
 	animal.product_id = core::ItemId{ require_string(
-		table, "productId", path, "animals." + animal.id) };
+		table, "productId", path, "animals." + id) };
 	animal.requires_interaction =
 		table["requiresInteraction"].value<bool>().value_or(false);
-	animal.interaction_name =
-		table["interactionName"].value<std::string>().value_or("");
-	animal.notes = table["notes"].value<std::string>().value_or("");
+	animal.max_per_farm = static_cast<std::uint32_t>(
+		table["maxPerFarm"].value<std::int64_t>().value_or(0));
+	animal.production_days = static_cast<std::uint32_t>(
+		table["productionDays"].value<std::int64_t>().value_or(1));
 	return animal;
 }
 

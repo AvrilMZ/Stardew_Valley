@@ -295,7 +295,7 @@ class FarmService final {
 	 */
 	[[nodiscard]] bool
 	plant_at(domain::player::Player &player, const FarmTile &tile,
-		 const domain::config::Crop &definition) const;
+		 const domain::farming::CropDefinition &definition) const;
 
 	/**
 	 * @brief Valida que la casilla cliqueada sea alcanzable por el jugador.

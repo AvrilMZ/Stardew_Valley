@@ -36,10 +36,10 @@ class TomlGameDataLoader final {
 	[[nodiscard]] domain::item::Item
 	parse_item(const toml::table &table, const std::string &path) const;
 
-	[[nodiscard]] domain::config::Crop
+	[[nodiscard]] domain::farming::CropDefinition
 	parse_crop(const toml::table &table, const std::string &path) const;
 
-	[[nodiscard]] domain::config::Animal
+	[[nodiscard]] domain::animal::AnimalDefinition
 	parse_animal(const toml::table &table, const std::string &path) const;
 
 	[[nodiscard]] domain::market::Vendor

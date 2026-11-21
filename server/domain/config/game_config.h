@@ -232,6 +232,9 @@ struct GameConfig {
 	struct AnimalStats {
 		std::uint32_t max_per_farm{ 0 };
 		std::uint32_t production_days{ 1 };
+		double move_speed_tiles_per_second{ 1.0 };
+		double pause_min_seconds{ 1.0 };
+		double pause_max_seconds{ 3.0 };
 	};
 	std::unordered_map<std::string, AnimalStats> animals;
 

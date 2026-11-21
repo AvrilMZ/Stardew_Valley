@@ -21,6 +21,11 @@
 #include "server/domain/community/community_center.h"
 #include "server/domain/config/game_config.h"
 
+namespace application::animal
+{
+class AnimalService;
+}
+
 namespace application::community
 {
 /**
@@ -174,6 +179,15 @@ class CommunityCenterService final
 	set_market_bonus_receiver(IMarketBonusReceiver *receiver) noexcept;
 
 	/**
+	 * @brief Conecta el servicio de animales de granja.
+	 *
+	 * Cuando está conectado, las recompensas de animales crean instancias
+	 * en la granja del jugador en vez de agregar items al inventario.
+	 */
+	void
+	set_animal_service(animal::AnimalService *animals) noexcept;
+
+	/**
 	 * @brief Registra una acción a ejecutar al completarse la partida.
 	 */
 	void set_completion_handler(std::function<void()> handler);
@@ -186,6 +200,7 @@ class CommunityCenterService final
 	const item::ItemRegistry &items_;
 	domain::community::CommunityCenter center_;
 	IMarketBonusReceiver *market_bonus_{ nullptr };
+	animal::AnimalService *animals_{ nullptr };
 	std::unordered_map<std::string,
 			   domain::config::GameConfig::AnimalStats>
 		animal_caps_;

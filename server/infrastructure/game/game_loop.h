@@ -17,9 +17,12 @@
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
 #include "server/core/types.h"
+#include "server/domain/config/game_data.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
 #include "server/application/client_request.h"
+#include "server/application/animal/animal_registry.h"
+#include "server/application/animal/animal_service.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
@@ -55,6 +58,7 @@ class GameLoop : public Thread {
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::farming::FarmService farm_service_;
+	application::animal::AnimalService animal_service_;
 	application::mining::MiningService mining_service_;
 	application::community::CommunityCenterService community_center_service_;
 	application::enemy::EnemyService enemy_service_;
@@ -177,6 +181,7 @@ class GameLoop : public Thread {
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
+		 const application::animal::AnimalRegistry &animals,
 		 const std::vector<domain::community::CommunitySet>
 			 &community_sets,
 		 const std::vector<domain::market::Vendor> &vendors,

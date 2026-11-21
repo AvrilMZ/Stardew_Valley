@@ -226,7 +226,7 @@ ToolUseResult FarmService::use_seed(domain::player::Player &player,
 		return result;
 	}
 
-	const domain::config::Crop *definition =
+	const domain::farming::CropDefinition *definition =
 		crops_->find_by_seed(selected->id);
 	if (definition == nullptr) {
 		result.success = false;
@@ -374,7 +374,7 @@ bool FarmService::is_tool(const domain::item::Item *item,
 }
 
 bool FarmService::plant_at(domain::player::Player &player, const FarmTile &tile,
-			   const domain::config::Crop &definition) const
+			   const domain::farming::CropDefinition &definition) const
 {
 	domain::farming::Crop crop{ definition };
 	if (!tile.map.plant(tile.coordinate, std::move(crop))) {

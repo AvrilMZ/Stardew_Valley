@@ -13,7 +13,7 @@
 
 using application::farming::CropRegistry;
 using application::item::ItemRegistry;
-using domain::config::Crop;
+using Crop = domain::farming::CropDefinition;
 using domain::item::Item;
 using domain::item::ItemCategory;
 

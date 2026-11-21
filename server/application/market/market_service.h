@@ -21,12 +21,9 @@
 #include "server/domain/config/game_config.h"
 #include "server/domain/market/vendor.h"
 #include "server/domain/world/map_position.h"
-
-namespace domain::world
-{
-class World;
-struct MapElement;
-}
+#include "server/domain/world/map_element.h"
+#include "server/domain/world/world.h"
+#include "server/application/animal/animal_service.h"
 
 namespace application::market
 {
@@ -45,6 +42,7 @@ struct TradeResult {
 	TradeStatus status{ TradeStatus::ERROR };
 	std::uint16_t quantity{ 0 };
 	std::int32_t total{ 0 };
+	bool animal{ false };
 };
 
 /**
@@ -134,6 +132,14 @@ class MarketService final : public community::IMarketBonusReceiver {
 	vendor_position(std::string_view vendor_id) const;
 
 	/**
+	 * @brief Conecta el servicio de animales de granja.
+	 *
+	 * Cuando está conectado, comprar un animal crea una instancia en la
+	 * granja del jugador en lugar de agregar el item al inventario.
+	 */
+	void set_animal_service(animal::AnimalService *animals) noexcept;
+
+	/**
 	 * @brief Compra unidades de un producto al vendedor.
 	 *
 	 * Valida la cantidad, el oro del jugador, el espacio del inventario y,
@@ -165,7 +171,7 @@ class MarketService final : public community::IMarketBonusReceiver {
 	 * Si el jugador ya está en el listado, se actualiza el id del vendedor
 	 * asociado. Caso contrario, se agrega una nueva entrada al diccionario.
 	 */
-	bool start_talking(const core::PlayerId player_id,
+	bool start_talking(core::PlayerId player_id,
 			   const std::string_view &vendor_id);
 
 	/**
@@ -173,7 +179,7 @@ class MarketService final : public community::IMarketBonusReceiver {
 	 * Si no está hablando con nadie, se devuelve un nullopt.
 	 */
 	[[nodiscard]] std::optional<std::string>
-	talking_to(const core::PlayerId player_id) const;
+	talking_to(core::PlayerId player_id) const;
 
 	MarketService(const MarketService &) = delete;
 	MarketService &operator=(const MarketService &) = delete;
@@ -196,6 +202,7 @@ class MarketService final : public community::IMarketBonusReceiver {
 	std::vector<domain::market::Vendor> vendors_;
 	std::unordered_map<core::PlayerId, std::string> trade_connections_;
 	domain::world::World *world_;
+	animal::AnimalService *animals_{ nullptr };
 	domain::config::GameConfig::Prices prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
 	std::uint32_t day_{ 1 };

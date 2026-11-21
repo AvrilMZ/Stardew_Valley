@@ -10,8 +10,8 @@
 
 namespace application::farming
 {
-void CropRegistry::validate_crop(const domain::config::Crop &crop,
-		   const item::ItemRegistry &items)
+void CropRegistry::validate_crop(const domain::farming::CropDefinition &crop,
+				 const item::ItemRegistry &items)
 {
 	if (crop.id.empty()) {
 		throw std::invalid_argument(
@@ -80,10 +80,10 @@ void CropRegistry::validate_crop(const domain::config::Crop &crop,
 	}
 }
 
-CropRegistry::CropRegistry(std::vector<domain::config::Crop> crops,
+CropRegistry::CropRegistry(std::vector<domain::farming::CropDefinition> crops,
 			   const item::ItemRegistry &items)
 {
-	for (domain::config::Crop &crop : crops) {
+	for (domain::farming::CropDefinition &crop : crops) {
 		validate_crop(crop, items);
 
 		if (crops_.contains(crop.id)) {
@@ -107,7 +107,7 @@ CropRegistry::CropRegistry(std::vector<domain::config::Crop> crops,
 	}
 }
 
-const domain::config::Crop *
+const domain::farming::CropDefinition *
 CropRegistry::find_by_id(const std::string_view id) const noexcept
 {
 	const auto it = crops_.find(std::string{ id });
@@ -117,7 +117,7 @@ CropRegistry::find_by_id(const std::string_view id) const noexcept
 	return &it->second;
 }
 
-const domain::config::Crop *
+const domain::farming::CropDefinition *
 CropRegistry::find_by_seed(const core::ItemId &seed_id) const noexcept
 {
 	const auto seed_it = seed_to_crop_.find(seed_id);
@@ -127,7 +127,7 @@ CropRegistry::find_by_seed(const core::ItemId &seed_id) const noexcept
 	return find_by_id(seed_it->second);
 }
 
-const domain::config::Crop *
+const domain::farming::CropDefinition *
 CropRegistry::find_by_product(const core::ItemId &product_id) const noexcept
 {
 	const auto product_it = product_to_crop_.find(product_id);

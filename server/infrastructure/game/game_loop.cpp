@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -85,6 +86,7 @@ GameLoop::GameLoop(
 	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
+	const application::animal::AnimalRegistry &animals,
 	const std::vector<domain::community::CommunitySet> &community_sets,
 	const std::vector<domain::market::Vendor> &vendors,
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
@@ -98,6 +100,7 @@ GameLoop::GameLoop(
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, farm_service_(players_, items, world_, &crops, config)
+	, animal_service_(players_, world_, items, animals, config)
 	, mining_service_(players_, items, world_, config)
 	, community_center_service_(players_, items, community_sets, config)
 	, enemy_service_(players_, world_, config)
@@ -123,7 +126,7 @@ GameLoop::GameLoop(
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
-					       &farm_service_,
+					       &farm_service_, &animal_service_,
 					       &dungeon_chest_service_,
 					       &community_center_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
@@ -135,6 +138,8 @@ GameLoop::GameLoop(
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
+	community_center_service_.set_animal_service(&animal_service_);
+	market_service_.set_animal_service(&animal_service_);
 	community_center_service_.set_completion_handler([this]() {
 		this->monitor.broadcast(std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
@@ -148,14 +153,32 @@ GameLoop::GameLoop(
 		combat_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
-		if (notices.empty()) {
-			return;
+		if (!notices.empty()) {
+			this->monitor.broadcast(
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Farm",
+					std::to_string(notices.size()) +
+						" crop(s) need watering."));
 		}
 
-		this->monitor.broadcast(
-			std::make_shared<Protocol::Server::Message::ChatUpdate>(
-				"Farm", std::to_string(notices.size()) +
-						" crop(s) need watering."));
+		const std::vector<application::animal::AnimalDayNotice>
+			animal_notices = animal_service_.advance_day();
+		for (const application::animal::AnimalDayNotice &notice :
+		     animal_notices) {
+			std::ostringstream text;
+			if (notice.requires_interaction) {
+				text << notice.ready_count << " "
+				     << notice.animal_id.value()
+				     << "(s) are ready to be milked.";
+			}
+
+			this->monitor.send_to(
+				notice.player_id,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Farm", text.str()));
+		}
 	});
 }
 
@@ -169,6 +192,8 @@ void GameLoop::run()
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		animal_service_.update(frame_time_ *
+				       static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
@@ -262,7 +287,8 @@ void GameLoop::observe_community_rooms()
 		     enemy_service_.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->is_alive() &&
 			    // cppcheck-suppress useStlAlgorithm
-			    enemy->get_kind() == domain::enemy::EnemyKind::Skull) {
+			    enemy->get_kind() ==
+				    domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
 			}
@@ -457,9 +483,9 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
 			enemy->get_id().value(), enemy->get_units(),
-			to_protocol_direction(enemy->get_direction()), enemy->get_kind(),
-			enemy->get_flame(), enemy->is_alive(),
-			enemy->get_hurt_remaining() > 0.0 });
+			to_protocol_direction(enemy->get_direction()),
+			enemy->get_kind(), enemy->get_flame(),
+			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
 	}
 	return enemies;
 }

@@ -16,6 +16,8 @@ target_sources(sv_server
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
+        application/animal/animal_registry.cpp
+        application/animal/animal_service.cpp
         application/farming/crop_registry.cpp
         application/farming/farm_service.cpp
         application/day/day_service.cpp
@@ -41,6 +43,7 @@ target_sources(sv_server
         domain/decoration/placeable_registry.cpp
         domain/community/community_center.cpp
         domain/enemy/enemy.cpp
+        domain/animal/animal.cpp
         domain/farming/crop.cpp
         domain/farming/quality_utils.cpp
         domain/inventory/inventory.cpp
@@ -92,6 +95,8 @@ target_sources(sv_server
         application/command/use_item_cmd.h
         application/community/community_center_service.h
         application/community/i_market_bonus_receiver.h
+        application/animal/animal_registry.h
+        application/animal/animal_service.h
         application/farming/crop_registry.h
         application/farming/farm_service.h
         application/day/day_service.h
@@ -133,6 +138,7 @@ target_sources(sv_server
         domain/decoration/placeable_registry.h
         domain/community/community_center.h
         domain/community/community_set.h
+        domain/animal/animal.h
         domain/enemy/combat.h
         domain/enemy/enemy.h
         domain/farming/crop.h

@@ -16,13 +16,13 @@ using Quality = ::Quality;
 
 namespace
 {
-domain::config::Crop make_crop(std::string id, const std::int32_t growth_days,
+domain::farming::CropDefinition make_crop(std::string id, const std::int32_t growth_days,
 			       const std::int32_t waterings_per_day,
 			       const std::int32_t regrow_days = 0,
 			       const std::int32_t regrow_yield = 0,
 			       const bool tolerates_skipped_watering = false)
 {
-	domain::config::Crop crop;
+	domain::farming::CropDefinition crop;
 	crop.id = std::move(id);
 	crop.seed_id = core::ItemId{ crop.id + "_seed" };
 	crop.product_id = core::ItemId{ crop.id };
@@ -34,22 +34,22 @@ domain::config::Crop make_crop(std::string id, const std::int32_t growth_days,
 	return crop;
 }
 
-domain::config::Crop strawberry()
+domain::farming::CropDefinition strawberry()
 {
 	return make_crop("strawberry", 4, 2, 2, 1);
 }
 
-domain::config::Crop green_onion()
+domain::farming::CropDefinition green_onion()
 {
 	return make_crop("green_onion", 2, 3);
 }
 
-domain::config::Crop potato()
+domain::farming::CropDefinition potato()
 {
 	return make_crop("potato", 3, 2, 0, 0, true);
 }
 
-domain::config::Crop pumpkin()
+domain::farming::CropDefinition pumpkin()
 {
 	return make_crop("pumpkin", 7, 1);
 }

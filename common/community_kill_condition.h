@@ -6,7 +6,7 @@
 /**
  * @brief Condición extra que acota cómo se cumple un requisito de combate.
  */
-enum class KillCondition : std::uint8_t {
+enum class CommunityKillCondition : std::uint8_t {
 	None,
 	ConsecutiveRooms, // Esqueletos
 	SamePair, // Vampiros

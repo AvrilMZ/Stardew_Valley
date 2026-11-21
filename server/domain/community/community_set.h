@@ -24,7 +24,7 @@ namespace domain::community
  */
 using RequirementKind = ::CommunityRequirementKind;
 
-using KillCondition = ::KillCondition;
+using KillCondition = ::CommunityKillCondition;
 
 /**
  * @brief Recompensa que entrega un set al reclamarse.

@@ -5,20 +5,25 @@
 
 #include "matches_monitor.h"
 #include "common/match_mode.h"
+#include "server/infrastructure/config/world_list_loader.h"
 
 namespace infrastructure::game
 {
 
-MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
-			       const domain::config::GameData &game_data,
-			       const application::item::ItemRegistry &items,
-			       const application::farming::CropRegistry &crops,
-			       const application::animal::AnimalRegistry &animals)
+MatchesMonitor::MatchesMonitor(
+	const domain::config::GameConfig &config,
+	const domain::config::GameData &game_data,
+	const application::item::ItemRegistry &items,
+	const application::farming::CropRegistry &crops,
+	const application::animal::AnimalRegistry &animals)
 	: config(config)
 	, game_data(game_data)
 	, items(items)
 	, crops(crops)
 	, animals(animals)
+	, worlds(config::WorldListLoader{}.load(config.game.maps_dir,
+						config.game.max_players))
+
 {
 }
 
@@ -35,10 +40,19 @@ Match &MatchesMonitor::create_match(const std::string &match_name)
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
-	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
+
+	// Provisorio hasta la elección de mundo: el mundo de game.toml
+	const config::WorldEntry *world_entry = &worlds.front();
+	for (const config::WorldEntry &entry : worlds) {
+		if (entry.path == config.game.map_path) {
+			// cppcheck-suppress useStlAlgorithm
+			world_entry = &entry;
+		}
+	}
 	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
-			config.game.max_players };
-	matches.try_emplace(id, info, config, game_data, items, crops, animals);
+			world_entry->max_players };
+	matches.try_emplace(id, info, *world_entry, config, game_data, items,
+			    crops, animals);
 	return matches.at(id);
 }
 

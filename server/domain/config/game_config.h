@@ -66,6 +66,10 @@ struct GameConfig {
 		 */
 		std::string map_path{ "maps/mundo_1_jugadores.toml" };
 
+		/**
+		 * @brief Carpeta con los mapas exportados por el editor.
+		 */
+		std::string maps_dir{ "maps" };
 	} game;
 
 	struct Prices {

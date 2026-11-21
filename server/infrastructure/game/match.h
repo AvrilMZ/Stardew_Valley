@@ -10,6 +10,7 @@
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
+#include "server/infrastructure/config/world_entry.h"
 #include "server/application/animal/animal_registry.h"
 #include "server/infrastructure/game/match_info.h"
 #include "server/infrastructure/game/match_member.h"
@@ -34,10 +35,11 @@ class Match {
 	GameLoop loop;
 	bool started = false;
 
-	void setup_world(const domain::config::GameConfig &config);
+	void setup_world(const config::WorldEntry &world_entry);
 
     public:
-	Match(const MatchInfo &info, const domain::config::GameConfig &config,
+	Match(const MatchInfo &info, const config::WorldEntry &world_entry,
+	      const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items,
 	      const application::farming::CropRegistry &crops,

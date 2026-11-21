@@ -29,7 +29,12 @@ void TomlWorldLoader::load(domain::world::World &world,
 		throw WorldLoadError(path + ": TOML inválido: " +
 				     std::string{ error.description() });
 	}
+	load(world, root, path);
+}
 
+void TomlWorldLoader::load(domain::world::World &world, const toml::table &root,
+			   const std::string &path) const
+{
 	const toml::table &farm_data =
 		require_table(root, "farm", path, "farm");
 	const toml::table &town_data =
@@ -289,9 +294,10 @@ bool TomlWorldLoader::optional_bool(const toml::table &table,
 	return *value;
 }
 
-TileProperties TomlWorldLoader::parse_properties(
-	const toml::table &table, const std::string &path,
-	const std::string_view context) const
+TileProperties
+TomlWorldLoader::parse_properties(const toml::table &table,
+				  const std::string &path,
+				  const std::string_view context) const
 {
 	TileProperties properties;
 	properties.walkable =
@@ -335,8 +341,10 @@ TomlWorldLoader::parse_tile(const toml::table &table, const std::string &path,
 		}
 		parsed.tile.asset_id = static_cast<MapSheet>(*asset_id);
 	}
-	parsed.tile.sprite_x = optional_int(table, "sprite_x", path, context, 0);
-	parsed.tile.sprite_y = optional_int(table, "sprite_y", path, context, 0);
+	parsed.tile.sprite_x =
+		optional_int(table, "sprite_x", path, context, 0);
+	parsed.tile.sprite_y =
+		optional_int(table, "sprite_y", path, context, 0);
 	parsed.tile.sprite_width =
 		optional_int(table, "sprite_width", path, context, 16);
 	parsed.tile.sprite_height =
@@ -463,9 +471,9 @@ core::MapId TomlWorldLoader::resolve_portal_target(
 		   normalized == "home interior" || normalized == "home") {
 		if (destination_cabin >= 0) {
 			key = "home_interior_" +
-			      std::to_string(
-				      static_cast<long long>(destination_cabin) +
-				      1);
+			      std::to_string(static_cast<long long>(
+						     destination_cabin) +
+					     1);
 		} else if (destination_level > 0) {
 			key = "home_interior_" +
 			      std::to_string(destination_level);

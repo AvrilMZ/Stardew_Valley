@@ -15,7 +15,9 @@
 namespace infrastructure::game
 {
 
-Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
+Match::Match(const MatchInfo &info,
+	     const infrastructure::config::WorldEntry &world_entry,
+	     const domain::config::GameConfig &config,
 	     const domain::config::GameData &game_data,
 	     const application::item::ItemRegistry &items,
 	     const application::farming::CropRegistry &crops,
@@ -33,19 +35,19 @@ Match::Match(const MatchInfo &info, const domain::config::GameConfig &config,
 			      .energy = config.player.initial_energy,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
-	, loop(info.id, clients_monitor, world, players, items, crops,
-	       animals, game_data.community_sets, game_data.vendors,
+	, loop(info.id, clients_monitor, world, players, items, crops, animals,
+	       game_data.community_sets, game_data.vendors,
 	       config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {
-	setup_world(config);
+	setup_world(world_entry);
 }
 
-void Match::setup_world(const domain::config::GameConfig &config)
+void Match::setup_world(const config::WorldEntry &world_entry)
 {
 	config::TomlWorldLoader loader;
-	// TODO: cambiar config.game.map_path cuando se pueda seleccionar mapa desde el lobby
-	loader.load(world, config.game.map_path);
+	// El archivo ya se leyó al arrancar el server: solo se arma el mundo
+	loader.load(world, world_entry.root, world_entry.path);
 	loop.spawn_initial_dungeon();
 }
 

@@ -31,6 +31,7 @@ target_sources(sv_common
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
+        protocol/server/message/lobby/msg_list_worlds.cpp
         protocol/server/message/lobby/msg_login_result.cpp
         liberror.cpp
         resolver.cpp
@@ -69,6 +70,7 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_login.h
         protocol/client/message/lobby/msg_resume_match.h
         protocol/client/message/lobby/msg_list_matches.h
+        protocol/client/message/lobby/msg_list_worlds.h
         protocol/server/message/lobby/msg_login_result.h
         protocol/client/message/cheats/msg_cheat_amount.h
         protocol/client/message/cheats/msg_cheat_complete_bundle.h
@@ -89,6 +91,7 @@ target_sources(sv_common
         protocol/server/message/lobby/join_match_status.h
         protocol/server/message/lobby/msg_join_match_result.h
         protocol/server/message/lobby/msg_list_matches.h
+        protocol/server/message/lobby/msg_list_worlds.h
         liberror.h
         queue.h
         resolver.h

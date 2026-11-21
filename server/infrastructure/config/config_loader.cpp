@@ -90,6 +90,14 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				path +
 				": 'game.map_path' no puede estar vacío");
 		}
+		values.maps_dir =
+			(*game)["maps_dir"].value<std::string>().value_or(
+				values.maps_dir);
+		if (values.maps_dir.empty()) {
+			throw ConfigError(
+				path +
+				": 'game.maps_dir' no puede estar vacío");
+		}
 		const std::string day_speed =
 			(*game)["day_speed"].value<std::string>().value_or(
 				"medium");
@@ -138,6 +146,7 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 	const std::function<void(const toml::table &, std::string_view,
 				 domain::config::PriceTable &)>
 		load_prices = [&path](const toml::table &prices,
+				      // cppcheck-suppress passedByValue
 				      const std::string_view category,
 				      domain::config::PriceTable &target) {
 			const toml::table *table = prices[category].as_table();
@@ -442,7 +451,8 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 	}
 
 	if (const toml::table *dungeon = root["dungeon"].as_table()) {
-		if (const toml::table *chests = (*dungeon)["chests"].as_table()) {
+		if (const toml::table *chests =
+			    (*dungeon)["chests"].as_table()) {
 			domain::config::GameConfig::Dungeon::Chests &values =
 				config.dungeon.chests;
 			values.spawn_chance =
@@ -453,14 +463,12 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				(*chests)["max_per_map"]
 					.value<std::uint32_t>()
 					.value_or(values.max_per_map);
-			values.gold_min =
-				(*chests)["gold_min"]
-					.value<std::int32_t>()
-					.value_or(values.gold_min);
-			values.gold_max =
-				(*chests)["gold_max"]
-					.value<std::int32_t>()
-					.value_or(values.gold_max);
+			values.gold_min = (*chests)["gold_min"]
+						  .value<std::int32_t>()
+						  .value_or(values.gold_min);
+			values.gold_max = (*chests)["gold_max"]
+						  .value<std::int32_t>()
+						  .value_or(values.gold_max);
 			values.interaction_radius =
 				(*chests)["interaction_radius"]
 					.value<double>()
@@ -473,8 +481,9 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		    config.dungeon.chests.gold_max <
 			    config.dungeon.chests.gold_min ||
 		    config.dungeon.chests.interaction_radius <= 0.0) {
-			throw ConfigError(path +
-					  ": valores inválidos en 'dungeon.chests'");
+			throw ConfigError(
+				path +
+				": valores inválidos en 'dungeon.chests'");
 		}
 	}
 
@@ -598,5 +607,5 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 	}
 
 	return config;
-}
+} // NOLINT(readability/fn_size)
 } // namespace infrastructure::config

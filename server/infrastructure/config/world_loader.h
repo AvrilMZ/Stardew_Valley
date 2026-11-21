@@ -40,6 +40,13 @@ class TomlWorldLoader final {
 	 */
 	void load(domain::world::World &world, const std::string &path) const;
 
+	/**
+	 * @brief Arma el mundo a partir de un TOML ya leído.
+	 * El path solo se usa para los mensajes de error.
+	 */
+	void load(domain::world::World &world, const toml::table &root,
+		  const std::string &path) const;
+
 	TomlWorldLoader(const TomlWorldLoader &) = delete;
 	TomlWorldLoader &operator=(const TomlWorldLoader &) = delete;
 

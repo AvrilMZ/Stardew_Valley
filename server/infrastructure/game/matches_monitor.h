@@ -15,6 +15,7 @@
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/config/game_config.h"
+#include "server/infrastructure/config/world_entry.h"
 #include "server/infrastructure/game/match.h"
 #include "server/infrastructure/game/member_match.h"
 #include "server/infrastructure/game/match_handle.h"
@@ -78,6 +79,10 @@ class MatchesMonitor {
 	const application::item::ItemRegistry &items;
 	const application::farming::CropRegistry &crops;
 	const application::animal::AnimalRegistry &animals;
+
+	// Mundos disponibles. Se cargan una vez en el constructor y no cambian:
+	// se pueden leer sin el mutex.
+	std::vector<config::WorldEntry> worlds;
 
 	core::MatchId generate_id();
 

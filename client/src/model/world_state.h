@@ -8,12 +8,14 @@
 #include "inventory.h"
 #include "map_state.h"
 #include "players_state.h"
+#include "common/protocol/server/message/dto/community_set_dto.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 
 // Represents the current state of the world obtained from each snapshot.
 class WorldState {
     private:
+	using CommunitySet = Protocol::Server::Message::DTO::CommunitySet;
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
@@ -24,6 +26,7 @@ class WorldState {
 	Inventory local_inventory;
 	PlayerStats local_stats{};
 	ChatState chat_state;
+	std::vector<CommunitySet> community_sets; // community center status
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -39,6 +42,9 @@ class WorldState {
 
 	const PlayerStats &get_stats() const;
 	void update_stats(const PlayerStats &new_stats);
+
+	const std::vector<CommunitySet> &get_community_sets() const;
+	void update_community_sets(const std::vector<CommunitySet> &new_sets);
 
 	PlayersState &players();
 	const PlayersState &players() const;

@@ -60,6 +60,16 @@ void WorldState::update_stats(const PlayerStats &new_stats)
 	local_stats = new_stats;
 }
 
+const std::vector<WorldState::CommunitySet> &
+WorldState::get_community_sets() const
+{
+	return community_sets;
+}
+void WorldState::update_community_sets(const std::vector<CommunitySet> &new_sets)
+{
+	community_sets = new_sets;
+}
+
 ChatState &WorldState::chat()
 {
 	return chat_state;

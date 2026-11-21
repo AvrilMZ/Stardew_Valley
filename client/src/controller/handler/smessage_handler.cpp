@@ -13,6 +13,7 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/server/message/msg_community_status.h"
 
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::MapLayout;
@@ -22,6 +23,7 @@ using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::CommunityStatus;
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
 				 WorldState &world_state)
@@ -44,6 +46,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_multiplayer_code(m); } },
 		{ Opcode::CHAT,
 		  [this](const ServerMsg &m) { handle_chat_update(m); } },
+		{ Opcode::COMMUNITY_STATUS,
+		  [this](const ServerMsg &m) { handle_community_status(m); } },
 	}
 {
 }
@@ -121,6 +125,12 @@ void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 {
 	const auto &code_msg = static_cast<const MultiplayerCode &>(msg);
 	world_state.set_multiplayer_code(code_msg.get_code());
+}
+
+void SmessageHandler::handle_community_status(const ServerMsg &msg)
+{
+	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
+	world_state.update_community_sets(community_msg.get_sets());
 }
 
 void SmessageHandler::handle()

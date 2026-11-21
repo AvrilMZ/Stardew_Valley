@@ -117,7 +117,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	EXPECT_EQ(data.version, 1);
-	EXPECT_EQ(data.items.size(), 23U);
+	EXPECT_EQ(data.items.size(), 25U);
 	EXPECT_EQ(data.crops.size(), 4U);
 	EXPECT_EQ(data.animals.size(), 2U);
 	EXPECT_EQ(data.vendors.size(), 4U);
@@ -227,8 +227,15 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *robin = find_vendor("robin");
 	ASSERT_NE(robin, nullptr);
 	EXPECT_EQ(robin->catalog_rotation, CatalogRotation::Daily);
-	ASSERT_EQ(robin->sells.size(), 1U);
+	ASSERT_EQ(robin->sells.size(), 3U);
 	EXPECT_EQ(robin->sells[0].value(), "chest");
+	EXPECT_EQ(robin->sells[1].value(), "chair");
+	EXPECT_EQ(robin->sells[2].value(), "lamp");
+
+	const auto *chair = find_item("chair");
+	ASSERT_NE(chair, nullptr);
+	EXPECT_EQ(chair->category, ItemCategory::Decoration);
+	EXPECT_EQ(chair->max_stack, 1);
 
 	ASSERT_EQ(data.community_sets.size(), 5U);
 

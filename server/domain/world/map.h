@@ -325,6 +325,38 @@ class Map {
 	add_placeable(std::unique_ptr<decoration::Placeable> placeable);
 
 	/**
+	 * @brief Indica si una coordenada puede recibir una decoración.
+	 *
+	 * Requiere una coordenada dentro del mapa, un tile transitable, sin
+	 * cultivo, mineral, portal, celda bloqueada, elemento del editor ni
+	 * otro objeto colocable en la misma posición.
+	 */
+	[[nodiscard]] bool
+	can_place_placeable(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Busca un objeto colocable por su posición.
+	 *
+	 * @return Puntero constante al objeto o nullptr si no hay ninguno.
+	 */
+	[[nodiscard]] const decoration::Placeable *
+	placeable_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Indica si hay un elemento lógico del editor en la coordenada.
+	 */
+	[[nodiscard]] bool
+	has_element_at(math::Coordinate c) const noexcept;
+
+	/**
+	 * @brief Obtiene la versión del layout del mapa.
+	 *
+	 * Cambia cuando se agregan o eliminan objetos colocables, para que el
+	 * bucle pueda reenviar el layout a los clientes.
+	 */
+	[[nodiscard]] std::uint64_t get_layout_revision() const noexcept;
+
+	/**
 	 * @brief Busca un objeto colocable por identificador.
 	 *
 	 * @param id Identificador del objeto que se busca.
@@ -444,6 +476,7 @@ class Map {
 	std::vector<std::uint16_t> blocked_cells_;
 	std::vector<SpawnZone> spawn_zones_;
 	PlaceableRegistry placeables_;
+	std::uint64_t layout_revision_{ 0 };
 
 	/**
 	 * @brief Convierte una coordenada válida en su índice lineal del arreglo.

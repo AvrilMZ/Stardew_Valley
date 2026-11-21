@@ -1,16 +1,20 @@
 #include "community_center_handlers.h"
 
+#include <cstdint>
 #include <sstream>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "common/quality.h"
-#include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/client/message/community/msg_claim_set.h"
 #include "common/protocol/client/message/community/msg_donate_gold.h"
 #include "common/protocol/client/message/community/msg_donate_item.h"
+#include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/dto/community_set_dto.h"
+#include "common/protocol/server/message/dto/community_requirement_dto.h"
 
 using Protocol::Server::Message::ChatUpdate;
 using application::community::CommunityActionResult;
@@ -60,10 +64,69 @@ const std::string &action_status_text(const CommunityActionStatus status)
 	}
 }
 
+/**
+ * @brief Devuelve qué pide el requisito: el ítem si es de tipo ítem, el
+ * enemigo si es de pelea, o vacío si es de oro.
+ */
+std::string target_id_of(const domain::community::Requirement &requirement)
+{
+	switch (requirement.kind) {
+	case CommunityRequirementKind::Item:
+		return requirement.item_id.value();
+	case CommunityRequirementKind::KillEnemy:
+	case CommunityRequirementKind::SurviveEnemy:
+		return requirement.enemy_id;
+	case CommunityRequirementKind::DonateGold:
+		return "";
+	}
+	return "";
+}
+
 } // namespace
 
 namespace infrastructure::game
 {
+
+std::shared_ptr<Protocol::Server::Message::CommunityStatus>
+CommunityCenterHandlers::status_message(
+	const application::community::CommunityCenterService &community)
+{
+	using Protocol::Server::Message::DTO::CommunitySet;
+	using Protocol::Server::Message::DTO::CommunityRequirement;
+
+	std::vector<CommunitySet> sets;
+	for (const auto &status : community.statuses()) {
+		if (status.definition == nullptr) {
+			continue;
+		}
+
+		CommunitySet set{};
+		set.id = status.definition->id;
+		set.name = status.definition->name;
+		set.completed = status.complete;
+		set.claimed = status.claimed;
+
+		std::vector<CommunityRequirement> requirements;
+		for (const auto &sv_req : status.requirements) {
+			if (sv_req.definition == nullptr) {
+				continue;
+			}
+			CommunityRequirement dto_req{};
+			dto_req.kind = sv_req.definition->kind;
+			dto_req.target_id = target_id_of(*sv_req.definition);
+			dto_req.min_quality = sv_req.definition->min_quality;
+			dto_req.current = static_cast<uint32_t>(sv_req.current);
+			dto_req.target = static_cast<uint32_t>(sv_req.target);
+			dto_req.condition = sv_req.definition->condition;
+			dto_req.completed = sv_req.complete;
+			requirements.push_back(dto_req);
+		}
+		set.requirements = requirements;
+		sets.push_back(set);
+	}
+	return std::make_shared<Protocol::Server::Message::CommunityStatus>(
+		sets);
+}
 
 void CommunityCenterHandlers::handle_donate_gold(
 	const application::ClientRequest &request,
@@ -79,6 +142,8 @@ void CommunityCenterHandlers::handle_donate_gold(
 	}
 	CommunityActionResult result =
 		community.donate_gold(request.player_id, donate->get_amount());
+
+	monitor.send_to(request.player_id, status_message(community));
 
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
@@ -109,6 +174,8 @@ void CommunityCenterHandlers::handle_donate_item(
 	CommunityActionResult result = community.donate_item(
 		request.player_id, core::ItemId{ donate->get_item_id() },
 		donate->get_quantity(), donate->get_quality());
+
+	monitor.send_to(request.player_id, status_message(community));
 
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
@@ -142,6 +209,8 @@ void CommunityCenterHandlers::handle_claim_set(
 	CommunityActionResult result =
 		community.verify(request.player_id, claim->get_set_id());
 
+	monitor.send_to(request.player_id, status_message(community));
+
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
 		text << "You claimed the " << claim->get_set_id() << " reward!";
@@ -152,7 +221,7 @@ void CommunityCenterHandlers::handle_claim_set(
 		const auto *player = players.find(request.player_id);
 		if (player) {
 			text << player->get_name() << " claimed the "
-			     << claim->get_set_id() << "reward!";
+			     << claim->get_set_id() << " reward!";
 		} else {
 			text << "The " << claim->get_set_id()
 			     << " reward was claimed!";

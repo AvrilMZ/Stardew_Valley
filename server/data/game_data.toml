@@ -150,6 +150,18 @@ name = "Chest"
 category = "decoration"
 
 [[items]]
+id = "chair"
+name = "Chair"
+category = "decoration"
+maxStack = 1
+
+[[items]]
+id = "lamp"
+name = "Lamp"
+category = "decoration"
+maxStack = 1
+
+[[items]]
 id = "bed"
 name = "Bed"
 category = "decoration"
@@ -342,7 +354,7 @@ id = "robin"
 name = "Robin"
 role = "carpenter"
 buys = []
-sells = ["chest"]
+sells = ["chest", "chair", "lamp"]
 catalogRotation = "daily"
 
 

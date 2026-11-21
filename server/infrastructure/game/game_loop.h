@@ -25,6 +25,7 @@
 #include "server/application/animal/animal_service.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/decoration/decoration_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
 #include "server/application/farming/farm_service.h"
@@ -57,6 +58,7 @@ class GameLoop : public Thread {
 	domain::world::World &world_;
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
+	application::decoration::DecorationService decoration_service_;
 	application::farming::FarmService farm_service_;
 	application::animal::AnimalService animal_service_;
 	application::mining::MiningService mining_service_;
@@ -73,6 +75,9 @@ class GameLoop : public Thread {
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
 	std::unordered_map<core::PlayerId, core::MapId> sent_maps_;
+	// Última versión del layout enviada a cada jugador.
+	// Cambia cuando se colocan o eliminan decoraciones.
+	std::unordered_map<core::PlayerId, std::uint64_t> sent_map_revisions_;
 
 	/**
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.

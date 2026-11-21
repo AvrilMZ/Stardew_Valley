@@ -134,7 +134,8 @@ GameLoop::GameLoop(
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
 					  day_service_, world_,
-					  community_center_service_);
+					  community_center_service_,
+					  animal_service_);
 	ChatHandlers::register_handlers(command_handler_, players_, monitor);
 	CommunityCenterHandlers::register_handlers(
 		command_handler_, monitor, players_, community_center_service_);

@@ -12,6 +12,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/add_gold.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/advance_day.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/advance_dungeon_level.cpp
+		${CMAKE_SOURCE_DIR}/server/application/command/cheats/care_all_animals.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/care_all_crops.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/complete_all_bundles.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/complete_bundle.cpp

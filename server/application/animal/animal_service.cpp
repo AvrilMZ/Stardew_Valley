@@ -31,16 +31,6 @@ std::uint16_t clamp_quantity(const std::uint32_t quantity) noexcept
 } // namespace
 
 AnimalService::AnimalService(player::PlayerManager &players,
-			     const item::ItemRegistry &items,
-			     const AnimalRegistry &registry)
-	: players_(players)
-	, items_(items)
-	, registry_(registry)
-	, rng_(std::random_device{}())
-{
-}
-
-AnimalService::AnimalService(player::PlayerManager &players,
 			     domain::world::World &world,
 			     const item::ItemRegistry &items,
 			     const AnimalRegistry &registry,
@@ -424,6 +414,14 @@ AnimalService::animals(const core::PlayerId player_id) const noexcept
 	static const std::vector<domain::animal::Animal> EMPTY;
 	const auto found = animals_.find(player_id);
 	return found == animals_.end() ? EMPTY : found->second;
+}
+
+void AnimalService::care_all()
+{
+	for (const auto &[player_id, owned] : animals_) {
+		(void)owned;
+		(void)milk_ready(player_id);
+	}
 }
 
 void AnimalService::update(const std::chrono::duration<double> dt)

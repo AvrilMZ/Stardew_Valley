@@ -78,10 +78,6 @@ struct MilkResult {
 class AnimalService final {
     public:
 	AnimalService(player::PlayerManager &players,
-		      const item::ItemRegistry &items,
-		      const AnimalRegistry &registry);
-
-	AnimalService(player::PlayerManager &players,
 		      domain::world::World &world,
 		      const item::ItemRegistry &items,
 		      const AnimalRegistry &registry,
@@ -164,6 +160,11 @@ class AnimalService final {
 		    std::chrono::duration<double> dt);
 
 	/**
+	 * @brief Ordeña/cuida a todos los animales listos de todos los jugadores.
+	 */
+	void care_all();
+
+	/**
 	 * @brief Acceso de sólo lectura a los animales de un jugador.
 	 */
 	[[nodiscard]] const std::vector<domain::animal::Animal> &
@@ -174,7 +175,7 @@ class AnimalService final {
 
     private:
 	struct FarmSpawnCandidate {
-		const domain::world::Map *map;
+		const domain::world::Map *map{};
 		math::Coordinate coord;
 	};
 

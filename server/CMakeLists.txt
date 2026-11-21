@@ -10,6 +10,7 @@ target_sources(sv_server
         application/command/cheats/add_gold.cpp
         application/command/cheats/advance_day.cpp
         application/command/cheats/advance_dungeon_level.cpp
+        application/command/cheats/care_all_animals.cpp
         application/command/cheats/care_all_crops.cpp
         application/command/cheats/complete_all_bundles.cpp
         application/command/cheats/complete_bundle.cpp

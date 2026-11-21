@@ -41,6 +41,7 @@ class LobbyHandler {
 	LoginStatus login(const std::string &username);
 
 	JoinMatchStatus create(const std::string &match_name,
+			       const std::string &world_name,
 			       const Customization::Character &character);
 
 	JoinMatchStatus join(const std::string &code,

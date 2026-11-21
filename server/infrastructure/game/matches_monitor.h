@@ -26,6 +26,12 @@
 namespace infrastructure::game
 {
 
+struct WorldNotFound : public std::runtime_error {
+	WorldNotFound()
+		: std::runtime_error("World not found")
+	{
+	}
+};
 struct MatchNotFound : public std::runtime_error {
 	MatchNotFound()
 		: std::runtime_error("Match not found")
@@ -87,22 +93,34 @@ class MatchesMonitor {
 	core::MatchId generate_id();
 
 	/**
-	 * @brief Crea una nueva partida a partir del nombre ingresado por el
-	 * usuario, generando un id para la misma. No usa un mutex, pero es
-	 * llamada por funciones con lock.
+	 * @brief Crea una nueva partida a partir del nombre y mundo ingresados
+	 * por el usuario, generando un id para la misma. No usa un mutex, pero
+	 * es llamada por funciones con lock.
 	 *
 	 * @return Devuelve una referencia a la partida creada.
 	 */
-	Match &create_match(const std::string &match_name);
+	Match &create_match(const std::string &match_name,
+			    const config::WorldEntry &world);
 
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id
 	 * recibido. No usa un mutex, pero es llamada por funciones con lock.
      * 
      * @return Devuelve una referencia a la partida buscada.
+	 * 
 	 * @throws MatchNotFound si no existe la partida buscada.
      */
 	Match &find_match(core::MatchId match_id);
+
+	/**
+     * @brief Busca en el mapa de mundos la entrada correspondiente al mundo
+	 * de nombre recibido.
+     * 
+     * @return Devuelve una referencia a la entrada del mundo buscado.
+	 * 
+	 * @throws WorldNotFound si no existe el mundo buscado.
+     */
+	const config::WorldEntry &find_world(const std::string &world_name);
 
     public:
 	MatchesMonitor(const domain::config::GameConfig &config,
@@ -118,8 +136,11 @@ class MatchesMonitor {
      * @return Devuelve los recursos necesarios para comunicarse con
      * la partida a la que se unió. Si la acción no pudo efectuarse, los
 	 * recursos se devuelven en nullptr.
+	 * 
+	 * @throws WorldNotFound si el nombre de mundo recibido no existe.
      */
 	MatchHandle create_and_join(const std::string &match_name,
+				    const std::string &world_name,
 				    const std::string &username,
 				    const Customization::Character &character,
 				    const PlayerHandle &player_handle);

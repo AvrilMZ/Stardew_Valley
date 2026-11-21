@@ -52,14 +52,18 @@ class LobbyHandler {
 	void login(const std::string &username);
 
 	/**
-	 * @brief Crea una partida con el nombre recibido y une al cliente.
-	 * Pushea a la queue del cliente un mensaje JoinMatchResult indicando
-	 * la creación exitosa de la partida.
-	 *
+	 * @brief Crea una partida con el nombre y mundo recibidos y une al
+	 * cliente. Pushea a la queue del cliente un mensaje JoinMatchResult
+	 * indicando el resultado de la acción:
+	 * - JoinMatchStatus::OK si fue posible.
+	 * - JoinMatchStatus::WORLD_NOT_FOUND si el mundo no existe.
+	 * 
 	 * @return Devuelve los recursos necesarios para comunicarse con la
-     * partida creada.
+     * partida creada. Si la acción no pudo efectuarse, los recursos se
+	 * devuelven en nullptr.
 	 */
 	MatchHandle create(const std::string &match_name,
+			   const std::string &world_name,
 			   const Customization::Character &character);
 
 	/**

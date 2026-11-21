@@ -40,6 +40,7 @@ QString login_error_text(const LoginStatus status)
 }
 
 const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
+	{ JoinMatchStatus::WORLD_NOT_FOUND, "No existe ese mundo." },
 	{ JoinMatchStatus::MATCH_NOT_FOUND,
 	  "No existe una partida con ese código." },
 	{ JoinMatchStatus::MATCH_FULL, "La partida está llena." },
@@ -183,8 +184,9 @@ void LobbyWindow::finishCustomization(
 	};
 	JoinMatchStatus status;
 	if (pendingAction == PendingAction::CREATE) {
+		// TODO: usar el nombre de mundo elegido por usuario
 		status = handler.create(pendingMatchName.toStdString(),
-					character);
+					"Mimundo", character);
 	} else if (pendingAction == PendingAction::JOIN) {
 		status =
 			handler.join(pendingMatchCode.toStdString(), character);

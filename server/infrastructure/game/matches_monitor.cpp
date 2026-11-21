@@ -34,25 +34,18 @@ core::MatchId MatchesMonitor::generate_id()
 	return core::MatchId{ std::to_string(id) };
 }
 
-Match &MatchesMonitor::create_match(const std::string &match_name)
+Match &MatchesMonitor::create_match(const std::string &match_name,
+				    const config::WorldEntry &world)
 {
 	core::MatchId id = generate_id();
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
 
-	// Provisorio hasta la elección de mundo: el mundo de game.toml
-	const config::WorldEntry *world_entry = &worlds.front();
-	for (const config::WorldEntry &entry : worlds) {
-		if (entry.path == config.game.map_path) {
-			// cppcheck-suppress useStlAlgorithm
-			world_entry = &entry;
-		}
-	}
-	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
-			world_entry->max_players };
-	matches.try_emplace(id, info, *world_entry, config, game_data, items,
-			    crops, animals);
+	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER, world.name,
+			world.max_players };
+	matches.try_emplace(id, info, world, config, game_data, items, crops,
+			    animals);
 	return matches.at(id);
 }
 
@@ -65,17 +58,30 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-MatchHandle
-MatchesMonitor::create_and_join(const std::string &match_name,
-				const std::string &username,
-				const Customization::Character &character,
-				const PlayerHandle &player_handle)
+const config::WorldEntry &
+MatchesMonitor::find_world(const std::string &world_name)
 {
+	for (const config::WorldEntry &world : worlds) {
+		// cppcheck-suppress useStlAlgorithm
+		if (world.name == world_name) {
+			return world;
+		}
+	}
+	throw WorldNotFound();
+}
+
+MatchHandle MatchesMonitor::create_and_join(
+	const std::string &match_name, const std::string &world_name,
+	const std::string &username, const Customization::Character &character,
+	const PlayerHandle &player_handle)
+{
+	// Garantizamos la existencia del mundo antes de tomar el lock
+	const config::WorldEntry &world_entry = find_world(world_name);
 	Match *match = nullptr;
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
-		match = &create_match(match_name);
+		match = &create_match(match_name, world_entry);
 		player_id = match->add_member(username, character);
 	}
 	match->start();

@@ -38,9 +38,10 @@ LobbyHandler::LoginStatus LobbyHandler::login(const std::string &username)
 
 LobbyHandler::JoinMatchStatus
 LobbyHandler::create(const std::string &match_name,
+		     const std::string &world_name,
 		     const Customization::Character &character)
 {
-	protocol.send_message(CreateMatch(match_name, character));
+	protocol.send_message(CreateMatch(match_name, world_name, character));
 	const std::unique_ptr<ServerMsg> msg =
 		recv_expected(Opcode::JOIN_MATCH_RESULT);
 	return static_cast<const JoinMatchResult &>(*msg).get_status();

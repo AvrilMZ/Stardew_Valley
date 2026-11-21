@@ -6,10 +6,12 @@
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
+#include "common/protocol/client/message/lobby/msg_list_worlds.h"
 #include "common/protocol/client/message/lobby/msg_resume_match.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/msg_list_worlds.h"
 #include "common/protocol/server/message/lobby/msg_login_result.h"
 #include "common/protocol/server/opcode.h"
 
@@ -18,10 +20,12 @@ using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
+using Protocol::Client::Message::Lobby::ListWorlds;
 using Protocol::Client::Message::Lobby::ResumeMatch;
 using Protocol::Server::Message::Lobby::LoginResult;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using ListMatchesResponse = Protocol::Server::Message::Lobby::ListMatches;
+using ListWorldsResponse = Protocol::Server::Message::Lobby::ListWorlds;
 
 LobbyHandler::LobbyHandler(ClientProtocol &protocol)
 	: protocol(protocol)
@@ -57,12 +61,20 @@ LobbyHandler::join(const std::string &code,
 	return static_cast<const JoinMatchResult &>(*msg).get_status();
 }
 
-std::vector<LobbyHandler::MatchSummary> LobbyHandler::list()
+std::vector<LobbyHandler::MatchSummary> LobbyHandler::list_matches()
 {
 	protocol.send_message(ListMatches());
 	const std::unique_ptr<ServerMsg> msg =
 		recv_expected(Opcode::LIST_MATCHES);
 	return static_cast<const ListMatchesResponse &>(*msg).get_matches();
+}
+
+std::vector<LobbyHandler::WorldSummary> LobbyHandler::list_worlds()
+{
+	protocol.send_message(ListWorlds());
+	const std::unique_ptr<ServerMsg> msg =
+		recv_expected(Opcode::LIST_WORLDS);
+	return static_cast<const ListWorldsResponse &>(*msg).get_worlds();
 }
 
 LobbyHandler::JoinMatchStatus LobbyHandler::resume(const std::string &match_id)

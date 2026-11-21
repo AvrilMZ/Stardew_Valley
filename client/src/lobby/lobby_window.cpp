@@ -315,7 +315,7 @@ void LobbyWindow::openGames()
 			&LobbyWindow::resumeGame);
 	}
 	try {
-		availableMatches = handler.list();
+		availableMatches = handler.list_matches();
 		games->setMatches(availableMatches);
 	} catch (const std::exception &) {
 		QMessageBox::warning(this, "Error",

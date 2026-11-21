@@ -12,11 +12,13 @@ namespace infrastructure::game
 MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
 			       const domain::config::GameData &game_data,
 			       const application::item::ItemRegistry &items,
-			       const application::farming::CropRegistry &crops)
+			       const application::farming::CropRegistry &crops,
+			       const application::animal::AnimalRegistry &animals)
 	: config(config)
 	, game_data(game_data)
 	, items(items)
 	, crops(crops)
+	, animals(animals)
 {
 }
 
@@ -36,7 +38,7 @@ Match &MatchesMonitor::create_match(const std::string &match_name)
 	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
 	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
 			config.game.max_players };
-	matches.try_emplace(id, info, config, game_data, items, crops);
+	matches.try_emplace(id, info, config, game_data, items, crops, animals);
 	return matches.at(id);
 }
 

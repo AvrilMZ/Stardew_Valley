@@ -539,6 +539,19 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				(*animal)["production_days"]
 					.value<std::uint32_t>()
 					.value_or(values.production_days);
+			values.move_speed_tiles_per_second =
+				(*animal)["move_speed_tiles_per_second"]
+					.value<double>()
+					.value_or(
+						values.move_speed_tiles_per_second);
+			values.pause_min_seconds =
+				(*animal)["pause_min_seconds"]
+					.value<double>()
+					.value_or(values.pause_min_seconds);
+			values.pause_max_seconds =
+				(*animal)["pause_max_seconds"]
+					.value<double>()
+					.value_or(values.pause_max_seconds);
 			config.animals.emplace(std::string{ key.str() },
 					       values);
 		}

@@ -10,6 +10,7 @@
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
+#include "server/application/animal/animal_service.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
@@ -28,6 +29,7 @@ class InteractionHandlers final {
 		application::market::MarketService &market,
 		net::ClientsMonitor &monitor,
 		application::farming::FarmService *farm = nullptr,
+		application::animal::AnimalService *animals = nullptr,
 		application::dungeon::DungeonChestService *chests = nullptr,
 		application::community::CommunityCenterService *community =
 			nullptr);
@@ -39,6 +41,7 @@ class InteractionHandlers final {
 		application::market::MarketService &market,
 		net::ClientsMonitor &monitor,
 		const application::farming::FarmService *farm,
+		application::animal::AnimalService *animals,
 		application::dungeon::DungeonChestService *chests,
 		const application::community::CommunityCenterService *community,
 		const application::ClientRequest &request);
@@ -61,7 +64,7 @@ class InteractionHandlers final {
 	 */
 	static bool try_sleep(application::day::DayService &day_service,
 			      domain::world::World &world,
-			      const core::PlayerId player_id,
+			      core::PlayerId player_id,
 			      const domain::world::MapPosition &player_position,
 			      const math::Coordinate &clicked_coordinate);
 
@@ -76,7 +79,7 @@ class InteractionHandlers final {
 	 * false en caso contrario.
 	 */
 	static bool
-	try_talk_to_merchant(const core::PlayerId player_id,
+	try_talk_to_merchant(core::PlayerId player_id,
 			     const domain::world::MapPosition &player_position,
 			     const math::Coordinate &clicked_coordinate,
 			     application::market::MarketService &market,
@@ -89,7 +92,7 @@ class InteractionHandlers final {
 	 * @return Devuelve true si el clic correspondió al centro comunitario.
 	 */
 	static bool try_use_community_center(
-		const core::PlayerId player_id, domain::world::World &world,
+		core::PlayerId player_id, domain::world::World &world,
 		const domain::world::MapPosition &player_position,
 		const math::Coordinate &clicked_coordinate,
 		const application::community::CommunityCenterService &community,

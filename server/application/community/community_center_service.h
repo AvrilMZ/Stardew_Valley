@@ -19,6 +19,7 @@
 #include "server/application/enemy/i_combat_event_listener.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_manager.h"
+#include "server/application/animal/animal_service.h"
 #include "server/core/types.h"
 #include "server/domain/community/community_center.h"
 #include "server/domain/config/game_config.h"
@@ -204,6 +205,14 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	void set_market_bonus_receiver(IMarketBonusReceiver *receiver) noexcept;
 
 	/**
+	 * @brief Conecta el servicio de animales de granja.
+	 *
+	 * Cuando está conectado, las recompensas de animales crean instancias
+	 * en la granja del jugador en vez de agregar items al inventario.
+	 */
+	void set_animal_service(animal::AnimalService *animals) noexcept;
+
+	/**
 	 * @brief Registra una acción a ejecutar al completarse la partida.
 	 */
 	void set_completion_handler(std::function<void()> handler);
@@ -226,6 +235,7 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	const item::ItemRegistry &items_;
 	domain::community::CommunityCenter center_;
 	IMarketBonusReceiver *market_bonus_{ nullptr };
+	animal::AnimalService *animals_{ nullptr };
 	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
 	domain::config::PriceTable animal_prices_;

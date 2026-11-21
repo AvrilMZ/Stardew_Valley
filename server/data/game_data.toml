@@ -232,6 +232,8 @@ name = "Cow"
 productId = "milk"
 requiresInteraction = true
 interactionName = "Milk"
+maxPerFarm = 5
+productionDays = 2
 notes = "Notify the player when ready to be milked."
 
 [[animals]]
@@ -239,6 +241,8 @@ id = "chicken"
 name = "Chicken"
 productId = "egg"
 requiresInteraction = false
+maxPerFarm = 10
+productionDays = 1
 notes = "Produces eggs automatically every day."
 
 

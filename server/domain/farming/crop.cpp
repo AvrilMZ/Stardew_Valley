@@ -19,7 +19,7 @@ constexpr double LUCK_WEIGHT = 0.3;
 constexpr double READY_DELAY_PENALTY = 0.25;
 constexpr std::uint8_t MAX_STAGE = 4;
 
-Crop::Crop(config::Crop definition)
+Crop::Crop(CropDefinition definition)
 	: definition_(std::move(definition))
 	, growth_target_(definition_.growth_days)
 {
@@ -45,7 +45,7 @@ Crop::Crop(config::Crop definition)
 	}
 }
 
-const config::Crop &Crop::get_definition() const noexcept
+const CropDefinition &Crop::get_definition() const noexcept
 {
 	return definition_;
 }

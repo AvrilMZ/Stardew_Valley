@@ -33,6 +33,8 @@ const std::unordered_map<TradeStatus, std::string> TRADE_STATUS_TEXT = {
 	{ TradeStatus::NOT_ENOUGH_ITEMS, "You don't have that many to sell." },
 	{ TradeStatus::NOT_SELLABLE, "That can't be sold." },
 	{ TradeStatus::NOT_IN_INVENTORY, "That's not in your inventory." },
+	{ TradeStatus::ANIMAL_LIMIT_REACHED,
+	  "Your farm has no room for more of those animals." },
 	{ TradeStatus::ERROR, "The operation could not be completed." },
 };
 
@@ -61,9 +63,8 @@ const std::string &trade_status_text(const TradeStatus status)
 	const auto it = TRADE_STATUS_TEXT.find(status);
 	if (it != TRADE_STATUS_TEXT.end()) {
 		return it->second;
-	} else {
-		return TRADE_STATUS_TEXT.at(TradeStatus::ERROR);
 	}
+	return TRADE_STATUS_TEXT.at(TradeStatus::ERROR);
 }
 } // namespace
 
@@ -72,7 +73,7 @@ namespace infrastructure::game
 
 void MarketHandlers::handle_sell(const application::ClientRequest &request,
 				 application::market::MarketService &market,
-				 infrastructure::net::ClientsMonitor &monitor)
+				 net::ClientsMonitor &monitor)
 {
 	const auto *sell =
 		dynamic_cast<const Protocol::Client::Message::Sell *>(
@@ -105,7 +106,7 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 
 void MarketHandlers::handle_buy(const application::ClientRequest &request,
 				application::market::MarketService &market,
-				infrastructure::net::ClientsMonitor &monitor)
+				net::ClientsMonitor &monitor)
 {
 	const auto *buy = dynamic_cast<const Protocol::Client::Message::Buy *>(
 		request.msg.get());
@@ -136,7 +137,7 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 
 void MarketHandlers::handle_stock(const application::ClientRequest &request,
 				  application::market::MarketService &market,
-				  infrastructure::net::ClientsMonitor &monitor)
+				  net::ClientsMonitor &monitor)
 {
 	const domain::market::Vendor *vendor =
 		current_vendor(request.player_id, market, monitor);
@@ -163,7 +164,7 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 
 void MarketHandlers::register_handlers(
 	CommandHandler &handler, application::market::MarketService &market,
-	infrastructure::net::ClientsMonitor &monitor)
+	net::ClientsMonitor &monitor)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::SELL,

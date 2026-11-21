@@ -89,11 +89,11 @@ sell = 25
 
 [prices.animal_products.milk]
 buy = 30
-sell = 15
+sell = 30
 
 [prices.animal_products.egg]
 buy = 3
-sell = 1
+sell = 3
 
 [prices.animals.cow]
 buy = 80

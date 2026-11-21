@@ -11,6 +11,7 @@
 #include "common/queue.h"
 #include "common/customization/character.h"
 #include "server/application/farming/crop_registry.h"
+#include "server/application/animal/animal_registry.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/config/game_config.h"
@@ -63,8 +64,8 @@ struct AlreadyMember : public std::runtime_error {
 
 class MatchesMonitor {
     private:
-	using ServerMsg = infrastructure::net::ServerProtocol::ServerMsg;
-	using PlayerHandle = infrastructure::net::PlayerHandle;
+	using ServerMsg = net::ServerProtocol::ServerMsg;
+	using PlayerHandle = net::PlayerHandle;
 
 	std::mutex mtx;
 	std::unordered_map<core::MatchId, Match> matches;
@@ -76,6 +77,7 @@ class MatchesMonitor {
 	const domain::config::GameData &game_data;
 	const application::item::ItemRegistry &items;
 	const application::farming::CropRegistry &crops;
+	const application::animal::AnimalRegistry &animals;
 
 	core::MatchId generate_id();
 
@@ -101,7 +103,8 @@ class MatchesMonitor {
 	MatchesMonitor(const domain::config::GameConfig &config,
 		       const domain::config::GameData &game_data,
 		       const application::item::ItemRegistry &items,
-		       const application::farming::CropRegistry &crops);
+		       const application::farming::CropRegistry &crops,
+		       const application::animal::AnimalRegistry &animals);
 
 	/**
      * @brief Crea una nueva partida, la inicializa y une al creador a la

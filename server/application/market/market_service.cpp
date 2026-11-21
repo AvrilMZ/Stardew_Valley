@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "common/string_utils.h"
+#include "server/application/animal/animal_service.h"
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
@@ -41,6 +42,12 @@ MarketService::MarketService(player::PlayerManager &players,
 	quality_multipliers_ = config->quality_multipliers;
 	catalog_size_ = config->market.robin_catalog_size;
 	action_energy_cost_ = config->player.action_energy_cost;
+}
+
+void MarketService::set_animal_service(
+	animal::AnimalService *animals) noexcept
+{
+	animals_ = animals;
 }
 
 void MarketService::set_day(const std::uint32_t day) noexcept
@@ -230,6 +237,35 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 		return { TradeStatus::NOT_ENOUGH_GOLD };
 	}
 
+	if (animals_ != nullptr &&
+	    item->category == domain::item::ItemCategory::Animal) {
+		const core::AnimalId animal_id{ item_id.value() };
+		if (!animals_->defines(animal_id)) {
+			return { TradeStatus::ERROR };
+		}
+
+		const std::uint16_t capacity =
+			animals_->capacity(animal_id);
+		const std::uint16_t current =
+			animals_->count(player_id, animal_id);
+		if (current >= capacity ||
+		    quantity > static_cast<std::uint16_t>(capacity - current)) {
+			return { TradeStatus::ANIMAL_LIMIT_REACHED };
+		}
+
+		const animal::AnimalGrantResult granted =
+			animals_->add(player_id, animal_id, quantity);
+		if (granted.granted != quantity) {
+			(void)animals_->remove(player_id, animal_id,
+					       granted.granted);
+			return { TradeStatus::ERROR };
+		}
+
+		player->set_gold(static_cast<std::int32_t>(gold - total));
+		return TradeResult{ TradeStatus::OK, quantity,
+				    static_cast<std::int32_t>(total), true };
+	}
+
 	const domain::item::ItemStack stack{ item_id, quantity, Quality::BASE };
 	if (player->get_inventory().free_space_for(stack, item->max_stack) <
 	    quantity) {
@@ -268,6 +304,45 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 
 	if (!is_near_vendor(*player, *vendor)) {
 		return { TradeStatus::TOO_FAR };
+	}
+
+	const domain::item::Item *animal_item = items_.find(item_id);
+	if (animals_ != nullptr && animal_item != nullptr &&
+	    animal_item->category == domain::item::ItemCategory::Animal) {
+		const core::AnimalId animal_id{ item_id.value() };
+		if (!animals_->defines(animal_id)) {
+			return { TradeStatus::ERROR };
+		}
+		const std::uint16_t current =
+			animals_->count(player_id, animal_id);
+		if (current < quantity) {
+			return { TradeStatus::ANIMAL_NOT_FOUND };
+		}
+
+		const std::optional<domain::config::ProductPrice> price =
+			price_for(*animal_item);
+		if (!price || price->sell <= 0) {
+			return { TradeStatus::ERROR };
+		}
+		const std::int32_t unit_price = effective_sell_price(
+			domain::farming::QualityUtils::adjusted_price(
+				price->sell, quality, quality_multipliers_));
+		if (unit_price <= 0) {
+			return { TradeStatus::ERROR };
+		}
+
+		(void)animals_->remove(player_id, animal_id, quantity);
+		const std::int64_t total =
+			static_cast<std::int64_t>(unit_price) * quantity;
+		constexpr std::int64_t MAX_GOLD =
+			std::numeric_limits<std::int32_t>::max();
+		const std::int64_t new_gold =
+			std::min(static_cast<std::int64_t>(player->get_gold()) +
+					 total,
+				 MAX_GOLD);
+		player->set_gold(static_cast<std::int32_t>(new_gold));
+		return TradeResult{ TradeStatus::OK, quantity,
+				    static_cast<std::int32_t>(total) };
 	}
 
 	domain::inventory::Inventory &inventory = player->get_inventory();

@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "server/domain/inventory/inventory_slot.h"
+#include "server/application/animal/animal_service.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
 #include "common/quality.h"
@@ -410,6 +411,12 @@ void CommunityCenterService::set_market_bonus_receiver(
 	market_bonus_ = receiver;
 }
 
+void CommunityCenterService::set_animal_service(
+	animal::AnimalService *animals) noexcept
+{
+	animals_ = animals;
+}
+
 void CommunityCenterService::set_completion_handler(
 	std::function<void()> handler)
 {
@@ -546,6 +553,30 @@ void CommunityCenterService::grant_animals(
 	domain::player::Player &player,
 	const domain::community::Reward &reward) const
 {
+	if (animals_ != nullptr) {
+		for (const domain::community::AnimalReward &entry :
+		     reward.animals) {
+			if (entry.quantity <= 0) {
+				continue;
+			}
+
+			const std::uint16_t requested = static_cast<
+				std::uint16_t>(std::min<std::int32_t>(
+				entry.quantity,
+				std::numeric_limits<std::uint16_t>::max()));
+			const animal::AnimalGrantResult granted = animals_->add(
+				player.get_id(), entry.animal_id, requested);
+			if (reward.fallback_to_gold_if_at_cap &&
+			    granted.rejected > 0) {
+				grant_gold(player,
+					   granted.rejected *
+						   animal_fallback_gold(
+							   entry.animal_id));
+			}
+		}
+		return;
+	}
+
 	for (const domain::community::AnimalReward &entry : reward.animals) {
 		const core::ItemId item_id = animal_item_id(entry.animal_id);
 		const domain::item::Item *animal = items_.find(item_id);

@@ -10,6 +10,7 @@
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
+#include "server/application/animal/animal_registry.h"
 #include "server/infrastructure/game/match_info.h"
 #include "server/infrastructure/game/match_member.h"
 #include "server/infrastructure/network/clients_monitor.h"
@@ -25,12 +26,12 @@ class Match {
 	MatchInfo info;
 	std::unordered_map<std::string, MatchMember> members;
 	// todos los jugadores
-	infrastructure::net::ClientsMonitor clients_monitor;
+	net::ClientsMonitor clients_monitor;
 	// jugadores conectados
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
 	application::player::PlayerManager players;
-	infrastructure::game::GameLoop loop;
+	GameLoop loop;
 	bool started = false;
 
 	void setup_world(const domain::config::GameConfig &config);
@@ -39,14 +40,15 @@ class Match {
 	Match(const MatchInfo &info, const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items,
-	      const application::farming::CropRegistry &crops);
+	      const application::farming::CropRegistry &crops,
+	      const application::animal::AnimalRegistry &animals);
 	~Match();
 
 	void start();
 
 	const MatchInfo &get_info() const;
 
-	infrastructure::net::ClientsMonitor &get_clients_monitor();
+	net::ClientsMonitor &get_clients_monitor();
 
 	Queue<application::ClientRequest> &get_requests_queue();
 

@@ -19,6 +19,7 @@
 #include "server/infrastructure/game/match.h"
 #include "server/infrastructure/game/member_match.h"
 #include "server/infrastructure/game/match_handle.h"
+#include "server/infrastructure/game/world_info.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
@@ -171,6 +172,15 @@ class MatchesMonitor {
      * en las que el solicitante es miembro y la customización de su jugador.
      */
 	std::vector<MemberMatch> list_matches(const std::string &username);
+
+	/**
+     * @brief Crea un listado con los mundos disponibles para elegir al
+	 * crear una partida.
+	 * 
+	 * @return Devuelve un vector con un WorldInfo por mundo, para brindar
+	 * los datos del mundo (nombre y cantidad máxima de jugadores).
+     */
+	std::vector<WorldInfo> list_worlds() const;
 
 	/**
      * @brief Une al usuario solicitante a la partida elegida para

@@ -140,6 +140,17 @@ MatchesMonitor::list_matches(const std::string &username)
 	return matches_info;
 }
 
+std::vector<WorldInfo> MatchesMonitor::list_worlds() const
+{
+	std::vector<WorldInfo> worlds_info;
+	for (const auto &world : worlds) {
+		// cppcheck-suppress useStlAlgorithm
+		worlds_info.push_back(
+			WorldInfo{ world.name, world.max_players });
+	}
+	return worlds_info;
+}
+
 MatchHandle MatchesMonitor::resume(core::MatchId match_id,
 				   const std::string &username,
 				   const PlayerHandle &player_handle)

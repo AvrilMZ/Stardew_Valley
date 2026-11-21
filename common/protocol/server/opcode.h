@@ -21,6 +21,7 @@ enum class Opcode : uint8_t {
 	CHAT = 0x09,
 	CHARACTERS = 0x0A,
 	COMMUNITY_STATUS = 0x0B,
+	GAME_COMPLETED = 0x10,
 	// ...
 };
 

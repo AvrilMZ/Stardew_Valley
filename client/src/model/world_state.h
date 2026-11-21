@@ -19,6 +19,7 @@ class WorldState {
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
+	bool game_completed = false;
 	std::string multiplayer_code; // "" si el código aún no se solicitó
 	PlayersState match_players;
 	MapState current_map;
@@ -33,6 +34,9 @@ class WorldState {
 
     public:
 	WorldState() = default;
+
+	bool is_game_completed() const;
+	void set_game_completed();
 
 	const std::string &get_multiplayer_code() const;
 	void set_multiplayer_code(const std::string &code);

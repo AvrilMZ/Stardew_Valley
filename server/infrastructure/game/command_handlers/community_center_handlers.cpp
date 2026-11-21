@@ -13,6 +13,7 @@
 #include "common/protocol/client/message/community/msg_donate_gold.h"
 #include "common/protocol/client/message/community/msg_donate_item.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/dto/community_set_dto.h"
 #include "common/protocol/server/message/dto/community_requirement_dto.h"
 
@@ -201,6 +202,7 @@ void CommunityCenterHandlers::handle_claim_set(
 	application::community::CommunityCenterService &community)
 {
 	using Protocol::Client::Message::ClaimSet;
+	using Protocol::Server::Message::GameCompleted;
 
 	const auto *claim = dynamic_cast<const ClaimSet *>(request.msg.get());
 	if (claim == nullptr) {
@@ -230,6 +232,13 @@ void CommunityCenterHandlers::handle_claim_set(
 			request.player_id,
 			std::make_shared<ChatUpdate>("Community Center",
 						     text.str()));
+
+		if (result.game_completed) {
+			monitor.broadcast(std::make_shared<ChatUpdate>(
+				"Community Center",
+				"You completed all the Community Center bundles!"));
+			monitor.broadcast(std::make_shared<GameCompleted>());
+		}
 	} else {
 		text << action_status_text(result.status);
 		monitor.send_to(request.player_id,

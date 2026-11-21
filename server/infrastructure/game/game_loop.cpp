@@ -22,7 +22,6 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
-#include "common/protocol/server/message/msg_game_completed.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
 #include "server/infrastructure/game/command_handlers/cheats_handlers.h"
@@ -139,15 +138,6 @@ GameLoop::GameLoop(
 
 	combat_service_.add_listener(&community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
-	community_center_service_.set_completion_handler([this]() {
-		this->monitor.broadcast(std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-			"Community Center",
-			"You completed all the Community Center bundles!"));
-		this->monitor.broadcast(
-			std::make_shared<
-				Protocol::Server::Message::GameCompleted>());
-	});
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);

@@ -1,5 +1,6 @@
 #include "smessage_handler.h"
 
+#include <iostream>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
@@ -15,13 +16,13 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_community_status.h"
 
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
-using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::CommunityStatus;
 
@@ -48,6 +49,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_chat_update(m); } },
 		{ Opcode::COMMUNITY_STATUS,
 		  [this](const ServerMsg &m) { handle_community_status(m); } },
+		{ Opcode::GAME_COMPLETED,
+		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
 {
 }
@@ -131,6 +134,12 @@ void SmessageHandler::handle_community_status(const ServerMsg &msg)
 {
 	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
 	world_state.update_community_sets(community_msg.get_sets());
+}
+
+void SmessageHandler::handle_game_completed()
+{
+	world_state.set_game_completed();
+	std::cout << "You won the game!" << std::endl;
 }
 
 void SmessageHandler::handle()

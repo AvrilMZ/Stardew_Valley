@@ -23,6 +23,7 @@ void InteractionHandlers::handle_interact(
 	application::animal::AnimalService *animals,
 	application::dungeon::DungeonChestService *chests,
 	const application::community::CommunityCenterService *community,
+	application::inventory::InventoryService *inventory,
 	const application::ClientRequest &request)
 {
 	const auto *interact =
@@ -39,6 +40,12 @@ void InteractionHandlers::handle_interact(
 	}
 
 	const math::Coordinate &clicked = interact->get_coordinate();
+
+	if (inventory != nullptr &&
+	    try_gift(request.player_id, world, inventory, monitor,
+		     player->get_position(), clicked)) {
+		return;
+	}
 
 	if (try_sleep(day_service, world, request.player_id,
 		      player->get_position(), clicked)) {
@@ -223,22 +230,94 @@ bool InteractionHandlers::try_use_community_center(
 	return false;
 }
 
+bool InteractionHandlers::try_gift(
+	const core::PlayerId player_id, domain::world::World &world,
+	application::inventory::InventoryService *inventory,
+	net::ClientsMonitor &monitor,
+	const domain::world::MapPosition &player_position,
+	const math::Coordinate &clicked_coordinate)
+{
+	if (inventory == nullptr) {
+		return false;
+	}
+
+	const domain::player::Player *giver = world.find_player(player_id);
+	if (giver == nullptr) {
+		return false;
+	}
+
+	for (const domain::player::Player *target :
+	     world.all_connected_players()) {
+		if (target == nullptr || target->get_id() == player_id) {
+			continue;
+		}
+		if (target->get_position().map_id != player_position.map_id) {
+			continue;
+		}
+		if (clicked_coordinate.distance_to(
+			    target->get_position().coordinate) > CLICK_RADIUS) {
+			continue;
+		}
+		if (!is_near(player_position, target->get_position())) {
+			continue;
+		}
+
+		const domain::inventory::InventorySlot *selected =
+			giver->get_selected_item();
+		const std::uint16_t transferred = inventory->transfer_item(
+			player_id, target->get_id(),
+			giver->get_selected_slot(),
+			selected->quantity);
+		if (transferred > 0) {
+			std::ostringstream text;
+			text << "You gifted " << transferred << " "
+			     << selected->id.value() << " to "
+			     << target->get_name() << ".";
+			monitor.send_to(
+				player_id,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", text.str()));
+
+			std::ostringstream received;
+			received << giver->get_name() << " gifted you "
+				 << transferred << " " << selected->id.value()
+				 << ".";
+			monitor.send_to(
+				target->get_id(),
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", received.str()));
+		} else {
+			monitor.send_to(
+				player_id,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", "That item cannot be gifted."));
+		}
+		return true;
+	}
+
+	return false;
+}
+
 void InteractionHandlers::register_handlers(
 	CommandHandler &handler, application::day::DayService &day_service,
 	domain::world::World &world, application::market::MarketService &market,
 	net::ClientsMonitor &monitor, application::farming::FarmService *farm,
 	application::animal::AnimalService *animals,
 	application::dungeon::DungeonChestService *chests,
-	application::community::CommunityCenterService *community)
+	application::community::CommunityCenterService *community,
+	application::inventory::InventoryService *inventory)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
 		[&day_service, &world, &market, &monitor, farm, chests,
-		 community,
-		 animals](const application::ClientRequest &request) {
+		 community, animals,
+		 inventory](const application::ClientRequest &request) {
 			handle_interact(day_service, world, market, monitor,
 					farm, animals, chests, community,
-					request);
+					inventory, request);
 		});
 }
 

@@ -131,7 +131,8 @@ GameLoop::GameLoop(
 					       world, market_service_, monitor,
 					       &farm_service_, &animal_service_,
 					       &dungeon_chest_service_,
-					       &community_center_service_);
+					       &community_center_service_,
+					       &inventory_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,

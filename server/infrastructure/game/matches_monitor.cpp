@@ -42,8 +42,8 @@ Match &MatchesMonitor::create_match(const std::string &match_name,
 		id = generate_id();
 	}
 
-	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER, world.name,
-			world.max_players };
+	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
+			WorldInfo{ world.name, world.max_players } };
 	matches.try_emplace(id, info, world, config, game_data, items, crops,
 			    animals);
 	return matches.at(id);
@@ -107,7 +107,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 		} else {
 			// La partida ya está llena
 			if (match->members_count() >=
-			    match->get_info().max_players) {
+			    match->get_info().world.max_players) {
 				throw MatchFull();
 			}
 			// Ya hay otro jugador en la partida con mismo nombre
@@ -124,7 +124,8 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			    &match->get_clients_monitor() };
 }
 
-std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
+std::vector<MemberMatch>
+MatchesMonitor::list_matches(const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	std::vector<MemberMatch> matches_info;

@@ -193,7 +193,7 @@ LobbyHandler::join(core::MatchId match_id,
 void LobbyHandler::list_matches()
 {
 	std::vector<MatchSummary> matches_list;
-	for (const auto &match : matches.list(username_.value())) {
+	for (const auto &match : matches.list_matches(username_.value())) {
 		// cppcheck-suppress useStlAlgorithm
 		matches_list.push_back(
 			MatchSummary{ match.info.id.value(), match.info.name,

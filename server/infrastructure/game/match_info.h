@@ -5,6 +5,7 @@
 
 #include "common/match_mode.h"
 #include "server/core/types.h"
+#include "server/infrastructure/game/world_info.h"
 
 namespace infrastructure::game
 {
@@ -13,8 +14,7 @@ struct MatchInfo {
 	core::MatchId id;
 	std::string name;
 	MatchMode mode;
-	std::string world;
-	uint32_t max_players;
+	WorldInfo world;
 };
 
 } // namespace infrastructure::game

@@ -170,7 +170,7 @@ class MatchesMonitor {
      * @brief Devuelve un listado de la información asociada a las partidas
      * en las que el solicitante es miembro y la customización de su jugador.
      */
-	std::vector<MemberMatch> list(const std::string &username);
+	std::vector<MemberMatch> list_matches(const std::string &username);
 
 	/**
      * @brief Une al usuario solicitante a la partida elegida para

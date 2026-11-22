@@ -3,15 +3,13 @@
 #include "map.h"
 #include "assets_manager.h"
 #include "asset_path.h"
+#include "utils.h"
 #include <QString>
 #include <map>
 #include <tuple>
 #include <QPixmap>
 #include <vector>
 
-#define TILE_SIZE 16
-#define DOUBLE_SIZE 32
-#define TRIPLE_SIZE 48
 #define CABIN_WIDTH 80
 #define CABIN_HEIGHT 112
 #define WALL_WIDTH 16
@@ -23,44 +21,11 @@
 
 using SpriteKey = std::tuple<QString, int, int>;
 
-enum class TileCategory {
-	Ground,
-	Object,
-	Decoration,
-	Structure,
-	NPC,
-	FloorAndWall,
-	EntranceAndExit
-};
-struct TileCell {
-	int offsetX = 0;
-	int offsetY = 0;
-	int width = TILE_SIZE;
-	int height = TILE_SIZE;
-	TileProperties properties{};
-};
-
-struct TileOption {
-	QString name;
-	MapType mapType;
-	Tile tile;
-	TileCategory category;
-	EntityType entityType = EntityType::Generic;
-	NPCName npc = NPCName::NONE;
-	std::vector<TileCell> cells;
-};
-
 struct TileMetadata {
 	QString name;
 	MapType mapType;
 	TileCategory category;
 	TileProperties properties{};
-};
-struct SpriteRegion {
-	int x = 0;
-	int y = 0;
-	int width = 16;
-	int height = 16;
 };
 
 class SpriteSheet {
@@ -76,7 +41,8 @@ class SpriteSheet {
 			TileLayer layer, const SpriteRegion &region,
 			const Collision &collision = {},
 			EntityType entityType = EntityType::Generic,
-			NPCName npc = NPCName::NONE);
+			NPCName npc = NPCName::NONE,
+			PortalType portalType = PortalType::NONE);
 
 	/*
 	* Precarga los sprites de los terrenos

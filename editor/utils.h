@@ -1,8 +1,11 @@
 #ifndef EDITOR_UTILS_H
 #define EDITOR_UTILS_H
 #include "common/tile_properties.h"
-
+#include <vector>
 #include <QString>
+#define TILE_SIZE 16
+#define DOUBLE_SIZE 32
+#define TRIPLE_SIZE 48
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
@@ -12,9 +15,25 @@ enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };
 
 enum class TileLayer { Ground, Overlay, Wall, Entity, NPC };
 
+enum class TileCategory {
+	Ground,
+	Object,
+	Structure,
+	NPC,
+	FloorAndWall,
+	EntranceAndExit
+};
+
 enum class CollisionType { NONE, CELL, BASE, TOP, FULL };
 
 enum class SpawnType { MINERALS, MONSTERS };
+
+enum class PortalType {
+	NONE,
+	PREVIOUS_LEVEL,
+	NEXT_LEVEL,
+	FARM,
+};
 
 /*
 * Representa a la colisión de cada celda, donde se tienen los atributos:
@@ -46,10 +65,46 @@ struct Tile {
 	QString assetPath;
 	int spriteX = 0;
 	int spriteY = 0;
-	int spriteWidth = 16;
-	int spriteHeight = 16;
+	int spriteWidth = TILE_SIZE;
+	int spriteHeight = TILE_SIZE;
 	TileProperties properties;
 	Collision collision;
+};
+
+/*
+* Representa a una estructura auxiliar que ayudará a determinar
+* la celda de una entidad (Cell), su posición y sus propiedades
+*/
+struct TileCell {
+	int offsetX = 0;
+	int offsetY = 0;
+	int width = TILE_SIZE;
+	int height = TILE_SIZE;
+	TileProperties properties{};
+};
+
+/*
+* Representa a una opción dentro del catalogo a seleccionar
+*/
+struct TileOption {
+	QString name;
+	MapType mapType;
+	Tile tile;
+	TileCategory category;
+	EntityType entityType = EntityType::Generic;
+	NPCName npc = NPCName::NONE;
+	PortalType portalType = PortalType::NONE;
+	std::vector<TileCell> cells;
+};
+
+/*
+* Definimos a una región del sprite
+*/
+struct SpriteRegion {
+	int x = 0;
+	int y = 0;
+	int width = TILE_SIZE;
+	int height = TILE_SIZE;
 };
 
 /*
@@ -92,6 +147,7 @@ struct MapPortal {
 	int destinationCabin = -1;
 	int destinationX;
 	int destinationY;
+	PortalType type = PortalType::NONE;
 };
 
 /*

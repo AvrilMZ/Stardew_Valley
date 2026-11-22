@@ -30,6 +30,8 @@ class EditorWindow : public QMainWindow {
 	QLabel *zoomLabel = nullptr;
 	QAction *eraseAction = nullptr;
 	QComboBox *zoneSelector = nullptr;
+	QComboBox *cavernLevelSelector = nullptr;
+	int currentCavernLevel = 1;
 
 	/*
     * Creamos la barra de herramientas
@@ -40,6 +42,11 @@ class EditorWindow : public QMainWindow {
     * Creamos la selección de las zonas del mundo
     */
 	void createZoneSelector();
+
+	/*
+	* Creamos la selección de los niveles de las cavernas
+	*/
+	void createCavernSelector();
 
 	/*
 	* Creamos los botones de zoom y conectarlos con mapView
@@ -80,8 +87,7 @@ class EditorWindow : public QMainWindow {
 	/*
     * Creamos el menu del editor de mapas
     */
-	explicit EditorWindow(const std::string &nameWorld,
-			      QWidget *parent = nullptr);
+	explicit EditorWindow(QWidget *parent = nullptr);
 };
 
 #endif //EDITOR_WINDOW_H_

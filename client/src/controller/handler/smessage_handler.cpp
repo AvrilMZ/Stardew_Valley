@@ -15,6 +15,7 @@
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
@@ -25,6 +26,7 @@ using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::DungeonChests;
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
 				 WorldState &world_state)
@@ -49,6 +51,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_chat_update(m); } },
 		{ Opcode::COMMUNITY_STATUS,
 		  [this](const ServerMsg &m) { handle_community_status(m); } },
+		{ Opcode::DUNGEON_CHESTS,
+		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
 		{ Opcode::GAME_COMPLETED,
 		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
@@ -83,6 +87,12 @@ void SmessageHandler::handle_map_layout(const ServerMsg &msg)
 	world_state.map().update(map.get_width(), map.get_height(),
 				 map.get_tiles(), map.get_overlays(),
 				 map.get_elements());
+}
+
+void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
+{
+	const auto &chests = static_cast<const DungeonChests &>(msg);
+	world_state.map().update_dungeon_chests(chests.get_chests());
 }
 
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)

@@ -13,6 +13,7 @@
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
@@ -35,6 +36,7 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
 using Protocol::Server::Message::Lobby::ListWorlds;
@@ -63,6 +65,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::CHARACTERS, Characters::deserialize },
 		  { ServOpcode::COMMUNITY_STATUS,
 		    CommunityStatus::deserialize },
+		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  // ...
 	  })
 {

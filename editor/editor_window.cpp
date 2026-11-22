@@ -14,10 +14,12 @@
 #include <QActionGroup>
 #include <QLabel>
 #include <QPushButton>
+#include <QInputDialog>
+#include <QLineEdit>
 
-EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
+EditorWindow::EditorWindow(QWidget *parent)
 	: QMainWindow(parent)
-	, world(nameWorld)
+	, world("Nuevo mundo")
 	, assetsManager()
 	, sheet(assetsManager)
 	, currentType(MapType::Farm)
@@ -27,7 +29,6 @@ EditorWindow::EditorWindow(const std::string &nameWorld, QWidget *parent)
 	resize(WIDTH_EDITOR_WINDOW, HEIGHT_EDITOR_WINDOW);
 	toolsBar();
 	createCentralPanel();
-	statusBar()->showMessage("Editor listo");
 }
 
 void EditorWindow::openWorld()
@@ -42,9 +43,7 @@ void EditorWindow::openWorld()
 			WorldSerializer::load(path.toStdString(), sheet);
 		world.swap(loadedWorld);
 		changeZone(currentType);
-		setWindowTitle(
-			QString("Stardew Valley - Editor de mapas - %1")
-				.arg(QString::fromStdString(world.getName())));
+		setWindowTitle("Stardew Valley - Editor de mapas");
 		statusBar()->showMessage("Mundo cargado correctamente");
 		QMessageBox::information(this, "Mundo cargado",
 					 "El mundo se cargó correctamente.");
@@ -57,6 +56,15 @@ void EditorWindow::openWorld()
 
 void EditorWindow::saveWorld()
 {
+	bool ok;
+	QString worldName = QInputDialog::getText(
+		this, "Guardar mundo",
+		"Ingresá el nombre del mundo:", QLineEdit::Normal,
+		QString::fromStdString(world.getName()), &ok);
+	if (!ok || worldName.trimmed().isEmpty()) {
+		return;
+	}
+	world.setName(worldName.trimmed().toStdString());
 	QString path = QFileDialog::getSaveFileName(
 		this, "Guardar mundo",
 		QString::fromStdString(world.getName()) + ".toml",
@@ -68,6 +76,8 @@ void EditorWindow::saveWorld()
 		path += ".toml";
 	}
 	try {
+		QDialog dialog;
+
 		WorldSerializer::save(world, sheet, path.toStdString());
 		QMessageBox::information(this, "Mundo guardado",
 					 "El mundo se guardó correctamente.");
@@ -119,6 +129,25 @@ void EditorWindow::createZoneSelector()
 		[this](int index) { changeZone(static_cast<MapType>(index)); });
 }
 
+void EditorWindow::createCavernSelector()
+{
+	cavernLevelSelector = new QComboBox(this);
+	for (int i = 1; i <= 10; i++) {
+		cavernLevelSelector->addItem(QString("Nivel %1").arg(i));
+	}
+	connect(cavernLevelSelector, &QComboBox::currentIndexChanged, this,
+		[this](int index) {
+			if (index < 0) {
+				return;
+			}
+			currentCavernLevel = index + 1;
+			if (currentType == MapType::Cavern) {
+				mapView->setMap(world.getCavernLevel(
+					currentCavernLevel));
+			}
+		});
+}
+
 void EditorWindow::createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout)
 {
 	auto *zoomLayout = new QHBoxLayout();
@@ -156,16 +185,20 @@ void EditorWindow::changeZone(MapType type)
 	currentType = type;
 	switch (type) {
 	case MapType::Farm:
+		cavernLevelSelector->hide();
 		mapView->setMap(world.getFarm());
 		break;
 	case MapType::HomeInterior:
+		cavernLevelSelector->hide();
 		mapView->setMap(world.getHomeInteriorTemplate());
 		break;
 	case MapType::Town:
+		cavernLevelSelector->hide();
 		mapView->setMap(world.getTown());
 		break;
 	case MapType::Cavern:
-		mapView->setMap(world.getCavernTemplate());
+		cavernLevelSelector->show();
+		mapView->setMap(world.getCavernLevel(currentCavernLevel));
 		break;
 	}
 	double initialZoom = 1.0;
@@ -176,7 +209,6 @@ void EditorWindow::changeZone(MapType type)
 	zoomLabel->setText(
 		QString("%1%").arg(static_cast<int>(initialZoom * 100)));
 	updateOptions(type);
-	statusBar()->showMessage("Zona cambiada");
 }
 
 QStringList EditorWindow::getCategories(MapType type)
@@ -206,7 +238,9 @@ void EditorWindow::createCentralPanel()
 	QWidget *central = new QWidget(this);
 	auto *mainLayout = new QVBoxLayout(central);
 	createZoneSelector();
+	createCavernSelector();
 	mainLayout->addWidget(zoneSelector);
+	mainLayout->addWidget(cavernLevelSelector);
 	auto *contentLayout = new QHBoxLayout();
 
 	auto *optionsScroll = new QScrollArea(central);

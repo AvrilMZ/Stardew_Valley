@@ -81,7 +81,7 @@ std::vector<TileCell> generateCells(const TileMetadata &metadata,
 void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 			     TileLayer layer, const SpriteRegion &region,
 			     const Collision &collision, EntityType entityType,
-			     NPCName npc)
+			     NPCName npc, PortalType portalType)
 {
 	const QPixmap &tileset = assetsManager.getPixMap(asset);
 	Tile tile;
@@ -104,6 +104,7 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 	option.category = metadata.category;
 	option.entityType = entityType;
 	option.npc = npc;
+	option.portalType = portalType;
 	option.cells = Cells::generateCells(metadata, region, collision);
 	tiles.push_back(std::move(option));
 }
@@ -240,7 +241,7 @@ void SpriteSheet::preloadFarm()
 	createTile({ "Raíz del árbol", farm, TileCategory::Structure },
 		   asset_trees, TileLayer::Entity,
 		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
-		   { CollisionType::BASE, true });
+		   { CollisionType::CELL, true });
 
 	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
 	int num_cabin = 1;
@@ -345,7 +346,9 @@ void SpriteSheet::preloadHomeInterior()
 		createTile({ QString("Puerta %1").arg(num_door), interior,
 			     TileCategory::Object },
 			   asset_furniture, TileLayer::Entity,
-			   { x, y_door, TILE_SIZE, DOUBLE_SIZE });
+			   { x, y_door, TILE_SIZE, DOUBLE_SIZE }, {},
+			   EntityType::Generic, NPCName::NONE,
+			   PortalType::FARM);
 		num_door++;
 	}
 
@@ -390,8 +393,7 @@ void SpriteSheet::preloadTown()
 		   { 400, 0, 78, 128 }, { CollisionType::FULL, true, 5, 8 });
 	createTile({ "Centro de la ciudad", town, TileCategory::Structure },
 		   asset_town_structures, TileLayer::Entity,
-		   { 192, 640, 192, 160 },
-		   { CollisionType::FULL, true, 12, 10 },
+		   { 192, 640, 192, 160 }, { CollisionType::BASE, true, 12, 8 },
 		   EntityType::CommunityCenter);
 }
 
@@ -482,30 +484,48 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Ground,
 		   { 128, 16, TILE_SIZE, TILE_SIZE });
 
+	createTile({ "Escotilla", cavern, TileCategory::EntranceAndExit,
+		     TileProperties{ true, false, false, true } },
+		   asset_cavern, TileLayer::Entity,
+		   { 128, 48, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::NEXT_LEVEL);
+
+	createTile({ "Escalera", cavern, TileCategory::EntranceAndExit,
+		     TileProperties{ true, false, false, true } },
+		   asset_cavern, TileLayer::Entity,
+		   { 144, 48, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::PREVIOUS_LEVEL);
+
 	createTile({ "Puerta izquierda frente", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 96, 96, TILE_SIZE, TILE_SIZE });
+		   { 96, 96, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta derecha frente", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 96, TILE_SIZE, TILE_SIZE });
+		   { 112, 96, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta izquierda desde arriba 1", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 64, TILE_SIZE, TILE_SIZE });
+		   { 112, 64, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Puerta izquierda desde arriba 2", cavern,
+		     TileCategory::EntranceAndExit },
+		   asset_cavern, TileLayer::Overlay,
+		   { 112, 80, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Puerta derecha desde arriba 1", cavern,
+		     TileCategory::EntranceAndExit },
+		   asset_cavern, TileLayer::Overlay,
+		   { 128, 64, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta derecha desde arriba 2", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 80, TILE_SIZE, TILE_SIZE });
-	createTile({ "Puerta izquierda desde arriba 1", cavern,
-		     TileCategory::EntranceAndExit },
-		   asset_cavern, TileLayer::Overlay,
-		   { 128, 64, TILE_SIZE, TILE_SIZE });
-	createTile({ "Puerta derecha desde arriba 2", cavern,
-		     TileCategory::EntranceAndExit },
-		   asset_cavern, TileLayer::Overlay,
-		   { 128, 80, TILE_SIZE, TILE_SIZE });
+		   { 128, 80, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 
 	createTile({ "Cofre", cavern, TileCategory::Object,
 		     TileProperties{ false, false, false, true } },

@@ -152,6 +152,36 @@ EntityType stringToEntityType(const std::string &value)
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
 }
+std::string portalTypeToString(PortalType type)
+{
+	switch (type) {
+	case PortalType::NONE:
+		return "NONE";
+	case PortalType::PREVIOUS_LEVEL:
+		return "PREVIOUS_LEVEL";
+	case PortalType::NEXT_LEVEL:
+		return "NEXT_LEVEL";
+	case PortalType::FARM:
+		return "FARM";
+	}
+	throw std::runtime_error("Tipo de portal inválido");
+}
+PortalType stringToPortalType(const std::string &value)
+{
+	if (value == "NONE") {
+		return PortalType::NONE;
+	}
+	if (value == "PREVIOUS_LEVEL") {
+		return PortalType::PREVIOUS_LEVEL;
+	}
+	if (value == "NEXT_LEVEL") {
+		return PortalType::NEXT_LEVEL;
+	}
+	if (value == "FARM") {
+		return PortalType::FARM;
+	}
+	throw std::runtime_error("Tipo de portal desconocido");
+}
 
 std::string npcNameToString(NPCName name)
 {
@@ -433,7 +463,9 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 				{ "destination_cabin",
 				  portal.destinationCabin },
 				{ "destination_x", portal.destinationX },
-				{ "destination_y", portal.destinationY }
+				{ "destination_y", portal.destinationY },
+				{ "portal_type",
+				  portalTypeToString(portal.type) }
 			};
 		});
 	const auto &zones = map.getSpawnZones();
@@ -625,13 +657,19 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			throw std::runtime_error(
 				"Hay un portal con datos incompletos");
 		}
+		PortalType portalType = PortalType::NONE;
+		if (auto typeName =
+			    (*portalData)["portal_type"].value<std::string>()) {
+			portalType = stringToPortalType(*typeName);
+		}
 		MapPortal portal{ *x,
 				  *y,
 				  stringToMapType(*destinationMap),
 				  *destinationLevel,
 				  *destinationCabin,
 				  *destinationX,
-				  *destinationY };
+				  *destinationY,
+				  portalType };
 		map.addPortal(portal);
 	}
 	auto spawn_zones = data["spawn_zones"].as_array();
@@ -660,7 +698,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			SpawnType spawnType = stringToSpawnType(*type);
 			SpawnZone zone{ spawnType, *x, *y, *spawnWidth,
 					*spawnHeight };
-			map.addSpawnZone(zone, false);
+			map.addSpawnZone(zone);
 		}
 	}
 }
@@ -669,8 +707,11 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 			   const std::string &path)
 {
+	std::string error;
+	if (!world.validate(error)) {
+		throw std::runtime_error(error);
+	}
 	world.generateHomeInteriors();
-	world.generateCavernLevels();
 	world.configurePortals();
 
 	toml::table root;
@@ -681,8 +722,6 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 	root.insert("town", mapToToml(world.getTown(), sheet));
 	root.insert("home_interior",
 		    mapToToml(world.getHomeInteriorTemplate(), sheet));
-	root.insert("cavern_template",
-		    mapToToml(world.getCavernTemplate(), sheet));
 	toml::array interiors;
 	for (int i = 0; i < world.getHomeInteriorCount(); ++i) {
 		toml::table interior =
@@ -730,11 +769,9 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 	auto farm = root["farm"].as_table();
 	auto town = root["town"].as_table();
 	auto home = root["home_interior"].as_table();
-	auto cavernTemplate = root["cavern_template"].as_table();
 	auto homesInteriors = root["home_interiors"].as_array();
 	auto levels = root["cavern_levels"].as_array();
-	if (!farm || !home || !homesInteriors || !town || !cavernTemplate ||
-	    !levels) {
+	if (!farm || !home || !homesInteriors || !town || !levels) {
 		throw std::runtime_error("Faltan mapas obligatorios del mundo");
 	}
 	if (levels->size() != 10) {
@@ -744,7 +781,6 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 	loadMap(*farm, world.getFarm(), sheet);
 	loadMap(*town, world.getTown(), sheet);
 	loadMap(*home, world.getHomeInteriorTemplate(), sheet);
-	loadMap(*cavernTemplate, world.getCavernTemplate(), sheet);
 	world.generateHomeInteriors();
 	if (homesInteriors->size() !=
 	    static_cast<std::size_t>(world.getHomeInteriorCount())) {
@@ -764,7 +800,6 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 		loadMap(*interior, world.getHomeInterior(static_cast<int>(i)),
 			sheet);
 	}
-	world.generateCavernLevels();
 	for (std::size_t i = 0; i < levels->size(); ++i) {
 		auto level = (*levels)[i].as_table();
 		if (!level) {
@@ -782,6 +817,5 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 		throw std::runtime_error(
 			"La cantidad máxima de jugadores no coincide con la cantidad de cabañas");
 	}
-	world.configurePortals();
 	return world;
 }

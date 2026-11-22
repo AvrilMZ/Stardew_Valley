@@ -51,7 +51,8 @@ void OptionsPanel::addTileOption(const TileOption &option)
 		if (option.category == TileCategory::NPC) {
 			emit npcSelected(option.tile, option.npc);
 		} else {
-			emit tileSelected(option.tile, option.entityType);
+			emit tileSelected(option.tile, option.entityType,
+					  option.portalType);
 		}
 	});
 }

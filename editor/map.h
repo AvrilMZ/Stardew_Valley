@@ -119,8 +119,25 @@ class Map {
 	/*
 	* Agregamos una zona de spawn al mapa
 	*/
-	void addSpawnZone(const SpawnZone &zone,
-			  bool updateTileProperties = true);
+	void addSpawnZone(const SpawnZone &zone);
+
+	/*
+	* Recalcula las flags spawn_zone / mineral_zone de los tiles
+	* a partir de las zonas, usando solo tiles válidos
+	*/
+	void applySpawnZones();
+
+	/*
+	* Cantidad de tiles válidos dentro de las zonas de ese tipo
+	*/
+	int countSpawnableTiles(SpawnType type) const;
+
+	/*
+	* Indica si un tile es válido para spawnear si tiene piso, 
+	* es caminable y no está tapado por una pared, entidad, 
+	* portal u overlay bloqueante
+	*/
+	bool isSpawnable(int x, int y) const;
 
 	/*
 	* Eliminamos el portal de una posición

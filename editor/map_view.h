@@ -19,6 +19,7 @@ class MapView : public QWidget {
 	Tile selectedTile;
 	EntityType selectedEntityType = EntityType::Generic;
 	NPCName selectedNPC = NPCName::NONE;
+	PortalType selectedPortalType = PortalType::NONE;
 	double zoom = 1.0;
 	bool eraseMode = false;
 
@@ -26,6 +27,11 @@ class MapView : public QWidget {
     * Actualizamos el tamaño del mapa
     */
 	void updateMapSize();
+
+	/*
+	* Registra un portal en el mapa
+	*/
+	void configureSelectedPortal(int x, int y);
 
     protected:
 	/*
@@ -52,7 +58,8 @@ class MapView : public QWidget {
 	/*
     * Cambia el tile que se colocará al hacer click
     */
-	void setSelectedTile(const Tile &tile, EntityType type);
+	void setSelectedTile(const Tile &tile, EntityType type,
+			     PortalType portalType);
 
 	/*
 	* Cambia el NPC que se colocará al hacer click

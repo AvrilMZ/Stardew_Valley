@@ -12,6 +12,13 @@ int cell_count(const int pixels)
 	return pixels / EDITOR_TILE_SIZE +
 	       (pixels % EDITOR_TILE_SIZE == 0 ? 0 : 1);
 }
+
+bool covers(const MapEntity &e, int x, int y)
+{
+	return x >= e.x && x < e.x + cell_count(e.tile.spriteWidth) &&
+	       y >= e.y && y < e.y + cell_count(e.tile.spriteHeight);
+}
+
 } // namespace
 
 Map::Map(int width, int height, MapType type)
@@ -196,10 +203,6 @@ bool Map::hasPortalAt(int x, int y) const
 void Map::addPortal(MapPortal portal)
 {
 	validPos(portal.x, portal.y);
-	if (portal.destinationX < 0 || portal.destinationY < 0) {
-		throw std::out_of_range(
-			"Las coordenadas de destino del portal son inválidas.");
-	}
 	removePortal(portal.x, portal.y);
 	portals.push_back(portal);
 }
@@ -218,7 +221,7 @@ bool Map::removePortal(int x, int y)
 	return true;
 }
 
-void Map::addSpawnZone(const SpawnZone &zone, bool updateTileProperties)
+void Map::addSpawnZone(const SpawnZone &zone)
 {
 	if (zone.width <= 0 || zone.height <= 0 || zone.x < 0 || zone.y < 0 ||
 	    zone.x > width - zone.width || zone.y > height - zone.height) {
@@ -226,18 +229,78 @@ void Map::addSpawnZone(const SpawnZone &zone, bool updateTileProperties)
 			"La zona de spawneo excede los límites del mapa");
 	}
 	spawnZones.push_back(zone);
-	if (!updateTileProperties) {
-		return;
+}
+
+bool Map::isSpawnable(int x, int y) const
+{
+	validPos(x, y);
+	const Tile &tile = tiles[y][x];
+	if (tile.assetPath.isEmpty() || !tile.properties.walkable) {
+		return false;
 	}
-	for (int y = 0; y < zone.height; y++) {
-		for (int x = 0; x < zone.width; x++) {
-			Tile tile = getTile(zone.x + x, zone.y + y);
-			tile.properties.mineral_zone =
-				(zone.spawnType == SpawnType::MINERALS);
-			tile.properties.spawn_zone = true;
-			setTile(zone.x + x, zone.y + y, tile);
+	if (hasOverlay[y][x] && !overlays[y][x].properties.walkable) {
+		return false;
+	}
+	if (hasPortalAt(x, y)) {
+		return false;
+	}
+	if (!std::none_of(walls.begin(), walls.end(),
+			  [x, y](const MapEntity &wall) {
+				  return covers(wall, x, y);
+			  })) {
+		return false;
+	}
+	if (!std::none_of(entities.begin(), entities.end(),
+			  [x, y](const MapEntity &entity) {
+				  return covers(entity, x, y);
+			  })) {
+		return false;
+	}
+	return true;
+}
+
+void Map::applySpawnZones()
+{
+	for (auto &row : tiles) {
+		for (Tile &tile : row) {
+			tile.properties.spawn_zone = false;
+			tile.properties.mineral_zone = false;
 		}
 	}
+	for (const SpawnZone &zone : spawnZones) {
+		for (int y = zone.y; y < zone.y + zone.height; y++) {
+			for (int x = zone.x; x < zone.x + zone.width; x++) {
+				if (!isSpawnable(x, y)) {
+					continue;
+				}
+				Tile &tile = tiles[y][x];
+				if (tile.properties.spawn_zone) {
+					continue;
+				}
+				tile.properties.spawn_zone = true;
+				tile.properties.mineral_zone =
+					(zone.spawnType == SpawnType::MINERALS);
+			}
+		}
+	}
+}
+
+int Map::countSpawnableTiles(SpawnType type) const
+{
+	int count = 0;
+	for (const SpawnZone &zone : spawnZones) {
+		if (zone.spawnType != type) {
+			continue;
+		}
+		for (int y = zone.y; y < zone.y + zone.height; y++) {
+			for (int x = zone.x; x < zone.x + zone.width; x++) {
+				if (isSpawnable(x, y)) {
+					count++;
+				}
+			}
+		}
+	}
+	return count;
 }
 
 bool Map::isNPCInMap(NPCName name) const
@@ -250,7 +313,7 @@ void Map::addNPC(int x, int y, Tile tile, NPCName name)
 {
 	validPos(x, y);
 	if (isNPCInMap(name)) {
-		return;
+		throw std::runtime_error("Este NPC ya se encuentra en el mapa");
 	}
 	npcs.push_back({ tile, x, y, name });
 }

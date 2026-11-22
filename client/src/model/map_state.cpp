@@ -103,3 +103,13 @@ void MapState::update_enemies(const std::vector<EnemyState> &new_enemies)
 {
 	enemies = new_enemies;
 }
+
+const std::vector<MapState::AnimalState> &MapState::get_animals() const
+{
+	return animals;
+}
+
+void MapState::update_animals(const std::vector<AnimalState> &new_animals)
+{
+	animals = new_animals;
+}

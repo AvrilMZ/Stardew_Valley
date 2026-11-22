@@ -7,6 +7,7 @@
 
 #include "common/map_sheet.h"
 #include "common/math/coordinate.h"
+#include "common/protocol/server/message/dto/animal_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
@@ -19,6 +20,7 @@ class MapState {
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
+	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
 
 	uint32_t width;
 	uint32_t height;
@@ -30,6 +32,7 @@ class MapState {
 	std::vector<MineralTile> mineral_tiles;
 	std::vector<TilledTile> tilled_tiles;
 	std::vector<EnemyState> enemies;
+	std::vector<AnimalState> animals;
 
 	MapState(const MapState &) = delete;
 	MapState &operator=(const MapState &) = delete;
@@ -68,6 +71,9 @@ class MapState {
 
 	const std::vector<EnemyState> &get_enemies() const;
 	void update_enemies(const std::vector<EnemyState> &new_enemies);
+
+	const std::vector<AnimalState> &get_animals() const;
+	void update_animals(const std::vector<AnimalState> &new_animals);
 
 	~MapState() = default;
 };

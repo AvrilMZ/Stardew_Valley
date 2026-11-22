@@ -12,6 +12,7 @@
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
+#include "common/protocol/server/message/dto/animal_state_dto.h"
 
 namespace Protocol::Server::Message
 {
@@ -21,6 +22,7 @@ class WorldSnapshot : public MessageBase {
 	DTO::GameTime game_time;
 	std::vector<DTO::PlayerState> match_players;
 	std::vector<DTO::EnemyState> enemies;
+	std::vector<DTO::AnimalState> animals;
 	std::vector<DTO::TilledTile> tilled_tiles;
 	std::vector<DTO::MineralTile> mineral_tiles;
 
@@ -28,6 +30,7 @@ class WorldSnapshot : public MessageBase {
 	WorldSnapshot(const DTO::GameTime &game_time,
 		      const std::vector<DTO::PlayerState> &players,
 		      const std::vector<DTO::EnemyState> &enemies,
+		      const std::vector<DTO::AnimalState> &animals,
 		      const std::vector<DTO::TilledTile> &tilled_tiles,
 		      const std::vector<DTO::MineralTile> &mineral_tiles);
 
@@ -40,6 +43,8 @@ class WorldSnapshot : public MessageBase {
 	const std::vector<DTO::PlayerState> &get_players() const;
 
 	const std::vector<DTO::EnemyState> &get_enemies() const;
+
+	const std::vector<DTO::AnimalState> &get_animals() const;
 
 	const std::vector<DTO::TilledTile> &get_tilled_tiles() const;
 

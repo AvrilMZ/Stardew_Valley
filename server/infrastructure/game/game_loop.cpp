@@ -128,12 +128,10 @@ GameLoop::GameLoop(
 					     &mining_service_, &combat_service_,
 					     &decoration_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world, market_service_, monitor,
-					       &farm_service_, &animal_service_,
-					       &dungeon_chest_service_,
-					       &community_center_service_,
-					       &inventory_service_);
+	InteractionHandlers::register_handlers(
+		command_handler_, day_service_, world, market_service_, monitor,
+		&farm_service_, &animal_service_, &dungeon_chest_service_,
+		&community_center_service_, &inventory_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -199,7 +197,7 @@ void GameLoop::run()
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
 		trap_service_.update(frame_time_ *
-					     static_cast<double>(elapsed_frames));
+				     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -292,8 +290,8 @@ void GameLoop::observe_community_rooms()
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->is_alive() &&
-			    // cppcheck-suppress useStlAlgorithm
 			    enemy->get_kind() ==
+				    // cppcheck-suppress useStlAlgorithm
 				    domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
@@ -462,6 +460,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<EnemyState> enemies = enemies_of(*map);
+		std::vector<AnimalState> animals = animals_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
 
@@ -469,7 +468,7 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
 							player_states, enemies,
-							tilled_tiles,
+							animals, tilled_tiles,
 							mineral_tiles);
 
 		for (const core::PlayerId &player_id : player_ids) {
@@ -526,6 +525,21 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
 	}
 	return enemies;
+}
+
+std::vector<GameLoop::AnimalState>
+GameLoop::animals_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::AnimalState> animals;
+	for (const auto *animal : animal_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		animals.push_back(AnimalState{
+			animal->get_species().value(), animal->get_units(),
+			to_protocol_direction(animal->get_direction()),
+			animal->get_movement().is_moving,
+			animal->is_ready_to_milk() });
+	}
+	return animals;
 }
 
 void GameLoop::send_inventory_update(Player &player)

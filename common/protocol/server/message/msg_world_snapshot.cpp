@@ -9,12 +9,14 @@ namespace Protocol::Server::Message
 WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
 			     const std::vector<DTO::PlayerState> &players,
 			     const std::vector<DTO::EnemyState> &enemies,
+			     const std::vector<DTO::AnimalState> &animals,
 			     const std::vector<DTO::TilledTile> &tilled_tiles,
 			     const std::vector<DTO::MineralTile> &mineral_tiles)
 	: MessageBase(Opcode::WORLD_SNAPSHOT)
 	, game_time(game_time)
 	, match_players(players)
 	, enemies(enemies)
+	, animals(animals)
 	, tilled_tiles(tilled_tiles)
 	, mineral_tiles(mineral_tiles)
 {
@@ -36,6 +38,12 @@ std::vector<uint8_t> WorldSnapshot::serialize() const
 	Protocol::Helpers::add_uint32_to_buffer(buffer, enemies_sz);
 	for (const DTO::EnemyState &enemy : enemies) {
 		enemy.serialize(buffer);
+	}
+	// animals
+	uint32_t animals_sz = static_cast<uint32_t>(animals.size());
+	Protocol::Helpers::add_uint32_to_buffer(buffer, animals_sz);
+	for (const DTO::AnimalState &animal : animals) {
+		animal.serialize(buffer);
 	}
 	// tilled tiles
 	uint32_t tilled_sz = static_cast<uint32_t>(tilled_tiles.size());
@@ -68,6 +76,12 @@ std::unique_ptr<WorldSnapshot> WorldSnapshot::deserialize(Socket &skt)
 	for (uint32_t i = 0; i < enemies_sz; i++) {
 		enemies.push_back(DTO::EnemyState::deserialize(skt));
 	}
+	// animals
+	uint32_t animals_sz = Protocol::Helpers::recv_uint32(skt);
+	std::vector<DTO::AnimalState> animals;
+	for (uint32_t i = 0; i < animals_sz; i++) {
+		animals.push_back(DTO::AnimalState::deserialize(skt));
+	}
 	// tilled tiles
 	uint32_t tiles_sz = Protocol::Helpers::recv_uint32(skt);
 	std::vector<DTO::TilledTile> tilled_tiles;
@@ -80,8 +94,9 @@ std::unique_ptr<WorldSnapshot> WorldSnapshot::deserialize(Socket &skt)
 	for (uint32_t i = 0; i < mineral_sz; i++) {
 		mineral_tiles.push_back(DTO::MineralTile::deserialize(skt));
 	}
-	return std::make_unique<WorldSnapshot>(
-		game_time, match_players, enemies, tilled_tiles, mineral_tiles);
+	return std::make_unique<WorldSnapshot>(game_time, match_players,
+					       enemies, animals, tilled_tiles,
+					       mineral_tiles);
 }
 
 const DTO::GameTime &WorldSnapshot::get_game_time() const
@@ -97,6 +112,11 @@ const std::vector<DTO::PlayerState> &WorldSnapshot::get_players() const
 const std::vector<DTO::EnemyState> &WorldSnapshot::get_enemies() const
 {
 	return enemies;
+}
+
+const std::vector<DTO::AnimalState> &WorldSnapshot::get_animals() const
+{
+	return animals;
 }
 
 const std::vector<DTO::TilledTile> &WorldSnapshot::get_tilled_tiles() const

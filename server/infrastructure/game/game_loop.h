@@ -13,6 +13,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/animal_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
@@ -50,6 +51,7 @@ class GameLoop : public Thread {
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
+	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
 
 	core::MatchId match_id_;
 	net::ClientsMonitor &monitor;
@@ -117,6 +119,15 @@ class GameLoop : public Thread {
 	 * @return Vector de DTOs EnemyState para enviar por snapshot.
 	 */
 	std::vector<EnemyState> enemies_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene los animales del mapa y construye, por cada uno de ellos,
+	 * un DTO AnimalState.
+	 * 
+	 * @return Vector de DTOs AnimalState para enviar por snapshot.
+	 */
+	std::vector<AnimalState>
+	animals_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el

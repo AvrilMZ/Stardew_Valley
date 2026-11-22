@@ -170,6 +170,17 @@ class AnimalService final {
 	[[nodiscard]] const std::vector<domain::animal::Animal> &
 	animals(core::PlayerId player_id) const noexcept;
 
+	/**
+	 * @brief Obtiene los animales ubicados en un mapa, de todos los dueños.
+	 *
+	 * Incluye los animales de jugadores desconectados (siguen en la granja).
+	 *
+	 * @param map_id Identificador del mapa.
+	 * @return Vector de punteros constantes a los animales del mapa.
+	 */
+	[[nodiscard]] std::vector<const domain::animal::Animal *>
+	in_map(core::MapId map_id) const;
+
 	AnimalService(const AnimalService &) = delete;
 	AnimalService &operator=(const AnimalService &) = delete;
 

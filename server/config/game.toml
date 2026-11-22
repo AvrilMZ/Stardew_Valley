@@ -47,8 +47,6 @@ max_players = 4
 # Tick rate del game loop (Hz)
 tick_rate = 30
 
-# Mapa del mundo exportado por el editor.
-map_path = "maps/mundo_1_jugadores.toml"
 # Carpeta con los mapas exportados por el editor.
 maps_dir = "maps"
 

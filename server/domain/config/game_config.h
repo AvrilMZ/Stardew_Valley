@@ -62,11 +62,6 @@ struct GameConfig {
 		std::uint32_t tick_rate{ 30 };
 
 		/**
-		 * @brief Ruta al TOML del mundo generado por el editor.
-		 */
-		std::string map_path{ "maps/mundo_1_jugadores.toml" };
-
-		/**
 		 * @brief Carpeta con los mapas exportados por el editor.
 		 */
 		std::string maps_dir{ "maps" };

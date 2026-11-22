@@ -104,6 +104,7 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
 	world_state.map().update_enemies(snapshot.get_enemies());
 	world_state.map().update_animals(snapshot.get_animals());
+	world_state.map().update_traps(snapshot.get_traps());
 
 	std::vector<uint16_t> present;
 	for (const auto &p : snapshot.get_players()) {

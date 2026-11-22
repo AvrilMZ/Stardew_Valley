@@ -125,3 +125,13 @@ void MapState::update_dungeon_chests(
 {
 	dungeon_chests = new_chests;
 }
+
+const std::vector<MapState::TrapState> &MapState::get_traps() const
+{
+	return traps;
+}
+
+void MapState::update_traps(const std::vector<TrapState> &new_traps)
+{
+	traps = new_traps;
+}

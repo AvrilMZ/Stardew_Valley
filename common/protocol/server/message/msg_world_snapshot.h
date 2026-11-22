@@ -7,12 +7,13 @@
 
 #include "common/socket.h"
 #include "common/protocol/server/message/message.h"
+#include "common/protocol/server/message/dto/animal_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
-#include "common/protocol/server/message/dto/animal_state_dto.h"
+#include "common/protocol/server/message/dto/trap_state_dto.h"
 
 namespace Protocol::Server::Message
 {
@@ -25,6 +26,7 @@ class WorldSnapshot : public MessageBase {
 	std::vector<DTO::AnimalState> animals;
 	std::vector<DTO::TilledTile> tilled_tiles;
 	std::vector<DTO::MineralTile> mineral_tiles;
+	std::vector<DTO::TrapState> traps;
 
     public:
 	WorldSnapshot(const DTO::GameTime &game_time,
@@ -32,7 +34,8 @@ class WorldSnapshot : public MessageBase {
 		      const std::vector<DTO::EnemyState> &enemies,
 		      const std::vector<DTO::AnimalState> &animals,
 		      const std::vector<DTO::TilledTile> &tilled_tiles,
-		      const std::vector<DTO::MineralTile> &mineral_tiles);
+		      const std::vector<DTO::MineralTile> &mineral_tiles,
+		      const std::vector<DTO::TrapState> &traps);
 
 	std::vector<uint8_t> serialize() const override;
 
@@ -49,6 +52,8 @@ class WorldSnapshot : public MessageBase {
 	const std::vector<DTO::TilledTile> &get_tilled_tiles() const;
 
 	const std::vector<DTO::MineralTile> &get_mineral_tiles() const;
+
+	const std::vector<DTO::TrapState> &get_traps() const;
 };
 
 } // namespace Protocol::Server::Message

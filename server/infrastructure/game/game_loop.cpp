@@ -466,13 +466,14 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		std::vector<AnimalState> animals = animals_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
+		std::vector<TrapState> traps = traps_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
 							player_states, enemies,
 							animals, tilled_tiles,
-							mineral_tiles);
+							mineral_tiles, traps);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -513,6 +514,20 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 			MineralTile{ position, mineral->mineral_id.value() });
 	}
 	return mineral_tiles;
+}
+
+std::vector<GameLoop::TrapState>
+GameLoop::traps_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TrapState> traps;
+	for (const application::dungeon::Trap &trap :
+	     trap_service_.get_traps()) {
+		if (trap.position.map_id == map.get_id()) {
+			traps.push_back(TrapState{ trap.position.coordinate,
+						   trap.type, trap.active });
+		}
+	}
+	return traps;
 }
 
 std::vector<GameLoop::EnemyState>

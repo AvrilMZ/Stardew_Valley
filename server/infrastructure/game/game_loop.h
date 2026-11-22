@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
+#include "common/protocol/server/message/dto/trap_state_dto.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/player/player.h"
@@ -51,6 +52,7 @@ class GameLoop : public Thread {
 	using Player = domain::player::Player;
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using TrapState = Protocol::Server::Message::DTO::TrapState;
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
 	using DungeonChestState =
@@ -114,6 +116,14 @@ class GameLoop : public Thread {
 	 */
 	std::vector<MineralTile>
 	mineral_tiles_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene las trampas del mapa y construye, por cada una de ellas,
+	 * un DTO TrapState.
+	 * 
+	 * @return Vector de DTOs TrapState para enviar por snapshot.
+	 */
+	std::vector<TrapState> traps_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Obtiene los enemigos del mapa y construye, por cada uno de ellos,

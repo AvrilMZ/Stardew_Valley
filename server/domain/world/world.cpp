@@ -43,6 +43,16 @@ void World::add_map(std::unique_ptr<Map> map)
 	if (map->get_type() == MapType::HomeInterior) {
 		home_map_ids_.push_back(id);
 	}
+
+	// Sincronizo los IDs de placeables sincronizado con los objetos ya cargados.
+	for (const decoration::Placeable *placeable :
+	     map->get_all_placeables()) {
+		const std::uint32_t value = placeable->get_id().value();
+		if (value >= next_placeable_id_.value()) {
+			next_placeable_id_ = core::PlaceableId{ value + 1 };
+		}
+	}
+
 	maps_[id] = std::move(map);
 
 	// Actualizo la asignacion de cabañas
@@ -56,6 +66,7 @@ void World::clear_maps() noexcept
 	home_map_ids_.clear();
 	cabins_.clear();
 	cabin_by_player_.clear();
+	next_placeable_id_ = core::PlaceableId{ 1 };
 }
 
 const Map *World::find_map(const core::MapId id) const noexcept
@@ -97,6 +108,13 @@ int World::max_players() const noexcept
 		}
 	}
 	return 0;
+}
+
+core::PlaceableId World::next_placeable_id() noexcept
+{
+	const core::PlaceableId current = next_placeable_id_;
+	++next_placeable_id_;
+	return current;
 }
 
 std::vector<Map *> World::all_maps()

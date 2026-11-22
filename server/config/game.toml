@@ -125,6 +125,14 @@ sell = 15
 buy = 100
 sell = 50
 
+[prices.decorations.chair]
+buy = 60
+sell = 30
+
+[prices.decorations.lamp]
+buy = 80
+sell = 40
+
 
 # ─── Minería ────────────────────────────────────────────────
 [mining]

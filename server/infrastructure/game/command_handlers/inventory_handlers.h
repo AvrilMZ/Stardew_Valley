@@ -6,6 +6,7 @@
 #define STARDEW_VALLEY_INVENTORY_HANDLERS_H
 
 #include "server/infrastructure/game/command_handler.h"
+#include "server/application/decoration/decoration_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/mining/mining_service.h"
@@ -23,7 +24,8 @@ class InventoryHandlers final {
 		application::inventory::InventoryService &inventory,
 		application::farming::FarmService *farm = nullptr,
 		const application::mining::MiningService *mining = nullptr,
-		application::enemy::CombatService *combat = nullptr);
+		application::enemy::CombatService *combat = nullptr,
+		application::decoration::DecorationService *decoration = nullptr);
 
 	InventoryHandlers(const InventoryHandlers &) = delete;
 	InventoryHandlers &operator=(const InventoryHandlers &) = delete;
@@ -43,7 +45,8 @@ class InventoryHandlers final {
 			application::inventory::InventoryService &inventory,
 			application::farming::FarmService *farm,
 			const application::mining::MiningService *mining,
-			application::enemy::CombatService *combat);
+			application::enemy::CombatService *combat,
+			application::decoration::DecorationService *decoration);
 };
 } // namespace infrastructure::game
 

@@ -73,6 +73,11 @@ class World {
 	[[nodiscard]] int max_players() const noexcept;
 
 	/**
+	 * @brief Genera un identificador de objeto colocable único en el mundo.
+	 */
+	[[nodiscard]] core::PlaceableId next_placeable_id() noexcept;
+
+	/**
 	 * @brief Obtiene punteros a todos los mapas registrados en el mundo.
 	 *
 	 * Devuelve una copia de los punteros almacenados internamente.
@@ -226,6 +231,7 @@ class World {
 		home_map_ids_; // Para asociar cada cabaña con su interior
 	std::unordered_map<core::PlayerId, double> move_accumulators_;
 	double seconds_per_tile_{ 1.0 };
+	core::PlaceableId next_placeable_id_{ 1 };
 
 	/**
 	 * @brief Asigna una cama libre en el interior asociado a la cabaña.

@@ -82,14 +82,6 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 		values.tick_rate =
 			(*game)["tick_rate"].value<std::uint32_t>().value_or(
 				values.tick_rate);
-		values.map_path =
-			(*game)["map_path"].value<std::string>().value_or(
-				values.map_path);
-		if (values.map_path.empty()) {
-			throw ConfigError(
-				path +
-				": 'game.map_path' no puede estar vacío");
-		}
 		values.maps_dir =
 			(*game)["maps_dir"].value<std::string>().value_or(
 				values.maps_dir);

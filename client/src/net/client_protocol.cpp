@@ -22,6 +22,7 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/msg_list_worlds.h"
 #include "common/protocol/server/message/lobby/msg_login_result.h"
 
 using Protocol::Server::Message::Welcome;
@@ -36,6 +37,7 @@ using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
+using Protocol::Server::Message::Lobby::ListWorlds;
 using Protocol::Server::Message::Lobby::LoginResult;
 
 ClientProtocol::ClientProtocol(Socket &skt)
@@ -43,6 +45,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 	, deserializers({
 		  // Lobby
 		  { ServOpcode::LOGIN_RESULT, LoginResult::deserialize },
+		  { ServOpcode::LIST_WORLDS, ListWorlds::deserialize },
 		  { ServOpcode::JOIN_MATCH_RESULT,
 		    JoinMatchResult::deserialize },
 		  { ServOpcode::LIST_MATCHES, ListMatches::deserialize },

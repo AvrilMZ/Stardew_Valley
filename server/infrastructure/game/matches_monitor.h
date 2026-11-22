@@ -19,6 +19,7 @@
 #include "server/infrastructure/game/match.h"
 #include "server/infrastructure/game/member_match.h"
 #include "server/infrastructure/game/match_handle.h"
+#include "server/infrastructure/game/world_info.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
@@ -26,6 +27,12 @@
 namespace infrastructure::game
 {
 
+struct WorldNotFound : public std::runtime_error {
+	WorldNotFound()
+		: std::runtime_error("World not found")
+	{
+	}
+};
 struct MatchNotFound : public std::runtime_error {
 	MatchNotFound()
 		: std::runtime_error("Match not found")
@@ -87,22 +94,34 @@ class MatchesMonitor {
 	core::MatchId generate_id();
 
 	/**
-	 * @brief Crea una nueva partida a partir del nombre ingresado por el
-	 * usuario, generando un id para la misma. No usa un mutex, pero es
-	 * llamada por funciones con lock.
+	 * @brief Crea una nueva partida a partir del nombre y mundo ingresados
+	 * por el usuario, generando un id para la misma. No usa un mutex, pero
+	 * es llamada por funciones con lock.
 	 *
 	 * @return Devuelve una referencia a la partida creada.
 	 */
-	Match &create_match(const std::string &match_name);
+	Match &create_match(const std::string &match_name,
+			    const config::WorldEntry &world);
 
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id
 	 * recibido. No usa un mutex, pero es llamada por funciones con lock.
      * 
      * @return Devuelve una referencia a la partida buscada.
+	 * 
 	 * @throws MatchNotFound si no existe la partida buscada.
      */
 	Match &find_match(core::MatchId match_id);
+
+	/**
+     * @brief Busca en el mapa de mundos la entrada correspondiente al mundo
+	 * de nombre recibido.
+     * 
+     * @return Devuelve una referencia a la entrada del mundo buscado.
+	 * 
+	 * @throws WorldNotFound si no existe el mundo buscado.
+     */
+	const config::WorldEntry &find_world(const std::string &world_name);
 
     public:
 	MatchesMonitor(const domain::config::GameConfig &config,
@@ -118,8 +137,11 @@ class MatchesMonitor {
      * @return Devuelve los recursos necesarios para comunicarse con
      * la partida a la que se unió. Si la acción no pudo efectuarse, los
 	 * recursos se devuelven en nullptr.
+	 * 
+	 * @throws WorldNotFound si el nombre de mundo recibido no existe.
      */
 	MatchHandle create_and_join(const std::string &match_name,
+				    const std::string &world_name,
 				    const std::string &username,
 				    const Customization::Character &character,
 				    const PlayerHandle &player_handle);
@@ -149,7 +171,16 @@ class MatchesMonitor {
      * @brief Devuelve un listado de la información asociada a las partidas
      * en las que el solicitante es miembro y la customización de su jugador.
      */
-	std::vector<MemberMatch> list(const std::string &username);
+	std::vector<MemberMatch> list_matches(const std::string &username);
+
+	/**
+     * @brief Crea un listado con los mundos disponibles para elegir al
+	 * crear una partida.
+	 * 
+	 * @return Devuelve un vector con un WorldInfo por mundo, para brindar
+	 * los datos del mundo (nombre y cantidad máxima de jugadores).
+     */
+	std::vector<WorldInfo> list_worlds() const;
 
 	/**
      * @brief Une al usuario solicitante a la partida elegida para

@@ -7,6 +7,7 @@
 #include "server/domain/world/map_position.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/inventory/inventory_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/market/market_service.h"
@@ -32,7 +33,8 @@ class InteractionHandlers final {
 		application::animal::AnimalService *animals = nullptr,
 		application::dungeon::DungeonChestService *chests = nullptr,
 		application::community::CommunityCenterService *community =
-			nullptr);
+			nullptr,
+		application::inventory::InventoryService *inventory = nullptr);
 
     private:
 	static void handle_interact(
@@ -44,6 +46,7 @@ class InteractionHandlers final {
 		application::animal::AnimalService *animals,
 		application::dungeon::DungeonChestService *chests,
 		const application::community::CommunityCenterService *community,
+		application::inventory::InventoryService *inventory,
 		const application::ClientRequest &request);
 
 	/**
@@ -97,6 +100,13 @@ class InteractionHandlers final {
 		const math::Coordinate &clicked_coordinate,
 		const application::community::CommunityCenterService &community,
 		net::ClientsMonitor &monitor);
+
+	static bool try_gift(core::PlayerId player_id,
+			     domain::world::World &world,
+			     application::inventory::InventoryService *inventory,
+			     net::ClientsMonitor &monitor,
+			     const domain::world::MapPosition &player_position,
+			     const math::Coordinate &clicked_coordinate);
 };
 } // namespace infrastructure::game
 

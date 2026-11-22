@@ -7,6 +7,7 @@
 
 #include "common/math/coordinate.h"
 #include "server/application/command/i_command.h"
+#include "server/application/decoration/decoration_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/core/types.h"
@@ -17,7 +18,8 @@ class UseItemCommand final : public ICommand {
     public:
 	UseItemCommand(core::PlayerId id, inventory::InventoryService &inventory,
 		       const math::Coordinate &target,
-		       farming::FarmService *farm = nullptr);
+		       farming::FarmService *farm = nullptr,
+		       decoration::DecorationService *decoration = nullptr);
 
 	void execute() override;
 
@@ -29,6 +31,7 @@ class UseItemCommand final : public ICommand {
 	inventory::InventoryService &inventory_;
 	math::Coordinate target_;
 	farming::FarmService *farm_{ nullptr };
+	decoration::DecorationService *decoration_{ nullptr };
 };
 } // namespace application::command
 

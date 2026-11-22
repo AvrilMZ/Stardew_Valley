@@ -19,12 +19,14 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/heal_player.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/decoration/decoration_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_chest_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/dungeon/trap_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/combat_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/orc_behavior.cpp

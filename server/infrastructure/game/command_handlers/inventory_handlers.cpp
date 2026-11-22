@@ -54,7 +54,8 @@ void InventoryHandlers::handle_use_item(
 	application::inventory::InventoryService &inventory,
 	application::farming::FarmService *farm,
 	const application::mining::MiningService *mining,
-	application::enemy::CombatService *combat)
+	application::enemy::CombatService *combat,
+	application::decoration::DecorationService *decoration)
 {
 	const auto *use_item =
 		dynamic_cast<const Protocol::Client::Message::TileAction *>(
@@ -65,6 +66,11 @@ void InventoryHandlers::handle_use_item(
 	}
 
 	const math::Coordinate &clicked = use_item->get_coordinate();
+
+	if (decoration != nullptr &&
+	    decoration->place_selected(request.player_id, clicked).placed) {
+		return;
+	}
 
 	if (combat != nullptr) {
 		const application::enemy::CombatResult result =
@@ -90,8 +96,8 @@ void InventoryHandlers::handle_use_item(
 	}
 
 	application::command::UseItemCommand command{ request.player_id,
-						      inventory, clicked,
-						      farm };
+						      inventory, clicked, farm,
+						      decoration };
 	command.execute();
 }
 
@@ -100,7 +106,8 @@ void InventoryHandlers::register_handlers(
 	application::inventory::InventoryService &inventory,
 	application::farming::FarmService *farm,
 	const application::mining::MiningService *mining,
-	application::enemy::CombatService *combat)
+	application::enemy::CombatService *combat,
+	application::decoration::DecorationService *decoration)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::SELECT_SLOT,
@@ -116,10 +123,10 @@ void InventoryHandlers::register_handlers(
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::USE_ITEM,
-		[&inventory, &monitor, farm, mining,
-		 combat](const application::ClientRequest &request) {
+		[&inventory, &monitor, farm, mining, combat,
+		 decoration](const application::ClientRequest &request) {
 			handle_use_item(request, monitor, inventory, farm,
-					mining, combat);
+					mining, combat, decoration);
 		});
 }
 } // namespace infrastructure::game

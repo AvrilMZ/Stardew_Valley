@@ -74,7 +74,8 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 			static_cast<uint32_t>(tile.sprite_x),
 			static_cast<uint32_t>(tile.sprite_y),
 			static_cast<uint32_t>(tile.sprite_width),
-			static_cast<uint32_t>(tile.sprite_height) };
+			static_cast<uint32_t>(tile.sprite_height),
+			std::string{} };
 }
 
 } // namespace
@@ -100,6 +101,7 @@ GameLoop::GameLoop(
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
+	, decoration_service_(players_, items, world_)
 	, farm_service_(players_, items, world_, &crops, config)
 	, animal_service_(players_, world_, items, animals, config)
 	, mining_service_(players_, items, world_, config)
@@ -109,6 +111,7 @@ GameLoop::GameLoop(
 	, dungeon_chest_service_(players_, world_, enemy_service_, config)
 	, dungeon_service_(mining_service_, enemy_service_,
 			   dungeon_chest_service_)
+	, trap_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -122,14 +125,15 @@ GameLoop::GameLoop(
 	MovementHandlers::register_handlers(command_handler_, players_);
 	InventoryHandlers::register_handlers(command_handler_, monitor,
 					     inventory_service_, &farm_service_,
-					     &mining_service_,
-					     &combat_service_);
+					     &mining_service_, &combat_service_,
+					     &decoration_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
 	InteractionHandlers::register_handlers(command_handler_, day_service_,
 					       world, market_service_, monitor,
 					       &farm_service_, &animal_service_,
 					       &dungeon_chest_service_,
-					       &community_center_service_);
+					       &community_center_service_,
+					       &inventory_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -194,6 +198,8 @@ void GameLoop::run()
 				       static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
+		trap_service_.update(frame_time_ *
+					     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -237,6 +243,7 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
+	trap_service_.spawn_traps();
 }
 
 void GameLoop::process_requests()
@@ -262,6 +269,7 @@ void GameLoop::process_requests()
 		case application::ClientRequest::Type::Disconnected:
 			players_.remove(request.player_id);
 			sent_maps_.erase(request.player_id);
+			sent_map_revisions_.erase(request.player_id);
 			break;
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
@@ -346,19 +354,51 @@ void GameLoop::send_map_to_new_player(Player &player)
 		MapTile map_tile = to_map_tile(element.tile, element.position);
 		elements.push_back(map_tile);
 	}
+	// Decoraciones colocadas después de cargar el mapa.
+	// Envio unicamente el id del item y el cliente resuelve el resto
+	for (const domain::decoration::Placeable *placeable :
+	     map->get_all_placeables()) {
+		const math::Coordinate coordinate =
+			placeable->get_position().coordinate;
+		if (map->has_element_at(coordinate)) {
+			continue;
+		}
+		const core::ItemId item_id = placeable->get_type();
+		if (item_id.value().empty()) {
+			continue;
+		}
+		elements.push_back(MapTile{ .coordinate = coordinate,
+					    .asset_id = 0U,
+					    .sprite_x = 0U,
+					    .sprite_y = 0U,
+					    .sprite_width = 0U,
+					    .sprite_height = 0U,
+					    .item_id = item_id.value() });
+	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),
 			std::make_shared<MapLayout>(width, height, tiles,
 						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
+	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
 }
 
 void GameLoop::send_changed_map_layouts()
 {
 	for (Player *player : players_.all()) {
-		const auto it = sent_maps_.find(player->get_id());
-		if (it == sent_maps_.end() ||
-		    it->second != player->get_position().map_id) {
+		const core::MapId map_id = player->get_position().map_id;
+		const domain::world::Map *map = world_.find_map(map_id);
+
+		const auto map_it = sent_maps_.find(player->get_id());
+		const auto revision_it =
+			sent_map_revisions_.find(player->get_id());
+		const bool map_changed = map_it == sent_maps_.end() ||
+					 map_it->second != map_id;
+		const bool layout_changed =
+			map != nullptr &&
+			(revision_it == sent_map_revisions_.end() ||
+			 revision_it->second != map->get_layout_revision());
+		if (map_changed || layout_changed) {
 			send_map_to_new_player(*player);
 		}
 	}

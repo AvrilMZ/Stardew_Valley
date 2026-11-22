@@ -6,9 +6,9 @@
 #include <string>
 
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/map_element.h"
-#include "server/domain/world/tile.h"
+#include "../../domain/world/map/map.h"
+#include "../../domain/world/map/map_element.h"
+#include "../../domain/world/map/tile.h"
 
 namespace application::dungeon
 {

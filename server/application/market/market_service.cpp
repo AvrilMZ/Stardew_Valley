@@ -15,8 +15,8 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/map_element.h"
+#include "../../domain/world/map/map.h"
+#include "../../domain/world/map/map_element.h"
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
 

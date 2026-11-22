@@ -87,6 +87,27 @@ struct DirectionUtils {
 		}
 		return common::DOWN;
 	}
+
+	/**
+	 * @brief Convierte una dirección del protocolo a su equivalente interno.
+	 *
+	 * @param direction Dirección interna a convertir.
+	 * @return Dirección interna equivalente; Direction::South por defecto.
+	 */
+	static Direction to_domain_direction(const common::Direction direction)
+	{
+		switch (direction) {
+		case common::UP:
+			return Direction::North;
+		case common::DOWN:
+			return Direction::South;
+		case common::LEFT:
+			return Direction::West;
+		case common::RIGHT:
+			return Direction::East;
+		}
+		return Direction::South;
+	}
 };
 } // namespace core
 

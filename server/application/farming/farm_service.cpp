@@ -9,7 +9,7 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 
 namespace application::farming

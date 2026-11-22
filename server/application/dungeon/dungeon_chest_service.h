@@ -13,7 +13,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/chest.h"

@@ -1,5 +1,5 @@
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/bed.h"
 #include "tests/server/support/test_character.h"

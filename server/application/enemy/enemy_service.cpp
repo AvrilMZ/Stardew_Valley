@@ -166,7 +166,7 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 		return result;
 	}
 
-	Enemy &enemy = found->second;
+	domain::enemy::Enemy &enemy = found->second;
 	const IEnemyBehavior *behavior = behavior_for(enemy.get_kind());
 	const bool killable = behavior != nullptr ? behavior->can_be_killed() :
 						    enemy.can_be_killed();
@@ -253,7 +253,7 @@ EnemyService::find(const core::EnemyId id) const noexcept
 
 std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 {
-	std::vector<const Enemy *> result;
+	std::vector<const domain::enemy::Enemy *> result;
 	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		// cppcheck-suppress useStlAlgorithm
@@ -265,7 +265,7 @@ std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 std::vector<const domain::enemy::Enemy *>
 EnemyService::in_map(const core::MapId map_id) const
 {
-	std::vector<const Enemy *> result;
+	std::vector<const domain::enemy::Enemy *> result;
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map_id) {
 			result.push_back(&entry.second);
@@ -286,7 +286,7 @@ EnemyService::behavior_for(const EnemyKind kind) const noexcept
 	return found == behavior_by_kind_.end() ? nullptr : found->second;
 }
 
-bool EnemyService::move_enemy(Enemy &enemy, const domain::world::Map &map) const
+bool EnemyService::move_enemy(domain::enemy::Enemy &enemy, const domain::world::Map &map) const
 {
 	const math::Coordinate units = enemy.get_units();
 	const bool at_tile_start = units.x % UNITS_PER_TILE == 0 &&
@@ -369,7 +369,7 @@ bool EnemyService::is_gravely_wounded(
 void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 {
 	for (auto &entry : enemies_) {
-		Enemy &enemy = entry.second;
+		domain::enemy::Enemy &enemy = entry.second;
 		if (enemy.is_alive() || !enemy.is_vampire() ||
 		    enemy.get_position().map_id != position.map_id ||
 		    enemy.get_revive_remaining() > 0.0) {

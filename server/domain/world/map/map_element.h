@@ -4,7 +4,7 @@
 
 #ifndef STARDEW_VALLEY_MAP_ELEMENT_H
 #define STARDEW_VALLEY_MAP_ELEMENT_H
-#include "map_position.h"
+#include "../map_position.h"
 #include "tile.h"
 
 #include <algorithm>

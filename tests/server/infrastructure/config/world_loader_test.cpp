@@ -14,7 +14,7 @@
 #include <vector>
 
 #include "server/domain/decoration/bed.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/test_character.h"
 

@@ -11,7 +11,7 @@
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/domain/item/item.h"
-#include "server/domain/world/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/test_character.h"
 

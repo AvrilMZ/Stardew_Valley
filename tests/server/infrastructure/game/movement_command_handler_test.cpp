@@ -26,15 +26,19 @@ TEST(CommandHandlerMovementTest, StartsAndStopsMovement)
 								  players);
 
 	struct DirectionCase {
-		Direction protocol_direction;
+		common::Direction protocol_direction;
 		core::Direction domain_direction;
 	};
 
 	const DirectionCase cases[] = {
-		{ UP, core::Direction::North },
-		{ DOWN, core::Direction::South },
-		{ LEFT, core::Direction::West },
-		{ RIGHT, core::Direction::East },
+		{ .protocol_direction = common::UP,
+		  .domain_direction = core::Direction::North },
+		{ .protocol_direction = common::DOWN,
+		  .domain_direction = core::Direction::South },
+		{ .protocol_direction = common::LEFT,
+		  .domain_direction = core::Direction::West },
+		{ .protocol_direction = common::RIGHT,
+		  .domain_direction = core::Direction::East },
 	};
 
 	for (const auto &direction_case : cases) {
@@ -76,7 +80,7 @@ TEST(CommandHandlerMovementTest, IgnoresUnknownPlayers)
 		application::ClientRequest::Type::Message,
 		core::PlayerId{ 99 },
 		std::nullopt,
-		std::make_shared<Move>(UP),
+		std::make_shared<Move>(common::UP),
 	}));
 
 	EXPECT_NO_THROW(handler.handle(application::ClientRequest{

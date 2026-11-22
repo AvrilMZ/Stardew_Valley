@@ -21,7 +21,7 @@
 #include "server/domain/config/game_config.h"
 #include "server/domain/market/vendor.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/map_element.h"
+#include "../../domain/world/map/map_element.h"
 #include "server/domain/world/world.h"
 #include "server/application/animal/animal_service.h"
 

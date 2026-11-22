@@ -4,8 +4,8 @@
 #include "server/domain/decoration/bed.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 
 #include <gtest/gtest.h>

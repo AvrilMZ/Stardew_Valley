@@ -14,9 +14,9 @@
 #include <vector>
 
 #include "server/domain/config/game_config.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"

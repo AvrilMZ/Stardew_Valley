@@ -58,7 +58,9 @@ target_sources(sv_server
         domain/market/vendor.cpp
         domain/player/player.cpp
         domain/time/game_clock.cpp
-        domain/world/map.cpp
+        domain/world/map/map.cpp
+        domain/world/world_spawn_service.cpp
+        domain/world/movement/world_movement_service.cpp
         domain/world/movement/movable_entity.cpp
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
@@ -141,6 +143,8 @@ target_sources(sv_server
         domain/item/item.h
         domain/market/vendor.h
         domain/mining/mineral_node.h
+        domain/world/world_spawn_service.h
+        domain/world/movement/world_movement_service.h
         domain/world/movement/movable_entity.h
         domain/world/movement/movement_state.h
         domain/player/player.h
@@ -157,11 +161,11 @@ target_sources(sv_server
         domain/enemy/enemy.h
         domain/farming/crop.h
         domain/farming/quality_utils.h
-        domain/world/map.h
-        domain/world/map_element.h
+        domain/world/map/map.h
+        domain/world/map/map_element.h
         domain/world/map_position.h
-        domain/world/spawn_zone.h
-        domain/world/tile.h
+        domain/world/map/spawn_zone.h
+        domain/world/map/tile.h
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h

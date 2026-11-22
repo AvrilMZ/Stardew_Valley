@@ -13,16 +13,16 @@ namespace Protocol::Client::Message
 
 class Move : public MessageBase {
     private:
-	Direction direction;
+	common::Direction direction;
 
     public:
-	explicit Move(Direction direction);
+	explicit Move(common::Direction direction);
 
 	std::vector<uint8_t> serialize() const override;
 
 	static std::unique_ptr<Move> deserialize(Socket &skt);
 
-	Direction get_direction() const;
+	common::Direction get_direction() const;
 };
 
 } // namespace Protocol::Client::Message

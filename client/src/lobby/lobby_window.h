@@ -51,6 +51,7 @@ class LobbyWindow : public QMainWindow {
 	};
 	QString pendingMatchCode;
 	QString pendingMatchName;
+	QString pendingWorldName;
 	PendingAction pendingAction = PendingAction::NONE;
 
 	QMediaPlayer *lobbyMusic;

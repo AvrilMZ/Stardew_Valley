@@ -23,6 +23,7 @@
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
+#include "common/protocol/client/message/lobby/msg_list_worlds.h"
 #include "common/protocol/client/message/lobby/msg_login.h"
 #include "common/protocol/client/message/lobby/msg_resume_match.h"
 #include "common/protocol/client/message/cheats/msg_cheat.h"
@@ -51,6 +52,7 @@ using Protocol::Client::Message::Lobby::Login;
 using Protocol::Client::Message::Lobby::CreateMatch;
 using Protocol::Client::Message::Lobby::JoinMatch;
 using Protocol::Client::Message::Lobby::ListMatches;
+using Protocol::Client::Message::Lobby::ListWorlds;
 using Protocol::Client::Message::Lobby::ResumeMatch;
 using Protocol::Client::Message::Cheats::Cheat;
 using Protocol::Client::Message::Cheats::CheatAmount;
@@ -64,6 +66,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 	, deserializers({
 		  // Lobby
 		  { ClientOpcode::LOGIN, Login::deserialize },
+		  { ClientOpcode::LIST_WORLDS, ListWorlds::deserialize },
 		  { ClientOpcode::CREATE_MATCH, CreateMatch::deserialize },
 		  { ClientOpcode::JOIN_MATCH, JoinMatch::deserialize },
 		  { ClientOpcode::LIST_MATCHES, ListMatches::deserialize },

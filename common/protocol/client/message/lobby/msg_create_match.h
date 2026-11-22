@@ -16,11 +16,11 @@ namespace Protocol::Client::Message::Lobby
 class CreateMatch : public MessageBase {
     private:
 	const std::string name;
+	const std::string world;
 	Customization::Character character;
-	// TODO: elección de mundo
 
     public:
-	CreateMatch(const std::string &name,
+	CreateMatch(const std::string &name, const std::string &world,
 		    const Customization::Character &character);
 
 	std::vector<uint8_t> serialize() const override;
@@ -28,6 +28,8 @@ class CreateMatch : public MessageBase {
 	static std::unique_ptr<CreateMatch> deserialize(Socket &skt);
 
 	const std::string &get_name() const;
+
+	const std::string &get_world_name() const;
 
 	const Customization::Character &get_character() const;
 };

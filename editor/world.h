@@ -5,11 +5,12 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <optional>
 
 #define MAP_WIDTH 35
 #define MAP_HEIGHT 30
 #define HOME_INTERIOR_WIDTH 25
-#define HOME_INTERIOR_HEIGTH 20
+#define HOME_INTERIOR_HEIGHT 20
 
 class World {
     private:
@@ -18,8 +19,18 @@ class World {
 	Map town;
 	Map homeInterior;
 	std::vector<Map> homeInteriors;
-	Map cavernTemplate;
 	std::vector<Map> cavernLevels;
+
+	/*
+	* Verifica que el pueblo tenga todos los NPCs obligatorios
+	*/
+	bool hasAllNPCs() const;
+
+	/*
+	* Valida que las cavernas tengan una escotilla y una escalera.
+	* Excepciones: Nivel 1 (tiene una escotilla), y Nivel 10 (una escalera)
+	*/
+	void validateCavernMarkers() const;
 
 	/*
 	* Configuramos las conexiones entre la granja y el pueblo
@@ -46,6 +57,17 @@ class World {
 	*/
 	void configureCavernSpawnZones(int level);
 
+	/*
+	* Recalcula las flags de spawn de todos los niveles de caverna
+	*/
+	void configureSpawnFlags();
+
+	/*
+	* Obtenemos los portales de escotilla y escaleras de ese nivel
+	*/
+	std::pair<std::optional<MapPortal>, std::optional<MapPortal> >
+	getCavernPortals(int level) const;
+
     public:
 	/*
     * Creamos el mundo del juego con el nombre 'name'
@@ -56,6 +78,11 @@ class World {
 	* Intercambia la información de un mundo por otro
 	*/
 	void swap(World &other) noexcept;
+
+	/*
+	* Setea el nombre del mundo
+	*/
+	void setName(const std::string &newName);
 
 	/*
     * Devuelve el nombre del mundo
@@ -88,11 +115,6 @@ class World {
 	Map &getTown();
 
 	/*
-	* Devuelve el mapa plantilla de las cavernas
-	*/
-	Map &getCavernTemplate();
-
-	/*
     * Devuelve el mapa de la caverna del nivel indicado
     */
 	Map &getCavernLevel(int level);
@@ -123,9 +145,9 @@ class World {
 	void generateCavernLevels();
 
 	/*
-	* Verifica que el pueblo tenga todos los NPCs obligatorios
+	* Valida el mundo creado
 	*/
-	bool hasAllNPCs() const;
+	bool validate(std::string &error) const;
 };
 
 #endif // EDITOR_WORLD_H

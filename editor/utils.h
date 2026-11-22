@@ -18,7 +18,6 @@ enum class TileLayer { Ground, Overlay, Wall, Entity, NPC };
 enum class TileCategory {
 	Ground,
 	Object,
-	Decoration,
 	Structure,
 	NPC,
 	FloorAndWall,

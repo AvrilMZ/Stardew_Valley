@@ -85,9 +85,6 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		} else if (category == "Estructuras") {
 			showTileOptions(sheet.getOptions(
 				type, TileCategory::Structure));
-		} else {
-			showTileOptions(sheet.getOptions(
-				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::HomeInterior:
@@ -97,9 +94,6 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		} else if (category == "Objetos") {
 			showTileOptions(
 				sheet.getOptions(type, TileCategory::Object));
-		} else {
-			showTileOptions(sheet.getOptions(
-				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::Town:
@@ -115,9 +109,6 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		} else if (category == "Estructuras") {
 			showTileOptions(sheet.getOptions(
 				type, TileCategory::Structure));
-		} else {
-			showTileOptions(sheet.getOptions(
-				type, TileCategory::Decoration));
 		}
 		break;
 	case MapType::Cavern:
@@ -130,9 +121,6 @@ void OptionsPanel::showCategoryOptions(MapType type, const QString &category)
 		} else if (category == "Entradas y salidas") {
 			showTileOptions(sheet.getOptions(
 				type, TileCategory::EntranceAndExit));
-		} else {
-			showTileOptions(sheet.getOptions(
-				type, TileCategory::Decoration));
 		}
 		break;
 	default:

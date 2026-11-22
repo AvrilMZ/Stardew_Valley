@@ -309,64 +309,15 @@ void SpriteSheet::preloadHomeInterior()
 	QString asset_furniture =
 		AssetPaths::Farm::Environment::TilesetsFurniture;
 
-	createTile({ "Silla de madera de roble", interior,
-		     TileCategory::Object },
+	createTile({ "Ventana", interior, TileCategory::Object },
 		   asset_furniture, TileLayer::Entity,
-		   { 0, 0, TILE_SIZE, DOUBLE_SIZE },
-		   { CollisionType::BASE, true });
-
-	createTile({ "Sillón marrón", interior, TileCategory::Object },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 256, TRIPLE_SIZE, DOUBLE_SIZE },
-		   { CollisionType::BASE, true, 3, 1 });
-
-	createTile({ "Mesa de madera", interior, TileCategory::Object },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 568, DOUBLE_SIZE, 40 },
-		   { CollisionType::BASE, true, 2, 1 });
+		   { 514, 504, TILE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Cama", interior, TileCategory::Object,
 		     TileProperties{ false, false, false, true } },
 		   asset_furniture, TileLayer::Entity,
 		   { 0, 1032, DOUBLE_SIZE, BED_HEIGHT },
 		   { CollisionType::TOP, true, 2, 2 }, EntityType::Bed);
-
-	int num_door = 1;
-	int y_door = 376;
-	for (int x = 522; x < 714; x += DOUBLE_SIZE) {
-		createTile({ QString("Puerta %1").arg(num_door), interior,
-			     TileCategory::Object },
-			   asset_furniture, TileLayer::Entity,
-			   { x, y_door, TILE_SIZE, DOUBLE_SIZE }, {},
-			   EntityType::Generic, NPCName::NONE,
-			   PortalType::FARM);
-		num_door++;
-	}
-
-	createTile({ "Vidriero", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 640, TRIPLE_SIZE, TRIPLE_SIZE },
-		   { CollisionType::BASE, true, 3, 1 });
-
-	createTile({ "Biblioteca", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 80, 640, DOUBLE_SIZE, TRIPLE_SIZE },
-		   { CollisionType::BASE, true, 2, 1 });
-
-	createTile({ "Lámpara", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 64, 728, TILE_SIZE, 40 }, { CollisionType::BASE, true });
-
-	int num_plant = 1;
-	int y_plant = 688;
-	for (int x = 0; x < 240; x += TILE_SIZE) {
-		createTile({ QString("Planta %1").arg(num_plant), interior,
-			     TileCategory::Decoration },
-			   asset_furniture, TileLayer::Entity,
-			   { x, y_plant, TILE_SIZE, DOUBLE_SIZE },
-			   { CollisionType::BASE, true, 2, 1 });
-		num_plant++;
-	}
 }
 
 void SpriteSheet::preloadTown()
@@ -542,16 +493,16 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Entity,
 		   { 16, 144, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Telaraña", cavern, TileCategory::Decoration,
+	createTile({ "Telaraña", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 64, 96, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Calabera decorativa", cavern, TileCategory::Decoration,
+	createTile({ "Calabera decorativa", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 112, 112, TILE_SIZE, TILE_SIZE });
-	createTile({ "Huesos", cavern, TileCategory::Decoration,
+	createTile({ "Huesos", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 128, 96, TILE_SIZE, TILE_SIZE });

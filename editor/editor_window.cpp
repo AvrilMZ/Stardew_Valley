@@ -215,15 +215,13 @@ QStringList EditorWindow::getCategories(MapType type)
 {
 	switch (type) {
 	case MapType::Farm:
-		return { "Terreno", "Objetos", "Decoración", "Estructuras" };
+		return { "Terreno", "Objetos", "Estructuras" };
 	case MapType::HomeInterior:
-		return { "Pisos y paredes", "Objetos", "Decoración" };
+		return { "Pisos y paredes", "Objetos" };
 	case MapType::Town:
-		return { "Terreno", "Objetos", "Estructuras", "NPCs",
-			 "Decoración" };
+		return { "Terreno", "Objetos", "Estructuras", "NPCs" };
 	case MapType::Cavern:
-		return { "Pisos y paredes", "Objetos", "Decoración",
-			 "Entradas y salidas" };
+		return { "Pisos y paredes", "Objetos", "Entradas y salidas" };
 	}
 	return {};
 }

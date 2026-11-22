@@ -14,6 +14,7 @@
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/message/dto/animal_state_dto.h"
+#include "common/protocol/server/message/dto/dungeon_chest_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
@@ -52,6 +53,8 @@ class GameLoop : public Thread {
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
 	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
+	using DungeonChestState =
+		Protocol::Server::Message::DTO::DungeonChestState;
 
 	core::MatchId match_id_;
 	net::ClientsMonitor &monitor;
@@ -192,6 +195,21 @@ class GameLoop : public Thread {
 	 * envía las nuevas al cliente correspondiente en caso de que haya ocurrido.
 	 */
 	void send_changed_stats();
+
+	/**
+	 * @brief Envía al jugador los cofres del mapa en el que se encuentra.
+	 *
+	 * Se llama al entrar a un mapa (junto con el MapLayout) para que el
+	 * jugador conozca el estado actual de los cofres, aunque hayan cambiado
+	 * antes de que entrara. En mapas sin cofres la lista va vacía.
+	 */
+	void send_dungeon_chests(const Player &player) const;
+
+	/**
+	 * @brief Envía los cofres a los jugadores de cada mapa cuyos cofres
+	 * cambiaron (se abrió uno o empezó un día nuevo).
+	 */
+	void send_changed_dungeon_chests();
 
     public:
 	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,

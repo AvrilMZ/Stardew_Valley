@@ -23,6 +23,7 @@ target_sources(sv_common
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_community_status.cpp
+        protocol/server/message/msg_dungeon_chests.cpp
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
@@ -81,6 +82,7 @@ target_sources(sv_common
         protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_community_status.h
+        protocol/server/message/msg_dungeon_chests.cpp
         protocol/server/message/msg_game_completed.h
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h

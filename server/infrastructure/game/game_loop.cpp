@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
@@ -220,6 +221,7 @@ void GameLoop::run()
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
 		send_changed_stats();
+		send_changed_dungeon_chests();
 	}
 }
 
@@ -379,6 +381,7 @@ void GameLoop::send_map_to_new_player(Player &player)
 						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
 	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
+	send_dungeon_chests(player);
 }
 
 void GameLoop::send_changed_map_layouts()
@@ -572,6 +575,37 @@ void GameLoop::send_changed_inventories()
 			send_inventory_update(*player);
 		}
 	}
+}
+
+void GameLoop::send_dungeon_chests(const Player &player) const
+{
+	using DungeonChests = Protocol::Server::Message::DungeonChests;
+
+	std::vector<DungeonChestState> chests;
+	for (const auto *chest :
+	     dungeon_chest_service_.in_map(player.get_position().map_id)) {
+		// cppcheck-suppress useStlAlgorithm
+		chests.push_back(DungeonChestState{ chest->position.coordinate,
+						    chest->opened });
+	}
+	monitor.send_to(player.get_id(),
+			std::make_shared<DungeonChests>(chests));
+}
+
+void GameLoop::send_changed_dungeon_chests()
+{
+	const auto &changed_maps =
+		dungeon_chest_service_.maps_with_changed_chests();
+	if (changed_maps.empty()) {
+		return;
+	}
+
+	for (const Player *player : players_.all()) {
+		if (changed_maps.contains(player->get_position().map_id)) {
+			send_dungeon_chests(*player);
+		}
+	}
+	dungeon_chest_service_.clear_changed_maps();
 }
 
 void GameLoop::send_player_stats_update(Player &player)

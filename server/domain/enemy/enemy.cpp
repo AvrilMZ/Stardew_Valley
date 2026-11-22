@@ -5,10 +5,14 @@
 #include "enemy.h"
 
 #include <algorithm>
+#include <utility>
 
 // Duración de la animación de daño en el cliente: la más larga tiene
 // 5 frames (esqueleto y vampiro) a 133 ms cada uno (STEP_MS de la vista).
 constexpr double HURT_ANIMATION_SECONDS = 0.67;
+// Duración de la animación de ataque en el cliente. Tiene que ser menor
+// que attack_cooldown_seconds (1,2 s)
+constexpr double ATTACK_ANIMATION_SECONDS = 0.67;
 
 namespace domain::enemy
 {
@@ -183,8 +187,22 @@ void Enemy::set_hurt_remaining(const double seconds) noexcept
 	hurt_remaining_ = seconds;
 }
 
-const std::optional<core::EnemyId> &
-Enemy::get_partner_id() const noexcept
+double Enemy::get_attack_remaining() const noexcept
+{
+	return attack_remaining_;
+}
+
+void Enemy::set_attack_remaining(const double seconds) noexcept
+{
+	attack_remaining_ = seconds;
+}
+
+void Enemy::start_attack() noexcept
+{
+	attack_remaining_ = ATTACK_ANIMATION_SECONDS;
+}
+
+const std::optional<core::EnemyId> &Enemy::get_partner_id() const noexcept
 {
 	return partner_id_;
 }
@@ -194,14 +212,12 @@ void Enemy::set_partner_id(std::optional<core::EnemyId> partner_id) noexcept
 	partner_id_ = std::move(partner_id);
 }
 
-const std::optional<core::EnemyGroupId> &
-Enemy::get_group_id() const noexcept
+const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
 {
 	return group_id_;
 }
 
-void Enemy::set_group_id(
-	std::optional<core::EnemyGroupId> group_id) noexcept
+void Enemy::set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept
 {
 	group_id_ = std::move(group_id);
 }

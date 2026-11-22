@@ -170,7 +170,23 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	/**
 	 * @brief Establece el tiempo restante de la animación de daño.
 	 */
-	void set_hurt_remaining(double seconds) noexcept;
+	void set_hurt_remaining(const double seconds) noexcept;
+
+	/**
+	 * @brief Obtiene el tiempo restante de la animación de ataque.
+	 */
+	[[nodiscard]] double get_attack_remaining() const noexcept;
+
+	/**
+	 * @brief Establece el tiempo restante de la animación de ataque.
+	 */
+	void set_attack_remaining(const double seconds) noexcept;
+
+	/**
+	 * @brief Marca que el enemigo acaba de atacar, para que el cliente
+	 * muestre la animación de ataque.
+	 */
+	void start_attack() noexcept;
 
 	/**
 	 * @brief Obtiene el identificador del compañero vinculado.
@@ -213,6 +229,7 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	bool frenzied_{ false };
 	double revive_remaining_{ 0.0 };
 	double hurt_remaining_{ 0.0 };
+	double attack_remaining_{ 0.0 };
 	std::optional<core::EnemyId> partner_id_{};
 	std::optional<core::EnemyGroupId> group_id_{};
 };

@@ -27,7 +27,7 @@ class PlayerView {
 		// Cell of the farmer sheet.
 		SheetCell cell;
 		// Where the player looks; picks the clothes' frames.
-		Direction dir;
+		common::Direction dir;
 		SDL2pp::Rect dst;
 		bool flip;
 	};
@@ -39,7 +39,7 @@ class PlayerView {
 		std::optional<Animation> tool;
 		ToolAction action = ToolAction::NONE;
 		// Direction when the swing started, so it doesn't turn mid-swing.
-		Direction dir = DOWN;
+		common::Direction dir = common::Direction::DOWN;
 		// Last action_seq seen. A different one means a new swing.
 		uint8_t last_seq = 0;
 
@@ -54,11 +54,12 @@ class PlayerView {
 
 	static void update_walk(Anim &anim, const Player &player, uint64_t it);
 	void update_tool(Anim &anim, const Player &player, uint64_t it) const;
-	void start_tool(Anim &anim, ToolAction action, Direction dir) const;
+	void start_tool(Anim &anim, ToolAction action,
+			common::Direction dir) const;
 
-	bool has_steps(ToolAction action, Direction dir) const;
+	bool has_steps(ToolAction action, common::Direction dir) const;
 	const std::vector<Step> &steps_of(ToolAction action,
-					  Direction dir) const;
+					  common::Direction dir) const;
 
 	static SDL2pp::Rect body_dst(const Player &player, const Sprite &body);
 	static Look look_of(const PlayersState &players, uint16_t id);

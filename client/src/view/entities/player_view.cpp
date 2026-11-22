@@ -104,7 +104,8 @@ void PlayerView::update_tool(Anim &anim, const Player &player,
 		anim.tool.reset();
 }
 
-void PlayerView::start_tool(Anim &anim, ToolAction action, Direction dir) const
+void PlayerView::start_tool(Anim &anim, ToolAction action,
+			    common::Direction dir) const
 {
 	if (!has_steps(action, dir))
 		return;
@@ -117,13 +118,13 @@ void PlayerView::start_tool(Anim &anim, ToolAction action, Direction dir) const
 	anim.tool.emplace(std::move(indices), ToolUse::STEP_MS, FPS, false);
 }
 
-bool PlayerView::has_steps(ToolAction action, Direction dir) const
+bool PlayerView::has_steps(ToolAction action, common::Direction dir) const
 {
 	return ToolUse::STEPS.count({ action, catalog.row_of(dir) }) > 0;
 }
 
-const std::vector<PlayerView::Step> &PlayerView::steps_of(ToolAction action,
-							  Direction dir) const
+const std::vector<PlayerView::Step> &
+PlayerView::steps_of(ToolAction action, common::Direction dir) const
 {
 	return ToolUse::STEPS.at({ action, catalog.row_of(dir) });
 }
@@ -170,10 +171,10 @@ void PlayerView::add_body(const Pose &pose, const Look &look,
 void PlayerView::add_player(const Player &player, const Look &look, int column,
 			    std::vector<Drawable> &items) const
 {
-	Direction dir = player.get_direction();
+	common::Direction dir = player.get_direction();
 	SheetCell cell{ column, catalog.row_of(dir) };
 	Pose pose{ cell, dir, body_dst(player, catalog.body_at(cell)),
-		   dir == LEFT };
+		   dir == common::Direction::LEFT };
 	add_body(pose, look, items);
 }
 
@@ -185,7 +186,7 @@ void PlayerView::add_tool_pose(const Player &player, const Look &look,
 	const Step &step = steps_of(anim.action, anim.dir).at(index);
 	Pose pose{ step.farmer, anim.dir,
 		   body_dst(player, catalog.body_at(step.farmer)),
-		   anim.dir == LEFT };
+		   anim.dir == common::Direction::LEFT };
 	Drawable tool = held_tool(anim.action, step, pose.dst, pose.flip);
 
 	if (step.behind)

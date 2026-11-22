@@ -12,7 +12,7 @@ class Player {
     private:
 	int x;
 	int y;
-	Direction dir;
+	common::Direction dir;
 	bool moving;
 
 	ToolAction action = ToolAction::NONE;
@@ -21,12 +21,13 @@ class Player {
     public:
 	Player(int start_x, int start_y);
 
-	void update(int new_x, int new_y, Direction new_dir, bool walking);
+	void update(int new_x, int new_y, common::Direction new_dir,
+		    bool walking);
 	void start_tool_use(ToolAction new_action);
 
 	int get_x() const;
 	int get_y() const;
-	Direction get_direction() const;
+	common::Direction get_direction() const;
 	bool is_moving() const;
 
 	ToolAction get_action() const;

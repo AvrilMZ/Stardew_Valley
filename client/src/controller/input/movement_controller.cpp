@@ -10,11 +10,11 @@
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
 
-const std::unordered_map<SDL_Scancode, Direction> KEY_TO_DIRECTION = {
-	{ SDL_SCANCODE_W, UP },
-	{ SDL_SCANCODE_S, DOWN },
-	{ SDL_SCANCODE_A, LEFT },
-	{ SDL_SCANCODE_D, RIGHT },
+const std::unordered_map<SDL_Scancode, common::Direction> KEY_TO_DIRECTION = {
+	{ SDL_SCANCODE_W, common::Direction::UP },
+	{ SDL_SCANCODE_S, common::Direction::DOWN },
+	{ SDL_SCANCODE_A, common::Direction::LEFT },
+	{ SDL_SCANCODE_D, common::Direction::RIGHT },
 };
 
 MovementController::MovementController(
@@ -41,7 +41,7 @@ bool MovementController::handle_keydown(const SDL_Event &event)
 	if (event.key.repeat)
 		return true;
 
-	Direction dir = it->second;
+	common::Direction dir = it->second;
 	if (std::find(held.begin(), held.end(), dir) == held.end()) {
 		held.push_back(dir);
 		last_pressed = dir;

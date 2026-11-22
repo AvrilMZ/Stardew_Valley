@@ -1,5 +1,6 @@
 #include "lobby_window.h"
 
+#include <QComboBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -166,6 +167,7 @@ void LobbyWindow::cancelPendingAction()
 	pendingAction = PendingAction::NONE;
 	pendingMatchCode.clear();
 	pendingMatchName.clear();
+	pendingWorldName.clear();
 }
 
 void LobbyWindow::finishCustomization(
@@ -184,9 +186,9 @@ void LobbyWindow::finishCustomization(
 	};
 	JoinMatchStatus status;
 	if (pendingAction == PendingAction::CREATE) {
-		// TODO: usar el nombre de mundo elegido por usuario
 		status = handler.create(pendingMatchName.toStdString(),
-					"Mimundo", character);
+					pendingWorldName.toStdString(),
+					character);
 	} else if (pendingAction == PendingAction::JOIN) {
 		status =
 			handler.join(pendingMatchCode.toStdString(), character);
@@ -215,11 +217,30 @@ void LobbyWindow::createGame()
 	QLineEdit *nameInput = new QLineEdit();
 	nameInput->setPlaceholderText("Nombre de la partida:");
 
+	QLabel *worldLabel = new QLabel("Elegí el mundo:");
+	QComboBox *worldInput = new QComboBox();
+	try {
+		for (const auto &world : handler.list_worlds()) {
+			const QString name = QString::fromStdString(world.name);
+			worldInput->addItem(
+				name + " — hasta " +
+					QString::number(world.max_players) +
+					" jugadores",
+				name);
+		}
+	} catch (const std::exception &) {
+		QMessageBox::warning(this, "Error",
+				     "No se pudieron cargar los mundos.");
+		return;
+	}
+
 	QDialogButtonBox *buttons = new QDialogButtonBox(
 		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	QVBoxLayout *layout = new QVBoxLayout(&dialog);
 	layout->addWidget(label);
 	layout->addWidget(nameInput);
+	layout->addWidget(worldLabel);
+	layout->addWidget(worldInput);
 	layout->addWidget(buttons);
 
 	connect(buttons, &QDialogButtonBox::accepted, &dialog,
@@ -238,6 +259,7 @@ void LobbyWindow::createGame()
 			"Se debe ingresar un nombre para la partida.");
 		return;
 	}
+	pendingWorldName = worldInput->currentData().toString();
 	pendingAction = PendingAction::CREATE;
 	openCustomize();
 }

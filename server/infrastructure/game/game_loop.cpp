@@ -540,7 +540,8 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 			enemy->get_id().value(), enemy->get_units(),
 			to_protocol_direction(enemy->get_direction()),
 			enemy->get_kind(), enemy->get_flame(),
-			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
+			enemy->is_alive(), enemy->get_movement().is_moving,
+			enemy->get_hurt_remaining() > 0.0 });
 	}
 	return enemies;
 }

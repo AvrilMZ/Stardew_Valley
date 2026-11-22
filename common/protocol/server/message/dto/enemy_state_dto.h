@@ -21,6 +21,7 @@ struct EnemyState {
 	EnemyKind kind;
 	FlameType flame;
 	bool alive;
+	bool moving;
 	bool hurt; // true mientras dura la animación de recibir daño
 
 	void serialize(std::vector<uint8_t> &buffer) const
@@ -34,6 +35,7 @@ struct EnemyState {
 		buffer.push_back(static_cast<uint8_t>(kind));
 		buffer.push_back(static_cast<uint8_t>(flame));
 		buffer.push_back(static_cast<uint8_t>(alive));
+		buffer.push_back(static_cast<uint8_t>(moving));
 		buffer.push_back(static_cast<uint8_t>(hurt));
 	}
 
@@ -46,6 +48,7 @@ struct EnemyState {
 		uint8_t kind = Protocol::Helpers::recv_uint8(skt);
 		uint8_t flame = Protocol::Helpers::recv_uint8(skt);
 		uint8_t alive = Protocol::Helpers::recv_uint8(skt);
+		uint8_t moving = Protocol::Helpers::recv_uint8(skt);
 		uint8_t hurt = Protocol::Helpers::recv_uint8(skt);
 		return EnemyState{ id,
 				   math::Coordinate(x, y),
@@ -53,6 +56,7 @@ struct EnemyState {
 				   static_cast<EnemyKind>(kind),
 				   static_cast<FlameType>(flame),
 				   static_cast<bool>(alive),
+				   static_cast<bool>(moving),
 				   static_cast<bool>(hurt) };
 	}
 

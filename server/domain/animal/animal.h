@@ -29,30 +29,126 @@ struct AnimalDefinition {
 
 class Animal : public world::MovableEntity {
     public:
-	explicit Animal(AnimalDefinition definition);
-	Animal(AnimalDefinition definition, world::MapPosition position);
+	Animal(AnimalDefinition definition,
+	       std::optional<world::MapPosition> position = std::nullopt);
 
+	/**
+	 * @brief Devuelve la definición completa de la especie del animal.
+	 *
+	 * @return Referencia constante a la definición interna.
+	 */
 	[[nodiscard]] const AnimalDefinition &get_definition() const noexcept;
+
+	/**
+	 * @brief Devuelve el identificador de especie del animal.
+	 *
+	 * @return Identificador de especie.
+	 */
 	[[nodiscard]] core::AnimalId get_species() const noexcept;
+
+	/**
+	 * @brief Devuelve el identificador del ítem que produce el animal.
+	 *
+	 * @return Identificador del producto.
+	 */
 	[[nodiscard]] core::ItemId get_product_id() const noexcept;
 
+	/**
+	 * @brief Indica si el animal requiere interacción manual para recolectarse.
+	 *
+	 * @return true si necesita interacción (ordeñar); false si produce automáticamente.
+	 */
 	[[nodiscard]] bool requires_interaction() const noexcept;
+
+	/**
+	 * @brief Devuelve la cantidad de días necesarios para generar un producto.
+	 *
+	 * @return Días de producción configurados en la definición.
+	 */
 	[[nodiscard]] std::uint32_t get_production_days() const noexcept;
+
+	/**
+	 * @brief Devuelve cuántos días lleva acumulados el animal desde el último producto.
+	 *
+	 * @return Contador de días desde la última producción.
+	 */
 	[[nodiscard]] std::uint32_t get_days_since_production() const noexcept;
+
+	/**
+	 * @brief Calcula cuántos días faltan para que el animal esté listo.
+	 *
+	 * @return Días restantes hasta la próxima producción (0 si ya está listo).
+	 */
 	[[nodiscard]] std::uint32_t days_until_ready() const noexcept;
+
+	/**
+	 * @brief Indica si el animal puede ser ordeñado en este momento.
+	 *
+	 * @return true si requiere interacción y ya completó su ciclo de producción.
+	 */
 	[[nodiscard]] bool is_ready_to_milk() const noexcept;
+
+	/**
+	 * @brief Devuelve la cantidad de productos pendientes de recolección.
+	 *
+	 * @return Productos acumulados que aún no fueron retirados.
+	 */
 	[[nodiscard]] std::uint32_t pending_products() const noexcept;
 
-	// Acumulador de movimiento en unidades del mundo.
+	/**
+	 * @brief Obtiene el acumulador de movimiento en unidades del mundo.
+	 *
+	 * @return Valor actual del acumulador.
+	 */
 	[[nodiscard]] double get_move_accumulator() const noexcept;
+
+	/**
+	 * @brief Establece el acumulador de movimiento.
+	 *
+	 * @param value Nuevo valor del acumulador (en unidades del mundo).
+	 */
 	void set_move_accumulator(double value) noexcept;
 
-	// Pausa restante (en segundos) antes de volver a moverse.
+	/**
+	 * @brief Obtiene el tiempo de pausa restante antes de reanudar el divague.
+	 *
+	 * @return Segundos restantes de pausa.
+	 */
 	[[nodiscard]] double get_pause_remaining() const noexcept;
+
+	/**
+	 * @brief Establece el tiempo de pausa restante.
+	 *
+	 * @param value Nuevo valor en segundos.
+	 */
 	void set_pause_remaining(double value) noexcept;
 
+	/**
+	 * @brief Avanza un día en el ciclo productivo del animal.
+	 *
+	 * - Animales que requieren interacción: incrementan `days_since_production_`
+	 * hasta el límite y luego se marcan como `ready_to_milk_`.
+	 * - Animales que no requieren interacción: al alcanzar el límite incrementan
+	 * `pending_products_` y reinician el contador de días.
+	 *
+	 * @return true si se generó un producto (o quedó listo para ordeñar) en este día.
+	 */
 	[[nodiscard]] bool advance_day() noexcept;
+
+	/**
+	 * @brief Intenta ordeñar al animal.
+	 *
+	 * @pre El animal debe requerir interacción y estar listo para ordeñar.
+	 * @return Identificador del producto si la operación fue exitosa; `std::nullopt` en caso contrario.
+	 */
 	[[nodiscard]] std::optional<core::ItemId> milk() noexcept;
+
+	/**
+	 * @brief Retira productos pendientes del animal, hasta la cantidad solicitada.
+	 *
+	 * @param quantity Cantidad máxima a retirar.
+	 * @return Cantidad efectivamente retirada (puede ser menor que `quantity`).
+	 */
 	[[nodiscard]] std::uint32_t
 	take_pending_products(std::uint32_t quantity) noexcept;
 

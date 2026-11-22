@@ -135,6 +135,11 @@ ServerProtocol::ServerProtocol(Socket &skt)
 			    return Cheat::deserialize(
 				    skt, ClientOpcode::CHEAT_CARE_ALL_CROPS);
 		    } },
+		  { ClientOpcode::CHEAT_CARE_ALL_ANIMALS,
+		    [](Socket &skt) {
+			    return Cheat::deserialize(
+				    skt, ClientOpcode::CHEAT_CARE_ALL_ANIMALS);
+		    } },
 		  { ClientOpcode::CHEAT_ADVANCE_DAY,
 		    [](Socket &skt) {
 			    return Cheat::deserialize(

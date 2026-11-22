@@ -220,6 +220,7 @@ class MarketService final : public community::IMarketBonusReceiver {
 
 	player::PlayerManager &players_;
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	const item::ItemRegistry &items_;
 	std::vector<domain::market::Vendor> vendors_;
 	std::unordered_map<core::PlayerId, std::string> trade_connections_;

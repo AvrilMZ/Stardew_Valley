@@ -10,9 +10,6 @@
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 
-const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
-const float CLICK_RADIUS = 2.0f; // TODO: mover constante al toml
-
 namespace infrastructure::game
 {
 void InteractionHandlers::handle_interact(
@@ -32,6 +29,10 @@ void InteractionHandlers::handle_interact(
 	}
 
 	const math::Coordinate &clicked = interact->get_coordinate();
+
+	if (services.config != nullptr) {
+		interaction_radius_ = services.config->player.interaction_radius;
+	}
 
 	if (services.inventory != nullptr &&
 	    try_gift(request.player_id, services.world, services.inventory,
@@ -127,7 +128,7 @@ bool InteractionHandlers::is_near(
 	const math::Coordinate target_coordinate = target_position.coordinate;
 
 	return player_coordinate.distance_to(target_coordinate) <=
-	       INTERACTION_RADIUS;
+	       interaction_radius_;
 }
 
 bool InteractionHandlers::try_sleep(
@@ -143,7 +144,7 @@ bool InteractionHandlers::try_sleep(
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
 	if (clicked_coordinate.distance_to(bed_position.coordinate) >
-	    CLICK_RADIUS) {
+	    interaction_radius_) {
 		return false;
 	}
 
@@ -169,7 +170,7 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (clicked_coordinate.distance_to(
-			    vendor_position->coordinate) > CLICK_RADIUS) {
+			    vendor_position->coordinate) > interaction_radius_) {
 			continue;
 		}
 
@@ -217,7 +218,7 @@ bool InteractionHandlers::try_use_community_center(
 
 		const bool clicked_on_element =
 			element.position.distance_to(clicked_coordinate) <=
-			CLICK_RADIUS;
+			interaction_radius_;
 		if (!clicked_on_element) {
 			continue;
 		}
@@ -268,7 +269,7 @@ bool InteractionHandlers::try_gift(
 			continue;
 		}
 		if (clicked_coordinate.distance_to(
-			    target->get_position().coordinate) > CLICK_RADIUS) {
+			    target->get_position().coordinate) > interaction_radius_) {
 			continue;
 		}
 		if (!is_near(player_position, target->get_position())) {

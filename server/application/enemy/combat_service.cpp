@@ -19,8 +19,6 @@
 namespace application::enemy
 {
 constexpr std::string_view SWORD_TOOL_KIND = "sword";
-// TODO: Unificar con INTERACTION_RADIUS
-constexpr double CLICK_TOLERANCE = 1.0;
 
 CombatService::CombatService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
@@ -35,6 +33,7 @@ CombatService::CombatService(player::PlayerManager &players,
 	, ai_(config->enemy_ai)
 	, weapon_damage_(config->player.weapon_damage)
 	, action_energy_cost_(config->player.action_energy_cost)
+	, interaction_radius_(config->player.interaction_radius)
 {
 	if (action_energy_cost_ <= 0) {
 		action_energy_cost_ = 5;
@@ -240,7 +239,7 @@ CombatService::find_attack_target(const domain::player::Player &player,
 {
 	const domain::world::MapPosition &position = player.get_position();
 	const domain::enemy::Enemy *best = nullptr;
-	double best_click_distance = CLICK_TOLERANCE;
+	double best_click_distance = interaction_radius_;
 
 	for (const domain::enemy::Enemy *enemy :
 	     enemies_.in_map(position.map_id)) {

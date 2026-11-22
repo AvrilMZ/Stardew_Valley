@@ -100,7 +100,7 @@ GameLoop::GameLoop(
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
 			time_events_)
-	, day_service_(time_service_, time_events_, players_, world_)
+	, day_service_(time_service_, time_events_, players_, world_, config)
 	, command_handler_()
 {
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
@@ -123,6 +123,7 @@ GameLoop::GameLoop(
 			.chests = &dungeon_chest_service_,
 			.community = &community_center_service_,
 			.inventory = &inventory_service_,
+			.config = config,
 		});
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);

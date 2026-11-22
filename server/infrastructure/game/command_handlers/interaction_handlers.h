@@ -6,6 +6,7 @@
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
 #include "server/application/community/community_center_service.h"
+#include "server/domain/config/game_config.h"
 #include "server/application/day/day_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
@@ -30,6 +31,7 @@ struct InteractionServices {
 	application::dungeon::DungeonChestService *chests{ nullptr };
 	application::community::CommunityCenterService *community{ nullptr };
 	application::inventory::InventoryService *inventory{ nullptr };
+	const domain::config::GameConfig *config{ nullptr };
 };
 
 /**
@@ -47,6 +49,8 @@ class InteractionHandlers final {
 			       const InteractionServices &services);
 
     private:
+	double interaction_radius_{ 2.5 };
+
 	/**
 	 * @brief Despacha regalo, cama, comerciante, centro, cofre, cosecha y ordeño
 	 * en ese orden de prioridad.

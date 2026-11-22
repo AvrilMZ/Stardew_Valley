@@ -18,11 +18,12 @@ DungeonChestService::DungeonChestService(
 	: players_(players)
 	, world_(world)
 	, enemies_(enemies)
-	, config_(config != nullptr ?
-			  config->dungeon.chests :
-			  domain::config::GameConfig::Dungeon::Chests{})
+	, config_(config->dungeon.chests)
 	, rng_(std::random_device{}())
 {
+	if (config != nullptr) {
+		interaction_radius_ = config->player.interaction_radius;
+	}
 }
 
 void DungeonChestService::advance_day()
@@ -129,7 +130,7 @@ DungeonChestService::open(const core::PlayerId player_id,
 	result.handled = true;
 	if (player->get_position().map_id != chest->position.map_id ||
 	    player->get_position().coordinate.distance_to(
-		    chest->position.coordinate) > config_.interaction_radius) {
+		    chest->position.coordinate) > interaction_radius_) {
 		return result;
 	}
 

@@ -74,7 +74,6 @@ GameConfig make_config()
 	config.dungeon.chests.max_per_map = 1;
 	config.dungeon.chests.gold_min = 30;
 	config.dungeon.chests.gold_max = 30;
-	config.dungeon.chests.interaction_radius = 2.0;
 	return config;
 }
 

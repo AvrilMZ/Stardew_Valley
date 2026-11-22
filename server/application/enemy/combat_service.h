@@ -118,6 +118,7 @@ class CombatService final {
 	domain::config::GameConfig::EnemyAI ai_;
 	std::int32_t weapon_damage_{ 10 };
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	std::unordered_map<core::EnemyId, double> attack_cooldowns_;
 	std::vector<ICombatEventListener *> listeners_;
 

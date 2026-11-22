@@ -74,6 +74,7 @@ class DungeonChestService final {
 	enemy::EnemyService &enemies_;
 	domain::config::GameConfig::Dungeon::Chests config_;
 	std::vector<domain::decoration::DungeonChest> chests_;
+	double interaction_radius_{ 2.5 };
 	std::uint32_t next_chest_id_{ 1 };
 	mutable std::mt19937 rng_;
 

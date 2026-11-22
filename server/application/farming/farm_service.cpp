@@ -18,8 +18,6 @@ constexpr std::string_view SHOVEL_TOOL_KIND = "shovel";
 constexpr std::string_view HOE_TOOL_KIND = "hoe";
 constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
-// TODO: Unificar con INTERACTION_RADIUS
-constexpr double MAX_FARM_ACTION_DISTANCE = 1.5;
 
 FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
@@ -35,6 +33,7 @@ FarmService::FarmService(player::PlayerManager &players,
 		crop_prices_ = config->prices.crops;
 		quality_multipliers_ = config->quality_multipliers;
 		action_energy_cost_ = config->player.action_energy_cost;
+		interaction_radius_ = config->player.interaction_radius;
 	}
 }
 
@@ -396,7 +395,7 @@ FarmService::resolve_target(const domain::player::Player &player,
 	}
 
 	if (position.coordinate.distance_to(clicked) >
-	    MAX_FARM_ACTION_DISTANCE) {
+	    interaction_radius_) {
 		return std::nullopt;
 	}
 

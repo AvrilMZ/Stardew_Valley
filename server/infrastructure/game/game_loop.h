@@ -28,6 +28,7 @@
 #include "server/application/decoration/decoration_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
+#include "server/application/dungeon/trap_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/enemy/combat_service.h"
 #include "server/application/enemy/enemy_service.h"
@@ -67,6 +68,7 @@ class GameLoop : public Thread {
 	application::enemy::CombatService combat_service_;
 	application::dungeon::DungeonChestService dungeon_chest_service_;
 	application::dungeon::DungeonService dungeon_service_;
+	application::dungeon::TrapService trap_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;

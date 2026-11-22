@@ -62,6 +62,11 @@ struct Item {
 		return discardable && !is_tool();
 	}
 
+	[[nodiscard]] bool is_giftable() const noexcept
+	{
+		return !is_tool() && id != core::ItemId{ "bed" };
+	}
+
 	[[nodiscard]] bool is_stackable() const noexcept
 	{
 		return max_stack > 1;

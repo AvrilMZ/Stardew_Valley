@@ -26,6 +26,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/day/day_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_chest_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/dungeon/trap_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/combat_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/orc_behavior.cpp

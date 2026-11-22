@@ -24,6 +24,7 @@ target_sources(sv_server
         application/farming/farm_service.cpp
         application/day/day_service.cpp
         application/dungeon/dungeon_chest_service.cpp
+        application/dungeon/trap_service.cpp
         application/dungeon/dungeon_service.cpp
         application/enemy/combat_service.cpp
         application/enemy/behaviors/orc_behavior.cpp
@@ -105,6 +106,7 @@ target_sources(sv_server
         application/farming/farm_service.h
         application/day/day_service.h
         application/dungeon/dungeon_chest_service.h
+        application/dungeon/trap_service.h
         application/dungeon/dungeon_service.h
         application/enemy/i_combat_event_listener.h
         application/enemy/combat_service.h

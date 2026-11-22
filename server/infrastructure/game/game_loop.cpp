@@ -111,6 +111,7 @@ GameLoop::GameLoop(
 	, dungeon_chest_service_(players_, world_, enemy_service_, config)
 	, dungeon_service_(mining_service_, enemy_service_,
 			   dungeon_chest_service_)
+	, trap_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
@@ -131,7 +132,8 @@ GameLoop::GameLoop(
 					       world, market_service_, monitor,
 					       &farm_service_, &animal_service_,
 					       &dungeon_chest_service_,
-					       &community_center_service_);
+					       &community_center_service_,
+					       &inventory_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -196,6 +198,8 @@ void GameLoop::run()
 				       static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
+		trap_service_.update(frame_time_ *
+					     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -239,6 +243,7 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
+	trap_service_.spawn_traps();
 }
 
 void GameLoop::process_requests()

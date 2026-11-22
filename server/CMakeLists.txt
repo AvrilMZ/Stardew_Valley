@@ -17,8 +17,10 @@ target_sources(sv_server
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
+        application/community/community_center_status_formatter.cpp
         application/decoration/decoration_service.cpp
         application/animal/animal_registry.cpp
+        application/animal/animal_movement_service.cpp
         application/animal/animal_service.cpp
         application/farming/crop_registry.cpp
         application/farming/farm_service.cpp
@@ -27,6 +29,8 @@ target_sources(sv_server
         application/dungeon/trap_service.cpp
         application/dungeon/dungeon_service.cpp
         application/enemy/combat_service.cpp
+        application/enemy/enemy_spawn_service.cpp
+        application/enemy/nearest_player_service.cpp
         application/enemy/behaviors/orc_behavior.cpp
         application/enemy/behaviors/skeleton_behavior.cpp
         application/enemy/behaviors/skull_behavior.cpp
@@ -98,9 +102,11 @@ target_sources(sv_server
         application/command/move_item_cmd.h
         application/command/use_item_cmd.h
         application/community/community_center_service.h
+        application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
         application/decoration/decoration_service.h
         application/animal/animal_registry.h
+        application/animal/animal_movement_service.h
         application/animal/animal_service.h
         application/farming/crop_registry.h
         application/farming/farm_service.h
@@ -110,6 +116,8 @@ target_sources(sv_server
         application/dungeon/dungeon_service.h
         application/enemy/i_combat_event_listener.h
         application/enemy/combat_service.h
+        application/enemy/enemy_spawn_service.h
+        application/enemy/nearest_player_service.h
         application/enemy/behaviors/i_enemy_behavior.h
         application/enemy/behaviors/orc_behavior.h
         application/enemy/behaviors/skeleton_behavior.h

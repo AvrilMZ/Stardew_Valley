@@ -5,6 +5,7 @@
 #ifndef STARDEW_VALLEY_TYPES_H
 #define STARDEW_VALLEY_TYPES_H
 #include "strong_id.h"
+#include "common/direction.h"
 #include "common/math/coordinate.h"
 
 #include <cstdint>
@@ -49,7 +50,9 @@ struct DirectionUtils {
 	 * @param direction La dirección que se desea convertir.
 	 * @return El desplazamiento de coordenadas correspondiente.
 	 */
-	[[nodiscard]] static math::Coordinate offset(const Direction direction) noexcept {
+	[[nodiscard]] static math::Coordinate
+	offset(const Direction direction) noexcept
+	{
 		switch (direction) {
 		case Direction::North:
 			return { 0, -1 };
@@ -61,6 +64,28 @@ struct DirectionUtils {
 			return { -1, 0 };
 		}
 		return {};
+	}
+
+	/**
+	 * @brief Convierte una Direction interna a su equivalente common::Direction del protocolo.
+	 *
+	 * @param direction Dirección interna a convertir.
+	 * @return Dirección del protocolo equivalente; common::DOWN si no se reconoce.
+	 */
+	static common::Direction
+	to_protocol_direction(const Direction direction)
+	{
+		switch (direction) {
+		case Direction::North:
+			return common::UP;
+		case Direction::South:
+			return common::DOWN;
+		case Direction::West:
+			return common::LEFT;
+		case Direction::East:
+			return common::RIGHT;
+		}
+		return common::DOWN;
 	}
 };
 } // namespace core

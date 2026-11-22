@@ -40,6 +40,7 @@
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
 namespace infrastructure::game
@@ -73,6 +74,7 @@ class GameLoop : public Thread {
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
+	InteractionHandlers interaction_handlers_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.

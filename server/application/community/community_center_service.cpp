@@ -7,52 +7,18 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <sstream>
 #include <string_view>
 #include <utility>
 
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/application/animal/animal_service.h"
+#include "server/application/community/community_center_status_formatter.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
 #include "common/quality.h"
 
 namespace application::community
 {
-namespace
-{
-/**
- * @brief Traduce el identificador de contenido de un animal al ítem que lo
- * representa en el inventario.
- *
- * Los animales se guardan como ítems, pero la recompensa usa `AnimalId` para
- * no mezclar ambos conceptos en el dominio.
- */
-[[nodiscard]] core::ItemId
-animal_item_id(const core::AnimalId &animal_id) noexcept
-{
-	return core::ItemId{ animal_id.value() };
-}
-
-[[nodiscard]] std::string_view
-condition_name(const domain::community::KillCondition condition) noexcept
-{
-	switch (condition) {
-	case domain::community::KillCondition::None:
-		return "";
-	case domain::community::KillCondition::ConsecutiveRooms:
-		return "in consecutive rooms";
-	case domain::community::KillCondition::SamePair:
-		return "from the same pair";
-	case domain::community::KillCondition::SameGroup:
-		return "from the same group";
-	case domain::community::KillCondition::NoDamageInRoom:
-		return "without taking damage";
-	}
-	return "";
-}
-} // namespace
-
 CommunityCenterService::CommunityCenterService(
 	player::PlayerManager &players, const item::ItemRegistry &items,
 	std::vector<domain::community::CommunitySet> sets,
@@ -65,6 +31,12 @@ CommunityCenterService::CommunityCenterService(
 		animal_caps_ = config->animals;
 		animal_prices_ = config->prices.animals;
 	}
+}
+
+core::ItemId CommunityCenterService::animal_item_id(
+	const core::AnimalId &animal_id) const noexcept
+{
+	return core::ItemId{ animal_id.value() };
 }
 
 CommunityActionResult CommunityCenterService::deposit_item(
@@ -296,81 +268,7 @@ CommunityCenterService::statuses() const
 // TODO: Borrar cuando el cliente tenga la vista implementada
 std::string CommunityCenterService::status_text() const
 {
-	std::ostringstream text;
-	text << "Community Center";
-
-	for (const domain::community::SetStatus &status : center_.statuses()) {
-		if (status.definition == nullptr) {
-			continue;
-		}
-
-		std::size_t completed = 0;
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.complete) {
-				// cppcheck-suppress useStlAlgorithm
-				++completed;
-			}
-		}
-
-		text << "\n"
-		     << status.definition->name << " (" << completed << "/"
-		     << status.requirements.size() << ")";
-		if (status.claimed) {
-			text << " [claimed]";
-		} else if (status.complete) {
-			text << " [completed]";
-		}
-
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.definition == nullptr) {
-				continue;
-			}
-
-			const domain::community::Requirement &definition =
-				*requirement.definition;
-			text << "\n  - ";
-
-			switch (definition.kind) {
-			case domain::community::RequirementKind::Item:
-				text << definition.item_id.value() << " ("
-				     << QualityUtils::quality_name(
-						definition.min_quality)
-				     << ")";
-				break;
-			case domain::community::RequirementKind::DonateGold:
-				text << "gold";
-				break;
-			case domain::community::RequirementKind::KillEnemy:
-				text << definition.enemy_id;
-				break;
-			case domain::community::RequirementKind::SurviveEnemy:
-				text << "survive " << definition.enemy_id;
-				break;
-			}
-
-			if (definition.kind ==
-				    domain::community::RequirementKind::KillEnemy ||
-			    definition.kind ==
-				    domain::community::RequirementKind::
-					    SurviveEnemy) {
-				const std::string_view condition =
-					condition_name(definition.condition);
-				if (!condition.empty()) {
-					text << " " << condition;
-				}
-			}
-
-			text << ": " << requirement.current << "/"
-			     << requirement.target;
-			if (requirement.complete) {
-				text << " [ok]";
-			}
-		}
-	}
-
-	return text.str();
+	return status_formatter_.format(center_.statuses());
 }
 
 bool CommunityCenterService::all_complete() const noexcept
@@ -536,7 +434,7 @@ void CommunityCenterService::grant_seeds(
 }
 
 void CommunityCenterService::grant_gold(domain::player::Player &player,
-					const std::int32_t amount) noexcept
+					const std::int32_t amount) const noexcept
 {
 	if (amount <= 0) {
 		return;
@@ -615,7 +513,7 @@ void CommunityCenterService::grant_animals(
 
 void CommunityCenterService::grant_stats(
 	domain::player::Player &player,
-	const domain::community::Reward &reward) noexcept
+	const domain::community::Reward &reward) const noexcept
 {
 	const int old_max_health = player.get_max_health();
 	const int old_max_energy = player.get_max_energy();

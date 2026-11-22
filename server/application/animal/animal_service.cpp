@@ -5,13 +5,11 @@
 #include "animal_service.h"
 
 #include <algorithm>
-#include <cmath>
 #include <limits>
 #include <map>
 #include <random>
 #include <utility>
 
-#include "common/config.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -19,16 +17,14 @@
 
 namespace application::animal
 {
-namespace
-{
 constexpr std::uint32_t MAX_QUANTITY =
 	std::numeric_limits<std::uint16_t>::max();
 
-std::uint16_t clamp_quantity(const std::uint32_t quantity) noexcept
+std::uint16_t AnimalService::clamp_quantity(
+	const std::uint32_t quantity) const noexcept
 {
 	return static_cast<std::uint16_t>(std::min(quantity, MAX_QUANTITY));
 }
-} // namespace
 
 AnimalService::AnimalService(player::PlayerManager &players,
 			     domain::world::World &world,
@@ -41,6 +37,7 @@ AnimalService::AnimalService(player::PlayerManager &players,
 	, registry_(registry)
 	, config_(config)
 	, rng_(std::random_device{}())
+	, movement_(rng_)
 {
 }
 
@@ -435,158 +432,6 @@ void AnimalService::update(const std::chrono::duration<double> dt)
 void AnimalService::update(domain::world::World &world,
 			   const std::chrono::duration<double> dt)
 {
-	const double seconds = dt.count();
-	if (seconds <= 0.0) {
-		return;
-	}
-
-	domain::world::Map *farm = find_farm_map(world);
-	if (farm == nullptr) {
-		return;
-	}
-
-	// Avanzo el estado de cada animal.
-	for (auto &[player_id, owned] : animals_) {
-		(void)player_id;
-		for (domain::animal::Animal &animal : owned) {
-			advance_animal(animal, *farm, seconds);
-		}
-	}
-}
-
-domain::world::Map *
-AnimalService::find_farm_map(domain::world::World &world) const
-{
-	for (domain::world::Map *map : world.all_maps()) {
-		if (map != nullptr &&
-		    map->get_type() == domain::world::MapType::Farm) {
-			return map;
-		}
-	}
-	return nullptr;
-}
-
-bool AnimalService::consume_pause(domain::animal::Animal &animal,
-				  const double seconds)
-{
-	double pause = animal.get_pause_remaining();
-	if (pause <= 0.0) {
-		return false;
-	}
-
-	// Consumimos la pausa; el animal no se considera en movimiento.
-	pause = std::max(0.0, pause - seconds);
-	animal.set_pause_remaining(pause);
-	animal.set_moving(false);
-
-	// Si aún le queda pausa, se salta el movimiento de este frame.
-	return pause > 0.0;
-}
-
-// En inicio de tile, con 35% de probabilidad inicia una pausa.
-// Devuelve true si entró en pausa; false si debe seguir moviéndose.
-bool AnimalService::try_pause_at_tile_start(domain::animal::Animal &animal)
-{
-	if (rng_() % 100 >= 35) {
-		return false;
-	}
-
-	const auto &def = animal.get_definition();
-	const double min_pause = def.pause_min_seconds;
-	const double max_pause = def.pause_max_seconds;
-	const double range = std::max(0.0, max_pause - min_pause);
-
-	// Si min == max, no gastamos una tirada de RNG adicional:
-	// el comportamiento determinista es parte del contrato.
-	double random_pause = min_pause;
-	if (range > 0.0) {
-		random_pause +=
-			static_cast<double>(rng_() % 1000) / 1000.0 * range;
-	}
-
-	animal.set_pause_remaining(random_pause);
-	animal.set_moving(false);
-	return true;
-}
-
-bool AnimalService::is_at_tile_start(const domain::animal::Animal &animal) const
-{
-	const math::Coordinate units = animal.get_units();
-	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
-}
-
-bool AnimalService::try_move_one_unit(domain::animal::Animal &animal,
-				      domain::world::Map &farm)
-{
-	const math::Coordinate units = animal.get_units();
-	const auto offset =
-		core::DirectionUtils::offset(animal.get_direction());
-	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
-
-	// Borde del espacio de coordenadas en unidades, no del mapa.
-	if (next.x < 0 || next.y < 0) {
-		return false;
-	}
-
-	const math::Coordinate next_tile{ next.x / UNITS_PER_TILE,
-					  next.y / UNITS_PER_TILE };
-	if (!farm.in_bounds(next_tile) || !farm.is_walkable(next_tile)) {
-		return false;
-	}
-
-	animal.set_units(next);
-	animal.set_moving(true);
-	return true;
-}
-
-void AnimalService::advance_animal(domain::animal::Animal &animal,
-				   domain::world::Map &farm,
-				   const double seconds)
-{
-	const double speed =
-		animal.get_definition().move_speed_tiles_per_second;
-
-	// Animal inmóvil
-	if (speed <= 0.0) {
-		animal.set_moving(false);
-		return;
-	}
-
-	// Si está pausando, sólo descuenta la pausa.
-	if (consume_pause(animal, seconds)) {
-		return;
-	}
-
-	// Acumulamos desplazamiento en unidades.
-	double accumulator = animal.get_move_accumulator() +
-			     seconds * UNITS_PER_TILE * speed;
-	animal.set_move_accumulator(accumulator);
-
-	constexpr std::size_t MAX_STEPS = 64; // Limito unidades avanzadas
-	std::size_t steps = 0;
-
-	while (accumulator >= 1.0 && steps < MAX_STEPS) {
-		if (is_at_tile_start(animal)) {
-			if (try_pause_at_tile_start(animal)) {
-				// Se toma una pausa el animal.
-				animal.set_move_accumulator(0.0);
-				return;
-			}
-			animal.set_direction(
-				static_cast<core::Direction>(rng_() % 4));
-		}
-
-		// Intento de avanzar una unidad en la dirección actual.
-		if (!try_move_one_unit(animal, farm)) {
-			animal.set_moving(false);
-			animal.set_move_accumulator(0.0);
-			return;
-		}
-
-		// Consumo 1 unidad del acumulador.
-		accumulator -= 1.0;
-		animal.set_move_accumulator(accumulator);
-		++steps;
-	}
+	movement_.update(animals_, world, dt);
 }
 } // namespace application::animal

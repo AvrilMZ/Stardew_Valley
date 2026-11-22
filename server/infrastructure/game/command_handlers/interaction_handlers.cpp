@@ -16,15 +16,7 @@ const float CLICK_RADIUS = 2.0f; // TODO: mover constante al toml
 namespace infrastructure::game
 {
 void InteractionHandlers::handle_interact(
-	application::day::DayService &day_service, domain::world::World &world,
-	application::market::MarketService &market,
-	net::ClientsMonitor &monitor,
-	const application::farming::FarmService *farm,
-	application::animal::AnimalService *animals,
-	application::dungeon::DungeonChestService *chests,
-	const application::community::CommunityCenterService *community,
-	application::inventory::InventoryService *inventory,
-	const application::ClientRequest &request)
+	const InteractionServices &services, const application::ClientRequest &request)
 {
 	const auto *interact =
 		dynamic_cast<const Protocol::Client::Message::TileAction *>(
@@ -34,71 +26,92 @@ void InteractionHandlers::handle_interact(
 	}
 
 	const domain::player::Player *player =
-		world.find_player(request.player_id);
+		services.world.find_player(request.player_id);
 	if (!player) {
 		return;
 	}
 
 	const math::Coordinate &clicked = interact->get_coordinate();
 
-	if (inventory != nullptr &&
-	    try_gift(request.player_id, world, inventory, monitor,
-		     player->get_position(), clicked)) {
+	if (services.inventory != nullptr &&
+	    try_gift(request.player_id, services.world, services.inventory,
+		     services.monitor, player->get_position(), clicked)) {
 		return;
 	}
 
-	if (try_sleep(day_service, world, request.player_id,
+	if (try_sleep(services.day_service, services.world, request.player_id,
 		      player->get_position(), clicked)) {
 		return;
 	}
 
 	if (try_talk_to_merchant(request.player_id, player->get_position(),
-				 clicked, market, monitor)) {
+				 clicked, services.market, services.monitor)) {
 		return;
 	}
 
-	if (community != nullptr &&
-	    try_use_community_center(request.player_id, world,
+	if (services.community != nullptr &&
+	    try_use_community_center(request.player_id, services.world,
 				     player->get_position(), clicked,
-				     *community, monitor)) {
+				     *services.community, services.monitor)) {
 		return;
 	}
 
-	if (chests != nullptr) {
-		const domain::decoration::DungeonChestOpenResult result =
-			chests->open_at(request.player_id, clicked);
-		if (result.handled) {
+	if (services.chests != nullptr) {
+		if (try_open_chest(*services.chests, request.player_id,
+				   clicked)) {
 			return;
 		}
 	}
 
-	if (farm != nullptr) {
-		const std::optional<domain::farming::HarvestResult> harvested =
-			farm->harvest_with_random_luck(request.player_id,
-						       clicked);
-		if (harvested) {
+	if (services.farm != nullptr) {
+		if (try_harvest(*services.farm, request.player_id, clicked)) {
 			return;
 		}
 	}
 
-	if (animals != nullptr) {
-		const domain::world::Map *map =
-			world.find_map(player->get_position().map_id);
-		if (map != nullptr && map->is_farm()) {
-			const application::animal::MilkResult milked =
-				animals->milk_ready(request.player_id);
-			if (milked.pending_ready > 0) {
-				monitor.send_to(
-					request.player_id,
-					std::make_shared<
-						Protocol::Server::Message::
-							ChatUpdate>(
-						"Farm",
-						"Your inventory is full. "
-						"Make room to collect the "
-						"milk."));
-			}
-		}
+	if (services.animals != nullptr) {
+		try_milk(services.world, *services.animals, services.monitor,
+			 request.player_id, player->get_position());
+	}
+}
+
+bool InteractionHandlers::try_open_chest(
+	application::dungeon::DungeonChestService &chests,
+	const core::PlayerId player_id,
+	const math::Coordinate &clicked_coordinate)
+{
+	return chests.open_at(player_id, clicked_coordinate).handled;
+}
+
+bool InteractionHandlers::try_harvest(
+	const application::farming::FarmService &farm,
+	const core::PlayerId player_id,
+	const math::Coordinate &clicked_coordinate)
+{
+	return farm.harvest_with_random_luck(player_id, clicked_coordinate)
+		.has_value();
+}
+
+void InteractionHandlers::try_milk(
+	domain::world::World &world,
+	application::animal::AnimalService &animals,
+	net::ClientsMonitor &monitor, const core::PlayerId player_id,
+	const domain::world::MapPosition &player_position)
+{
+	const domain::world::Map *map = world.find_map(player_position.map_id);
+	if (map == nullptr || !map->is_farm()) {
+		return;
+	}
+
+	const application::animal::MilkResult milked =
+		animals.milk_ready(player_id);
+	if (milked.pending_ready > 0) {
+		monitor.send_to(
+			player_id,
+			std::make_shared<Protocol::Server::Message::ChatUpdate>(
+				"Farm",
+				"Your inventory is full. Make room to collect the "
+				"milk."));
 	}
 }
 
@@ -265,8 +278,7 @@ bool InteractionHandlers::try_gift(
 		const domain::inventory::InventorySlot *selected =
 			giver->get_selected_item();
 		const std::uint16_t transferred = inventory->transfer_item(
-			player_id, target->get_id(),
-			giver->get_selected_slot(),
+			player_id, target->get_id(), giver->get_selected_slot(),
 			selected->quantity);
 		if (transferred > 0) {
 			std::ostringstream text;
@@ -301,23 +313,13 @@ bool InteractionHandlers::try_gift(
 	return false;
 }
 
-void InteractionHandlers::register_handlers(
-	CommandHandler &handler, application::day::DayService &day_service,
-	domain::world::World &world, application::market::MarketService &market,
-	net::ClientsMonitor &monitor, application::farming::FarmService *farm,
-	application::animal::AnimalService *animals,
-	application::dungeon::DungeonChestService *chests,
-	application::community::CommunityCenterService *community,
-	application::inventory::InventoryService *inventory)
+void InteractionHandlers::register_handlers(CommandHandler &handler,
+					    const InteractionServices &services)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
-		[&day_service, &world, &market, &monitor, farm, chests,
-		 community, animals,
-		 inventory](const application::ClientRequest &request) {
-			handle_interact(day_service, world, market, monitor,
-					farm, animals, chests, community,
-					inventory, request);
+		[this, services](const application::ClientRequest &request) {
+			handle_interact(services, request);
 		});
 }
 

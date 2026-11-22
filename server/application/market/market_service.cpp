@@ -522,7 +522,7 @@ bool MarketService::can_trade(const core::PlayerId player_id,
 
 bool MarketService::element_matches_vendor(
 	const domain::world::MapElement &element,
-	const domain::market::Vendor &vendor)
+	const domain::market::Vendor &vendor) const
 {
 	if (element.type != domain::world::MapElementType::Npc) {
 		return false;

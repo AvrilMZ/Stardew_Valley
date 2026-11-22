@@ -39,24 +39,8 @@ using Protocol::Server::Message::DTO::PlayerState;
 
 namespace
 {
-
 using Tile = domain::world::Tile;
 using MapTile = Protocol::Server::Message::DTO::MapTile;
-
-Direction to_protocol_direction(const core::Direction direction)
-{
-	switch (direction) {
-	case core::Direction::North:
-		return UP;
-	case core::Direction::South:
-		return DOWN;
-	case core::Direction::West:
-		return LEFT;
-	case core::Direction::East:
-		return RIGHT;
-	}
-	return DOWN;
-}
 
 /**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
@@ -77,7 +61,6 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 			static_cast<uint32_t>(tile.sprite_height),
 			std::string{} };
 }
-
 } // namespace
 
 namespace infrastructure::game
@@ -128,12 +111,19 @@ GameLoop::GameLoop(
 					     &mining_service_, &combat_service_,
 					     &decoration_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world, market_service_, monitor,
-					       &farm_service_, &animal_service_,
-					       &dungeon_chest_service_,
-					       &community_center_service_,
-					       &inventory_service_);
+	interaction_handlers_.register_handlers(
+		command_handler_,
+		InteractionServices{
+			.day_service = day_service_,
+			.world = world,
+			.market = market_service_,
+			.monitor = monitor,
+			.farm = &farm_service_,
+			.animals = &animal_service_,
+			.chests = &dungeon_chest_service_,
+			.community = &community_center_service_,
+			.inventory = &inventory_service_,
+		});
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -199,7 +189,7 @@ void GameLoop::run()
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
 		trap_service_.update(frame_time_ *
-					     static_cast<double>(elapsed_frames));
+				     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -448,7 +438,8 @@ void GameLoop::send_world_snapshot_to_all_players() const
 				player->get_movement().direction;
 			PlayerState player_state{
 				player->get_id().value(), player->get_units(),
-				to_protocol_direction(serv_dir),
+				core::DirectionUtils::to_protocol_direction(
+					serv_dir),
 				player->get_movement().is_moving
 			};
 			player_states.push_back(player_state);
@@ -521,7 +512,8 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
 			enemy->get_id().value(), enemy->get_units(),
-			to_protocol_direction(enemy->get_direction()),
+			core::DirectionUtils::to_protocol_direction(
+				enemy->get_direction()),
 			enemy->get_kind(), enemy->get_flame(),
 			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
 	}

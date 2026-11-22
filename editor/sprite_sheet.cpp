@@ -163,34 +163,22 @@ void SpriteSheet::preloadNPCs()
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Marnie);
-	createTile(
-		{
-			"Clint",
-			town,
-			TileCategory::NPC,
-			TileProperties{ false, false, false, true },
-		},
-		AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
-		{ 0, 0, NPC_WIDTH, NPC_HEIGHT },
-
-		Collision{ CollisionType::BASE, true }, EntityType::Generic,
-		NPCName::Clint);
+	createTile({ "Clint", town, TileCategory::NPC,
+		     TileProperties{ false, false, false, true } },
+		   AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
+		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
+		   NPCName::Clint);
 	createTile({ "Pierre", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Pierre, TileLayer::NPC,
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
-
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Pierre);
 	createTile({ "Robin", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Robin, TileLayer::NPC,
-		   {
-			   0,
-			   0,
-			   NPC_WIDTH,
-			   NPC_HEIGHT,
-		   },
+		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Robin);
 }
@@ -237,11 +225,14 @@ void SpriteSheet::preloadFarm()
 	createTile({ "Árbol", farm, TileCategory::Structure,
 		     TileProperties{ true, false, false, false } },
 		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
-		   { CollisionType::BASE, true, 2, 1, 0, 5 });
-	createTile({ "Raíz del árbol", farm, TileCategory::Structure },
+		   { CollisionType::BASE, true, 2, 1, 1, 5 });
+	createTile({ "Raíz del árbol",
+		     farm,
+		     TileCategory::Structure,
+		     { true, false, false, false } },
 		   asset_trees, TileLayer::Entity,
 		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
-		   { CollisionType::CELL, true });
+		   { CollisionType::BASE, true, 1, 1 });
 
 	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
 	int num_cabin = 1;
@@ -391,9 +382,13 @@ void SpriteSheet::preloadTown()
 	createTile({ "Tienda de Clint", town, TileCategory::Structure },
 		   asset_town_structures, TileLayer::Entity,
 		   { 400, 0, 78, 128 }, { CollisionType::FULL, true, 5, 8 });
-	createTile({ "Centro de la ciudad", town, TileCategory::Structure },
+	createTile({ "Centro de la ciudad",
+		     town,
+		     TileCategory::Structure,
+		     { true, false, false, false } },
 		   asset_town_structures, TileLayer::Entity,
-		   { 192, 640, 192, 160 }, { CollisionType::BASE, true, 12, 8 },
+		   { 192, 640, 192, 160 },
+		   { CollisionType::BASE, true, 12, 8, 0, 2 },
 		   EntityType::CommunityCenter);
 }
 

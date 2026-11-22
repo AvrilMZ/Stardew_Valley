@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <random>
+#include <unordered_set>
 #include <vector>
 
 #include "server/application/enemy/enemy_service.h"
@@ -65,6 +66,27 @@ class DungeonChestService final {
 	find_at(core::MapId map_id,
 		const math::Coordinate &coordinate) const noexcept;
 
+	/**
+	 * @brief Obtiene los cofres ubicados en un mapa.
+	 *
+	 * @param map_id Identificador del mapa.
+	 * @return Vector de punteros constantes a los cofres del mapa.
+	 */
+	[[nodiscard]] std::vector<const domain::decoration::DungeonChest *>
+	in_map(core::MapId map_id) const;
+
+	/**
+	 * @brief Devuelve los mapas cuyos cofres cambiaron (se abrió uno o se
+	 * generaron los del día) y todavía no fueron enviados a los jugadores.
+	 */
+	[[nodiscard]] const std::unordered_set<core::MapId> &
+	maps_with_changed_chests() const noexcept;
+
+	/**
+	 * @brief Borra los cambios ya avisados a los jugadores.
+	 */
+	void clear_changed_maps() noexcept;
+
 	DungeonChestService(const DungeonChestService &) = delete;
 	DungeonChestService &operator=(const DungeonChestService &) = delete;
 
@@ -74,6 +96,8 @@ class DungeonChestService final {
 	enemy::EnemyService &enemies_;
 	domain::config::GameConfig::Dungeon::Chests config_;
 	std::vector<domain::decoration::DungeonChest> chests_;
+	// Mapas cuyos cofres cambiaron y todavía no se enviaron a los jugadores.
+	std::unordered_set<core::MapId> changed_maps_;
 	std::uint32_t next_chest_id_{ 1 };
 	mutable std::mt19937 rng_;
 

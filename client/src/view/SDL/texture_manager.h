@@ -2,7 +2,6 @@
 #define __TEXTURE_MANAGER_H__
 
 #include <SDL2pp/SDL2pp.hh>
-#include <SDL2/SDL.h>
 
 #include <string>
 #include <unordered_map>

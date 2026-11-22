@@ -18,6 +18,9 @@ target_sources(sv_client
         src/view/SDL/texture_manager.cpp
         src/view/SDL/sprite_factory.cpp
         src/view/SDL/system_cursor.cpp
+        src/view/SDL/game_window.cpp
+        src/view/SDL/canvas.cpp
+
         src/view/catalogs/farmer_catalog.cpp
         src/view/catalogs/clothes_catalog.cpp
         src/view/catalogs/item_catalog.cpp
@@ -90,6 +93,9 @@ target_sources(sv_client
         src/view/SDL/sprite.h
         src/view/SDL/sprite_factory.h
         src/view/SDL/system_cursor.h
+        src/view/SDL/game_window.h
+        src/view/SDL/canvas.h
+
         src/view/sprite_layout.h
         src/view/view_constants.h
         src/view/catalogs/farmer_catalog.h

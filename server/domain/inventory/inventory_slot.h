@@ -12,7 +12,7 @@
 namespace domain::inventory
 {
 class InventorySlot {
-public:
+    public:
 	core::ItemId id{};
 	std::uint16_t quantity{ 0 };
 	std::uint16_t max_stack{ 1 };

@@ -72,6 +72,14 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			(*player)["move_speed_tiles_per_second"]
 				.value<double>()
 				.value_or(values.move_speed_tiles_per_second);
+		values.interaction_radius =
+			(*player)["interaction_radius"].value<double>().value_or(
+				values.interaction_radius);
+		if (values.interaction_radius <= 0.0) {
+			throw ConfigError(
+				path +
+				": 'player.interaction_radius' debe ser mayor que cero");
+		}
 	}
 
 	if (const toml::table *game = root["game"].as_table()) {
@@ -461,18 +469,13 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 			values.gold_max = (*chests)["gold_max"]
 						  .value<std::int32_t>()
 						  .value_or(values.gold_max);
-			values.interaction_radius =
-				(*chests)["interaction_radius"]
-					.value<double>()
-					.value_or(values.interaction_radius);
 		}
 
 		if (config.dungeon.chests.spawn_chance < 0.0 ||
 		    config.dungeon.chests.spawn_chance > 1.0 ||
 		    config.dungeon.chests.gold_min < 0 ||
 		    config.dungeon.chests.gold_max <
-			    config.dungeon.chests.gold_min ||
-		    config.dungeon.chests.interaction_radius <= 0.0) {
+			    config.dungeon.chests.gold_min) {
 			throw ConfigError(
 				path +
 				": valores inválidos en 'dungeon.chests'");
@@ -503,6 +506,16 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				(*trap)["cooldown_ms"]
 					.value<std::uint32_t>()
 					.value_or(values.cooldown_ms);
+			values.spawn_chance =
+				(*trap)["spawn_chance"].value<double>().value_or(
+					values.spawn_chance);
+			if (values.spawn_chance < 0.0 ||
+			    values.spawn_chance > 1.0) {
+				throw ConfigError(
+					path +
+					": valores inválidos en 'traps." +
+					std::string{ key.str() } + "'");
+			}
 			config.traps.emplace(std::string{ key.str() }, values);
 		}
 	}

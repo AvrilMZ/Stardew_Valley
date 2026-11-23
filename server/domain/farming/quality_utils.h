@@ -15,11 +15,12 @@
 namespace domain::farming
 {
 class QualityUtils {
-public:
+    public:
 	/**
 	 * @brief Clave usada en la configuración para una calidad.
 	 */
-	[[nodiscard]] static std::string_view quality_key(Quality quality) noexcept;
+	[[nodiscard]] static std::string_view
+	quality_key(Quality quality) noexcept;
 
 	/**
 	 * @brief Traduce un puntaje de 0 a 1 a una de las cinco calidades.
@@ -36,9 +37,10 @@ public:
 	 * Usa los multiplicadores configurados en `GameConfig` y cae en los
 	 * valores por defecto del juego si la clave no está definida.
 	 */
-	[[nodiscard]] static double quality_multiplier(
-		Quality quality,
-		const std::unordered_map<std::string, double> &multipliers) noexcept;
+	[[nodiscard]] static double
+	quality_multiplier(Quality quality,
+			   const std::unordered_map<std::string, double>
+				   &multipliers) noexcept;
 
 	/**
 	 * @brief Calcula el precio de venta de una unidad con la calidad aplicada.
@@ -51,11 +53,12 @@ public:
 	 * @param multipliers Multiplicadores configurados por calidad.
 	 * @return Precio final por unidad, o 0 si el precio base no es positivo.
 	 */
-	[[nodiscard]] static std::int32_t adjusted_price(
-		std::int32_t base_price, Quality quality,
-		const std::unordered_map<std::string, double> &multipliers) noexcept;
+	[[nodiscard]] static std::int32_t
+	adjusted_price(std::int32_t base_price, Quality quality,
+		       const std::unordered_map<std::string, double>
+			       &multipliers) noexcept;
 
-private:
+    private:
 	static std::size_t index_of(Quality quality) noexcept;
 };
 } // namespace domain::farming

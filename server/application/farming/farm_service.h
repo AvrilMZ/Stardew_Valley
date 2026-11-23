@@ -181,6 +181,7 @@ class FarmService final {
 	domain::config::PriceTable crop_prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	mutable std::mt19937 rng_;
 
 	/**

@@ -1,4 +1,4 @@
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 
 #include <gtest/gtest.h>
 

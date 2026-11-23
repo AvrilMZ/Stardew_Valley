@@ -14,7 +14,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/config/game_data.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"

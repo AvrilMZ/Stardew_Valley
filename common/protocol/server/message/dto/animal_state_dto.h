@@ -16,7 +16,7 @@ namespace Protocol::Server::Message::DTO
 struct AnimalState {
 	std::string species; // id del animal ("cow", "chicken")
 	math::Coordinate coordinate;
-	Direction direction;
+	common::Direction direction;
 	bool is_moving;
 	bool ready;
 
@@ -42,7 +42,7 @@ struct AnimalState {
 		uint8_t is_moving = Protocol::Helpers::recv_uint8(skt);
 		uint8_t ready = Protocol::Helpers::recv_uint8(skt);
 		return AnimalState{ species, math::Coordinate(x, y),
-				    static_cast<Direction>(direction),
+				    static_cast<common::Direction>(direction),
 				    static_cast<bool>(is_moving),
 				    static_cast<bool>(ready) };
 	}

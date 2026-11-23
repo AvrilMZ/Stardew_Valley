@@ -8,6 +8,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "common/config.h"
+
 namespace domain::world
 {
 Map::Map(const core::MapId &id, const std::string &name, const int width,
@@ -89,6 +91,27 @@ bool Map::is_walkable(const math::Coordinate c) const noexcept
 	// El portal puede compartir coordenada con una celda ocupada pero
 	// debe seguir siendo transitable para permitir la entrada.
 	return portal_at(c).has_value() || blocked_cells_[index(c)] == 0;
+}
+
+bool Map::is_area_walkable(const math::Coordinate units) const noexcept
+{
+	if (units.x < 0 || units.y < 0) {
+		return false;
+	}
+
+	const int first_x = units.x / UNITS_PER_TILE;
+	const int first_y = units.y / UNITS_PER_TILE;
+	const int last_x = (units.x + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+	const int last_y = (units.y + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+
+	for (int y = first_y; y <= last_y; ++y) {
+		for (int x = first_x; x <= last_x; ++x) {
+			if (!is_walkable(math::Coordinate{ x, y })) {
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 bool Map::can_till(const math::Coordinate c) const noexcept

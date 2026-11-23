@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "server/application/animal/animal_registry.h"
+#include "server/application/animal/animal_movement_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
@@ -86,7 +87,13 @@ class AnimalService final {
 	/**
 	 * @brief Agrega animales a la granja respetando el tope configurado.
 	 *
-	 * @return Cantidad agregada y cantidad rechazada por alcanzar el tope.
+	 * @pre player_id identifica a un jugador existente y quantity es mayor
+	 * que cero para que se agreguen instancias.
+	 * @param player_id Dueño de los animales.
+	 * @param animal_id Especie que se agregará.
+	 * @param quantity Cantidad solicitada.
+	 * @return Cantidad agregada y cantidad rechazada por alcanzar el tope o
+	 * por datos inválidos.
 	 */
 	[[nodiscard]] AnimalGrantResult add(core::PlayerId player_id,
 					    const core::AnimalId &animal_id,
@@ -95,6 +102,9 @@ class AnimalService final {
 	/**
 	 * @brief Retira animales de la granja de un jugador.
 	 *
+	 * @param player_id Dueño de los animales.
+	 * @param animal_id Especie que se retirará.
+	 * @param quantity Cantidad máxima a retirar.
 	 * @return Cantidad realmente retirada.
 	 */
 	[[nodiscard]] std::uint16_t remove(core::PlayerId player_id,
@@ -103,31 +113,36 @@ class AnimalService final {
 
 	/**
 	 * @brief Cuenta los animales de una especie que posee un jugador.
+	 *
+	 * @param player_id Dueño de los animales.
+	 * @param animal_id Especie que se contará.
+	 * @return Cantidad de animales de esa especie.
 	 */
 	[[nodiscard]] std::uint16_t
 	count(core::PlayerId player_id,
 	      const core::AnimalId &animal_id) const noexcept;
 
 	/**
-	 * @brief Tope de animales de una especie por granja.
+	 * @brief Obtiene el tope de animales de una especie por granja.
 	 *
-	 * @return El tope configurado, o 0 si la especie no existe.
+	 * @param animal_id Especie cuyo límite se consulta.
+	 * @return Tope configurado, o 0 si la especie no existe.
 	 */
 	[[nodiscard]] std::uint16_t
 	capacity(const core::AnimalId &animal_id) const noexcept;
 
 	/**
 	 * @brief Indica si la especie está declarada en el registro.
+	 *
+	 * @param animal_id Especie que se consulta.
+	 * @return true si la especie está declarada.
 	 */
 	[[nodiscard]] bool
 	defines(const core::AnimalId &animal_id) const noexcept;
 
 	/**
 	 * @brief Avanza un día la producción de todos los animales.
-	 *
-	 * Los productos automáticos se intentan entregar al inventario de su
-	 * dueño. Si no hay espacio, quedan pendientes para el día siguiente.
-	 *
+	 * @pre Los jugadores y el registro de ítems permanecen válidos.
 	 * @return Avisos de producción agrupados por jugador y especie.
 	 */
 	[[nodiscard]] std::vector<AnimalDayNotice> advance_day();
@@ -135,37 +150,47 @@ class AnimalService final {
 	/**
 	 * @brief Ordeña todos los animales listos de un jugador.
 	 *
-	 * @return Cantidad recolectada y animales que quedaron pendientes por
-	 * falta de espacio en el inventario.
+	 * @param player_id Dueño de los animales que se ordeñarán.
+	 * @return Cantidad recolectada y animales pendientes por falta de espacio
+	 * o por productos no registrados.
 	 */
 	[[nodiscard]] MilkResult milk_ready(core::PlayerId player_id);
 
 	/**
 	 * @brief Indica si el jugador tiene animales listos para ordeñar.
+	 *
+	 * @param player_id Dueño de los animales.
+	 * @return true si al menos un animal está listo.
 	 */
 	[[nodiscard]] bool
 	has_ready_animals(core::PlayerId player_id) const noexcept;
 
 	/**
-	 * @brief Actualiza el movimiento (divague) de los animales.
+	 * @brief Actualiza el movimiento (divague) de todos los animales.
 	 *
-	 * Sólo tiene efecto si el servicio fue construido con un mundo.
+	 * @param dt Tiempo transcurrido desde la actualización anterior.
 	 */
 	void update(std::chrono::duration<double> dt);
 
 	/**
-	 * @brief Actualiza el movimiento (divague) usando el mundo indicado.
+	 * @brief Actualiza el movimiento usando el mundo indicado.
+	 *
+	 * @param world Mundo que contiene el mapa de granja.
+	 * @param dt Tiempo transcurrido desde la actualización anterior.
 	 */
 	void update(domain::world::World &world,
 		    std::chrono::duration<double> dt);
 
 	/**
-	 * @brief Ordeña/cuida a todos los animales listos de todos los jugadores.
+	 * @brief Ordeña/cuida a todos los animales listos de los jugadores.
 	 */
 	void care_all();
 
 	/**
 	 * @brief Acceso de sólo lectura a los animales de un jugador.
+	 *
+	 * @param player_id Dueño de los animales.
+	 * @return Colección del jugador o una colección vacía si no tiene.
 	 */
 	[[nodiscard]] const std::vector<domain::animal::Animal> &
 	animals(core::PlayerId player_id) const noexcept;
@@ -196,42 +221,78 @@ class AnimalService final {
 	const AnimalRegistry &registry_;
 	const domain::config::GameConfig *config_{ nullptr };
 	std::mt19937 rng_;
+	AnimalMovementService movement_;
 	std::unordered_map<core::PlayerId, std::vector<domain::animal::Animal> >
 		animals_;
 
+	/**
+	 * @brief Limita una cantidad al rango representable por uint16_t.
+	 *
+	 * @pre quantity es una cantidad no negativa.
+	 * @param quantity Cantidad que se limitará.
+	 * @return Cantidad limitada al máximo representable.
+	 */
+	std::uint16_t clamp_quantity(std::uint32_t quantity) const noexcept;
+
+	/**
+	 * @brief Comprueba si una solicitud puede iniciar una concesión.
+	 *
+	 * @param player_id Jugador que recibirá los animales.
+	 * @param quantity Cantidad solicitada.
+	 * @return true si la cantidad es positiva y el jugador existe.
+	 */
 	bool can_grant(core::PlayerId player_id, std::uint16_t quantity) const;
 
+	/**
+	 * @brief Calcula el espacio restante para una especie en la granja.
+	 *
+	 * @param player_id Dueño de la granja.
+	 * @param animal_id Especie cuyo espacio se calcula.
+	 * @return Capacidad restante de la especie.
+	 */
 	std::uint16_t available_capacity(core::PlayerId player_id,
 					 const core::AnimalId &animal_id) const;
 
+	/**
+	 * @brief Reúne casillas transitables del primer mapa de granja disponible.
+	 *
+	 * @return Candidatos de aparición; vacío si no hay mapa o casillas válidas.
+	 */
 	std::vector<FarmSpawnCandidate> collect_farm_spawn_candidates() const;
 
+	/**
+	 * @brief Asigna una posición aleatoria de aparición al animal.
+	 *
+	 * @param animal Animal al que se asignará posición.
+	 * @param candidates Posiciones válidas de aparición.
+	 */
 	void assign_random_position(
 		domain::animal::Animal &animal,
 		const std::vector<FarmSpawnCandidate> &candidates);
 
+	/**
+	 * @brief Construye avisos diarios agrupados por especie.
+	 *
+	 * @param player_id Identificador del dueño.
+	 * @param player Jugador que recibe la producción.
+	 * @param owned Animales del jugador, actualizados al día actual.
+	 * @return Avisos de producción e interacción que requieren atención.
+	 */
 	std::vector<AnimalDayNotice>
 	build_day_notices(core::PlayerId player_id,
 			  domain::player::Player &player,
 			  std::vector<domain::animal::Animal> &owned) const;
 
+	/**
+	 * @brief Deposita en el inventario los productos pendientes de un animal.
+	 *
+	 * @param player Dueño que recibe los productos.
+	 * @param animal Animal del que se depositan productos.
+	 * @return Cantidad efectivamente agregada al inventario.
+	 */
 	std::uint32_t
 	deposit_pending_products(domain::player::Player &player,
 				 domain::animal::Animal &animal) const;
-
-	domain::world::Map *find_farm_map(domain::world::World &world) const;
-
-	void advance_animal(domain::animal::Animal &animal,
-			    domain::world::Map &farm, double seconds);
-
-	bool consume_pause(domain::animal::Animal &animal, double seconds);
-
-	bool try_pause_at_tile_start(domain::animal::Animal &animal);
-
-	bool try_move_one_unit(domain::animal::Animal &animal,
-			       domain::world::Map &farm);
-
-	bool is_at_tile_start(const domain::animal::Animal &animal) const;
 };
 } // namespace application::animal
 

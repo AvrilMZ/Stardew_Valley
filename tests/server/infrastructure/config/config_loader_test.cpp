@@ -111,7 +111,6 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(config.dungeon.chests.max_per_map, 1U);
 	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
 	EXPECT_EQ(config.dungeon.chests.gold_max, 80);
-	EXPECT_DOUBLE_EQ(config.dungeon.chests.interaction_radius, 2.0);
 
 	EXPECT_EQ(config.skull.health, 99999);
 	EXPECT_EQ(config.skull.damage_flame_green, 10);

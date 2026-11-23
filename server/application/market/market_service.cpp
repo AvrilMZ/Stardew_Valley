@@ -15,14 +15,13 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/map_element.h"
+#include "../../domain/world/map/map.h"
+#include "../../domain/world/map/map_element.h"
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
 
 namespace application::market
 {
-constexpr float VENDOR_INTERACTION_RADIUS = 2.0f;
 
 MarketService::MarketService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
@@ -42,6 +41,7 @@ MarketService::MarketService(player::PlayerManager &players,
 	quality_multipliers_ = config->quality_multipliers;
 	catalog_size_ = config->market.robin_catalog_size;
 	action_energy_cost_ = config->player.action_energy_cost;
+	interaction_radius_ = config->player.interaction_radius;
 }
 
 void MarketService::set_animal_service(
@@ -503,7 +503,7 @@ bool MarketService::is_near_vendor(const domain::player::Player &player,
 	const domain::world::MapPosition position = player.get_position();
 	return position.map_id == location->map_id &&
 	       position.coordinate.distance_to(location->position) <=
-		       VENDOR_INTERACTION_RADIUS;
+		       interaction_radius_;
 }
 
 bool MarketService::can_trade(const core::PlayerId player_id,
@@ -522,7 +522,7 @@ bool MarketService::can_trade(const core::PlayerId player_id,
 
 bool MarketService::element_matches_vendor(
 	const domain::world::MapElement &element,
-	const domain::market::Vendor &vendor)
+	const domain::market::Vendor &vendor) const
 {
 	if (element.type != domain::world::MapElementType::Npc) {
 		return false;

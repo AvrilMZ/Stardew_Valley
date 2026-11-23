@@ -11,9 +11,9 @@
 #include "common/config.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/spawn_zone.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/spawn_zone.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -316,6 +316,130 @@ TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *enemy = fixture.enemies().front();
 	EXPECT_TRUE(fixture.map()->in_bounds(enemy->get_position().coordinate));
+}
+
+// Comprueba que el perseguidor rodee un tile colisionable en lugar de
+// atravesarlo o quedarse bloqueado contra él.
+TEST(EnemyServiceTest, ReroutesWhenPreferredDirectionIsBlocked)
+{
+	GameConfig config = make_config();
+	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+
+	Tile blocked{};
+	blocked.properties.walkable = false;
+	fixture.map()->set_tile(math::Coordinate{ 6, 5 }, blocked);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 9, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+	const Enemy *enemy = fixture.enemies().front();
+	ASSERT_EQ(enemy->get_position().coordinate,
+		  (math::Coordinate{ 5, 5 }));
+
+	fixture.service.update(std::chrono::duration<double>{ 1.1 });
+
+	const Enemy *moved = fixture.enemies().front();
+	EXPECT_EQ(moved->get_position().coordinate,
+		  (math::Coordinate{ 5, 4 }));
+	EXPECT_TRUE(
+		fixture.map()->is_walkable(moved->get_position().coordinate));
+}
+
+// Comprueba que un enemigo nunca cruce un tile no transitable al perseguir.
+TEST(EnemyServiceTest, NeverCrossesNonWalkableTilesWhileChasing)
+{
+	GameConfig config = make_config();
+	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 30.0;
+	config.enemy_ai.move_speed_tiles_per_second = 4.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+
+	Tile blocked{};
+	blocked.properties.walkable = false;
+	for (int y = 0; y < MAP_SIZE; ++y) {
+		fixture.map()->set_tile(math::Coordinate{ 10, y }, blocked);
+	}
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 20, 10 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 10.0 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	EXPECT_LT(enemy->get_position().coordinate.x, 10);
+	EXPECT_TRUE(fixture.map()->in_bounds(
+		enemy->get_position().coordinate));
+	EXPECT_TRUE(
+		fixture.map()->is_walkable(enemy->get_position().coordinate));
+}
+
+// Comprueba que el enemigo se detenga al alcance de ataque en lugar de
+// seguir avanzando sobre el jugador.
+TEST(EnemyServiceTest, StopsMovingWhenPlayerIsInAttackRange)
+{
+	GameConfig config = make_config();
+	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemy_ai.move_speed_tiles_per_second = 4.0;
+	config.enemy_ai.attack_radius = 1.5;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 6, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 1.0 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	EXPECT_EQ(enemy->get_position().coordinate,
+		  (math::Coordinate{ 5, 5 }));
+	EXPECT_FALSE(enemy->get_movement().is_moving);
+}
+
+// Comprueba que el enemigo frene a mitad de tile si el jugador entra en el
+// radio de ataque, en lugar de terminar encima suyo.
+TEST(EnemyServiceTest, StopsMidTileWhenPlayerEntersAttackRange)
+{
+	GameConfig config = make_config();
+	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	config.enemy_ai.attack_radius = 1.5;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 10, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 0.25 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	const math::Coordinate mid_tile = enemy->get_units();
+	ASSERT_EQ(mid_tile, (math::Coordinate{ 5 * UNITS_PER_TILE + 4,
+					       5 * UNITS_PER_TILE }));
+
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 6, 5 } });
+	fixture.service.update(std::chrono::duration<double>{ 1.0 });
+
+	const Enemy *stopped = fixture.enemies().front();
+	EXPECT_EQ(stopped->get_units(), mid_tile);
+	EXPECT_FALSE(stopped->get_movement().is_moving);
 }
 
 // Comprueba que un esqueleto reviva pasado su tiempo configurado.

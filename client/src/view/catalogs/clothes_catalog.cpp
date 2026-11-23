@@ -10,19 +10,25 @@ namespace Clothes = ClothesSheets;
 namespace
 {
 // Row of the frame for each direction.
-const std::map<Direction, int> HAIR_ROWS = { { DOWN, 0 },
-					     { RIGHT, 1 },
-					     { LEFT, 1 },
-					     { UP, 2 } };
+const std::map<common::Direction, int> HAIR_ROWS = {
+	{ common::Direction::DOWN, 0 },
+	{ common::Direction::RIGHT, 1 },
+	{ common::Direction::LEFT, 1 },
+	{ common::Direction::UP, 2 }
+};
 // Shirts and hats: front, right, left, back.
-const std::map<Direction, int> FOUR_SIDED_ROWS = { { DOWN, 0 },
-						   { RIGHT, 1 },
-						   { LEFT, 1 },
-						   { UP, 3 } };
+const std::map<common::Direction, int> FOUR_SIDED_ROWS = {
+	{ common::Direction::DOWN, 0 },
+	{ common::Direction::RIGHT, 1 },
+	{ common::Direction::LEFT, 1 },
+	{ common::Direction::UP, 3 }
+};
 // Accessories
-const std::map<Direction, int> ACCESSORY_ROWS = { { DOWN, 0 },
-						  { RIGHT, 1 },
-						  { LEFT, 1 } };
+const std::map<common::Direction, int> ACCESSORY_ROWS = {
+	{ common::Direction::DOWN, 0 },
+	{ common::Direction::RIGHT, 1 },
+	{ common::Direction::LEFT, 1 }
+};
 
 // Sheet option of enum value `option`. With a NONE value, it is skipped.
 // Unknown values fall back to the first option.
@@ -53,14 +59,16 @@ Sprite ClothesCatalog::frame(const std::string &sheet, const Sheet &layout,
 	return factory.from_rect(sheet, src);
 }
 
-Sprite ClothesCatalog::hair(Customization::Hair hair, Direction dir) const
+Sprite ClothesCatalog::hair(Customization::Hair hair,
+			    common::Direction dir) const
 {
 	return frame(Sheets::HAIRSTYLES, Clothes::HAIR,
 		     pick_of(hair, Clothes::HAIR_PICKS, false),
 		     HAIR_ROWS.at(dir));
 }
 
-Sprite ClothesCatalog::shirt(Customization::Shirt shirt, Direction dir) const
+Sprite ClothesCatalog::shirt(Customization::Shirt shirt,
+			     common::Direction dir) const
 {
 	return frame(Sheets::SHIRTS, Clothes::SHIRT,
 		     pick_of(shirt, Clothes::SHIRT_PICKS, false),
@@ -83,7 +91,7 @@ bool ClothesCatalog::has_hat(Customization::Hat hat) const
 	return hat != Customization::Hat::NONE;
 }
 
-Sprite ClothesCatalog::hat(Customization::Hat hat, Direction dir) const
+Sprite ClothesCatalog::hat(Customization::Hat hat, common::Direction dir) const
 {
 	return frame(Sheets::HATS, Clothes::HAT,
 		     pick_of(hat, Clothes::HAT_PICKS, true),
@@ -91,14 +99,14 @@ Sprite ClothesCatalog::hat(Customization::Hat hat, Direction dir) const
 }
 
 bool ClothesCatalog::has_accessory(Customization::Accessory accessory,
-				   Direction dir) const
+				   common::Direction dir) const
 {
 	return accessory != Customization::Accessory::NONE &&
 	       ACCESSORY_ROWS.find(dir) != ACCESSORY_ROWS.end();
 }
 
 Sprite ClothesCatalog::accessory(Customization::Accessory accessory,
-				 Direction dir) const
+				 common::Direction dir) const
 {
 	return frame(Sheets::ACCESSORIES, Clothes::ACCESSORY,
 		     pick_of(accessory, Clothes::ACCESSORY_PICKS, true),

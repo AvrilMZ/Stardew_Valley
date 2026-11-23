@@ -35,6 +35,7 @@ struct GameConfig {
 		std::int32_t weapon_damage{ 10 };
 		std::int32_t action_energy_cost{ 5 };
 		double move_speed_tiles_per_second{ 4.0 };
+		double interaction_radius{ 2.5 };
 	} player;
 
 	struct TimeConfig {
@@ -168,7 +169,6 @@ struct GameConfig {
 			std::uint32_t max_per_map{ 1 };
 			std::int32_t gold_min{ 20 };
 			std::int32_t gold_max{ 80 };
-			double interaction_radius{ 2.0 };
 		} chests;
 	};
 
@@ -223,6 +223,7 @@ struct GameConfig {
 		std::int32_t damage{ 0 };
 		std::uint32_t activation_ms{ 0 };
 		std::uint32_t cooldown_ms{ 0 };
+		double spawn_chance{ 0.3 };
 	};
 	std::unordered_map<std::string, TrapStats> traps;
 

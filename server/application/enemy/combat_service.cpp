@@ -14,20 +14,19 @@
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy
 {
 constexpr std::string_view SWORD_TOOL_KIND = "sword";
-// TODO: Unificar con INTERACTION_RADIUS
-constexpr double CLICK_TOLERANCE = 1.0;
 
 CombatService::CombatService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world, EnemyService &enemies,
 			     const domain::config::GameConfig *config)
 	: players_(players)
+	, nearest_player_service_(players_)
 	, items_(items)
 	, world_(world)
 	, enemies_(enemies)
@@ -35,6 +34,7 @@ CombatService::CombatService(player::PlayerManager &players,
 	, ai_(config->enemy_ai)
 	, weapon_damage_(config->player.weapon_damage)
 	, action_energy_cost_(config->player.action_energy_cost)
+	, interaction_radius_(config->player.interaction_radius)
 {
 	if (action_energy_cost_ <= 0) {
 		action_energy_cost_ = 5;
@@ -174,7 +174,10 @@ CombatService::update(const std::chrono::duration<double> dt)
 		}
 
 		// Ataca al jugador mas cercano
-		domain::player::Player *target = nearest_player(*enemy);
+		domain::player::Player *target =
+			nearest_player_service_.find_nearest(
+				enemy->get_position(), enemy->get_units(),
+				ai_.attack_radius);
 		if (target == nullptr) {
 			continue;
 		}
@@ -226,7 +229,7 @@ const domain::item::Item *CombatService::selected_item(
 	return items_.find(slot->id);
 }
 
-bool CombatService::is_sword(const domain::item::Item *item) noexcept
+bool CombatService::is_sword(const domain::item::Item *item) const noexcept
 {
 	return item != nullptr && item->is_tool() &&
 	       item->tool_kind.has_value() &&
@@ -239,7 +242,7 @@ CombatService::find_attack_target(const domain::player::Player &player,
 {
 	const domain::world::MapPosition &position = player.get_position();
 	const domain::enemy::Enemy *best = nullptr;
-	double best_click_distance = CLICK_TOLERANCE;
+	double best_click_distance = interaction_radius_;
 
 	for (const domain::enemy::Enemy *enemy :
 	     enemies_.in_map(position.map_id)) {
@@ -264,31 +267,5 @@ CombatService::find_attack_target(const domain::player::Player &player,
 	}
 
 	return best;
-}
-
-domain::player::Player *
-CombatService::nearest_player(const domain::enemy::Enemy &enemy) const
-{
-	domain::player::Player *nearest = nullptr;
-	double best_distance = ai_.attack_radius;
-
-	for (domain::player::Player *player : players_.all()) {
-		// Solo jugadores activos en el mismo mapa que el enemigo.
-		if (player == nullptr || !player->can_act() ||
-		    player->get_position().map_id !=
-			    enemy.get_position().map_id) {
-			continue;
-		}
-
-		const double distance =
-			enemy.get_position().coordinate.distance_to(
-				player->get_position().coordinate);
-		if (distance <= best_distance) {
-			best_distance = distance;
-			nearest = player;
-		}
-	}
-
-	return nearest;
 }
 } // namespace application::enemy

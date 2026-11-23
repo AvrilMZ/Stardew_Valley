@@ -17,8 +17,10 @@ target_sources(sv_server
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
+        application/community/community_center_status_formatter.cpp
         application/decoration/decoration_service.cpp
         application/animal/animal_registry.cpp
+        application/animal/animal_movement_service.cpp
         application/animal/animal_service.cpp
         application/farming/crop_registry.cpp
         application/farming/farm_service.cpp
@@ -27,6 +29,8 @@ target_sources(sv_server
         application/dungeon/trap_service.cpp
         application/dungeon/dungeon_service.cpp
         application/enemy/combat_service.cpp
+        application/enemy/enemy_spawn_service.cpp
+        application/enemy/nearest_player_service.cpp
         application/enemy/behaviors/orc_behavior.cpp
         application/enemy/behaviors/skeleton_behavior.cpp
         application/enemy/behaviors/skull_behavior.cpp
@@ -34,6 +38,7 @@ target_sources(sv_server
         application/enemy/behaviors/vampire_behavior.cpp
         application/enemy/enemy_service.cpp
         application/inventory/inventory_service.cpp
+        application/gift/gift_service.cpp
         application/item/item_registry.cpp
         application/market/market_service.cpp
         application/mining/mining_service.cpp
@@ -54,7 +59,9 @@ target_sources(sv_server
         domain/market/vendor.cpp
         domain/player/player.cpp
         domain/time/game_clock.cpp
-        domain/world/map.cpp
+        domain/world/map/map.cpp
+        domain/world/world_spawn_service.cpp
+        domain/world/movement/world_movement_service.cpp
         domain/world/movement/movable_entity.cpp
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
@@ -98,9 +105,11 @@ target_sources(sv_server
         application/command/move_item_cmd.h
         application/command/use_item_cmd.h
         application/community/community_center_service.h
+        application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
         application/decoration/decoration_service.h
         application/animal/animal_registry.h
+        application/animal/animal_movement_service.h
         application/animal/animal_service.h
         application/farming/crop_registry.h
         application/farming/farm_service.h
@@ -110,6 +119,8 @@ target_sources(sv_server
         application/dungeon/dungeon_service.h
         application/enemy/i_combat_event_listener.h
         application/enemy/combat_service.h
+        application/enemy/enemy_spawn_service.h
+        application/enemy/nearest_player_service.h
         application/enemy/behaviors/i_enemy_behavior.h
         application/enemy/behaviors/orc_behavior.h
         application/enemy/behaviors/skeleton_behavior.h
@@ -133,6 +144,8 @@ target_sources(sv_server
         domain/item/item.h
         domain/market/vendor.h
         domain/mining/mineral_node.h
+        domain/world/world_spawn_service.h
+        domain/world/movement/world_movement_service.h
         domain/world/movement/movable_entity.h
         domain/world/movement/movement_state.h
         domain/player/player.h
@@ -149,11 +162,11 @@ target_sources(sv_server
         domain/enemy/enemy.h
         domain/farming/crop.h
         domain/farming/quality_utils.h
-        domain/world/map.h
-        domain/world/map_element.h
+        domain/world/map/map.h
+        domain/world/map/map_element.h
         domain/world/map_position.h
-        domain/world/spawn_zone.h
-        domain/world/tile.h
+        domain/world/map/spawn_zone.h
+        domain/world/map/tile.h
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h

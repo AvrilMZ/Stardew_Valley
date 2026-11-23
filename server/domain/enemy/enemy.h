@@ -5,7 +5,6 @@
 #ifndef STARDEW_VALLEY_ENEMY_H
 #define STARDEW_VALLEY_ENEMY_H
 
-#include <cstdint>
 #include <optional>
 #include <string_view>
 
@@ -13,12 +12,10 @@
 #include "common/flame_type.h"
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_damageable.h"
-#include "server/domain/world/map_position.h"
 #include "server/domain/world/movement/movable_entity.h"
 
 namespace domain::enemy
 {
-
 using ::EnemyKind;
 using ::FlameType;
 
@@ -211,11 +208,10 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	void set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept;
 
 	Enemy() noexcept = default;
-	~Enemy() override = default;
-	Enemy(Enemy &&) noexcept = default;
-	Enemy &operator=(Enemy &&) noexcept = default;
 	Enemy(const Enemy &) = delete;
 	Enemy &operator=(const Enemy &) = delete;
+	Enemy(Enemy &&) noexcept = default;
+	Enemy &operator=(Enemy &&) noexcept = default;
 
     private:
 	core::EnemyId id_{};

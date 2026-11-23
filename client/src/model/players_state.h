@@ -42,7 +42,8 @@ class PlayersState {
 
 	const Customization::Character *get_local_character() const;
 
-	void update(uint16_t id, int x, int y, Direction dir, bool moving);
+	void update(uint16_t id, int x, int y, common::Direction dir,
+		    bool moving);
 	void remove_missing(const std::vector<uint16_t> &present);
 
 	void start_local_tool_use(ToolAction action);

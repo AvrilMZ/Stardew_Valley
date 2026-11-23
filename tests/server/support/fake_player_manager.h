@@ -12,7 +12,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../../server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace tests

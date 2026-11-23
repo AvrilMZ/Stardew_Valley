@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <random>
 #include <vector>
 
 #include "common/trap_type.h"
@@ -65,6 +66,7 @@ class TrapService final {
 	player::PlayerManager &players_;
 	domain::world::World &world_;
 	domain::config::GameConfig config_;
+	std::mt19937 rng_;
 	std::vector<Trap> traps_;
 	core::TrapId next_id_{ 1 };
 

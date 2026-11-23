@@ -21,7 +21,7 @@ Drawable EnemyView::enemy_drawable(const EnemyState &enemy) const
 	int feet_x = Tiles::feet_x_px(enemy.coordinate.x);
 	int feet_y = Tiles::feet_y_px(enemy.coordinate.y);
 	SDL2pp::Rect dst = Tiles::place_on_feet(sprite, feet_x, feet_y);
-	bool flip = enemy.direction == LEFT;
+	bool flip = enemy.direction == common::Direction::LEFT;
 	return Drawable(sprite, dst, flip);
 }
 

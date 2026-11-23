@@ -19,8 +19,10 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/heal_player.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/community/community_center_status_formatter.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/decoration_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_registry.cpp
+		${CMAKE_SOURCE_DIR}/server/application/animal/animal_movement_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/crop_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/farming/farm_service.cpp
@@ -29,6 +31,8 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/trap_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/dungeon/dungeon_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/combat_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/enemy_spawn_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/enemy/nearest_player_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/orc_behavior.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/skeleton_behavior.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/skull_behavior.cpp
@@ -36,6 +40,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/vampire_behavior.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/enemy_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/gift/gift_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/market/market_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/mining/mining_service.cpp
@@ -56,11 +61,15 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/market/vendor.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
-		${CMAKE_SOURCE_DIR}/server/domain/world/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/map/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/world_spawn_service.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/movement/world_movement_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/community_center_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/interaction_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/network/clients_monitor.cpp

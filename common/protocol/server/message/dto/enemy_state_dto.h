@@ -17,7 +17,7 @@ namespace Protocol::Server::Message::DTO
 struct EnemyState {
 	uint32_t id;
 	math::Coordinate coordinate;
-	Direction direction;
+	common::Direction direction;
 	EnemyKind kind;
 	FlameType flame;
 	bool alive;
@@ -55,7 +55,7 @@ struct EnemyState {
 		uint8_t attacking = Protocol::Helpers::recv_uint8(skt);
 		return EnemyState{ id,
 				   math::Coordinate(x, y),
-				   static_cast<Direction>(direction),
+				   static_cast<common::Direction>(direction),
 				   static_cast<EnemyKind>(kind),
 				   static_cast<FlameType>(flame),
 				   static_cast<bool>(alive),

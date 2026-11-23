@@ -10,18 +10,9 @@
 
 namespace domain::animal
 {
-Animal::Animal(AnimalDefinition definition)
-	: MovableEntity()
-	, definition_(std::move(definition))
-{
-	if (definition_.production_days == 0) {
-		throw std::invalid_argument(
-			"Los días de producción deben ser mayores que cero");
-	}
-}
-
-Animal::Animal(AnimalDefinition definition, const world::MapPosition position)
-	: MovableEntity(position)
+Animal::Animal(AnimalDefinition definition,
+	       std::optional<world::MapPosition> position)
+	: MovableEntity(*position)
 	, definition_(std::move(definition))
 {
 	if (definition_.production_days == 0) {

@@ -20,9 +20,9 @@
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -74,7 +74,6 @@ GameConfig make_config()
 	config.dungeon.chests.max_per_map = 1;
 	config.dungeon.chests.gold_min = 30;
 	config.dungeon.chests.gold_max = 30;
-	config.dungeon.chests.interaction_radius = 2.0;
 	return config;
 }
 

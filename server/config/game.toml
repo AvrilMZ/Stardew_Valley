@@ -24,6 +24,9 @@ action_energy_cost = 5
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 
+# Radio de interaccion general en tiles
+interaction_radius = 2.5
+
 # ─── Tiempo ─────────────────────────────────────────────────
 [time]
 minutes_per_day = 1200 # 20 h × 60 min
@@ -244,7 +247,6 @@ spawn_chance = 0.35 # Probabilidad de encontrar un cofre
 max_per_map = 1
 gold_min = 20
 gold_max = 80
-interaction_radius = 2.0 # Distancia para abrir el cofre
 
 
 # ─── Trampas ────────────────────────────────────────────────
@@ -252,11 +254,13 @@ interaction_radius = 2.0 # Distancia para abrir el cofre
 damage = 8
 activation_ms = 2000
 cooldown_ms = 1000
+spawn_chance = 0.3
 
 [traps.flamethrower]
 damage = 12
 activation_ms = 1500
 cooldown_ms = 800
+spawn_chance = 0.2
 
 
 # ─── Calidad ────────────────────────────────────────────────

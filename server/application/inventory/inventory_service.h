@@ -126,6 +126,11 @@ class InventoryService {
 						  std::uint16_t quantity);
 
 	/**
+	 * @brief Indica si un item puede ser regalado.
+	 */
+	[[nodiscard]] bool is_giftable(const core::ItemId &item_id) const;
+
+	/**
 	 * @brief Usa el item seleccionado.
 	 */
 	[[nodiscard]] UseItemResult use_selected(core::PlayerId player_id);

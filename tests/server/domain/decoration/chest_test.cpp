@@ -50,8 +50,7 @@ TEST(ChestTest, ImplementsTheContainerCapability)
 TEST(ChestTest, WorksAsAContainerForThePlayerInventory)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	const core::ItemId item{ "item_a" };
 	ItemRegistry items{ std::vector<Item>{
 		{ item, "A", ItemCategory::Material, 5, false, false },

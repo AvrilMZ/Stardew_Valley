@@ -167,8 +167,7 @@ struct MarketFixture {
 	{
 		market = std::make_unique<MarketService>(
 			players, items, &config, vendors, &world);
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_gold(1000);
 	}
 

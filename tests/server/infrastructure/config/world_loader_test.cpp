@@ -19,6 +19,7 @@
 #include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_files.h"
 
 using domain::world::Map;
 using domain::world::MapElementType;
@@ -28,38 +29,7 @@ using infrastructure::config::TomlWorldLoader;
 
 namespace
 {
-class TempWorld {
-    public:
-	TempWorld(std::string filename, const std::string &contents)
-		: path_(std::filesystem::path{ testing::TempDir() } /
-			std::move(filename))
-	{
-		std::ofstream file{ path_ };
-		if (!file) {
-			throw std::runtime_error{
-				"No se pudo crear el archivo temporal"
-			};
-		}
-		file << contents;
-	}
-
-	~TempWorld()
-	{
-		std::error_code error;
-		std::filesystem::remove(path_, error);
-	}
-
-	TempWorld(const TempWorld &) = delete;
-	TempWorld &operator=(const TempWorld &) = delete;
-
-	[[nodiscard]] std::string path() const
-	{
-		return path_.string();
-	}
-
-    private:
-	std::filesystem::path path_;
-};
+using TempWorld = tests::TempTomlFile;
 
 /*
 * Genera una entrada de tile con el formato nuevo del editor. `asset_id`
@@ -951,6 +921,7 @@ TEST(TomlWorldLoaderTest, UsesWalkablePropertyRegardlessOfAssetId)
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 1, 0 }));
 }
 
+// Comprueba que el loader conserve las propiedades lógicas de cada casilla.
 TEST(TomlWorldLoaderTest, PreservesLogicalTileProperties)
 {
 	WorldFixture fixture;
@@ -987,6 +958,7 @@ TEST(TomlWorldLoaderTest, PreservesLogicalTileProperties)
 			    ->properties.interactable);
 }
 
+// Comprueba que una casilla sin propiedades declaradas no sea transitable por defecto.
 TEST(TomlWorldLoaderTest, DefaultsMissingTilePropertiesToNotWalkable)
 {
 	WorldFixture fixture;

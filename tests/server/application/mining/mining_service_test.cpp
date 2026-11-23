@@ -136,8 +136,7 @@ class MiningFixture {
 		, inventory(players, items)
 		, service(players, items, world, &building_config)
 	{
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(
 			domain::world::MapPosition{ CAVERN_ID, { 2, 2 } });
 		world.add_map(make_cavern(cavern_level));
@@ -179,6 +178,7 @@ TEST(MiningServiceTest, SpawnsMineralsOnMarkedTiles)
 	}
 }
 
+// Comprueba que los minerales aparezcan exclusivamente en casillas de zona mineralera.
 TEST(MiningServiceTest, SpawnsOnlyOnTilesMarkedAsMineralZone)
 {
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });

@@ -86,8 +86,7 @@ class ChestFixture {
 	{
 		world.add_map(
 			make_map(CAVERN_ID, "Cavern", MapType::Cavern, 1));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}

@@ -186,10 +186,8 @@ struct CommunityFixture {
 	{
 		service = std::make_unique<CommunityCenterService>(
 			players, items, std::move(sets), &config);
-		first = &players.add(PLAYER_ONE,
-				     tests::make_character("First"));
-		second = &players.add(PLAYER_TWO,
-				      tests::make_character("Second"));
+		first = &players.add(PLAYER_ONE, "First");
+		second = &players.add(PLAYER_TWO, "Second");
 	}
 
 	[[nodiscard]] CommunityActionResult

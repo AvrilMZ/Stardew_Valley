@@ -18,6 +18,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::day::DayService;
 using application::time::TimeEvents;
@@ -27,6 +28,7 @@ using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::Map;
 using domain::world::MapPosition;
+using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
 using Protocol::Client::Message::DayOK;
@@ -44,15 +46,7 @@ double rate_for_day(const double real_minutes)
 
 std::unique_ptr<Map> make_farm()
 {
-	auto map = std::make_unique<Map>(FARM, "Farm", 8, 8);
-	for (int y = 0; y < 8; ++y) {
-		for (int x = 0; x < 8; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(FARM, "Farm", 8, 8, MapType::Farm);
 }
 
 void add_bed(Map &map, const core::PlayerId owner)
@@ -80,10 +74,8 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(bed_tile());
 	second.set_position(bed_tile());
 
@@ -125,8 +117,7 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(bed_tile());
 
 	TimeEvents events;

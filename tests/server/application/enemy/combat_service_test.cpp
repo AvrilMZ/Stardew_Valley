@@ -161,8 +161,7 @@ class CombatFixture {
 		, combat(players, items, world, enemies, &this->config)
 	{
 		world.add_map(make_cavern());
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}

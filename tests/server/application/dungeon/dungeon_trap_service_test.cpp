@@ -20,6 +20,7 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::dungeon::TrapService;
 using application::dungeon::TrapType;
@@ -57,16 +58,8 @@ GameConfig make_config()
 
 std::unique_ptr<Map> make_cavern()
 {
-	auto map = std::make_unique<Map>(CAVERN_ID, "Cavern", MAP_SIZE,
-					 MAP_SIZE, MapType::Cavern, 1);
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(CAVERN_ID, "Cavern", MAP_SIZE, MAP_SIZE,
+				   MapType::Cavern, 1);
 }
 
 void mark_spawn_tile(Map &map, const math::Coordinate &coordinate)
@@ -77,6 +70,7 @@ void mark_spawn_tile(Map &map, const math::Coordinate &coordinate)
 }
 } // namespace
 
+// Comprueba que aparezcan trampas de suelo en las casillas marcadas como zona de spawn.
 TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 {
 	GameConfig config = make_config();
@@ -100,6 +94,7 @@ TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 	EXPECT_DOUBLE_EQ(trap->cooldown_seconds, 0.05);
 }
 
+// Comprueba que una trampa solo dañe una vez transcurrido su tiempo de activación.
 TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 {
 	GameConfig config = make_config();
@@ -111,7 +106,7 @@ TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	auto *player = &players.add(PLAYER_ID, tests::make_character("Player"));
+	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
 	TrapService service{ players, world, &config };
@@ -125,6 +120,7 @@ TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 	EXPECT_EQ(player->get_health(), initial_health - 8);
 }
 
+// Comprueba que un lanzallamas en la pared dañe a los jugadores de la casilla vecina.
 TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 {
 	GameConfig config = make_config();
@@ -141,7 +137,7 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	});
 
 	tests::FakePlayerManager players;
-	auto *player = &players.add(PLAYER_ID, tests::make_character("Player"));
+	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
 	TrapService service{ players, world, &config };
@@ -159,6 +155,7 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	EXPECT_EQ(player->get_health(), initial_health - 12);
 }
 
+// Comprueba que la generación falle si la configuración no declare estadísticas de trampas.
 TEST(TrapServiceTest, RequiresTrapStatsInsteadOfUsingHardcodedDefaults)
 {
 	GameConfig config;

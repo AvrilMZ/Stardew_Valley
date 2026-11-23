@@ -17,6 +17,7 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using domain::enemy::AttackOutcome;
 using application::enemy::EnemyService;
@@ -73,17 +74,9 @@ stats(const std::int32_t health, const std::int32_t damage,
 
 std::unique_ptr<Map> make_cavern(const int level = 1)
 {
-	auto map = std::make_unique<Map>(
+	return tests::walkable_map(
 		CAVERN_ID, "Cavern Level " + std::to_string(level), MAP_SIZE,
 		MAP_SIZE, MapType::Cavern, level);
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
 }
 
 void mark_spawn_tiles(Map &map, const SpawnZoneType type,
@@ -111,8 +104,7 @@ class EnemyFixture {
 		, service(players, world, &this->config)
 	{
 		world.add_map(make_cavern(level));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(domain::world::MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}

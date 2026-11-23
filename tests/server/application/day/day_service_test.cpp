@@ -17,6 +17,7 @@
 
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::day::DayService;
 using application::time::TimeEvents;
@@ -65,15 +66,7 @@ void advance_to_day_end(TimeService &service, const double real_minutes)
 std::unique_ptr<Map> make_map(const core::MapId id, std::string name,
 			      const MapType type)
 {
-	auto map = std::make_unique<Map>(id, std::move(name), 8, 8, type);
-	for (int y = 0; y < 8; ++y) {
-		for (int x = 0; x < 8; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(id, std::move(name), 8, 8, type);
 }
 
 std::unique_ptr<Map> make_farm()
@@ -120,8 +113,7 @@ TEST(DayServiceTest, EndsTheDayAtTwoWithoutWaitingForConfirmations)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 
 	TimeEvents events;
@@ -151,10 +143,8 @@ TEST(DayServiceTest, SleepingStartsConfirmationWaitWhileTheClockKeepsRunning)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &sleeper = players.add(core::PlayerId{ 1 },
-				    tests::make_character("Sleeper"));
-	auto &awake = players.add(core::PlayerId{ 2 },
-				  tests::make_character("Awake"));
+	auto &sleeper = players.add(core::PlayerId{ 1 }, "Sleeper");
+	auto &awake = players.add(core::PlayerId{ 2 }, "Awake");
 	sleeper.set_position(bed_tile());
 	awake.set_position(far_tile());
 
@@ -184,10 +174,8 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(bed_tile());
 	second.set_position(bed_tile());
 
@@ -228,8 +216,7 @@ TEST(DayServiceTest, SinglePlayerSleepingEndsTheDayImmediately)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(bed_tile());
 	player.consume_energy(60);
 	player.take_damage(40);
@@ -260,10 +247,8 @@ TEST(DayServiceTest, ForcedEndCollapsesAwakePlayersButKeepsSleepersRested)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &sleeper = players.add(core::PlayerId{ 1 },
-				    tests::make_character("Sleeper"));
-	auto &awake = players.add(core::PlayerId{ 2 },
-				  tests::make_character("Awake"));
+	auto &sleeper = players.add(core::PlayerId{ 1 }, "Sleeper");
+	auto &awake = players.add(core::PlayerId{ 2 }, "Awake");
 	sleeper.set_position(bed_tile());
 	awake.set_position(far_tile());
 
@@ -299,10 +284,8 @@ TEST(DayServiceTest, EndsTheDayEarlyWhenEveryPlayerIsUnconscious)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(far_tile());
 	second.set_position(far_tile());
 	first.take_damage(1000);
@@ -335,8 +318,7 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 
 	TimeEvents events;
@@ -356,8 +338,7 @@ TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
 	world.add_map(make_home());
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 	player.take_damage(1000);
 	ASSERT_TRUE(player.is_unconscious());
@@ -382,8 +363,7 @@ TEST(DayServiceTest, DayEndUpdatesRunBeforeStartingTheNextDay)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(bed_tile());
 
 	TimeEvents events;

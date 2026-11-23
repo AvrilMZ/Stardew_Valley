@@ -1,0 +1,241 @@
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
+
+#include <gtest/gtest.h>
+
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "common/protocol/client/message/message.h"
+#include "common/protocol/client/message/msg_gift_response.h"
+#include "common/protocol/client/message/msg_tile_action.h"
+#include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_gift_cancelled.h"
+#include "common/protocol/server/message/msg_gift_offer.h"
+#include "server/application/inventory/inventory_service.h"
+#include "server/application/item/item_registry.h"
+#include "server/application/market/market_service.h"
+#include "server/application/player/player_initializer.h"
+#include "server/application/player/player_manager.h"
+#include "server/application/time/time_events.h"
+#include "server/application/time/time_service.h"
+#include "server/domain/time/game_clock.h"
+#include "server/domain/time/game_time.h"
+#include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/network/clients_monitor.h"
+#include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
+
+using application::ClientRequest;
+using application::day::DayService;
+using application::inventory::InventoryService;
+using application::item::ItemRegistry;
+using application::market::MarketService;
+using application::player::PlayerInitializer;
+using application::player::PlayerManager;
+using application::time::TimeEvents;
+using application::time::TimeService;
+using domain::item::Item;
+using domain::item::ItemCategory;
+using domain::time::GameClock;
+using domain::time::GameTime;
+using domain::world::MapType;
+using domain::world::World;
+using infrastructure::game::CommandHandler;
+using infrastructure::game::InteractionHandlers;
+using infrastructure::game::InteractionServices;
+using infrastructure::net::ClientsMonitor;
+using Protocol::Client::Message::GiftResponse;
+using Protocol::Client::Message::Opcode;
+using Protocol::Client::Message::TileAction;
+using Protocol::Server::Message::ChatUpdate;
+using Protocol::Server::Message::GiftCancelled;
+using Protocol::Server::Message::GiftOffer;
+using ServerMsg = ClientsMonitor::ServerMsg;
+using MsgQueue = Queue<std::shared_ptr<ServerMsg> >;
+
+namespace
+{
+const core::PlayerId GIVER{ 1 };
+const core::PlayerId TARGET{ 2 };
+const core::MapId TOWN{ 0 };
+const core::ItemId APPLE{ "apple" };
+} // namespace
+
+class InteractionHandlersTest : public ::testing::Test {
+    protected:
+	World world{ 4.0 };
+	ItemRegistry items{ std::vector<Item>{
+		{ APPLE, "Apple", ItemCategory::Crop, 20, true, true },
+	} };
+	PlayerInitializer initializer{ items, std::vector<core::ItemId>{}, 0,
+				       0 };
+	PlayerManager players{ world, initializer };
+	InventoryService inventory{ players, items };
+	TimeEvents events;
+	TimeService time{ GameClock{ GameTime{}, 1.0 }, events };
+	DayService day{ time, events, players, world };
+	MarketService market{ players, items, nullptr, {} };
+	ClientsMonitor monitor;
+	MsgQueue giver_messages;
+	MsgQueue target_messages;
+	InteractionHandlers interactions;
+	CommandHandler handler;
+
+	InteractionHandlersTest()
+	{
+		world.add_map(
+			tests::walkable_map(TOWN, "Town", 6, 6, MapType::Town));
+		auto &giver = players.add(GIVER, tests::make_character("Giver"));
+		auto &target = players.add(TARGET, tests::make_character("Target"));
+		giver.set_position({ TOWN, { 1, 1 } });
+		target.set_position({ TOWN, { 2, 1 } });
+		monitor.add_client_queue(GIVER, giver_messages);
+		monitor.add_client_queue(TARGET, target_messages);
+
+		interactions.register_handlers(
+			handler, InteractionServices{ day, world, market, monitor,
+						      nullptr, nullptr, nullptr,
+						      nullptr, &inventory });
+	}
+
+	void give_selected_apple()
+	{
+		ASSERT_EQ(inventory.add_item(GIVER, APPLE, 2, Quality::BASE), 0);
+		ASSERT_TRUE(inventory.select_slot(GIVER, 0));
+	}
+
+	// Inicia una oferta y devuelve su identificador.
+	std::uint32_t offer_gift()
+	{
+		give_selected_apple();
+		handler.handle(ClientRequest{
+			ClientRequest::Type::Message, GIVER, std::nullopt,
+			std::make_shared<TileAction>(Opcode::INTERACT,
+						     math::Coordinate{ 2, 1 }) });
+
+		std::shared_ptr<ServerMsg> message;
+		EXPECT_TRUE(target_messages.try_pop(message));
+		const auto *offer = dynamic_cast<const GiftOffer *>(message.get());
+		EXPECT_NE(offer, nullptr);
+		return offer == nullptr ? 0 : offer->get_offer_id();
+	}
+
+	void respond(const std::uint32_t offer_id, const bool accepted)
+	{
+		handler.handle(ClientRequest{
+			ClientRequest::Type::Message, TARGET, std::nullopt,
+			std::make_shared<GiftResponse>(offer_id, accepted) });
+	}
+};
+
+// Comprueba que un clic sobre otro jugador envíe una oferta de regalo al destinatario.
+TEST_F(InteractionHandlersTest, OffersGiftToNearbyPlayer)
+{
+	give_selected_apple();
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 2, 1 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(target_messages.try_pop(message));
+	const auto *offer = dynamic_cast<const GiftOffer *>(message.get());
+	ASSERT_NE(offer, nullptr);
+	EXPECT_EQ(offer->get_sender(), "Giver");
+	EXPECT_EQ(offer->get_offered_item(), "apple");
+	EXPECT_FALSE(giver_messages.try_pop(message));
+}
+
+// Comprueba que aceptar una oferta transfiera el objeto al destinatario.
+TEST_F(InteractionHandlersTest, AcceptingOfferTransfersTheItem)
+{
+	const auto offer_id = offer_gift();
+
+	respond(offer_id, true);
+
+	EXPECT_EQ(players.find(GIVER)->get_inventory().count(APPLE), 1U);
+	EXPECT_EQ(players.find(TARGET)->get_inventory().count(APPLE), 1U);
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(giver_messages.try_pop(message));
+	EXPECT_NE(dynamic_cast<const ChatUpdate *>(message.get()), nullptr);
+	ASSERT_TRUE(target_messages.try_pop(message));
+	EXPECT_NE(dynamic_cast<const ChatUpdate *>(message.get()), nullptr);
+}
+
+// Comprueba que rechazar una oferta conserve el objeto en el inventario del ofertante.
+TEST_F(InteractionHandlersTest, RejectingOfferKeepsTheItem)
+{
+	const auto offer_id = offer_gift();
+
+	respond(offer_id, false);
+
+	EXPECT_EQ(players.find(GIVER)->get_inventory().count(APPLE), 2U);
+	EXPECT_EQ(players.find(TARGET)->get_inventory().count(APPLE), 0U);
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(giver_messages.try_pop(message));
+	const auto *chat = dynamic_cast<const ChatUpdate *>(message.get());
+	ASSERT_NE(chat, nullptr);
+	EXPECT_NE(chat->get_text().find("rejected"), std::string::npos);
+}
+
+// Comprueba que se ignoren mensajes sin carga útil de interacción y jugadores inexistentes.
+TEST_F(InteractionHandlersTest, IgnoresUnusableRequests)
+{
+	EXPECT_NO_THROW(handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<Protocol::Client::Message::MessageBase>(
+			Opcode::INTERACT) }));
+
+	EXPECT_NO_THROW(handler.handle(ClientRequest{
+		ClientRequest::Type::Message, core::PlayerId{ 99 }, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 2, 1 }) }));
+
+	std::shared_ptr<ServerMsg> message;
+	EXPECT_FALSE(target_messages.try_pop(message));
+}
+
+// Comprueba que no se haga nada si el clic está lejos de todos los jugadores.
+TEST_F(InteractionHandlersTest, IgnoresClicksAwayFromOtherPlayers)
+{
+	give_selected_apple();
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 5, 5 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	EXPECT_FALSE(target_messages.try_pop(message));
+}
+
+// Comprueba que ofrecer un regalo sin objeto seleccionado no envíe mensajes.
+TEST_F(InteractionHandlersTest, IgnoresGiftWithoutSelectedItem)
+{
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 2, 1 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	EXPECT_FALSE(target_messages.try_pop(message));
+}
+
+// Comprueba que cancelar las ofertas avise al destinatario e invalide la respuesta.
+TEST_F(InteractionHandlersTest, CancellingOffersNotifiesAndInvalidatesThem)
+{
+	const auto offer_id = offer_gift();
+
+	interactions.cancel_offers_by(GIVER, monitor);
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(target_messages.try_pop(message));
+	EXPECT_NE(dynamic_cast<const GiftCancelled *>(message.get()), nullptr);
+
+	respond(offer_id, true);
+	EXPECT_EQ(players.find(TARGET)->get_inventory().count(APPLE), 0U);
+}

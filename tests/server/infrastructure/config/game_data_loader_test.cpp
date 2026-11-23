@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 
+#include "tests/server/support/test_files.h"
 
 using domain::community::KillCondition;
 using domain::community::RequirementKind;
@@ -15,43 +16,6 @@ using domain::community::RewardKind;
 using domain::item::ItemCategory;
 using domain::market::CatalogRotation;
 using infrastructure::config::TomlGameDataLoader;
-
-namespace
-{
-class TempGameData {
-    public:
-	TempGameData(std::string filename, const std::string &contents)
-		: path_(std::filesystem::path{ testing::TempDir() } /
-			std::move(filename))
-	{
-		std::ofstream file{ path_ };
-		if (!file) {
-			throw std::runtime_error{
-				"No se pudo crear el archivo temporal"
-			};
-		}
-		file << contents;
-	}
-
-	~TempGameData()
-	{
-		std::error_code error;
-		std::filesystem::remove(path_, error);
-	}
-
-	TempGameData(const TempGameData &) = delete;
-	TempGameData &operator=(const TempGameData &) = delete;
-
-	[[nodiscard]] std::string path() const
-	{
-		return path_.string();
-	}
-
-    private:
-	std::filesystem::path path_;
-};
-
-} // namespace
 
 // Comprueba que los datos TOML incluidos carguen artículos, cultivos y otros registros.
 TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
@@ -127,8 +91,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(data.starting_items[3].value(), "sword");
 	for (std::size_t index = 4; index < data.starting_items.size();
 	     ++index) {
-		EXPECT_EQ(data.starting_items[index].value(),
-			  "strawberry_seed");
+		EXPECT_EQ(data.starting_items[index].value(), "potato_seed");
 	}
 
 	const auto *hoe = find_item("hoe");
@@ -305,4 +268,3 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_DOUBLE_EQ(money_set->reward.next_day_discount, 0.50);
 	EXPECT_DOUBLE_EQ(money_set->reward.next_day_sell_bonus, 2.00);
 }
-

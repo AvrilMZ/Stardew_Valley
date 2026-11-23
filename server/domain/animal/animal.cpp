@@ -11,8 +11,8 @@
 namespace domain::animal
 {
 Animal::Animal(AnimalDefinition definition,
-	       std::optional<world::MapPosition> position)
-	: MovableEntity(*position)
+	       const std::optional<world::MapPosition> position)
+	: MovableEntity(position ? MovableEntity{ *position } : MovableEntity{})
 	, definition_(std::move(definition))
 {
 	if (definition_.production_days == 0) {

@@ -7,6 +7,7 @@
 
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
@@ -19,6 +20,7 @@
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
+using Protocol::Server::Message::GiftOffer;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
@@ -53,6 +55,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_community_status(m); } },
 		{ Opcode::DUNGEON_CHESTS,
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
+		{ Opcode::GIFT_OFFER,
+		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
 		{ Opcode::GAME_COMPLETED,
 		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
@@ -146,6 +150,14 @@ void SmessageHandler::handle_community_status(const ServerMsg &msg)
 {
 	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
 	world_state.update_community_sets(community_msg.get_sets());
+}
+
+void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
+{
+	const auto &offer = static_cast<const GiftOffer &>(msg);
+	world_state.set_pending_gift(PendingGift{ offer.get_offer_id(),
+						  offer.get_sender(),
+						  offer.get_offered_item() });
 }
 
 void SmessageHandler::handle_game_completed()

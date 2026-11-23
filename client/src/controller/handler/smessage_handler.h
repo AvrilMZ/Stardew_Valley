@@ -31,6 +31,7 @@ class SmessageHandler {
 	void handle_chat_update(const ServerMsg &msg);
 	void handle_community_status(const ServerMsg &msg);
 	void handle_dungeon_chests(const ServerMsg &msg);
+	void handle_gift_offer(const ServerMsg &msg);
 	void handle_game_completed();
 
 	SmessageHandler(const SmessageHandler &) = delete;

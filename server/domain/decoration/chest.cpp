@@ -19,4 +19,9 @@ inventory::Inventory &Chest::get_inventory() noexcept
 {
 	return inventory_;
 }
+
+const inventory::Inventory &Chest::get_inventory() const noexcept
+{
+	return inventory_;
+}
 } // namespace domain::decoration

@@ -5,6 +5,7 @@
 #include "enemy_service.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <string_view>
@@ -16,6 +17,39 @@
 #include "behaviors/skull_behavior.h"
 #include "behaviors/vampire_behavior.h"
 #include "common/config.h"
+
+namespace
+{
+constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
+	core::Direction::North, core::Direction::South, core::Direction::East,
+	core::Direction::West
+};
+
+[[nodiscard]] core::Direction
+opposite_direction(const core::Direction direction) noexcept
+{
+	switch (direction) {
+	case core::Direction::North:
+		return core::Direction::South;
+	case core::Direction::South:
+		return core::Direction::North;
+	case core::Direction::East:
+		return core::Direction::West;
+	case core::Direction::West:
+		return core::Direction::East;
+	}
+	return core::Direction::South;
+}
+
+[[nodiscard]] bool can_step(const domain::world::Map &map,
+			    const math::Coordinate units,
+			    const core::Direction direction) noexcept
+{
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
+	return map.is_area_walkable(
+		math::Coordinate{ units.x + offset.x, units.y + offset.y });
+}
+} // namespace
 
 namespace application::enemy
 {
@@ -72,9 +106,9 @@ EnemyService::EnemyService(player::PlayerManager &players,
 	add_behavior(std::make_unique<SkullBehavior>(values.skull));
 }
 
-domain::config::GameConfig::EnemyStats EnemyService::stats_or(
-	const domain::config::GameConfig &config,
-	const std::string_view &kind) const
+domain::config::GameConfig::EnemyStats
+EnemyService::stats_or(const domain::config::GameConfig &config,
+		       const std::string_view &kind) const
 {
 	const auto found = config.enemies.find(std::string{ kind });
 	if (found == config.enemies.end()) {
@@ -117,6 +151,9 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 		enemy.set_hurt_remaining(
 			std::max(0.0, enemy.get_hurt_remaining() - seconds));
 		if (!enemy.is_alive()) {
+			// Descarto el avance pendiente para que no se mueva de
+			// golpe al revivir.
+			move_accumulators_[id] = 0.0;
 			if (enemy.get_revive_remaining() <= 0.0) {
 				continue;
 			}
@@ -286,17 +323,35 @@ EnemyService::behavior_for(const EnemyKind kind) const noexcept
 	return found == behavior_by_kind_.end() ? nullptr : found->second;
 }
 
-bool EnemyService::move_enemy(domain::enemy::Enemy &enemy, const domain::world::Map &map) const
+bool EnemyService::move_enemy(domain::enemy::Enemy &enemy,
+			      const domain::world::Map &map) const
 {
 	const math::Coordinate units = enemy.get_units();
 	const bool at_tile_start = units.x % UNITS_PER_TILE == 0 &&
 				   units.y % UNITS_PER_TILE == 0;
+	const math::Coordinate current = enemy.get_position().coordinate;
+	const auto *target = nearest_player_service_.find_nearest(
+		enemy.get_position(), units, ai_.aggro_radius);
+
+	// Si ya está al alcance, dejo que el servicio de combate resuelva el
+	// ataque en lugar de seguir encima del jugador. Se comprueba en cada
+	// paso para no terminar sobre él al entrar al radio a mitad de tile.
+	if (target != nullptr && enemy.get_damage() > 0) {
+		const double distance_tiles =
+			units.distance_to(target->get_units()) /
+			static_cast<double>(UNITS_PER_TILE);
+		if (distance_tiles <= ai_.attack_radius) {
+			return false;
+		}
+	}
 
 	if (at_tile_start) {
-		const auto current = enemy.get_position().coordinate;
-		if (const auto *target = nearest_player_service_.find_nearest(
-			    enemy.get_position(), ai_.aggro_radius)) {
-			const auto &player = target->get_position().coordinate;
+		std::array<core::Direction, 4> candidates{};
+		std::size_t candidate_count = 0;
+
+		if (target != nullptr) {
+			const math::Coordinate player =
+				target->get_position().coordinate;
 			const int dx = player.x - current.x;
 			const int dy = player.y - current.y;
 
@@ -304,38 +359,86 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy, const domain::world::
 				return false;
 			}
 
-			// Recorta primero el eje cartesiano más lejano al jugador.
+			// Prefiero el eje cartesiano más lejano al jugador. Si está
+			// bloqueado, el otro eje permite rodear el obstáculo.
 			if (std::abs(dx) >= std::abs(dy)) {
-				enemy.set_direction(
+				candidates[candidate_count++] =
 					dx > 0 ? core::Direction::East :
-						 core::Direction::West);
-			} else {
-				enemy.set_direction(
+						 core::Direction::West;
+				candidates[candidate_count++] =
 					dy > 0 ? core::Direction::South :
-						 core::Direction::North);
+						 core::Direction::North;
+				candidates[candidate_count++] =
+					dx > 0 ? core::Direction::West :
+						 core::Direction::East;
+				candidates[candidate_count++] =
+					dy > 0 ? core::Direction::North :
+						 core::Direction::South;
+			} else {
+				candidates[candidate_count++] =
+					dy > 0 ? core::Direction::South :
+						 core::Direction::North;
+				candidates[candidate_count++] =
+					dx > 0 ? core::Direction::East :
+						 core::Direction::West;
+				candidates[candidate_count++] =
+					dy > 0 ? core::Direction::North :
+						 core::Direction::South;
+				candidates[candidate_count++] =
+					dx > 0 ? core::Direction::West :
+						 core::Direction::East;
 			}
 		} else {
-			// Avanzo en cualquiera de las 4 posiciones.
-			enemy.set_direction(
-				static_cast<core::Direction>(rng_() % 4));
+			// Sin jugador cerca avanzo en una dirección aleatoria,
+			// probando el resto si la elegida está bloqueada.
+			candidates[candidate_count++] =
+				ALL_DIRECTIONS[rng_() % ALL_DIRECTIONS.size()];
+		}
+
+		bool direction_found = false;
+		for (std::size_t i = 0; i < candidate_count; ++i) {
+			if (!can_step(map, units, candidates[i])) {
+				continue;
+			}
+			enemy.set_direction(candidates[i]);
+			direction_found = true;
+			break;
+		}
+
+		if (!direction_found) {
+			return false;
 		}
 	}
 
-	const auto offset = core::DirectionUtils::offset(enemy.get_direction());
-	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
-	if (next.x < 0 || next.y < 0) {
-		return false;
+	const core::Direction direction = enemy.get_direction();
+	if (can_step(map, units, direction)) {
+		const math::Coordinate offset =
+			core::DirectionUtils::offset(direction);
+		enemy.set_units(math::Coordinate{ units.x + offset.x,
+						  units.y + offset.y });
+		return true;
 	}
 
-	const math::Coordinate next_tile{ next.x / UNITS_PER_TILE,
-					  next.y / UNITS_PER_TILE };
-
-	if (!map.in_bounds(next_tile)) {
-		return false;
+	// Un obstáculo dinámico puede bloquear el paso a mitad de tile. En
+	// ese caso retrocedo al inicio del tile para volver a elegir una
+	// dirección válida.
+	if (!at_tile_start) {
+		const core::Direction reverse = ::opposite_direction(direction);
+		const math::Coordinate offset =
+			core::DirectionUtils::offset(reverse);
+		const math::Coordinate next{ units.x + offset.x,
+					     units.y + offset.y };
+		if (next.x >= 0 && next.y >= 0 &&
+		    map.is_walkable(
+			    math::Coordinate{ next.x / UNITS_PER_TILE,
+					      next.y / UNITS_PER_TILE })) {
+			enemy.set_direction(reverse);
+			enemy.set_units(next);
+			return true;
+		}
 	}
 
-	enemy.set_units(next);
-	return true;
+	return false;
 }
 
 void EnemyService::update_wounded_players()

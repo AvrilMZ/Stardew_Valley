@@ -24,29 +24,12 @@ bool WorldMovementService::is_area_walkable(
 	const std::unordered_map<core::MapId, std::unique_ptr<Map> > &maps)
 	const noexcept
 {
-	if (units.x < 0 || units.y < 0) {
-		return false;
-	}
-
 	const auto found = maps.find(map_id);
 	if (found == maps.end()) {
 		return false;
 	}
 
-	const int first_x = units.x / UNITS_PER_TILE;
-	const int first_y = units.y / UNITS_PER_TILE;
-	const int last_x = (units.x + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
-	const int last_y = (units.y + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
-
-	for (int y = first_y; y <= last_y; ++y) {
-		for (int x = first_x; x <= last_x; ++x) {
-			if (!found->second->is_walkable(
-				    math::Coordinate{ x, y })) {
-				return false;
-			}
-		}
-	}
-	return true;
+	return found->second->is_area_walkable(units);
 }
 
 void WorldMovementService::reset(const core::PlayerId player_id)

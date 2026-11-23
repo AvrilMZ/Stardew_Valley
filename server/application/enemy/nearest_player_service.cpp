@@ -1,5 +1,7 @@
 #include "nearest_player_service.h"
 
+#include "common/config.h"
+
 namespace application::enemy
 {
 NearestPlayerService::NearestPlayerService(
@@ -9,6 +11,7 @@ NearestPlayerService::NearestPlayerService(
 
 domain::player::Player *
 NearestPlayerService::find_nearest(const domain::world::MapPosition &position,
+				   const math::Coordinate &units,
 				   const double radius) const
 {
 	domain::player::Player *nearest = nullptr;
@@ -19,8 +22,9 @@ NearestPlayerService::find_nearest(const domain::world::MapPosition &position,
 			continue;
 		}
 
-		const double distance = position.coordinate.distance_to(
-			player->get_position().coordinate);
+		const double distance =
+			units.distance_to(player->get_units()) /
+			static_cast<double>(UNITS_PER_TILE);
 		if (distance <= best_distance) {
 			best_distance = distance;
 			nearest = player;

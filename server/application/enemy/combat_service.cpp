@@ -175,7 +175,8 @@ CombatService::update(const std::chrono::duration<double> dt)
 		// Ataca al jugador mas cercano
 		domain::player::Player *target =
 			nearest_player_service_.find_nearest(
-				enemy->get_position(), ai_.attack_radius);
+				enemy->get_position(), enemy->get_units(),
+				ai_.attack_radius);
 		if (target == nullptr) {
 			continue;
 		}

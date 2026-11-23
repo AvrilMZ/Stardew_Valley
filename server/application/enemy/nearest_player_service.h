@@ -14,13 +14,17 @@ class NearestPlayerService final {
 	/**
 	 * @brief Busca al jugador activo más cercano dentro del radio indicado.
 	 *
+	 * La distancia se calcula con la posición exacta en unidades para no
+	 * desfasarse cuando alguna entidad está entre dos tiles.
+	 *
 	 * @param position Posición desde la que se calcula la distancia.
-	 * @param radius Distancia máxima aceptada.
+	 * @param units Posición exacta en unidades del mundo.
+	 * @param radius Distancia máxima aceptada, en tiles.
 	 * @return Jugador más cercano del mismo mapa o nullptr si no hay ninguno.
 	 */
 	[[nodiscard]] domain::player::Player *
 	find_nearest(const domain::world::MapPosition &position,
-		     double radius) const;
+		     const math::Coordinate &units, double radius) const;
 
     private:
 	player::PlayerManager &players_;

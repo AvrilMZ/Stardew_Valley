@@ -71,6 +71,20 @@ class Map {
 	[[nodiscard]] bool is_walkable(math::Coordinate c) const noexcept;
 
 	/**
+	 * @brief Indica si el área ocupada por una entidad es transitable.
+	 *
+	 * Una entidad ocupa un tile, pero mientras se desplaza entre dos tiles
+	 * su área puede tocar hasta cuatro. Se comprueban todos los tiles
+	 * tocados por la posición exacta en unidades.
+	 *
+	 * @param units Posición exacta en unidades del mundo.
+	 * @return false si algún tile del área está fuera del mapa o no es
+	 * transitable.
+	 */
+	[[nodiscard]] bool
+	is_area_walkable(math::Coordinate units) const noexcept;
+
+	/**
 	 * @brief Indica si el tile puede labrarse.
 	 *
 	 * Sólo los mapas de tipo granja permiten labrar.

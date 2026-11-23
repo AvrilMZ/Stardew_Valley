@@ -16,6 +16,9 @@
 
 namespace domain::enemy
 {
+using ::EnemyKind;
+using ::FlameType;
+
 class Enemy : public world::MovableEntity, public capabilities::IDamageable {
     public:
 	void take_damage(int amount) override;
@@ -188,8 +191,11 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	 */
 	void set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept;
 
+	Enemy() noexcept = default;
 	Enemy(const Enemy &) = delete;
 	Enemy &operator=(const Enemy &) = delete;
+	Enemy(Enemy &&) noexcept = default;
+	Enemy &operator=(Enemy &&) noexcept = default;
 
     private:
 	core::EnemyId id_{};

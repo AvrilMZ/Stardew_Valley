@@ -4,7 +4,10 @@
 #include "client.h"
 
 #include <QApplication>
+#include <QSize>
+#include <QTimer>
 #include "lobby/lobby_window.h"
+#include "lobby/loading_window.h"
 
 #define ARGC_CLIENT 3
 #define HOSTNAME_INDEX 1
@@ -29,7 +32,23 @@ int main(int argc, char *argv[])
 		if (!lobby.entered_match()) {
 			return 0;
 		}
-		client.run();
+		const QSize lobby_size = lobby.size();
+		LoadingWindow loading(lobby_size);
+        loading.show();
+
+		std::exception_ptr error;
+		QTimer::singleShot(0, &app, [&]() {
+			try {
+				client.run([&loading]() { loading.close(); });
+			} catch (...) {
+				error = std::current_exception();
+			}
+			QApplication::quit();
+		});
+		app.exec();
+		if (error) {
+			std::rethrow_exception(error);
+		}
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;
 		return 1;

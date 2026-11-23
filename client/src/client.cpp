@@ -3,6 +3,7 @@
 #include <memory>
 #include <cstdint>
 #include <stdexcept>
+#include <functional>
 
 #include "client/src/net/client_protocol.h"
 #include "common/config.h"
@@ -23,7 +24,7 @@ Client::Client(const char *hostname, const char *servname)
 {
 }
 
-void Client::run()
+void Client::run(std::function<void()> on_ready)
 {
 	sender.start();
 	receiver.start();
@@ -35,6 +36,10 @@ void Client::run()
 	ConstantRateLoop loop(FPS);
 	bool exit = false;
 	uint64_t it = 1;
+
+	if (on_ready) {
+		on_ready();
+	}
 
 	while (not exit && receiver.is_alive()) {
 		SDL_Event event;

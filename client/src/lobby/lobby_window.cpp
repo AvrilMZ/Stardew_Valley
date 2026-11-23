@@ -143,7 +143,6 @@ bool LobbyWindow::askUsername()
 		if (dialog.exec() != QDialog::Accepted) {
 			return false;
 		}
-		// Validación directa del lobby
 		username = usernameInput->text().trimmed();
 		if (username.isEmpty()) {
 			QMessageBox::warning(
@@ -151,7 +150,6 @@ bool LobbyWindow::askUsername()
 				"Debes ingresar un nombre de usuario.");
 			continue;
 		}
-		// Validaciones del server
 		const LoginStatus status =
 			handler.login(username.toStdString());
 		if (status == LoginStatus::OK) {
@@ -247,6 +245,7 @@ void LobbyWindow::createGame()
 		&QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, &dialog,
 		&QDialog::reject);
+	Style::stylizeComboBox(worldInput);
 	Style::stylizeDialog(dialog);
 
 	if (dialog.exec() != QDialog::Accepted) {

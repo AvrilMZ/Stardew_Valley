@@ -2,6 +2,7 @@
 #define CLIENT_H
 
 #include <memory>
+#include <functional>
 
 #include "common/queue.h"
 #include "common/socket.h"
@@ -40,7 +41,7 @@ class Client {
     public:
 	Client(const char *hostname, const char *port);
 
-	void run();
+	void run(std::function<void()> on_ready = nullptr);
 
 	LobbyHandler &get_lobby_handler();
 

@@ -1,6 +1,7 @@
 #include "map_view.h"
 
 #include "client/src/view/sprite_layout.h"
+#include <algorithm>
 
 using Tiles::tile_to_px;
 
@@ -19,33 +20,42 @@ void MapView::set_map(const MapState &map)
 	width_tiles = static_cast<int>(map.get_width());
 	height_tiles = static_cast<int>(map.get_height());
 
-	add_layer(map, map.get_tiles(), ground);
-	add_layer(map, map.get_overlays(), ground);
-	add_layer(map, map.get_elements(), elements);
+	add_layer(map, map.get_tiles(), ground, true);
+	add_layer(map, map.get_overlays(), ground, true);
+	add_layer(map, map.get_elements(), elements, false);
 }
 
 void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
-			std::vector<Drawable> &out)
+			std::vector<Drawable> &out, bool single_tile)
 {
 	for (const MapTile &tile : layer) {
 		MapSheet sheet = map.sheet_of(tile);
 		if (sheet == MapSheet::NONE)
 			continue;
-		out.push_back(to_drawable(sheet, tile));
+		out.push_back(to_drawable(sheet, tile, single_tile));
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile)
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile,
+			      bool single_tile)
 {
+	int w = static_cast<int>(tile.sprite_width);
+	int h = static_cast<int>(tile.sprite_height);
+	if (single_tile) {
+		w = std::min(w, Tiles::TILE_PX);
+		h = std::min(h, Tiles::TILE_PX);
+	}
 	SDL2pp::Rect src(static_cast<int>(tile.sprite_x),
-			 static_cast<int>(tile.sprite_y),
-			 static_cast<int>(tile.sprite_width),
-			 static_cast<int>(tile.sprite_height));
+			 static_cast<int>(tile.sprite_y), w, h);
 	Sprite sprite = factory.from_rect(Sheets::MAP.at(sheet), src);
 	SDL2pp::Rect dst = Tiles::place_at(sprite,
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
-	return Drawable{ sprite, dst };
+	Drawable drawable{ sprite, dst };
+	if (!single_tile && sheet == MapSheet::WALLS_AND_FLOORS) {
+		drawable.sort_y = dst.y;
+	}
+	return drawable;
 }
 
 int MapView::width_px() const

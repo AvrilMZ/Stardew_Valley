@@ -7,6 +7,16 @@
 
 namespace Style
 {
+void stylizeTitle(QLabel *title)
+{
+	title->setAlignment(Qt::AlignCenter);
+	// clang-format off
+    title->setStyleSheet(
+        "font-size: 28px;"
+        "font-weight: bold;"
+        "color: #FFF4D6;");
+	// clang-format on
+}
 
 void stylizeButton(QPushButton *button)
 {
@@ -156,6 +166,21 @@ void stylizePortrait(QLabel *portrait)
 	// clang-format on
 }
 
+void stylizeCharacterPreview(QLabel *characterPreview)
+{
+	characterPreview->setAlignment(Qt::AlignCenter);
+	characterPreview->setFixedSize(250, 350);
+	characterPreview->setScaledContents(false);
+	// clang-format off
+    characterPreview->setStyleSheet(
+        "background-color: #EBDDBD;"
+        "color: #65401F;"
+        "border: 3px solid #D6A65C;"
+        "border-radius: 10px;"
+        "font-size: 18px;");
+	// clang-format on
+}
+
 void stylizeGamesList(QListWidget *gamesList)
 {
 	// clang-format off
@@ -178,6 +203,43 @@ void stylizeGamesList(QListWidget *gamesList)
 			border-radius: 8px;
 		}
 	)");
+	// clang-format on
+}
+
+void stylizeVolumeSlider(QSlider *slider)
+{
+	// clang-format off
+    slider->setStyleSheet(R"(
+		QSlider::groove:horizontal {
+			background: #C9B58A;
+			height: 8px;
+			border-radius: 4px;
+		}
+		QSlider::sub-page:horizontal {
+			background: #8B5A2B;
+			border-radius: 4px;
+		}
+		QSlider::handle:horizontal {
+			background: #D6A65C;
+			border: 2px solid #65401F;
+			width: 10px;
+			margin: -5px 0;
+			border-radius: 11px;
+		}
+		QSlider::handle:horizontal:hover {
+			background: #FFE09A;
+		}
+	)");
+	// clang-format on
+}
+
+void stylizeVolumeText(QLabel *vol)
+{
+	// clang-format off
+    vol->setStyleSheet(
+        "font-size: 16px;" 
+        "font-weight: bold;" 
+        "color: #65401F;");
 	// clang-format on
 }
 

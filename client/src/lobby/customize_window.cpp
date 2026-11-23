@@ -19,25 +19,10 @@ void CustomizeWindow::setupWindow()
 {
 	QLabel *title = new QLabel("Personalizar personaje");
 	title->setAlignment(Qt::AlignCenter);
-	// clang-format off
-    title->setStyleSheet(
-        "font-size: 26px;"
-        "font-weight: bold;"
-        "color: #FFF4D6;");
-	// clang-format on
+	Style::stylizeTitle(title);
 
 	characterPreview = new QLabel("Vista previa");
-	characterPreview->setAlignment(Qt::AlignCenter);
-	characterPreview->setFixedSize(250, 350);
-	characterPreview->setScaledContents(false);
-	// clang-format off
-    characterPreview->setStyleSheet(
-        "background-color: #EBDDBD;"
-        "color: #65401F;"
-        "border: 3px solid #D6A65C;"
-        "border-radius: 10px;"
-        "font-size: 18px;");
-	// clang-format on
+	Style::stylizeCharacterPreview(characterPreview);
 
 	setupCustomizationControls();
 

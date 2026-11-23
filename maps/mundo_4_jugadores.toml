@@ -2864,7 +2864,7 @@ cells = [
 { interactable = true, walkable = true, x = 33, y = 13 }
 ]
 entities = [
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 31, y = 11 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 31, y = 11 },
 { asset_id = 13, sprite_y = 144, type = 'Generic', x = 2, y = 10 },
 { asset_id = 13, sprite_y = 144, type = 'Generic', x = 33, y = 10 },
 { asset_id = 13, sprite_y = 144, type = 'Generic', x = 10, y = 6 },
@@ -4178,7 +4178,7 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 16, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 16, y = 7 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 15, y = 7 },
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 17, y = 7 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 25, y = 14 },
@@ -6741,7 +6741,7 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 64, type = 'Generic', walkable = true, x = 20, y = 17 },
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 27, y = 7 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 13, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 13, y = 7 },
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 13, y = 16 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 7, y = 9 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 26, y = 15 }
@@ -8008,7 +8008,7 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 24, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 24, y = 7 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 26, y = 8 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 7, y = 15 }
 ]
@@ -9306,9 +9306,9 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 6, y = 13 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 24, y = 7 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 17, y = 15 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 6, y = 13 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 24, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 17, y = 15 },
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 12, y = 13 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 8, y = 16 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 26, y = 8 }
@@ -10611,7 +10611,7 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 23, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 23, y = 7 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 7, y = 15 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 25, y = 7 }
 ]
@@ -11906,8 +11906,8 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 10, y = 13 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 26, y = 12 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 10, y = 13 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 26, y = 12 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 7, y = 12 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 28, y = 13 }
 ]
@@ -13209,7 +13209,7 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 14, y = 16 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 14, y = 16 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 8, y = 8 },
 { asset_id = 13, interactable = true, sprite_x = 128, sprite_y = 48, type = 'Generic', walkable = true, x = 27, y = 11 }
 ]
@@ -14486,8 +14486,8 @@ entities = [
 { asset_id = 13, sprite_x = 144, sprite_y = 80, type = 'Generic', walkable = true, x = 8, y = 11 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 16 },
 { asset_id = 13, sprite_x = 16, sprite_y = 144, type = 'Generic', x = 6, y = 9 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 14, y = 7 },
-{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'Generic', x = 17, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 14, y = 7 },
+{ asset_id = 13, interactable = true, sprite_x = 64, sprite_y = 128, type = 'DungeonChest', x = 17, y = 7 },
 { asset_id = 13, interactable = true, sprite_x = 144, sprite_y = 48, type = 'Generic', walkable = true, x = 8, y = 14 }
 ]
 height = 30

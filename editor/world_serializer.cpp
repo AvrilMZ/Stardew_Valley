@@ -94,6 +94,8 @@ std::string entityTypeToString(EntityType type)
 		return "Bed";
 	case EntityType::CommunityCenter:
 		return "CommunityCenter";
+	case EntityType::DungeonChest:
+		return "DungeonChest";
 	default:
 		throw std::runtime_error("Tipo de entidad inválido");
 	}
@@ -112,6 +114,9 @@ EntityType stringToEntityType(const std::string &value)
 	}
 	if (value == "CommunityCenter") {
 		return EntityType::CommunityCenter;
+	}
+	if (value == "DungeonChest") {
+		return EntityType::DungeonChest;
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
 }

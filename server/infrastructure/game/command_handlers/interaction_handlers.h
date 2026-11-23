@@ -1,6 +1,8 @@
 #ifndef STARDEW_VALLEY_INTERACTION_HANDLERS_H
 #define STARDEW_VALLEY_INTERACTION_HANDLERS_H
 
+#include <cstdint>
+
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
@@ -14,7 +16,9 @@
 #include "server/application/market/market_service.h"
 #include "server/application/animal/animal_service.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/application/gift/gift_service.h"
 #include "server/infrastructure/network/clients_monitor.h"
+#include "common/protocol/client/message/msg_gift_response.h"
 
 namespace infrastructure::game
 {
@@ -48,8 +52,15 @@ class InteractionHandlers final {
 	void register_handlers(CommandHandler &handler,
 			       const InteractionServices &services);
 
+	/**
+	 * @brief Cancela las ofertas pendientes originadas por un jugador.
+	 */
+	void cancel_offers_by(core::PlayerId player_id,
+			      net::ClientsMonitor &monitor);
+
     private:
 	double interaction_radius_{ 2.5 };
+	application::gift::GiftService gift_service_;
 
 	/**
 	 * @brief Despacha regalo, cama, comerciante, centro, cofre, cosecha y ordeño
@@ -176,6 +187,14 @@ class InteractionHandlers final {
 		      net::ClientsMonitor &monitor,
 		      const domain::world::MapPosition &player_position,
 		      const math::Coordinate &clicked_coordinate);
+
+	/**
+	 * @brief Procesa la respuesta de aceptación/rechazo de un regalo.
+	 */
+	void handle_gift_response(
+		const Protocol::Client::Message::GiftResponse &response,
+		application::inventory::InventoryService *inventory,
+		net::ClientsMonitor &monitor, domain::world::World &world);
 };
 } // namespace infrastructure::game
 

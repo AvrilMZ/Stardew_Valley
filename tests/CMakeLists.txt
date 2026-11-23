@@ -40,6 +40,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/enemy/behaviors/vampire_behavior.cpp
 		${CMAKE_SOURCE_DIR}/server/application/enemy/enemy_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/inventory/inventory_service.cpp
+		${CMAKE_SOURCE_DIR}/server/application/gift/gift_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/item/item_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/market/market_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/mining/mining_service.cpp
@@ -66,7 +67,9 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/community_center_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/interaction_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/movement_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/network/clients_monitor.cpp

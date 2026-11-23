@@ -260,6 +260,8 @@ void GameLoop::process_requests()
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
+			interaction_handlers_.cancel_offers_by(
+				request.player_id, monitor);
 			players_.remove(request.player_id);
 			sent_maps_.erase(request.player_id);
 			sent_map_revisions_.erase(request.player_id);

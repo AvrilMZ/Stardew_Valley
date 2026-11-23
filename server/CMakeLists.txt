@@ -38,6 +38,7 @@ target_sources(sv_server
         application/enemy/behaviors/vampire_behavior.cpp
         application/enemy/enemy_service.cpp
         application/inventory/inventory_service.cpp
+        application/gift/gift_service.cpp
         application/item/item_registry.cpp
         application/market/market_service.cpp
         application/mining/mining_service.cpp

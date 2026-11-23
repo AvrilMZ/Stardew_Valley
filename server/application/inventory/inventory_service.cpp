@@ -180,6 +180,15 @@ InventoryService::drop_item(const core::PlayerId player_id,
 	return domain::item::ItemStack{ item_id, removed, quality };
 }
 
+bool InventoryService::is_giftable(const core::ItemId &item_id) const
+{
+	const domain::item::Item *definition = items_.find(item_id);
+	if (definition == nullptr) {
+		return false;
+	}
+	return definition->is_giftable();
+}
+
 std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 					      const core::PlayerId to,
 					      const std::size_t slot,

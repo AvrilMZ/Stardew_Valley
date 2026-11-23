@@ -4,8 +4,11 @@
 #include <optional>
 #include <sstream>
 
+#include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_gift_offer.h"
+#include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -13,7 +16,8 @@
 namespace infrastructure::game
 {
 void InteractionHandlers::handle_interact(
-	const InteractionServices &services, const application::ClientRequest &request)
+	const InteractionServices &services,
+	const application::ClientRequest &request)
 {
 	const auto *interact =
 		dynamic_cast<const Protocol::Client::Message::TileAction *>(
@@ -31,7 +35,8 @@ void InteractionHandlers::handle_interact(
 	const math::Coordinate &clicked = interact->get_coordinate();
 
 	if (services.config != nullptr) {
-		interaction_radius_ = services.config->player.interaction_radius;
+		interaction_radius_ =
+			services.config->player.interaction_radius;
 	}
 
 	if (services.inventory != nullptr &&
@@ -172,7 +177,8 @@ bool InteractionHandlers::try_talk_to_merchant(
 
 		if (vendor_position->map_id != player_position.map_id ||
 		    clicked_coordinate.distance_to(
-			    vendor_position->coordinate) > interaction_radius_) {
+			    vendor_position->coordinate) >
+			    interaction_radius_) {
 			continue;
 		}
 
@@ -271,7 +277,8 @@ bool InteractionHandlers::try_gift(
 			continue;
 		}
 		if (clicked_coordinate.distance_to(
-			    target->get_position().coordinate) > interaction_radius_) {
+			    target->get_position().coordinate) >
+		    interaction_radius_) {
 			continue;
 		}
 		if (!is_near(player_position, target->get_position())) {
@@ -280,40 +287,120 @@ bool InteractionHandlers::try_gift(
 
 		const domain::inventory::InventorySlot *selected =
 			giver->get_selected_item();
-		const std::uint16_t transferred = inventory->transfer_item(
-			player_id, target->get_id(), giver->get_selected_slot(),
-			selected->quantity);
-		if (transferred > 0) {
-			std::ostringstream text;
-			text << "You gifted " << transferred << " "
-			     << selected->id.value() << " to "
-			     << target->get_name() << ".";
-			monitor.send_to(
-				player_id,
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Gift", text.str()));
+		if (selected == nullptr || selected->empty()) {
+			return true;
+		}
 
-			std::ostringstream received;
-			received << giver->get_name() << " gifted you "
-				 << transferred << " " << selected->id.value()
-				 << ".";
-			monitor.send_to(
-				target->get_id(),
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Gift", received.str()));
-		} else {
+		if (selected->quantity == 0 ||
+		    !inventory->is_giftable(selected->id)) {
 			monitor.send_to(
 				player_id,
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Gift", "That item cannot be gifted."));
+			return true;
 		}
+
+		const core::GiftId offer_id = gift_service_.create_offer(
+			player_id, target->get_id(), giver->get_selected_slot(),
+			selected->id);
+
+		monitor.send_to(
+			target->get_id(),
+			std::make_shared<Protocol::Server::Message::GiftOffer>(
+				offer_id.value(), std::string(giver->get_name()),
+				selected->id.value()));
+
 		return true;
 	}
 
 	return false;
+}
+
+void InteractionHandlers::handle_gift_response(
+	const Protocol::Client::Message::GiftResponse &response,
+	application::inventory::InventoryService *inventory,
+	net::ClientsMonitor &monitor, domain::world::World &world)
+{
+	const auto offer_opt =
+		gift_service_.take_offer(core::GiftId{ response.get_offer_id() });
+	if (!offer_opt.has_value()) {
+		return;
+	}
+	const application::gift::GiftService::Offer offer = offer_opt.value();
+
+	const domain::player::Player *giver = world.find_player(offer.giver);
+	const domain::player::Player *target = world.find_player(offer.target);
+
+	if (!response.is_accepted()) {
+		if (giver != nullptr) {
+			std::ostringstream text;
+			text << (target != nullptr ? target->get_name() :
+						     "The player")
+			     << " rejected your gift.";
+			monitor.send_to(
+				offer.giver,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", text.str()));
+		}
+		return;
+	}
+
+	if (inventory == nullptr) {
+		return;
+	}
+
+	const std::uint16_t transferred = inventory->transfer_item(
+		offer.giver, offer.target, offer.slot, 1);
+	if (transferred > 0) {
+		if (giver != nullptr) {
+			std::ostringstream text;
+			text << "You gifted " << transferred << " "
+			     << offer.item.value() << " to "
+			     << (target != nullptr ? target->get_name() :
+						     "the player")
+			     << ".";
+			monitor.send_to(
+				offer.giver,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", text.str()));
+		}
+		if (target != nullptr) {
+			std::ostringstream received;
+			received << (giver != nullptr ? giver->get_name() :
+							"Someone")
+				 << " gifted you " << transferred << " "
+				 << offer.item.value() << ".";
+			monitor.send_to(
+				offer.target,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", received.str()));
+		}
+	} else {
+		if (giver != nullptr) {
+			monitor.send_to(
+				offer.giver,
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Gift", "That item cannot be gifted."));
+		}
+	}
+}
+
+void InteractionHandlers::cancel_offers_by(core::PlayerId player_id,
+					   net::ClientsMonitor &monitor)
+{
+	const std::vector<core::PlayerId> notified =
+		gift_service_.cancel_by_player(player_id);
+	for (core::PlayerId target_id : notified) {
+		monitor.send_to(
+			target_id,
+			std::make_shared<
+				Protocol::Server::Message::GiftCancelled>());
+	}
 }
 
 void InteractionHandlers::register_handlers(CommandHandler &handler,
@@ -323,6 +410,19 @@ void InteractionHandlers::register_handlers(CommandHandler &handler,
 		Protocol::Client::Message::Opcode::INTERACT,
 		[this, services](const application::ClientRequest &request) {
 			handle_interact(services, request);
+		});
+
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::GIFT_RESPONSE,
+		[this, services](const application::ClientRequest &request) {
+			const auto *response = dynamic_cast<
+				const Protocol::Client::Message::GiftResponse *>(
+				request.msg.get());
+			if (response == nullptr) {
+				return;
+			}
+			handle_gift_response(*response, services.inventory,
+					     services.monitor, services.world);
 		});
 }
 

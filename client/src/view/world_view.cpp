@@ -2,22 +2,16 @@
 
 #include <vector>
 
-#include <SDL2/SDL_image.h>
-
 #include "sprite_layout.h"
 #include "view_constants.h"
 
 using Layout::World::SEARCH_MARGIN_TILES;
 using SpriteSizes::Crops::READY_STAGE;
 
-WorldView::WorldView(const WindowConfig &config)
-	: sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO)
-	, image(IMG_INIT_PNG)
-	, window(config.title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		 config.width, config.height, window_flags(config))
-	, renderer(window, -1, SDL_RENDERER_ACCELERATED)
-	, texture_manager(renderer)
-	, sprite_factory(texture_manager)
+WorldView::WorldView(GameWindow &window, const WindowConfig &config)
+	: window(window)
+	, canvas(window.get_canvas())
+	, sprite_factory(window.get_textures())
 	, clothes_catalog(sprite_factory)
 	, farmer_catalog(sprite_factory, clothes_catalog)
 	, item_catalog(sprite_factory)
@@ -25,40 +19,27 @@ WorldView::WorldView(const WindowConfig &config)
 	, crop_catalog(sprite_factory)
 	, mineral_catalog(sprite_factory)
 	, enemy_catalog(sprite_factory)
-	, z_renderer(renderer)
-	, map_view(renderer, sprite_factory)
+	, z_renderer(window.get_renderer())
+	, map_view(window.get_renderer(), sprite_factory)
 	, camera(config.width, config.height,
 		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmer_catalog)
-	, hotbar_view(renderer, item_catalog, hud_catalog, config.width,
+	, hotbar_view(window.get_renderer(), item_catalog, hud_catalog,
+		      config.width, config.height)
+	, status_view(window.get_renderer(), hud_catalog, config.width)
+	, vitals_view(window.get_renderer(), hud_catalog, config.width,
 		      config.height)
-	, status_view(renderer, hud_catalog, config.width)
-	, vitals_view(renderer, hud_catalog, config.width, config.height)
-	, chat_view(renderer, hud_catalog, config.height)
-	, crop_view(renderer, crop_catalog)
+	, chat_view(window.get_renderer(), hud_catalog, config.height)
+	, crop_view(window.get_renderer(), crop_catalog)
 	, mineral_view(mineral_catalog)
 	, enemy_view(enemy_catalog)
 {
-	window.Show();
-}
-
-void WorldView::set_fullscreen(bool on)
-{
-	window.SetFullscreen(on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-}
-
-Uint32 WorldView::window_flags(const WindowConfig &config) const
-{
-	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;
-	if (config.fullscreen)
-		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
-	return flags;
 }
 
 // The window is resizable, so the size is read every frame.
 void WorldView::update_screen_size()
 {
-	SDL2pp::Point size = renderer.GetOutputSize();
+	SDL2pp::Point size = canvas.screen_size();
 	camera.set_screen_size(size.x, size.y);
 	hotbar_view.set_screen_size(size.x, size.y);
 	status_view.set_screen_width(size.x);
@@ -123,8 +104,7 @@ void WorldView::update_cursor(const WorldState &state)
 
 void WorldView::render(const WorldState &state, uint64_t it)
 {
-	renderer.SetDrawColor(WorldStyle::BACKGROUND);
-	renderer.Clear();
+	canvas.clear(WorldStyle::BACKGROUND);
 
 	player_view.update(state.players(), it);
 	update_screen_size();
@@ -146,5 +126,5 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	chat_view.draw(state.chat());
 	update_cursor(state);
 
-	renderer.Present();
+	canvas.present();
 }

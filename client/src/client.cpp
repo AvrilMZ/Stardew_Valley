@@ -10,6 +10,7 @@
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "view/world_view.h"
+#include "view/SDL/game_window.h"
 
 #define RDWR 2
 
@@ -29,7 +30,9 @@ void Client::run()
 	receiver.start();
 	started = true;
 
-	WorldView world_view(config);
+	GameWindow window(config);
+	WorldView world_view(window, config);
+
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players());
 	ConstantRateLoop loop(FPS);

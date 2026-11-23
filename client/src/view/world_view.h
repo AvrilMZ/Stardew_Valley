@@ -3,11 +3,9 @@
 
 #include <cstdint>
 
-#include <SDL2pp/SDL2pp.hh>
-
 #include "common/math/coordinate.h"
 #include "client/src/model/world_state.h"
-#include "SDL/texture_manager.h"
+#include "SDL/game_window.h"
 #include "SDL/window_config.h"
 #include "SDL/sprite_factory.h"
 #include "catalogs/clothes_catalog.h"
@@ -32,14 +30,10 @@
 
 class WorldView {
     private:
-	SDL2pp::SDL sdl;
-	SDL2pp::SDLImage image;
-	SDL2pp::SDLTTF ttf;
-	SDL2pp::Window window;
-	SDL2pp::Renderer renderer;
+	GameWindow &window;
 	CursorView cursor;
+	Canvas &canvas;
 
-	TextureManager texture_manager;
 	SpriteFactory sprite_factory;
 	ClothesCatalog clothes_catalog;
 	FarmerCatalog farmer_catalog;
@@ -61,7 +55,6 @@ class WorldView {
 	MineralView mineral_view;
 	EnemyView enemy_view;
 
-	Uint32 window_flags(const WindowConfig &config) const;
 	void update_screen_size();
 	void follow_local_player(const WorldState &state);
 	void place_hotbar(const WorldState &state);
@@ -73,9 +66,8 @@ class WorldView {
 	WorldView &operator=(const WorldView &) = delete;
 
     public:
-	explicit WorldView(const WindowConfig &config);
+	WorldView(GameWindow &window, const WindowConfig &config);
 
-	void set_fullscreen(bool on);
 	void set_map(const MapState &map);
 	void render(const WorldState &state, uint64_t it);
 

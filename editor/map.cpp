@@ -46,6 +46,167 @@ void Map::validPos(int x, int y) const
 	}
 }
 
+void Map::shiftContent(int dx, int dy)
+{
+	for (MapEntity &w : walls) {
+		w.x += dx;
+		w.y += dy;
+	}
+	for (MapEntity &e : entities) {
+		e.x += dx;
+		e.y += dy;
+	}
+	for (NPC &n : npcs) {
+		n.x += dx;
+		n.y += dy;
+	}
+	for (MapPortal &p : portals) {
+		p.x += dx;
+		p.y += dy;
+	}
+	for (SpawnZone &z : spawnZones) {
+		z.x += dx;
+		z.y += dy;
+	}
+}
+void Map::dropOutOfBounds()
+{
+	auto outside = [this](const MapEntity &e) {
+		return e.x < 0 || e.y < 0 ||
+		       e.x + cell_count(e.tile.spriteWidth) > width ||
+		       e.y + cell_count(e.tile.spriteHeight) > height;
+	};
+	walls.erase(std::remove_if(walls.begin(), walls.end(), outside),
+		    walls.end());
+	entities.erase(std::remove_if(entities.begin(), entities.end(),
+				      outside),
+		       entities.end());
+	npcs.erase(std::remove_if(npcs.begin(), npcs.end(),
+				  [this](const NPC &n) {
+					  return n.x < 0 || n.y < 0 ||
+						 n.x >= width || n.y >= height;
+				  }),
+		   npcs.end());
+	portals.erase(std::remove_if(portals.begin(), portals.end(),
+				     [this](const MapPortal &p) {
+					     return p.x < 0 || p.y < 0 ||
+						    p.x >= width ||
+						    p.y >= height;
+				     }),
+		      portals.end());
+	for (SpawnZone &z : spawnZones) {
+		int x0 = std::max(z.x, 0);
+		int y0 = std::max(z.y, 0);
+		int x1 = std::min(z.x + z.width, width);
+		int y1 = std::min(z.y + z.height, height);
+		z.x = x0;
+		z.y = y0;
+		z.width = x1 - x0;
+		z.height = y1 - y0;
+	}
+	spawnZones.erase(std::remove_if(spawnZones.begin(), spawnZones.end(),
+					[](const SpawnZone &z) {
+						return z.width <= 0 ||
+						       z.height <= 0;
+					}),
+			 spawnZones.end());
+}
+
+void Map::insertRow(bool atTop)
+{
+	const std::vector<Tile> emptyRow(width, Tile{});
+	const std::vector<bool> noOverlay(width, false);
+	if (atTop) {
+		tiles.insert(tiles.begin(), emptyRow);
+		overlays.insert(overlays.begin(), emptyRow);
+		hasOverlay.insert(hasOverlay.begin(), noOverlay);
+		shiftContent(0, 1);
+	} else {
+		tiles.push_back(emptyRow);
+		overlays.push_back(emptyRow);
+		hasOverlay.push_back(noOverlay);
+	}
+	height++;
+}
+
+void Map::insertColumn(bool atLeft)
+{
+	for (int y = 0; y < height; y++) {
+		if (atLeft) {
+			tiles[y].insert(tiles[y].begin(), Tile{});
+			overlays[y].insert(overlays[y].begin(), Tile{});
+			hasOverlay[y].insert(hasOverlay[y].begin(), false);
+		} else {
+			tiles[y].push_back(Tile{});
+			overlays[y].push_back(Tile{});
+			hasOverlay[y].push_back(false);
+		}
+	}
+	if (atLeft) {
+		shiftContent(1, 0);
+	}
+	width++;
+}
+void Map::removeRow(bool atTop)
+{
+	if (height <= MIN_MAP_SIZE) {
+		throw std::logic_error("El mapa no puede tener menos filas");
+	}
+	if (atTop) {
+		tiles.erase(tiles.begin());
+		overlays.erase(overlays.begin());
+		hasOverlay.erase(hasOverlay.begin());
+		shiftContent(0, -1);
+	} else {
+		tiles.pop_back();
+		overlays.pop_back();
+		hasOverlay.pop_back();
+	}
+	height--;
+	dropOutOfBounds();
+}
+
+void Map::removeColumn(bool atLeft)
+{
+	if (width <= MIN_MAP_SIZE) {
+		throw std::logic_error("El mapa no puede tener menos columnas");
+	}
+	for (int y = 0; y < height; y++) {
+		if (atLeft) {
+			tiles[y].erase(tiles[y].begin());
+			overlays[y].erase(overlays[y].begin());
+			hasOverlay[y].erase(hasOverlay[y].begin());
+		} else {
+			tiles[y].pop_back();
+			overlays[y].pop_back();
+			hasOverlay[y].pop_back();
+		}
+	}
+	if (atLeft) {
+		shiftContent(-1, 0);
+	}
+	width--;
+	dropOutOfBounds();
+}
+
+void Map::resize(int newWidth, int newHeight)
+{
+	if (newWidth <= 0 || newHeight <= 0) {
+		throw std::invalid_argument(
+			"Las dimensiones del mapa son inválidas.");
+	}
+	width = newWidth;
+	height = newHeight;
+	tiles.assign(height, std::vector<Tile>(width, Tile{}));
+	overlays.assign(height, std::vector<Tile>(width, Tile{}));
+	hasOverlay.assign(height, std::vector<bool>(width, false));
+	portals.clear();
+	spawnZones.clear();
+	entities.clear();
+	walls.clear();
+	npcs.clear();
+}
+
 int Map::getWidth() const
 {
 	return width;
@@ -188,11 +349,6 @@ bool Map::removeWall(int x, int y)
 	}
 	walls.erase(it);
 	return true;
-}
-
-void Map::addCell(const Cell &cell)
-{
-	cells.push_back(cell);
 }
 
 bool Map::hasPortalAt(int x, int y) const
@@ -347,11 +503,6 @@ const std::vector<MapEntity> &Map::getEntities() const
 	return entities;
 }
 
-const std::vector<Cell> &Map::getCells() const
-{
-	return cells;
-}
-
 int Map::getCabinCount() const
 {
 	int count = std::count_if(
@@ -412,9 +563,4 @@ void Map::clearOverlays()
 void Map::clearWalls()
 {
 	walls.clear();
-}
-
-void Map::clearCells()
-{
-	cells.clear();
 }

@@ -2,15 +2,11 @@
 #define EDITOR_WORLD_H
 #pragma once
 #include "map.h"
+#include "utils.h"
 #include <string>
 #include <vector>
 #include <utility>
 #include <optional>
-
-#define MAP_WIDTH 35
-#define MAP_HEIGHT 30
-#define HOME_INTERIOR_WIDTH 25
-#define HOME_INTERIOR_HEIGHT 20
 
 class World {
     private:
@@ -25,12 +21,6 @@ class World {
 	* Verifica que el pueblo tenga todos los NPCs obligatorios
 	*/
 	bool hasAllNPCs() const;
-
-	/*
-	* Valida que las cavernas tengan una escotilla y una escalera.
-	* Excepciones: Nivel 1 (tiene una escotilla), y Nivel 10 (una escalera)
-	*/
-	void validateCavernMarkers() const;
 
 	/*
 	* Configuramos las conexiones entre la granja y el pueblo

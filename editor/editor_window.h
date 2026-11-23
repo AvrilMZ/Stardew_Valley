@@ -54,6 +54,11 @@ class EditorWindow : public QMainWindow {
 	void createZoom(QWidget *mapContainer, QVBoxLayout *mapLayout);
 
 	/*
+	* Actualiza el zoom visualmente
+	*/
+	void updateZoomLabel();
+
+	/*
     * Creamos el panel central del editor
     */
 	void createCentralPanel();
@@ -82,6 +87,16 @@ class EditorWindow : public QMainWindow {
     * Abrimos el mundo dado
     */
 	void openWorld();
+
+	/*
+	* Obtenemos el mapa actual
+	*/
+	Map &currentMap();
+
+	/*
+	* Reajustamos el tamaño del mapa
+	*/
+	void resizeMap(bool row, bool atStart, bool add);
 
     public:
 	/*

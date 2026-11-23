@@ -6,6 +6,12 @@
 #define TILE_SIZE 16
 #define DOUBLE_SIZE 32
 #define TRIPLE_SIZE 48
+#define MAP_WIDTH 35
+#define MAP_HEIGHT 30
+#define HOME_INTERIOR_WIDTH 25
+#define HOME_INTERIOR_HEIGHT 20
+#define MIN_MAP_SIZE 15
+#define MAX_MAP_SIZE 100
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 

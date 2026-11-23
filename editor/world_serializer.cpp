@@ -1,5 +1,6 @@
 #include "world_serializer.h"
 #include "common/map_sheet.h"
+#include "utils.h"
 #include <toml++/toml.hpp>
 #include <fstream>
 #include <map>
@@ -19,7 +20,7 @@ namespace
 */
 int assetIdFromPath(const QString &path)
 {
-	const std::map<std::string, MapSheet> files = {
+	static const std::map<std::string, MapSheet> files = {
 		{ "", MapSheet::NONE },
 		{ "Environment-Stardew-Valley-Tilesets.png",
 		  MapSheet::TILESETS },
@@ -50,7 +51,7 @@ int assetIdFromPath(const QString &path)
 
 QString assetPathFromId(int id)
 {
-	const std::map<MapSheet, std::string> files = {
+	static const std::map<MapSheet, std::string> files = {
 		{ MapSheet::NONE, "" },
 		{ MapSheet::TILESETS,
 		  AssetPaths::Farm::Environment::Enviroment },
@@ -329,8 +330,7 @@ TileProperties propertiesFromToml(const toml::table &data)
 	return properties;
 }
 
-Tile tileFromToml(const toml::table &data, TileLayer layer,
-		  const SpriteSheet &sheet)
+Tile tileFromToml(const toml::table &data, TileLayer layer)
 {
 	Tile tile{};
 	tile.spriteX = data["sprite_x"].value_or(0);
@@ -342,12 +342,7 @@ Tile tileFromToml(const toml::table &data, TileLayer layer,
 	}
 	tile.assetPath = assetPathFromId(data["asset_id"].value_or(0));
 	tile.layer = layer;
-	const TileOption *option = sheet.findTile(tile);
-	if (option != nullptr) {
-		tile.properties = option->tile.properties;
-	} else {
-		tile.properties = propertiesFromToml(data);
-	}
+	tile.properties = propertiesFromToml(data);
 	return tile;
 }
 
@@ -460,19 +455,16 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 
 void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 {
+	(void)sheet;
 	auto width = data["width"].value<int>();
 	auto height = data["height"].value<int>();
-	if (!width || !height || *width != map.getWidth() ||
-	    *height != map.getHeight()) {
+	if (!width || !height || *width < MIN_MAP_SIZE ||
+	    *height < MIN_MAP_SIZE || *width > MAX_MAP_SIZE ||
+	    *height > MAX_MAP_SIZE) {
 		throw std::runtime_error(
-			"Las dimensiones del mapa no coinciden");
+			"Las dimensiones del mapa son inválidas");
 	}
-	map.clearPortals();
-	map.clearSpawnZones();
-	map.clearEntities();
-	map.clearOverlays();
-	map.clearWalls();
-	map.clearCells();
+	map.resize(*width, *height);
 	auto tiles = data["tiles"].as_array();
 	auto overlays = data["overlays"].as_array();
 	if (!tiles || !overlays) {
@@ -497,7 +489,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			throw std::runtime_error(
 				"Coordenadas de tile inválidas");
 		}
-		Tile tile = tileFromToml(*tileData, TileLayer::Ground, sheet);
+		Tile tile = tileFromToml(*tileData, TileLayer::Ground);
 		map.setTile(*x, *y, tile);
 	}
 
@@ -513,7 +505,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			throw std::runtime_error(
 				"Coordenadas de overlay inválidas");
 		}
-		Tile tile = tileFromToml(*tileData, TileLayer::Overlay, sheet);
+		Tile tile = tileFromToml(*tileData, TileLayer::Overlay);
 		map.setOverlay(*x, *y, tile);
 	}
 	auto walls = data["walls"].as_array();
@@ -530,8 +522,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 				throw std::runtime_error(
 					"Coordenadas de la pared inválidas");
 			}
-			Tile tile =
-				tileFromToml(*wallData, TileLayer::Wall, sheet);
+			Tile tile = tileFromToml(*wallData, TileLayer::Wall);
 			map.addWall(*x, *y, tile);
 		}
 	}
@@ -550,7 +541,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			throw std::runtime_error(
 				"Coordenadas de entidad inválidas");
 		}
-		Tile tile = tileFromToml(*entityData, TileLayer::Entity, sheet);
+		Tile tile = tileFromToml(*entityData, TileLayer::Entity);
 		auto type = (*entityData)["type"].value<std::string>();
 		if (!type) {
 			throw std::runtime_error(
@@ -574,31 +565,9 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 				throw std::runtime_error(
 					"Datos de NPC incompletos");
 			}
-			Tile tile =
-				tileFromToml(*npcData, TileLayer::NPC, sheet);
+			Tile tile = tileFromToml(*npcData, TileLayer::NPC);
 			NPCName npcName = stringToNPCName(*name);
 			map.addNPC(*x, *y, tile, npcName);
-		}
-	}
-	auto cells = data["cells"].as_array();
-	if (cells) {
-		for (const auto &node : *cells) {
-			auto cellData = node.as_table();
-			if (!cellData) {
-				throw std::runtime_error("Faltan celdas");
-			}
-			auto x = (*cellData)["x"].value<int>();
-			auto y = (*cellData)["y"].value<int>();
-			auto properties = propertiesFromToml(*cellData);
-			if (!x || !y) {
-				throw std::runtime_error(
-					"Datos de celda incompletos");
-			}
-			Cell cell{};
-			cell.x = *x;
-			cell.y = *y;
-			cell.properties = properties;
-			map.addCell(cell);
 		}
 	}
 	auto portals = data["portals"].as_array();
@@ -646,7 +615,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			auto spawnZone = node.as_table();
 			if (!spawnZone) {
 				throw std::runtime_error(
-					"Faltan zonas de spawneo");
+					"Formato de zona de spawneo incompletos");
 			}
 			auto x = (*spawnZone)["x"].value<int>();
 			auto y = (*spawnZone)["y"].value<int>();
@@ -655,7 +624,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 			auto type = (*spawnZone)["type"].value<std::string>();
 			if (!x || !y || !type || !spawnWidth || !spawnHeight) {
 				throw std::runtime_error(
-					"Datos de NPC incompletos");
+					"Datos de zona de spawneo incompletos");
 			}
 			if (*spawnWidth <= 0 || *spawnHeight <= 0 || *x < 0 ||
 			    *y < 0 || *x + *spawnWidth > map.getWidth() ||
@@ -670,7 +639,7 @@ void loadMap(const toml::table &data, Map &map, const SpriteSheet &sheet)
 		}
 	}
 }
-}
+} // namespace
 
 void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 			   const std::string &path)
@@ -723,7 +692,8 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 	try {
 		root = toml::parse_file(path);
 	} catch (const toml::parse_error &error) {
-		throw std::runtime_error("TOML inválido");
+		throw std::runtime_error("TOML inválido: " +
+					 std::string(error.description()));
 	}
 	auto worldData = root["world"].as_table();
 	if (!worldData) {
@@ -762,7 +732,7 @@ World WorldSerializer::load(const std::string &path, const SpriteSheet &sheet)
 	for (std::size_t i = 0; i < homesInteriors->size(); ++i) {
 		auto interior = (*homesInteriors)[i].as_table();
 		if (!interior) {
-			throw std::runtime_error("Nivel de caverna inválido");
+			throw std::runtime_error("Interior de cabaña inválido");
 		}
 		auto number = (*interior)["number"].value<int>();
 		if (!number || *number != static_cast<int>(i)) {

@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <memory>
 #include <random>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -80,6 +81,13 @@ class EnemyService final {
 	 */
 	[[nodiscard]] domain::enemy::AttackOutcome
 	damage_enemy(core::EnemyId id, std::int32_t amount);
+
+	/**
+	 * @brief Marca que un enemigo acaba de atacar.
+	 *
+	 * @param id Identificador del enemigo.
+	 */
+	void start_attack(core::EnemyId id);
 
 	/**
 	 * @brief Registra que un jugador ha muerto o se encuentra

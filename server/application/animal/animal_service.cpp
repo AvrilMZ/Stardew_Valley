@@ -9,6 +9,7 @@
 #include <limits>
 #include <map>
 #include <random>
+#include <string>
 #include <utility>
 
 #include "common/config.h"
@@ -138,6 +139,7 @@ AnimalService::collect_farm_spawn_candidates() const
 }
 
 void AnimalService::assign_random_position(
+	// cppcheck-suppress constParameter
 	domain::animal::Animal &animal,
 	const std::vector<FarmSpawnCandidate> &candidates)
 {
@@ -195,6 +197,7 @@ AnimalService::count(const core::PlayerId player_id,
 	std::uint32_t total = 0;
 	for (const domain::animal::Animal &animal : found->second) {
 		if (animal.get_species() == animal_id) {
+			// cppcheck-suppress useStlAlgorithm
 			++total;
 		}
 	}
@@ -293,6 +296,7 @@ std::vector<AnimalDayNotice> AnimalService::build_day_notices(
 	// Descarto avisos sin nada que reportar (animales si produccion o interaccion necesaria).
 	std::vector<AnimalDayNotice> filtered;
 	filtered.reserve(notices.size());
+	// cppcheck-suppress unassignedVariable
 	for (const auto &[species, notice] : notices) {
 		(void)species;
 		if (notice.ready_count == 0 && notice.produced_count == 0 &&
@@ -402,6 +406,7 @@ bool AnimalService::has_ready_animals(
 	}
 
 	for (const auto &animal : found->second) {
+		// cppcheck-suppress useStlAlgorithm
 		if (animal.is_ready_to_milk())
 			return true;
 	}
@@ -446,6 +451,7 @@ void AnimalService::update(domain::world::World &world,
 	}
 
 	// Avanzo el estado de cada animal.
+	// cppcheck-suppress unassignedVariable
 	for (auto &[player_id, owned] : animals_) {
 		(void)player_id;
 		for (domain::animal::Animal &animal : owned) {
@@ -459,6 +465,7 @@ AnimalService::find_farm_map(domain::world::World &world) const
 {
 	for (domain::world::Map *map : world.all_maps()) {
 		if (map != nullptr &&
+		    // cppcheck-suppress useStlAlgorithm
 		    map->get_type() == domain::world::MapType::Farm) {
 			return map;
 		}
@@ -588,5 +595,19 @@ void AnimalService::advance_animal(domain::animal::Animal &animal,
 		animal.set_move_accumulator(accumulator);
 		++steps;
 	}
+}
+
+std::vector<const domain::animal::Animal *>
+AnimalService::in_map(const core::MapId map_id) const
+{
+	std::vector<const domain::animal::Animal *> all_animals;
+	for (const auto &entry : animals_) {
+		for (const domain::animal::Animal &animal : entry.second) {
+			if (animal.get_position().map_id == map_id) {
+				all_animals.push_back(&animal);
+			}
+		}
+	}
+	return all_animals;
 }
 } // namespace application::animal

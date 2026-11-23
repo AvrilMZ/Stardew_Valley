@@ -4,6 +4,7 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_gift_response.cpp
         protocol/client/message/msg_market_buy.cpp
         protocol/client/message/msg_market_sell.cpp
         protocol/client/message/msg_move_item.cpp
@@ -23,6 +24,8 @@ target_sources(sv_common
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_community_status.cpp
+        protocol/server/message/msg_dungeon_chests.cpp
+        protocol/server/message/msg_gift_offer.cpp
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
@@ -56,6 +59,7 @@ target_sources(sv_common
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
         protocol/client/message/msg_day_ok.h
+        protocol/client/message/msg_gift_response.h
         protocol/client/message/msg_market_buy.h
         protocol/client/message/msg_market_sell.h
         protocol/client/message/msg_market_stock.h
@@ -81,7 +85,9 @@ target_sources(sv_common
         protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_community_status.h
+        protocol/server/message/msg_dungeon_chests.cpp
         protocol/server/message/msg_game_completed.h
+        protocol/server/message/msg_gift_offer.h
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h

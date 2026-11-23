@@ -28,6 +28,7 @@ enum class Opcode : uint8_t {
 	BUY = 0x1A,
 	SELL = 0x1B,
 	STOCK = 0x1C,
+	GIFT_RESPONSE = 0x1D,
 	// Community Center
 	DONATE_ITEM = 0x20,
 	DONATE_GOLD = 0x21,
@@ -40,7 +41,8 @@ enum class Opcode : uint8_t {
 	CHEAT_COMPLETE_ALL_BUNDLES = 0x54,
 	CHEAT_NEXT_DUNGEON_LEVEL = 0x55,
 	CHEAT_CARE_ALL_CROPS = 0x56,
-	CHEAT_ADVANCE_DAY = 0x57,
+	CHEAT_CARE_ALL_ANIMALS = 0x57,
+	CHEAT_ADVANCE_DAY = 0x58,
 	// ...
 };
 

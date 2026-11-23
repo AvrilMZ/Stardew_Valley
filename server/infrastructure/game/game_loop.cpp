@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
@@ -128,12 +129,10 @@ GameLoop::GameLoop(
 					     &mining_service_, &combat_service_,
 					     &decoration_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(command_handler_, day_service_,
-					       world, market_service_, monitor,
-					       &farm_service_, &animal_service_,
-					       &dungeon_chest_service_,
-					       &community_center_service_,
-					       &inventory_service_);
+	InteractionHandlers::register_handlers(
+		command_handler_, day_service_, world, market_service_, monitor,
+		&farm_service_, &animal_service_, &dungeon_chest_service_,
+		&community_center_service_, &inventory_service_);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -199,7 +198,7 @@ void GameLoop::run()
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
 		trap_service_.update(frame_time_ *
-					     static_cast<double>(elapsed_frames));
+				     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -222,6 +221,7 @@ void GameLoop::run()
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
 		send_changed_stats();
+		send_changed_dungeon_chests();
 	}
 }
 
@@ -292,8 +292,8 @@ void GameLoop::observe_community_rooms()
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->is_alive() &&
-			    // cppcheck-suppress useStlAlgorithm
 			    enemy->get_kind() ==
+				    // cppcheck-suppress useStlAlgorithm
 				    domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
@@ -381,6 +381,7 @@ void GameLoop::send_map_to_new_player(Player &player)
 						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
 	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
+	send_dungeon_chests(player);
 }
 
 void GameLoop::send_changed_map_layouts()
@@ -462,15 +463,17 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<EnemyState> enemies = enemies_of(*map);
+		std::vector<AnimalState> animals = animals_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
+		std::vector<TrapState> traps = traps_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
 							player_states, enemies,
-							tilled_tiles,
-							mineral_tiles);
+							animals, tilled_tiles,
+							mineral_tiles, traps);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -513,6 +516,20 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 	return mineral_tiles;
 }
 
+std::vector<GameLoop::TrapState>
+GameLoop::traps_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TrapState> traps;
+	for (const application::dungeon::Trap &trap :
+	     trap_service_.get_traps()) {
+		if (trap.position.map_id == map.get_id()) {
+			traps.push_back(TrapState{ trap.position.coordinate,
+						   trap.type, trap.active });
+		}
+	}
+	return traps;
+}
+
 std::vector<GameLoop::EnemyState>
 GameLoop::enemies_of(const domain::world::Map &map) const
 {
@@ -523,9 +540,26 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 			enemy->get_id().value(), enemy->get_units(),
 			to_protocol_direction(enemy->get_direction()),
 			enemy->get_kind(), enemy->get_flame(),
-			enemy->is_alive(), enemy->get_hurt_remaining() > 0.0 });
+			enemy->is_alive(), enemy->get_movement().is_moving,
+			enemy->get_hurt_remaining() > 0.0,
+			enemy->get_attack_remaining() > 0.0 });
 	}
 	return enemies;
+}
+
+std::vector<GameLoop::AnimalState>
+GameLoop::animals_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::AnimalState> animals;
+	for (const auto *animal : animal_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		animals.push_back(AnimalState{
+			animal->get_species().value(), animal->get_units(),
+			to_protocol_direction(animal->get_direction()),
+			animal->get_movement().is_moving,
+			animal->is_ready_to_milk() });
+	}
+	return animals;
 }
 
 void GameLoop::send_inventory_update(Player &player)
@@ -558,6 +592,37 @@ void GameLoop::send_changed_inventories()
 			send_inventory_update(*player);
 		}
 	}
+}
+
+void GameLoop::send_dungeon_chests(const Player &player) const
+{
+	using DungeonChests = Protocol::Server::Message::DungeonChests;
+
+	std::vector<DungeonChestState> chests;
+	for (const auto *chest :
+	     dungeon_chest_service_.in_map(player.get_position().map_id)) {
+		// cppcheck-suppress useStlAlgorithm
+		chests.push_back(DungeonChestState{ chest->position.coordinate,
+						    chest->opened });
+	}
+	monitor.send_to(player.get_id(),
+			std::make_shared<DungeonChests>(chests));
+}
+
+void GameLoop::send_changed_dungeon_chests()
+{
+	const auto &changed_maps =
+		dungeon_chest_service_.maps_with_changed_chests();
+	if (changed_maps.empty()) {
+		return;
+	}
+
+	for (const Player *player : players_.all()) {
+		if (changed_maps.contains(player->get_position().map_id)) {
+			send_dungeon_chests(*player);
+		}
+	}
+	dungeon_chest_service_.clear_changed_maps();
 }
 
 void GameLoop::send_player_stats_update(Player &player)

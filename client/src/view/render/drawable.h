@@ -21,25 +21,12 @@ struct Drawable {
 	std::optional<SDL2pp::Color> tint;
 
 	Drawable(const Sprite &sprite, const SDL2pp::Rect &dst,
-		 bool flip = false)
-		: sprite(sprite)
-		, dst(dst)
-		, flip(flip)
-	{
-	}
+		 bool flip = false);
 
 	// Where the sprite touches the ground. Used for z-ordering.
-	int base_y() const
-	{
-		if (sort_y.has_value())
-			return sort_y.value();
-		return dst.y + dst.h;
-	}
+	int base_y() const;
 
-	bool operator<(const Drawable &other) const
-	{
-		return base_y() < other.base_y();
-	}
+	bool operator<(const Drawable &other) const;
 };
 
 #endif // __DRAWABLE_H__

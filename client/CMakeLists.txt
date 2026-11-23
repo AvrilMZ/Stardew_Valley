@@ -58,6 +58,7 @@ target_sources(sv_client
         src/view/HUD/vitals_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
+        src/view/render/drawable.cpp
 
         src/lobby/lobby_window.cpp
         src/lobby/customize_window.cpp

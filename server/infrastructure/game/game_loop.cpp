@@ -486,9 +486,10 @@ GameLoop::tilled_tiles_of(const domain::world::Map &map) const
 
 		if (crop) {
 			// Tile labrada y cultivada
-			tilled_tiles.push_back(TilledTile{
-				position, crop->get_definition().id,
-				crop->stage(), crop->needs_water() });
+			tilled_tiles.push_back(
+				TilledTile{ position, crop->get_definition().id,
+					    crop->stage(), crop->needs_water(),
+					    crop->is_watered_today() });
 		} else {
 			// Tile labrada sin cultivo
 			tilled_tiles.push_back(TilledTile{ position });

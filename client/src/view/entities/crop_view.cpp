@@ -30,7 +30,7 @@ SDL2pp::Rect CropView::crop_rect(const TilledTile &tile,
 void CropView::draw_soil(const MapState &map, const Camera &camera)
 {
 	for (const TilledTile &tile : map.get_tilled_tiles()) {
-		Sprite soil = catalog.soil(!tile.needs_water);
+		Sprite soil = catalog.soil(!tile.watered);
 		SDL2pp::Rect dst = soil_rect(tile, soil);
 		if (!camera.is_visible(dst))
 			continue;

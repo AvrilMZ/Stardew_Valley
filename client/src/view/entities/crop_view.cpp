@@ -5,8 +5,8 @@
 namespace Crops = SpriteSizes::Crops;
 using Tiles::tile_to_px;
 
-CropView::CropView(SDL2pp::Renderer &renderer, const CropCatalog &catalog)
-	: renderer(renderer)
+CropView::CropView(Canvas &canvas, const CropCatalog &catalog)
+	: canvas(canvas)
 	, catalog(catalog)
 {
 }
@@ -27,21 +27,45 @@ SDL2pp::Rect CropView::crop_rect(const TilledTile &tile,
 	return dst;
 }
 
+bool CropView::is_flat_crop(const TilledTile &tile) const
+{
+	return catalog.has_crop(tile.crop_id) &&
+	       tile.stage < Crops::FLAT_STAGES;
+}
+
+bool CropView::is_tall_crop(const TilledTile &tile) const
+{
+	return catalog.has_crop(tile.crop_id) &&
+	       tile.stage >= Crops::FLAT_STAGES;
+}
+
+Drawable CropView::soil_of(const TilledTile &tile) const
+{
+	Sprite soil = catalog.soil(!tile.needs_water);
+	return Drawable(soil, soil_rect(tile, soil));
+}
+
+Drawable CropView::crop_of(const TilledTile &tile) const
+{
+	Sprite crop = catalog.crop(tile.crop_id, tile.stage);
+	return Drawable(crop, crop_rect(tile, crop));
+}
+
+void CropView::draw_on_screen(const Drawable &item, const Camera &camera)
+{
+	if (!camera.is_visible(item.dst))
+		return;
+	Drawable on_screen = item;
+	on_screen.dst = camera.to_screen(item.dst);
+	canvas.draw(on_screen);
+}
+
 void CropView::draw_soil(const MapState &map, const Camera &camera)
 {
 	for (const TilledTile &tile : map.get_tilled_tiles()) {
-		Sprite soil = catalog.soil(!tile.needs_water);
-		SDL2pp::Rect dst = soil_rect(tile, soil);
-		if (!camera.is_visible(dst))
-			continue;
-		renderer.Copy(soil.texture.get(), soil.src,
-			      camera.to_screen(dst));
-
-		if (catalog.has_crop(tile.crop_id) &&
-		    tile.stage < Crops::FLAT_STAGES) {
-			Sprite crop = catalog.crop(tile.crop_id, tile.stage);
-			renderer.Copy(crop.texture.get(), crop.src,
-				      camera.to_screen(crop_rect(tile, crop)));
+		draw_on_screen(soil_of(tile), camera);
+		if (is_flat_crop(tile)) {
+			draw_on_screen(crop_of(tile), camera);
 		}
 	}
 }
@@ -49,10 +73,8 @@ void CropView::draw_soil(const MapState &map, const Camera &camera)
 void CropView::collect(const MapState &map, std::vector<Drawable> &out) const
 {
 	for (const TilledTile &tile : map.get_tilled_tiles()) {
-		if (!catalog.has_crop(tile.crop_id) ||
-		    tile.stage < Crops::FLAT_STAGES)
-			continue;
-		Sprite crop = catalog.crop(tile.crop_id, tile.stage);
-		out.push_back(Drawable{ crop, crop_rect(tile, crop) });
+		if (is_tall_crop(tile)) {
+			out.push_back(crop_of(tile));
+		}
 	}
 }

@@ -506,6 +506,16 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				(*trap)["cooldown_ms"]
 					.value<std::uint32_t>()
 					.value_or(values.cooldown_ms);
+			values.spawn_chance =
+				(*trap)["spawn_chance"].value<double>().value_or(
+					values.spawn_chance);
+			if (values.spawn_chance < 0.0 ||
+			    values.spawn_chance > 1.0) {
+				throw ConfigError(
+					path +
+					": valores inválidos en 'traps." +
+					std::string{ key.str() } + "'");
+			}
 			config.traps.emplace(std::string{ key.str() }, values);
 		}
 	}

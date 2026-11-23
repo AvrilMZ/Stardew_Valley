@@ -223,6 +223,7 @@ struct GameConfig {
 		std::int32_t damage{ 0 };
 		std::uint32_t activation_ms{ 0 };
 		std::uint32_t cooldown_ms{ 0 };
+		double spawn_chance{ 0.3 };
 	};
 	std::unordered_map<std::string, TrapStats> traps;
 

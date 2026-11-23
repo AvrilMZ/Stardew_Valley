@@ -254,11 +254,13 @@ gold_max = 80
 damage = 8
 activation_ms = 2000
 cooldown_ms = 1000
+spawn_chance = 0.3
 
 [traps.flamethrower]
 damage = 12
 activation_ms = 1500
 cooldown_ms = 800
+spawn_chance = 0.2
 
 
 # ─── Calidad ────────────────────────────────────────────────

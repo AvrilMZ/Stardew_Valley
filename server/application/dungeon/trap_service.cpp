@@ -52,6 +52,7 @@ TrapService::TrapService(player::PlayerManager &players,
 	: players_(players)
 	, world_(world)
 	, config_(*config)
+	, rng_(std::random_device{}())
 {
 }
 
@@ -70,6 +71,16 @@ void TrapService::spawn_traps()
 
 void TrapService::spawn_in_map(const domain::world::Map &map)
 {
+	const domain::config::GameConfig::TrapStats *spikes_stats =
+		trap_stats(config_, TrapType::FloorSpikes);
+	const double floor_chance = spikes_stats->spawn_chance;
+
+	const domain::config::GameConfig::TrapStats *flame_stats =
+		trap_stats(config_, TrapType::WallFlamethrower);
+	const double wall_chance = flame_stats->spawn_chance;
+
+	std::uniform_real_distribution<double> probability(0.0, 1.0);
+
 	for (int y = 0; y < map.get_height(); ++y) {
 		for (int x = 0; x < map.get_width(); ++x) {
 			const math::Coordinate coordinate{ x, y };
@@ -77,6 +88,10 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 				map.tile_at(coordinate);
 			if (tile != nullptr && tile->properties.spawn_zone &&
 			    map.is_walkable(coordinate)) {
+				if (floor_chance <= 0.0 ||
+				    probability(rng_) >= floor_chance) {
+					continue;
+				}
 				add_trap(map, coordinate,
 					 TrapType::FloorSpikes);
 			}
@@ -87,6 +102,10 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 		if (element.type == domain::world::MapElementType::Wall &&
 		    map.in_bounds(element.position) &&
 		    find_at(map.get_id(), element.position) == nullptr) {
+			if (wall_chance <= 0.0 ||
+			    probability(rng_) >= wall_chance) {
+				continue;
+			}
 			add_trap(map, element.position,
 				 TrapType::WallFlamethrower);
 		}
@@ -142,7 +161,7 @@ TrapService::update(const std::chrono::duration<double> elapsed)
 }
 
 void TrapService::advance_trap_timeline(Trap &trap, double remaining,
-				      std::vector<TrapDamageEvent> &events)
+					std::vector<TrapDamageEvent> &events)
 {
 	while (remaining > 0.0) {
 		const double phase_duration = trap.active ?
@@ -169,7 +188,7 @@ void TrapService::advance_trap_timeline(Trap &trap, double remaining,
 }
 
 void TrapService::on_trap_activated(const Trap &trap,
-				  std::vector<TrapDamageEvent> &events)
+				    std::vector<TrapDamageEvent> &events)
 {
 	for (domain::player::Player *player : players_.all()) {
 		if (player == nullptr ||
@@ -182,8 +201,8 @@ void TrapService::on_trap_activated(const Trap &trap,
 }
 
 void TrapService::apply_trap_damage(const Trap &trap,
-				  domain::player::Player &player,
-				  std::vector<TrapDamageEvent> &events) const
+				    domain::player::Player &player,
+				    std::vector<TrapDamageEvent> &events) const
 {
 	player.take_damage(trap.damage);
 

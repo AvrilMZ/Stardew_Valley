@@ -437,9 +437,6 @@ TomlWorldLoader::parse_entity_type(const std::string_view value,
 	if (normalized == "npc") {
 		return domain::world::MapElementType::Npc;
 	}
-	if (normalized == "market") {
-		return domain::world::MapElementType::Market;
-	}
 	if (normalized == "communitycenter" ||
 	    normalized == "community_center" ||
 	    normalized == "community center") {
@@ -447,6 +444,11 @@ TomlWorldLoader::parse_entity_type(const std::string_view value,
 	}
 	if (normalized == "portal") {
 		return domain::world::MapElementType::Portal;
+	}
+	if (normalized == "dungeonchest" ||
+	    normalized == "dungeon_chest" ||
+	    normalized == "dungeon chest") {
+		return domain::world::MapElementType::DungeonChest;
 	}
 
 	fail(path, context,

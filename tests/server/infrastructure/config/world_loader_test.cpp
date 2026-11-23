@@ -1345,7 +1345,6 @@ TEST(TomlWorldLoaderTest, AcceptsCompleteTownContent)
 	WorldFixture fixture;
 	fixture.town_entities = {
 		entity_block("town", 1, 1, "Npc"),
-		entity_block("town", 2, 1, "Market"),
 		entity_block("town", 3, 1, "CommunityCenter"),
 	};
 
@@ -1358,7 +1357,6 @@ TEST(TomlWorldLoaderTest, AcceptsCompleteTownContent)
 	const Map *town = world.find_map(core::MapId{ 2 });
 	ASSERT_NE(town, nullptr);
 	EXPECT_TRUE(town->has_element_type(MapElementType::Npc));
-	EXPECT_TRUE(town->has_element_type(MapElementType::Market));
 	EXPECT_TRUE(town->has_element_type(MapElementType::CommunityCenter));
 }
 

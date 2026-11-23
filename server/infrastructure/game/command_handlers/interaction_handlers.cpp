@@ -143,8 +143,9 @@ bool InteractionHandlers::try_sleep(
 	}
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
-	if (clicked_coordinate.distance_to(bed_position.coordinate) >
-	    interaction_radius_) {
+	if (bed_position.map_id != player_position.map_id ||
+	    clicked_coordinate.distance_to(bed_position.coordinate) >
+		    interaction_radius_) {
 		return false;
 	}
 
@@ -169,7 +170,8 @@ bool InteractionHandlers::try_talk_to_merchant(
 			continue;
 		}
 
-		if (clicked_coordinate.distance_to(
+		if (vendor_position->map_id != player_position.map_id ||
+		    clicked_coordinate.distance_to(
 			    vendor_position->coordinate) > interaction_radius_) {
 			continue;
 		}

@@ -18,7 +18,9 @@ DungeonChestService::DungeonChestService(
 	: players_(players)
 	, world_(world)
 	, enemies_(enemies)
-	, config_(config->dungeon.chests)
+	, config_(config != nullptr ?
+			  config->dungeon.chests :
+			  domain::config::GameConfig::Dungeon::Chests{})
 	, rng_(std::random_device{}())
 {
 	if (config != nullptr) {
@@ -43,6 +45,34 @@ void DungeonChestService::spawn_chests()
 		// Los cofres del día anterior se borraron en todas las cavernas,
 		// aunque hoy no aparezca ninguno nuevo.
 		changed_maps_.insert(map->get_id());
+
+		// Cofres fijos declarados por el editor en el mapa.
+		bool has_fixed_chests = false;
+		for (const domain::world::MapElement &element :
+		     map->get_elements()) {
+			if (element.type !=
+			    domain::world::MapElementType::DungeonChest) {
+				continue;
+			}
+			has_fixed_chests = true;
+			std::uniform_int_distribution<std::int32_t> amount(
+				config_.gold_min, config_.gold_max);
+			std::int32_t gold = amount(rng_);
+
+			chests_.push_back(domain::decoration::DungeonChest{
+				.id = core::PlaceableId{ next_chest_id_++ },
+				.position =
+					domain::world::MapPosition{
+						.map_id = map->get_id(),
+						.coordinate = element.position },
+				.gold = gold,
+				.opened = false,
+			});
+		}
+
+		if (has_fixed_chests) {
+			continue;
+		}
 
 		std::vector<math::Coordinate> candidates;
 		for (int y = 0; y < map->get_height(); ++y) {
@@ -111,8 +141,10 @@ DungeonChestService::open_at(const core::PlayerId player_id,
 		return result;
 	}
 
-	result.handled = true;
-	return open(player_id, chest->id);
+	domain::decoration::DungeonChestOpenResult opened_result =
+		open(player_id, chest->id);
+	opened_result.handled = true;
+	return opened_result;
 }
 
 domain::decoration::DungeonChestOpenResult

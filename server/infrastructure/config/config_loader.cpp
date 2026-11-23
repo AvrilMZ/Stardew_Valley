@@ -98,6 +98,14 @@ domain::config::GameConfig TomlConfigLoader::load(const std::string &path) const
 				path +
 				": 'game.maps_dir' no puede estar vacío");
 		}
+		values.saves_dir =
+			(*game)["saves_dir"].value<std::string>().value_or(
+				values.saves_dir);
+		if (values.saves_dir.empty()) {
+			throw ConfigError(
+				path +
+				": 'game.saves_dir' no puede estar vacío");
+		}
 		const std::string day_speed =
 			(*game)["day_speed"].value<std::string>().value_or(
 				"medium");

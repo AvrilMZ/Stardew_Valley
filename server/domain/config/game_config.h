@@ -66,6 +66,11 @@ struct GameConfig {
 		 * @brief Carpeta con los mapas exportados por el editor.
 		 */
 		std::string maps_dir{ "maps" };
+
+		/**
+		 * @brief Carpeta con las partidas guardadas.
+		 */
+		std::string saves_dir{ "saves" };
 	} game;
 
 	struct Prices {

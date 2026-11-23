@@ -53,6 +53,8 @@ tick_rate = 30
 # Carpeta con los mapas exportados por el editor.
 maps_dir = "maps"
 
+# Carpeta con las partidas guardadas.
+saves_dir = "saves"
 
 # ─── Precios ────────────────────────────────────────────────
 # buy  = precio que paga el jugador al comprar

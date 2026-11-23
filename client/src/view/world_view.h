@@ -14,6 +14,7 @@
 #include "catalogs/crop_catalog.h"
 #include "catalogs/mineral_catalog.h"
 #include "catalogs/enemy_catalog.h"
+#include "catalogs/map_catalog.h"
 
 #include "HUD/chat_view.h"
 #include "HUD/cursor_view.h"
@@ -30,7 +31,6 @@
 
 class WorldView {
     private:
-	GameWindow &window;
 	CursorView cursor;
 	Canvas &canvas;
 
@@ -42,6 +42,7 @@ class WorldView {
 	CropCatalog crop_catalog;
 	MineralCatalog mineral_catalog;
 	EnemyCatalog enemy_catalog;
+	MapCatalog map_catalog;
 
 	ZRenderer z_renderer;
 	MapView map_view;

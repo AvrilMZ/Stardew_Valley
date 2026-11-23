@@ -34,11 +34,6 @@ Canvas &GameWindow::get_canvas()
 	return canvas;
 }
 
-SDL2pp::Renderer &GameWindow::get_renderer()
-{
-	return renderer;
-}
-
 TextureManager &GameWindow::get_textures()
 {
 	return textures;

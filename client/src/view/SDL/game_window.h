@@ -31,7 +31,6 @@ class GameWindow {
 	void set_fullscreen(bool on);
 
 	Canvas &get_canvas();
-	SDL2pp::Renderer &get_renderer();
 	TextureManager &get_textures();
 
 	~GameWindow() = default;

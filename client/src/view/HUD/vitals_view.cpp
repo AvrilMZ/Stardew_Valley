@@ -11,9 +11,9 @@ using Layout::Vitals::BAR_GAP_PX;
 using Layout::Vitals::BAR_H;
 using Layout::Vitals::BAR_W;
 
-VitalsView::VitalsView(SDL2pp::Renderer &sdl_renderer, const HudCatalog &hud,
-		       int screen_w, int screen_h)
-	: renderer(sdl_renderer)
+VitalsView::VitalsView(Canvas &canvas, const HudCatalog &hud, int screen_w,
+		       int screen_h)
+	: canvas(canvas)
 	, hud(hud)
 	, screen_width(screen_w)
 	, screen_height(screen_h)
@@ -26,7 +26,6 @@ void VitalsView::set_screen_size(int screen_w, int screen_h)
 	screen_height = screen_h;
 }
 
-// Energy is the rightmost bar, like in the original game.
 SDL2pp::Rect VitalsView::bar_rect(int index) const
 {
 	int bars_to_the_right = 1 - index;
@@ -36,8 +35,7 @@ SDL2pp::Rect VitalsView::bar_rect(int index) const
 	return SDL2pp::Rect(x, y, BAR_W, BAR_H);
 }
 
-// Empty channel of the bar, below its letter.
-SDL2pp::Rect VitalsView::fill_rect(const SDL2pp::Rect &bar) const
+SDL2pp::Rect VitalsView::inner_rect(const SDL2pp::Rect &bar) const
 {
 	return SDL2pp::Rect(bar.x + Hud::BAR_FILL.x * Tiles::SCALE,
 			    bar.y + Hud::BAR_FILL.y * Tiles::SCALE,
@@ -45,7 +43,7 @@ SDL2pp::Rect VitalsView::fill_rect(const SDL2pp::Rect &bar) const
 			    Hud::BAR_FILL.h * Tiles::SCALE);
 }
 
-// Amount of health/energy left, in pixels of the channel.
+// Amount of health/energy left, in pixels of the inside of the bar.
 int VitalsView::filled_px(uint32_t value, uint32_t max, int full_px) const
 {
 	if (max == 0)
@@ -54,20 +52,26 @@ int VitalsView::filled_px(uint32_t value, uint32_t max, int full_px) const
 	return static_cast<int>(shown * full_px / max);
 }
 
-// The channel fills from the bottom up.
+// Part of the inside of the bar that is filled.
+SDL2pp::Rect VitalsView::level_rect(const SDL2pp::Rect &bar, uint32_t value,
+				    uint32_t max) const
+{
+	SDL2pp::Rect inner = inner_rect(bar);
+	int filled = filled_px(value, max, inner.h);
+	return SDL2pp::Rect(inner.x, inner.y + inner.h - filled, inner.w,
+			    filled);
+}
+
 void VitalsView::draw_bar(const Sprite &bar_sprite, const SDL2pp::Rect &bar,
 			  uint32_t value, uint32_t max,
-			  const SDL2pp::Color &fill)
+			  const SDL2pp::Color &color)
 {
-	renderer.Copy(bar_sprite.texture.get(), bar_sprite.src, bar);
+	canvas.draw(Drawable(bar_sprite, bar));
 
-	SDL2pp::Rect channel = fill_rect(bar);
-	int filled = filled_px(value, max, channel.h);
-	if (filled == 0)
-		return;
-	renderer.SetDrawColor(fill);
-	renderer.FillRect(SDL2pp::Rect(
-		channel.x, channel.y + channel.h - filled, channel.w, filled));
+	SDL2pp::Rect level = level_rect(bar, value, max);
+	if (level.h > 0) {
+		canvas.fill(level, color);
+	}
 }
 
 void VitalsView::draw(const PlayerStats &stats)

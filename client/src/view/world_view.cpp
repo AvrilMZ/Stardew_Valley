@@ -9,8 +9,7 @@ using Layout::World::SEARCH_MARGIN_TILES;
 using SpriteSizes::Crops::READY_STAGE;
 
 WorldView::WorldView(GameWindow &window, const WindowConfig &config)
-	: window(window)
-	, canvas(window.get_canvas())
+	: canvas(window.get_canvas())
 	, sprite_factory(window.get_textures())
 	, clothes_catalog(sprite_factory)
 	, farmer_catalog(sprite_factory, clothes_catalog)
@@ -19,18 +18,18 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, crop_catalog(sprite_factory)
 	, mineral_catalog(sprite_factory)
 	, enemy_catalog(sprite_factory)
-	, z_renderer(window.get_renderer())
-	, map_view(window.get_renderer(), sprite_factory)
+	, map_catalog(sprite_factory)
+	, z_renderer(canvas)
+	, map_view(canvas, map_catalog)
 	, camera(config.width, config.height,
 		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmer_catalog)
-	, hotbar_view(window.get_renderer(), item_catalog, hud_catalog,
-		      config.width, config.height)
-	, status_view(window.get_renderer(), hud_catalog, config.width)
-	, vitals_view(window.get_renderer(), hud_catalog, config.width,
+	, hotbar_view(canvas, item_catalog, hud_catalog, config.width,
 		      config.height)
-	, chat_view(window.get_renderer(), hud_catalog, config.height)
-	, crop_view(window.get_renderer(), crop_catalog)
+	, status_view(canvas, hud_catalog, config.width)
+	, vitals_view(canvas, hud_catalog, config.width, config.height)
+	, chat_view(canvas, hud_catalog, config.height)
+	, crop_view(canvas, crop_catalog)
 	, mineral_view(mineral_catalog)
 	, enemy_view(enemy_catalog)
 {

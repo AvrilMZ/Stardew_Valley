@@ -10,14 +10,14 @@
 
 #include "text_label.h"
 #include "client/src/model/inventory.h"
+#include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "client/src/view/catalogs/item_catalog.h"
 
 // Draws the inventory bar, in screen coordinates.
-// If it covers the player, it is drawn on top.
 class HotbarView {
     private:
-	SDL2pp::Renderer &renderer;
+	Canvas &canvas;
 	const ItemCatalog &catalog;
 	const HudCatalog &hud;
 	SDL2pp::Font font;
@@ -32,24 +32,25 @@ class HotbarView {
 	SDL2pp::Rect icon_rect(const SDL2pp::Rect &cell) const;
 	SDL2pp::Rect selection_rect(const SDL2pp::Rect &cell) const;
 
-	void draw_slot(const InventorySlot &slot, std::size_t index,
-		       bool selected);
 	void draw_icon(const std::string &item_id, const SDL2pp::Rect &cell);
+	void draw_quality(const InventorySlot &slot, const SDL2pp::Rect &cell);
 	void draw_quantity(const InventorySlot &slot, std::size_t index,
 			   const SDL2pp::Rect &cell);
-	void draw_quality(const InventorySlot &slot, const SDL2pp::Rect &cell);
+	void draw_item(const InventorySlot &slot, std::size_t index,
+		       const SDL2pp::Rect &cell);
+	void draw_selection(const SDL2pp::Rect &cell);
+	void draw_slot(const InventorySlot &slot, std::size_t index,
+		       bool selected);
 
 	HotbarView(const HotbarView &) = delete;
 	HotbarView &operator=(const HotbarView &) = delete;
 
     public:
-	HotbarView(SDL2pp::Renderer &sdl_renderer, const ItemCatalog &catalog,
+	HotbarView(Canvas &canvas, const ItemCatalog &catalog,
 		   const HudCatalog &hud, int screen_w, int screen_h);
 
 	void set_screen_size(int screen_w, int screen_h);
 	void set_on_top(bool top);
-	// Top edge of the bar when it is at the bottom, wherever it is now.
-	// Used to decide where to put it without flickering.
 	int bottom_y() const;
 
 	void draw(const Inventory &inventory);

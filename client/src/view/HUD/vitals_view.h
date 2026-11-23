@@ -2,9 +2,9 @@
 #define __VITALS_VIEW_H__
 
 #include <cstdint>
-
 #include <SDL2pp/SDL2pp.hh>
 
+#include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
@@ -15,25 +15,27 @@ class VitalsView {
     private:
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
-	SDL2pp::Renderer &renderer;
+	Canvas &canvas;
 	const HudCatalog &hud;
 	int screen_width;
 	int screen_height;
 
 	// health bar (0), energy bar (1).
 	SDL2pp::Rect bar_rect(int index) const;
-	SDL2pp::Rect fill_rect(const SDL2pp::Rect &bar) const;
+	SDL2pp::Rect inner_rect(const SDL2pp::Rect &bar) const;
 	int filled_px(uint32_t value, uint32_t max, int full_px) const;
+	SDL2pp::Rect level_rect(const SDL2pp::Rect &bar, uint32_t value,
+				uint32_t max) const;
 
 	void draw_bar(const Sprite &bar_sprite, const SDL2pp::Rect &bar,
-		      uint32_t value, uint32_t max, const SDL2pp::Color &fill);
+		      uint32_t value, uint32_t max, const SDL2pp::Color &color);
 
 	VitalsView(const VitalsView &) = delete;
 	VitalsView &operator=(const VitalsView &) = delete;
 
     public:
-	VitalsView(SDL2pp::Renderer &sdl_renderer, const HudCatalog &hud,
-		   int screen_w, int screen_h);
+	VitalsView(Canvas &canvas, const HudCatalog &hud, int screen_w,
+		   int screen_h);
 
 	void set_screen_size(int screen_w, int screen_h);
 	void draw(const PlayerStats &stats);

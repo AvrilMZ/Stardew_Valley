@@ -57,6 +57,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
 		{ Opcode::GIFT_OFFER,
 		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
+		{ Opcode::GIFT_CANCELLED,
+		  [this](const ServerMsg &) { handle_gift_cancelled(); } },
 		{ Opcode::GAME_COMPLETED,
 		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
@@ -158,6 +160,11 @@ void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
 	world_state.set_pending_gift(PendingGift{ offer.get_offer_id(),
 						  offer.get_sender(),
 						  offer.get_offered_item() });
+}
+
+void SmessageHandler::handle_gift_cancelled()
+{
+	world_state.clear_pending_gift();
 }
 
 void SmessageHandler::handle_game_completed()

@@ -25,6 +25,7 @@ enum class Opcode : uint8_t {
 	COMMUNITY_STATUS = 0x19,
 	DUNGEON_CHESTS = 0x1A,
 	GIFT_OFFER = 0x1B,
+	GIFT_CANCELLED = 0X1C,
 	// ...
 };
 

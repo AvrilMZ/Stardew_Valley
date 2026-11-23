@@ -8,8 +8,8 @@ version = 1
 
 
 starting_items = ["pickaxe", "watering_can", "shovel", "sword",
-                  "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed",
-                  "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed"]
+                  "potato_seed", "potato_seed", "potato_seed", "potato_seed", "potato_seed",
+                  "potato_seed", "potato_seed", "potato_seed", "potato_seed", "potato_seed"]
 
 
 # ─── Items ──────────────────────────────────────────────────

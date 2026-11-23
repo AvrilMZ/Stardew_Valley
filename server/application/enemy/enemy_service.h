@@ -181,6 +181,78 @@ class EnemyService final {
 	 * @param position Posición que provoca el efecto.
 	 */
 	void trigger_blood(const domain::world::MapPosition &position);
+
+	/**
+	 * @brief Indica si las unidades están exactamente en el borde de un tile.
+	 *
+	 * @param units Coordenada en unidades.
+	 * @return true si ambas componentes son múltiplos de UNITS_PER_TILE.
+	 */
+	bool is_at_tile_start(const math::Coordinate &units) const;
+
+	/**
+	 * @brief Indica si el enemigo puede atacar al objetivo desde su posición actual.
+	 *
+	 * @param enemy Enemigo que evalúa el ataque.
+	 * @param target Jugador objetivo; puede ser nullptr.
+	 * @return true si hay objetivo.
+	 */
+	bool is_in_attack_range(const domain::enemy::Enemy &enemy,
+				const domain::player::Player *target) const;
+
+	/**
+	 * @brief Elige y fija la dirección del enemigo al inicio de un tile.
+	 *
+	 * @param enemy Enemigo al que se le fija la dirección.
+	 * @param map Mapa donde se mueve; usado para colisión.
+	 * @param units Coordenada actual en unidades.
+	 * @param current Coordenada actual en tiles.
+	 * @param target Jugador objetivo; puede ser nullptr.
+	 * @return true si encontró una dirección transitable y la fijó;
+	 * false si ninguna candidata es transitable.
+	 */
+	bool pick_direction_at_tile_start(
+		domain::enemy::Enemy &enemy, const domain::world::Map &map,
+		const math::Coordinate &units, const math::Coordinate &current,
+		const domain::player::Player *target) const;
+
+	/**
+	 * @brief Construye las 4 direcciones candidatas para perseguir al jugador.
+	 *
+	 * @param current Posición actual del enemigo en tiles.
+	 * @param player Posición del jugador objetivo en tiles.
+	 * @return Array de 4 direcciones ordenadas de mayor a menor prioridad.
+	 */
+	std::array<core::Direction, 4>
+	build_chase_candidates(const math::Coordinate &current,
+			       const math::Coordinate &player) const;
+
+	/**
+	 * @brief Intenta mover al enemigo 1 unidad en la dirección dada.
+	 *
+	 * @param enemy Enemigo a mover.
+	 * @param map Mapa donde se mueve; usado para colisión.
+	 * @param units Coordenada actual en unidades.
+	 * @param direction Dirección en la que intenta el paso.
+	 * @return true si se movió 1 unidad.
+	 */
+	bool try_step(domain::enemy::Enemy &enemy,
+		      const domain::world::Map &map,
+		      const math::Coordinate &units,
+		      core::Direction direction) const;
+
+	/**
+	 * @brief Retrocede 1 unidad en la dirección opuesta para volver al inicio
+	 * del tile, cuando un obstáculo dinámico bloquea a mitad de tile.
+	 *
+	 * @param enemy Enemigo a retroceder.
+	 * @param map Mapa donde se mueve; usado para colisión.
+	 * @param units Coordenada actual en unidades.
+	 * @return true si el retroceso es válido y se aplicó.
+	 */
+	bool try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
+				       const domain::world::Map &map,
+				       const math::Coordinate &units) const;
 };
 } // namespace application::enemy
 

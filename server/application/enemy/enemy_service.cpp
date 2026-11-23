@@ -327,118 +327,144 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy,
 			      const domain::world::Map &map) const
 {
 	const math::Coordinate units = enemy.get_units();
-	const bool at_tile_start = units.x % UNITS_PER_TILE == 0 &&
-				   units.y % UNITS_PER_TILE == 0;
+	const bool at_tile_start = is_at_tile_start(units);
 	const math::Coordinate current = enemy.get_position().coordinate;
 	const auto *target = nearest_player_service_.find_nearest(
 		enemy.get_position(), units, ai_.aggro_radius);
 
-	// Si ya está al alcance, dejo que el servicio de combate resuelva el
-	// ataque en lugar de seguir encima del jugador. Se comprueba en cada
-	// paso para no terminar sobre él al entrar al radio a mitad de tile.
-	if (target != nullptr && enemy.get_damage() > 0) {
-		const double distance_tiles =
-			units.distance_to(target->get_units()) /
-			static_cast<double>(UNITS_PER_TILE);
-		if (distance_tiles <= ai_.attack_radius) {
-			return false;
-		}
+	// Si ya tiene alcance, deja de avanzar para atacar.
+	if (is_in_attack_range(enemy, target)) {
+		return false;
 	}
 
-	if (at_tile_start) {
-		std::array<core::Direction, 4> candidates{};
-		std::size_t candidate_count = 0;
-
-		if (target != nullptr) {
-			const math::Coordinate player =
-				target->get_position().coordinate;
-			const int dx = player.x - current.x;
-			const int dy = player.y - current.y;
-
-			if (dx == 0 && dy == 0) {
-				return false;
-			}
-
-			// Prefiero el eje cartesiano más lejano al jugador. Si está
-			// bloqueado, el otro eje permite rodear el obstáculo.
-			if (std::abs(dx) >= std::abs(dy)) {
-				candidates[candidate_count++] =
-					dx > 0 ? core::Direction::East :
-						 core::Direction::West;
-				candidates[candidate_count++] =
-					dy > 0 ? core::Direction::South :
-						 core::Direction::North;
-				candidates[candidate_count++] =
-					dx > 0 ? core::Direction::West :
-						 core::Direction::East;
-				candidates[candidate_count++] =
-					dy > 0 ? core::Direction::North :
-						 core::Direction::South;
-			} else {
-				candidates[candidate_count++] =
-					dy > 0 ? core::Direction::South :
-						 core::Direction::North;
-				candidates[candidate_count++] =
-					dx > 0 ? core::Direction::East :
-						 core::Direction::West;
-				candidates[candidate_count++] =
-					dy > 0 ? core::Direction::North :
-						 core::Direction::South;
-				candidates[candidate_count++] =
-					dx > 0 ? core::Direction::West :
-						 core::Direction::East;
-			}
-		} else {
-			// Sin jugador cerca avanzo en una dirección aleatoria,
-			// probando el resto si la elegida está bloqueada.
-			candidates[candidate_count++] =
-				ALL_DIRECTIONS[rng_() % ALL_DIRECTIONS.size()];
-		}
-
-		bool direction_found = false;
-		for (std::size_t i = 0; i < candidate_count; ++i) {
-			if (!can_step(map, units, candidates[i])) {
-				continue;
-			}
-			enemy.set_direction(candidates[i]);
-			direction_found = true;
-			break;
-		}
-
-		if (!direction_found) {
-			return false;
-		}
+	if (at_tile_start &&
+	    !pick_direction_at_tile_start(enemy, map, units, current, target)) {
+		// Ninguna dirección transitable
+		return false;
 	}
 
-	const core::Direction direction = enemy.get_direction();
-	if (can_step(map, units, direction)) {
-		const math::Coordinate offset =
-			core::DirectionUtils::offset(direction);
-		enemy.set_units(math::Coordinate{ units.x + offset.x,
-						  units.y + offset.y });
+	// Avance de un paso en la dirección actual.
+	if (try_step(enemy, map, units, enemy.get_direction())) {
 		return true;
 	}
 
-	// Un obstáculo dinámico puede bloquear el paso a mitad de tile. En
-	// ese caso retrocedo al inicio del tile para volver a elegir una
-	// dirección válida.
-	if (!at_tile_start) {
-		const core::Direction reverse = ::opposite_direction(direction);
-		const math::Coordinate offset =
-			core::DirectionUtils::offset(reverse);
-		const math::Coordinate next{ units.x + offset.x,
-					     units.y + offset.y };
-		if (next.x >= 0 && next.y >= 0 &&
-		    map.is_walkable(
-			    math::Coordinate{ next.x / UNITS_PER_TILE,
-					      next.y / UNITS_PER_TILE })) {
-			enemy.set_direction(reverse);
-			enemy.set_units(next);
-			return true;
-		}
+	// Un obstáculo dinámico puede bloquear a mitad de tile: se retrocede
+	// al inicio del tile para reelegir dirección en el próximo tick.
+	if (!at_tile_start && try_reverse_to_tile_start(enemy, map, units)) {
+		return true;
 	}
 
 	return false;
+}
+
+bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
+{
+	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
+}
+
+bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
+				      const domain::player::Player *target) const
+{
+	// Sin objetivo, o sin daño, el enemigo no tiene motivo para detenerse.
+	if (target == nullptr || enemy.get_damage() <= 0) {
+		return false;
+	}
+
+	const double distance_tiles =
+		enemy.get_units().distance_to(target->get_units()) /
+		static_cast<double>(UNITS_PER_TILE);
+	return distance_tiles <= ai_.attack_radius;
+}
+
+bool EnemyService::pick_direction_at_tile_start(
+	domain::enemy::Enemy &enemy, const domain::world::Map &map,
+	const math::Coordinate &units, const math::Coordinate &current,
+	const domain::player::Player *target) const
+{
+	std::array<core::Direction, 4> candidates{};
+	std::size_t candidate_count = 0;
+
+	if (target != nullptr) {
+		candidates = build_chase_candidates(
+			current, target->get_position().coordinate);
+		candidate_count = candidates.size();
+	} else {
+		// Sin jugador cerca avanzo una posicion aleatoria
+		candidates[candidate_count++] =
+			ALL_DIRECTIONS[rng_() % ALL_DIRECTIONS.size()];
+	}
+
+	// Primera candidata transitable gana.
+	for (std::size_t i = 0; i < candidate_count; ++i) {
+		if (!can_step(map, units, candidates[i])) {
+			continue;
+		}
+		enemy.set_direction(candidates[i]);
+		return true;
+	}
+	return false;
+}
+
+std::array<core::Direction, 4>
+EnemyService::build_chase_candidates(const math::Coordinate &current,
+				     const math::Coordinate &player) const
+{
+	const int dx = player.x - current.x;
+	const int dy = player.y - current.y;
+
+	// Direcciones "hacia" y "lejos" del jugador en cada eje.
+	const core::Direction towards_x = dx > 0 ? core::Direction::East :
+						   core::Direction::West;
+	const core::Direction towards_y = dy > 0 ? core::Direction::South :
+						   core::Direction::North;
+	const core::Direction away_x = dx > 0 ? core::Direction::West :
+						core::Direction::East;
+	const core::Direction away_y = dy > 0 ? core::Direction::North :
+						core::Direction::South;
+
+	// Avanzo el eje más lejano al jugador.
+	// Si el camino está bloqueado, las direcciones 'away_' permiten rodear.
+	if (std::abs(dx) >= std::abs(dy)) {
+		return { towards_x, towards_y, away_x, away_y };
+	}
+	return { towards_y, towards_x, away_y, away_x };
+}
+
+bool EnemyService::try_step(domain::enemy::Enemy &enemy,
+			    const domain::world::Map &map,
+			    const math::Coordinate &units,
+			    const core::Direction direction) const
+{
+	if (!can_step(map, units, direction)) {
+		return false;
+	}
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
+	enemy.set_units(
+		math::Coordinate{ units.x + offset.x, units.y + offset.y });
+	return true;
+}
+
+bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
+					     const domain::world::Map &map,
+					     const math::Coordinate &units) const
+{
+	const core::Direction reverse =
+		::opposite_direction(enemy.get_direction());
+	const math::Coordinate offset = core::DirectionUtils::offset(reverse);
+	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
+
+	// El retroceso debe caer en una coordenada no negativa y transitable.
+	if (next.x < 0 || next.y < 0) {
+		return false;
+	}
+	if (!map.is_walkable(math::Coordinate{ next.x / UNITS_PER_TILE,
+					       next.y / UNITS_PER_TILE })) {
+		return false;
+	}
+
+	enemy.set_direction(reverse);
+	enemy.set_units(next);
+	return true;
 }
 
 void EnemyService::update_wounded_players()

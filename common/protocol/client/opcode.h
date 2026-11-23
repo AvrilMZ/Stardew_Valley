@@ -28,6 +28,7 @@ enum class Opcode : uint8_t {
 	BUY = 0x1A,
 	SELL = 0x1B,
 	STOCK = 0x1C,
+	GIFT_RESPONSE = 0x1D,
 	// Community Center
 	DONATE_ITEM = 0x20,
 	DONATE_GOLD = 0x21,

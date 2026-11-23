@@ -4,6 +4,7 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_gift_response.cpp
         protocol/client/message/msg_market_buy.cpp
         protocol/client/message/msg_market_sell.cpp
         protocol/client/message/msg_move_item.cpp
@@ -58,6 +59,7 @@ target_sources(sv_common
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
         protocol/client/message/msg_day_ok.h
+        protocol/client/message/msg_gift_response.h
         protocol/client/message/msg_market_buy.h
         protocol/client/message/msg_market_sell.h
         protocol/client/message/msg_market_stock.h

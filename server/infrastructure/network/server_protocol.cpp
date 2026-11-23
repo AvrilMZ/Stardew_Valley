@@ -13,6 +13,7 @@
 #include "common/protocol/client/message/msg_move_stop.h"
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
+#include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_market_buy.h"
 #include "common/protocol/client/message/msg_market_sell.h"
 #include "common/protocol/client/message/msg_market_stock.h"
@@ -42,6 +43,7 @@ using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::RequestMultiplayerCode;
 using Protocol::Client::Message::SelectSlot;
 using Protocol::Client::Message::TileAction;
+using Protocol::Client::Message::GiftResponse;
 using Protocol::Client::Message::Buy;
 using Protocol::Client::Message::Sell;
 using Protocol::Client::Message::Stock;
@@ -94,6 +96,7 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::BUY, Buy::deserialize },
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
+		  { ClientOpcode::GIFT_RESPONSE, GiftResponse::deserialize },
 		  // Community center
 		  { ClientOpcode::CLAIM_SET, ClaimSet::deserialize },
 		  { ClientOpcode::DONATE_GOLD, DonateGold::deserialize },

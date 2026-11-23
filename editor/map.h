@@ -14,7 +14,6 @@ class Map {
 	std::vector<std::vector<bool> > hasOverlay;
 	std::vector<MapEntity> walls;
 	std::vector<MapEntity> entities;
-	std::vector<Cell> cells;
 	std::vector<NPC> npcs;
 	std::vector<MapPortal> portals;
 	std::vector<SpawnZone> spawnZones;
@@ -23,6 +22,16 @@ class Map {
 	* Validamos la posición (x, y) dentro del mapa
 	*/
 	void validPos(int x, int y) const;
+
+	/*
+	* Muevo el contenido en base al nuevo desplazamiento
+	*/
+	void shiftContent(int dx, int dy);
+
+	/*
+	* 
+	*/
+	void dropOutOfBounds();
 
     public:
 	/*
@@ -44,6 +53,32 @@ class Map {
     * Obtiene el alto del mapa
     */
 	int getHeight() const;
+
+	/*
+	* Agrega una fila vacía arriba (atTop = true) o abajo (atTop = false)
+	*/
+	void insertRow(bool atTop);
+
+	/*
+	* Agrega una columna vacía a la izquierda (atLeft = true) o a la derecha (atLeft = false)
+	*/
+	void insertColumn(bool atLeft);
+
+	/*
+	* Elimina la fila de arriba (atTop = true) o la de abajo (atTop = false)
+	* Se pierde lo que estaba en esa fila o quedó cortado por el borde
+	*/
+	void removeRow(bool atTop);
+
+	/*
+	* Elimina la columna de la izquierda (atLeft = true) o la de la derecha (atLeft = false)
+	*/
+	void removeColumn(bool atLeft);
+
+	/*
+	* Cambia las dimensiones
+	*/
+	void resize(int newWidth, int newHeight);
 
 	/*
     * Devuelve el tile de la posición (x,y)
@@ -95,11 +130,6 @@ class Map {
 	*/
 	void addEntity(int x, int y, Tile tile,
 		       EntityType type = EntityType::Generic);
-
-	/*
-	* Agregamos una celda de una entidad al mapa
-	*/
-	void addCell(const Cell &cell);
 
 	/*
 	* Agregamos un NPC al mapa
@@ -174,11 +204,6 @@ class Map {
 	*/
 	const std::vector<MapEntity> &getEntities() const;
 
-	/* 
-	* Obtenemos las celdas de las entidades
-	*/
-	const std::vector<Cell> &getCells() const;
-
 	/*
 	* Obtenemos todos los NPCs del mapa
 	*/
@@ -223,11 +248,6 @@ class Map {
 	* Limpiamos las paredes del mapa
 	*/
 	void clearWalls();
-
-	/*
-	* Limpiamos las celdas de las entidades
-	*/
-	void clearCells();
 
 	/*
 	* Obtenemos la cantidad de cabañas dentro del mapa

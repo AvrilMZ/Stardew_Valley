@@ -68,37 +68,22 @@ std::optional<std::pair<int, int> > walkableNeighbor(const Map &map, int x,
 }
 } // namespace
 
-void World::validateCavernMarkers() const
-{
-	const int count = getCountCavernLevels();
-	for (int i = 0; i < count; ++i) {
-		auto portals = getCavernPortals(i);
-		if (i < count - 1 && !portals.first) {
-			throw std::runtime_error("El nivel " +
-						 std::to_string(i + 1) +
-						 " no tiene escotilla");
-		}
-		if (i > 0 && !portals.second) {
-			throw std::runtime_error("El nivel " +
-						 std::to_string(i + 1) +
-						 " no tiene escalera");
-		}
-	}
-}
-
 void World::configureFarmTownPortals()
 {
-	int height = farm.getHeight();
+	int farmH = farm.getHeight();
+	int townH = town.getHeight();
 	int x_right_limit = farm.getWidth() - 1;
-	int start = (height) / 3;
-	int end = (2 * height) / 3;
-	for (int y = start; y < end; y++) {
-		farm.addPortal(
-			{ x_right_limit, y, MapType::Town, -1, -1, 1, y });
+	int start_farm = (farmH) / 3;
+	int end_farm = (2 * farmH) / 3;
+	for (int y = start_farm; y < end_farm; y++) {
+		farm.addPortal({ x_right_limit, y, MapType::Town, -1, -1, 1,
+				 std::min(y, townH - 1) });
 	}
-	for (int y = start; y < end; y++) {
-		town.addPortal(
-			{ 0, y, MapType::Farm, -1, -1, x_right_limit - 1, y });
+	int start_town = (townH) / 3;
+	int end_town = (2 * townH) / 3;
+	for (int y = start_town; y < end_town; y++) {
+		town.addPortal({ 0, y, MapType::Farm, -1, -1, x_right_limit - 1,
+				 std::min(y, farmH - 1) });
 	}
 }
 
@@ -257,7 +242,6 @@ void World::generateCavernLevels()
 
 void World::configurePortals()
 {
-	validateCavernMarkers();
 	generateHomeInteriors();
 	farm.clearPortals();
 	town.clearPortals();

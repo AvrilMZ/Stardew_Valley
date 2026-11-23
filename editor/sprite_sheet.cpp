@@ -477,7 +477,7 @@ void SpriteSheet::preloadCavernLevel()
 		     TileProperties{ false, false, false, true } },
 		   asset_cavern, TileLayer::Entity,
 		   { 64, 128, TILE_SIZE, TILE_SIZE },
-		   { CollisionType::CELL, true });
+		   { CollisionType::CELL, true }, EntityType::DungeonChest);
 	createTile({ "Rocas 1", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Entity,

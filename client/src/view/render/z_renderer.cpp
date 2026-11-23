@@ -2,17 +2,10 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdint>
 #include <utility>
 
-namespace
-{
-// Color mod that leaves the texture as it is.
-constexpr uint8_t NO_TINT = 255;
-} // namespace
-
-ZRenderer::ZRenderer(SDL2pp::Renderer &sdl_renderer)
-	: renderer(sdl_renderer)
+ZRenderer::ZRenderer(Canvas &canvas)
+	: canvas(canvas)
 {
 }
 
@@ -26,19 +19,9 @@ void ZRenderer::draw(const Drawable &item, const Camera &camera)
 {
 	if (!camera.is_visible(item.dst))
 		return;
-
-	SDL_RendererFlip flip = item.flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-	SDL2pp::Texture &texture = item.sprite.texture.get();
-	// The texture is shared by every sprite of its sheet: put it back after.
-	if (item.tint.has_value()) {
-		const SDL2pp::Color &tint = item.tint.value();
-		texture.SetColorMod(tint.GetRed(), tint.GetGreen(),
-				    tint.GetBlue());
-	}
-	renderer.Copy(texture, item.sprite.src, camera.to_screen(item.dst),
-		      item.angle, SDL2pp::NullOpt, flip);
-	if (item.tint.has_value())
-		texture.SetColorMod(NO_TINT, NO_TINT, NO_TINT);
+	Drawable on_screen = item;
+	on_screen.dst = camera.to_screen(item.dst);
+	canvas.draw(on_screen);
 }
 
 std::size_t ZRenderer::draw_moving_behind(const std::vector<Drawable> &moving,

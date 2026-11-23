@@ -7,8 +7,7 @@ int main(int argc, char *argv[])
 {
 	try {
 		QApplication app(argc, argv);
-		std::string name = argv[1];
-		EditorWindow window(name);
+		EditorWindow window;
 		window.show();
 		return app.exec();
 	} catch (std::exception &e) {

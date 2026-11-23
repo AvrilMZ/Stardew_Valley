@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "common/trap_type.h"
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
@@ -18,7 +19,7 @@
 
 namespace application::dungeon
 {
-enum class TrapType { FloorSpikes, WallFlamethrower };
+using ::TrapType;
 
 struct TrapDamageEvent {
 	core::TrapId trap_id{};
@@ -68,13 +69,13 @@ class TrapService final {
 	core::TrapId next_id_{ 1 };
 
 	void advance_trap_timeline(Trap &trap, double remaining,
-				 std::vector<TrapDamageEvent> &events);
+				   std::vector<TrapDamageEvent> &events);
 
 	void on_trap_activated(const Trap &trap,
-			     std::vector<TrapDamageEvent> &events);
+			       std::vector<TrapDamageEvent> &events);
 
 	void apply_trap_damage(const Trap &trap, domain::player::Player &player,
-			     std::vector<TrapDamageEvent> &events) const;
+			       std::vector<TrapDamageEvent> &events) const;
 
 	void spawn_in_map(const domain::world::Map &map);
 

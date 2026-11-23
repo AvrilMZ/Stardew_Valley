@@ -5,6 +5,7 @@
 #include "combat_service.h"
 
 #include <algorithm>
+#include <string>
 #include <string_view>
 
 #include "server/application/enemy/enemy_service.h"
@@ -191,6 +192,7 @@ CombatService::update(const std::chrono::duration<double> dt)
 			.damage = enemy->get_damage(),
 			.player_died = player_died,
 		});
+		enemies_.start_attack(enemy->get_id());
 	}
 
 	return events;

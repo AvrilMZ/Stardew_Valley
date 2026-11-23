@@ -150,6 +150,8 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 	for (auto &[id, enemy] : enemies_) {
 		enemy.set_hurt_remaining(
 			std::max(0.0, enemy.get_hurt_remaining() - seconds));
+		enemy.set_attack_remaining(
+			std::max(0.0, enemy.get_attack_remaining() - seconds));
 		if (!enemy.is_alive()) {
 			// Descarto el avance pendiente para que no se mueva de
 			// golpe al revivir.
@@ -268,6 +270,15 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 	}
 
 	return result;
+}
+
+void EnemyService::start_attack(const core::EnemyId id)
+{
+	const auto found = enemies_.find(id);
+	if (found == enemies_.end()) {
+		return;
+	}
+	found->second.start_attack();
 }
 
 void EnemyService::notify_player_gravely_wounded(const core::PlayerId player_id)

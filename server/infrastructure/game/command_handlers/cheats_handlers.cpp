@@ -111,11 +111,10 @@ void CheatsHandlers::handle_complete_all_bundles(
 	command.execute();
 }
 
-void CheatsHandlers::register_handlers(CommandHandler &handler,
-				       PlayerManager &players, DayService &day,
-				       World &world,
-				       CommunityCenterService &community,
-				       application::animal::AnimalService &animals)
+void CheatsHandlers::register_handlers(
+	CommandHandler &handler, PlayerManager &players, DayService &day,
+	World &world, CommunityCenterService &community,
+	application::animal::AnimalService &animals)
 {
 	(void)animals;
 	handler.register_handler(
@@ -154,11 +153,11 @@ void CheatsHandlers::register_handlers(CommandHandler &handler,
 			handle_care_all_crops(request, world);
 		});
 
-	//handler.register_handler(
-	//	Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_ANIMALS,
-	//	[&world](const application::ClientRequest &request) {
-	//		handle_care_all_animals(request, world);
-	//	});
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_ANIMALS,
+		[&animals](const application::ClientRequest &request) {
+			handle_care_all_animals(request, animals);
+		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_COMPLETE_BUNDLE,

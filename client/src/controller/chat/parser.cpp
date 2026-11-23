@@ -55,6 +55,7 @@ inline const std::string CHEAT_COMPLETE_BUNDLE = "/bundle";
 inline const std::string CHEAT_COMPLETE_ALL_BUNDLES = "/bundles";
 inline const std::string CHEAT_NEXT_DUNGEON_LEVEL = "/dungeon";
 inline const std::string CHEAT_CARE_ALL_CROPS = "/crops";
+inline const std::string CHEAT_CARE_ALL_ANIMALS = "/animals";
 inline const std::string CHEAT_ADVANCE_DAY = "/day";
 
 inline constexpr std::size_t CATALOG_ARITY = 1;
@@ -144,6 +145,11 @@ Parser::Parser()
 			    return std::make_shared<Cheat>(
 				    Opcode::CHEAT_CARE_ALL_CROPS);
 		    } },
+		  { ChatCommands::CHEAT_CARE_ALL_ANIMALS,
+		    [](const std::vector<std::string> &) {
+			    return std::make_shared<Cheat>(
+				    Opcode::CHEAT_CARE_ALL_ANIMALS);
+		    } },
 		  { ChatCommands::CHEAT_ADVANCE_DAY,
 		    [](const std::vector<std::string> &) {
 			    return std::make_shared<Cheat>(
@@ -173,6 +179,8 @@ Parser::Parser()
 		  { ChatCommands::CHEAT_NEXT_DUNGEON_LEVEL,
 		    ChatCommands::CHEAT_ARITY },
 		  { ChatCommands::CHEAT_CARE_ALL_CROPS,
+		    ChatCommands::CHEAT_ARITY },
+		  { ChatCommands::CHEAT_CARE_ALL_ANIMALS,
 		    ChatCommands::CHEAT_ARITY },
 		  { ChatCommands::CHEAT_ADVANCE_DAY,
 		    ChatCommands::CHEAT_ARITY },

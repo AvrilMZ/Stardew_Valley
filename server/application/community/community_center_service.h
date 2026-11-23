@@ -259,7 +259,7 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	animal::AnimalService *animals_{ nullptr };
 	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
-	domain::config::PriceTable animal_prices_;
+	domain::config::GameConfig::PriceTable animal_prices_;
 	std::function<void()> completion_handler_;
 	CommunityCenterStatusFormatter status_formatter_;
 

@@ -336,7 +336,7 @@ std::vector<WateringNotice> FarmService::advance_day() const
 void FarmService::apply_pricing(
 	domain::farming::HarvestResult &result) const noexcept
 {
-	const domain::config::PriceTable::const_iterator price =
+	const domain::config::GameConfig::PriceTable::const_iterator price =
 		crop_prices_.find(result.product_id.value());
 	if (price == crop_prices_.end()) {
 		return;

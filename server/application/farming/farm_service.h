@@ -178,7 +178,7 @@ class FarmService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	const CropRegistry *crops_{ nullptr };
-	domain::config::PriceTable crop_prices_;
+	domain::config::GameConfig::PriceTable crop_prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
 	int action_energy_cost_{ 5 };
 	double interaction_radius_{ 2.5 };

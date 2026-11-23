@@ -44,8 +44,7 @@ MarketService::MarketService(player::PlayerManager &players,
 	interaction_radius_ = config->player.interaction_radius;
 }
 
-void MarketService::set_animal_service(
-	animal::AnimalService *animals) noexcept
+void MarketService::set_animal_service(animal::AnimalService *animals) noexcept
 {
 	animals_ = animals;
 }
@@ -244,8 +243,7 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 			return { TradeStatus::ERROR };
 		}
 
-		const std::uint16_t capacity =
-			animals_->capacity(animal_id);
+		const std::uint16_t capacity = animals_->capacity(animal_id);
 		const std::uint16_t current =
 			animals_->count(player_id, animal_id);
 		if (current >= capacity ||
@@ -336,10 +334,9 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 			static_cast<std::int64_t>(unit_price) * quantity;
 		constexpr std::int64_t MAX_GOLD =
 			std::numeric_limits<std::int32_t>::max();
-		const std::int64_t new_gold =
-			std::min(static_cast<std::int64_t>(player->get_gold()) +
-					 total,
-				 MAX_GOLD);
+		const std::int64_t new_gold = std::min(
+			static_cast<std::int64_t>(player->get_gold()) + total,
+			MAX_GOLD);
 		player->set_gold(static_cast<std::int32_t>(new_gold));
 		return TradeResult{ TradeStatus::OK, quantity,
 				    static_cast<std::int32_t>(total) };
@@ -429,7 +426,7 @@ MarketService::talking_to(const core::PlayerId player_id) const
 	}
 }
 
-const domain::config::PriceTable *
+const domain::config::GameConfig::PriceTable *
 MarketService::price_table_for(const domain::item::Item &item) const noexcept
 {
 	switch (item.category) {
@@ -456,7 +453,8 @@ MarketService::price_table_for(const domain::item::Item &item) const noexcept
 std::optional<domain::config::ProductPrice>
 MarketService::price_for(const domain::item::Item &item) const
 {
-	const domain::config::PriceTable *table = price_table_for(item);
+	const domain::config::GameConfig::PriceTable *table =
+		price_table_for(item);
 	if (table == nullptr) {
 		return std::nullopt;
 	}

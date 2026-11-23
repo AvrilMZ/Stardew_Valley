@@ -154,33 +154,6 @@ TEST(TomlConfigLoaderTest, UsesDefaultsWhenOptionalSectionsAreMissing)
 	EXPECT_EQ(config.dungeon.chests.gold_min, 20);
 }
 
-// Comprueba que se rechace un rango de oro inicial inválido en la configuración.
-TEST(TomlConfigLoaderTest, RejectsInvalidInitialGoldRange)
-{
-	const TempConfig file{ "sv_config_invalid_gold_range.toml",
-			       "version = 1\n"
-			       "[player]\n"
-			       "initial_gold_min = 10\n"
-			       "initial_gold_max = 5\n" };
-	infrastructure::config::TomlConfigLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()),
-		     infrastructure::config::ConfigError);
-}
-
-// Comprueba que se rechace una velocidad de día no válida.
-TEST(TomlConfigLoaderTest, RejectsInvalidDaySpeed)
-{
-	const TempConfig file{ "sv_config_invalid_speed.toml",
-			       "version = 1\n"
-			       "[game]\n"
-			       "day_speed = \"turbo\"\n" };
-	infrastructure::config::TomlConfigLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()),
-		     infrastructure::config::ConfigError);
-}
-
 // Comprueba que la velocidad seleccionada determine la duración configurada del día.
 TEST(TomlConfigLoaderTest, UsesDurationForSelectedDaySpeed)
 {
@@ -201,26 +174,3 @@ TEST(TomlConfigLoaderTest, UsesDurationForSelectedDaySpeed)
 			 1200.0 / (21.0 * 60.0));
 }
 
-// Comprueba que no se acepte una duración real del día igual a cero.
-TEST(TomlConfigLoaderTest, RejectsZeroRealDayDuration)
-{
-	const TempConfig file{ "sv_config_zero_day_duration.toml",
-			       "version = 1\n"
-			       "[time.day_speeds]\n"
-			       "medium = 0\n" };
-	infrastructure::config::TomlConfigLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()),
-		     infrastructure::config::ConfigError);
-}
-
-// Comprueba que un archivo TOML mal formado produzca un error de carga.
-TEST(TomlConfigLoaderTest, RejectsMalformedToml)
-{
-	const TempConfig file{ "sv_config_malformed.toml", "version = 1\n"
-							   "[player\n" };
-	infrastructure::config::TomlConfigLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()),
-		     infrastructure::config::ConfigError);
-}

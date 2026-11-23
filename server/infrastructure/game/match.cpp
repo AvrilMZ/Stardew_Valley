@@ -47,7 +47,7 @@ void Match::setup_world(const config::WorldEntry &world_entry)
 {
 	config::TomlWorldLoader loader;
 	// El archivo ya se leyó al arrancar el server: solo se arma el mundo
-	loader.load(world, world_entry.root, world_entry.path);
+	loader.load(world, world_entry.root);
 	loop.spawn_initial_dungeon();
 }
 

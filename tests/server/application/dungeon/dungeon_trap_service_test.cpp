@@ -44,11 +44,13 @@ GameConfig make_config()
 						   .damage = 8,
 						   .activation_ms = 100,
 						   .cooldown_ms = 50,
+						   .spawn_chance = 1.0,
 					   });
 	config.traps.emplace("flamethrower", GameConfig::TrapStats{
 						     .damage = 12,
 						     .activation_ms = 100,
 						     .cooldown_ms = 50,
+						     .spawn_chance = 1.0,
 					     });
 	return config;
 }

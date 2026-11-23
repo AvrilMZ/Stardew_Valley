@@ -259,7 +259,7 @@ class MarketService final : public community::IMarketBonusReceiver {
 	 * @param item Ítem cuya categoría determina la tabla.
 	 * @return Tabla de precios o nullptr para categorías no admitidas.
 	 */
-	[[nodiscard]] const domain::config::PriceTable *
+	[[nodiscard]] const domain::config::GameConfig::PriceTable *
 	price_table_for(const domain::item::Item &item) const noexcept;
 
 	/**

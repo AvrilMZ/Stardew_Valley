@@ -7,6 +7,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -59,7 +60,9 @@ class GameLoop : public Thread {
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 
-	core::MatchId match_id_;
+	const core::MatchId match_id_;
+	const std::string match_name_;
+	const std::string match_world_;
 	net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
@@ -224,7 +227,8 @@ class GameLoop : public Thread {
 	void send_changed_dungeon_chests();
 
     public:
-	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,
+	GameLoop(const core::MatchId &match_id, const std::string &match_name,
+		 const std::string &match_world, net::ClientsMonitor &monitor,
 		 domain::world::World &world,
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,

@@ -67,7 +67,8 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 namespace infrastructure::game
 {
 GameLoop::GameLoop(
-	const core::MatchId &match_id, net::ClientsMonitor &monitor,
+	const core::MatchId &match_id, const std::string &match_name,
+	const std::string &match_world, net::ClientsMonitor &monitor,
 	domain::world::World &world,
 	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
@@ -78,6 +79,8 @@ GameLoop::GameLoop(
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
 	const int action_energy_cost, const domain::config::GameConfig *config)
 	: match_id_(match_id)
+	, match_name_(match_name)
+	, match_world_(match_world)
 	, monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)

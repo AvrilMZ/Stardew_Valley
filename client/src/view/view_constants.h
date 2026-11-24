@@ -50,6 +50,7 @@ inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
 inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
 inline const std::string CHEST = "Misc/chest.png";
 inline const std::string CHAT = "hud/chat_box.png";
+inline const std::string EMOTES = "Misc/misc-emotes.png";
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -461,6 +462,15 @@ inline const std::map<std::string, CropFrames> FRAMES = {
 	{ "pumpkin", { { 0, 288 }, { 0, 2, 3, 5, 6 } } },
 };
 } // namespace Crops
+
+namespace Emotes
+{
+inline constexpr int CELL_PX = 16;
+// The bubble with a water drop, shown over crops that need water.
+inline constexpr int WATER_ROW = 7;
+inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 150;
+} // namespace Emotes
 } // namespace SpriteSizes
 
 namespace HudStyle

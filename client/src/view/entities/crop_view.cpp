@@ -40,7 +40,7 @@ bool CropView::is_tall_crop(const TilledTile &tile) const
 
 Drawable CropView::soil_of(const TilledTile &tile) const
 {
-	Sprite soil = catalog.soil(!tile.needs_water);
+	Sprite soil = catalog.soil(!tile.watered);
 	return Drawable(soil, soil_rect(tile, soil));
 }
 

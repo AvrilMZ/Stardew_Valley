@@ -48,8 +48,8 @@ Match::Match(const MatchInfo &info,
 void Match::setup_world(const config::WorldEntry &world_entry)
 {
 	config::TomlWorldLoader loader;
-	// El archivo ya se leyó al arrancar el server: solo se arma el mundo
-	loader.load(world, world_entry.root);
+	// Leo el TOML cuando se crea la partida elegida.
+	loader.load(world, world_entry.path);
 	loop.spawn_initial_dungeon();
 }
 

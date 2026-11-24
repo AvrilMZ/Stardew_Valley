@@ -1,7 +1,10 @@
+#include <iostream>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
+
+#include <toml++/toml.hpp>
 
 #include "matches_monitor.h"
 #include "common/match_mode.h"
@@ -31,6 +34,9 @@ MatchesMonitor::MatchesMonitor(
 		} catch (const WorldNotFound &) {
 			std::cerr << "Partida ignorada (mundo inexistente): "
 				  << saved.id.value() << std::endl;
+		} catch (const toml::parse_error &) {
+			std::cerr << "Partida ignorada (TOML inválido): "
+				  << saved.id.value() << std::endl;
 		}
 	}
 }
@@ -51,10 +57,10 @@ void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
 
 	MatchInfo info{ saved.id, saved.name, mode,
 			WorldInfo{ world.name, world.max_players } };
-	matches.try_emplace(saved.id, info, world, saved.day, config, game_data,
-			    items, crops, animals);
 
-	Match &match = matches.at(saved.id);
+  matches.try_emplace(saved.id, build_match(info, world, saved.day));
+
+	Match &match = *matches.at(saved.id);
 	for (const persistence::SavedPlayer &player : saved.players) {
 		match.restore_member(player.username,
 				     MatchMember{ player.id,
@@ -63,19 +69,13 @@ void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
 	match.start();
 }
 
-Match &MatchesMonitor::create_match(const std::string &match_name,
-				    const config::WorldEntry &world)
+std::unique_ptr<Match>
+MatchesMonitor::build_match(const MatchInfo &info,
+			    const config::WorldEntry &world,
+			    std::uint32_t initial_day)
 {
-	core::MatchId id = generate_id();
-	while (matches.contains(id)) {
-		id = generate_id();
-	}
-
-	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
-			WorldInfo{ world.name, world.max_players } };
-	matches.try_emplace(id, info, world, 1, config, game_data, items, crops,
-			    animals);
-	return matches.at(id);
+	return std::make_unique<Match>(info, world, initial_day, config,
+				       game_data, items, crops, animals);
 }
 
 Match &MatchesMonitor::find_match(core::MatchId match_id)
@@ -84,7 +84,7 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	if (it == matches.end()) {
 		throw MatchNotFound();
 	}
-	return it->second;
+	return *it->second;
 }
 
 const config::WorldEntry &
@@ -106,11 +106,47 @@ MatchHandle MatchesMonitor::create_and_join(
 {
 	// Garantizamos la existencia del mundo antes de tomar el lock
 	const config::WorldEntry &world_entry = find_world(world_name);
+
+	// Reservamos el id bajo lock, pero construimos la partida fuera:
+	// cargar el TOML y armar el mundo es lo costoso y no debe bloquear
+	// el lobby de los demás clientes.
+	core::MatchId id;
+	{
+		std::lock_guard<std::mutex> lck(mtx);
+		id = generate_id();
+		while (matches.contains(id)) {
+			id = generate_id();
+		}
+	}
+
+	std::unique_ptr<Match> new_match;
+	try {
+		new_match = build_match(
+			MatchInfo{
+				.id = id,
+				.name = match_name,
+				.mode = MatchMode::SINGLE_PLAYER,
+				.world =
+					WorldInfo{
+						.name = world_entry.name,
+						.max_players =
+							world_entry
+								.max_players } },
+			world_entry, 1);
+	} catch (const toml::parse_error &) {
+		std::cerr << "Mundo ignorado (TOML inválido): "
+			  << world_entry.path << std::endl;
+		throw WorldNotFound();
+	}
+
 	Match *match = nullptr;
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
-		match = &create_match(match_name, world_entry);
+		const auto [it, inserted] =
+			matches.try_emplace(id, std::move(new_match));
+		(void)inserted;
+		match = it->second.get();
 		player_id = match->add_member(username, character);
 	}
 	match->start();
@@ -160,13 +196,13 @@ MatchesMonitor::list_matches(const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	std::vector<MemberMatch> matches_info;
-	for (const auto &match : matches) {
-		if (!match.second.is_member(username)) {
+	for (const auto &entry : matches) {
+		const Match &match = *entry.second;
+		if (!match.is_member(username)) {
 			continue;
 		}
-		matches_info.push_back(
-			MemberMatch{ match.second.get_info(),
-				     match.second.member_character(username) });
+		matches_info.push_back(MemberMatch{
+			match.get_info(), match.member_character(username) });
 	}
 	return matches_info;
 }

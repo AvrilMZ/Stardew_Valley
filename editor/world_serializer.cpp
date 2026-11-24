@@ -6,6 +6,7 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <sstream>
 #include <utility>
 #include <QString>
 #include <vector>
@@ -651,10 +652,11 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 	world.generateHomeInteriors();
 	world.configurePortals();
 
+	toml::table worldTable;
+	worldTable.insert("name", world.getName());
+	worldTable.insert("max_players", world.getMaxPlayers());
+
 	toml::table root;
-	root.insert("world",
-		    toml::table{ { "name", world.getName() },
-				 { "max_players", world.getMaxPlayers() } });
 	root.insert("farm", mapToToml(world.getFarm(), sheet));
 	root.insert("town", mapToToml(world.getTown(), sheet));
 	toml::array interiors;
@@ -677,10 +679,21 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		throw std::runtime_error(
 			"No se pudo abrir el archivo para guardar");
 	}
-	file << toml::toml_formatter{
+	
+	std::ostringstream worldStream;
+	worldStream << toml::toml_formatter{
+		worldTable, toml::toml_formatter::default_flags &
+				    ~toml::format_flags::indentation
+	};
+
+	std::ostringstream rootStream;
+	rootStream << toml::toml_formatter{
 		root, toml::toml_formatter::default_flags &
 			      ~toml::format_flags::indentation
 	};
+
+	file << "[world]\n" << worldStream.str() << "\n\n"
+	     << rootStream.str();
 	if (!file) {
 		throw std::runtime_error("Error al escribir el archivo TOML");
 	}

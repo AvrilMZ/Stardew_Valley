@@ -35,6 +35,11 @@ class Match {
 	GameLoop loop;
 	bool started = false;
 
+	/**
+	 * @brief Lee el TOML del mundo elegido y arma el mundo de la partida.
+	 *
+	 * @throws toml::parse_error si el archivo del mundo es inválido.
+	 */
 	void setup_world(const config::WorldEntry &world_entry);
 
     public:

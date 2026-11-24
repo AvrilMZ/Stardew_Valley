@@ -1,12 +1,15 @@
 #include "add_gold.h"
 
+#include <algorithm>
+#include <cstdint>
+
 #include "server/domain/player/player.h"
 
 namespace application::command
 {
 AddGoldCommand::AddGoldCommand(const core::PlayerId id,
-			      player::PlayerManager &players,
-			      const std::int32_t amount)
+			       player::PlayerManager &players,
+			       const std::int32_t amount)
 	: id_(id)
 	, players_(players)
 	, amount_(amount)
@@ -19,6 +22,10 @@ void AddGoldCommand::execute()
 	if (player == nullptr) {
 		return;
 	}
-	player->set_gold(player->get_gold() + amount_);
+	// El oro no puede ser negativo.
+	const std::int64_t total =
+		static_cast<std::int64_t>(player->get_gold()) + amount_;
+	player->set_gold(
+		static_cast<std::int32_t>(std::max<std::int64_t>(0, total)));
 }
 } // namespace application::command

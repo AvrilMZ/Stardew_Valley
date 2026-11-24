@@ -12,11 +12,12 @@
 #include "client/src/model/chat_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
+#include "hud_element.h"
 #include "text_label.h"
 
 // Draws the last chat messages and, while the chat is open, the line being
 // written. Anchored to the bottom-left corner of the screen.
-class ChatView {
+class ChatView : public HudElement {
     private:
 	Canvas &canvas;
 	const HudCatalog &hud;
@@ -25,6 +26,8 @@ class ChatView {
 	SDL2pp::Font &font;
 	std::vector<std::unique_ptr<TextLabel> > lines;
 	TextLabel input_label;
+	std::size_t shown_rows = 0;
+	bool open = false;
 
 	SDL2pp::Rect input_rect() const;
 	SDL2pp::Rect history_rect(std::size_t count) const;
@@ -38,20 +41,22 @@ class ChatView {
 	last_rows(const std::deque<ChatMessage> &messages) const;
 	int row_y(const SDL2pp::Rect &box, std::size_t index) const;
 
-	void draw_rows(const std::vector<std::string> &rows,
-		       const SDL2pp::Rect &box);
-	void draw_history(const std::deque<ChatMessage> &messages);
-	void draw_input(const std::string &text);
+	void update_rows(const std::deque<ChatMessage> &messages);
+	void update_input(const std::string &text);
+
+	void draw_rows(const SDL2pp::Rect &box);
+	void draw_history();
+	void draw_input();
 
 	ChatView(const ChatView &) = delete;
 	ChatView &operator=(const ChatView &) = delete;
 
     public:
-	ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud,
-		 int screen_h);
+	ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud);
 
-	void set_screen_size(int screen_w, int screen_h);
-	void draw(const ChatState &chat);
+	void update(const WorldState &state,
+		    const SDL2pp::Point &screen) override;
+	void draw() override;
 
 	~ChatView() = default;
 };

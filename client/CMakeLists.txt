@@ -53,10 +53,11 @@ target_sources(sv_client
         src/view/resources.cpp
 
         src/view/HUD/chat_view.cpp
+        src/view/HUD/clock_view.cpp
         src/view/HUD/cursor_view.cpp
+        src/view/HUD/gold_view.cpp
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/nine_slice.cpp
-        src/view/HUD/status_view.cpp
         src/view/HUD/text_label.cpp
         src/view/HUD/vitals_view.cpp
         src/view/render/camera.cpp
@@ -128,10 +129,12 @@ target_sources(sv_client
         src/net/lobby_handler.h
 
         src/view/HUD/chat_view.h
+        src/view/HUD/clock_view.h
         src/view/HUD/cursor_view.h
+        src/view/HUD/gold_view.h
         src/view/HUD/hotbar_view.h
+        src/view/HUD/hud_element.h
         src/view/HUD/nine_slice.h
-        src/view/HUD/status_view.h
         src/view/HUD/text_label.h
         src/view/HUD/vitals_view.h
         src/view/render/camera.h

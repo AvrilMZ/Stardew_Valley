@@ -12,22 +12,16 @@ using Layout::Chat::MESSAGE_VISIBLE;
 using Layout::Chat::PADDING_PX;
 using Layout::Chat::WIDTH_PX;
 
-ChatView::ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud,
-		   int screen_h)
+ChatView::ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud)
 	: canvas(canvas)
 	, hud(hud)
-	, screen_height(screen_h)
+	, screen_height(0)
 	, font(font)
 	, input_label(canvas, font, HudStyle::CHAT_TEXT)
 {
 	for (std::size_t i = 0; i < ChatLimits::MAX_MESSAGES; ++i)
 		lines.push_back(std::make_unique<TextLabel>(
 			canvas, font, HudStyle::CHAT_TEXT));
-}
-
-void ChatView::set_screen_size(int, int screen_h)
-{
-	screen_height = screen_h;
 }
 
 SDL2pp::Rect ChatView::input_rect() const
@@ -113,45 +107,62 @@ int ChatView::row_y(const SDL2pp::Rect &box, std::size_t index) const
 	return box.y + PADDING_PX + static_cast<int>(index) * LINE_HEIGHT_PX;
 }
 
-void ChatView::draw_rows(const std::vector<std::string> &rows,
-			 const SDL2pp::Rect &box)
+void ChatView::update_rows(const std::deque<ChatMessage> &messages)
 {
+	std::vector<std::string> rows = last_rows(messages);
 	for (std::size_t i = 0; i < rows.size(); ++i) {
-		TextLabel &line = *lines[i];
-		line.set_text(rows[i]);
-		line.draw(box.x + PADDING_PX, row_y(box, i));
+		lines[i]->set_text(rows[i]);
+	}
+	shown_rows = rows.size();
+}
+
+void ChatView::update_input(const std::string &text)
+{
+	input_label.set_text(text.empty() ? EMPTY_INPUT : text);
+}
+
+void ChatView::draw_rows(const SDL2pp::Rect &box)
+{
+	for (std::size_t i = 0; i < shown_rows; ++i) {
+		lines[i]->draw(box.x + PADDING_PX, row_y(box, i));
 	}
 }
 
-void ChatView::draw_history(const std::deque<ChatMessage> &messages)
+void ChatView::draw_history()
 {
-	std::vector<std::string> rows = last_rows(messages);
-	SDL2pp::Rect box = history_rect(rows.size());
+	if (shown_rows == 0) {
+		return;
+	}
+	SDL2pp::Rect box = history_rect(shown_rows);
 	hud.chat_history_box().draw(canvas, box);
-	draw_rows(rows, box);
+	draw_rows(box);
 }
 
-void ChatView::draw_input(const std::string &text)
+void ChatView::draw_input()
 {
 	SDL2pp::Rect box = input_rect();
 	hud.chat_input_box().draw(canvas, box);
-
-	input_label.set_text(text.empty() ? EMPTY_INPUT : text);
 	input_label.draw(box.x + PADDING_PX, box.y + PADDING_PX);
 }
 
-void ChatView::draw(const ChatState &chat)
+// While the chat is open every message is shown, and the line being written.
+void ChatView::update(const WorldState &state, const SDL2pp::Point &screen)
 {
-	if (chat.is_open()) {
-		if (!chat.messages().empty()) {
-			draw_history(chat.messages());
-		}
-		draw_input(chat.current());
-		return;
+	const ChatState &chat = state.chat();
+	screen_height = screen.y;
+	open = chat.is_open();
+	if (open) {
+		update_rows(chat.messages());
+		update_input(chat.current());
+	} else {
+		update_rows(chat.recent_messages(MESSAGE_VISIBLE));
 	}
+}
 
-	std::deque<ChatMessage> recent = chat.recent_messages(MESSAGE_VISIBLE);
-	if (!recent.empty()) {
-		draw_history(recent);
+void ChatView::draw()
+{
+	draw_history();
+	if (open) {
+		draw_input();
 	}
 }

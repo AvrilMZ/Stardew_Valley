@@ -14,26 +14,19 @@ using Layout::Hotbar::STAR_MARGIN_PX;
 using Layout::Hotbar::STAR_PX;
 
 HotbarView::HotbarView(Canvas &canvas, SDL2pp::Font &font,
-		       const ItemCatalog &catalog, const HudCatalog &hud,
-		       int screen_w, int screen_h)
+		       const ItemCatalog &catalog, const HudCatalog &hud)
 	: canvas(canvas)
 	, catalog(catalog)
 	, hud(hud)
 	, font(font)
-	, screen_width(screen_w)
-	, screen_height(screen_h)
+	, screen_width(0)
+	, screen_height(0)
 {
 	for (std::size_t i = 0; i < INVENTORY_SLOTS; ++i)
 		quantities.push_back(std::make_unique<TextLabel>(
 			canvas, font, HudStyle::QUANTITY_TEXT,
 			TextOutline{ HudStyle::QUANTITY_OUTLINE,
 				     HudStyle::QUANTITY_OUTLINE_PX }));
-}
-
-void HotbarView::set_screen_size(int screen_w, int screen_h)
-{
-	screen_width = screen_w;
-	screen_height = screen_h;
 }
 
 void HotbarView::set_on_top(bool top)
@@ -81,6 +74,16 @@ SDL2pp::Rect HotbarView::selection_rect(const SDL2pp::Rect &cell) const
 	return SDL2pp::Rect(cell.x - divider, cell.y, cell.w + divider, cell.h);
 }
 
+// Only stacks show their quantity.
+void HotbarView::update_quantities()
+{
+	for (std::size_t i = 0; i < inventory.size(); ++i) {
+		uint16_t quantity = inventory.slot(i).quantity;
+		quantities[i]->set_text(
+			quantity > 1 ? std::to_string(quantity) : "");
+	}
+}
+
 void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)
 {
 	if (!catalog.has_icon(item_id)) {
@@ -109,14 +112,11 @@ void HotbarView::draw_quality(const InventorySlot &slot,
 void HotbarView::draw_quantity(const InventorySlot &slot, std::size_t index,
 			       const SDL2pp::Rect &cell)
 {
-	TextLabel &label = *quantities[index];
 	if (slot.quantity <= 1) {
-		label.set_text("");
 		return;
 	}
 
-	std::string text = std::to_string(slot.quantity);
-	label.set_text(text);
+	TextLabel &label = *quantities[index];
 	label.draw(cell.x + cell.w - label.width() - QUANTITY_MARGIN_PX,
 		   cell.y + cell.h - label.height() - QUANTITY_MARGIN_PX);
 }
@@ -149,9 +149,18 @@ void HotbarView::draw_slot(const InventorySlot &slot, std::size_t index,
 	}
 }
 
-void HotbarView::draw(const Inventory &inventory)
+void HotbarView::update(const WorldState &state, const SDL2pp::Point &screen)
+{
+	screen_width = screen.x;
+	screen_height = screen.y;
+	inventory = state.inventory();
+	update_quantities();
+}
+
+void HotbarView::draw()
 {
 	hud.panel().draw(canvas, bar_rect());
-	for (std::size_t i = 0; i < inventory.size(); ++i)
+	for (std::size_t i = 0; i < inventory.size(); ++i) {
 		draw_slot(inventory.slot(i), i, i == inventory.get_selected());
+	}
 }

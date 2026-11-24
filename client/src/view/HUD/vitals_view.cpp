@@ -11,19 +11,12 @@ using Layout::Vitals::BAR_GAP_PX;
 using Layout::Vitals::BAR_H;
 using Layout::Vitals::BAR_W;
 
-VitalsView::VitalsView(Canvas &canvas, const HudCatalog &hud, int screen_w,
-		       int screen_h)
+VitalsView::VitalsView(Canvas &canvas, const HudCatalog &hud)
 	: canvas(canvas)
 	, hud(hud)
-	, screen_width(screen_w)
-	, screen_height(screen_h)
+	, screen_width(0)
+	, screen_height(0)
 {
-}
-
-void VitalsView::set_screen_size(int screen_w, int screen_h)
-{
-	screen_width = screen_w;
-	screen_height = screen_h;
 }
 
 SDL2pp::Rect VitalsView::bar_rect(int index) const
@@ -74,7 +67,14 @@ void VitalsView::draw_bar(const Sprite &bar_sprite, const SDL2pp::Rect &bar,
 	}
 }
 
-void VitalsView::draw(const PlayerStats &stats)
+void VitalsView::update(const WorldState &state, const SDL2pp::Point &screen)
+{
+	screen_width = screen.x;
+	screen_height = screen.y;
+	stats = state.get_stats();
+}
+
+void VitalsView::draw()
 {
 	draw_bar(hud.health_bar(), bar_rect(0), stats.health, stats.max_health,
 		 HudStyle::HEALTH);

@@ -5,6 +5,8 @@
 #include <iostream>
 #include <vector>
 
+#include "server/infrastructure/config/toml_utils.h"
+
 namespace infrastructure::persistence
 {
 
@@ -65,6 +67,7 @@ SavedMatch MatchStorage::load_file(const std::string &path) const
 	const toml::table root = toml::parse_file(path);
 	SavedMatch saved{};
 	read_match(root, saved);
+	read_players(root, saved);
 	return saved;
 }
 
@@ -77,14 +80,6 @@ void MatchStorage::write_match(toml::table &root, const core::MatchId &match_id,
 					  { "name", match_name },
 					  { "world", world_name },
 					  { "day", day } });
-}
-
-void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const
-{
-	saved.id = core::MatchId{ root["match"]["id"].value_or(std::string{}) };
-	saved.name = root["match"]["name"].value_or(std::string{});
-	saved.world = root["match"]["world"].value_or(std::string{});
-	saved.day = root["match"]["day"].value_or(std::uint32_t{ 1 });
 }
 
 void MatchStorage::write_players(
@@ -165,6 +160,104 @@ toml::array MatchStorage::write_inventory(
 					{ "quality", slot.quality } };
 		slots.push_back(slot_table);
 	}
+	return slots;
+}
+
+void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const
+{
+	saved.id = core::MatchId{ root["match"]["id"].value_or(std::string{}) };
+	saved.name = root["match"]["name"].value_or(std::string{});
+	saved.world = root["match"]["world"].value_or(std::string{});
+	saved.day = root["match"]["day"].value_or(std::uint32_t{ 1 });
+}
+
+void MatchStorage::read_players(const toml::table &root,
+				SavedMatch &saved) const
+{
+	config::TomlUtils::for_each_table(
+		root, "players",
+		[this, &saved](const toml::table &player_table) {
+			SavedPlayer player{};
+			player.username = player_table["username"].value_or(
+				std::string{});
+			player.id = core::PlayerId{ player_table["id"].value_or(
+				std::uint16_t{ 0 }) };
+			player.character.name =
+				player_table["name"].value_or(std::string{});
+			player.character.appearance =
+				read_appearance(player_table);
+			player.gold = player_table["gold"].value_or(
+				std::int32_t{ 0 });
+			player.vitals = read_vitals(player_table);
+			player.inventory = read_inventory(player_table);
+			saved.players.push_back(player);
+		});
+}
+
+Customization::Appearance
+MatchStorage::read_appearance(const toml::table &player_table) const
+{
+	Customization::Appearance appearance{};
+	appearance.hair = static_cast<Customization::Hair>(
+		player_table["appearance"]["hair"].value_or(std::uint8_t{ 0 }));
+	appearance.shirt = static_cast<Customization::Shirt>(
+		player_table["appearance"]["shirt"].value_or(
+			std::uint8_t{ 0 }));
+	appearance.pants = static_cast<Customization::Pants>(
+		player_table["appearance"]["pants"].value_or(
+			std::uint8_t{ 0 }));
+	appearance.accessory = static_cast<Customization::Accessory>(
+		player_table["appearance"]["accessory"].value_or(
+			std::uint8_t{ 0 }));
+	appearance.hat = static_cast<Customization::Hat>(
+		player_table["appearance"]["hat"].value_or(std::uint8_t{ 0 }));
+	appearance.hair_color.r =
+		player_table["appearance"]["hair_color"]["r"].value_or(
+			std::uint8_t{ 0 });
+	appearance.hair_color.g =
+		player_table["appearance"]["hair_color"]["g"].value_or(
+			std::uint8_t{ 0 });
+	appearance.hair_color.b =
+		player_table["appearance"]["hair_color"]["b"].value_or(
+			std::uint8_t{ 0 });
+	return appearance;
+}
+
+domain::player::Vitals
+MatchStorage::read_vitals(const toml::table &player_table) const
+{
+	domain::player::Vitals vitals{};
+	vitals.health = player_table["vitals"]["health"].value_or(0);
+	vitals.max_health = player_table["vitals"]["max_health"].value_or(0);
+	vitals.energy = player_table["vitals"]["energy"].value_or(0);
+	vitals.max_energy = player_table["vitals"]["max_energy"].value_or(0);
+	return vitals;
+}
+
+std::vector<SavedSlot>
+MatchStorage::read_inventory(const toml::table &player_table) const
+{
+	std::vector<SavedSlot> slots;
+	config::TomlUtils::for_each_table(
+		player_table, "inventory",
+		[&slots](const toml::table &slot_table) {
+			SavedSlot saved_slot{};
+			saved_slot.slot = static_cast<std::size_t>(
+				slot_table["slot"].value_or(std::int64_t{ 0 }));
+			saved_slot.content.id = core::ItemId{
+				slot_table["id"].value_or(std::string{})
+			};
+			saved_slot.content.quantity =
+				slot_table["quantity"].value_or(
+					std::uint16_t{ 0 });
+			saved_slot.content.max_stack =
+				slot_table["max_stack"].value_or(
+					std::uint16_t{ 1 });
+			saved_slot.content.quality = static_cast<Quality>(
+				slot_table["quality"].value_or(
+					std::uint8_t{ 0 }));
+			slots.push_back(saved_slot);
+		});
 	return slots;
 }
 

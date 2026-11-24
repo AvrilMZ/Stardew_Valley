@@ -1,11 +1,13 @@
 #ifndef __CROP_VIEW_H__
 #define __CROP_VIEW_H__
 
+#include <cstdint>
 #include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "client/src/model/map_state.h"
+#include "client/src/view/animation/animation.h"
 #include "client/src/view/catalogs/crop_catalog.h"
 #include "client/src/view/render/drawable.h"
 
@@ -16,6 +18,7 @@ class CropView {
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
 	const CropCatalog &catalog;
+	Animation drop_anim;
 
 	SDL2pp::Rect soil_rect(const TilledTile &tile,
 			       const Sprite &soil) const;
@@ -27,6 +30,8 @@ class CropView {
 
 	Drawable soil_of(const TilledTile &tile) const;
 	Drawable crop_of(const TilledTile &tile) const;
+	// Bubble with a water drop over a crop that needs water.
+	Drawable drop_of(const TilledTile &tile) const;
 
 	CropView(const CropView &) = delete;
 	CropView &operator=(const CropView &) = delete;
@@ -34,6 +39,8 @@ class CropView {
     public:
 	explicit CropView(const CropCatalog &catalog);
 
+	// Advances the animation of the water drops.
+	void update(uint64_t it);
 	// Tilled soil and young crops: flat, drawn under everything else.
 	void collect_soil(const MapState &map,
 			  std::vector<Drawable> &out) const;

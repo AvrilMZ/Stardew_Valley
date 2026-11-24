@@ -127,6 +127,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 			const SDL2pp::Point &screen)
 {
 	player_view.update(state.players(), it);
+	crop_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
 	collect(state);

@@ -1,12 +1,15 @@
 #ifndef MATCH_STORAGE_H
 #define MATCH_STORAGE_H
 
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <toml++/toml.hpp>
+#include <unordered_map>
 #include <vector>
 
 #include "server/core/types.h"
+#include "server/domain/world/world.h"
 
 namespace infrastructure::persistence
 {
@@ -46,6 +49,22 @@ class MatchStorage {
 	void read_match(const toml::table &root, SavedMatch &saved) const;
 
 	/**
+	 * @brief Agrega a 'root' la lista [players] con los datos vinculados a
+	 * cada jugador de la partida (conectados y desconectados).
+	 * 
+	 * Por cada jugador se crea una tabla con su username, su id dentro de la
+	 * partida, y el nombre y customización completa de su personaje.
+	 * 
+	 * Se utiliza table.is_inline(true) para que todos los datos de un mismo
+	 * jugador se guarden en una misma línea del toml, para reducir el peso
+	 * del archivo.
+	 */
+	void write_players(toml::table &root,
+			   const std::unordered_map<core::PlayerId, std::string>
+				   &usernames,
+			   domain::world::World &world) const;
+
+	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida
 	 * a partir de sus secciones.
 	 *
@@ -70,8 +89,11 @@ class MatchStorage {
      * 
      * @throws SaveError si hubo un error al escribir el archivo.
      */
-	void save(const core::MatchId &match_id, const std::string &match_name,
-		  const std::string &world_name, std::uint32_t day);
+	void
+	save(const core::MatchId &match_id, const std::string &match_name,
+	     const std::string &world_name, std::uint32_t day,
+	     const std::unordered_map<core::PlayerId, std::string> &usernames,
+	     domain::world::World &world);
 
 	/**
 	 * @brief Carga todas las partidas persistidas en 'saves_dir'.

@@ -180,7 +180,7 @@ GameLoop::GameLoop(
 		// Se guarda el estado con el que arranca el día siguiente
 		try {
 			storage_.save(match_id_, match_name_, match_world_,
-				      event.new_day);
+				      event.new_day, usernames_, world_);
 		} catch (const persistence::SaveError &e) {
 			std::cerr << e.what() << std::endl;
 		}

@@ -100,12 +100,13 @@ void InteractionHandlers::try_milk(
 	const domain::world::MapPosition &player_position)
 {
 	const domain::world::Map *map = world.find_map(player_position.map_id);
-	if (map == nullptr || !map->is_farm()) {
+	domain::player::Player *player = world.find_player(player_id);
+	if (map == nullptr || !map->is_farm() || player == nullptr) {
 		return;
 	}
 
 	const application::animal::MilkResult milked =
-		animals.milk_ready(player_id);
+		animals.milk_ready(*player);
 	if (milked.pending_ready > 0) {
 		monitor.send_to(
 			player_id,

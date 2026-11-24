@@ -322,9 +322,9 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	void apply_reward(const domain::community::Reward &reward);
 
 	/**
-	 * @brief Entrega animales usando el servicio de animales.
+	 * @brief Entrega animales a la granja compartida.
 	 *
-	 * @param player Jugador que recibe los animales.
+	 * @param player Jugador que recibe el oro si hay excedente.
 	 * @param reward Recompensa con las especies y cantidades.
 	 */
 	void grant_animals_via_service(domain::player::Player &player,

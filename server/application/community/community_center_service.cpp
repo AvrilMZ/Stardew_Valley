@@ -478,7 +478,7 @@ void CommunityCenterService::grant_animals_via_service(
 				entry.quantity,
 				std::numeric_limits<std::uint16_t>::max()));
 		const animal::AnimalGrantResult granted =
-			animals_->add(player.get_id(), entry.animal_id, requested);
+			animals_->add(entry.animal_id, requested);
 		if (reward.fallback_to_gold_if_at_cap && granted.rejected > 0) {
 			grant_gold(player,
 				   granted.rejected *

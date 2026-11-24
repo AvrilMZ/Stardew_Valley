@@ -97,6 +97,9 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 		text << "You sold " << trade_result.quantity << " "
 		     << sell->get_item_id() << " for " << trade_result.total
 		     << " gold.";
+		if (trade_result.animal) {
+			text << " The animal was handed over from the farm.";
+		}
 	} else {
 		text << trade_status_text(trade_result.status);
 	}
@@ -128,6 +131,9 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 		text << "You bought " << trade_result.quantity << " "
 		     << buy->get_item_id() << " for " << trade_result.total
 		     << " gold.";
+		if (trade_result.animal) {
+			text << " The animal was deposited in the farm.";
+		}
 	} else {
 		text << trade_status_text(trade_result.status);
 	}

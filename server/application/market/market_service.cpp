@@ -230,7 +230,7 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 
 	// Los animales no van al inventario.
 	if (is_animal_item(item_id)) {
-		return buy_animal(player_id, *player, item_id, quantity, total);
+		return buy_animal(*player, item_id, quantity, total);
 	}
 	return buy_inventory_item(*player, *item, quantity, total);
 }
@@ -260,8 +260,7 @@ MarketService::compute_buy_unit_price(const domain::item::Item &item) const
 	return unit_price;
 }
 
-TradeResult MarketService::buy_animal(const core::PlayerId player_id,
-				      domain::player::Player &player,
+TradeResult MarketService::buy_animal(domain::player::Player &player,
 				      const core::ItemId &item_id,
 				      const std::uint16_t quantity,
 				      const std::int64_t total)
@@ -272,12 +271,16 @@ TradeResult MarketService::buy_animal(const core::PlayerId player_id,
 	}
 
 	const std::uint16_t capacity = animals_->capacity(animal_id);
-	const std::uint16_t current = animals_->count(player_id, animal_id);
+	const std::uint16_t current = animals_->count(animal_id);
 	if (current >= capacity ||
 	    quantity > static_cast<std::uint16_t>(capacity - current)) {
 		return { .status = TradeStatus::ANIMAL_LIMIT_REACHED };
 	}
 
+	// El animal se deposita directamente en la granja compartida.
+	if (animals_->add(animal_id, quantity).granted != quantity) {
+		return { .status = TradeStatus::ANIMAL_LIMIT_REACHED };
+	}
 	return finalize_purchase(player, quantity, total, true);
 }
 
@@ -345,8 +348,8 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 
 	// Los animales no se venden desde el inventario.
 	if (is_animal_item(item_id)) {
-		return sell_animal(player_id, *player, *vendor, item_id,
-				   quality, quantity);
+		return sell_animal(*player, *vendor, item_id, quality,
+				   quantity);
 	}
 	return sell_inventory_item(*player, *vendor, item_id, quality,
 				   quantity);
@@ -362,8 +365,7 @@ bool MarketService::is_animal_item(const core::ItemId &item_id) const
 	       item->category == domain::item::ItemCategory::Animal;
 }
 
-TradeResult MarketService::sell_animal(const core::PlayerId player_id,
-				       domain::player::Player &player,
+TradeResult MarketService::sell_animal(domain::player::Player &player,
 				       const domain::market::Vendor &vendor,
 				       const core::ItemId &item_id,
 				       const Quality quality,
@@ -379,7 +381,7 @@ TradeResult MarketService::sell_animal(const core::PlayerId player_id,
 		return { .status = TradeStatus::ERROR };
 	}
 
-	const std::uint16_t current = animals_->count(player_id, animal_id);
+	const std::uint16_t current = animals_->count(animal_id);
 	if (current < quantity) {
 		return { .status = TradeStatus::ANIMAL_NOT_FOUND };
 	}
@@ -391,8 +393,12 @@ TradeResult MarketService::sell_animal(const core::PlayerId player_id,
 	}
 
 	// Se descuenta el stock antes que el oro para no pagar si el remove falla.
-	(void)animals_->remove(player_id, animal_id, quantity);
-	return finalize_sale(player, *unit_price, quantity);
+	if (animals_->remove(animal_id, quantity) != quantity) {
+		return { .status = TradeStatus::ANIMAL_NOT_FOUND };
+	}
+	TradeResult result = finalize_sale(player, *unit_price, quantity);
+	result.animal = true;
+	return result;
 }
 
 TradeResult MarketService::sell_inventory_item(
@@ -443,7 +449,7 @@ TradeResult MarketService::sell_inventory_item(
 
 std::optional<std::int32_t>
 MarketService::compute_sell_unit_price(const domain::item::Item &item,
-				  const Quality quality) const
+				       const Quality quality) const
 {
 	// Sin precio base no hay venta posible.
 	const std::optional<domain::config::ProductPrice> price =

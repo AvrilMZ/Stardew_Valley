@@ -204,9 +204,8 @@ struct MarketFixture {
 	}
 };
 
-// Fixture con el servicio de animales conectado para cubrir la venta de
-// animales. El fixture base mantiene la compra de animales como items para
-// no alterar las pruebas de inventario.
+// Fixture con el servicio de animales conectado: las compras depositan los
+// animales en la granja compartida en vez de dar items al jugador.
 struct AnimalMarketFixture : MarketFixture {
 	AnimalRegistry animal_registry{
 		{ { .species = core::AnimalId{ COW.value() },
@@ -234,7 +233,8 @@ struct AnimalMarketFixture : MarketFixture {
 // Comprueba que Marnie venda animales y cobre el precio configurado.
 TEST(MarketServiceTest, BuysAnimalsFromMarnie)
 {
-	MarketFixture fixture;
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
 
 	const application::market::TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
@@ -242,8 +242,10 @@ TEST(MarketServiceTest, BuysAnimalsFromMarnie)
 	EXPECT_EQ(result.status, TradeStatus::OK);
 	EXPECT_EQ(result.quantity, 1);
 	EXPECT_EQ(result.total, 80);
+	EXPECT_TRUE(result.animal);
 	EXPECT_EQ(fixture.get_player().get_gold(), 920);
-	EXPECT_EQ(fixture.get_player().get_inventory().count(COW), 1);
+	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
+	EXPECT_EQ(fixture.get_player().get_inventory().count(COW), 0);
 }
 
 // Comprueba que la tienda incluya los precios de compra configurados.
@@ -264,7 +266,8 @@ TEST(MarketServiceTest, StockIncludesBuyPrices)
 // Comprueba que no se pueda comprar sin oro suficiente.
 TEST(MarketServiceTest, RejectsPurchaseWithoutEnoughGold)
 {
-	MarketFixture fixture;
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
 	fixture.get_player().set_gold(10);
 
 	const application::market::TradeResult result =
@@ -272,10 +275,10 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutEnoughGold)
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_ENOUGH_GOLD);
 	EXPECT_EQ(fixture.get_player().get_gold(), 10);
-	EXPECT_EQ(fixture.get_player().get_inventory().count(COW), 0);
+	EXPECT_EQ(fixture.animals.count(cow_id), 0U);
 }
 
-// Comprueba que no se pueda comprar si el inventario está lleno.
+// Comprueba que no se pueda comprar un ítem si el inventario está lleno.
 TEST(MarketServiceTest, RejectsPurchaseWithoutInventorySpace)
 {
 	MarketFixture fixture;
@@ -290,11 +293,11 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutInventorySpace)
 	ASSERT_TRUE(inventory.is_full());
 
 	const application::market::TradeResult result =
-		fixture.service().buy(PLAYER_ID, "marnie", COW);
+		fixture.service().buy(PLAYER_ID, "pierre", STRAWBERRY_SEED);
 
 	EXPECT_EQ(result.status, TradeStatus::INVENTORY_FULL);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
-	EXPECT_EQ(inventory.count(COW), 0);
+	EXPECT_EQ(inventory.count(STRAWBERRY_SEED), 0);
 }
 
 // Comprueba que no se pueda comprar un producto fuera del catálogo.
@@ -333,17 +336,16 @@ TEST(MarketServiceTest, SellsMineralsToClintUsingSlotQuality)
 // Comprueba que un vendedor no compre artículos ajenos a su catálogo.
 TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotBuy)
 {
-	MarketFixture fixture;
-	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(inventory.add(
-			  domain::item::ItemStack{ COW, 1, Quality::BASE }, 50),
-		  0);
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
+	ASSERT_EQ(fixture.animals.add(cow_id, 1).granted, 1U);
 
 	const application::market::TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COW, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
-	EXPECT_EQ(inventory.count(COW), 1);
+	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
+	EXPECT_EQ(fixture.get_player().get_inventory().count(COW), 0);
 }
 
 // Comprueba que un vendedor que no compra animales no pueda quitarlos de la
@@ -352,13 +354,13 @@ TEST(MarketServiceTest, RejectsSellingAnimalsToVendorsThatDoNotBuyThem)
 {
 	AnimalMarketFixture fixture;
 	const core::AnimalId cow_id{ COW.value() };
-	ASSERT_EQ(fixture.animals.add(PLAYER_ID, cow_id, 1).granted, 1U);
+	ASSERT_EQ(fixture.animals.add(cow_id, 1).granted, 1U);
 
 	const application::market::TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COW, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
-	EXPECT_EQ(fixture.animals.count(PLAYER_ID, cow_id), 1U);
+	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
 }
 
@@ -367,14 +369,15 @@ TEST(MarketServiceTest, SellsAnimalsBackToMarnie)
 {
 	AnimalMarketFixture fixture;
 	const core::AnimalId chicken_id{ CHICKEN.value() };
-	ASSERT_EQ(fixture.animals.add(PLAYER_ID, chicken_id, 2).granted, 2U);
+	ASSERT_EQ(fixture.animals.add(chicken_id, 2).granted, 2U);
 
 	const application::market::TradeResult result = fixture.service().sell(
 		PLAYER_ID, "marnie", CHICKEN, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::OK);
 	EXPECT_EQ(result.total, 10);
-	EXPECT_EQ(fixture.animals.count(PLAYER_ID, chicken_id), 1U);
+	EXPECT_TRUE(result.animal);
+	EXPECT_EQ(fixture.animals.count(chicken_id), 1U);
 	EXPECT_EQ(fixture.get_player().get_gold(), 1010);
 }
 
@@ -484,7 +487,8 @@ TEST(MarketServiceTest, RejectsItemsOutsideTheDailyRotation)
 // Comprueba que el jugador deba estar cerca del NPC para comerciar.
 TEST(MarketServiceTest, RequiresProximityToVendorNpc)
 {
-	MarketFixture fixture;
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
 	auto &player = fixture.get_player();
 	player.set_position(domain::world::MapPosition{ TOWN_ID, { 0, 0 } });
 
@@ -492,12 +496,14 @@ TEST(MarketServiceTest, RequiresProximityToVendorNpc)
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(far.status, TradeStatus::TOO_FAR);
 	EXPECT_EQ(player.get_gold(), 1000);
+	EXPECT_EQ(fixture.animals.count(cow_id), 0U);
 
 	player.set_position(domain::world::MapPosition{ TOWN_ID, { 5, 5 } });
 	const application::market::TradeResult near =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(near.status, TradeStatus::OK);
 	EXPECT_EQ(player.get_gold(), 920);
+	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
 }
 
 // Comprueba que no se pueda comerciar si el mapa no tiene el NPC del vendedor.
@@ -574,7 +580,8 @@ TEST(MarketServiceTest, RejectsZeroQuantity)
 // afecte compras y ventas, y expire al terminar ese día.
 TEST(MarketServiceTest, AppliesNextDayMarketBonus)
 {
-	MarketFixture fixture;
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
 	fixture.service().apply_next_day_bonus(0.5, 2.0);
 
 	EXPECT_DOUBLE_EQ(fixture.service().current_buy_discount(), 0.0);
@@ -593,6 +600,7 @@ TEST(MarketServiceTest, AppliesNextDayMarketBonus)
 	EXPECT_EQ(purchase.status, TradeStatus::OK);
 	EXPECT_EQ(purchase.total, 40);
 	EXPECT_EQ(fixture.get_player().get_gold(), 960);
+	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
 
 	auto &inventory = fixture.get_player().get_inventory();
 	ASSERT_EQ(inventory.add(domain::item::ItemStack{ STRAWBERRY, 1,

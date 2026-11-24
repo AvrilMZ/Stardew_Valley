@@ -26,10 +26,9 @@ class AnimalMovementService final {
 	 * @param world Mundo que contiene el mapa de granja.
 	 * @param dt Tiempo transcurrido desde la actualización anterior.
 	 */
-	void
-	update(std::unordered_map<core::PlayerId,
-				  std::vector<domain::animal::Animal> > &animals,
-	       domain::world::World &world, std::chrono::duration<double> dt);
+	void update(std::vector<domain::animal::Animal> &animals,
+		    domain::world::World &world,
+		    std::chrono::duration<double> dt);
 
     private:
 	std::mt19937 &rng_;

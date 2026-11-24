@@ -324,17 +324,15 @@ class MarketService final : public community::IMarketBonusReceiver {
 	compute_buy_unit_price(const domain::item::Item &item) const;
 
 	/**
-	 * @brief Compra animales, validando cupo y acreditándolos en `animals_`.
+	 * @brief Compra animales y los deposita en la granja compartida.
 	 *
-	 * @param player_id Jugador que compra.
 	 * @param player Referencia al jugador.
 	 * @param item_id Item de categoría Animal; debe existir en `items_`.
 	 * @param quantity Unidades a comprar.
 	 * @param total Costo total ya calculado (unit_price * quantity).
 	 * @return TradeResult con OK y oro descontado, o el motivo de rechazo.
 	 */
-	TradeResult buy_animal(core::PlayerId player_id,
-			       domain::player::Player &player,
+	TradeResult buy_animal(domain::player::Player &player,
 			       const core::ItemId &item_id,
 			       std::uint16_t quantity, std::int64_t total);
 
@@ -375,18 +373,16 @@ class MarketService final : public community::IMarketBonusReceiver {
 	bool is_animal_item(const core::ItemId &item_id) const;
 
 	/**
-	 * @brief Vende animales propiedad del jugador, descontándolos de `animals_`.
+	 * @brief Vende animales desde la granja compartida.
 	 *
-	 * @param player_id Jugador que vende.
 	 * @param player Referencia al jugador (ya validado como existente).
 	 * @param vendor Vendedor (ya validado como existente y cercano).
 	 * @param item_id Item de categoría Animal; debe existir en `items_`.
 	 * @param quality Calidad aplicada al precio.
-	 * @param quantity Unidades a vender; el jugador debe tener al menos esa cantidad.
+	 * @param quantity Unidades a vender; la granja debe tener esa cantidad.
 	 * @return TradeResult con OK y oro acreditado, o el motivo de rechazo.
 	 */
-	TradeResult sell_animal(core::PlayerId player_id,
-				domain::player::Player &player,
+	TradeResult sell_animal(domain::player::Player &player,
 				const domain::market::Vendor &vendor,
 				const core::ItemId &item_id, Quality quality,
 				std::uint16_t quantity);

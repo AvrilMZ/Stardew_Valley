@@ -166,8 +166,7 @@ GameLoop::GameLoop(
 			     << notice.pending_count
 			     << " product(s) ready to collect.";
 
-			this->monitor.send_to(
-				notice.player_id,
+			this->monitor.broadcast(
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Farm", text.str()));

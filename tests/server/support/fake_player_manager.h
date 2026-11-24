@@ -12,8 +12,9 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
-#include "../../../server/domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
+#include "tests/server/support/test_character.h"
 
 namespace tests
 {
@@ -57,6 +58,13 @@ class FakePlayerManager {
 				    const Customization::Character &character)
 	{
 		return manager_->add(id, character);
+	}
+
+	/** Agrega un jugador a partir de su nombre, sin exponer Customization. */
+	domain::player::Player &add(const core::PlayerId id,
+				    const std::string &name)
+	{
+		return add(id, tests::make_character(name));
 	}
 
 	void remove(const core::PlayerId id)

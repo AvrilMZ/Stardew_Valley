@@ -7,6 +7,9 @@
 
 namespace application::enemy
 {
+/**
+ * @brief Busca al jugador más cercano a una posición del mundo.
+ */
 class NearestPlayerService final {
     public:
 	explicit NearestPlayerService(player::PlayerManager &players) noexcept;

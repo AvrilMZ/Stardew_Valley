@@ -31,7 +31,7 @@ class DungeonChestService final {
 	DungeonChestService(player::PlayerManager &players,
 			    domain::world::World &world,
 			    enemy::EnemyService &enemies,
-			    const domain::config::GameConfig *config = nullptr);
+			    const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Elimina los cofres actuales y genera los del nuevo día.
@@ -59,9 +59,17 @@ class DungeonChestService final {
 	[[nodiscard]] domain::decoration::DungeonChestOpenResult
 	open(core::PlayerId player_id, core::PlaceableId chest_id);
 
+	/** @brief Obtiene todos los cofres generados. */
 	[[nodiscard]] const std::vector<domain::decoration::DungeonChest> &
 	chests() const noexcept;
 
+	/**
+	 * @brief Busca el cofre situado en una coordenada.
+	 *
+	 * @param map_id Identificador del mapa.
+	 * @param coordinate Coordenada a inspeccionar.
+	 * @return Cofre encontrado o nullptr.
+	 */
 	[[nodiscard]] const domain::decoration::DungeonChest *
 	find_at(core::MapId map_id,
 		const math::Coordinate &coordinate) const noexcept;
@@ -102,12 +110,60 @@ class DungeonChestService final {
 	std::uint32_t next_chest_id_{ 1 };
 	mutable std::mt19937 rng_;
 
+	/**
+	 * @brief Busca un cofre por su identificador de lugar.
+	 *
+	 * @param chest_id Identificador del cofre.
+	 * @return Cofre encontrado o nullptr.
+	 */
 	[[nodiscard]] domain::decoration::DungeonChest *
 	find_chest(core::PlaceableId chest_id) noexcept;
 
+	/**
+	 * @brief Comprueba si un jugador o enemigo ocupa la coordenada.
+	 *
+	 * @param map Mapa al que pertenece la coordenada.
+	 * @param coordinate Coordenada a comprobar.
+	 * @return true si la casilla está ocupada.
+	 */
 	[[nodiscard]] bool
 	is_occupied(const domain::world::Map &map,
 		    const math::Coordinate &coordinate) const;
+
+	/**
+	 * @brief Genera los cofres fijos declarados en el mapa.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return true si el mapa tenía cofres fijos.
+	 */
+	bool spawn_fixed_chests(const domain::world::Map &map);
+
+	/**
+	 * @brief Lista los tiles libres donde puede aparecer un cofre.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return Coordenadas disponibles.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate>
+	free_tiles(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Genera cofres aleatorios sobre los tiles indicados.
+	 *
+	 * @param map Mapa donde aparecen.
+	 * @param candidates Tiles disponibles ya mezclados.
+	 */
+	void spawn_random_chests(const domain::world::Map &map,
+				 std::vector<math::Coordinate> &candidates);
+
+	/**
+	 * @brief Añade un cofre con oro aleatorio en una coordenada.
+	 *
+	 * @param map Mapa donde se coloca.
+	 * @param coordinate Coordenada del cofre.
+	 */
+	void add_chest(const domain::world::Map &map,
+		       const math::Coordinate &coordinate);
 };
 } // namespace application::dungeon
 

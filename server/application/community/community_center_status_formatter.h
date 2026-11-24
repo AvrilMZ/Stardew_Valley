@@ -1,6 +1,7 @@
 #ifndef STARDEW_VALLEY_COMMUNITY_CENTER_STATUS_FORMATTER_H
 #define STARDEW_VALLEY_COMMUNITY_CENTER_STATUS_FORMATTER_H
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,25 @@ class CommunityCenterStatusFormatter final {
 	 */
 	[[nodiscard]] std::string
 	condition_name(domain::community::KillCondition condition) const;
+
+	/**
+	 * @brief Escribe el encabezado y los requisitos de un set.
+	 *
+	 * @param text Flujo de salida.
+	 * @param status Estado del set.
+	 */
+	void append_set(std::ostream &text,
+			const domain::community::SetStatus &status) const;
+
+	/**
+	 * @brief Escribe una línea de requisito con su progreso.
+	 *
+	 * @param text Flujo de salida.
+	 * @param requirement Estado del requisito.
+	 */
+	void append_requirement(
+		std::ostream &text,
+		const domain::community::RequirementStatus &requirement) const;
 };
 } // namespace application::community
 

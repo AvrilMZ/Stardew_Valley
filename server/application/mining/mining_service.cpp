@@ -11,6 +11,7 @@
 
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
+#include "server/domain/world/interaction_target.h"
 
 namespace application::mining
 {
@@ -21,17 +22,14 @@ constexpr double DIST_MINERAL_PLAYER =
 MiningService::MiningService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world,
-			     const domain::config::GameConfig *config)
+			     const domain::config::GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
-	, mining_(config->mining)
-	, action_energy_cost_(config->player.action_energy_cost)
+	, mining_(config.mining)
+	, action_energy_cost_(config.player.action_energy_cost)
 	, rng_(std::random_device{}())
 {
-	if (mining_.minerals.empty()) {
-		mining_ = domain::config::GameConfig::Mining{};
-	}
 }
 
 MiningResult
@@ -54,17 +52,19 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 		return result;
 	}
 
-	// Valido inventario antes de romper el mineral
+	// Valido inventario y energía antes de tocar el mineral: hit_mineral
+	// reduce los golpes (o elimina el nodo) y no debe ejecutarse si la
+	// acción va a fallar.
 	if (mining_target->will_deplete &&
 	    !can_receive_mineral(*player, mining_target->mineral_id)) {
 		return result;
 	}
 
-	if (!mining_target->map.hit_mineral(mining_target->coordinate)) {
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 
-	if (!player->perform_action(action_energy_cost_)) {
+	if (!mining_target->map.hit_mineral(mining_target->coordinate)) {
 		return result;
 	}
 
@@ -211,18 +211,8 @@ std::optional<domain::world::MapPosition>
 MiningService::resolve_target(const domain::player::Player &player,
 			      const math::Coordinate &clicked) const
 {
-	const domain::world::MapPosition &position = player.get_position();
-	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr || !map->in_bounds(clicked)) {
-		return std::nullopt;
-	}
-
-	if (position.coordinate.distance_to(clicked) > mining_.action_radius) {
-		return std::nullopt;
-	}
-
-	return domain::world::MapPosition{ .map_id = position.map_id,
-					   .coordinate = clicked };
+	return domain::world::InteractionTargetResolver::resolve(
+		player, world_, clicked, mining_.action_radius);
 }
 
 std::vector<MiningService::MineralOption>
@@ -259,7 +249,21 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 		return;
 	}
 
-	// Verifico que los minerales no aparezcan sobre los jugadores
+	std::vector<math::Coordinate> candidates = spawn_candidates(map);
+	if (candidates.empty()) {
+		return;
+	}
+
+	// Para que no sigan el mismo orden siempre y que sea mas aleatorio
+	std::shuffle(candidates.begin(), candidates.end(), rng_);
+
+	place_minerals(map, candidates, options,
+		       nodes_to_spawn(candidates.size()));
+}
+
+std::vector<math::Coordinate>
+MiningService::spawn_candidates(const domain::world::Map &map) const
+{
 	std::vector<math::Coordinate> occupied;
 	for (const domain::player::Player *player : players_.all()) {
 		if (player != nullptr &&
@@ -268,12 +272,12 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 		}
 	}
 
-	// Uso las tiles que sean de mineral_zone
 	std::vector<math::Coordinate> candidates;
 	for (int y = 0; y < map.get_height(); ++y) {
 		for (int x = 0; x < map.get_width(); ++x) {
 			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile = map.tile_at(coordinate);
+			const domain::world::Tile *tile =
+				map.tile_at(coordinate);
 			if (tile == nullptr || !tile->properties.mineral_zone ||
 			    !map.can_place_mineral(coordinate)) {
 				continue;
@@ -294,28 +298,28 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 			}
 		}
 	}
-	if (candidates.empty()) {
-		return;
-	}
+	return candidates;
+}
 
-	// Para que no sigan el mismo orden siempre y que sea mas aleatorio
-	std::shuffle(candidates.begin(), candidates.end(), rng_);
-
-	const std::size_t max_nodes =
-		static_cast<std::size_t>(mining_.max_nodes_per_zone);
-
-	// Calcula la cantidad de nodos en función de las posiciones disponibles
-	// y la densidad configurada.
-	std::size_t count = static_cast<std::size_t>(
-		std::lround(static_cast<double>(candidates.size()) *
-			    mining_.spawn_density));
+std::size_t
+MiningService::nodes_to_spawn(const std::size_t candidate_count) const noexcept
+{
+	std::size_t count = static_cast<std::size_t>(std::lround(
+		static_cast<double>(candidate_count) * mining_.spawn_density));
 	if (count == 0) {
 		count = 1;
 	}
-	count = std::min(count, max_nodes);
-	count = std::min(count, candidates.size());
+	count = std::min(count,
+			 static_cast<std::size_t>(mining_.max_nodes_per_zone));
+	return std::min(count, candidate_count);
+}
 
-	// Probabilidad relativa de aparición de cada mineral.
+void MiningService::place_minerals(
+	domain::world::Map &map,
+	const std::vector<math::Coordinate> &candidates,
+	const std::vector<MineralOption> &options,
+	const std::size_t count) const
+{
 	std::vector<double> weights;
 	weights.reserve(options.size());
 	for (const MineralOption &option : options) {

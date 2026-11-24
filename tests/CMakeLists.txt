@@ -47,6 +47,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_manager.cpp
 		${CMAKE_SOURCE_DIR}/server/application/time/time_service.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/capabilities/health.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp
@@ -62,6 +63,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/interaction_target.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world_spawn_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/world_movement_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp

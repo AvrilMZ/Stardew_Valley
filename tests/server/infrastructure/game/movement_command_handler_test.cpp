@@ -20,7 +20,7 @@ TEST(CommandHandlerMovementTest, StartsAndStopsMovement)
 {
 	tests::FakePlayerManager players;
 	const core::PlayerId player_id{ 7 };
-	auto &player = players.add(player_id, tests::make_character("Player"));
+	auto &player = players.add(player_id, "Player");
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::MovementHandlers::register_handlers(handler,
 								  players);

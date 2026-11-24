@@ -34,11 +34,6 @@ void InteractionHandlers::handle_interact(
 
 	const math::Coordinate &clicked = interact->get_coordinate();
 
-	if (services.config != nullptr) {
-		interaction_radius_ =
-			services.config->player.interaction_radius;
-	}
-
 	if (services.inventory != nullptr &&
 	    try_gift(request.player_id, services.world, services.inventory,
 		     services.monitor, player->get_position(), clicked)) {
@@ -105,19 +100,20 @@ void InteractionHandlers::try_milk(
 	const domain::world::MapPosition &player_position)
 {
 	const domain::world::Map *map = world.find_map(player_position.map_id);
-	if (map == nullptr || !map->is_farm()) {
+	domain::player::Player *player = world.find_player(player_id);
+	if (map == nullptr || !map->is_farm() || player == nullptr) {
 		return;
 	}
 
 	const application::animal::MilkResult milked =
-		animals.milk_ready(player_id);
+		animals.milk_ready(*player);
 	if (milked.pending_ready > 0) {
 		monitor.send_to(
 			player_id,
 			std::make_shared<Protocol::Server::Message::ChatUpdate>(
 				"Farm",
 				"Your inventory is full. Make room to collect the "
-				"milk."));
+				"animal products."));
 	}
 }
 
@@ -308,7 +304,8 @@ bool InteractionHandlers::try_gift(
 		monitor.send_to(
 			target->get_id(),
 			std::make_shared<Protocol::Server::Message::GiftOffer>(
-				offer_id.value(), std::string(giver->get_name()),
+				offer_id.value(),
+				std::string(giver->get_name()),
 				selected->id.value()));
 
 		return true;
@@ -322,8 +319,8 @@ void InteractionHandlers::handle_gift_response(
 	application::inventory::InventoryService *inventory,
 	net::ClientsMonitor &monitor, domain::world::World &world)
 {
-	const auto offer_opt =
-		gift_service_.take_offer(core::GiftId{ response.get_offer_id() });
+	const auto offer_opt = gift_service_.take_offer(
+		core::GiftId{ response.get_offer_id() });
 	if (!offer_opt.has_value()) {
 		return;
 	}
@@ -406,6 +403,8 @@ void InteractionHandlers::cancel_offers_by(core::PlayerId player_id,
 void InteractionHandlers::register_handlers(CommandHandler &handler,
 					    const InteractionServices &services)
 {
+	interaction_radius_ = services.config.player.interaction_radius;
+
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
 		[this, services](const application::ClientRequest &request) {

@@ -45,6 +45,7 @@ target_sources(sv_server
         application/player/player_initializer.cpp
         application/player/player_manager.cpp
         application/time/time_service.cpp
+        domain/capabilities/health.cpp
         domain/decoration/bed.cpp
         domain/decoration/chest.cpp
         domain/decoration/placeable.cpp
@@ -60,6 +61,7 @@ target_sources(sv_server
         domain/player/player.cpp
         domain/time/game_clock.cpp
         domain/world/map/map.cpp
+        domain/world/interaction_target.cpp
         domain/world/world_spawn_service.cpp
         domain/world/movement/world_movement_service.cpp
         domain/world/movement/movable_entity.cpp
@@ -139,7 +141,12 @@ target_sources(sv_server
         application/time/time_events.h
         core/strong_id.h
         core/types.h
+        domain/capabilities/health.h
         domain/capabilities/i_container.h
+        domain/capabilities/i_damageable.h
+        domain/capabilities/i_locatable.h
+        domain/capabilities/i_nameable.h
+        domain/capabilities/i_sleepable.h
         domain/inventory/inventory.h
         domain/inventory/inventory_slot.h
         domain/item/item.h
@@ -166,6 +173,7 @@ target_sources(sv_server
         domain/world/map/map.h
         domain/world/map/map_element.h
         domain/world/map_position.h
+        domain/world/interaction_target.h
         domain/world/map/spawn_zone.h
         domain/world/map/tile.h
         domain/world/world.h

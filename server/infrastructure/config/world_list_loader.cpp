@@ -10,13 +10,11 @@
 
 #include <toml++/toml.hpp>
 
-#include "server/infrastructure/config/world_loader.h"
-
 namespace infrastructure::config
 {
-
-std::vector<WorldEntry> WorldListLoader::load(const std::string &maps_dir,
-					      uint32_t max_players_limit) const
+std::vector<WorldEntry>
+WorldListLoader::load(const std::string &maps_dir,
+		      const uint32_t max_players_limit) const
 {
 	std::vector<WorldEntry> worlds;
 	for (const auto &file : std::filesystem::directory_iterator(maps_dir)) {
@@ -49,8 +47,10 @@ std::vector<WorldEntry> WorldListLoader::load(const std::string &maps_dir,
 		if (limit > max_players_limit) {
 			limit = max_players_limit;
 		}
-		worlds.push_back(WorldEntry{ name.value(), limit, path,
-					     std::move(root) });
+		worlds.push_back(WorldEntry{ .name = name.value(),
+					     .max_players = limit,
+					     .path = path,
+					     .root = std::move(root) });
 	}
 	if (worlds.empty()) {
 		throw WorldLoadError("No hay mapas válidos en " + maps_dir);

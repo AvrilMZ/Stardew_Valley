@@ -5,8 +5,11 @@
 #include "enemy.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
+namespace domain::enemy
+{
 // Duración de la animación de daño en el cliente: la más larga tiene
 // 5 frames (esqueleto y vampiro) a 133 ms cada uno (STEP_MS de la vista).
 constexpr double HURT_ANIMATION_SECONDS = 0.67;
@@ -14,72 +17,33 @@ constexpr double HURT_ANIMATION_SECONDS = 0.67;
 // que attack_cooldown_seconds (1,2 s)
 constexpr double ATTACK_ANIMATION_SECONDS = 0.67;
 
-namespace domain::enemy
+Enemy::Enemy(const core::EnemyId id, const EnemyKind kind,
+	     const world::MapPosition position, const EnemyStats stats) noexcept
+	: MovableEntity(position)
+	, id_(id)
+	, kind_(kind)
+	, health_(stats.health, stats.health)
+	, damage_(stats.damage)
+	, speed_multiplier_(std::max(0.0, stats.speed_multiplier))
+	, flame_(stats.flame)
 {
-void Enemy::take_damage(const int amount)
-{
-	(void)apply_damage(amount);
 }
 
-int Enemy::get_health() const noexcept
+std::int32_t Enemy::take_damage(const std::int32_t amount) noexcept
 {
-	return health_;
-}
-
-std::string_view Enemy::enemy_kind_id(const EnemyKind kind) noexcept
-{
-	switch (kind) {
-	case EnemyKind::Skeleton:
-		return "skeleton";
-	case EnemyKind::Orc:
-		return "orc";
-	case EnemyKind::VampireFemale:
-		return "vampire_female";
-	case EnemyKind::VampireMale:
-		return "vampire_male";
-	case EnemyKind::Skull:
-		return "skull";
-	}
-	return "skeleton";
-}
-
-bool Enemy::is_vampire() const noexcept
-{
-	return kind_ == EnemyKind::VampireFemale ||
-	       kind_ == EnemyKind::VampireMale;
-}
-
-bool Enemy::can_be_killed() const noexcept
-{
-	return kind_ != EnemyKind::Skull;
-}
-
-bool Enemy::apply_damage(const std::int32_t amount) noexcept
-{
-	if (!alive_ || amount <= 0 || !can_be_killed()) {
-		return false;
+	if (!alive_) {
+		return 0;
 	}
 
-	health_ = std::max<std::int32_t>(0, health_ - amount);
-	if (health_ == 0) {
+	const std::int32_t applied = health_.take_damage(amount);
+	if (applied == 0) {
+		return 0;
+	}
+	if (health_.is_empty()) {
 		alive_ = false;
 	}
 	hurt_remaining_ = HURT_ANIMATION_SECONDS;
-	return true;
-}
-
-void Enemy::die(const double seconds) noexcept
-{
-	alive_ = false;
-	set_moving(false);
-	revive_remaining_ = std::max(0.0, seconds);
-}
-
-void Enemy::revive() noexcept
-{
-	alive_ = true;
-	health_ = max_health_;
-	revive_remaining_ = 0.0;
+	return applied;
 }
 
 core::EnemyId Enemy::get_id() const noexcept
@@ -87,34 +51,19 @@ core::EnemyId Enemy::get_id() const noexcept
 	return id_;
 }
 
-void Enemy::set_id(const core::EnemyId id) noexcept
-{
-	id_ = id;
-}
-
 EnemyKind Enemy::get_kind() const noexcept
 {
 	return kind_;
 }
 
-void Enemy::set_kind(const EnemyKind kind) noexcept
+std::int32_t Enemy::get_health() const noexcept
 {
-	kind_ = kind;
+	return health_.current();
 }
 
 std::int32_t Enemy::get_max_health() const noexcept
 {
-	return max_health_;
-}
-
-void Enemy::set_max_health(const std::int32_t max_health) noexcept
-{
-	max_health_ = max_health;
-}
-
-void Enemy::set_health(const std::int32_t health) noexcept
-{
-	health_ = health;
+	return health_.max();
 }
 
 std::int32_t Enemy::get_damage() const noexcept
@@ -122,19 +71,9 @@ std::int32_t Enemy::get_damage() const noexcept
 	return damage_;
 }
 
-void Enemy::set_damage(const std::int32_t damage) noexcept
-{
-	damage_ = damage;
-}
-
 double Enemy::get_speed_multiplier() const noexcept
 {
 	return speed_multiplier_;
-}
-
-void Enemy::set_speed_multiplier(const double speed_multiplier) noexcept
-{
-	speed_multiplier_ = speed_multiplier;
 }
 
 FlameType Enemy::get_flame() const noexcept
@@ -142,19 +81,9 @@ FlameType Enemy::get_flame() const noexcept
 	return flame_;
 }
 
-void Enemy::set_flame(const FlameType flame) noexcept
-{
-	flame_ = flame;
-}
-
 bool Enemy::is_alive() const noexcept
 {
 	return alive_;
-}
-
-void Enemy::set_alive(const bool alive) noexcept
-{
-	alive_ = alive;
 }
 
 bool Enemy::is_frenzied() const noexcept
@@ -162,44 +91,19 @@ bool Enemy::is_frenzied() const noexcept
 	return frenzied_;
 }
 
-void Enemy::set_frenzied(const bool frenzied) noexcept
+bool Enemy::is_hurt() const noexcept
 {
-	frenzied_ = frenzied;
+	return hurt_remaining_ > 0.0;
 }
 
-double Enemy::get_revive_remaining() const noexcept
+bool Enemy::is_attacking() const noexcept
 {
-	return revive_remaining_;
+	return attack_remaining_ > 0.0;
 }
 
-void Enemy::set_revive_remaining(const double seconds) noexcept
+bool Enemy::is_revive_pending() const noexcept
 {
-	revive_remaining_ = seconds;
-}
-
-double Enemy::get_hurt_remaining() const noexcept
-{
-	return hurt_remaining_;
-}
-
-void Enemy::set_hurt_remaining(const double seconds) noexcept
-{
-	hurt_remaining_ = seconds;
-}
-
-double Enemy::get_attack_remaining() const noexcept
-{
-	return attack_remaining_;
-}
-
-void Enemy::set_attack_remaining(const double seconds) noexcept
-{
-	attack_remaining_ = seconds;
-}
-
-void Enemy::start_attack() noexcept
-{
-	attack_remaining_ = ATTACK_ANIMATION_SECONDS;
+	return revive_remaining_ > 0.0;
 }
 
 const std::optional<core::EnemyId> &Enemy::get_partner_id() const noexcept
@@ -220,5 +124,65 @@ const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
 void Enemy::set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept
 {
 	group_id_ = std::move(group_id);
+}
+
+Enemy::TickResult Enemy::tick(const double seconds) noexcept
+{
+	hurt_remaining_ = std::max(0.0, hurt_remaining_ - seconds);
+	attack_remaining_ = std::max(0.0, attack_remaining_ - seconds);
+
+	if (alive_) {
+		return TickResult::Active;
+	}
+	if (revive_remaining_ <= 0.0) {
+		return TickResult::Waiting;
+	}
+
+	revive_remaining_ = std::max(0.0, revive_remaining_ - seconds);
+	if (revive_remaining_ > 0.0) {
+		return TickResult::Waiting;
+	}
+
+	revive();
+	return TickResult::Revived;
+}
+
+void Enemy::die(const double seconds) noexcept
+{
+	alive_ = false;
+	set_moving(false);
+	revive_remaining_ = std::max(0.0, seconds);
+}
+
+void Enemy::revive() noexcept
+{
+	alive_ = true;
+	health_.refill();
+	revive_remaining_ = 0.0;
+}
+
+void Enemy::revive_after(const double seconds) noexcept
+{
+	if (seconds <= 0.0) {
+		revive();
+		return;
+	}
+	revive_remaining_ = seconds;
+}
+
+void Enemy::start_attack() noexcept
+{
+	attack_remaining_ = ATTACK_ANIMATION_SECONDS;
+}
+
+void Enemy::apply_frenzy(const double speed_factor,
+			 const double damage_factor) noexcept
+{
+	frenzied_ = true;
+	speed_multiplier_ = std::max(0.0, speed_multiplier_ * speed_factor);
+	damage_ = std::max<std::int32_t>(
+		1, static_cast<std::int32_t>(
+			   std::lround(static_cast<double>(damage_) *
+				       damage_factor)));
 }
 } // namespace domain::enemy

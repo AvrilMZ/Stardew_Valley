@@ -17,6 +17,7 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using domain::enemy::AttackOutcome;
 using application::enemy::EnemyService;
@@ -39,7 +40,10 @@ constexpr int MAP_SIZE = 24;
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
 	config.skull.spawn_weight = 0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	config.enemy_ai.aggro_radius = 6.0;
@@ -73,17 +77,9 @@ stats(const std::int32_t health, const std::int32_t damage,
 
 std::unique_ptr<Map> make_cavern(const int level = 1)
 {
-	auto map = std::make_unique<Map>(
+	return tests::walkable_map(
 		CAVERN_ID, "Cavern Level " + std::to_string(level), MAP_SIZE,
 		MAP_SIZE, MapType::Cavern, level);
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
 }
 
 void mark_spawn_tiles(Map &map, const SpawnZoneType type,
@@ -108,11 +104,10 @@ class EnemyFixture {
 	explicit EnemyFixture(GameConfig config, const int level = 1)
 		: config(std::move(config))
 		, world(4.0)
-		, service(players, world, &this->config)
+		, service(players, world, this->config)
 	{
 		world.add_map(make_cavern(level));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(domain::world::MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}
@@ -151,7 +146,7 @@ class EnemyFixture {
 TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
 			 math::Coordinate{ 3, 4 }, 5, 6);
@@ -171,7 +166,7 @@ TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 TEST(EnemyServiceTest, IgnoresMineralZones)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Minerals);
 
@@ -184,7 +179,7 @@ TEST(EnemyServiceTest, IgnoresMineralZones)
 TEST(EnemyServiceTest, OrcsSpawnInGroups)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("orc", stats(10, 1, 100, 3, 6));
+	config.enemies.insert_or_assign("orc", stats(10, 1, 100, 3, 6));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
@@ -201,8 +196,8 @@ TEST(EnemyServiceTest, OrcsSpawnInGroups)
 TEST(EnemyServiceTest, VampiresSpawnAsLinkedPairs)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
@@ -247,7 +242,7 @@ TEST(EnemyServiceTest, SpawnsAtMostOneSkullPerRoom)
 TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
@@ -271,7 +266,7 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenPassingHalfTile)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	EnemyFixture fixture{ config };
@@ -304,7 +299,7 @@ TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenPassingHalfTile)
 TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 1.0;
 	config.enemy_ai.move_speed_tiles_per_second = 4.0;
 	EnemyFixture fixture{ config };
@@ -323,7 +318,7 @@ TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 TEST(EnemyServiceTest, ReroutesWhenPreferredDirectionIsBlocked)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	EnemyFixture fixture{ config };
@@ -355,7 +350,7 @@ TEST(EnemyServiceTest, ReroutesWhenPreferredDirectionIsBlocked)
 TEST(EnemyServiceTest, NeverCrossesNonWalkableTilesWhileChasing)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 30.0;
 	config.enemy_ai.move_speed_tiles_per_second = 4.0;
 	EnemyFixture fixture{ config };
@@ -388,7 +383,7 @@ TEST(EnemyServiceTest, NeverCrossesNonWalkableTilesWhileChasing)
 TEST(EnemyServiceTest, StopsMovingWhenPlayerIsInAttackRange)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.move_speed_tiles_per_second = 4.0;
 	config.enemy_ai.attack_radius = 1.5;
 	EnemyFixture fixture{ config };
@@ -413,7 +408,7 @@ TEST(EnemyServiceTest, StopsMovingWhenPlayerIsInAttackRange)
 TEST(EnemyServiceTest, StopsMidTileWhenPlayerEntersAttackRange)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	config.enemy_ai.attack_radius = 1.5;
@@ -446,7 +441,7 @@ TEST(EnemyServiceTest, StopsMidTileWhenPlayerEntersAttackRange)
 TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
@@ -470,8 +465,8 @@ TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	config.frenzy.female_speed_multiplier = 2.0;
 	config.frenzy.male_damage_multiplier = 3.0;
 	EnemyFixture fixture{ config };
@@ -500,8 +495,8 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
@@ -529,8 +524,8 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
@@ -546,4 +541,22 @@ TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
 	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
+}
+
+// El identificador de configuración lo define el comportamiento de cada tipo,
+// sin duplicarlo en la entidad de dominio.
+TEST(EnemyServiceTest, ExposesConfigIdFromBehavior)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("orc", stats(10, 1, 100));
+	EnemyFixture fixture{ config };
+
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Skeleton), "skeleton");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Orc), "orc");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::VampireFemale),
+		  "vampire_female");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::VampireMale),
+		  "vampire_male");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Skull), "skull");
 }

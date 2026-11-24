@@ -11,8 +11,8 @@
 namespace domain::animal
 {
 Animal::Animal(AnimalDefinition definition,
-	       std::optional<world::MapPosition> position)
-	: MovableEntity(*position)
+	       const std::optional<world::MapPosition> position)
+	: MovableEntity(position ? MovableEntity{ *position } : MovableEntity{})
 	, definition_(std::move(definition))
 {
 	if (definition_.production_days == 0) {
@@ -36,9 +36,9 @@ core::ItemId Animal::get_product_id() const noexcept
 	return definition_.product_id;
 }
 
-bool Animal::requires_interaction() const noexcept
+bool Animal::accumulates_products() const noexcept
 {
-	return definition_.requires_interaction;
+	return definition_.accumulates_products;
 }
 
 std::uint32_t Animal::get_production_days() const noexcept
@@ -53,7 +53,7 @@ std::uint32_t Animal::get_days_since_production() const noexcept
 
 std::uint32_t Animal::days_until_ready() const noexcept
 {
-	if (ready_to_milk_) {
+	if (is_ready_to_milk()) {
 		return 0;
 	}
 	return definition_.production_days - days_since_production_;
@@ -61,7 +61,7 @@ std::uint32_t Animal::days_until_ready() const noexcept
 
 bool Animal::is_ready_to_milk() const noexcept
 {
-	return definition_.requires_interaction && ready_to_milk_;
+	return pending_products_ > 0;
 }
 
 std::uint32_t Animal::pending_products() const noexcept
@@ -71,43 +71,36 @@ std::uint32_t Animal::pending_products() const noexcept
 
 bool Animal::advance_day() noexcept
 {
-	if (definition_.requires_interaction) {
-		if (ready_to_milk_) {
-			return false;
-		}
-
-		if (days_since_production_ < definition_.production_days) {
-			++days_since_production_;
-		}
-
-		if (days_since_production_ >= definition_.production_days) {
-			ready_to_milk_ = true;
-			return true;
-		}
-		return false;
-	}
-
 	if (days_since_production_ < definition_.production_days) {
 		++days_since_production_;
 	}
 
-	if (days_since_production_ >= definition_.production_days) {
-		++pending_products_;
-		days_since_production_ = 0;
-		return true;
+	if (days_since_production_ < definition_.production_days) {
+		return false;
 	}
-	return false;
+
+	// Las vacas esperan con un único producto listo hasta que las ordeñen.
+	// Las gallinas siguen poniendo huevos aunque haya pendientes.
+	if (pending_products_ > 0 && !definition_.accumulates_products) {
+		return false;
+	}
+
+	++pending_products_;
+	days_since_production_ = 0;
+	return true;
 }
 
-std::optional<core::ItemId> Animal::milk() noexcept
+MilkYield Animal::milk(const std::uint32_t max_quantity) noexcept
 {
-	if (!definition_.requires_interaction || !ready_to_milk_) {
-		return std::nullopt;
+	if (pending_products_ == 0) {
+		return { .product_id = definition_.product_id, .quantity = 0 };
 	}
 
-	ready_to_milk_ = false;
-	days_since_production_ = 0;
-	return definition_.product_id;
+	const std::uint32_t taken = take_pending_products(max_quantity);
+	if (taken > 0) {
+		days_since_production_ = 0;
+	}
+	return { .product_id = definition_.product_id, .quantity = taken };
 }
 
 std::uint32_t

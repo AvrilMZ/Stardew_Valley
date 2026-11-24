@@ -11,17 +11,18 @@
 #include "server/application/command/use_item_cmd.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
-#include "../../../../server/domain/world/map/map.h"
-#include "../../../../server/domain/world/map/tile.h"
+#include "server/domain/world/map/map.h"
+#include "server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
-#include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::command::UseItemCommand;
 using application::farming::FarmService;
 using application::farming::ToolUseResult;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::world::Map;
@@ -31,6 +32,7 @@ using domain::world::World;
 
 namespace
 {
+const core::PlayerId PLAYER{ 1 };
 const core::ItemId SHOVEL{ "shovel" };
 const core::ItemId HOE{ "hoe" };
 const core::ItemId PICKAXE{ "pickaxe" };
@@ -60,10 +62,11 @@ ItemRegistry make_registry()
 	} };
 }
 
-std::unique_ptr<Map> make_map(const MapType type)
+std::unique_ptr<Map> make_map(const MapType type,
+			      const core::MapId id = FARM_ID)
 {
 	auto map = std::make_unique<Map>(
-		FARM_ID, type == MapType::Farm ? "Farm" : "Town", 5, 5, type);
+		id, type == MapType::Farm ? "Farm" : "Town", 5, 5, type);
 
 	for (int y = 0; y < map->get_height(); ++y) {
 		for (int x = 0; x < map->get_width(); ++x) {
@@ -76,226 +79,139 @@ std::unique_ptr<Map> make_map(const MapType type)
 	}
 	return map;
 }
-
-void give_selected(InventoryService &inventory, const core::PlayerId id,
-		   const core::ItemId &item_id)
-{
-	EXPECT_EQ(inventory.add_item(id, item_id, 1, Quality::BASE), 0);
-	EXPECT_TRUE(inventory.select_slot(id, 0));
-}
 } // namespace
 
-// Comprueba que usar la pala labra el tile cliqueado, sin importar hacia
-// dónde mira el jugador.
-TEST(FarmServiceTest, TillsTheClickedTileWhenShovelIsSelected)
-{
+class FarmServiceTest : public ::testing::Test {
+    protected:
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
-	player.set_direction(core::Direction::North);
-
-	const ItemRegistry items = make_registry();
+	ItemRegistry items{ make_registry() };
 	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
+	GameConfig config;
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
+	FarmService farm{ players, items, world, nullptr, config };
+	domain::player::Player &player = players.add(PLAYER, "Player");
 
-	const ToolUseResult result =
-		farm.use_selected_tool(player.get_id(), { 3, 2 });
+	FarmServiceTest()
+	{
+		world.add_map(make_map(MapType::Farm));
+		player.set_position({ FARM_ID, { 2, 2 } });
+	}
+
+	void select(const core::ItemId &item)
+	{
+		ASSERT_EQ(inventory.add_item(PLAYER, item, 1, Quality::BASE), 0);
+		ASSERT_TRUE(inventory.select_slot(PLAYER, 0));
+	}
+
+	const Map &map() const
+	{
+		const Map *found = world.find_map(FARM_ID);
+		EXPECT_NE(found, nullptr);
+		return *found;
+	}
+};
+
+// Comprueba que usar la pala labra el tile cliqueado, sin importar hacia dónde mira el jugador.
+TEST_F(FarmServiceTest, TillsTheClickedTileWhenShovelIsSelected)
+{
+	player.set_direction(core::Direction::North);
+	select(SHOVEL);
+
+	const ToolUseResult result = farm.use_selected_tool(PLAYER, { 3, 2 });
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.success);
-
-	const Map *map = world.find_map(FARM_ID);
-	ASSERT_NE(map, nullptr);
-	EXPECT_TRUE(map->is_tilled(math::Coordinate{ 3, 2 }));
-	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 2, 2 }));
-	EXPECT_FALSE(map->can_till(math::Coordinate{ 3, 2 }));
+	EXPECT_TRUE(map().is_tilled({ 3, 2 }));
+	EXPECT_FALSE(map().is_tilled({ 2, 2 }));
+	EXPECT_FALSE(map().can_till({ 3, 2 }));
 }
 
-TEST(FarmServiceTest, TillsTheClickedTileWhenHoeIsSelected)
+// Comprueba que usar el azadón también labre el tile cliqueado.
+TEST_F(FarmServiceTest, TillsTheClickedTileWhenHoeIsSelected)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	select(HOE);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), HOE);
-
-	const ToolUseResult result =
-		farm.use_selected_tool(player.get_id(), { 3, 2 });
+	const ToolUseResult result = farm.use_selected_tool(PLAYER, { 3, 2 });
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.success);
-	EXPECT_TRUE(world.find_map(FARM_ID)->is_tilled({ 3, 2 }));
+	EXPECT_TRUE(map().is_tilled({ 3, 2 }));
 }
 
 // Comprueba que el servicio no permita labrar en mapas que no sean granjas.
-TEST(FarmServiceTest, CannotTillOutsideTheFarm)
+TEST_F(FarmServiceTest, CannotTillOutsideTheFarm)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
-	player.set_direction(core::Direction::East);
+	const core::MapId town{ 1 };
+	world.add_map(make_map(MapType::Town, town));
+	player.set_position({ town, { 3, 2 } });
+	select(SHOVEL);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Town));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
-
-	const ToolUseResult result =
-		farm.use_selected_tool(player.get_id(), { 3, 2 });
+	const ToolUseResult result = farm.use_selected_tool(PLAYER, { 3, 2 });
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_FALSE(result.success);
-
-	const Map *map = world.find_map(FARM_ID);
-	ASSERT_NE(map, nullptr);
-	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 3, 2 }));
+	EXPECT_FALSE(map().is_tilled({ 3, 2 }));
 }
 
 // Comprueba que una herramienta distinta de la pala no active la acción de labrar.
-TEST(FarmServiceTest, DoesNotTillWithAnotherTool)
+TEST_F(FarmServiceTest, DoesNotTillWithAnotherTool)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
-	player.set_direction(core::Direction::North);
+	select(PICKAXE);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), PICKAXE);
-
-	const ToolUseResult result =
-		farm.use_selected_tool(player.get_id(), { 2, 1 });
+	const ToolUseResult result = farm.use_selected_tool(PLAYER, { 2, 1 });
 
 	EXPECT_FALSE(result.handled);
 	EXPECT_FALSE(result.success);
-
-	const Map *map = world.find_map(FARM_ID);
-	ASSERT_NE(map, nullptr);
-	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 2, 1 }));
+	EXPECT_FALSE(map().is_tilled({ 2, 1 }));
 }
 
 // Comprueba que la pala no cambie un tile que no admite labranza.
-TEST(FarmServiceTest, DoesNotTillATileThatIsNotTillable)
+TEST_F(FarmServiceTest, DoesNotTillATileThatIsNotTillable)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
-	player.set_direction(core::Direction::South);
-
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	auto map = make_map(MapType::Farm);
 	Tile blocked{};
 	blocked.properties.walkable = true;
 	blocked.properties.tillable = false;
-	map->set_tile(math::Coordinate{ 2, 3 }, blocked);
-	world.add_map(std::move(map));
+	world.find_map(FARM_ID)->set_tile({ 2, 3 }, blocked);
+	select(SHOVEL);
 
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
-
-	EXPECT_FALSE(farm.till(player.get_id(), { 2, 3 }));
-	EXPECT_FALSE(
-		world.find_map(FARM_ID)->is_tilled(math::Coordinate{ 2, 3 }));
+	EXPECT_FALSE(farm.till(PLAYER, { 2, 3 }));
+	EXPECT_FALSE(map().is_tilled({ 2, 3 }));
 }
 
 // Comprueba que no se pueda labrar un tile demasiado lejos del jugador.
-TEST(FarmServiceTest, RejectsClickOutsideTheActionRadius)
+TEST_F(FarmServiceTest, RejectsClickOutsideTheActionRadius)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	select(SHOVEL);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
-
-	EXPECT_FALSE(farm.till(player.get_id(), { 0, 0 }));
-
-	const Map *map = world.find_map(FARM_ID);
-	ASSERT_NE(map, nullptr);
-	EXPECT_FALSE(map->is_tilled(math::Coordinate{ 0, 0 }));
+	EXPECT_FALSE(farm.till(PLAYER, { 0, 0 }));
+	EXPECT_FALSE(map().is_tilled({ 0, 0 }));
 }
 
 // Comprueba que una coordenada fuera del mapa no se considere alcanzable.
-TEST(FarmServiceTest, RejectsClickOutsideMapBounds)
+TEST_F(FarmServiceTest, RejectsClickOutsideMapBounds)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	select(SHOVEL);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
-
-	EXPECT_FALSE(farm.till(player.get_id(), { 7, 2 }));
+	EXPECT_FALSE(farm.till(PLAYER, { 7, 2 }));
 }
 
 // Comprueba que solo se pueda plantar después de labrar el tile.
-TEST(FarmServiceTest, UntilledSoilCannotBePlanted)
+TEST(FarmMapTest, UntilledSoilCannotBePlanted)
 {
 	auto map = make_map(MapType::Farm);
 
-	EXPECT_FALSE(map->can_plant(math::Coordinate{ 2, 2 }));
-
-	ASSERT_TRUE(map->till(math::Coordinate{ 2, 2 }));
-	EXPECT_TRUE(map->can_plant(math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(map->can_plant({ 2, 2 }));
+	ASSERT_TRUE(map->till({ 2, 2 }));
+	EXPECT_TRUE(map->can_plant({ 2, 2 }));
 }
 
 // Comprueba que el comando de usar el objeto delegue la labranza a la pala seleccionada.
-TEST(FarmServiceTest, UseItemCommandTillsWithTheSelectedShovel)
+TEST_F(FarmServiceTest, UseItemCommandTillsWithTheSelectedShovel)
 {
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
-	player.set_direction(core::Direction::West);
+	select(SHOVEL);
 
-	const ItemRegistry items = make_registry();
-	World world{ 4.0 };
-	world.add_map(make_map(MapType::Farm));
-
-	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
-	give_selected(inventory, player.get_id(), SHOVEL);
-
-	UseItemCommand command{ player.get_id(), inventory, { 1, 2 }, &farm };
+	UseItemCommand command{ PLAYER, inventory, { 1, 2 }, &farm };
 	command.execute();
 
-	const Map *map = world.find_map(FARM_ID);
-	ASSERT_NE(map, nullptr);
-	EXPECT_TRUE(map->is_tilled(math::Coordinate{ 1, 2 }));
+	EXPECT_TRUE(map().is_tilled({ 1, 2 }));
 }

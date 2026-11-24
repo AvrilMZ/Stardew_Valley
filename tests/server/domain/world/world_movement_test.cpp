@@ -217,6 +217,7 @@ TEST(WorldMovementTest, StopsWhenNextTileIsNotWalkable)
 	EXPECT_FALSE(player->get_movement().is_moving);
 }
 
+// Comprueba que la energía baja reduzca la velocidad de movimiento a la mitad.
 TEST(WorldMovementTest, MovesAtHalfSpeedWhenEnergyIsAtTenPercent)
 {
 	domain::world::World world{ 4.0 };

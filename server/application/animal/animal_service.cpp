@@ -21,8 +21,8 @@ namespace application::animal
 constexpr std::uint32_t MAX_QUANTITY =
 	std::numeric_limits<std::uint16_t>::max();
 
-std::uint16_t AnimalService::clamp_quantity(
-	const std::uint32_t quantity) const noexcept
+std::uint16_t
+AnimalService::clamp_quantity(const std::uint32_t quantity) const noexcept
 {
 	return static_cast<std::uint16_t>(std::min(quantity, MAX_QUANTITY));
 }
@@ -30,23 +30,20 @@ std::uint16_t AnimalService::clamp_quantity(
 AnimalService::AnimalService(player::PlayerManager &players,
 			     domain::world::World &world,
 			     const item::ItemRegistry &items,
-			     const AnimalRegistry &registry,
-			     const domain::config::GameConfig *config)
+			     const AnimalRegistry &registry)
 	: players_(players)
 	, world_(&world)
 	, items_(items)
 	, registry_(registry)
-	, config_(config)
 	, rng_(std::random_device{}())
 	, movement_(rng_)
 {
 }
 
-AnimalGrantResult AnimalService::add(const core::PlayerId player_id,
-				     const core::AnimalId &animal_id,
+AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 				     const std::uint16_t quantity)
 {
-	if (!can_grant(player_id, quantity)) {
+	if (!can_grant(quantity)) {
 		return { .granted = 0, .rejected = quantity };
 	}
 
@@ -58,22 +55,18 @@ AnimalGrantResult AnimalService::add(const core::PlayerId player_id,
 	}
 
 	// Cantidad maxima que puedo agregar.
-	const std::uint16_t available =
-		available_capacity(player_id, animal_id);
+	const std::uint16_t available = available_capacity(animal_id);
 	const std::uint16_t granted = std::min(quantity, available);
 
 	// Calculo que tiles estan disponible para el spawn del animal.
 	const std::vector<FarmSpawnCandidate> spawn_points =
 		collect_farm_spawn_candidates();
 
-	// Los agrego
-	std::vector<domain::animal::Animal> &owned = animals_[player_id];
-	owned.reserve(owned.size() + granted);
-
+	animals_.reserve(animals_.size() + granted);
 	for (std::uint16_t index = 0; index < granted; ++index) {
 		domain::animal::Animal animal{ *definition };
 		assign_random_position(animal, spawn_points);
-		owned.push_back(std::move(animal));
+		animals_.push_back(std::move(animal));
 	}
 
 	return AnimalGrantResult{
@@ -82,17 +75,15 @@ AnimalGrantResult AnimalService::add(const core::PlayerId player_id,
 	};
 }
 
-bool AnimalService::can_grant(const core::PlayerId player_id,
-			      const std::uint16_t quantity) const
+bool AnimalService::can_grant(const std::uint16_t quantity) const noexcept
 {
-	return quantity != 0 && players_.find(player_id) != nullptr;
+	return quantity != 0;
 }
 
 std::uint16_t
-AnimalService::available_capacity(const core::PlayerId player_id,
-				  const core::AnimalId &animal_id) const
+AnimalService::available_capacity(const core::AnimalId &animal_id) const
 {
-	const std::uint16_t current = count(player_id, animal_id);
+	const std::uint16_t current = count(animal_id);
 	const std::uint16_t cap = capacity(animal_id);
 
 	if (current >= cap) {
@@ -151,25 +142,17 @@ void AnimalService::assign_random_position(
 		{ .map_id = spawn.map->get_id(), .coordinate = spawn.coord });
 }
 
-std::uint16_t AnimalService::remove(const core::PlayerId player_id,
-				    const core::AnimalId &animal_id,
+std::uint16_t AnimalService::remove(const core::AnimalId &animal_id,
 				    const std::uint16_t quantity)
 {
 	if (quantity == 0) {
 		return 0;
 	}
 
-	const auto found = animals_.find(player_id);
-	if (found == animals_.end()) {
-		return 0;
-	}
-
-	std::vector<domain::animal::Animal> &owned = found->second;
 	std::uint16_t remaining = quantity;
-
 	const auto new_end =
-		std::ranges::remove_if(owned, [&animal_id,
-					       &remaining](const auto &animal) {
+		std::ranges::remove_if(animals_, [&animal_id, &remaining](
+							 const auto &animal) {
 			if (remaining == 0 ||
 			    animal.get_species() != animal_id) {
 				return false;
@@ -177,22 +160,16 @@ std::uint16_t AnimalService::remove(const core::PlayerId player_id,
 			--remaining;
 			return true;
 		}).begin();
-	owned.erase(new_end, owned.end());
+	animals_.erase(new_end, animals_.end());
 
 	return static_cast<std::uint16_t>(quantity - remaining);
 }
 
 std::uint16_t
-AnimalService::count(const core::PlayerId player_id,
-		     const core::AnimalId &animal_id) const noexcept
+AnimalService::count(const core::AnimalId &animal_id) const noexcept
 {
-	const auto found = animals_.find(player_id);
-	if (found == animals_.end()) {
-		return 0;
-	}
-
 	std::uint32_t total = 0;
-	for (const domain::animal::Animal &animal : found->second) {
+	for (const domain::animal::Animal &animal : animals_) {
 		if (animal.get_species() == animal_id) {
 			// cppcheck-suppress useStlAlgorithm
 			++total;
@@ -219,210 +196,129 @@ bool AnimalService::defines(const core::AnimalId &animal_id) const noexcept
 
 std::vector<AnimalDayNotice> AnimalService::advance_day()
 {
-	std::vector<AnimalDayNotice> result;
-
-	for (auto &[player_id, owned] : animals_) {
-		// Avanzo el dia de cada animal
-		for (domain::animal::Animal &animal : owned) {
-			(void)animal.advance_day();
-		}
-
-		domain::player::Player *player = players_.find(player_id);
-		if (player == nullptr) {
-			continue;
-		}
-
-		// Agrupo los avisos por especie para este jugador.
-		std::vector<AnimalDayNotice> player_notices =
-			build_day_notices(player_id, *player, owned);
-
-		result.insert(result.end(), player_notices.begin(),
-			      player_notices.end());
+	for (domain::animal::Animal &animal : animals_) {
+		(void)animal.advance_day();
 	}
 
-	// Ordeno por jugador y luego especie.
+	std::vector<AnimalDayNotice> result = build_day_notices(animals_);
 	std::ranges::sort(result, [](const AnimalDayNotice &left,
 				     const AnimalDayNotice &right) {
-		if (left.player_id != right.player_id) {
-			return left.player_id < right.player_id;
-		}
 		return left.animal_id.value() < right.animal_id.value();
 	});
-
 	return result;
 }
 
 std::vector<AnimalDayNotice> AnimalService::build_day_notices(
-	const core::PlayerId player_id, domain::player::Player &player,
-	std::vector<domain::animal::Animal> &owned) const
+	const std::vector<domain::animal::Animal> &owned) const
 {
 	std::map<std::string, AnimalDayNotice> notices;
 
-	for (domain::animal::Animal &animal : owned) {
-		AnimalDayNotice &notice = notices[animal.get_species().value()];
-
-		notice.player_id = player_id;
-		notice.animal_id = animal.get_species();
-		notice.product_id = animal.get_product_id();
-		notice.requires_interaction = animal.requires_interaction();
-
-		// El animal requiere interacción activa (vacas).
-		// Reporto cuántos están "listos".
-		if (animal.requires_interaction()) {
-			if (animal.is_ready_to_milk()) {
-				++notice.ready_count;
-			}
-			continue;
-		}
-
-		// El animal es de producción pasiva (gallinas).
-		// Deben de haber productos pendientes para reportar.
-		const std::uint32_t pending = animal.pending_products();
-		if (pending == 0) {
-			continue;
-		}
-
-		// Transfiero al inventario del jugador
-		const std::uint32_t added =
-			deposit_pending_products(player, animal);
-
-		notice.produced_count += added;
-		notice.pending_count += pending - added;
-	}
-
-	// Descarto avisos sin nada que reportar (animales si produccion o interaccion necesaria).
-	std::vector<AnimalDayNotice> filtered;
-	filtered.reserve(notices.size());
-	// cppcheck-suppress unassignedVariable
-	for (const auto &[species, notice] : notices) {
-		(void)species;
-		if (notice.ready_count == 0 && notice.produced_count == 0 &&
-		    notice.pending_count == 0) {
-			continue;
-		}
-		filtered.push_back(notice);
-	}
-	return filtered;
-}
-
-std::uint32_t
-AnimalService::deposit_pending_products(domain::player::Player &player,
-					domain::animal::Animal &animal) const
-{
-	const std::uint32_t pending = animal.pending_products();
-	if (pending == 0) {
-		return 0;
-	}
-
-	const domain::item::Item *product =
-		items_.find(animal.get_product_id());
-	if (product == nullptr) {
-		return 0;
-	}
-
-	// Tope por operación de inventario; el excedente sigue pendiente.
-	const std::uint32_t requested = std::min(pending, MAX_QUANTITY);
-
-	const domain::item::ItemStack stack{
-		.id = animal.get_product_id(),
-		.quantity = static_cast<std::uint16_t>(requested),
-		.quality = Quality::BASE
-	};
-
-	const std::uint16_t remaining =
-		player.get_inventory().add(stack, product->max_stack);
-	const std::uint32_t added = requested - remaining;
-
-	// Sólo se descuenta del animal lo que realmente entró al inventario.
-	(void)animal.take_pending_products(added);
-	return added;
-}
-
-MilkResult AnimalService::milk_ready(const core::PlayerId player_id)
-{
-	MilkResult result;
-
-	domain::player::Player *player = players_.find(player_id);
-	if (player == nullptr) {
-		return result;
-	}
-
-	const auto found = animals_.find(player_id);
-	if (found == animals_.end()) {
-		return result;
-	}
-
-	for (domain::animal::Animal &animal : found->second) {
+	for (const domain::animal::Animal &animal : owned) {
 		if (!animal.is_ready_to_milk()) {
 			continue;
 		}
 
-		const domain::item::Item *product =
-			items_.find(animal.get_product_id());
-		if (product == nullptr) {
-			++result.pending_ready;
-			continue;
-		}
+		AnimalDayNotice &notice = notices[animal.get_species().value()];
+		notice.animal_id = animal.get_species();
+		notice.product_id = animal.get_product_id();
+		++notice.ready_count;
+		notice.pending_count += animal.pending_products();
+	}
 
-		const domain::item::ItemStack stack{
-			.id = animal.get_product_id(),
-			.quantity = 1,
-			.quality = Quality::BASE
-		};
-		if (player->get_inventory().free_space_for(
-			    stack, product->max_stack) < 1) {
-			++result.pending_ready;
-			continue;
-		}
+	std::vector<AnimalDayNotice> filtered;
+	filtered.reserve(notices.size());
+	for (const auto &entry : notices) {
+		filtered.push_back(entry.second);
+	}
+	return filtered;
+}
 
-		const std::optional<core::ItemId> milked = animal.milk();
-		if (!milked) {
-			continue;
-		}
+MilkResult AnimalService::milk_ready(domain::player::Player &player)
+{
+	MilkResult result;
 
-		const std::uint16_t remaining =
-			player->get_inventory().add(stack, product->max_stack);
-		if (remaining != 0) {
-			++result.pending_ready;
-			continue;
+	for (domain::animal::Animal &animal : animals_) {
+		if (animal.is_ready_to_milk()) {
+			milk_animal(player, animal, result);
 		}
-
-		result.product_id = *milked;
-		++result.collected;
 	}
 
 	return result;
 }
 
-bool AnimalService::has_ready_animals(
-	const core::PlayerId player_id) const noexcept
+void AnimalService::milk_animal(domain::player::Player &player,
+				domain::animal::Animal &animal,
+				MilkResult &result) const
 {
-	const auto found = animals_.find(player_id);
-	if (found == animals_.end()) {
-		return false;
+	const domain::item::Item *product =
+		items_.find(animal.get_product_id());
+	if (product == nullptr) {
+		++result.pending_ready;
+		return;
 	}
 
-	for (const auto &animal : found->second) {
+	// Se recogen todos los productos acumulados, limitados por el
+	// espacio libre del inventario. El excedente queda en el animal.
+	const std::uint32_t available = animal.pending_products();
+	const std::uint16_t requested =
+		clamp_quantity(std::min(available, MAX_QUANTITY));
+	const domain::item::ItemStack probe{ .id = animal.get_product_id(),
+					     .quantity = requested,
+					     .quality = Quality::BASE };
+	const std::uint16_t space = player.get_inventory().free_space_for(
+		probe, product->max_stack);
+	if (space == 0) {
+		++result.pending_ready;
+		return;
+	}
+
+	const domain::animal::MilkYield yield = animal.milk(space);
+	if (yield.quantity == 0) {
+		return;
+	}
+
+	const domain::item::ItemStack stack{
+		.id = yield.product_id,
+		.quantity = static_cast<std::uint16_t>(yield.quantity),
+		.quality = Quality::BASE
+	};
+	const std::uint16_t remaining =
+		player.get_inventory().add(stack, product->max_stack);
+	if (remaining != 0) {
+		++result.pending_ready;
+		return;
+	}
+
+	result.product_id = yield.product_id;
+	result.collected = clamp_quantity(result.collected + yield.quantity);
+	if (yield.quantity < available) {
+		++result.pending_ready;
+	}
+}
+
+bool AnimalService::has_ready_animals() const noexcept
+{
+	for (const domain::animal::Animal &animal : animals_) {
 		// cppcheck-suppress useStlAlgorithm
-		if (animal.is_ready_to_milk())
+		if (animal.is_ready_to_milk()) {
 			return true;
+		}
 	}
 	return false;
 }
 
 const std::vector<domain::animal::Animal> &
-AnimalService::animals(const core::PlayerId player_id) const noexcept
+AnimalService::animals() const noexcept
 {
-	static const std::vector<domain::animal::Animal> EMPTY;
-	const auto found = animals_.find(player_id);
-	return found == animals_.end() ? EMPTY : found->second;
+	return animals_;
 }
 
 void AnimalService::care_all()
 {
-	for (const auto &[player_id, owned] : animals_) {
-		(void)owned;
-		(void)milk_ready(player_id);
+	for (domain::player::Player *player : players_.all()) {
+		if (player != nullptr) {
+			(void)milk_ready(*player);
+		}
 	}
 }
 
@@ -444,11 +340,9 @@ std::vector<const domain::animal::Animal *>
 AnimalService::in_map(const core::MapId map_id) const
 {
 	std::vector<const domain::animal::Animal *> all_animals;
-	for (const auto &entry : animals_) {
-		for (const domain::animal::Animal &animal : entry.second) {
-			if (animal.get_position().map_id == map_id) {
-				all_animals.push_back(&animal);
-			}
+	for (const domain::animal::Animal &animal : animals_) {
+		if (animal.get_position().map_id == map_id) {
+			all_animals.push_back(&animal);
 		}
 	}
 	return all_animals;

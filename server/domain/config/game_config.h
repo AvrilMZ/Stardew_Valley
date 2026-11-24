@@ -17,8 +17,6 @@ struct ProductPrice {
 	std::int32_t sell{ 0 };
 };
 
-using PriceTable = std::unordered_map<std::string, ProductPrice>;
-
 /**
  * @brief Valores numéricos configurables del juego.
  */
@@ -39,10 +37,10 @@ struct GameConfig {
 	} player;
 
 	struct TimeConfig {
-		std::uint32_t minutes_per_day = 1200;
-		std::uint32_t day_start_hour = 6;
-		std::uint32_t day_end_hour = 2;
-		std::uint32_t real_minutes_per_day = 14;
+		std::uint32_t minutes_per_day{ 1200 };
+		std::uint32_t day_start_hour{ 6 };
+		std::uint32_t day_end_hour{ 2 };
+		std::uint32_t real_minutes_per_day{ 14 };
 
 		/**
 		 * @brief Convierte la duración del día a velocidad del reloj.
@@ -62,9 +60,6 @@ struct GameConfig {
 		std::uint32_t max_players{ 4 };
 		std::uint32_t tick_rate{ 30 };
 
-		/**
-		 * @brief Carpeta con los mapas exportados por el editor.
-		 */
 		std::string maps_dir{ "maps" };
 
 		/**
@@ -73,6 +68,7 @@ struct GameConfig {
 		std::string saves_dir{ "saves" };
 	} game;
 
+	using PriceTable = std::unordered_map<std::string, ProductPrice>;
 	struct Prices {
 		PriceTable materials;
 		PriceTable crops;
@@ -82,9 +78,6 @@ struct GameConfig {
 		PriceTable decorations;
 	} prices;
 
-	/**
-	 * @brief Comportamiento de una piedra con mineral.
-	 */
 	struct MineralStats {
 		std::int32_t spawn_weight{ 0 };
 		std::int32_t hits{ 1 };
@@ -93,35 +86,25 @@ struct GameConfig {
 		std::int32_t min_cavern_level{ 0 };
 	};
 
-	/**
-	 * @brief Configuración del sistema de minería.
-	 */
 	struct Mining {
 		double action_radius{ 2.5 };
 		double spawn_density{ 0.08 };
 		std::uint32_t max_nodes_per_zone{ 8 };
+
 		std::unordered_map<std::string, MineralStats> minerals{
-			{ "coal", MineralStats{ .spawn_weight = 60,
-						.hits = 1,
-						.break_chance = 0.0,
-						.orc_herd_chance = 0.0,
-						.min_cavern_level = 0 } },
+			{ "coal", { .spawn_weight = 60, .hits = 1 } },
 			{ "lapis_lazuli",
-			  MineralStats{ .spawn_weight = 25,
-					.hits = 2,
-					.break_chance = 0.15,
-					.orc_herd_chance = 0.0,
-					.min_cavern_level = 0 } },
-			{ "silver", MineralStats{ .spawn_weight = 12,
-						  .hits = 3,
-						  .break_chance = 0.0,
-						  .orc_herd_chance = 0.10,
-						  .min_cavern_level = 0 } },
-			{ "gold", MineralStats{ .spawn_weight = 3,
-						.hits = 4,
-						.break_chance = 0.0,
-						.orc_herd_chance = 0.0,
-						.min_cavern_level = 5 } },
+			  { .spawn_weight = 25,
+			    .hits = 2,
+			    .break_chance = 0.15 } },
+			{ "silver",
+			  { .spawn_weight = 12,
+			    .hits = 3,
+			    .orc_herd_chance = 0.10 } },
+			{ "gold",
+			  { .spawn_weight = 3,
+			    .hits = 4,
+			    .min_cavern_level = 5 } },
 		};
 	} mining;
 
@@ -138,6 +121,35 @@ struct GameConfig {
 		std::int32_t gold_reward{ 0 };
 	};
 
+	std::unordered_map<std::string, EnemyStats> enemies{
+		{ "skeleton",
+		  { .health = 50,
+		    .damage = 5,
+		    .spawn_weight = 50,
+		    .min_cavern_level = 1,
+		    .revive_seconds = 8.0 } },
+		{ "orc",
+		  { .health = 100,
+		    .damage = 10,
+		    .spawn_weight = 30,
+		    .min_group = 3,
+		    .max_group = 6,
+		    .min_cavern_level = 1,
+		    .drop_chance = 0.20,
+		    .gold_reward = 10 } },
+		{ "vampire_female",
+		  { .health = 80,
+		    .damage = 8,
+		    .speed_multiplier = 1.5,
+		    .spawn_weight = 15,
+		    .min_cavern_level = 1 } },
+		{ "vampire_male",
+		  { .health = 120,
+		    .damage = 15,
+		    .spawn_weight = 15,
+		    .min_cavern_level = 1 } },
+	};
+
 	struct SkullStats {
 		std::int32_t health{ 99999 };
 		std::int32_t damage_flame_blue{ 5 };
@@ -146,12 +158,12 @@ struct GameConfig {
 		double speed_flame_green{ 0.5 };
 		std::int32_t spawn_weight{ 5 };
 		std::int32_t min_cavern_level{ 1 };
-	};
+	} skull;
 
 	struct Frenzy {
 		double female_speed_multiplier{ 1.0 };
 		double male_damage_multiplier{ 1.0 };
-	};
+	} frenzy;
 
 	struct EnemyAI {
 		double move_speed_tiles_per_second{ 2.0 };
@@ -162,11 +174,11 @@ struct GameConfig {
 		double grave_health_fraction{ 0.20 };
 		double attack_radius{ 1.5 };
 		double attack_cooldown_seconds{ 1.2 };
-	};
+	} enemy_ai;
 
 	struct Combat {
 		double player_attack_radius{ 1.5 };
-	};
+	} combat;
 
 	struct Dungeon {
 		struct Chests {
@@ -175,54 +187,7 @@ struct GameConfig {
 			std::int32_t gold_min{ 20 };
 			std::int32_t gold_max{ 80 };
 		} chests;
-	};
-
-	std::unordered_map<std::string, EnemyStats> enemies{
-		{ "skeleton", EnemyStats{ .health = 50,
-					  .damage = 5,
-					  .speed_multiplier = 1.0,
-					  .spawn_weight = 50,
-					  .min_group = 1,
-					  .max_group = 1,
-					  .min_cavern_level = 1,
-					  .revive_seconds = 8.0,
-					  .drop_chance = 0.0,
-					  .gold_reward = 0 } },
-		{ "orc", EnemyStats{ .health = 100,
-				     .damage = 10,
-				     .speed_multiplier = 1.0,
-				     .spawn_weight = 30,
-				     .min_group = 3,
-				     .max_group = 6,
-				     .min_cavern_level = 1,
-				     .drop_chance = 0.20,
-				     .gold_reward = 10 } },
-		{ "vampire_female", EnemyStats{ .health = 80,
-						.damage = 8,
-						.speed_multiplier = 1.5,
-						.spawn_weight = 15,
-						.min_group = 1,
-						.max_group = 1,
-						.min_cavern_level = 1,
-						.revive_seconds = 0.0,
-						.drop_chance = 0.0,
-						.gold_reward = 0 } },
-		{ "vampire_male", EnemyStats{ .health = 120,
-					      .damage = 15,
-					      .speed_multiplier = 1.0,
-					      .spawn_weight = 15,
-					      .min_group = 1,
-					      .max_group = 1,
-					      .min_cavern_level = 1,
-					      .revive_seconds = 0.0,
-					      .drop_chance = 0.0,
-					      .gold_reward = 0 } },
-	};
-	SkullStats skull;
-	Frenzy frenzy;
-	EnemyAI enemy_ai;
-	Combat combat;
-	Dungeon dungeon;
+	} dungeon;
 
 	struct TrapStats {
 		std::int32_t damage{ 0 };

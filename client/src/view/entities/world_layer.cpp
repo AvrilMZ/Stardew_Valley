@@ -1,0 +1,150 @@
+#include "world_layer.h"
+
+#include "client/src/view/sprite_layout.h"
+#include "client/src/view/view_constants.h"
+
+using Layout::World::SEARCH_MARGIN_TILES;
+
+WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
+		       const FarmerCatalog &farmers, const CropCatalog &crops,
+		       const MineralCatalog &minerals,
+		       const EnemyCatalog &enemies, const MapCatalog &maps)
+	: canvas(canvas)
+	, z_renderer(canvas)
+	, map_view(canvas, maps)
+	, camera(config.width, config.height,
+		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
+	, player_view(farmers)
+	, crop_view(crops)
+	, mineral_view(minerals)
+	, enemy_view(enemies)
+{
+}
+
+void WorldLayer::set_map(const MapState &map)
+{
+	map_view.set_map(map);
+	z_renderer.set_statics(map_view.get_elements());
+	camera.set_map_size(map_view.width_px(), map_view.height_px());
+}
+
+math::Coordinate WorldLayer::tile_of(const SDL2pp::Point &world) const
+{
+	return math::Coordinate(Tiles::px_to_tile(world.x),
+				Tiles::px_to_tile(world.y));
+}
+
+// Among overlapping sprites, the one in front (larger base_y) wins.
+std::optional<Drawable> WorldLayer::top_at(const std::vector<Drawable> &items,
+					   const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top;
+	for (const Drawable &item : items) {
+		bool in_front = !top.has_value() ||
+				item.base_y() > top.value().base_y();
+		if (item.dst.Contains(world) && in_front) {
+			top = item;
+		}
+	}
+	return top;
+}
+
+std::optional<math::Coordinate>
+WorldLayer::entity_at(const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top = top_at(moving, world);
+	if (!top.has_value()) {
+		return std::nullopt;
+	}
+	const SDL2pp::Rect &dst = top.value().dst;
+	return tile_of(SDL2pp::Point(dst.x + dst.w / 2, dst.y + dst.h - 1));
+}
+
+std::optional<math::Coordinate>
+WorldLayer::element_at(const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top = top_at(map_view.get_elements(), world);
+	if (!top.has_value()) {
+		return std::nullopt;
+	}
+	const SDL2pp::Rect &dst = top.value().dst;
+	return tile_of(SDL2pp::Point(dst.x, dst.y));
+}
+
+math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+
+	std::optional<math::Coordinate> entity = entity_at(world);
+	if (entity.has_value()) {
+		return entity.value();
+	}
+
+	std::optional<math::Coordinate> element = element_at(world);
+	if (element.has_value()) {
+		return element.value();
+	}
+
+	return tile_of(world);
+}
+
+std::optional<int>
+WorldLayer::player_feet_on_screen(const WorldState &state) const
+{
+	if (!state.players().has_local()) {
+		return std::nullopt;
+	}
+	const Player &me = state.players().get_local();
+	return Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
+}
+
+void WorldLayer::follow_local_player(const WorldState &state)
+{
+	// TODO: corregir para evitar este checkeo
+	if (!state.players().has_local())
+		return;
+
+	const Player &me = state.players().get_local();
+	camera.follow(Tiles::feet_x_px(me.get_x()),
+		      Tiles::feet_y_px(me.get_y()));
+}
+
+// The lists are rebuilt every frame from the state.
+void WorldLayer::collect(const WorldState &state)
+{
+	soil.clear();
+	crop_view.collect_soil(state.map(), soil);
+
+	moving.clear();
+	player_view.collect(state.players(), moving);
+	crop_view.collect(state.map(), moving);
+	mineral_view.collect(state.map(), moving);
+	enemy_view.collect(state.map(), moving);
+}
+
+void WorldLayer::update(const WorldState &state, uint64_t it,
+			const SDL2pp::Point &screen)
+{
+	player_view.update(state.players(), it);
+	crop_view.update(it);
+	camera.set_screen_size(screen.x, screen.y);
+	follow_local_player(state);
+	collect(state);
+}
+
+void WorldLayer::draw_flat(const std::vector<Drawable> &items)
+{
+	for (const Drawable &item : items) {
+		if (camera.is_visible(item)) {
+			canvas.draw(camera.project(item));
+		}
+	}
+}
+
+void WorldLayer::draw()
+{
+	map_view.draw_ground(camera);
+	draw_flat(soil);
+	z_renderer.render_in_z_order(moving, camera);
+}

@@ -49,6 +49,12 @@ inline int feet_y_px(int y_units)
 	return units_to_px(y_units) + PX_PER_TILE;
 }
 
+// Point of a sheet, in screen pixels.
+inline SDL2pp::Point scaled(const SpriteSizes::SheetPoint &point)
+{
+	return SDL2pp::Point(point.x * SCALE, point.y * SCALE);
+}
+
 inline SDL2pp::Rect place_at(const Sprite &sprite, int x, int y)
 {
 	return SDL2pp::Rect(x, y, sprite.src.w * SCALE, sprite.src.h * SCALE);

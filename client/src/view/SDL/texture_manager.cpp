@@ -1,4 +1,7 @@
 #include "texture_manager.h"
+
+#include <stdexcept>
+
 #include "../../asset_paths.h"
 
 TextureManager::TextureManager(SDL2pp::Renderer &rdr)
@@ -6,14 +9,19 @@ TextureManager::TextureManager(SDL2pp::Renderer &rdr)
 {
 }
 
-SDL2pp::Texture &TextureManager::get(const std::string &relative)
+void TextureManager::load(const std::string &sheet)
 {
-	auto it = textures.find(relative);
-	if (it != textures.end()) {
-		return it->second;
+	if (textures.find(sheet) != textures.end()) {
+		return;
 	}
-	return textures
-		.try_emplace(relative, renderer,
-			     AssetPaths::getAssetsPath(relative))
-		.first->second;
+	textures.try_emplace(sheet, renderer, AssetPaths::getAssetsPath(sheet));
+}
+
+SDL2pp::Texture &TextureManager::get(const std::string &sheet)
+{
+	auto it = textures.find(sheet);
+	if (it == textures.end()) {
+		throw std::runtime_error("Texture not loaded: " + sheet);
+	}
+	return it->second;
 }

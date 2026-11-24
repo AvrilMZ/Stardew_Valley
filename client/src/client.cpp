@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <cstdint>
-#include <stdexcept>
 
 #include "client/src/net/client_protocol.h"
 #include "common/config.h"
@@ -10,6 +9,8 @@
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
 #include "view/world_view.h"
+#include "view/resources.h"
+#include "view/SDL/game_window.h"
 
 #define RDWR 2
 
@@ -23,34 +24,46 @@ Client::Client(const char *hostname, const char *servname)
 {
 }
 
-void Client::run()
+void Client::start_threads()
 {
 	sender.start();
 	receiver.start();
 	started = true;
+}
 
-	WorldView world_view(config);
-	GameController controller(commands, world_state.inventory(), world_view,
-				  world_state.chat(), world_state.players());
+void Client::update_state_from_server(WorldView &world_view)
+{
+	smessage_handler.handle();
+	if (world_state.map().has_changed()) {
+		world_view.set_map(world_state.map());
+		world_state.map().known_change();
+	}
+}
+
+void Client::game_loop(WorldView &world_view, GameController &controller)
+{
 	ConstantRateLoop loop(FPS);
-	bool exit = false;
 	uint64_t it = 1;
-
-	while (not exit && receiver.is_alive()) {
-		SDL_Event event;
-		while (SDL_PollEvent(&event)) {
-			if (!controller.handle_event(event))
-				exit = true;
-		}
-
-		smessage_handler.handle();
-		if (world_state.map().has_changed()) {
-			world_view.set_map(world_state.map());
-			world_state.map().known_change();
-		}
-		world_view.render(world_state, it);
+	while (controller.process_events() && receiver.is_alive()) {
+		update_state_from_server(world_view);
+		world_view.update(world_state, it);
+		world_view.render();
 		it = loop.sleep_until_next_frame();
 	}
+}
+
+void Client::run()
+{
+	start_threads();
+
+	GameWindow window(config);
+	Resources resources;
+	resources.init(window.get_textures(), window.get_fonts());
+	WorldView world_view(window, config);
+	GameController controller(commands, world_state.inventory(), world_view,
+				  world_state.chat(), world_state.players());
+
+	game_loop(world_view, controller);
 }
 
 LobbyHandler &Client::get_lobby_handler()

@@ -50,6 +50,7 @@ inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
 inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
 inline const std::string CHEST = "Misc/chest.png";
 inline const std::string CHAT = "hud/chat_box.png";
+inline const std::string EMOTES = "Misc/misc-emotes.png";
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -407,8 +408,10 @@ inline constexpr SheetRect SELECTED_SLOT{ 0, 896, SLOT_PX, SLOT_PX };
 inline constexpr int SELECTED_SLOT_CORNER_PX = 4;
 
 inline constexpr SheetRect CLOCK{ 333, 431, 71, 43 };
-inline constexpr SheetRect CLOCK_DATE_BAND{ 27, 4, 40, 11 };
-inline constexpr SheetRect CLOCK_TIME_BAND{ 27, 28, 40, 11 };
+// The text is centered as a whole line of the font, which has empty room
+// above the letters: the bands are 1 pixel higher than the boxes they fill.
+inline constexpr SheetRect CLOCK_DATE_BAND{ 27, 3, 40, 11 };
+inline constexpr SheetRect CLOCK_TIME_BAND{ 27, 26, 40, 11 };
 inline constexpr SheetRect CLOCK_HAND{ 324, 477, 7, 19 };
 inline constexpr SheetPoint CLOCK_HAND_ORIGIN{ 3, 17 };
 inline constexpr SheetPoint CLOCK_HAND_PIVOT{ 22, 22 };
@@ -459,17 +462,31 @@ inline const std::map<std::string, CropFrames> FRAMES = {
 	{ "pumpkin", { { 0, 288 }, { 0, 2, 3, 5, 6 } } },
 };
 } // namespace Crops
+
+namespace Emotes
+{
+inline constexpr int CELL_PX = 16;
+// The bubble with a water drop, shown over crops that need water.
+inline constexpr int WATER_ROW = 7;
+inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 150;
+} // namespace Emotes
 } // namespace SpriteSizes
 
 namespace HudStyle
 {
-inline const std::string FONT = "fonts/Press_Start_2P/PressStart2P-Regular.ttf";
+// Pixel font: crisp only at multiples of 16 px. At 48, each pixel of the font
+// is as big as a pixel of the HUD sprites (Tiles::SCALE).
+inline const std::string FONT = "fonts/m5x7/m5x7.ttf";
 inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
-inline constexpr int FONT_PX = 16;
+inline constexpr int FONT_PX = 48;
 inline constexpr int CHAT_FONT_PX = 28;
 inline constexpr int QUALITY_STAR_PX = 8;
 
-inline const std::string DAY_LABEL = "Day";
+// Day 1 of every season is a Monday, like in the original game.
+inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
+						     "Thu.", "Fri.", "Sat.",
+						     "Sun." };
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
@@ -479,7 +496,7 @@ inline const SDL2pp::Color ENERGY(90, 180, 60);
 inline const SDL2pp::Color QUANTITY_TEXT(255, 250, 235);
 inline const SDL2pp::Color QUANTITY_OUTLINE(40, 16, 6);
 inline constexpr int QUANTITY_OUTLINE_PX = 2;
-inline constexpr int QUANTITY_FONT_PX = 14;
+inline constexpr int QUANTITY_FONT_PX = 32;
 
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;

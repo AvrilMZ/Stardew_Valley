@@ -71,15 +71,22 @@ TileRange Camera::tiles_in_search_area(int tile_px) const
 	};
 }
 
-bool Camera::is_visible(const SDL2pp::Rect &world) const
-{
-	return view.Intersects(world);
-}
-
 SDL2pp::Rect Camera::to_screen(const SDL2pp::Rect &world) const
 {
 	return SDL2pp::Rect(world.x - view.x, world.y - view.y, world.w,
 			    world.h);
+}
+
+bool Camera::is_visible(const Drawable &item) const
+{
+	return view.Intersects(item.dst);
+}
+
+Drawable Camera::project(const Drawable &item) const
+{
+	Drawable on_screen = item;
+	on_screen.dst = to_screen(item.dst);
+	return on_screen;
 }
 
 SDL2pp::Point Camera::to_world(const SDL2pp::Point &screen) const

@@ -326,7 +326,7 @@ location = "wall"
 id = "marnie"
 name = "Marnie"
 role = "rancher"
-buys = []
+buys = ["cow", "chicken"]
 sells = ["cow", "chicken"]
 
 [[vendors]]

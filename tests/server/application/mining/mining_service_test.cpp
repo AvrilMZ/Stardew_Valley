@@ -11,6 +11,7 @@
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/domain/config/game_config.h"
+#include "server/domain/player/player.h"
 #include "../../../../server/domain/world/map/map.h"
 #include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
@@ -267,6 +268,28 @@ TEST(MiningServiceTest, LapisRequiresSeveralHits)
 	EXPECT_TRUE(second.item_obtained);
 	EXPECT_EQ(fixture.player->get_inventory().count(LAPIS), 1);
 	EXPECT_EQ(fixture.map()->mineral_at({ 2, 3 }), nullptr);
+}
+
+// Comprueba que un jugador sin energía no dañe la piedra ni consume golpes.
+TEST(MiningServiceTest, DoesNotDamageAMineralWithoutEnergy)
+{
+	const GameConfig config =
+		make_config({ { LAPIS.value(), mineral(100, 2) } });
+	MiningFixture fixture{ config };
+	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 2 }));
+	give_selected(fixture.inventory, PICKAXE);
+	fixture.player->set_vitals(domain::player::Vitals{ .energy = 0 });
+
+	const MiningResult result =
+		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
+
+	EXPECT_TRUE(result.handled);
+	EXPECT_FALSE(result.success);
+	const domain::mining::MineralNode *node =
+		fixture.map()->mineral_at({ 2, 3 });
+	ASSERT_NE(node, nullptr);
+	EXPECT_EQ(node->hits_remaining, 2);
+	EXPECT_EQ(fixture.player->get_inventory().count(LAPIS), 0);
 }
 
 // Comprueba que la probabilidad de rotura del lapislázuli descarte el material.

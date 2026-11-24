@@ -9,8 +9,11 @@
 #include <utility>
 #include <vector>
 
+#include "server/application/animal/animal_registry.h"
+#include "server/application/animal/animal_service.h"
 #include "server/application/item/item_registry.h"
 #include "common/map_sheet.h"
+#include "server/domain/animal/animal.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/item/item.h"
 #include "server/domain/market/vendor.h"
@@ -21,6 +24,8 @@
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
 
+using application::animal::AnimalRegistry;
+using application::animal::AnimalService;
 using application::item::ItemRegistry;
 using application::market::MarketService;
 using application::market::TradeStatus;
@@ -45,6 +50,7 @@ const core::ItemId CHICKEN{ "chicken" };
 const core::ItemId COAL{ "coal" };
 const core::ItemId STRAWBERRY{ "strawberry" };
 const core::ItemId EGG{ "egg" };
+const core::ItemId MILK{ "milk" };
 const core::ItemId STRAWBERRY_SEED{ "strawberry_seed" };
 const core::ItemId CHEST{ "chest" };
 const core::ItemId BED{ "bed" };
@@ -71,6 +77,7 @@ std::vector<Item> make_items()
 	items.push_back(
 		make_item(STRAWBERRY, "Strawberry", ItemCategory::Crop));
 	items.push_back(make_item(EGG, "Egg", ItemCategory::AnimalProduct));
+	items.push_back(make_item(MILK, "Milk", ItemCategory::AnimalProduct));
 	items.push_back(make_item(STRAWBERRY_SEED, "Strawberry Seed",
 				  ItemCategory::Seed));
 	items.push_back(make_item(CHEST, "Chest", ItemCategory::Decoration));
@@ -93,6 +100,7 @@ domain::config::GameConfig make_config()
 	config.prices.materials["coal"] = { 10, 5 };
 	config.prices.crops["strawberry"] = { 25, 12 };
 	config.prices.animal_products["egg"] = { 3, 1 };
+	config.prices.animal_products["milk"] = { 6, 3 };
 	config.prices.seeds["strawberry_seed"] = { 15, 7 };
 	config.prices.decorations["chest"] = { 100, 50 };
 	for (int index = 0; index < 10; ++index) {
@@ -130,7 +138,8 @@ std::vector<Vendor> make_vendors()
 	}
 
 	return {
-		make_vendor("marnie", "Marnie", {}, { COW, CHICKEN }),
+		make_vendor("marnie", "Marnie", { COW, CHICKEN },
+			    { COW, CHICKEN }),
 		make_vendor("clint", "Clint", { COAL }, {}),
 		make_vendor("pierre", "Pierre", { STRAWBERRY, EGG },
 			    { STRAWBERRY_SEED }),
@@ -192,6 +201,32 @@ struct MarketFixture {
 	[[nodiscard]] MarketService &service() const
 	{
 		return *market;
+	}
+};
+
+// Fixture con el servicio de animales conectado para cubrir la venta de
+// animales. El fixture base mantiene la compra de animales como items para
+// no alterar las pruebas de inventario.
+struct AnimalMarketFixture : MarketFixture {
+	AnimalRegistry animal_registry{
+		{ { .species = core::AnimalId{ COW.value() },
+		    .product_id = MILK,
+		    .accumulates_products = false,
+		    .max_per_farm = 5,
+		    .production_days = 2 },
+		  { .species = core::AnimalId{ CHICKEN.value() },
+		    .product_id = EGG,
+		    .accumulates_products = true,
+		    .max_per_farm = 10,
+		    .production_days = 1 } },
+		items,
+		&config
+	};
+	AnimalService animals{ players, world, items, animal_registry, &config };
+
+	AnimalMarketFixture()
+	{
+		market->set_animal_service(&animals);
 	}
 };
 } // namespace
@@ -309,6 +344,38 @@ TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotBuy)
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
 	EXPECT_EQ(inventory.count(COW), 1);
+}
+
+// Comprueba que un vendedor que no compra animales no pueda quitarlos de la
+// granja.
+TEST(MarketServiceTest, RejectsSellingAnimalsToVendorsThatDoNotBuyThem)
+{
+	AnimalMarketFixture fixture;
+	const core::AnimalId cow_id{ COW.value() };
+	ASSERT_EQ(fixture.animals.add(PLAYER_ID, cow_id, 1).granted, 1U);
+
+	const application::market::TradeResult result = fixture.service().sell(
+		PLAYER_ID, "clint", COW, Quality::BASE, 1);
+
+	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
+	EXPECT_EQ(fixture.animals.count(PLAYER_ID, cow_id), 1U);
+	EXPECT_EQ(fixture.get_player().get_gold(), 1000);
+}
+
+// Comprueba que Marnie recompre los animales que vende.
+TEST(MarketServiceTest, SellsAnimalsBackToMarnie)
+{
+	AnimalMarketFixture fixture;
+	const core::AnimalId chicken_id{ CHICKEN.value() };
+	ASSERT_EQ(fixture.animals.add(PLAYER_ID, chicken_id, 2).granted, 2U);
+
+	const application::market::TradeResult result = fixture.service().sell(
+		PLAYER_ID, "marnie", CHICKEN, Quality::BASE, 1);
+
+	EXPECT_EQ(result.status, TradeStatus::OK);
+	EXPECT_EQ(result.total, 10);
+	EXPECT_EQ(fixture.animals.count(PLAYER_ID, chicken_id), 1U);
+	EXPECT_EQ(fixture.get_player().get_gold(), 1010);
 }
 
 // Comprueba que no se pueda vender más de lo que hay en el slot.

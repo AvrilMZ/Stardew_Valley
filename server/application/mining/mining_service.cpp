@@ -11,6 +11,7 @@
 
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
+#include "server/domain/world/interaction_target.h"
 
 namespace application::mining
 {
@@ -54,17 +55,19 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 		return result;
 	}
 
-	// Valido inventario antes de romper el mineral
+	// Valido inventario y energía antes de tocar el mineral: hit_mineral
+	// reduce los golpes (o elimina el nodo) y no debe ejecutarse si la
+	// acción va a fallar.
 	if (mining_target->will_deplete &&
 	    !can_receive_mineral(*player, mining_target->mineral_id)) {
 		return result;
 	}
 
-	if (!mining_target->map.hit_mineral(mining_target->coordinate)) {
+	if (!player->perform_action(action_energy_cost_)) {
 		return result;
 	}
 
-	if (!player->perform_action(action_energy_cost_)) {
+	if (!mining_target->map.hit_mineral(mining_target->coordinate)) {
 		return result;
 	}
 
@@ -211,18 +214,8 @@ std::optional<domain::world::MapPosition>
 MiningService::resolve_target(const domain::player::Player &player,
 			      const math::Coordinate &clicked) const
 {
-	const domain::world::MapPosition &position = player.get_position();
-	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr || !map->in_bounds(clicked)) {
-		return std::nullopt;
-	}
-
-	if (position.coordinate.distance_to(clicked) > mining_.action_radius) {
-		return std::nullopt;
-	}
-
-	return domain::world::MapPosition{ .map_id = position.map_id,
-					   .coordinate = clicked };
+	return domain::world::InteractionTargetResolver::resolve(
+		player, world_, clicked, mining_.action_radius);
 }
 
 std::vector<MiningService::MineralOption>

@@ -169,7 +169,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	ASSERT_NE(marnie, nullptr);
 	EXPECT_EQ(marnie->name, "Marnie");
 	EXPECT_EQ(marnie->role, "rancher");
-	EXPECT_TRUE(marnie->buys.empty());
+	ASSERT_EQ(marnie->buys.size(), 2U);
+	EXPECT_EQ(marnie->buys[0].value(), "cow");
+	EXPECT_EQ(marnie->buys[1].value(), "chicken");
 	ASSERT_EQ(marnie->sells.size(), 2U);
 	EXPECT_EQ(marnie->sells[0].value(), "cow");
 	EXPECT_EQ(marnie->sells[1].value(), "chicken");

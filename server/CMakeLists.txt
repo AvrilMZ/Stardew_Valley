@@ -60,6 +60,7 @@ target_sources(sv_server
         domain/player/player.cpp
         domain/time/game_clock.cpp
         domain/world/map/map.cpp
+        domain/world/interaction_target.cpp
         domain/world/world_spawn_service.cpp
         domain/world/movement/world_movement_service.cpp
         domain/world/movement/movable_entity.cpp
@@ -165,6 +166,7 @@ target_sources(sv_server
         domain/world/map/map.h
         domain/world/map/map_element.h
         domain/world/map_position.h
+        domain/world/interaction_target.h
         domain/world/map/spawn_zone.h
         domain/world/map/tile.h
         domain/world/world.h

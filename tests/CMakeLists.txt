@@ -62,6 +62,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/interaction_target.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world_spawn_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/world_movement_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp

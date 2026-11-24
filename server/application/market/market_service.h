@@ -302,6 +302,134 @@ class MarketService final : public community::IMarketBonusReceiver {
 	[[nodiscard]] bool
 	element_matches_vendor(const domain::world::MapElement &element,
 			       const domain::market::Vendor &vendor) const;
+
+	/**
+	 * @brief Indica si el vendedor tiene el item en su stock del día actual.
+	 *
+	 * @param vendor Vendedor a consultar.
+	 * @param item_id Item a comprobar.
+	 * @return true si hay stock del item ese dia.
+	 */
+	bool vendor_has_in_stock(const domain::market::Vendor &vendor,
+				 const core::ItemId &item_id) const;
+
+	/**
+	 * @brief Calcula el precio unitario efectivo de compra.
+	 *
+	 * @param item Item cuyo precio base se consulta.
+	 * @return Precio unitario > 0, o std::nullopt si no hay precio base,
+	 * el precio base no es positivo, o `effective_buy_price` da <= 0.
+	 */
+	std::optional<std::int32_t>
+	compute_buy_unit_price(const domain::item::Item &item) const;
+
+	/**
+	 * @brief Compra animales, validando cupo y acreditándolos en `animals_`.
+	 *
+	 * @param player_id Jugador que compra.
+	 * @param player Referencia al jugador.
+	 * @param item_id Item de categoría Animal; debe existir en `items_`.
+	 * @param quantity Unidades a comprar.
+	 * @param total Costo total ya calculado (unit_price * quantity).
+	 * @return TradeResult con OK y oro descontado, o el motivo de rechazo.
+	 */
+	TradeResult buy_animal(core::PlayerId player_id,
+			       domain::player::Player &player,
+			       const core::ItemId &item_id,
+			       std::uint16_t quantity, std::int64_t total);
+
+	/**
+	 * @brief Compra items, validando espacio y añadiéndolos al inventario.
+	 *
+	 * @param player Jugador que compra.
+	 * @param item Item a comprar.
+	 * @param quantity Unidades a comprar.
+	 * @param total Costo total (unit_price * quantity).
+	 * @return TradeResult con OK y oro descontado, o el motivo de rechazo.
+	 */
+	TradeResult buy_inventory_item(domain::player::Player &player,
+				       const domain::item::Item &item,
+				       std::uint16_t quantity,
+				       std::int64_t total);
+
+	/**
+	 * @brief Descuenta el oro y construye el TradeResult OK.
+	 *
+	 * @param player Jugador que paga.
+	 * @param quantity Unidades compradas.
+	 * @param total Costo total.
+	 * @param is_animal Marca el flag `animal` del TradeResult.
+	 * @return TradeResult con status OK, `quantity`, `total` y `animal`.
+	 */
+	TradeResult finalize_purchase(domain::player::Player &player,
+				      std::uint16_t quantity,
+				      std::int64_t total, bool is_animal);
+
+	/**
+	 * @brief Indica si el item debe venderse por el flujo de animales.
+	 *
+	 * @param item_id Item a comprobar.
+	 * @return true si `animals_` está disponible y el item existe con
+	 * categoría Animal.
+	 */
+	bool is_animal_item(const core::ItemId &item_id) const;
+
+	/**
+	 * @brief Vende animales propiedad del jugador, descontándolos de `animals_`.
+	 *
+	 * @param player_id Jugador que vende.
+	 * @param player Referencia al jugador (ya validado como existente).
+	 * @param vendor Vendedor (ya validado como existente y cercano).
+	 * @param item_id Item de categoría Animal; debe existir en `items_`.
+	 * @param quality Calidad aplicada al precio.
+	 * @param quantity Unidades a vender; el jugador debe tener al menos esa cantidad.
+	 * @return TradeResult con OK y oro acreditado, o el motivo de rechazo.
+	 */
+	TradeResult sell_animal(core::PlayerId player_id,
+				domain::player::Player &player,
+				const domain::market::Vendor &vendor,
+				const core::ItemId &item_id, Quality quality,
+				std::uint16_t quantity);
+
+	/**
+	 * @brief Vende items del inventario del jugador, descontándolos del slot.
+	 *
+	 * @param player Jugador que vende.
+	 * @param vendor Vendedor (ya validado como existente y cercano).
+	 * @param item_id Item a buscar en el inventario.
+	 * @param quality Calidad del slot a vender.
+	 * @param quantity Unidades a vender.
+	 * @return TradeResult con OK y oro acreditado, o el motivo de rechazo.
+	 */
+	TradeResult sell_inventory_item(domain::player::Player &player,
+					const domain::market::Vendor &vendor,
+					const core::ItemId &item_id,
+					Quality quality,
+					std::uint16_t quantity);
+
+	/**
+	 * @brief Calcula el precio unitario efectivo de venta.
+	 *
+	 * @param item Item cuyo precio base se consulta.
+	 * @param quality Calidad aplicada al ajuste de precio.
+	 * @return Precio unitario > 0, o std::nullopt si no hay precio base,
+	 * el precio base no es positivo, o el ajuste da <= 0.
+	 */
+	std::optional<std::int32_t>
+	compute_sell_unit_price(const domain::item::Item &item,
+			   Quality quality) const;
+
+	/**
+	 * @brief Acredita el oro de la venta al jugador y construye el TradeResult OK.
+	 *
+	 * @param player Jugador que recibe el oro.
+	 * @param unit_price Precio unitario efectivo (> 0).
+	 * @param quantity Unidades vendidas.
+	 * @return TradeResult con status OK, `quantity` y `total` acreditado.
+	 */
+	TradeResult finalize_sale(domain::player::Player &player,
+				  std::int32_t unit_price,
+				  std::uint16_t quantity);
 };
 } // namespace application::market
 

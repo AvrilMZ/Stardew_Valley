@@ -10,6 +10,7 @@
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "../../domain/world/map/map.h"
+#include "server/domain/world/interaction_target.h"
 #include "server/domain/world/map_position.h"
 
 namespace application::farming
@@ -17,7 +18,6 @@ namespace application::farming
 constexpr std::string_view SHOVEL_TOOL_KIND = "shovel";
 constexpr std::string_view HOE_TOOL_KIND = "hoe";
 constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
-
 
 FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
@@ -336,8 +336,7 @@ std::vector<WateringNotice> FarmService::advance_day() const
 void FarmService::apply_pricing(
 	domain::farming::HarvestResult &result) const noexcept
 {
-	const domain::config::GameConfig::PriceTable::const_iterator price =
-		crop_prices_.find(result.product_id.value());
+	const auto price = crop_prices_.find(result.product_id.value());
 	if (price == crop_prices_.end()) {
 		return;
 	}
@@ -372,8 +371,9 @@ bool FarmService::is_tool(const domain::item::Item *item,
 	       item->tool_kind.has_value() && *item->tool_kind == tool_kind;
 }
 
-bool FarmService::plant_at(domain::player::Player &player, const FarmTile &tile,
-			   const domain::farming::CropDefinition &definition) const
+bool FarmService::plant_at(
+	domain::player::Player &player, const FarmTile &tile,
+	const domain::farming::CropDefinition &definition) const
 {
 	domain::farming::Crop crop{ definition };
 	if (!tile.map.plant(tile.coordinate, std::move(crop))) {
@@ -388,18 +388,7 @@ std::optional<domain::world::MapPosition>
 FarmService::resolve_target(const domain::player::Player &player,
 			    const math::Coordinate &clicked) const
 {
-	const domain::world::MapPosition &position = player.get_position();
-	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr || !map->in_bounds(clicked)) {
-		return std::nullopt;
-	}
-
-	if (position.coordinate.distance_to(clicked) >
-	    interaction_radius_) {
-		return std::nullopt;
-	}
-
-	return domain::world::MapPosition{ .map_id = position.map_id,
-					   .coordinate = clicked };
+	return domain::world::InteractionTargetResolver::resolve(
+		player, world_, clicked, interaction_radius_);
 }
 } // namespace application::farming

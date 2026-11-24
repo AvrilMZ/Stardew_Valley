@@ -293,6 +293,34 @@ void SpriteSheet::preloadHomeInterior()
 		   { 176, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
+	createTile({ "Borde superior", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground, { 64, 0, 14, 14 },
+		   { CollisionType::CELL, true });
+
+	createTile({ "Borde inferior", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 144, 168, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+
+	createTile({ "Entrada derecha", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 96, 172, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Entrada izquierda", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 112, 172, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+
+	createTile({ "Fondo negro", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground,
+		   { 0, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+
 	int num_wall = 1;
 	for (int y = 0; y < 432 && num_wall < WALLS_LIMIT; y += WALL_HEIGHT) {
 		for (int x = 0; x < 256 && num_wall < WALLS_LIMIT;

@@ -29,25 +29,9 @@ void World::swap(World &other) noexcept
 }
 namespace
 {
-std::optional<std::pair<int, int> > bottomMiddle(const Map &map)
-{
-	for (int y = map.getHeight() - 1; y >= 0; --y) {
-		int first = -1;
-		int last = -1;
-		for (int x = 0; x < map.getWidth(); ++x) {
-			if (!map.getTile(x, y).assetPath.isEmpty()) {
-				if (first == -1)
-					first = x;
-				last = x;
-			}
-		}
-		if (first != -1) {
-			return std::pair{ (first + last) / 2, y };
-		}
-	}
-	return std::nullopt;
-}
-
+/*
+* Busca el tile vecino que sea caminable
+*/
 std::optional<std::pair<int, int> > walkableNeighbor(const Map &map, int x,
 						     int y)
 {
@@ -65,6 +49,22 @@ std::optional<std::pair<int, int> > walkableNeighbor(const Map &map, int x,
 		}
 	}
 	return std::nullopt;
+}
+
+/*
+* Guarda los portales de tipo granja
+*/
+void keepFarmMarkers(Map &map)
+{
+	std::vector<MapPortal> keep;
+	std::copy_if(map.getPortals().begin(), map.getPortals().end(),
+		     std::back_inserter(keep), [](const MapPortal &p) {
+			     return p.type == PortalType::FARM;
+		     });
+	map.clearPortals();
+	for (const MapPortal &p : keep) {
+		map.addPortal(p);
+	}
 }
 } // namespace
 
@@ -106,18 +106,38 @@ void World::configureCabinPortals()
 				"La puerta de la cabaña queda fuera del mapa");
 		}
 		Map &interior = getHomeInterior(cabinIndex);
-		auto door = bottomMiddle(interior);
-		if (!door) {
+		std::vector<MapPortal> doors;
+		std::copy_if(interior.getPortals().begin(),
+			     interior.getPortals().end(),
+			     std::back_inserter(doors),
+			     [](const MapPortal &portal) {
+				     return portal.type == PortalType::FARM;
+			     });
+		if (doors.empty()) {
 			throw std::runtime_error(
-				"El interior de la cabaña no tiene pisos pintados");
+				"No existen puertas dentro de la cabaña");
 		}
-		const int innerX = door->first;
-		const int innerY = door->second;
+		for (MapPortal door : doors) {
+			door.destinationMap = MapType::Farm;
+			door.destinationLevel = -1;
+			door.destinationCabin = -1;
+			door.destinationX = doorX;
+			door.destinationY = doorY;
+			interior.addPortal(door);
+		}
+		std::optional<std::pair<int, int> > spawn;
+		for (const MapPortal &door : doors) {
+			spawn = walkableNeighbor(interior, door.x, door.y);
+			if (spawn) {
+				break;
+			}
+		}
+		if (!spawn) {
+			throw std::runtime_error(
+				"No se encontró una posición caminable junto a la puerta");
+		}
 		farm.addPortal({ doorX, doorY, MapType::HomeInterior, -1,
-				 cabinIndex, innerX, std::max(innerY - 1, 0),
-				 PortalType::FARM });
-		interior.addPortal({ innerX, innerY, MapType::Farm, -1, -1,
-				     doorX, doorY, PortalType::FARM });
+				 cabinIndex, spawn->first, spawn->second });
 		cabinIndex++;
 	}
 }
@@ -246,7 +266,7 @@ void World::configurePortals()
 	farm.clearPortals();
 	town.clearPortals();
 	for (Map &interior : homeInteriors) {
-		interior.clearPortals();
+		keepFarmMarkers(interior);
 	}
 	for (Map &level : cavernLevels) {
 		std::vector<MapPortal> keep;
@@ -341,10 +361,6 @@ bool World::validate(std::string &error) const
 		error = "La granja necesita al menos una cabaña.";
 		return false;
 	}
-	if (!bottomMiddle(homeInterior)) {
-		error = "El interior de la cabaña no tiene pisos pintados.";
-		return false;
-	}
 	for (const MapEntity &entity : farm.getEntities()) {
 		if (entity.type != EntityType::Cabin) {
 			continue;
@@ -355,6 +371,14 @@ bool World::validate(std::string &error) const
 			error = "Hay una cabaña muy pegada al borde inferior de la granja";
 			return false;
 		}
+	}
+	const auto &doorMarkers = homeInterior.getPortals();
+	if (std::none_of(doorMarkers.begin(), doorMarkers.end(),
+			 [](const MapPortal &p) {
+				 return p.type == PortalType::FARM;
+			 })) {
+		error = "El interior de la cabaña necesita al menos una puerta de salida.";
+		return false;
 	}
 	const int count = getCountCavernLevels();
 	for (int i = 0; i < count; ++i) {

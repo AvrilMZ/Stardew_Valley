@@ -199,6 +199,37 @@ class MiningService final {
 	 * @param map Mapa donde se generan los nodos.
 	 */
 	void spawn_in_map(domain::world::Map &map) const;
+
+	/**
+	 * @brief Reúne tiles de mineral libres de jugadores cercanos.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return Coordenadas disponibles para colocar nodos.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate>
+	spawn_candidates(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Calcula cuántos nodos se generan según la densidad configurada.
+	 *
+	 * @param candidate_count Cantidad de tiles disponibles.
+	 * @return Número de nodos a colocar.
+	 */
+	[[nodiscard]] std::size_t
+	nodes_to_spawn(std::size_t candidate_count) const noexcept;
+
+	/**
+	 * @brief Coloca los nodos elegidos en los tiles disponibles.
+	 *
+	 * @param map Mapa donde se colocan.
+	 * @param candidates Tiles disponibles ya mezclados.
+	 * @param options Minerales que pueden aparecer.
+	 * @param count Cantidad de nodos a generar.
+	 */
+	void place_minerals(domain::world::Map &map,
+			    const std::vector<math::Coordinate> &candidates,
+			    const std::vector<MineralOption> &options,
+			    std::size_t count) const;
 };
 } // namespace application::mining
 

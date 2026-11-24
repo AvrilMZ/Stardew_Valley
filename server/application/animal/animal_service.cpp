@@ -292,61 +292,62 @@ MilkResult AnimalService::milk_ready(const core::PlayerId player_id)
 	}
 
 	for (domain::animal::Animal &animal : found->second) {
-		if (!animal.is_ready_to_milk()) {
-			continue;
-		}
-
-		const domain::item::Item *product =
-			items_.find(animal.get_product_id());
-		if (product == nullptr) {
-			++result.pending_ready;
-			continue;
-		}
-
-		// Se recogen todos los productos acumulados, limitados por el
-		// espacio libre del inventario. El excedente queda en el animal.
-		const std::uint32_t available = animal.pending_products();
-		const std::uint16_t requested =
-			clamp_quantity(std::min(available, MAX_QUANTITY));
-		const domain::item::ItemStack probe{
-			.id = animal.get_product_id(),
-			.quantity = requested,
-			.quality = Quality::BASE
-		};
-		const std::uint16_t space =
-			player->get_inventory().free_space_for(
-				probe, product->max_stack);
-		if (space == 0) {
-			++result.pending_ready;
-			continue;
-		}
-
-		const domain::animal::MilkYield yield = animal.milk(space);
-		if (yield.quantity == 0) {
-			continue;
-		}
-
-		const domain::item::ItemStack stack{
-			.id = yield.product_id,
-			.quantity = static_cast<std::uint16_t>(yield.quantity),
-			.quality = Quality::BASE
-		};
-		const std::uint16_t remaining =
-			player->get_inventory().add(stack, product->max_stack);
-		if (remaining != 0) {
-			++result.pending_ready;
-			continue;
-		}
-
-		result.product_id = yield.product_id;
-		result.collected =
-			clamp_quantity(result.collected + yield.quantity);
-		if (yield.quantity < available) {
-			++result.pending_ready;
+		if (animal.is_ready_to_milk()) {
+			milk_animal(*player, animal, result);
 		}
 	}
 
 	return result;
+}
+
+void AnimalService::milk_animal(domain::player::Player &player,
+				domain::animal::Animal &animal,
+				MilkResult &result) const
+{
+	const domain::item::Item *product =
+		items_.find(animal.get_product_id());
+	if (product == nullptr) {
+		++result.pending_ready;
+		return;
+	}
+
+	// Se recogen todos los productos acumulados, limitados por el
+	// espacio libre del inventario. El excedente queda en el animal.
+	const std::uint32_t available = animal.pending_products();
+	const std::uint16_t requested =
+		clamp_quantity(std::min(available, MAX_QUANTITY));
+	const domain::item::ItemStack probe{ .id = animal.get_product_id(),
+					     .quantity = requested,
+					     .quality = Quality::BASE };
+	const std::uint16_t space = player.get_inventory().free_space_for(
+		probe, product->max_stack);
+	if (space == 0) {
+		++result.pending_ready;
+		return;
+	}
+
+	const domain::animal::MilkYield yield = animal.milk(space);
+	if (yield.quantity == 0) {
+		return;
+	}
+
+	const domain::item::ItemStack stack{
+		.id = yield.product_id,
+		.quantity = static_cast<std::uint16_t>(yield.quantity),
+		.quality = Quality::BASE
+	};
+	const std::uint16_t remaining =
+		player.get_inventory().add(stack, product->max_stack);
+	if (remaining != 0) {
+		++result.pending_ready;
+		return;
+	}
+
+	result.product_id = yield.product_id;
+	result.collected = clamp_quantity(result.collected + yield.quantity);
+	if (yield.quantity < available) {
+		++result.pending_ready;
+	}
 }
 
 bool AnimalService::has_ready_animals(

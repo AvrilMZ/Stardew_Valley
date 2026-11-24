@@ -214,32 +214,39 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 	enemy.die(outcome.revive_seconds);
 
 	if (outcome.request_blood_effect) {
-		// Si ya hay un jugador gravemente herido cerca, la sangre cae
-		// en ese momento y el vampiro queda a la espera de revivir.
-		for (const domain::player::Player *player : players_.all()) {
-			if (player == nullptr ||
-			    player->get_position().map_id !=
-				    enemy.get_position().map_id ||
-			    !is_gravely_wounded(*player) ||
-			    enemy.get_position().coordinate.distance_to(
-				    player->get_position().coordinate) >
-				    ai_.blood_radius) {
-				continue;
-			}
-			trigger_blood(player->get_position());
-		}
+		apply_blood_effect(enemy);
 	}
-
 	if (outcome.frenzy_partner && enemy.get_partner_id().has_value()) {
-		const auto partner = enemies_.find(*enemy.get_partner_id());
-		if (partner != enemies_.end() && partner->second.is_alive() &&
-		    !partner->second.is_frenzied()) {
-			behavior_for(partner->second.get_kind())
-				.apply_frenzy(partner->second);
-		}
+		frenzy_partner(enemy);
 	}
 
 	return result;
+}
+
+void EnemyService::apply_blood_effect(const domain::enemy::Enemy &enemy)
+{
+	// Si ya hay un jugador gravemente herido cerca, la sangre cae en ese
+	// momento y el vampiro queda a la espera de revivir.
+	for (const domain::player::Player *player : players_.all()) {
+		if (player->get_position().map_id != enemy.get_position().map_id ||
+		    !is_gravely_wounded(*player) ||
+		    enemy.get_position().coordinate.distance_to(
+			    player->get_position().coordinate) >
+			    ai_.blood_radius) {
+			continue;
+		}
+		trigger_blood(player->get_position());
+	}
+}
+
+void EnemyService::frenzy_partner(const domain::enemy::Enemy &enemy)
+{
+	const auto partner = enemies_.find(*enemy.get_partner_id());
+	if (partner != enemies_.end() && partner->second.is_alive() &&
+	    !partner->second.is_frenzied()) {
+		behavior_for(partner->second.get_kind())
+			.apply_frenzy(partner->second);
+	}
 }
 
 void EnemyService::start_attack(const core::EnemyId id)

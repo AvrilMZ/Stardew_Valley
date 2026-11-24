@@ -228,6 +228,16 @@ class AnimalService final {
 	std::uint16_t clamp_quantity(std::uint32_t quantity) const noexcept;
 
 	/**
+	 * @brief Ordeña un animal y acumula el resultado del jugador.
+	 *
+	 * @param player Jugador que recibe el producto.
+	 * @param animal Animal listo para ordeñar.
+	 * @param result Resultado que se va completando.
+	 */
+	void milk_animal(domain::player::Player &player,
+			 domain::animal::Animal &animal, MilkResult &result) const;
+
+	/**
 	 * @brief Comprueba si una solicitud puede iniciar una concesión.
 	 *
 	 * @param player_id Jugador que recibirá los animales.

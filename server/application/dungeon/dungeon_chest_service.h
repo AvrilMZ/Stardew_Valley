@@ -129,6 +129,41 @@ class DungeonChestService final {
 	[[nodiscard]] bool
 	is_occupied(const domain::world::Map &map,
 		    const math::Coordinate &coordinate) const;
+
+	/**
+	 * @brief Genera los cofres fijos declarados en el mapa.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return true si el mapa tenía cofres fijos.
+	 */
+	bool spawn_fixed_chests(const domain::world::Map &map);
+
+	/**
+	 * @brief Lista los tiles libres donde puede aparecer un cofre.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return Coordenadas disponibles.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate>
+	free_tiles(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Genera cofres aleatorios sobre los tiles indicados.
+	 *
+	 * @param map Mapa donde aparecen.
+	 * @param candidates Tiles disponibles ya mezclados.
+	 */
+	void spawn_random_chests(const domain::world::Map &map,
+				 std::vector<math::Coordinate> &candidates);
+
+	/**
+	 * @brief Añade un cofre con oro aleatorio en una coordenada.
+	 *
+	 * @param map Mapa donde se coloca.
+	 * @param coordinate Coordenada del cofre.
+	 */
+	void add_chest(const domain::world::Map &map,
+		       const math::Coordinate &coordinate);
 };
 } // namespace application::dungeon
 

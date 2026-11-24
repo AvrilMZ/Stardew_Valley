@@ -187,6 +187,20 @@ class EnemyService final {
 	void trigger_blood(const domain::world::MapPosition &position);
 
 	/**
+	 * @brief Muestra sangre cerca de un jugador herido al morir un vampiro.
+	 *
+	 * @param enemy Enemigo muerto que provoca el efecto.
+	 */
+	void apply_blood_effect(const domain::enemy::Enemy &enemy);
+
+	/**
+	 * @brief Aplica el frenesí a la pareja del enemigo muerto.
+	 *
+	 * @param enemy Enemigo muerto cuya pareja puede entrar en frenesí.
+	 */
+	void frenzy_partner(const domain::enemy::Enemy &enemy);
+
+	/**
 	 * @brief Indica si las unidades están exactamente en el borde de un tile.
 	 *
 	 * @param units Coordenada en unidades.

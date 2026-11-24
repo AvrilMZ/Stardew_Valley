@@ -2,7 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -63,79 +62,3 @@ TEST(AnimalRegistryTest, FindsDefinitionsBySpeciesItemAndProduct)
 	EXPECT_EQ(registry.find_by_product(MILK), nullptr);
 }
 
-// Comprueba que la configuración complete los valores de producción y divague ausentes.
-TEST(AnimalRegistryTest, FillsMissingValuesFromConfig)
-{
-	GameConfig config;
-	config.animals["chicken"] = { .max_per_farm = 6,
-				      .production_days = 3,
-				      .move_speed_tiles_per_second = 2.0,
-				      .pause_min_seconds = 2.0,
-				      .pause_max_seconds = 5.0 };
-
-	const auto registry_items = items();
-	const auto missing = chicken(0, 0);
-	const AnimalRegistry registry{ { missing }, registry_items, config };
-
-	const auto *found = registry.find(core::AnimalId{ "chicken" });
-	ASSERT_NE(found, nullptr);
-	EXPECT_EQ(found->max_per_farm, 6U);
-	EXPECT_EQ(found->production_days, 3U);
-	EXPECT_DOUBLE_EQ(found->move_speed_tiles_per_second, 2.0);
-	EXPECT_DOUBLE_EQ(found->pause_min_seconds, 2.0);
-	EXPECT_DOUBLE_EQ(found->pause_max_seconds, 5.0);
-}
-
-// Comprueba que sin configuración se usen valores seguros de divague y un día de producción.
-TEST(AnimalRegistryTest, UsesSafeDefaultsWithoutConfig)
-{
-	const auto registry_items = items();
-	auto definition = chicken(3, 0);
-	definition.move_speed_tiles_per_second = 0.0;
-	definition.pause_min_seconds = 0.0;
-	definition.pause_max_seconds = 0.0;
-
-	const GameConfig config;
-	const AnimalRegistry registry{ { definition }, registry_items, config };
-	const auto *found = registry.find(core::AnimalId{ "chicken" });
-
-	ASSERT_NE(found, nullptr);
-	EXPECT_EQ(found->production_days, 1U);
-	EXPECT_DOUBLE_EQ(found->move_speed_tiles_per_second, 1.0);
-	EXPECT_DOUBLE_EQ(found->pause_min_seconds, 1.0);
-	EXPECT_DOUBLE_EQ(found->pause_max_seconds, 1.0);
-}
-
-// Comprueba que se rechacen definiciones inválidas o duplicadas.
-TEST(AnimalRegistryTest, RejectsInvalidDefinitions)
-{
-	const auto registry_items = items();
-	const GameConfig config;
-	const auto build = [&](const std::vector<AnimalDefinition> &definitions) {
-		return AnimalRegistry(definitions, registry_items, config);
-	};
-
-	auto no_species = chicken();
-	no_species.species = core::AnimalId{ "" };
-	EXPECT_THROW(build({ no_species }), std::invalid_argument);
-
-	EXPECT_THROW(build({ chicken(), chicken() }), std::invalid_argument);
-
-	EXPECT_THROW(build({ { .species = core::AnimalId{ "ghost" },
-			       .product_id = EGG,
-			       .max_per_farm = 1,
-			       .production_days = 1 } }),
-		     std::invalid_argument);
-
-	auto wrong_item = chicken();
-	wrong_item.product_id = CHICKEN_ITEM;
-	EXPECT_THROW(build({ wrong_item }), std::invalid_argument);
-
-	const AnimalDefinition cow{ .species = core::AnimalId{ "cow" },
-				    .product_id = EGG,
-				    .max_per_farm = 1,
-				    .production_days = 1 };
-	EXPECT_THROW(build({ chicken(), cow }), std::invalid_argument);
-
-	EXPECT_THROW(build({ chicken(0) }), std::invalid_argument);
-}

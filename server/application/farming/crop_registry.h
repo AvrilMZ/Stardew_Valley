@@ -73,17 +73,6 @@ class CropRegistry final {
 	std::unordered_map<core::ItemId, std::string> seed_to_crop_;
 	std::unordered_map<core::ItemId, std::string> product_to_crop_;
 
-	/**
-	 * @brief Valida la configuración y las referencias de un cultivo.
-	 *
-	 * @param crop Cultivo cuyos datos se desean validar.
-	 * @param items Registro de objetos utilizado para comprobar las
-	 * referencias del cultivo.
-	 * @throws std::invalid_argument Si alguno de los datos o las
-	 * referencias del cultivo no cumple las condiciones esperadas.
-	 */
-	static void validate_crop(const domain::farming::CropDefinition &crop,
-			   const item::ItemRegistry &items);
 };
 } // namespace application::farming
 

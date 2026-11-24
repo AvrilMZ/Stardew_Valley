@@ -7,37 +7,26 @@
 
 #include "../SDL/sprite.h"
 
-// Something to draw in the world.
+// A sprite and how to draw it.
 struct Drawable {
 	Sprite sprite;
 	SDL2pp::Rect dst;
 	bool flip = false;
 	std::optional<int> sort_y;
-	// Rotation in degrees, around the center of dst.
+
+	// Rotation in degrees, around the pivot.
 	double angle = 0.0;
-	// Multiplies the sprite's colors (e.g. grey hair drawn brown).
+	// Point (relative to dst) the sprite rotates around.
+	std::optional<SDL2pp::Point> pivot;
 	std::optional<SDL2pp::Color> tint;
 
 	Drawable(const Sprite &sprite, const SDL2pp::Rect &dst,
-		 bool flip = false)
-		: sprite(sprite)
-		, dst(dst)
-		, flip(flip)
-	{
-	}
+		 bool flip = false);
 
 	// Where the sprite touches the ground. Used for z-ordering.
-	int base_y() const
-	{
-		if (sort_y.has_value())
-			return sort_y.value();
-		return dst.y + dst.h;
-	}
+	int base_y() const;
 
-	bool operator<(const Drawable &other) const
-	{
-		return base_y() < other.base_y();
-	}
+	bool operator<(const Drawable &other) const;
 };
 
 #endif // __DRAWABLE_H__

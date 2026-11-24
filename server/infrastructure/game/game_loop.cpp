@@ -271,13 +271,25 @@ void GameLoop::process_requests()
 			send_characters_to_all_players();
 			break;
 		}
-		case application::ClientRequest::Type::Disconnected:
+		case application::ClientRequest::Type::Disconnected: {
+			// El nombre se lee antes de sacarlo de la partida.
+			const Player *player = players_.find(request.player_id);
+			const std::string name =
+				player != nullptr ?
+					std::string{ player->get_name() } :
+					"A player";
 			interaction_handlers_.cancel_offers_by(
 				request.player_id, monitor);
 			players_.remove(request.player_id);
 			sent_maps_.erase(request.player_id);
 			sent_map_revisions_.erase(request.player_id);
+			monitor.broadcast_except(
+				core::PlayerId{ request.player_id },
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Server", name + " has disconnected."));
 			break;
+		}
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
 			break;
@@ -498,9 +510,10 @@ GameLoop::tilled_tiles_of(const domain::world::Map &map) const
 
 		if (crop) {
 			// Tile labrada y cultivada
-			tilled_tiles.push_back(TilledTile{
-				position, crop->get_definition().id,
-				crop->stage(), crop->needs_water() });
+			tilled_tiles.push_back(
+				TilledTile{ position, crop->get_definition().id,
+					    crop->stage(), crop->needs_water(),
+					    crop->is_watered_today() });
 		} else {
 			// Tile labrada sin cultivo
 			tilled_tiles.push_back(TilledTile{ position });

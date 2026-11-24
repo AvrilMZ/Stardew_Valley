@@ -18,6 +18,10 @@ target_sources(sv_client
         src/view/SDL/texture_manager.cpp
         src/view/SDL/sprite_factory.cpp
         src/view/SDL/system_cursor.cpp
+        src/view/SDL/game_window.cpp
+        src/view/SDL/canvas.cpp
+        src/view/SDL/font_manager.cpp
+
         src/view/catalogs/farmer_catalog.cpp
         src/view/catalogs/clothes_catalog.cpp
         src/view/catalogs/item_catalog.cpp
@@ -25,6 +29,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.cpp
         src/view/catalogs/mineral_catalog.cpp
         src/view/catalogs/enemy_catalog.cpp
+        src/view/catalogs/map_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/chat/parser.cpp
@@ -44,17 +49,22 @@ target_sources(sv_client
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
         src/view/entities/enemy_view.cpp
+        src/view/entities/world_layer.cpp
         src/view/world_view.cpp
+        src/view/resources.cpp
 
         src/view/HUD/chat_view.cpp
+        src/view/HUD/clock_view.cpp
         src/view/HUD/cursor_view.cpp
+        src/view/HUD/gold_view.cpp
         src/view/HUD/hotbar_view.cpp
+        src/view/HUD/hud_layer.cpp
         src/view/HUD/nine_slice.cpp
-        src/view/HUD/status_view.cpp
         src/view/HUD/text_label.cpp
         src/view/HUD/vitals_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
+        src/view/render/drawable.cpp
 
         src/lobby/lobby_window.cpp
         src/lobby/customize_window.cpp
@@ -81,7 +91,9 @@ target_sources(sv_client
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h
         src/view/entities/enemy_view.h
+        src/view/entities/world_layer.h
         src/view/world_view.h
+        src/view/resources.h
 
         src/view/animation/animation.h
         src/view/animation/enemy_pose.h
@@ -90,6 +102,10 @@ target_sources(sv_client
         src/view/SDL/sprite.h
         src/view/SDL/sprite_factory.h
         src/view/SDL/system_cursor.h
+        src/view/SDL/game_window.h
+        src/view/SDL/canvas.h
+        src/view/SDL/font_manager.h
+
         src/view/sprite_layout.h
         src/view/view_constants.h
         src/view/catalogs/farmer_catalog.h
@@ -100,6 +116,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.h
         src/view/catalogs/mineral_catalog.h
         src/view/catalogs/enemy_catalog.h
+        src/view/catalogs/map_catalog.h
 
         src/controller/game_controller.h
         src/controller/chat/parser.h
@@ -115,10 +132,12 @@ target_sources(sv_client
         src/net/lobby_handler.h
 
         src/view/HUD/chat_view.h
+        src/view/HUD/clock_view.h
         src/view/HUD/cursor_view.h
+        src/view/HUD/gold_view.h
         src/view/HUD/hotbar_view.h
+        src/view/HUD/hud_layer.h
         src/view/HUD/nine_slice.h
-        src/view/HUD/status_view.h
         src/view/HUD/text_label.h
         src/view/HUD/vitals_view.h
         src/view/render/camera.h

@@ -4,9 +4,9 @@
 
 using Tiles::tile_to_px;
 
-MapView::MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites)
-	: renderer(sdl_renderer)
-	, factory(sprites)
+MapView::MapView(Canvas &canvas, const MapCatalog &catalog)
+	: canvas(canvas)
+	, catalog(catalog)
 	, width_tiles(0)
 	, height_tiles(0)
 {
@@ -29,23 +29,20 @@ void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
 {
 	for (const MapTile &tile : layer) {
 		MapSheet sheet = map.sheet_of(tile);
-		if (sheet == MapSheet::NONE)
+		if (!catalog.has_sheet(sheet)) {
 			continue;
+		}
 		out.push_back(to_drawable(sheet, tile));
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile)
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile) const
 {
-	SDL2pp::Rect src(static_cast<int>(tile.sprite_x),
-			 static_cast<int>(tile.sprite_y),
-			 static_cast<int>(tile.sprite_width),
-			 static_cast<int>(tile.sprite_height));
-	Sprite sprite = factory.from_rect(Sheets::MAP.at(sheet), src);
+	Sprite sprite = catalog.tile(sheet, tile);
 	SDL2pp::Rect dst = Tiles::place_at(sprite,
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
-	return Drawable{ sprite, dst };
+	return Drawable(sprite, dst);
 }
 
 int MapView::width_px() const
@@ -66,9 +63,7 @@ const std::vector<Drawable> &MapView::get_elements() const
 void MapView::draw_ground(const Camera &camera)
 {
 	for (const Drawable &tile : ground) {
-		if (!camera.is_visible(tile.dst))
-			continue;
-		renderer.Copy(tile.sprite.texture.get(), tile.sprite.src,
-			      camera.to_screen(tile.dst));
+		if (camera.is_visible(tile))
+			canvas.draw(camera.project(tile));
 	}
 }

@@ -24,6 +24,9 @@ class GameController {
 	HotbarController hotbar;
 	ClickController click;
 
+	// False if the event closes the game.
+	bool handle_event(const SDL_Event &event);
+
 	GameController(const GameController &) = delete;
 	GameController &operator=(const GameController &) = delete;
 
@@ -32,7 +35,8 @@ class GameController {
 		       const Inventory &inventory, const WorldView &world_view,
 		       ChatState &chat_state, PlayersState &players);
 
-	bool handle_event(const SDL_Event &event);
+	// Handles every pending SDL event. False once the player closes the game.
+	bool process_events();
 
 	~GameController() = default;
 };

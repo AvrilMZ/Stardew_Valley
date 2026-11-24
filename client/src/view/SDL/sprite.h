@@ -5,7 +5,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-// Sprite: texture + source rectangle (portion to be drawn).
+// Sprite: texture & source rectangle.
 // The TextureManager owns the texture.
 struct Sprite {
 	std::reference_wrapper<SDL2pp::Texture> texture;

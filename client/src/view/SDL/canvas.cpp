@@ -1,0 +1,56 @@
+#include "canvas.h"
+
+Canvas::Canvas(SDL2pp::Renderer &renderer)
+	: renderer(renderer)
+{
+}
+
+SDL_RendererFlip Canvas::flip_of(const Drawable &item) const
+{
+	return item.flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+}
+
+SDL2pp::Optional<SDL2pp::Point> Canvas::pivot_of(const Drawable &item) const
+{
+	if (!item.pivot.has_value()) {
+		return SDL2pp::NullOpt;
+	}
+	return item.pivot.value();
+}
+
+void Canvas::clear(const SDL2pp::Color &color)
+{
+	renderer.SetDrawColor(color);
+	renderer.Clear();
+}
+
+void Canvas::fill(const SDL2pp::Rect &rect, const SDL2pp::Color &color)
+{
+	renderer.SetDrawColor(color);
+	renderer.FillRect(rect);
+}
+
+void Canvas::present()
+{
+	renderer.Present();
+}
+
+SDL2pp::Point Canvas::screen_size() const
+{
+	return renderer.GetOutputSize();
+}
+
+void Canvas::draw(const Drawable &item)
+{
+	SDL2pp::Texture &texture = item.sprite.texture.get();
+	SDL2pp::Color tint = item.tint.value_or(no_tint);
+	texture.SetColorMod(tint.GetRed(), tint.GetGreen(), tint.GetBlue());
+	renderer.Copy(texture, item.sprite.src, item.dst, item.angle,
+		      pivot_of(item), flip_of(item));
+}
+
+SDL2pp::Texture Canvas::render_text(SDL2pp::Font &font, const std::string &text,
+				    const SDL2pp::Color &color)
+{
+	return SDL2pp::Texture(renderer, font.RenderText_Solid(text, color));
+}

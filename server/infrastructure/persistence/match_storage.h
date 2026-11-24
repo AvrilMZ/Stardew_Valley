@@ -1,6 +1,7 @@
 #ifndef MATCH_STORAGE_H
 #define MATCH_STORAGE_H
 
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -9,6 +10,7 @@
 #include <vector>
 
 #include "common/customization/appearance.h"
+#include "common/customization/character.h"
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
@@ -25,11 +27,26 @@ struct SaveError : public std::runtime_error {
 	}
 };
 
+struct SavedSlot {
+	std::size_t slot;
+	domain::inventory::InventorySlot content;
+};
+
+struct SavedPlayer {
+	std::string username;
+	core::PlayerId id;
+	Customization::Character character;
+	std::int32_t gold;
+	domain::player::Vitals vitals;
+	std::vector<SavedSlot> inventory;
+};
+
 struct SavedMatch {
 	core::MatchId id;
 	std::string name;
 	std::string world;
 	std::uint32_t day;
+	std::vector<SavedPlayer> players;
 };
 
 class MatchStorage {
@@ -37,7 +54,7 @@ class MatchStorage {
 	const std::string saves_dir;
 
 	/**
-	 * @brief Agrega a 'root' la sección [match] con los datos generales de
+	 * @brief Agrega a `root` la sección [match] con los datos generales de
 	 * la partida.
 	 */
 	void write_match(toml::table &root, const core::MatchId &match_id,
@@ -46,13 +63,7 @@ class MatchStorage {
 			 std::uint32_t day) const;
 
 	/**
-	 * @brief Lee la sección [match] de 'root' y completa los datos generales
-	 * de la partida en 'saved'.
-	 */
-	void read_match(const toml::table &root, SavedMatch &saved) const;
-
-	/**
-	 * @brief Agrega a 'root' la lista 'players' con los datos vinculados a
+	 * @brief Agrega a `root` la lista `players` con los datos vinculados a
 	 * cada jugador de la partida (conectados y desconectados).
 	 * 
 	 * Por cada jugador se crea una tabla con su username, su id y nombre
@@ -89,6 +100,48 @@ class MatchStorage {
 	write_inventory(const domain::inventory::Inventory &inventory) const;
 
 	/**
+	 * @brief Lee de `root` la sección [match] y completa los datos generales
+	 * de la partida en `saved`.
+	 */
+	void read_match(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee de `root` la lista `players` y completa los datos generales
+	 * de cada jugador en `saved`.
+	 * 
+	 * `players` es una lista de tablas. Cada tabla corresponde a un jugador.
+	 * Se recorre cada elemento/tabla de la lista para leer sus datos.
+	 */
+	void read_players(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee los datos de `appearance`, tabla interna de `player_table`,
+	 * la cual está asociada a un jugador en particular.
+	 * 
+	 * @return Appearance
+	 */
+	Customization::Appearance
+	read_appearance(const toml::table &player_table) const;
+
+	/**
+	 * @brief Lee los datos de `vitals`, tabla interna de `player_table`, la
+	 * cual está asociada a un jugador en particular.
+	 * 
+	 * @return Vitals
+	 */
+	domain::player::Vitals
+	read_vitals(const toml::table &player_table) const;
+
+	/**
+	 * @brief Recorre cada slot/tabla de la lista `inventory` de `player_table`,
+	 * la cual está asociada a un jugador en particular.
+	 * 
+	 * @return Vector de SavedSlot
+	 */
+	std::vector<SavedSlot>
+	read_inventory(const toml::table &player_table) const;
+
+	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida
 	 * a partir de sus secciones.
 	 *
@@ -100,11 +153,11 @@ class MatchStorage {
 	explicit MatchStorage(const std::string &saves_dir);
 
 	/**
-     * @brief Guarda en un .toml dentro de 'saves_dir' la información asociada
+     * @brief Guarda en un .toml dentro de `saves_dir` la información asociada
      * a una partida.
      * 
      * Se utiliza std::filesystem::create_directories para crear el directorio
-     * de ruta 'saves_dir' en caso de que no exista. Si existe, no hace nada.
+     * de ruta `saves_dir` en caso de que no exista. Si existe, no hace nada.
      * 
      * Primero crea un archivo temporal en el que se vuelca todo el contenido.
      * Luego, si la escritura concluyó correctamente se renombra el archivo sin
@@ -120,7 +173,7 @@ class MatchStorage {
 	     domain::world::World &world);
 
 	/**
-	 * @brief Carga todas las partidas persistidas en 'saves_dir'.
+	 * @brief Carga todas las partidas persistidas en `saves_dir`.
 	 *
 	 * Si el directorio no existe, devuelve un vector vacío. Sólo se leen los
 	 * archivos .toml, por lo que se ignoran los temporales que hayan quedado

@@ -45,12 +45,22 @@ core::MatchId MatchesMonitor::generate_id()
 void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
 {
 	const config::WorldEntry &world = find_world(saved.world);
+	const MatchMode mode = saved.players.size() > 1 ?
+				       MatchMode::MULTIPLAYER :
+				       MatchMode::SINGLE_PLAYER;
 
-	MatchInfo info{ saved.id, saved.name, MatchMode::SINGLE_PLAYER,
+	MatchInfo info{ saved.id, saved.name, mode,
 			WorldInfo{ world.name, world.max_players } };
 	matches.try_emplace(saved.id, info, world, saved.day, config, game_data,
 			    items, crops, animals);
-	matches.at(saved.id).start();
+
+	Match &match = matches.at(saved.id);
+	for (const persistence::SavedPlayer &player : saved.players) {
+		match.restore_member(player.username,
+				     MatchMember{ player.id,
+						  player.character });
+	}
+	match.start();
 }
 
 Match &MatchesMonitor::create_match(const std::string &match_name,

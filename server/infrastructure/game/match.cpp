@@ -68,6 +68,14 @@ net::ClientsMonitor &Match::get_clients_monitor()
 	return clients_monitor;
 }
 
+void Match::restore_member(const std::string &username,
+			   const MatchMember &member)
+{
+	members[username] = member;
+}
+
+// Functions called with mutex
+
 void Match::set_multiplayer_mode()
 {
 	info.mode = MatchMode::MULTIPLAYER;

@@ -1,3 +1,7 @@
+[world]
+max_players = 1
+name = 'Mundo1'
+
 [farm]
 cells = [
 { walkable = true, x = 5, y = 5 },
@@ -2741,10 +2745,6 @@ tiles = [
 ]
 walls = []
 width = 35
-
-[world]
-max_players = 1
-name = 'Mundo1'
 
 [[cavern_levels]]
 cells = [

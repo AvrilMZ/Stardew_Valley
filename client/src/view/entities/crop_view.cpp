@@ -53,11 +53,8 @@ Drawable CropView::crop_of(const TilledTile &tile) const
 
 void CropView::draw_on_screen(const Drawable &item, const Camera &camera)
 {
-	if (!camera.is_visible(item.dst))
-		return;
-	Drawable on_screen = item;
-	on_screen.dst = camera.to_screen(item.dst);
-	canvas.draw(on_screen);
+	if (camera.is_visible(item))
+		canvas.draw(camera.project(item));
 }
 
 void CropView::draw_soil(const MapState &map, const Camera &camera)

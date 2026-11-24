@@ -17,11 +17,9 @@ void ZRenderer::set_statics(std::vector<Drawable> items)
 
 void ZRenderer::draw(const Drawable &item, const Camera &camera)
 {
-	if (!camera.is_visible(item.dst))
-		return;
-	Drawable on_screen = item;
-	on_screen.dst = camera.to_screen(item.dst);
-	canvas.draw(on_screen);
+	if (camera.is_visible(item)) {
+		canvas.draw(camera.project(item));
+	}
 }
 
 std::size_t ZRenderer::draw_moving_behind(const std::vector<Drawable> &moving,
@@ -29,16 +27,18 @@ std::size_t ZRenderer::draw_moving_behind(const std::vector<Drawable> &moving,
 					  const Drawable &limit,
 					  const Camera &camera)
 {
-	while (next < moving.size() && moving[next] < limit)
+	while (next < moving.size() && moving[next] < limit) {
 		draw(moving[next++], camera);
+	}
 	return next;
 }
 
 void ZRenderer::draw_remaining(const std::vector<Drawable> &moving,
 			       std::size_t next, const Camera &camera)
 {
-	for (; next < moving.size(); ++next)
+	for (; next < moving.size(); ++next) {
 		draw(moving[next], camera);
+	}
 }
 
 void ZRenderer::render_in_z_order(std::vector<Drawable> &moving,

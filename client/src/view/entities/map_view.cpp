@@ -63,12 +63,7 @@ const std::vector<Drawable> &MapView::get_elements() const
 void MapView::draw_ground(const Camera &camera)
 {
 	for (const Drawable &tile : ground) {
-		if (!camera.is_visible(tile.dst)) {
-			continue;
-		}
-
-		Drawable on_screen = tile;
-		on_screen.dst = camera.to_screen(tile.dst);
-		canvas.draw(on_screen);
+		if (camera.is_visible(tile))
+			canvas.draw(camera.project(tile));
 	}
 }

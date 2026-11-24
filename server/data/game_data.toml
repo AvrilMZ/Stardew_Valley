@@ -209,7 +209,6 @@ growthDays = 4
 wateringsPerDay = 2
 regrowDays = 2
 regrowYield = 1
-notes = "Yields an extra harvest every 2 days without replanting."
 
 [[crops]]
 id = "green_onion"
@@ -217,7 +216,6 @@ seedId = "green_onion_seed"
 productId = "green_onion"
 growthDays = 2
 wateringsPerDay = 3
-notes = "Must be replanted after harvest."
 
 [[crops]]
 id = "potato"
@@ -242,20 +240,17 @@ wateringsPerDay = 1
 id = "cow"
 name = "Cow"
 productId = "milk"
-requiresInteraction = true
-interactionName = "Milk"
+accumulatesProducts = false
 maxPerFarm = 5
 productionDays = 2
-notes = "Notify the player when ready to be milked."
 
 [[animals]]
 id = "chicken"
 name = "Chicken"
 productId = "egg"
-requiresInteraction = false
+accumulatesProducts = true
 maxPerFarm = 10
 productionDays = 1
-notes = "Produces eggs automatically every day."
 
 
 # ─── Enemies ───────────────────────────────────────────────
@@ -303,7 +298,6 @@ name = "Skull"
 combatType = "ranged"
 difficulty = "invincible"
 spawnPattern = "single_per_room"
-notes = "Cannot be killed; the player must flee."
 projectiles = [
     { id = "flame_blue", name = "Blue Flame", damageKind = "basic" },
     { id = "flame_green", name = "Green Flame", damageKind = "double_damage_half_speed" },

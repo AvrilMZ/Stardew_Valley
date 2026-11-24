@@ -117,7 +117,7 @@ void InteractionHandlers::try_milk(
 			std::make_shared<Protocol::Server::Message::ChatUpdate>(
 				"Farm",
 				"Your inventory is full. Make room to collect the "
-				"milk."));
+				"animal products."));
 	}
 }
 
@@ -308,7 +308,8 @@ bool InteractionHandlers::try_gift(
 		monitor.send_to(
 			target->get_id(),
 			std::make_shared<Protocol::Server::Message::GiftOffer>(
-				offer_id.value(), std::string(giver->get_name()),
+				offer_id.value(),
+				std::string(giver->get_name()),
 				selected->id.value()));
 
 		return true;
@@ -322,8 +323,8 @@ void InteractionHandlers::handle_gift_response(
 	application::inventory::InventoryService *inventory,
 	net::ClientsMonitor &monitor, domain::world::World &world)
 {
-	const auto offer_opt =
-		gift_service_.take_offer(core::GiftId{ response.get_offer_id() });
+	const auto offer_opt = gift_service_.take_offer(
+		core::GiftId{ response.get_offer_id() });
 	if (!offer_opt.has_value()) {
 		return;
 	}

@@ -150,12 +150,12 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	ASSERT_NE(cow, nullptr);
 	EXPECT_EQ(cow->species.value(), "cow");
 	EXPECT_EQ(cow->product_id.value(), "milk");
-	EXPECT_TRUE(cow->requires_interaction);
+	EXPECT_FALSE(cow->accumulates_products);
 
 	const auto *chicken = find_animal("chicken");
 	ASSERT_NE(chicken, nullptr);
 	EXPECT_EQ(chicken->product_id.value(), "egg");
-	EXPECT_FALSE(chicken->requires_interaction);
+	EXPECT_TRUE(chicken->accumulates_products);
 
 	const auto *cow_item = find_item("cow");
 	ASSERT_NE(cow_item, nullptr);

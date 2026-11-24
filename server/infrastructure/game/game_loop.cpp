@@ -161,11 +161,10 @@ GameLoop::GameLoop(
 		for (const application::animal::AnimalDayNotice &notice :
 		     animal_notices) {
 			std::ostringstream text;
-			if (notice.requires_interaction) {
-				text << notice.ready_count << " "
-				     << notice.animal_id.value()
-				     << "(s) are ready to be milked.";
-			}
+			text << notice.ready_count << " "
+			     << notice.animal_id.value() << "(s) have "
+			     << notice.pending_count
+			     << " product(s) ready to collect.";
 
 			this->monitor.send_to(
 				notice.player_id,

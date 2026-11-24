@@ -113,8 +113,8 @@ TomlGameDataLoader::parse_animal(const toml::table &table) const
 	animal.species = core::AnimalId{ TomlUtils::get(table, "id", std::string{}) };
 	animal.product_id =
 		core::ItemId{ TomlUtils::get(table, "productId", std::string{}) };
-	animal.requires_interaction =
-		TomlUtils::get(table, "requiresInteraction", false);
+	animal.accumulates_products =
+		TomlUtils::get(table, "accumulatesProducts", false);
 	animal.max_per_farm = static_cast<std::uint32_t>(
 		TomlUtils::get(table, "maxPerFarm", std::int64_t{ 0 }));
 	animal.production_days = static_cast<std::uint32_t>(

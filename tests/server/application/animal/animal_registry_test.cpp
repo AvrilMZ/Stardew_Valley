@@ -34,7 +34,6 @@ AnimalDefinition chicken(const std::uint32_t max = 4,
 {
 	return AnimalDefinition{ .species = core::AnimalId{ "chicken" },
 				 .product_id = EGG,
-				 .requires_interaction = false,
 				 .max_per_farm = max,
 				 .production_days = days };
 }

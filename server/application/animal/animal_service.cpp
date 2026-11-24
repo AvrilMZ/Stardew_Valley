@@ -21,8 +21,8 @@ namespace application::animal
 constexpr std::uint32_t MAX_QUANTITY =
 	std::numeric_limits<std::uint16_t>::max();
 
-std::uint16_t AnimalService::clamp_quantity(
-	const std::uint32_t quantity) const noexcept
+std::uint16_t
+AnimalService::clamp_quantity(const std::uint32_t quantity) const noexcept
 {
 	return static_cast<std::uint16_t>(std::min(quantity, MAX_QUANTITY));
 }
@@ -227,14 +227,14 @@ std::vector<AnimalDayNotice> AnimalService::advance_day()
 			(void)animal.advance_day();
 		}
 
-		domain::player::Player *player = players_.find(player_id);
-		if (player == nullptr) {
+		// Si el jugador no esta no lo notifico
+		if (players_.find(player_id) == nullptr) {
 			continue;
 		}
 
 		// Agrupo los avisos por especie para este jugador.
 		std::vector<AnimalDayNotice> player_notices =
-			build_day_notices(player_id, *player, owned);
+			build_day_notices(player_id, owned);
 
 		result.insert(result.end(), player_notices.begin(),
 			      player_notices.end());
@@ -253,89 +253,30 @@ std::vector<AnimalDayNotice> AnimalService::advance_day()
 }
 
 std::vector<AnimalDayNotice> AnimalService::build_day_notices(
-	const core::PlayerId player_id, domain::player::Player &player,
-	std::vector<domain::animal::Animal> &owned) const
+	const core::PlayerId player_id,
+	const std::vector<domain::animal::Animal> &owned) const
 {
 	std::map<std::string, AnimalDayNotice> notices;
 
-	for (domain::animal::Animal &animal : owned) {
-		AnimalDayNotice &notice = notices[animal.get_species().value()];
+	for (const domain::animal::Animal &animal : owned) {
+		if (!animal.is_ready_to_milk()) {
+			continue;
+		}
 
+		AnimalDayNotice &notice = notices[animal.get_species().value()];
 		notice.player_id = player_id;
 		notice.animal_id = animal.get_species();
 		notice.product_id = animal.get_product_id();
-		notice.requires_interaction = animal.requires_interaction();
-
-		// El animal requiere interacción activa (vacas).
-		// Reporto cuántos están "listos".
-		if (animal.requires_interaction()) {
-			if (animal.is_ready_to_milk()) {
-				++notice.ready_count;
-			}
-			continue;
-		}
-
-		// El animal es de producción pasiva (gallinas).
-		// Deben de haber productos pendientes para reportar.
-		const std::uint32_t pending = animal.pending_products();
-		if (pending == 0) {
-			continue;
-		}
-
-		// Transfiero al inventario del jugador
-		const std::uint32_t added =
-			deposit_pending_products(player, animal);
-
-		notice.produced_count += added;
-		notice.pending_count += pending - added;
+		++notice.ready_count;
+		notice.pending_count += animal.pending_products();
 	}
 
-	// Descarto avisos sin nada que reportar (animales si produccion o interaccion necesaria).
 	std::vector<AnimalDayNotice> filtered;
 	filtered.reserve(notices.size());
-	// cppcheck-suppress unassignedVariable
-	for (const auto &[species, notice] : notices) {
-		(void)species;
-		if (notice.ready_count == 0 && notice.produced_count == 0 &&
-		    notice.pending_count == 0) {
-			continue;
-		}
-		filtered.push_back(notice);
+	for (const auto &entry : notices) {
+		filtered.push_back(entry.second);
 	}
 	return filtered;
-}
-
-std::uint32_t
-AnimalService::deposit_pending_products(domain::player::Player &player,
-					domain::animal::Animal &animal) const
-{
-	const std::uint32_t pending = animal.pending_products();
-	if (pending == 0) {
-		return 0;
-	}
-
-	const domain::item::Item *product =
-		items_.find(animal.get_product_id());
-	if (product == nullptr) {
-		return 0;
-	}
-
-	// Tope por operación de inventario; el excedente sigue pendiente.
-	const std::uint32_t requested = std::min(pending, MAX_QUANTITY);
-
-	const domain::item::ItemStack stack{
-		.id = animal.get_product_id(),
-		.quantity = static_cast<std::uint16_t>(requested),
-		.quality = Quality::BASE
-	};
-
-	const std::uint16_t remaining =
-		player.get_inventory().add(stack, product->max_stack);
-	const std::uint32_t added = requested - remaining;
-
-	// Sólo se descuenta del animal lo que realmente entró al inventario.
-	(void)animal.take_pending_products(added);
-	return added;
 }
 
 MilkResult AnimalService::milk_ready(const core::PlayerId player_id)
@@ -364,22 +305,34 @@ MilkResult AnimalService::milk_ready(const core::PlayerId player_id)
 			continue;
 		}
 
-		const domain::item::ItemStack stack{
+		// Se recogen todos los productos acumulados, limitados por el
+		// espacio libre del inventario. El excedente queda en el animal.
+		const std::uint32_t available = animal.pending_products();
+		const std::uint16_t requested =
+			clamp_quantity(std::min(available, MAX_QUANTITY));
+		const domain::item::ItemStack probe{
 			.id = animal.get_product_id(),
-			.quantity = 1,
+			.quantity = requested,
 			.quality = Quality::BASE
 		};
-		if (player->get_inventory().free_space_for(
-			    stack, product->max_stack) < 1) {
+		const std::uint16_t space =
+			player->get_inventory().free_space_for(
+				probe, product->max_stack);
+		if (space == 0) {
 			++result.pending_ready;
 			continue;
 		}
 
-		const std::optional<core::ItemId> milked = animal.milk();
-		if (!milked) {
+		const domain::animal::MilkYield yield = animal.milk(space);
+		if (yield.quantity == 0) {
 			continue;
 		}
 
+		const domain::item::ItemStack stack{
+			.id = yield.product_id,
+			.quantity = static_cast<std::uint16_t>(yield.quantity),
+			.quality = Quality::BASE
+		};
 		const std::uint16_t remaining =
 			player->get_inventory().add(stack, product->max_stack);
 		if (remaining != 0) {
@@ -387,8 +340,12 @@ MilkResult AnimalService::milk_ready(const core::PlayerId player_id)
 			continue;
 		}
 
-		result.product_id = *milked;
-		++result.collected;
+		result.product_id = yield.product_id;
+		result.collected =
+			clamp_quantity(result.collected + yield.quantity);
+		if (yield.quantity < available) {
+			++result.pending_ready;
+		}
 	}
 
 	return result;

@@ -37,20 +37,14 @@ struct AnimalDayNotice {
 	core::PlayerId player_id{};
 	core::AnimalId animal_id{};
 	core::ItemId product_id{};
-	bool requires_interaction{ false };
 
 	/**
-	 * @brief Animales de interacción que quedaron listos para ordeñar.
+	 * @brief Animales que quedaron listos para recolectar.
 	 */
 	std::uint32_t ready_count{ 0 };
 
 	/**
-	 * @brief Productos automáticos entregados al inventario.
-	 */
-	std::uint32_t produced_count{ 0 };
-
-	/**
-	 * @brief Productos automáticos que no entraron al inventario.
+	 * @brief Productos esperando recolección.
 	 */
 	std::uint32_t pending_count{ 0 };
 };
@@ -63,7 +57,7 @@ struct MilkResult {
 	std::uint16_t collected{ 0 };
 
 	/**
-	 * @brief Animales listos que no pudieron ordeñarse por falta de espacio.
+	 * @brief Animales que no pudieron recolectarse por completo.
 	 */
 	std::uint16_t pending_ready{ 0 };
 };
@@ -74,7 +68,8 @@ struct MilkResult {
  * Cada jugador tiene su propia colección de animales. La compra en el mercado
  * y las recompensas del centro comunitario crean instancias acá en vez de
  * guardar items en el inventario. El servicio también avanza la producción al
- * comenzar un día y entrega los huevos automáticamente.
+ * comenzar un día; los productos quedan en el animal hasta que el jugador
+ * interactúe con él para recolectarlos.
  */
 class AnimalService final {
     public:
@@ -274,25 +269,13 @@ class AnimalService final {
 	 * @brief Construye avisos diarios agrupados por especie.
 	 *
 	 * @param player_id Identificador del dueño.
-	 * @param player Jugador que recibe la producción.
 	 * @param owned Animales del jugador, actualizados al día actual.
-	 * @return Avisos de producción e interacción que requieren atención.
+	 * @return Avisos de producción que requieren atención.
 	 */
 	std::vector<AnimalDayNotice>
-	build_day_notices(core::PlayerId player_id,
-			  domain::player::Player &player,
-			  std::vector<domain::animal::Animal> &owned) const;
-
-	/**
-	 * @brief Deposita en el inventario los productos pendientes de un animal.
-	 *
-	 * @param player Dueño que recibe los productos.
-	 * @param animal Animal del que se depositan productos.
-	 * @return Cantidad efectivamente agregada al inventario.
-	 */
-	std::uint32_t
-	deposit_pending_products(domain::player::Player &player,
-				 domain::animal::Animal &animal) const;
+	build_day_notices(
+		core::PlayerId player_id,
+		const std::vector<domain::animal::Animal> &owned) const;
 };
 } // namespace application::animal
 

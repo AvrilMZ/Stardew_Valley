@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <chrono>
+#include <string>
 #include <vector>
 
 #include "tests/server/support/fake_player_manager.h"
@@ -27,21 +28,21 @@ const core::AnimalId COW{ "cow" };
 const core::ItemId EGG{ "egg" };
 const core::ItemId MILK{ "milk" };
 
-AnimalDefinition passive(const core::ItemId &product,
+AnimalDefinition chicken(const core::ItemId &product,
 			 const std::uint32_t days = 1)
 {
 	return AnimalDefinition{ .species = CHICKEN,
 				 .product_id = product,
+				 .accumulates_products = true,
 				 .max_per_farm = 4,
 				 .production_days = days };
 }
 
-AnimalDefinition interactive(const core::ItemId &product,
-			     const std::uint32_t days = 1)
+AnimalDefinition cow(const core::ItemId &product,
+		     const std::uint32_t days = 1)
 {
 	return AnimalDefinition{ .species = COW,
 				 .product_id = product,
-				 .requires_interaction = true,
 				 .max_per_farm = 4,
 				 .production_days = days };
 }
@@ -58,7 +59,7 @@ class AnimalServiceTest : public ::testing::Test {
 		{ EGG, "Egg", ItemCategory::AnimalProduct, 50, true, true },
 		{ MILK, "Milk", ItemCategory::AnimalProduct, 50, true, true },
 	} };
-	AnimalRegistry registry{ { passive(EGG), interactive(MILK) }, items };
+	AnimalRegistry registry{ { chicken(EGG), cow(MILK) }, items };
 	World world{ 4.0 };
 	AnimalService service{ players, world, items, registry };
 
@@ -112,25 +113,98 @@ TEST_F(AnimalServiceTest, RemovesCountsAndFindsAnimalsByMap)
 	EXPECT_TRUE(service.in_map(core::MapId{ 99 }).empty());
 }
 
-// Comprueba que la producción automática llegue al inventario al avanzar el día.
-TEST_F(AnimalServiceTest, DeliversAutomaticProductsOnDayAdvance)
+// Comprueba que los huevos no lleguen solos al inventario: se acumulan en la
+// gallina y se entregan todos cuando el jugador interactúa.
+TEST_F(AnimalServiceTest, EggsWaitForInteractionAndAreAllCollected)
 {
 	ASSERT_EQ(service.add(PLAYER, CHICKEN, 1).granted, 1U);
-	const auto notices = service.advance_day();
 
-	ASSERT_EQ(notices.size(), 1U);
-	EXPECT_EQ(notices[0].player_id, PLAYER);
-	EXPECT_EQ(notices[0].animal_id, CHICKEN);
-	EXPECT_EQ(notices[0].product_id, EGG);
-	EXPECT_FALSE(notices[0].requires_interaction);
-	EXPECT_EQ(notices[0].produced_count, 1U);
-	EXPECT_EQ(notices[0].pending_count, 0U);
-	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 1U);
+	const auto first = service.advance_day();
+	ASSERT_EQ(first.size(), 1U);
+	EXPECT_EQ(first[0].player_id, PLAYER);
+	EXPECT_EQ(first[0].animal_id, CHICKEN);
+	EXPECT_EQ(first[0].product_id, EGG);
+	EXPECT_EQ(first[0].ready_count, 1U);
+	EXPECT_EQ(first[0].pending_count, 1U);
+	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 0U);
 
-	const auto next = service.advance_day();
-	ASSERT_EQ(next.size(), 1U);
-	EXPECT_EQ(next[0].produced_count, 1U);
+	const auto second = service.advance_day();
+	ASSERT_EQ(second.size(), 1U);
+	EXPECT_EQ(second[0].pending_count, 2U);
+	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 0U);
+	EXPECT_TRUE(service.has_ready_animals(PLAYER));
+
+	const auto collected = service.milk_ready(PLAYER);
+	EXPECT_EQ(collected.product_id, EGG);
+	EXPECT_EQ(collected.collected, 2U);
+	EXPECT_EQ(collected.pending_ready, 0U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 2U);
+	EXPECT_FALSE(service.has_ready_animals(PLAYER));
+	EXPECT_EQ(service.milk_ready(PLAYER).collected, 0U);
+}
+
+// Comprueba que la recolección obtenga los huevos de todas las gallinas.
+TEST_F(AnimalServiceTest, CollectsAccumulatedEggsFromEveryChicken)
+{
+	ASSERT_EQ(service.add(PLAYER, CHICKEN, 2).granted, 2U);
+	(void)service.advance_day();
+	(void)service.advance_day();
+	(void)service.advance_day();
+
+	EXPECT_EQ(service.milk_ready(PLAYER).collected, 6U);
+	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 6U);
+	EXPECT_FALSE(service.has_ready_animals(PLAYER));
+}
+
+// Comprueba que, si falta espacio, el excedente siga pendiente en la gallina.
+TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFull)
+{
+	const core::PlayerId player_id{ 1 };
+	const core::MapId farm{ 0 };
+	tests::FakePlayerManager players;
+
+	std::vector<Item> definitions{
+		{ core::ItemId{ "chicken" }, "Chicken", ItemCategory::Animal, 1,
+		  false, false },
+		{ EGG, "Egg", ItemCategory::AnimalProduct, 2, true, true },
+	};
+	for (int index = 0; index < 8; ++index) {
+		definitions.push_back({ core::ItemId{ "filler" +
+						      std::to_string(index) },
+					"Filler", ItemCategory::Misc, 1, false,
+					false });
+	}
+
+	application::item::ItemRegistry items{ definitions };
+	AnimalRegistry registry{ { chicken(EGG) }, items };
+	World world{ 4.0 };
+	AnimalService service{ players, world, items, registry };
+	world.add_map(tests::walkable_map(farm, "Farm", 4, 4, MapType::Farm));
+	players.add(player_id, "Player");
+
+	domain::player::Player *player = players.find(player_id);
+	ASSERT_NE(player, nullptr);
+	for (int index = 0; index < 8; ++index) {
+		const domain::item::ItemStack stack{
+			.id = core::ItemId{ "filler" + std::to_string(index) },
+			.quantity = 1,
+			.quality = Quality::BASE
+		};
+		ASSERT_EQ(player->get_inventory().add(stack, 1), 0U);
+	}
+
+	ASSERT_EQ(service.add(player_id, CHICKEN, 1).granted, 1U);
+	(void)service.advance_day();
+	(void)service.advance_day();
+	(void)service.advance_day();
+
+	const auto collected = service.milk_ready(player_id);
+	EXPECT_EQ(collected.collected, 2U);
+	EXPECT_EQ(collected.pending_ready, 1U);
+	EXPECT_EQ(player->get_inventory().count(EGG), 2U);
+	ASSERT_EQ(service.animals(player_id).size(), 1U);
+	EXPECT_EQ(service.animals(player_id).front().pending_products(), 1U);
+	EXPECT_TRUE(service.has_ready_animals(player_id));
 }
 
 // Comprueba que los animales de interacción se reporten listos y se ordeñen una vez.
@@ -140,9 +214,8 @@ TEST_F(AnimalServiceTest, ReportsAndMilksReadyAnimals)
 	const auto notices = service.advance_day();
 
 	ASSERT_EQ(notices.size(), 1U);
-	EXPECT_TRUE(notices[0].requires_interaction);
 	EXPECT_EQ(notices[0].ready_count, 1U);
-	EXPECT_EQ(notices[0].produced_count, 0U);
+	EXPECT_EQ(notices[0].pending_count, 1U);
 	EXPECT_TRUE(service.has_ready_animals(PLAYER));
 	EXPECT_FALSE(service.has_ready_animals(OTHER));
 

@@ -9,15 +9,15 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "client/src/model/world_state.h"
 #include "client/src/model/chat_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
-#include "hud_element.h"
 #include "text_label.h"
 
 // Draws the last chat messages and, while the chat is open, the line being
 // written. Anchored to the bottom-left corner of the screen.
-class ChatView : public HudElement {
+class ChatView {
     private:
 	Canvas &canvas;
 	const HudCatalog &hud;
@@ -54,9 +54,8 @@ class ChatView : public HudElement {
     public:
 	ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud);
 
-	void update(const WorldState &state,
-		    const SDL2pp::Point &screen) override;
-	void draw() override;
+	void update(const WorldState &state, const SDL2pp::Point &screen);
+	void draw();
 
 	~ChatView() = default;
 };

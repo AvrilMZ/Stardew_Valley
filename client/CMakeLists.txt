@@ -57,6 +57,7 @@ target_sources(sv_client
         src/view/HUD/cursor_view.cpp
         src/view/HUD/gold_view.cpp
         src/view/HUD/hotbar_view.cpp
+        src/view/HUD/hud_layer.cpp
         src/view/HUD/nine_slice.cpp
         src/view/HUD/text_label.cpp
         src/view/HUD/vitals_view.cpp
@@ -133,7 +134,7 @@ target_sources(sv_client
         src/view/HUD/cursor_view.h
         src/view/HUD/gold_view.h
         src/view/HUD/hotbar_view.h
-        src/view/HUD/hud_element.h
+        src/view/HUD/hud_layer.h
         src/view/HUD/nine_slice.h
         src/view/HUD/text_label.h
         src/view/HUD/vitals_view.h

@@ -5,7 +5,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "hud_element.h"
+#include "client/src/model/world_state.h"
 #include "text_label.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
@@ -14,7 +14,7 @@
 
 // Top-right HUD clock: the day, the time and the moving hand. Uses screen
 // coordinates.
-class ClockView : public HudElement {
+class ClockView {
     private:
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 
@@ -51,9 +51,8 @@ class ClockView : public HudElement {
 	// Where the clock is on screen.
 	SDL2pp::Rect area() const;
 
-	void update(const WorldState &state,
-		    const SDL2pp::Point &screen) override;
-	void draw() override;
+	void update(const WorldState &state, const SDL2pp::Point &screen);
+	void draw();
 };
 
 #endif // __CLOCK_VIEW_H__

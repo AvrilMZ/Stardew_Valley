@@ -8,7 +8,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "hud_element.h"
+#include "client/src/model/world_state.h"
 #include "text_label.h"
 #include "client/src/model/inventory.h"
 #include "client/src/view/SDL/canvas.h"
@@ -16,7 +16,7 @@
 #include "client/src/view/catalogs/item_catalog.h"
 
 // Draws the inventory bar, in screen coordinates.
-class HotbarView : public HudElement {
+class HotbarView {
     private:
 	Canvas &canvas;
 	const ItemCatalog &catalog;
@@ -56,9 +56,8 @@ class HotbarView : public HudElement {
 	void set_on_top(bool top);
 	int bottom_y() const;
 
-	void update(const WorldState &state,
-		    const SDL2pp::Point &screen) override;
-	void draw() override;
+	void update(const WorldState &state, const SDL2pp::Point &screen);
+	void draw();
 
 	~HotbarView() = default;
 };

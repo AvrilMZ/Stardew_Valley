@@ -16,12 +16,8 @@
 #include "catalogs/enemy_catalog.h"
 #include "catalogs/map_catalog.h"
 
-#include "HUD/chat_view.h"
-#include "HUD/clock_view.h"
 #include "HUD/cursor_view.h"
-#include "HUD/gold_view.h"
-#include "HUD/hotbar_view.h"
-#include "HUD/vitals_view.h"
+#include "HUD/hud_layer.h"
 #include "entities/map_view.h"
 #include "entities/player_view.h"
 #include "entities/crop_view.h"
@@ -49,24 +45,18 @@ class WorldView {
 	MapView map_view;
 	Camera camera;
 	PlayerView player_view;
-	HotbarView hotbar_view;
-	ClockView clock_view;
-	GoldView gold_view;
-	VitalsView vitals_view;
-	ChatView chat_view;
 	CropView crop_view;
 	MineralView mineral_view;
 	EnemyView enemy_view;
+	HudLayer hud;
 
 	void follow_local_player(const WorldState &state);
 	void place_hotbar(const WorldState &state);
 	bool is_harvestable(const MapState &map,
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);
-	void update_hud(const WorldState &state, const SDL2pp::Point &screen);
 
 	void draw_world(const WorldState &state);
-	void draw_hud();
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;

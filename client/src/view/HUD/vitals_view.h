@@ -4,15 +4,15 @@
 #include <cstdint>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
-#include "hud_element.h"
 
 // Draws the health bar and the energy bar of the bottom-right corner, with
 // the bars of the original game. Uses screen coordinates.
-class VitalsView : public HudElement {
+class VitalsView {
     private:
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
@@ -38,9 +38,8 @@ class VitalsView : public HudElement {
     public:
 	VitalsView(Canvas &canvas, const HudCatalog &hud);
 
-	void update(const WorldState &state,
-		    const SDL2pp::Point &screen) override;
-	void draw() override;
+	void update(const WorldState &state, const SDL2pp::Point &screen);
+	void draw();
 };
 
 #endif // __VITALS_VIEW_H__

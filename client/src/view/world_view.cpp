@@ -24,22 +24,10 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, camera(config.width, config.height,
 		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmer_catalog)
-	, hotbar_view(canvas,
-		      window.get_fonts().get(HudStyle::FONT,
-					     HudStyle::QUANTITY_FONT_PX),
-		      item_catalog, hud_catalog)
-	, clock_view(canvas,
-		     window.get_fonts().get(HudStyle::FONT, HudStyle::FONT_PX),
-		     hud_catalog)
-	, gold_view(canvas, hud_catalog, clock_view)
-	, vitals_view(canvas, hud_catalog)
-	, chat_view(canvas,
-		    window.get_fonts().get(HudStyle::CHAT_FONT,
-					   HudStyle::CHAT_FONT_PX),
-		    hud_catalog)
 	, crop_view(canvas, crop_catalog)
 	, mineral_view(mineral_catalog)
 	, enemy_view(enemy_catalog)
+	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog)
 {
 }
 
@@ -77,7 +65,7 @@ void WorldView::place_hotbar(const WorldState &state)
 	const Player &me = state.players().get_local();
 	int feet_on_screen =
 		Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
-	hotbar_view.set_on_top(feet_on_screen > hotbar_view.bottom_y());
+	hud.place_hotbar(feet_on_screen);
 }
 
 bool WorldView::is_harvestable(const MapState &map,
@@ -98,15 +86,6 @@ void WorldView::update_cursor(const WorldState &state)
 	cursor.set(ready ? CursorType::HARVEST : CursorType::DEFAULT);
 }
 
-void WorldView::update_hud(const WorldState &state, const SDL2pp::Point &screen)
-{
-	hotbar_view.update(state, screen);
-	clock_view.update(state, screen);
-	gold_view.update(state, screen);
-	vitals_view.update(state, screen);
-	chat_view.update(state, screen);
-}
-
 // The window is resizable, so the size is read every frame.
 void WorldView::update(const WorldState &state, uint64_t it)
 {
@@ -114,7 +93,7 @@ void WorldView::update(const WorldState &state, uint64_t it)
 	player_view.update(state.players(), it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
-	update_hud(state, screen);
+	hud.update(state, screen);
 	place_hotbar(state);
 	update_cursor(state);
 }
@@ -132,19 +111,10 @@ void WorldView::draw_world(const WorldState &state)
 	z_renderer.render_in_z_order(moving, camera);
 }
 
-void WorldView::draw_hud()
-{
-	hotbar_view.draw();
-	clock_view.draw();
-	gold_view.draw();
-	vitals_view.draw();
-	chat_view.draw();
-}
-
 void WorldView::render(const WorldState &state)
 {
 	canvas.clear(WorldStyle::BACKGROUND);
 	draw_world(state);
-	draw_hud();
+	hud.draw();
 	canvas.present();
 }

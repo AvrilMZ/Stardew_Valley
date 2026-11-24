@@ -28,12 +28,65 @@ void WorldLayer::set_map(const MapState &map)
 	camera.set_map_size(map_view.width_px(), map_view.height_px());
 }
 
+math::Coordinate WorldLayer::tile_of(const SDL2pp::Point &world) const
+{
+	return math::Coordinate(Tiles::px_to_tile(world.x),
+				Tiles::px_to_tile(world.y));
+}
+
+// Among overlapping sprites, the one in front (larger base_y) wins.
+std::optional<Drawable> WorldLayer::top_at(const std::vector<Drawable> &items,
+					   const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top;
+	for (const Drawable &item : items) {
+		bool in_front = !top.has_value() ||
+				item.base_y() > top.value().base_y();
+		if (item.dst.Contains(world) && in_front) {
+			top = item;
+		}
+	}
+	return top;
+}
+
+std::optional<math::Coordinate>
+WorldLayer::entity_at(const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top = top_at(moving, world);
+	if (!top.has_value()) {
+		return std::nullopt;
+	}
+	const SDL2pp::Rect &dst = top.value().dst;
+	return tile_of(SDL2pp::Point(dst.x + dst.w / 2, dst.y + dst.h - 1));
+}
+
+std::optional<math::Coordinate>
+WorldLayer::element_at(const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top = top_at(map_view.get_elements(), world);
+	if (!top.has_value()) {
+		return std::nullopt;
+	}
+	const SDL2pp::Rect &dst = top.value().dst;
+	return tile_of(SDL2pp::Point(dst.x, dst.y));
+}
+
 math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
 {
 	SDL2pp::Point world =
 		camera.to_world(SDL2pp::Point(screen_x, screen_y));
-	return math::Coordinate(Tiles::px_to_tile(world.x),
-				Tiles::px_to_tile(world.y));
+
+	std::optional<math::Coordinate> entity = entity_at(world);
+	if (entity.has_value()) {
+		return entity.value();
+	}
+
+	std::optional<math::Coordinate> element = element_at(world);
+	if (element.has_value()) {
+		return element.value();
+	}
+
+	return tile_of(world);
 }
 
 std::optional<int>

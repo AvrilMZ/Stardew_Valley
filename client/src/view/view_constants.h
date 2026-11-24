@@ -497,16 +497,6 @@ namespace WorldStyle
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
 } // namespace WorldStyle
 
-// Part of a sprite that collides. In sheet pixels, which are the same as
-// world units (a tile is 16 of both).
-namespace Hitboxes
-{
-// Height of the feet, from the bottom of the sprite.
-inline constexpr int FEET_H = 8;
-// Left out on each side of the feet.
-inline constexpr int FEET_MARGIN = 3;
-} // namespace Hitboxes
-
 namespace Layout
 {
 // Space between the HUD and the edges of the window.

@@ -46,6 +46,17 @@ class WorldLayer {
 
 	void draw_flat(const std::vector<Drawable> &items);
 
+	math::Coordinate tile_of(const SDL2pp::Point &world) const;
+	// The item drawn in front at a world point, if any.
+	std::optional<Drawable> top_at(const std::vector<Drawable> &items,
+				       const SDL2pp::Point &world) const;
+	// The tile of the entity drawn in front at a world point, if any.
+	std::optional<math::Coordinate>
+	entity_at(const SDL2pp::Point &world) const;
+	// The tile of the map element drawn in front at a world point, if any.
+	std::optional<math::Coordinate>
+	element_at(const SDL2pp::Point &world) const;
+
 	WorldLayer(const WorldLayer &) = delete;
 	WorldLayer &operator=(const WorldLayer &) = delete;
 

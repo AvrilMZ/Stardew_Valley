@@ -51,10 +51,7 @@ class WorldView {
 	WorldView(GameWindow &window, const WindowConfig &config);
 
 	void set_map(const MapState &map);
-	// Prepares the frame: animations, camera, HUD and cursor. Draws nothing.
 	void update(const WorldState &state, uint64_t it);
-	// Draws what update prepared: clears the screen, the world, the HUD,
-	// and shows it.
 	void render();
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;

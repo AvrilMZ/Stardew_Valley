@@ -107,5 +107,4 @@ target_sources(sv_common
         constant_rate_loop.h
         string_utils.h
         tile_properties.h
-        hitbox.h
 )

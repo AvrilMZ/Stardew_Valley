@@ -62,7 +62,6 @@ target_sources(sv_client
         src/view/HUD/nine_slice.cpp
         src/view/HUD/text_label.cpp
         src/view/HUD/vitals_view.cpp
-        src/view/hitboxes/hitbox_calculator.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
         src/view/render/drawable.cpp
@@ -141,7 +140,6 @@ target_sources(sv_client
         src/view/HUD/nine_slice.h
         src/view/HUD/text_label.h
         src/view/HUD/vitals_view.h
-        src/view/hitboxes/hitbox_calculator.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
         src/view/render/drawable.h

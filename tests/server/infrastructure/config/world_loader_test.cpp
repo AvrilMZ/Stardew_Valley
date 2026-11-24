@@ -373,6 +373,31 @@ TEST(TomlWorldLoaderTest, LoadsMineralZonesAndCavernLevels)
 	EXPECT_EQ(last->get_cavern_level(), 6);
 }
 
+// Comprueba que el loader pueda construir el mundo directamente desde un archivo.
+TEST(TomlWorldLoaderTest, LoadsWorldFromFile)
+{
+	WorldFixture fixture;
+	const TempWorld file{ "sv_world_from_file.toml", fixture.build() };
+	World from_root;
+	World from_file;
+	TomlWorldLoader loader;
+
+	ASSERT_NO_THROW(loader.load(from_root, toml::parse_file(file.path())));
+	ASSERT_NO_THROW(loader.load(from_file, file.path()));
+	ASSERT_GT(from_root.map_count(), 0U);
+	EXPECT_EQ(from_file.map_count(), from_root.map_count());
+}
+
+// Comprueba que un TOML inválido se detecte al cargar el mundo elegido.
+TEST(TomlWorldLoaderTest, ThrowsOnInvalidFile)
+{
+	const TempWorld file{ "sv_world_invalid.toml", "esto no es toml" };
+	World world;
+	TomlWorldLoader loader;
+
+	EXPECT_THROW(loader.load(world, file.path()), toml::parse_error);
+}
+
 // Comprueba que el mapa TOML exportado desde el editor cargue tiles, elementos y asignaciones.
 TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 {

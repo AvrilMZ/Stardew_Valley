@@ -1,6 +1,7 @@
 #ifndef MATCHES_MONITOR_H
 #define MATCHES_MONITOR_H
 
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -77,7 +78,9 @@ class MatchesMonitor {
 	using PlayerHandle = net::PlayerHandle;
 
 	std::mutex mtx;
-	std::unordered_map<core::MatchId, Match> matches;
+	// El Match no es movible (GameLoop y servicios con referencias al World),
+	// por eso se guarda en el heap: la dirección permanece estable.
+	std::unordered_map<core::MatchId, std::unique_ptr<Match> > matches;
 	uint32_t match_counter{ 0 };
 	// TODO: Cambiar cuando se genere código más seguro
 
@@ -107,14 +110,16 @@ class MatchesMonitor {
 	void load_match(const persistence::SavedMatch &saved);
 
 	/**
-	 * @brief Crea una nueva partida a partir del nombre y mundo ingresados
-	 * por el usuario, generando un id para la misma. No usa un mutex, pero
-	 * es llamada por funciones con lock.
+	 * @brief Construye una partida, cargando el TOML del mundo elegido.
 	 *
-	 * @return Devuelve una referencia a la partida creada.
+	 * No toma el mutex: sólo usa datos inmutables de la configuración.
+	 * Es la parte costosa de crear una partida y se ejecuta fuera del lock.
+	 *
+	 * @throws toml::parse_error si el archivo del mundo es inválido.
 	 */
-	Match &create_match(const std::string &match_name,
-			    const config::WorldEntry &world);
+	std::unique_ptr<Match> build_match(const MatchInfo &info,
+					   const config::WorldEntry &world,
+					   std::uint32_t initial_day);
 
 	/**
      * @brief Busca en el map de partidas, la partida asociada al id

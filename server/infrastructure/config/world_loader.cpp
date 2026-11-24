@@ -501,4 +501,10 @@ void TomlWorldLoader::load(domain::world::World &world,
 		world.add_map(std::move(map));
 	}
 }
+
+void TomlWorldLoader::load(domain::world::World &world,
+			   const std::string &path) const
+{
+	load(world, toml::parse_file(path));
+}
 } // namespace infrastructure::config

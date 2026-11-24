@@ -67,9 +67,9 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 namespace infrastructure::game
 {
 GameLoop::GameLoop(
-	const core::MatchId &match_id, const std::string &match_name,
-	const std::string &match_world, net::ClientsMonitor &monitor,
-	domain::world::World &world,
+	const std::string &saves_dir, const core::MatchId &match_id,
+	const std::string &match_name, const std::string &match_world,
+	net::ClientsMonitor &monitor, domain::world::World &world,
 	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
@@ -78,7 +78,8 @@ GameLoop::GameLoop(
 	const std::vector<domain::market::Vendor> &vendors,
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
 	const int action_energy_cost, const domain::config::GameConfig *config)
-	: match_id_(match_id)
+	: storage_(saves_dir)
+	, match_id_(match_id)
 	, match_name_(match_name)
 	, match_world_(match_world)
 	, monitor(monitor)
@@ -175,6 +176,14 @@ GameLoop::GameLoop(
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Farm", text.str()));
+		}
+
+		// Se guarda el estado con el que arranca el día siguiente
+		try {
+			storage_.save(match_id_, match_name_, match_world_,
+				      event.new_day);
+		} catch (const persistence::SaveError &e) {
+			std::cerr << e.what() << std::endl;
 		}
 	});
 }

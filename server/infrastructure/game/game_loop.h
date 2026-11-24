@@ -46,6 +46,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
+#include "server/infrastructure/persistence/match_storage.h"
 
 namespace infrastructure::game
 {
@@ -60,6 +61,7 @@ class GameLoop : public Thread {
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 
+	persistence::MatchStorage storage_;
 	const core::MatchId match_id_;
 	const std::string match_name_;
 	const std::string match_world_;
@@ -227,9 +229,9 @@ class GameLoop : public Thread {
 	void send_changed_dungeon_chests();
 
     public:
-	GameLoop(const core::MatchId &match_id, const std::string &match_name,
-		 const std::string &match_world, net::ClientsMonitor &monitor,
-		 domain::world::World &world,
+	GameLoop(const std::string &saves_dir, const core::MatchId &match_id,
+		 const std::string &match_name, const std::string &match_world,
+		 net::ClientsMonitor &monitor, domain::world::World &world,
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,

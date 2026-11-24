@@ -65,6 +65,7 @@ target_sources(sv_server
         domain/world/world_spawn_service.cpp
         domain/world/movement/world_movement_service.cpp
         domain/world/movement/movable_entity.cpp
+        domain/world/movement/dynamic_collision.cpp
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
         infrastructure/game/command_handlers/chat_handlers.cpp
@@ -154,6 +155,7 @@ target_sources(sv_server
         domain/world/world_spawn_service.h
         domain/world/movement/world_movement_service.h
         domain/world/movement/movable_entity.h
+        domain/world/movement/dynamic_collision.h
         domain/world/movement/movement_state.h
         domain/player/player.h
         domain/time/game_clock.h

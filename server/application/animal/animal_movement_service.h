@@ -47,10 +47,12 @@ class AnimalMovementService final {
 	 *
 	 * @param animal Animal que se actualizará.
 	 * @param farm Mapa de granja usado para comprobar transitabilidad.
+	 * @param world Mundo usado para comprobar colisiones dinámicas.
 	 * @param seconds Tiempo transcurrido en segundos.
 	 */
 	void advance_animal(domain::animal::Animal &animal,
-			    domain::world::Map &farm, double seconds);
+			    const domain::world::Map &farm,
+			    const domain::world::World &world, double seconds);
 
 	/**
 	 * @brief Consume el tiempo restante de pausa del animal.
@@ -85,10 +87,12 @@ class AnimalMovementService final {
 	 *
 	 * @param animal Animal que se moverá.
 	 * @param farm Mapa usado para comprobar límites y transitabilidad.
+	 * @param world Mundo usado para comprobar colisiones dinámicas.
 	 * @return true si el animal se movió.
 	 */
 	[[nodiscard]] bool try_move_one_unit(domain::animal::Animal &animal,
-					     domain::world::Map &farm);
+					     const domain::world::Map &farm,
+					     const domain::world::World &world);
 };
 } // namespace application::animal
 

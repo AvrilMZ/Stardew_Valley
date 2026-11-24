@@ -4,18 +4,16 @@
 #include "world.h"
 
 #include <algorithm>
-#include <cmath>
 #include <iterator>
 
 #include "common/config.h"
-#include <stdexcept>
 #include <utility>
 
 namespace domain::world
 {
 World::World(const double move_speed_tiles_per_second)
 	: spawn_service_(maps_, map_order_)
-	, movement_service_(move_speed_tiles_per_second)
+	, movement_service_(move_speed_tiles_per_second, *this)
 {
 }
 
@@ -220,6 +218,23 @@ std::optional<MapPosition>
 World::get_respawn_position(const core::PlayerId id) const noexcept
 {
 	return spawn_service_.find_spawn(id);
+}
+
+void World::set_collision_entities(
+	std::vector<const MovableEntity *> entities) noexcept
+{
+	collisions_.set_entities(std::move(entities));
+}
+
+bool World::is_occupied(const MovableEntity &entity,
+			const MapPosition &position) const noexcept
+{
+	const Map *map = find_map(position.map_id);
+	if (map != nullptr && map->portal_at(position.coordinate).has_value()) {
+		// En un portal no se aplica la colisión entre entidades dinamicas.
+		return false;
+	}
+	return collisions_.is_occupied(entity, position);
 }
 
 void World::update(const std::chrono::duration<double> dt)

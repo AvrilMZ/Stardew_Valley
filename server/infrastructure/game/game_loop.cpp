@@ -5,6 +5,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "common/config.h"
@@ -25,6 +26,8 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/domain/animal/animal.h"
+#include "server/domain/enemy/enemy.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
 #include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -180,6 +183,7 @@ void GameLoop::run()
 		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
+		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 
 		world_.update(frame_time_ *
@@ -190,6 +194,7 @@ void GameLoop::run()
 				      static_cast<double>(elapsed_frames));
 		trap_service_.update(frame_time_ *
 				     static_cast<double>(elapsed_frames));
+
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -201,7 +206,9 @@ void GameLoop::run()
 					event.player_id);
 			}
 		}
+
 		observe_community_rooms();
+
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -235,6 +242,26 @@ void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
 	trap_service_.spawn_traps();
+}
+
+void GameLoop::refresh_collisions() const
+{
+	std::vector<const domain::world::MovableEntity *> entities;
+	for (const Player *player : players_.all()) {
+		entities.push_back(player);
+	}
+
+	for (const domain::enemy::Enemy *enemy : enemy_service_.all()) {
+		if (enemy->is_alive()) {
+			entities.push_back(enemy);
+		}
+	}
+
+	for (const domain::animal::Animal &animal : animal_service_.animals()) {
+		entities.push_back(&animal);
+	}
+
+	world_.set_collision_entities(std::move(entities));
 }
 
 void GameLoop::process_requests()
@@ -312,7 +339,7 @@ void GameLoop::observe_community_rooms()
 	}
 }
 
-void GameLoop::send_map_to_new_player(Player &player)
+void GameLoop::send_map_to_new_player(const Player &player)
 {
 	using MapLayout = Protocol::Server::Message::MapLayout;
 

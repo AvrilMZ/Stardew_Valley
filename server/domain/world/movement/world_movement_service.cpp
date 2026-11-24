@@ -1,15 +1,16 @@
 #include "world_movement_service.h"
 
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
 #include "common/config.h"
+#include "server/domain/world/world.h"
 
 namespace domain::world
 {
 WorldMovementService::WorldMovementService(
-	const double move_speed_tiles_per_second)
+	const double move_speed_tiles_per_second, const World &world)
+	: world_(world)
 {
 	if (!std::isfinite(move_speed_tiles_per_second) ||
 	    move_speed_tiles_per_second <= 0.0) {
@@ -120,6 +121,13 @@ bool WorldMovementService::try_move_one_unit(
 	next.y += offset.y;
 
 	if (!is_area_walkable(map_id, next, maps)) {
+		return false;
+	}
+
+	const MapPosition next_position{
+		.map_id = map_id, .coordinate = MovableEntity::tile_of(next)
+	};
+	if (world_.is_occupied(player, next_position)) {
 		return false;
 	}
 

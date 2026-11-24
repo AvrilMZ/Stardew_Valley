@@ -96,6 +96,12 @@ class GameLoop : public Thread {
 	void process_requests();
 
 	/**
+	 * @brief Carga en el mundo las entidades móviles vigentes para las
+	 * colisiones dinámicas de este tick.
+	 */
+	void refresh_collisions() const;
+
+	/**
 	 * @brief Observa la sala de cada jugador para el requisito de
 	 * supervivencia del centro comunitario.
 	 */
@@ -152,7 +158,7 @@ class GameLoop : public Thread {
 	 * Dado que el mapa es estático y los componentes visuales cambiantes se envían
 	 * por snapshot, este mensaje se envía sólo al detectar la conexión.
 	 */
-	void send_map_to_new_player(Player &player);
+	void send_map_to_new_player(const Player &player);
 
 	/**
 	 * @brief Envía el layout del mapa a los jugadores que cambiaron de mapa.

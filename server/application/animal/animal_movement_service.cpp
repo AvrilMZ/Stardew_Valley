@@ -11,9 +11,9 @@ AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
 {
 }
 
-void AnimalMovementService::update(
-	std::vector<domain::animal::Animal> &animals,
-	domain::world::World &world, const std::chrono::duration<double> dt)
+void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
+				   domain::world::World &world,
+				   const std::chrono::duration<double> dt)
 {
 	const double seconds = dt.count();
 	if (seconds <= 0.0) {
@@ -26,7 +26,7 @@ void AnimalMovementService::update(
 	}
 
 	for (domain::animal::Animal &animal : animals) {
-		advance_animal(animal, *farm, seconds);
+		advance_animal(animal, *farm, world, seconds);
 	}
 }
 
@@ -87,7 +87,8 @@ bool AnimalMovementService::is_at_tile_start(
 }
 
 bool AnimalMovementService::try_move_one_unit(domain::animal::Animal &animal,
-					      domain::world::Map &farm)
+					      const domain::world::Map &farm,
+					      const domain::world::World &world)
 {
 	const math::Coordinate units = animal.get_units();
 	const auto offset =
@@ -103,13 +104,21 @@ bool AnimalMovementService::try_move_one_unit(domain::animal::Animal &animal,
 		return false;
 	}
 
+	const domain::world::MapPosition next_position{
+		farm.get_id(), domain::world::MovableEntity::tile_of(next)
+	};
+	if (world.is_occupied(animal, next_position)) {
+		return false;
+	}
+
 	animal.set_units(next);
 	animal.set_moving(true);
 	return true;
 }
 
 void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
-					   domain::world::Map &farm,
+					   const domain::world::Map &farm,
+					   const domain::world::World &world,
 					   const double seconds)
 {
 	const double speed =
@@ -139,7 +148,7 @@ void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
 				static_cast<core::Direction>(rng_() % 4));
 		}
 
-		if (!try_move_one_unit(animal, farm)) {
+		if (!try_move_one_unit(animal, farm, world)) {
 			animal.set_moving(false);
 			animal.set_move_accumulator(0.0);
 			return;

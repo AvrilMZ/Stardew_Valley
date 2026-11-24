@@ -13,6 +13,8 @@
 
 namespace domain::world
 {
+class World;
+
 /**
  * @brief Actualiza el movimiento efectivo de los jugadores del mundo.
  *
@@ -20,7 +22,8 @@ namespace domain::world
  */
 class WorldMovementService final {
     public:
-	explicit WorldMovementService(double move_speed_tiles_per_second);
+	WorldMovementService(double move_speed_tiles_per_second,
+			     const World &world);
 
 	/**
 	 * @brief Actualiza el movimiento de todos los jugadores conectados.
@@ -54,6 +57,7 @@ class WorldMovementService final {
     private:
 	std::unordered_map<core::PlayerId, double> accumulators_;
 	double seconds_per_tile_;
+	const World &world_;
 
 	/**
 	 * @brief Comprueba si el área que ocupa una entidad es transitable.

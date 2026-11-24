@@ -41,14 +41,6 @@ opposite_direction(const core::Direction direction) noexcept
 	return core::Direction::South;
 }
 
-[[nodiscard]] bool can_step(const domain::world::Map &map,
-			    const math::Coordinate units,
-			    const core::Direction direction) noexcept
-{
-	const math::Coordinate offset = core::DirectionUtils::offset(direction);
-	return map.is_area_walkable(
-		math::Coordinate{ units.x + offset.x, units.y + offset.y });
-}
 } // namespace
 
 namespace application::enemy
@@ -74,7 +66,8 @@ EnemyService::EnemyService(player::PlayerManager &players,
 {
 	const auto &skeleton = config.enemies.at(std::string{ SKELETON_ID });
 	const auto &orc = config.enemies.at(std::string{ ORC_ID });
-	const auto &female = config.enemies.at(std::string{ VAMPIRE_FEMALE_ID });
+	const auto &female =
+		config.enemies.at(std::string{ VAMPIRE_FEMALE_ID });
 	const auto &male = config.enemies.at(std::string{ VAMPIRE_MALE_ID });
 
 	add_behavior(std::make_unique<SkeletonBehavior>(
@@ -100,8 +93,8 @@ EnemyService::EnemyService(player::PlayerManager &players,
 		config.frenzy, false, VampireSpawnConfig{},
 		std::string{ VAMPIRE_MALE_ID }));
 
-	add_behavior(std::make_unique<SkullBehavior>(
-		config.skull, std::string{ SKULL_ID }));
+	add_behavior(std::make_unique<SkullBehavior>(config.skull,
+						     std::string{ SKULL_ID }));
 }
 
 std::string_view EnemyService::enemy_type(const EnemyKind kind) const noexcept
@@ -228,7 +221,8 @@ void EnemyService::apply_blood_effect(const domain::enemy::Enemy &enemy)
 	// Si ya hay un jugador gravemente herido cerca, la sangre cae en ese
 	// momento y el vampiro queda a la espera de revivir.
 	for (const domain::player::Player *player : players_.all()) {
-		if (player->get_position().map_id != enemy.get_position().map_id ||
+		if (player->get_position().map_id !=
+			    enemy.get_position().map_id ||
 		    !is_gravely_wounded(*player) ||
 		    enemy.get_position().coordinate.distance_to(
 			    player->get_position().coordinate) >
@@ -304,8 +298,7 @@ std::size_t EnemyService::count() const noexcept
 	return enemies_.size();
 }
 
-const IEnemyBehavior &
-EnemyService::behavior_for(const EnemyKind kind) const
+const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 {
 	return *behavior_by_kind_.at(kind);
 }
@@ -349,6 +342,24 @@ bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
 	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
 }
 
+bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
+			    const domain::world::Map &map,
+			    const math::Coordinate &units,
+			    const core::Direction direction) const
+{
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
+	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
+	if (!map.is_area_walkable(next)) {
+		return false;
+	}
+
+	const domain::world::MapPosition next_position{
+		.map_id = enemy.get_position().map_id,
+		.coordinate = domain::world::MovableEntity::tile_of(next)
+	};
+	return !world_.is_occupied(enemy, next_position);
+}
+
 bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
 				      const domain::player::Player *target) const
 {
@@ -383,7 +394,7 @@ bool EnemyService::pick_direction_at_tile_start(
 
 	// Primera candidata transitable gana.
 	for (std::size_t i = 0; i < candidate_count; ++i) {
-		if (!can_step(map, units, candidates[i])) {
+		if (!can_step(enemy, map, units, candidates[i])) {
 			continue;
 		}
 		enemy.set_direction(candidates[i]);
@@ -422,7 +433,7 @@ bool EnemyService::try_step(domain::enemy::Enemy &enemy,
 			    const math::Coordinate &units,
 			    const core::Direction direction) const
 {
-	if (!can_step(map, units, direction)) {
+	if (!can_step(enemy, map, units, direction)) {
 		return false;
 	}
 	const math::Coordinate offset = core::DirectionUtils::offset(direction);
@@ -444,8 +455,12 @@ bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
 	if (next.x < 0 || next.y < 0) {
 		return false;
 	}
-	if (!map.is_walkable(math::Coordinate{ next.x / UNITS_PER_TILE,
-					       next.y / UNITS_PER_TILE })) {
+	const domain::world::MapPosition next_position{
+		enemy.get_position().map_id,
+		domain::world::MovableEntity::tile_of(next)
+	};
+	if (!map.is_walkable(next_position.coordinate) ||
+	    world_.is_occupied(enemy, next_position)) {
 		return false;
 	}
 

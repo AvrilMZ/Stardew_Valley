@@ -88,7 +88,8 @@ class EnemyService final {
 	 * @param kind Tipo de enemigo.
 	 * @return Identificador definido por su comportamiento.
 	 */
-	[[nodiscard]] std::string_view enemy_type(EnemyKind kind) const noexcept;
+	[[nodiscard]] std::string_view
+	enemy_type(EnemyKind kind) const noexcept;
 
 	/**
 	 * @brief Busca un enemigo por su identificador.
@@ -164,6 +165,17 @@ class EnemyService final {
 	 */
 	[[nodiscard]] bool move_enemy(domain::enemy::Enemy &enemy,
 				      const domain::world::Map &map) const;
+
+	/**
+	 * @brief Indica si el enemigo puede avanzar un paso en una dirección.
+	 *
+	 * Comprueba tanto el mapa (colisión estática) como el resto de entidades
+	 * móviles (colisión dinámica).
+	 */
+	[[nodiscard]] bool can_step(const domain::enemy::Enemy &enemy,
+				    const domain::world::Map &map,
+				    const math::Coordinate &units,
+				    core::Direction direction) const;
 
 	/**
 	 * @brief Comprueba si un jugador está gravemente herido.

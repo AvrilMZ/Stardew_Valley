@@ -52,7 +52,7 @@ EnemySpawnService::group_options(const domain::world::Map &map) const
 	std::vector<const IEnemyBehavior *> options;
 	const int level = map.get_cavern_level();
 	for (const auto &behavior : behaviors_) {
-		if (behavior == nullptr || !behavior->is_group_leader() ||
+		if (!behavior->is_group_leader() ||
 		    behavior->spawn_weight() <= 0 ||
 		    !behavior->can_spawn(
 			    level, has_enemy_kind(map, behavior->kind()))) {
@@ -67,21 +67,10 @@ domain::enemy::Enemy
 EnemySpawnService::make_enemy(const EnemyKind kind,
 			      const domain::world::MapPosition position)
 {
-	domain::enemy::Enemy enemy;
-	enemy.set_id(++next_id_);
-	enemy.set_kind(kind);
-	enemy.set_position(position);
+	const domain::enemy::EnemyStats stats =
+		behavior_by_kind_.at(kind)->initial_stats(rng_);
 
-	const auto behavior = behavior_by_kind_.find(kind);
-	if (behavior == behavior_by_kind_.end() ||
-	    behavior->second == nullptr) {
-		enemy.set_max_health(1);
-		enemy.set_health(1);
-		enemy.set_damage(0);
-		return enemy;
-	}
-	behavior->second->configure(enemy, rng_);
-	return enemy;
+	return domain::enemy::Enemy{ ++next_id_, kind, position, stats };
 }
 
 const IEnemyBehavior *EnemySpawnService::select_group(
@@ -90,11 +79,7 @@ const IEnemyBehavior *EnemySpawnService::select_group(
 	std::vector<double> weights;
 	weights.reserve(options.size());
 	for (const IEnemyBehavior *behavior : options) {
-		weights.push_back(
-			behavior != nullptr ?
-				static_cast<double>(std::max<std::int32_t>(
-					0, behavior->spawn_weight())) :
-				0.0);
+		weights.push_back(behavior->spawn_weight());
 	}
 
 	std::discrete_distribution<std::size_t> distribution(weights.begin(),

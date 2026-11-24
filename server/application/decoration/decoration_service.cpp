@@ -69,31 +69,16 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 		return failure(PlacementStatus::PlayerNotFound);
 	}
 
-	domain::inventory::Inventory &inventory = player->get_inventory();
-	if (slot >= inventory.capacity()) {
-		return failure(PlacementStatus::EmptySlot);
+	PlacementStatus status{};
+	if (resolve_source(*player, slot, status) == nullptr) {
+		return failure(status);
 	}
 
-	const domain::inventory::InventorySlot &source = inventory.at(slot);
-	if (source.empty()) {
-		return failure(PlacementStatus::EmptySlot);
-	}
-
-	const domain::item::Item *definition = items_.find(source.id);
-	if (definition == nullptr) {
-		return failure(PlacementStatus::UnknownItem);
-	}
-	if (definition->category != domain::item::ItemCategory::Decoration) {
-		return failure(PlacementStatus::NotDecoration);
-	}
-
-	const domain::world::MapPosition player_position =
-		player->get_position();
-	domain::world::Map *map = world_.find_map(player_position.map_id);
+	domain::world::Map *map =
+		world_.find_map(player->get_position().map_id);
 	if (map == nullptr || !is_decoration_map(map->get_type())) {
 		return failure(PlacementStatus::InvalidMap);
 	}
-
 	if (!map->in_bounds(target)) {
 		return failure(PlacementStatus::OutOfBounds);
 	}
@@ -101,28 +86,52 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 		return failure(PlacementStatus::Occupied);
 	}
 
-	const core::ItemId item_id = source.id;
-	const core::PlaceableId placeable_id = world_.next_placeable_id();
-	const domain::world::MapPosition position{
-		.map_id = map->get_id(),
-		.coordinate = target,
-	};
+	const domain::world::MapPosition position{ .map_id = map->get_id(),
+						    .coordinate = target };
+	return commit_placement(*player, *map, slot,
+				player->get_inventory().at(slot).id, position);
+}
 
+const domain::item::Item *
+DecorationService::resolve_source(const domain::player::Player &player,
+				  const std::size_t slot,
+				  PlacementStatus &status) const
+{
+	const domain::inventory::Inventory &inventory = player.get_inventory();
+	if (slot >= inventory.capacity() || inventory.at(slot).empty()) {
+		status = PlacementStatus::EmptySlot;
+		return nullptr;
+	}
+
+	const domain::item::Item *definition =
+		items_.find(inventory.at(slot).id);
+	if (definition->category != domain::item::ItemCategory::Decoration) {
+		status = PlacementStatus::NotDecoration;
+		return nullptr;
+	}
+	return definition;
+}
+
+PlacementResult DecorationService::commit_placement(
+	domain::player::Player &player, domain::world::Map &map,
+	const std::size_t slot, const core::ItemId item_id,
+	const domain::world::MapPosition &position) const
+{
+	const core::PlaceableId placeable_id = world_.next_placeable_id();
 	auto placeable = std::make_unique<domain::decoration::Placeable>(
 		placeable_id, item_id, position);
-	if (!map->add_placeable(std::move(placeable))) {
+	if (!map.add_placeable(std::move(placeable))) {
 		return failure(PlacementStatus::RegistrationFailed);
 	}
 
 	// El item sólo se consume después de que el objeto quedó registrado.
-	if (inventory.remove(slot, 1) != 1) {
-		(void)map->remove_placeable(placeable_id);
+	if (player.get_inventory().remove(slot, 1) != 1) {
+		(void)map.remove_placeable(placeable_id);
 		return failure(PlacementStatus::InventoryUpdateFailed);
 	}
 
-	// El mueble ocupa la celda para futuras colocaciones y para el movimiento.
-	map->add_cell(domain::world::MapCell{
-		.position = target,
+	map.add_cell(domain::world::MapCell{
+		.position = position.coordinate,
 		.properties = TileProperties{ .walkable = false },
 	});
 

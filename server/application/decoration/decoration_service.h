@@ -46,11 +46,13 @@ struct PlacementResult {
 	core::ItemId item_id{};
 	domain::world::MapPosition position{};
 
+	/** @brief Indica si la colocación terminó correctamente. */
 	[[nodiscard]] bool ok() const noexcept
 	{
 		return placed;
 	}
 
+	/** @brief Permite usar el resultado como condición booleana. */
 	explicit operator bool() const noexcept
 	{
 		return placed;
@@ -104,8 +106,41 @@ class DecorationService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 
+	/**
+	 * @brief Crea un resultado de fallo con el estado indicado.
+	 *
+	 * @param status Estado de error.
+	 * @return Resultado sin objeto colocado.
+	 */
 	[[nodiscard]] static PlacementResult
 	failure(PlacementStatus status) noexcept;
+
+	/**
+	 * @brief Resuelve el objeto decorativo del slot elegido.
+	 *
+	 * @param player Jugador que coloca el objeto.
+	 * @param slot Slot seleccionado.
+	 * @param status Estado de error si no se puede usar.
+	 * @return Definición del objeto o nullptr.
+	 */
+	[[nodiscard]] const domain::item::Item *
+	resolve_source(const domain::player::Player &player, std::size_t slot,
+		       PlacementStatus &status) const;
+
+	/**
+	 * @brief Registra el mueble, descuenta el objeto y ocupa la celda.
+	 *
+	 * @param player Jugador que coloca el objeto.
+	 * @param map Mapa donde se coloca.
+	 * @param slot Slot del inventario que se descuenta.
+	 * @param item_id Identificador del objeto.
+	 * @param position Posición completa del mueble.
+	 * @return Resultado de la colocación.
+	 */
+	PlacementResult commit_placement(domain::player::Player &player,
+					 domain::world::Map &map, std::size_t slot,
+					 core::ItemId item_id,
+					 const domain::world::MapPosition &position) const;
 };
 } // namespace application::decoration
 

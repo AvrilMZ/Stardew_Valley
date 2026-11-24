@@ -39,7 +39,7 @@ class DayService {
 
 	DayService(time::TimeService &time, time::TimeEvents &events,
 		   player::PlayerManager &players, domain::world::World &world,
-		   const domain::config::GameConfig *config = nullptr);
+		   const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Revisa si el día debe terminar por un fin forzado o porque

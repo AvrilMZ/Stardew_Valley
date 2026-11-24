@@ -17,6 +17,11 @@ class ICombatEventListener {
 	ICombatEventListener() = default;
 	virtual ~ICombatEventListener() = default;
 
+	/**
+	 * @brief Avisa de que un enemigo fue derrotado.
+	 *
+	 * @param event Datos del enemigo, el jugador y el grupo implicados.
+	 */
 	virtual void on_enemy_killed(const domain::community::EnemyDefeat &event) = 0;
 
 	ICombatEventListener(const ICombatEventListener &) = delete;

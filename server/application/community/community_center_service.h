@@ -73,7 +73,7 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	CommunityCenterService(
 		player::PlayerManager &players, const item::ItemRegistry &items,
 		std::vector<domain::community::CommunitySet> sets,
-		const domain::config::GameConfig *config = nullptr);
+		const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Deposita unidades de un ítem en un requisito de tipo ítem.
@@ -259,7 +259,7 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	animal::AnimalService *animals_{ nullptr };
 	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
-	domain::config::PriceTable animal_prices_;
+	domain::config::GameConfig::PriceTable animal_prices_;
 	std::function<void()> completion_handler_;
 	CommunityCenterStatusFormatter status_formatter_;
 
@@ -272,6 +272,20 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 */
 	[[nodiscard]] core::ItemId
 	animal_item_id(const core::AnimalId &animal_id) const noexcept;
+
+	/**
+	 * @brief Resuelve el set y el requisito activo de una donación.
+	 *
+	 * @param set_id Identificador del set.
+	 * @param requirement_index Índice del requisito dentro del set.
+	 * @param kind Tipo de requisito esperado.
+	 * @param error Estado de error si no se puede donar.
+	 * @return Índice del set, o std::nullopt con el error correspondiente.
+	 */
+	[[nodiscard]] std::optional<std::size_t> resolve_deposit_requirement(
+		std::string_view set_id, std::size_t requirement_index,
+		domain::community::RequirementKind kind,
+		CommunityActionStatus &error) const;
 
 	/**
 	 * @brief Cuenta ítems que coinciden con el requisito y la calidad.
@@ -306,6 +320,24 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 * @param reward Recompensa que se distribuye.
 	 */
 	void apply_reward(const domain::community::Reward &reward);
+
+	/**
+	 * @brief Entrega animales a la granja compartida.
+	 *
+	 * @param player Jugador que recibe el oro si hay excedente.
+	 * @param reward Recompensa con las especies y cantidades.
+	 */
+	void grant_animals_via_service(domain::player::Player &player,
+				       const domain::community::Reward &reward) const;
+
+	/**
+	 * @brief Entrega animales como objetos cuando no hay servicio de animales.
+	 *
+	 * @param player Jugador que recibe los animales.
+	 * @param reward Recompensa con las especies y cantidades.
+	 */
+	void grant_animals_as_items(domain::player::Player &player,
+				    const domain::community::Reward &reward) const;
 
 	/**
 	 * @brief Agrega las semillas de una recompensa al inventario.

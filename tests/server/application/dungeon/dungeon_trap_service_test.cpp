@@ -20,6 +20,7 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::dungeon::TrapService;
 using application::dungeon::TrapType;
@@ -44,27 +45,21 @@ GameConfig make_config()
 						   .damage = 8,
 						   .activation_ms = 100,
 						   .cooldown_ms = 50,
+						   .spawn_chance = 1.0,
 					   });
 	config.traps.emplace("flamethrower", GameConfig::TrapStats{
 						     .damage = 12,
 						     .activation_ms = 100,
 						     .cooldown_ms = 50,
+						     .spawn_chance = 1.0,
 					     });
 	return config;
 }
 
 std::unique_ptr<Map> make_cavern()
 {
-	auto map = std::make_unique<Map>(CAVERN_ID, "Cavern", MAP_SIZE,
-					 MAP_SIZE, MapType::Cavern, 1);
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(CAVERN_ID, "Cavern", MAP_SIZE, MAP_SIZE,
+				   MapType::Cavern, 1);
 }
 
 void mark_spawn_tile(Map &map, const math::Coordinate &coordinate)
@@ -75,6 +70,7 @@ void mark_spawn_tile(Map &map, const math::Coordinate &coordinate)
 }
 } // namespace
 
+// Comprueba que aparezcan trampas de suelo en las casillas marcadas como zona de spawn.
 TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 {
 	GameConfig config = make_config();
@@ -86,7 +82,7 @@ TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	EXPECT_GT(service.count(), 0U);
@@ -98,6 +94,7 @@ TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 	EXPECT_DOUBLE_EQ(trap->cooldown_seconds, 0.05);
 }
 
+// Comprueba que una trampa solo dañe una vez transcurrido su tiempo de activación.
 TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 {
 	GameConfig config = make_config();
@@ -109,10 +106,10 @@ TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	auto *player = &players.add(PLAYER_ID, tests::make_character("Player"));
+	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	const int initial_health = player->get_health();
@@ -123,6 +120,7 @@ TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 	EXPECT_EQ(player->get_health(), initial_health - 8);
 }
 
+// Comprueba que un lanzallamas en la pared dañe a los jugadores de la casilla vecina.
 TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 {
 	GameConfig config = make_config();
@@ -139,10 +137,10 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	});
 
 	tests::FakePlayerManager players;
-	auto *player = &players.add(PLAYER_ID, tests::make_character("Player"));
+	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	const auto *trap = service.find_at(CAVERN_ID, { 1, 2 });
@@ -157,6 +155,7 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	EXPECT_EQ(player->get_health(), initial_health - 12);
 }
 
+// Comprueba que la generación falle si la configuración no declare estadísticas de trampas.
 TEST(TrapServiceTest, RequiresTrapStatsInsteadOfUsingHardcodedDefaults)
 {
 	GameConfig config;
@@ -168,6 +167,6 @@ TEST(TrapServiceTest, RequiresTrapStatsInsteadOfUsingHardcodedDefaults)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	TrapService service{ players, world, &config };
-	EXPECT_THROW(service.spawn_traps(), std::invalid_argument);
+	TrapService service{ players, world, config };
+	EXPECT_THROW(service.spawn_traps(), std::out_of_range);
 }

@@ -56,7 +56,7 @@ class CombatService final {
 	CombatService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world, EnemyService &enemies,
-		      const domain::config::GameConfig *config = nullptr);
+		      const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ataca con la espada al enemigo situado en la coordenada.
@@ -74,7 +74,7 @@ class CombatService final {
 	 *
 	 * @param listener Observador que recibirá los eventos de muerte.
 	 */
-	void add_listener(ICombatEventListener *listener) noexcept;
+	void add_listener(ICombatEventListener &listener);
 
 	/**
 	 * @brief Actualiza los enfriamientos y ejecuta ataques enemigos.

@@ -234,8 +234,8 @@ class GameLoop : public Thread {
 			 &community_sets,
 		 const std::vector<domain::market::Vendor> &vendors,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
-		 int action_energy_cost = 0,
-		 const domain::config::GameConfig *config = nullptr);
+		 int action_energy_cost,
+		 const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego

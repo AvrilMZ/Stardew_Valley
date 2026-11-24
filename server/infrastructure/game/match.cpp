@@ -38,7 +38,7 @@ Match::Match(const MatchInfo &info,
 	, loop(info.id, clients_monitor, world, players, items, crops, animals,
 	       game_data.community_sets, game_data.vendors,
 	       config.time.game_minutes_per_real_second(),
-	       config.game.tick_rate, config.player.action_energy_cost, &config)
+	       config.game.tick_rate, config.player.action_energy_cost, config)
 {
 	setup_world(world_entry);
 }
@@ -47,7 +47,7 @@ void Match::setup_world(const config::WorldEntry &world_entry)
 {
 	config::TomlWorldLoader loader;
 	// El archivo ya se leyó al arrancar el server: solo se arma el mundo
-	loader.load(world, world_entry.root, world_entry.path);
+	loader.load(world, world_entry.root);
 	loop.spawn_initial_dungeon();
 }
 

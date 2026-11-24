@@ -44,7 +44,10 @@ constexpr int MAP_SIZE = 20;
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
 	config.skull.spawn_weight = 0;
 	config.dungeon.chests.spawn_chance = 1.0;
 	config.dungeon.chests.max_per_map = 1;
@@ -81,13 +84,12 @@ class ChestFixture {
 	explicit ChestFixture(GameConfig config)
 		: config(std::move(config))
 		, world(4.0)
-		, enemies(players, world, &this->config)
-		, chests(players, world, enemies, &this->config)
+		, enemies(players, world, this->config)
+		, chests(players, world, enemies, this->config)
 	{
 		world.add_map(
 			make_map(CAVERN_ID, "Cavern", MapType::Cavern, 1));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}

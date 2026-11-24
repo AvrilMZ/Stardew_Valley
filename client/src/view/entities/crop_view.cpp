@@ -5,9 +5,8 @@
 namespace Crops = SpriteSizes::Crops;
 using Tiles::tile_to_px;
 
-CropView::CropView(Canvas &canvas, const CropCatalog &catalog)
-	: canvas(canvas)
-	, catalog(catalog)
+CropView::CropView(const CropCatalog &catalog)
+	: catalog(catalog)
 {
 }
 
@@ -51,18 +50,13 @@ Drawable CropView::crop_of(const TilledTile &tile) const
 	return Drawable(crop, crop_rect(tile, crop));
 }
 
-void CropView::draw_on_screen(const Drawable &item, const Camera &camera)
-{
-	if (camera.is_visible(item))
-		canvas.draw(camera.project(item));
-}
-
-void CropView::draw_soil(const MapState &map, const Camera &camera)
+void CropView::collect_soil(const MapState &map,
+			    std::vector<Drawable> &out) const
 {
 	for (const TilledTile &tile : map.get_tilled_tiles()) {
-		draw_on_screen(soil_of(tile), camera);
+		out.push_back(soil_of(tile));
 		if (is_flat_crop(tile)) {
-			draw_on_screen(crop_of(tile), camera);
+			out.push_back(crop_of(tile));
 		}
 	}
 }

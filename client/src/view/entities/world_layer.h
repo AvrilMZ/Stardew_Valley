@@ -1,0 +1,71 @@
+#ifndef __WORLD_LAYER_H__
+#define __WORLD_LAYER_H__
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "crop_view.h"
+#include "enemy_view.h"
+#include "map_view.h"
+#include "mineral_view.h"
+#include "player_view.h"
+#include "client/src/model/world_state.h"
+#include "client/src/view/SDL/canvas.h"
+#include "client/src/view/SDL/window_config.h"
+#include "client/src/view/catalogs/crop_catalog.h"
+#include "client/src/view/catalogs/enemy_catalog.h"
+#include "client/src/view/catalogs/farmer_catalog.h"
+#include "client/src/view/catalogs/map_catalog.h"
+#include "client/src/view/catalogs/mineral_catalog.h"
+#include "client/src/view/render/camera.h"
+#include "client/src/view/render/drawable.h"
+#include "client/src/view/render/z_renderer.h"
+#include "common/math/coordinate.h"
+
+// Everything of the world, in world coordinates: the map, the crops, the
+// players, the minerals and the enemies. The camera follows the local player.
+class WorldLayer {
+    private:
+	Canvas &canvas;
+	ZRenderer z_renderer;
+	MapView map_view;
+	Camera camera;
+	PlayerView player_view;
+	CropView crop_view;
+	MineralView mineral_view;
+	EnemyView enemy_view;
+
+	std::vector<Drawable> soil;
+	std::vector<Drawable> moving;
+
+	void follow_local_player(const WorldState &state);
+	void collect(const WorldState &state);
+
+	void draw_flat(const std::vector<Drawable> &items);
+
+	WorldLayer(const WorldLayer &) = delete;
+	WorldLayer &operator=(const WorldLayer &) = delete;
+
+    public:
+	WorldLayer(Canvas &canvas, const WindowConfig &config,
+		   const FarmerCatalog &farmers, const CropCatalog &crops,
+		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
+		   const MapCatalog &maps);
+
+	void set_map(const MapState &map);
+
+	void update(const WorldState &state, uint64_t it,
+		    const SDL2pp::Point &screen);
+	// Ground first, then everything sorted by depth (painter's algorithm).
+	void draw();
+
+	math::Coordinate tile_at(int screen_x, int screen_y) const;
+	std::optional<int> player_feet_on_screen(const WorldState &state) const;
+
+	~WorldLayer() = default;
+};
+
+#endif // __WORLD_LAYER_H__

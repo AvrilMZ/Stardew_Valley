@@ -47,7 +47,7 @@ void Client::game_loop(WorldView &world_view, GameController &controller)
 	while (controller.process_events() && receiver.is_alive()) {
 		update_state_from_server(world_view);
 		world_view.update(world_state, it);
-		world_view.render(world_state);
+		world_view.render();
 		it = loop.sleep_until_next_frame();
 	}
 }

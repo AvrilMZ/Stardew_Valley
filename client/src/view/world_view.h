@@ -18,14 +18,9 @@
 
 #include "HUD/cursor_view.h"
 #include "HUD/hud_layer.h"
-#include "entities/map_view.h"
-#include "entities/player_view.h"
-#include "entities/crop_view.h"
-#include "entities/mineral_view.h"
-#include "entities/enemy_view.h"
-#include "render/camera.h"
-#include "render/z_renderer.h"
+#include "entities/world_layer.h"
 
+// The whole game screen: the world, and the HUD over it.
 class WorldView {
     private:
 	CursorView cursor;
@@ -41,22 +36,13 @@ class WorldView {
 	EnemyCatalog enemy_catalog;
 	MapCatalog map_catalog;
 
-	ZRenderer z_renderer;
-	MapView map_view;
-	Camera camera;
-	PlayerView player_view;
-	CropView crop_view;
-	MineralView mineral_view;
-	EnemyView enemy_view;
+	WorldLayer world;
 	HudLayer hud;
 
-	void follow_local_player(const WorldState &state);
 	void place_hotbar(const WorldState &state);
 	bool is_harvestable(const MapState &map,
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);
-
-	void draw_world(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
@@ -65,8 +51,11 @@ class WorldView {
 	WorldView(GameWindow &window, const WindowConfig &config);
 
 	void set_map(const MapState &map);
+	// Prepares the frame: animations, camera, HUD and cursor. Draws nothing.
 	void update(const WorldState &state, uint64_t it);
-	void render(const WorldState &state);
+	// Draws what update prepared: clears the screen, the world, the HUD,
+	// and shows it.
+	void render();
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
 

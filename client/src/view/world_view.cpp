@@ -1,11 +1,9 @@
 #include "world_view.h"
 
-#include <vector>
+#include <optional>
 
-#include "sprite_layout.h"
 #include "view_constants.h"
 
-using Layout::World::SEARCH_MARGIN_TILES;
 using SpriteSizes::Crops::READY_STAGE;
 
 WorldView::WorldView(GameWindow &window, const WindowConfig &config)
@@ -19,53 +17,28 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, mineral_catalog(sprite_factory)
 	, enemy_catalog(sprite_factory)
 	, map_catalog(sprite_factory)
-	, z_renderer(canvas)
-	, map_view(canvas, map_catalog)
-	, camera(config.width, config.height,
-		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
-	, player_view(farmer_catalog)
-	, crop_view(canvas, crop_catalog)
-	, mineral_view(mineral_catalog)
-	, enemy_view(enemy_catalog)
+	, world(canvas, config, farmer_catalog, crop_catalog, mineral_catalog,
+		enemy_catalog, map_catalog)
 	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog)
 {
 }
 
 void WorldView::set_map(const MapState &map)
 {
-	map_view.set_map(map);
-	z_renderer.set_statics(map_view.get_elements());
-	camera.set_map_size(map_view.width_px(), map_view.height_px());
+	world.set_map(map);
 }
 
 math::Coordinate WorldView::tile_at(int screen_x, int screen_y) const
 {
-	SDL2pp::Point world =
-		camera.to_world(SDL2pp::Point(screen_x, screen_y));
-	return math::Coordinate(Tiles::px_to_tile(world.x),
-				Tiles::px_to_tile(world.y));
+	return world.tile_at(screen_x, screen_y);
 }
 
-void WorldView::follow_local_player(const WorldState &state)
-{
-	// TODO: corregir para evitar este checkeo
-	if (!state.players().has_local())
-		return;
-
-	const Player &me = state.players().get_local();
-	camera.follow(Tiles::feet_x_px(me.get_x()),
-		      Tiles::feet_y_px(me.get_y()));
-}
-
+// The hotbar moves to the top while the player is behind it.
 void WorldView::place_hotbar(const WorldState &state)
 {
-	if (!state.players().has_local())
-		return;
-
-	const Player &me = state.players().get_local();
-	int feet_on_screen =
-		Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
-	hud.place_hotbar(feet_on_screen);
+	std::optional<int> feet = world.player_feet_on_screen(state);
+	if (feet.has_value())
+		hud.place_hotbar(feet.value());
 }
 
 bool WorldView::is_harvestable(const MapState &map,
@@ -90,31 +63,16 @@ void WorldView::update_cursor(const WorldState &state)
 void WorldView::update(const WorldState &state, uint64_t it)
 {
 	SDL2pp::Point screen = canvas.screen_size();
-	player_view.update(state.players(), it);
-	camera.set_screen_size(screen.x, screen.y);
-	follow_local_player(state);
+	world.update(state, it, screen);
 	hud.update(state, screen);
 	place_hotbar(state);
 	update_cursor(state);
 }
 
-void WorldView::draw_world(const WorldState &state)
-{
-	map_view.draw_ground(camera);
-	crop_view.draw_soil(state.map(), camera);
-
-	std::vector<Drawable> moving;
-	player_view.collect(state.players(), moving);
-	crop_view.collect(state.map(), moving);
-	mineral_view.collect(state.map(), moving);
-	enemy_view.collect(state.map(), moving);
-	z_renderer.render_in_z_order(moving, camera);
-}
-
-void WorldView::render(const WorldState &state)
+void WorldView::render()
 {
 	canvas.clear(WorldStyle::BACKGROUND);
-	draw_world(state);
+	world.draw();
 	hud.draw();
 	canvas.present();
 }

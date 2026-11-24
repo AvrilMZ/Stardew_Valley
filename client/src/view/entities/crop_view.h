@@ -7,17 +7,14 @@
 
 #include "client/src/model/map_state.h"
 #include "client/src/view/catalogs/crop_catalog.h"
-#include "client/src/view/render/camera.h"
 #include "client/src/view/render/drawable.h"
-#include "client/src/view/SDL/canvas.h"
 
-// Draws the tilled soil and gives the crops to the ZRenderer,
-// so they are sorted with the players.
+// Gives the tilled soil and the crops to the WorldLayer: the grown ones are
+// sorted with the players.
 class CropView {
     private:
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 
-	Canvas &canvas;
 	const CropCatalog &catalog;
 
 	SDL2pp::Rect soil_rect(const TilledTile &tile,
@@ -30,15 +27,17 @@ class CropView {
 
 	Drawable soil_of(const TilledTile &tile) const;
 	Drawable crop_of(const TilledTile &tile) const;
-	void draw_on_screen(const Drawable &item, const Camera &camera);
 
 	CropView(const CropView &) = delete;
 	CropView &operator=(const CropView &) = delete;
 
     public:
-	CropView(Canvas &canvas, const CropCatalog &catalog);
+	explicit CropView(const CropCatalog &catalog);
 
-	void draw_soil(const MapState &map, const Camera &camera);
+	// Tilled soil and young crops: flat, drawn under everything else.
+	void collect_soil(const MapState &map,
+			  std::vector<Drawable> &out) const;
+	// Grown crops: sorted by depth with the rest of the world.
 	void collect(const MapState &map, std::vector<Drawable> &out) const;
 
 	~CropView() = default;

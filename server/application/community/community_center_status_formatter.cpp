@@ -32,74 +32,79 @@ std::string CommunityCenterStatusFormatter::format(
 	text << "Community Center";
 
 	for (const domain::community::SetStatus &status : statuses) {
-		if (status.definition == nullptr) {
-			continue;
-		}
-
-		std::size_t completed = 0;
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.complete) {
-				++completed;
-			}
-		}
-
-		text << "\n"
-		     << status.definition->name << " (" << completed << "/"
-		     << status.requirements.size() << ")";
-		if (status.claimed) {
-			text << " [claimed]";
-		} else if (status.complete) {
-			text << " [completed]";
-		}
-
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.definition == nullptr) {
-				continue;
-			}
-
-			const domain::community::Requirement &definition =
-				*requirement.definition;
-			text << "\n  - ";
-			switch (definition.kind) {
-			case domain::community::RequirementKind::Item:
-				text << definition.item_id.value() << " ("
-				     << QualityUtils::quality_name(
-						definition.min_quality)
-				     << ")";
-				break;
-			case domain::community::RequirementKind::DonateGold:
-				text << "gold";
-				break;
-			case domain::community::RequirementKind::KillEnemy:
-				text << definition.enemy_id;
-				break;
-			case domain::community::RequirementKind::SurviveEnemy:
-				text << "survive " << definition.enemy_id;
-				break;
-			}
-
-			if (definition.kind ==
-				    domain::community::RequirementKind::KillEnemy ||
-			    definition.kind ==
-				    domain::community::RequirementKind::
-					    SurviveEnemy) {
-				const std::string condition =
-					condition_name(definition.condition);
-				if (!condition.empty()) {
-					text << " " << condition;
-				}
-			}
-
-			text << ": " << requirement.current << "/"
-			     << requirement.target;
-			if (requirement.complete) {
-				text << " [ok]";
-			}
+		if (status.definition != nullptr) {
+			append_set(text, status);
 		}
 	}
 
 	return text.str();
+}
+
+void CommunityCenterStatusFormatter::append_set(
+	std::ostream &text, const domain::community::SetStatus &status) const
+{
+	std::size_t completed = 0;
+	for (const domain::community::RequirementStatus &requirement :
+	     status.requirements) {
+		if (requirement.complete) {
+			++completed;
+		}
+	}
+
+	text << "\n"
+	     << status.definition->name << " (" << completed << "/"
+	     << status.requirements.size() << ")";
+	if (status.claimed) {
+		text << " [claimed]";
+	} else if (status.complete) {
+		text << " [completed]";
+	}
+
+	for (const domain::community::RequirementStatus &requirement :
+	     status.requirements) {
+		if (requirement.definition != nullptr) {
+			append_requirement(text, requirement);
+		}
+	}
+}
+
+void CommunityCenterStatusFormatter::append_requirement(
+	std::ostream &text,
+	const domain::community::RequirementStatus &requirement) const
+{
+	const domain::community::Requirement &definition =
+		*requirement.definition;
+	text << "\n  - ";
+	switch (definition.kind) {
+	case domain::community::RequirementKind::Item:
+		text << definition.item_id.value() << " ("
+		     << QualityUtils::quality_name(definition.min_quality)
+		     << ")";
+		break;
+	case domain::community::RequirementKind::DonateGold:
+		text << "gold";
+		break;
+	case domain::community::RequirementKind::KillEnemy:
+		text << definition.enemy_id;
+		break;
+	case domain::community::RequirementKind::SurviveEnemy:
+		text << "survive " << definition.enemy_id;
+		break;
+	}
+
+	if (definition.kind == domain::community::RequirementKind::KillEnemy ||
+	    definition.kind ==
+		    domain::community::RequirementKind::SurviveEnemy) {
+		const std::string condition =
+			condition_name(definition.condition);
+		if (!condition.empty()) {
+			text << " " << condition;
+		}
+	}
+
+	text << ": " << requirement.current << "/" << requirement.target;
+	if (requirement.complete) {
+		text << " [ok]";
+	}
 }
 } // namespace application::community

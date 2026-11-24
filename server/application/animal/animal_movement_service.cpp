@@ -12,8 +12,7 @@ AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
 }
 
 void AnimalMovementService::update(
-	std::unordered_map<core::PlayerId, std::vector<domain::animal::Animal> >
-		&animals,
+	std::vector<domain::animal::Animal> &animals,
 	domain::world::World &world, const std::chrono::duration<double> dt)
 {
 	const double seconds = dt.count();
@@ -26,11 +25,8 @@ void AnimalMovementService::update(
 		return;
 	}
 
-	for (auto &[player_id, owned] : animals) {
-		(void)player_id;
-		for (domain::animal::Animal &animal : owned) {
-			advance_animal(animal, *farm, seconds);
-		}
+	for (domain::animal::Animal &animal : animals) {
+		advance_animal(animal, *farm, seconds);
 	}
 }
 

@@ -44,8 +44,7 @@ std::shared_ptr<MessageBase> make_message(const Opcode opcode)
 TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 7 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 7 }, "Player");
 	ItemRegistry items = make_registry();
 	InventoryService inventory{ players, items };
 
@@ -72,8 +71,7 @@ TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 TEST(InventoryCommandHandlerTest, IgnoresMessagesWithoutAvailablePayload)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 7 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 7 }, "Player");
 	ItemRegistry items = make_registry();
 	InventoryService inventory{ players, items };
 

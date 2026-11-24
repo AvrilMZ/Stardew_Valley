@@ -72,8 +72,7 @@ struct Fixture {
 		if (type != MapType::Farm) {
 			world.add_map(make_map(TOWN_ID, MapType::Farm));
 		}
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, tests::make_character("Player"));
 	}
 
 	void give(const core::ItemId &item_id,

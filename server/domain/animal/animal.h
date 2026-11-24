@@ -17,7 +17,8 @@ namespace domain::animal
 struct AnimalDefinition {
 	core::AnimalId species{};
 	core::ItemId product_id{};
-	bool requires_interaction{ false };
+	bool accumulates_products{ false };
+
 	std::uint32_t max_per_farm{ 0 };
 	std::uint32_t production_days{ 1 };
 
@@ -25,6 +26,14 @@ struct AnimalDefinition {
 	double move_speed_tiles_per_second{ 0.0 };
 	double pause_min_seconds{ 0.0 };
 	double pause_max_seconds{ 0.0 };
+};
+
+/**
+ * @brief Productos obtenidos al recolectar un animal.
+ */
+struct MilkYield {
+	core::ItemId product_id{};
+	std::uint32_t quantity{ 0 };
 };
 
 class Animal : public world::MovableEntity {
@@ -54,11 +63,11 @@ class Animal : public world::MovableEntity {
 	[[nodiscard]] core::ItemId get_product_id() const noexcept;
 
 	/**
-	 * @brief Indica si el animal requiere interacción manual para recolectarse.
+	 * @brief Indica si el animal acumula productos sin recolectar.
 	 *
-	 * @return true si necesita interacción (ordeñar); false si produce automáticamente.
+	 * @return true si sigue produciendo aunque tenga productos pendientes.
 	 */
-	[[nodiscard]] bool requires_interaction() const noexcept;
+	[[nodiscard]] bool accumulates_products() const noexcept;
 
 	/**
 	 * @brief Devuelve la cantidad de días necesarios para generar un producto.
@@ -82,9 +91,9 @@ class Animal : public world::MovableEntity {
 	[[nodiscard]] std::uint32_t days_until_ready() const noexcept;
 
 	/**
-	 * @brief Indica si el animal puede ser ordeñado en este momento.
+	 * @brief Indica si el animal tiene productos listos para recolectar.
 	 *
-	 * @return true si requiere interacción y ya completó su ciclo de producción.
+	 * @return true si tiene al menos un producto pendiente.
 	 */
 	[[nodiscard]] bool is_ready_to_milk() const noexcept;
 
@@ -126,22 +135,24 @@ class Animal : public world::MovableEntity {
 	/**
 	 * @brief Avanza un día en el ciclo productivo del animal.
 	 *
-	 * - Animales que requieren interacción: incrementan `days_since_production_`
-	 * hasta el límite y luego se marcan como `ready_to_milk_`.
-	 * - Animales que no requieren interacción: al alcanzar el límite incrementan
-	 * `pending_products_` y reinician el contador de días.
+	 * Se incrementa `days_since_production_` hasta completar
+	 * `production_days` y entonces se genera un producto pendiente.
+	 * Los animales que no acumulan (las vacas) se detienen con un único
+	 * producto listo; los que sí acumulan (las gallinas) siguen generando
+	 * productos día a día.
 	 *
-	 * @return true si se generó un producto (o quedó listo para ordeñar) en este día.
+	 * @return true si se generó un producto en este día.
 	 */
 	[[nodiscard]] bool advance_day() noexcept;
 
 	/**
-	 * @brief Intenta ordeñar al animal.
+	 * @brief Recolecta hasta `max_quantity` productos del animal.
 	 *
-	 * @pre El animal debe requerir interacción y estar listo para ordeñar.
-	 * @return Identificador del producto si la operación fue exitosa; `std::nullopt` en caso contrario.
+	 * @pre El animal debe tener productos pendientes.
+	 * @param max_quantity Cantidad máxima de productos a retirar.
+	 * @return Producto y cantidad realmente retirada (cero si no había nada).
 	 */
-	[[nodiscard]] std::optional<core::ItemId> milk() noexcept;
+	[[nodiscard]] MilkYield milk(std::uint32_t max_quantity) noexcept;
 
 	/**
 	 * @brief Retira productos pendientes del animal, hasta la cantidad solicitada.
@@ -156,7 +167,6 @@ class Animal : public world::MovableEntity {
 	AnimalDefinition definition_;
 	std::uint32_t days_since_production_{ 0 };
 	std::uint32_t pending_products_{ 0 };
-	bool ready_to_milk_{ false };
 	double move_accumulator_{ 0.0 };
 	double pause_remaining_{ 0.0 };
 };

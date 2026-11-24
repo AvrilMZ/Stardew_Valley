@@ -35,7 +35,7 @@ struct InteractionServices {
 	application::dungeon::DungeonChestService *chests{ nullptr };
 	application::community::CommunityCenterService *community{ nullptr };
 	application::inventory::InventoryService *inventory{ nullptr };
-	const domain::config::GameConfig *config{ nullptr };
+	const domain::config::GameConfig &config;
 };
 
 /**

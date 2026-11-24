@@ -15,11 +15,23 @@ class SkeletonBehavior : public StatsEnemyBehavior {
     public:
 	using StatsEnemyBehavior::StatsEnemyBehavior;
 
-	[[nodiscard]] domain::enemy::EnemyKind kind() const noexcept override;
+	[[nodiscard]] EnemyKind kind() const noexcept override;
 
-	[[nodiscard]] std::vector<domain::enemy::EnemyKind>
+	/**
+	 * @brief Devuelve un grupo formado por un solo esqueleto.
+	 *
+	 * @param rng Generador sin uso en esta especie.
+	 * @return Lista con el tipo esqueleto.
+	 */
+	[[nodiscard]] std::vector<EnemyKind>
 	group_members(std::mt19937 &rng) const override;
 
+	/**
+	 * @brief Programa la reaparición del esqueleto tras su muerte.
+	 *
+	 * @param rng Generador sin uso en esta especie.
+	 * @return Segundos de revive y recompensa de oro.
+	 */
 	[[nodiscard]] domain::enemy::DeathResolution
 	death_effect(std::mt19937 &rng) const override;
 };

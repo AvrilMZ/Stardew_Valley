@@ -42,9 +42,11 @@ std::vector<core::ItemId> make_starting_items()
 
 domain::player::Player make_player()
 {
-	return domain::player::Player{ core::PlayerId{ 1 },
-				       tests::make_character("Player"),
-				       domain::world::MapPosition{} };
+	return domain::player::Player{
+		core::PlayerId{ 1 },
+		tests::make_character("Player"),
+		domain::world::MapPosition{}
+	};
 }
 } // namespace
 

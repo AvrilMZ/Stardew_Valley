@@ -39,7 +39,7 @@ class EnemyService final {
     public:
 	EnemyService(player::PlayerManager &players,
 		     domain::world::World &world,
-		     const domain::config::GameConfig *config = nullptr);
+		     const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Inicia un día nuevo y genera nuevamente los enemigos.
@@ -81,6 +81,14 @@ class EnemyService final {
 	 * @param player_id Identificador del jugador.
 	 */
 	void notify_player_gravely_wounded(core::PlayerId player_id);
+
+	/**
+	 * @brief Obtiene el identificador de configuración de un tipo de enemigo.
+	 *
+	 * @param kind Tipo de enemigo.
+	 * @return Identificador definido por su comportamiento.
+	 */
+	[[nodiscard]] std::string_view enemy_type(EnemyKind kind) const noexcept;
 
 	/**
 	 * @brief Busca un enemigo por su identificador.
@@ -133,17 +141,6 @@ class EnemyService final {
 	EnemySpawnService spawner_;
 
 	/**
-	 * @brief Obtiene la configuración de una especie o sus valores por defecto.
-	 *
-	 * @param config Configuración que contiene las estadísticas.
-	 * @param kind Identificador textual de la especie.
-	 * @return Estadísticas configuradas o estadísticas por defecto.
-	 */
-	[[nodiscard]] domain::config::GameConfig::EnemyStats
-	stats_or(const domain::config::GameConfig &config,
-		 const std::string_view &kind) const;
-
-	/**
 	 * @brief Registra un comportamiento y su búsqueda por tipo.
 	 *
 	 * @param behavior Comportamiento que se agrega al servicio.
@@ -151,13 +148,12 @@ class EnemyService final {
 	void add_behavior(std::unique_ptr<IEnemyBehavior> behavior);
 
 	/**
-	 * @brief Busca el comportamiento asociado a un tipo de enemigo.
+	 * @brief Obtiene el comportamiento asociado a un tipo de enemigo.
 	 *
 	 * @param kind Tipo de enemigo.
-	 * @return Puntero constante al comportamiento o nullptr si no existe.
+	 * @return Comportamiento registrado; todos los tipos tienen uno.
 	 */
-	[[nodiscard]] const IEnemyBehavior *
-	behavior_for(EnemyKind kind) const noexcept;
+	[[nodiscard]] const IEnemyBehavior &behavior_for(EnemyKind kind) const;
 
 	/**
 	 * @brief Avanza un enemigo una unidad del mundo.
@@ -189,6 +185,20 @@ class EnemyService final {
 	 * @param position Posición que provoca el efecto.
 	 */
 	void trigger_blood(const domain::world::MapPosition &position);
+
+	/**
+	 * @brief Muestra sangre cerca de un jugador herido al morir un vampiro.
+	 *
+	 * @param enemy Enemigo muerto que provoca el efecto.
+	 */
+	void apply_blood_effect(const domain::enemy::Enemy &enemy);
+
+	/**
+	 * @brief Aplica el frenesí a la pareja del enemigo muerto.
+	 *
+	 * @param enemy Enemigo muerto cuya pareja puede entrar en frenesí.
+	 */
+	void frenzy_partner(const domain::enemy::Enemy &enemy);
 
 	/**
 	 * @brief Indica si las unidades están exactamente en el borde de un tile.

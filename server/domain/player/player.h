@@ -12,6 +12,7 @@
 
 #include "common/customization/character.h"
 #include "server/core/types.h"
+#include "server/domain/capabilities/health.h"
 #include "server/domain/capabilities/i_container.h"
 #include "server/domain/capabilities/i_nameable.h"
 #include "server/domain/capabilities/i_damageable.h"
@@ -63,7 +64,7 @@ class Player : public world::MovableEntity,
 	 *
 	 * @return Puntos de vida actuales.
 	 */
-	[[nodiscard]] int get_health() const noexcept override;
+	[[nodiscard]] std::int32_t get_health() const noexcept;
 
 	/**
 	 * @brief Obtiene la vida máxima del jugador.
@@ -76,8 +77,9 @@ class Player : public world::MovableEntity,
 	 * @brief Aplica daño al jugador; si la vida llega a cero, lo hace colapsar.
 	 *
 	 * @param amount Cantidad de daño. Los valores no positivos se ignoran.
+	 * @return Daño efectivamente aplicado.
 	 */
-	void take_damage(int amount) override;
+	std::int32_t take_damage(std::int32_t amount) override;
 
 	/**
 	 * @brief Obtiene la energía actual del jugador.
@@ -250,8 +252,7 @@ class Player : public world::MovableEntity,
     private:
 	const core::PlayerId id_;
 	const Customization::Character character_;
-	int health_;
-	int max_health_;
+	capabilities::Health health_;
 	int energy_;
 	int max_energy_;
 	bool unconscious_{ false };

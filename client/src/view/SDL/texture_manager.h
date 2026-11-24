@@ -6,19 +6,22 @@
 #include <string>
 #include <unordered_map>
 
-// Loads and manages textures. Maps asset paths to SDL2pp::Texture objects.
+// Owns every texture of the game. Maps asset paths to SDL2pp::Texture objects.
 class TextureManager {
     private:
-	TextureManager(const TextureManager &) = delete;
-	TextureManager &operator=(const TextureManager &) = delete;
-
 	SDL2pp::Renderer &renderer;
 	std::unordered_map<std::string, SDL2pp::Texture> textures;
+
+	TextureManager(const TextureManager &) = delete;
+	TextureManager &operator=(const TextureManager &) = delete;
 
     public:
 	explicit TextureManager(SDL2pp::Renderer &rdr);
 
-	SDL2pp::Texture &get(const std::string &relative);
+	// Reads the sheet from disk, if it wasn't loaded yet.
+	void load(const std::string &sheet);
+	// Only for sheets already loaded.
+	SDL2pp::Texture &get(const std::string &sheet);
 
 	~TextureManager() = default;
 };

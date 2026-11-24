@@ -49,6 +49,7 @@ target_sources(sv_client
         src/view/entities/mineral_view.cpp
         src/view/entities/enemy_view.cpp
         src/view/world_view.cpp
+        src/view/resources.cpp
 
         src/view/HUD/chat_view.cpp
         src/view/HUD/cursor_view.cpp
@@ -87,6 +88,7 @@ target_sources(sv_client
         src/view/entities/mineral_view.h
         src/view/entities/enemy_view.h
         src/view/world_view.h
+        src/view/resources.h
 
         src/view/animation/animation.h
         src/view/animation/enemy_pose.h

@@ -31,3 +31,13 @@ bool GameController::handle_event(const SDL_Event &event)
 		return true;
 	return true;
 }
+
+bool GameController::process_events()
+{
+	SDL_Event event;
+	while (SDL_PollEvent(&event)) {
+		if (!handle_event(event))
+			return false;
+	}
+	return true;
+}

@@ -8,8 +8,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/customization/appearance.h"
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
+#include "server/domain/player/player.h"
+#include "server/domain/inventory/inventory.h"
 
 namespace infrastructure::persistence
 {
@@ -49,11 +52,11 @@ class MatchStorage {
 	void read_match(const toml::table &root, SavedMatch &saved) const;
 
 	/**
-	 * @brief Agrega a 'root' la lista [players] con los datos vinculados a
+	 * @brief Agrega a 'root' la lista 'players' con los datos vinculados a
 	 * cada jugador de la partida (conectados y desconectados).
 	 * 
-	 * Por cada jugador se crea una tabla con su username, su id dentro de la
-	 * partida, y el nombre y customización completa de su personaje.
+	 * Por cada jugador se crea una tabla con su username, su id y nombre
+	 * dentro de la partida, apariencia, oro, vitals e inventario.
 	 * 
 	 * Se utiliza table.is_inline(true) para que todos los datos de un mismo
 	 * jugador se guarden en una misma línea del toml, para reducir el peso
@@ -63,6 +66,27 @@ class MatchStorage {
 			   const std::unordered_map<core::PlayerId, std::string>
 				   &usernames,
 			   domain::world::World &world) const;
+
+	/**
+	 * @brief Construye la tabla con la apariencia del personaje.
+	 */
+	toml::table
+	write_appearance(const Customization::Appearance &appearance) const;
+
+	/**
+	 * @brief Construye la tabla con la vida y energía (actuales y máximas)
+	 * del jugador.
+	 */
+	toml::table write_vitals(const domain::player::Player &player) const;
+
+	/**
+	 * @brief Construye la lista de slots ocupados del inventario.
+	 *
+	 * Los slots vacíos no se guardan para reducir el peso del archivo; cada
+	 * slot guardado incluye su índice para restaurarlo en la misma posición.
+	 */
+	toml::array
+	write_inventory(const domain::inventory::Inventory &inventory) const;
 
 	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida

@@ -5,8 +5,6 @@
 #include <iostream>
 #include <vector>
 
-#include "server/domain/player/player.h"
-
 namespace infrastructure::persistence
 {
 
@@ -112,20 +110,62 @@ void MatchStorage::write_players(
 			{ "username", username },
 			{ "id", id.value() },
 			{ "name", character.name },
-			{ "hair", appearance.hair },
-			{ "shirt", appearance.shirt },
-			{ "pants", appearance.pants },
-			{ "accessory", appearance.accessory },
-			{ "hat", appearance.hat },
-			{ "hair_color",
-			  toml::table{ { "r", appearance.hair_color.r },
-				       { "g", appearance.hair_color.g },
-				       { "b", appearance.hair_color.b } } }
+			{ "appearance", write_appearance(appearance) },
+			{ "gold", player->get_gold() },
+			{ "vitals", write_vitals(*player) },
+			{ "inventory",
+			  write_inventory(player->get_inventory()) },
 		};
 		player_table.is_inline(true);
 		players.push_back(player_table);
 	}
 	root.insert("players", players);
+}
+
+toml::table MatchStorage::write_appearance(
+	const Customization::Appearance &appearance) const
+{
+	return toml::table{ { "hair", appearance.hair },
+			    { "shirt", appearance.shirt },
+			    { "pants", appearance.pants },
+			    { "accessory", appearance.accessory },
+			    { "hat", appearance.hat },
+			    { "hair_color",
+			      toml::table{
+				      { "r", appearance.hair_color.r },
+				      { "g", appearance.hair_color.g },
+				      { "b", appearance.hair_color.b } } } };
+}
+
+toml::table
+MatchStorage::write_vitals(const domain::player::Player &player) const
+{
+	return toml::table{
+		{ "health", player.get_health() },
+		{ "max_health", player.get_max_health() },
+		{ "energy", player.get_energy() },
+		{ "max_energy", player.get_max_energy() },
+	};
+}
+
+toml::array MatchStorage::write_inventory(
+	const domain::inventory::Inventory &inventory) const
+{
+	toml::array slots;
+	for (std::size_t i = 0; i < inventory.capacity(); i++) {
+		const domain::inventory::InventorySlot &slot = inventory.at(i);
+		if (slot.empty()) {
+			continue;
+		}
+		toml::table slot_table{ { "slot",
+					  static_cast<std::int64_t>(i) },
+					{ "id", slot.id.value() },
+					{ "quantity", slot.quantity },
+					{ "max_stack", slot.max_stack },
+					{ "quality", slot.quality } };
+		slots.push_back(slot_table);
+	}
+	return slots;
 }
 
 } // namespace infrastructure::persistence

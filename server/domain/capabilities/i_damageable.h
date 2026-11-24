@@ -13,16 +13,13 @@ class IDamageable {
 	virtual ~IDamageable() = default;
 
 	/**
-	 * @brief Applies damage to the entity.
+	 * @brief Aplica daño a la entidad.
 	 *
-	 * @param amount The amount of damage to apply.
+	 * @param amount Cantidad solicitada de daño; los valores no positivos
+	 * no producen efecto.
+	 * @return Daño efectivamente aplicado (nunca negativo).
 	 */
-	virtual void take_damage(int amount) = 0;
-
-	/**
-	 * @return The current health value.
-	 */
-	[[nodiscard]] virtual int get_health() const noexcept = 0;
+	virtual std::int32_t take_damage(std::int32_t amount) = 0;
 
 	IDamageable(const IDamageable &) = delete;
 	IDamageable &operator=(const IDamageable &) = delete;

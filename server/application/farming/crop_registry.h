@@ -6,7 +6,7 @@
 #define STARDEW_VALLEY_CROP_REGISTRY_H
 
 #include "server/application/item/item_registry.h"
-#include "server/domain/config/game_data.h"
+#include "server/domain/farming/crop.h"
 
 #include <cstddef>
 #include <string>
@@ -25,7 +25,7 @@ namespace application::farming
  */
 class CropRegistry final {
     public:
-	CropRegistry(std::vector<domain::config::Crop> crops,
+	CropRegistry(std::vector<domain::farming::CropDefinition> crops,
 		     const item::ItemRegistry &items);
 
 	/**
@@ -35,7 +35,7 @@ class CropRegistry final {
 	 * @return Un puntero constante al cultivo si existe, o nullptr si no
 	 * se encuentra.
 	 */
-	[[nodiscard]] const domain::config::Crop *
+	[[nodiscard]] const domain::farming::CropDefinition *
 	find_by_id(std::string_view id) const noexcept;
 
 	/**
@@ -45,7 +45,7 @@ class CropRegistry final {
 	 * @return Un puntero constante al cultivo que produce esa semilla, o
 	 * nullptr si no existe un cultivo asociado.
 	 */
-	[[nodiscard]] const domain::config::Crop *
+	[[nodiscard]] const domain::farming::CropDefinition *
 	find_by_seed(const core::ItemId &seed_id) const noexcept;
 
 	/**
@@ -55,7 +55,7 @@ class CropRegistry final {
 	 * @return Un puntero constante al cultivo que produce ese objeto, o
 	 * nullptr si no existe un cultivo asociado.
 	 */
-	[[nodiscard]] const domain::config::Crop *
+	[[nodiscard]] const domain::farming::CropDefinition *
 	find_by_product(const core::ItemId &product_id) const noexcept;
 
 	/**
@@ -69,20 +69,10 @@ class CropRegistry final {
 	CropRegistry &operator=(const CropRegistry &) = delete;
 
     private:
-	std::unordered_map<std::string, domain::config::Crop> crops_;
+	std::unordered_map<std::string, domain::farming::CropDefinition> crops_;
 	std::unordered_map<core::ItemId, std::string> seed_to_crop_;
 	std::unordered_map<core::ItemId, std::string> product_to_crop_;
 
-	/**
-	 * @brief Valida la configuración y las referencias de un cultivo.
-	 *
-	 * @param crop Cultivo cuyos datos se desean validar.
-	 * @param items Registro de objetos utilizado para comprobar las
-	 * referencias del cultivo.
-	 * @throws std::invalid_argument Si alguno de los datos o las
-	 * referencias del cultivo no cumple las condiciones esperadas.
-	 */
-	void validate_crop(const domain::config::Crop &crop, const item::ItemRegistry &items);
 };
 } // namespace application::farming
 

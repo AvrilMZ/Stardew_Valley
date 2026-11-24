@@ -5,6 +5,7 @@
 #include "server/application/command/cheats/add_gold.h"
 #include "server/application/command/cheats/advance_day.h"
 #include "server/application/command/cheats/advance_dungeon_level.h"
+#include "server/application/command/cheats/care_all_animals.h"
 #include "server/application/command/cheats/care_all_crops.h"
 #include "server/application/command/cheats/complete_all_bundles.h"
 #include "server/application/command/cheats/complete_bundle.h"
@@ -23,6 +24,7 @@ using domain::world::World;
 using application::command::AdvanceDayCommand;
 using application::command::AdvanceDungeonLevelCommand;
 using application::command::CareAllCropsCommand;
+using application::command::CareAllAnimalsCommand;
 using application::command::CompleteAllBundlesCommand;
 using application::command::CompleteBundleCommand;
 using application::command::HealPlayerCommand;
@@ -78,13 +80,21 @@ void CheatsHandlers::handle_care_all_crops(
 	command.execute();
 }
 
+void CheatsHandlers::handle_care_all_animals(
+	const application::ClientRequest &request,
+	application::animal::AnimalService &animals)
+{
+	(void)request;
+	CareAllAnimalsCommand command{ animals };
+	command.execute();
+}
+
 void CheatsHandlers::handle_complete_bundle(
 	const application::ClientRequest &request,
 	CommunityCenterService &community)
 {
-	const auto *cheat = dynamic_cast<
-		const Protocol::Client::Message::Cheats::CompleteBundle *>(
-		request.msg.get());
+	const auto *cheat =
+		dynamic_cast<const CompleteBundle *>(request.msg.get());
 	if (cheat == nullptr) {
 		return;
 	}
@@ -101,12 +111,12 @@ void CheatsHandlers::handle_complete_all_bundles(
 	command.execute();
 }
 
-void CheatsHandlers::register_handlers(CommandHandler &handler,
-				       PlayerManager &players,
-				       DayService &day,
-				       World &world,
-				       CommunityCenterService &community)
+void CheatsHandlers::register_handlers(
+	CommandHandler &handler, PlayerManager &players, DayService &day,
+	World &world, CommunityCenterService &community,
+	application::animal::AnimalService &animals)
 {
+	(void)animals;
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_GOLD,
 		[&players](const application::ClientRequest &request) {
@@ -141,6 +151,12 @@ void CheatsHandlers::register_handlers(CommandHandler &handler,
 		Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_CROPS,
 		[&world](const application::ClientRequest &request) {
 			handle_care_all_crops(request, world);
+		});
+
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_ANIMALS,
+		[&animals](const application::ClientRequest &request) {
+			handle_care_all_animals(request, animals);
 		});
 
 	handler.register_handler(

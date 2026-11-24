@@ -180,6 +180,15 @@ InventoryService::drop_item(const core::PlayerId player_id,
 	return domain::item::ItemStack{ item_id, removed, quality };
 }
 
+bool InventoryService::is_giftable(const core::ItemId &item_id) const
+{
+	const domain::item::Item *definition = items_.find(item_id);
+	if (definition == nullptr) {
+		return false;
+	}
+	return definition->is_giftable();
+}
+
 std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 					      const core::PlayerId to,
 					      const std::size_t slot,
@@ -195,7 +204,24 @@ std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 		return 0;
 	}
 
-	return transfer_between(source_player->get_inventory(), slot,
+	domain::inventory::Inventory &source_inventory =
+		source_player->get_inventory();
+	if (slot >= source_inventory.capacity()) {
+		return 0;
+	}
+
+	const domain::inventory::InventorySlot &source_slot =
+		source_inventory.at(slot);
+	if (source_slot.empty()) {
+		return 0;
+	}
+
+	const domain::item::Item *definition = items_.find(source_slot.id);
+	if (definition != nullptr && !definition->is_giftable()) {
+		return 0;
+	}
+
+	return transfer_between(source_inventory, slot,
 				target_player->get_inventory(), quantity);
 }
 

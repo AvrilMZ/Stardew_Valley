@@ -45,7 +45,8 @@ const Customization::Character *PlayersState::get_local_character() const
 	return get_character(local_id);
 }
 
-void PlayersState::update(uint16_t id, int x, int y, Direction dir, bool moving)
+void PlayersState::update(uint16_t id, int x, int y, common::Direction dir,
+			  bool moving)
 {
 	auto it = players.try_emplace(id, x, y).first;
 	it->second.update(x, y, dir, moving);

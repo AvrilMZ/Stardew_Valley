@@ -4,8 +4,8 @@
 #include "server/domain/decoration/bed.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 
 #include <gtest/gtest.h>
@@ -17,10 +17,12 @@
 
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::day::DayService;
 using application::time::TimeEvents;
 using application::time::TimeService;
+using domain::config::GameConfig;
 using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
@@ -65,15 +67,7 @@ void advance_to_day_end(TimeService &service, const double real_minutes)
 std::unique_ptr<Map> make_map(const core::MapId id, std::string name,
 			      const MapType type)
 {
-	auto map = std::make_unique<Map>(id, std::move(name), 8, 8, type);
-	for (int y = 0; y < 8; ++y) {
-		for (int x = 0; x < 8; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(id, std::move(name), 8, 8, type);
 }
 
 std::unique_ptr<Map> make_farm()
@@ -120,13 +114,13 @@ TEST(DayServiceTest, EndsTheDayAtTwoWithoutWaitingForConfirmations)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	advance_to_day_end(time, 14.0);
 	time.update(tick());
@@ -151,16 +145,15 @@ TEST(DayServiceTest, SleepingStartsConfirmationWaitWhileTheClockKeepsRunning)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &sleeper = players.add(core::PlayerId{ 1 },
-				    tests::make_character("Sleeper"));
-	auto &awake = players.add(core::PlayerId{ 2 },
-				  tests::make_character("Awake"));
+	auto &sleeper = players.add(core::PlayerId{ 1 }, "Sleeper");
+	auto &awake = players.add(core::PlayerId{ 2 }, "Awake");
 	sleeper.set_position(bed_tile());
 	awake.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 
@@ -184,16 +177,15 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(bed_tile());
 	second.set_position(bed_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
@@ -228,15 +220,15 @@ TEST(DayServiceTest, SinglePlayerSleepingEndsTheDayImmediately)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(bed_tile());
 	player.consume_energy(60);
 	player.take_damage(40);
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	// No hace falta enviar DayOK: acostarse cierra el día.
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
@@ -260,16 +252,15 @@ TEST(DayServiceTest, ForcedEndCollapsesAwakePlayersButKeepsSleepersRested)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &sleeper = players.add(core::PlayerId{ 1 },
-				    tests::make_character("Sleeper"));
-	auto &awake = players.add(core::PlayerId{ 2 },
-				  tests::make_character("Awake"));
+	auto &sleeper = players.add(core::PlayerId{ 1 }, "Sleeper");
+	auto &awake = players.add(core::PlayerId{ 2 }, "Awake");
 	sleeper.set_position(bed_tile());
 	awake.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
@@ -299,10 +290,8 @@ TEST(DayServiceTest, EndsTheDayEarlyWhenEveryPlayerIsUnconscious)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(far_tile());
 	second.set_position(far_tile());
 	first.take_damage(1000);
@@ -312,7 +301,8 @@ TEST(DayServiceTest, EndsTheDayEarlyWhenEveryPlayerIsUnconscious)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	day.update();
 
@@ -335,13 +325,13 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	EXPECT_FALSE(day.sleep(core::PlayerId{ 1 }));
 	EXPECT_FALSE(day.is_waiting_for_day());
@@ -356,15 +346,15 @@ TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
 	world.add_map(make_home());
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(far_tile());
 	player.take_damage(1000);
 	ASSERT_TRUE(player.is_unconscious());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	day.update();
 
@@ -382,13 +372,13 @@ TEST(DayServiceTest, DayEndUpdatesRunBeforeStartingTheNextDay)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
 	player.set_position(bed_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	int updates = 0;
 	GameTime observed{};

@@ -10,15 +10,15 @@ FarmerCatalog::FarmerCatalog(SpriteFactory &factory,
 	: factory(factory)
 	, clothes(clothes)
 	, DIRECTION_TO_ROW({
-		  { Direction::DOWN, 0 },
-		  { Direction::RIGHT, 1 },
-		  { Direction::LEFT, 1 },
-		  { Direction::UP, 2 },
+		  { common::Direction::DOWN, 0 },
+		  { common::Direction::RIGHT, 1 },
+		  { common::Direction::LEFT, 1 },
+		  { common::Direction::UP, 2 },
 	  })
 {
 }
 
-int FarmerCatalog::row_of(Direction dir) const
+int FarmerCatalog::row_of(common::Direction dir) const
 {
 	return DIRECTION_TO_ROW.at(dir);
 }
@@ -37,12 +37,12 @@ Sprite FarmerCatalog::arms_at(SheetCell cell) const
 	return sprite;
 }
 
-Sprite FarmerCatalog::body(int column, Direction dir) const
+Sprite FarmerCatalog::body(int column, common::Direction dir) const
 {
 	return body_at({ column, row_of(dir) });
 }
 
-Sprite FarmerCatalog::arms(int column, Direction dir) const
+Sprite FarmerCatalog::arms(int column, common::Direction dir) const
 {
 	return arms_at({ column, row_of(dir) });
 }
@@ -62,7 +62,7 @@ SDL2pp::Color FarmerCatalog::hair_color(const Appearance &look)
 }
 
 std::vector<FarmerLayer>
-FarmerCatalog::layers(SheetCell cell, Direction dir,
+FarmerCatalog::layers(SheetCell cell, common::Direction dir,
 		      const std::optional<Appearance> &look) const
 {
 	std::vector<FarmerLayer> layers;
@@ -76,7 +76,7 @@ FarmerCatalog::layers(SheetCell cell, Direction dir,
 }
 
 void FarmerCatalog::add_clothes_under_arms(
-	SheetCell cell, Direction dir, const Appearance &look,
+	SheetCell cell, common::Direction dir, const Appearance &look,
 	std::vector<FarmerLayer> &layers) const
 {
 	int drop = head_drop(cell);
@@ -87,7 +87,7 @@ void FarmerCatalog::add_clothes_under_arms(
 			   std::nullopt });
 }
 
-void FarmerCatalog::add_clothes_over_arms(SheetCell cell, Direction dir,
+void FarmerCatalog::add_clothes_over_arms(SheetCell cell, common::Direction dir,
 					  const Appearance &look,
 					  std::vector<FarmerLayer> &layers) const
 {

@@ -7,68 +7,40 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <sstream>
 #include <string_view>
 #include <utility>
 
 #include "server/domain/inventory/inventory_slot.h"
+#include "server/application/animal/animal_service.h"
+#include "server/application/community/community_center_status_formatter.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
 #include "common/quality.h"
 
 namespace application::community
 {
-namespace
+CommunityCenterService::CommunityCenterService(
+	player::PlayerManager &players, const item::ItemRegistry &items,
+	std::vector<domain::community::CommunitySet> sets,
+	const domain::config::GameConfig &config)
+	: players_(players)
+	, items_(items)
+	, center_(std::move(sets))
+	, animal_caps_(config.animals)
+	, animal_prices_(config.prices.animals)
 {
-/**
- * @brief Traduce el identificador de contenido de un animal al ítem que lo
- * representa en el inventario.
- *
- * Los animales se guardan como ítems, pero la recompensa usa `AnimalId` para
- * no mezclar ambos conceptos en el dominio.
- */
-[[nodiscard]] core::ItemId
-animal_item_id(const core::AnimalId &animal_id) noexcept
+}
+
+core::ItemId CommunityCenterService::animal_item_id(
+	const core::AnimalId &animal_id) const noexcept
 {
 	return core::ItemId{ animal_id.value() };
 }
 
-[[nodiscard]] std::string_view
-condition_name(const domain::community::KillCondition condition) noexcept
-{
-	switch (condition) {
-	case domain::community::KillCondition::None:
-		return "";
-	case domain::community::KillCondition::ConsecutiveRooms:
-		return "in consecutive rooms";
-	case domain::community::KillCondition::SamePair:
-		return "from the same pair";
-	case domain::community::KillCondition::SameGroup:
-		return "from the same group";
-	case domain::community::KillCondition::NoDamageInRoom:
-		return "without taking damage";
-	}
-	return "";
-}
-} // namespace
-
-CommunityCenterService::CommunityCenterService(
-	player::PlayerManager &players, const item::ItemRegistry &items,
-	std::vector<domain::community::CommunitySet> sets,
-	const domain::config::GameConfig *config)
-	: players_(players)
-	, items_(items)
-	, center_(std::move(sets))
-{
-	if (config != nullptr) {
-		animal_caps_ = config->animals;
-		animal_prices_ = config->prices.animals;
-	}
-}
-
 CommunityActionResult CommunityCenterService::deposit_item(
-	const core::PlayerId player_id, const std::string_view set_id,
-	const std::size_t requirement_index, const std::uint16_t quantity)
+	const core::PlayerId player_id, const std::string_view &set_id,
+	const std::size_t requirement_index, const std::uint16_t quantity,
+	Quality quality)
 {
 	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {
@@ -78,34 +50,28 @@ CommunityActionResult CommunityCenterService::deposit_item(
 		return { CommunityActionStatus::InvalidAmount };
 	}
 
-	const std::optional<std::size_t> set_index = center_.index_of(set_id);
+	CommunityActionStatus error{};
+	const std::optional<std::size_t> set_index = resolve_deposit_requirement(
+		set_id, requirement_index,
+		domain::community::RequirementKind::Item, error);
 	if (!set_index) {
-		return { CommunityActionStatus::UnknownSet };
-	}
-	if (center_.set_claimed(*set_index)) {
-		return { CommunityActionStatus::AlreadyClaimed };
+		return { error };
 	}
 
 	const std::optional<domain::community::SetStatus> status =
 		center_.status_of(*set_index);
-	if (!status || requirement_index >= status->requirements.size()) {
-		return { CommunityActionStatus::UnknownRequirement };
-	}
-
 	const domain::community::RequirementStatus &requirement_status =
 		status->requirements[requirement_index];
 	const domain::community::Requirement &requirement =
 		*requirement_status.definition;
-	if (requirement.kind != domain::community::RequirementKind::Item) {
-		return { CommunityActionStatus::WrongRequirementKind };
-	}
-	if (requirement_status.complete) {
-		return { CommunityActionStatus::RequirementComplete };
+	if (quality < requirement.min_quality) {
+		return { CommunityActionStatus::QualityTooLow };
 	}
 
 	const std::int32_t missing =
 		requirement_status.target - requirement_status.current;
-	const std::uint16_t available = count_items(*player, requirement);
+	const std::uint16_t available =
+		count_items(*player, requirement, quality);
 	if (available == 0) {
 		return { CommunityActionStatus::NotEnoughItems };
 	}
@@ -114,7 +80,7 @@ CommunityActionResult CommunityCenterService::deposit_item(
 		std::min<std::int32_t>(quantity, missing));
 	const std::uint16_t to_deposit = std::min(available, requested);
 	const std::uint16_t removed =
-		remove_items(*player, requirement, to_deposit);
+		remove_items(*player, requirement, to_deposit, quality);
 	if (removed == 0) {
 		return { CommunityActionStatus::NotEnoughItems };
 	}
@@ -130,7 +96,7 @@ CommunityActionResult CommunityCenterService::deposit_item(
 }
 
 CommunityActionResult CommunityCenterService::deposit_gold(
-	const core::PlayerId player_id, const std::string_view set_id,
+	const core::PlayerId player_id, const std::string_view &set_id,
 	const std::size_t requirement_index, const std::int32_t amount)
 {
 	domain::player::Player *player = players_.find(player_id);
@@ -141,32 +107,18 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 		return { CommunityActionStatus::InvalidAmount };
 	}
 
-	const std::optional<std::size_t> set_index = center_.index_of(set_id);
+	CommunityActionStatus error{};
+	const std::optional<std::size_t> set_index = resolve_deposit_requirement(
+		set_id, requirement_index,
+		domain::community::RequirementKind::DonateGold, error);
 	if (!set_index) {
-		return { CommunityActionStatus::UnknownSet };
-	}
-	if (center_.set_claimed(*set_index)) {
-		return { CommunityActionStatus::AlreadyClaimed };
+		return { error };
 	}
 
 	const std::optional<domain::community::SetStatus> status =
 		center_.status_of(*set_index);
-	if (!status || requirement_index >= status->requirements.size()) {
-		return { CommunityActionStatus::UnknownRequirement };
-	}
-
 	const domain::community::RequirementStatus &requirement_status =
 		status->requirements[requirement_index];
-	const domain::community::Requirement &requirement =
-		*requirement_status.definition;
-	if (requirement.kind !=
-	    domain::community::RequirementKind::DonateGold) {
-		return { CommunityActionStatus::WrongRequirementKind };
-	}
-	if (requirement_status.complete) {
-		return { CommunityActionStatus::RequirementComplete };
-	}
-
 	const std::int32_t missing =
 		requirement_status.target - requirement_status.current;
 	const std::int32_t gold = player->get_gold();
@@ -190,9 +142,80 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 	return result;
 }
 
+std::optional<std::size_t>
+CommunityCenterService::resolve_deposit_requirement(
+	const std::string_view set_id, const std::size_t requirement_index,
+	const domain::community::RequirementKind kind,
+	CommunityActionStatus &error) const
+{
+	const std::optional<std::size_t> set_index = center_.index_of(set_id);
+	if (!set_index) {
+		error = CommunityActionStatus::UnknownSet;
+		return std::nullopt;
+	}
+	if (center_.set_claimed(*set_index)) {
+		error = CommunityActionStatus::AlreadyClaimed;
+		return std::nullopt;
+	}
+
+	const std::optional<domain::community::SetStatus> status =
+		center_.status_of(*set_index);
+	if (!status || requirement_index >= status->requirements.size()) {
+		error = CommunityActionStatus::UnknownRequirement;
+		return std::nullopt;
+	}
+
+	const domain::community::RequirementStatus &requirement_status =
+		status->requirements[requirement_index];
+	if (requirement_status.definition->kind != kind) {
+		error = CommunityActionStatus::WrongRequirementKind;
+		return std::nullopt;
+	}
+	if (requirement_status.complete) {
+		error = CommunityActionStatus::RequirementComplete;
+		return std::nullopt;
+	}
+	return set_index;
+}
+
+CommunityActionResult
+CommunityCenterService::donate_gold(core::PlayerId player_id,
+				    std::int32_t amount)
+{
+	std::optional<RequirementLocation> requirement = find_requirement(
+		domain::community::RequirementKind::DonateGold);
+	if (requirement.has_value()) {
+		RequirementLocation location = requirement.value();
+		return deposit_gold(player_id, location.set_id, location.index,
+				    amount);
+	} else {
+		return CommunityActionResult{
+			CommunityActionStatus::UnknownRequirement
+		};
+	}
+}
+
+CommunityActionResult
+CommunityCenterService::donate_item(core::PlayerId player_id,
+				    const core::ItemId &item_id,
+				    std::uint16_t quantity, Quality quality)
+{
+	std::optional<RequirementLocation> requirement = find_requirement(
+		domain::community::RequirementKind::Item, item_id);
+	if (requirement.has_value()) {
+		RequirementLocation location = requirement.value();
+		return deposit_item(player_id, location.set_id, location.index,
+				    quantity, quality);
+	} else {
+		return CommunityActionResult{
+			CommunityActionStatus::UnknownRequirement
+		};
+	}
+}
+
 CommunityActionResult
 CommunityCenterService::verify(const core::PlayerId player_id,
-			       const std::string_view set_id)
+			       const std::string_view &set_id)
 {
 	if (players_.find(player_id) == nullptr) {
 		return { CommunityActionStatus::UnknownPlayer };
@@ -255,81 +278,7 @@ CommunityCenterService::statuses() const
 // TODO: Borrar cuando el cliente tenga la vista implementada
 std::string CommunityCenterService::status_text() const
 {
-	std::ostringstream text;
-	text << "Community Center";
-
-	for (const domain::community::SetStatus &status : center_.statuses()) {
-		if (status.definition == nullptr) {
-			continue;
-		}
-
-		std::size_t completed = 0;
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.complete) {
-				// cppcheck-suppress useStlAlgorithm
-				++completed;
-			}
-		}
-
-		text << "\n"
-		     << status.definition->name << " (" << completed << "/"
-		     << status.requirements.size() << ")";
-		if (status.claimed) {
-			text << " [claimed]";
-		} else if (status.complete) {
-			text << " [completed]";
-		}
-
-		for (const domain::community::RequirementStatus &requirement :
-		     status.requirements) {
-			if (requirement.definition == nullptr) {
-				continue;
-			}
-
-			const domain::community::Requirement &definition =
-				*requirement.definition;
-			text << "\n  - ";
-
-			switch (definition.kind) {
-			case domain::community::RequirementKind::Item:
-				text << definition.item_id.value() << " ("
-				     << QualityUtils::quality_name(
-						definition.min_quality)
-				     << ")";
-				break;
-			case domain::community::RequirementKind::DonateGold:
-				text << "gold";
-				break;
-			case domain::community::RequirementKind::KillEnemy:
-				text << definition.enemy_id;
-				break;
-			case domain::community::RequirementKind::SurviveEnemy:
-				text << "survive " << definition.enemy_id;
-				break;
-			}
-
-			if (definition.kind ==
-				    domain::community::RequirementKind::KillEnemy ||
-			    definition.kind ==
-				    domain::community::RequirementKind::
-					    SurviveEnemy) {
-				const std::string_view condition =
-					condition_name(definition.condition);
-				if (!condition.empty()) {
-					text << " " << condition;
-				}
-			}
-
-			text << ": " << requirement.current << "/"
-			     << requirement.target;
-			if (requirement.complete) {
-				text << " [ok]";
-			}
-		}
-	}
-
-	return text.str();
+	return status_formatter_.format(center_.statuses());
 }
 
 bool CommunityCenterService::all_complete() const noexcept
@@ -342,7 +291,7 @@ bool CommunityCenterService::all_claimed() const noexcept
 	return center_.all_claimed();
 }
 
-void CommunityCenterService::force_complete(const std::string_view set_id)
+void CommunityCenterService::force_complete(const std::string_view &set_id)
 {
 	const std::optional<std::size_t> index = center_.index_of(set_id);
 	if (!index) {
@@ -370,6 +319,12 @@ void CommunityCenterService::set_market_bonus_receiver(
 	market_bonus_ = receiver;
 }
 
+void CommunityCenterService::set_animal_service(
+	animal::AnimalService *animals) noexcept
+{
+	animals_ = animals;
+}
+
 void CommunityCenterService::set_completion_handler(
 	std::function<void()> handler)
 {
@@ -378,7 +333,8 @@ void CommunityCenterService::set_completion_handler(
 
 std::uint16_t CommunityCenterService::count_items(
 	const domain::player::Player &player,
-	const domain::community::Requirement &requirement) const
+	const domain::community::Requirement &requirement,
+	Quality quality) const
 {
 	const domain::inventory::Inventory &inventory = player.get_inventory();
 	std::uint32_t total = 0;
@@ -387,7 +343,7 @@ std::uint16_t CommunityCenterService::count_items(
 		const domain::inventory::InventorySlot &entry =
 			inventory.at(slot);
 		if (entry.empty() || entry.id != requirement.item_id ||
-		    entry.quality < requirement.min_quality) {
+		    quality != entry.quality) {
 			continue;
 		}
 		total += entry.quantity;
@@ -400,7 +356,7 @@ std::uint16_t CommunityCenterService::count_items(
 std::uint16_t CommunityCenterService::remove_items(
 	domain::player::Player &player,
 	const domain::community::Requirement &requirement,
-	const std::uint16_t quantity) const
+	const std::uint16_t quantity, Quality quality) const
 {
 	if (quantity == 0) {
 		return 0;
@@ -414,7 +370,7 @@ std::uint16_t CommunityCenterService::remove_items(
 		const domain::inventory::InventorySlot &entry =
 			inventory.at(slot);
 		if (entry.empty() || entry.id != requirement.item_id ||
-		    entry.quality < requirement.min_quality) {
+		    quality != entry.quality) {
 			continue;
 		}
 
@@ -488,7 +444,7 @@ void CommunityCenterService::grant_seeds(
 }
 
 void CommunityCenterService::grant_gold(domain::player::Player &player,
-					const std::int32_t amount) noexcept
+					const std::int32_t amount) const noexcept
 {
 	if (amount <= 0) {
 		return;
@@ -505,12 +461,39 @@ void CommunityCenterService::grant_animals(
 	domain::player::Player &player,
 	const domain::community::Reward &reward) const
 {
+	if (animals_ != nullptr) {
+		grant_animals_via_service(player, reward);
+		return;
+	}
+	grant_animals_as_items(player, reward);
+}
+
+void CommunityCenterService::grant_animals_via_service(
+	domain::player::Player &player,
+	const domain::community::Reward &reward) const
+{
+	for (const domain::community::AnimalReward &entry : reward.animals) {
+		const std::uint16_t requested = static_cast<std::uint16_t>(
+			std::min<std::int32_t>(
+				entry.quantity,
+				std::numeric_limits<std::uint16_t>::max()));
+		const animal::AnimalGrantResult granted =
+			animals_->add(entry.animal_id, requested);
+		if (reward.fallback_to_gold_if_at_cap && granted.rejected > 0) {
+			grant_gold(player,
+				   granted.rejected *
+					   animal_fallback_gold(entry.animal_id));
+		}
+	}
+}
+
+void CommunityCenterService::grant_animals_as_items(
+	domain::player::Player &player,
+	const domain::community::Reward &reward) const
+{
 	for (const domain::community::AnimalReward &entry : reward.animals) {
 		const core::ItemId item_id = animal_item_id(entry.animal_id);
 		const domain::item::Item *animal = items_.find(item_id);
-		if (animal == nullptr || entry.quantity <= 0) {
-			continue;
-		}
 
 		std::int32_t cap = 0;
 		const auto configured =
@@ -543,7 +526,7 @@ void CommunityCenterService::grant_animals(
 
 void CommunityCenterService::grant_stats(
 	domain::player::Player &player,
-	const domain::community::Reward &reward) noexcept
+	const domain::community::Reward &reward) const noexcept
 {
 	const int old_max_health = player.get_max_health();
 	const int old_max_energy = player.get_max_energy();
@@ -590,5 +573,27 @@ void CommunityCenterService::notify_completion() const
 	if (completion_handler_) {
 		completion_handler_();
 	}
+}
+
+std::optional<CommunityCenterService::RequirementLocation>
+CommunityCenterService::find_requirement(
+	const domain::community::RequirementKind kind,
+	const core::ItemId &item_id) const
+{
+	for (const domain::community::CommunitySet &set : center_.sets()) {
+		for (std::size_t i = 0; i < set.requirements.size(); ++i) {
+			const domain::community::Requirement &requirement =
+				set.requirements[i];
+			if (requirement.kind != kind) {
+				continue;
+			}
+			if (kind == domain::community::RequirementKind::Item &&
+			    requirement.item_id != item_id) {
+				continue;
+			}
+			return RequirementLocation{ set.id, i };
+		}
+	}
+	return std::nullopt;
 }
 } // namespace application::community

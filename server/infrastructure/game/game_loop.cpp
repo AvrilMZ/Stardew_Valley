@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -17,6 +18,7 @@
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
@@ -24,37 +26,22 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
+#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
+#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
-#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
 
 namespace
 {
-
 using Tile = domain::world::Tile;
 using MapTile = Protocol::Server::Message::DTO::MapTile;
-
-Direction to_protocol_direction(const core::Direction direction)
-{
-	switch (direction) {
-	case core::Direction::North:
-		return UP;
-	case core::Direction::South:
-		return DOWN;
-	case core::Direction::West:
-		return LEFT;
-	case core::Direction::East:
-		return RIGHT;
-	}
-	return DOWN;
-}
 
 /**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
@@ -72,9 +59,9 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 			static_cast<uint32_t>(tile.sprite_x),
 			static_cast<uint32_t>(tile.sprite_y),
 			static_cast<uint32_t>(tile.sprite_width),
-			static_cast<uint32_t>(tile.sprite_height) };
+			static_cast<uint32_t>(tile.sprite_height),
+			std::string{} };
 }
-
 } // namespace
 
 namespace infrastructure::game
@@ -85,10 +72,11 @@ GameLoop::GameLoop(
 	application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
+	const application::animal::AnimalRegistry &animals,
 	const std::vector<domain::community::CommunitySet> &community_sets,
 	const std::vector<domain::market::Vendor> &vendors,
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
-	const int action_energy_cost, const domain::config::GameConfig *config)
+	const int action_energy_cost, const domain::config::GameConfig &config)
 	: match_id_(match_id)
 	, monitor(monitor)
 	, match_requests()
@@ -97,7 +85,9 @@ GameLoop::GameLoop(
 	, world_(world)
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
+	, decoration_service_(players_, items, world_)
 	, farm_service_(players_, items, world_, &crops, config)
+	, animal_service_(players_, world_, items, animals)
 	, mining_service_(players_, items, world_, config)
 	, community_center_service_(players_, items, community_sets, config)
 	, enemy_service_(players_, world_, config)
@@ -105,39 +95,51 @@ GameLoop::GameLoop(
 	, dungeon_chest_service_(players_, world_, enemy_service_, config)
 	, dungeon_service_(mining_service_, enemy_service_,
 			   dungeon_chest_service_)
+	, trap_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
 	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
 						 game_minutes_per_real_second },
 			time_events_)
-	, day_service_(time_service_, time_events_, players_, world_)
+	, day_service_(time_service_, time_events_, players_, world_, config)
 	, command_handler_()
 {
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
 					 monitor);
 	MovementHandlers::register_handlers(command_handler_, players_);
-	InventoryHandlers::register_handlers(
-		command_handler_, inventory_service_, &farm_service_);
+	InventoryHandlers::register_handlers(command_handler_, monitor,
+					     inventory_service_, &farm_service_,
+					     &mining_service_, &combat_service_,
+					     &decoration_service_);
 	DayHandlers::register_handlers(command_handler_, day_service_);
-	InteractionHandlers::register_handlers(
-		command_handler_, day_service_, world, market_service_, monitor,
-		&farm_service_, &mining_service_, &dungeon_chest_service_,
-		&combat_service_, &community_center_service_);
+	interaction_handlers_.register_handlers(
+		command_handler_,
+		InteractionServices{
+			.day_service = day_service_,
+			.world = world,
+			.market = market_service_,
+			.monitor = monitor,
+			.farm = &farm_service_,
+			.animals = &animal_service_,
+			.chests = &dungeon_chest_service_,
+			.community = &community_center_service_,
+			.inventory = &inventory_service_,
+			.config = config,
+		});
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
 					  day_service_, world_,
-					  community_center_service_);
+					  community_center_service_,
+					  animal_service_);
 	ChatHandlers::register_handlers(command_handler_, players_, monitor);
+	CommunityCenterHandlers::register_handlers(
+		command_handler_, monitor, players_, community_center_service_);
 
-	combat_service_.add_listener(&community_center_service_);
+	combat_service_.add_listener(community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
-	community_center_service_.set_completion_handler([this]() {
-		this->monitor.broadcast(std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-			"Community Center",
-			"You completed all the Community Center bundles!"));
-	});
+	community_center_service_.set_animal_service(&animal_service_);
+	market_service_.set_animal_service(&animal_service_);
 	time_events_.on_day_changed([this](const application::time::DayChanged
 						   &event) {
 		market_service_.set_day(event.new_day);
@@ -145,14 +147,30 @@ GameLoop::GameLoop(
 		combat_service_.advance_day();
 		const std::vector<application::farming::WateringNotice> notices =
 			farm_service_.advance_day();
-		if (notices.empty()) {
-			return;
+		if (!notices.empty()) {
+			this->monitor.broadcast(
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Farm",
+					std::to_string(notices.size()) +
+						" crop(s) need watering."));
 		}
 
-		this->monitor.broadcast(
-			std::make_shared<Protocol::Server::Message::ChatUpdate>(
-				"Farm", std::to_string(notices.size()) +
-						" crop(s) need watering."));
+		const std::vector<application::animal::AnimalDayNotice>
+			animal_notices = animal_service_.advance_day();
+		for (const application::animal::AnimalDayNotice &notice :
+		     animal_notices) {
+			std::ostringstream text;
+			text << notice.ready_count << " "
+			     << notice.animal_id.value() << "(s) have "
+			     << notice.pending_count
+			     << " product(s) ready to collect.";
+
+			this->monitor.broadcast(
+				std::make_shared<
+					Protocol::Server::Message::ChatUpdate>(
+					"Farm", text.str()));
+		}
 	});
 }
 
@@ -166,8 +184,12 @@ void GameLoop::run()
 
 		world_.update(frame_time_ *
 			      static_cast<double>(elapsed_frames));
+		animal_service_.update(frame_time_ *
+				       static_cast<double>(elapsed_frames));
 		enemy_service_.update(frame_time_ *
 				      static_cast<double>(elapsed_frames));
+		trap_service_.update(frame_time_ *
+				     static_cast<double>(elapsed_frames));
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -190,6 +212,7 @@ void GameLoop::run()
 		send_world_snapshot_to_all_players();
 		send_changed_inventories();
 		send_changed_stats();
+		send_changed_dungeon_chests();
 	}
 }
 
@@ -211,6 +234,7 @@ application::market::MarketService &GameLoop::get_market_service() noexcept
 void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
+	trap_service_.spawn_traps();
 }
 
 void GameLoop::process_requests()
@@ -234,8 +258,11 @@ void GameLoop::process_requests()
 			break;
 		}
 		case application::ClientRequest::Type::Disconnected:
+			interaction_handlers_.cancel_offers_by(
+				request.player_id, monitor);
 			players_.remove(request.player_id);
 			sent_maps_.erase(request.player_id);
+			sent_map_revisions_.erase(request.player_id);
 			break;
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
@@ -257,9 +284,10 @@ void GameLoop::observe_community_rooms()
 		bool has_skull = false;
 		for (const domain::enemy::Enemy *enemy :
 		     enemy_service_.in_map(position.map_id)) {
-			if (enemy != nullptr && enemy->alive &&
-			    // cppcheck-suppress useStlAlgorithm
-			    enemy->kind == domain::enemy::EnemyKind::Skull) {
+			if (enemy != nullptr && enemy->is_alive() &&
+			    enemy->get_kind() ==
+				    // cppcheck-suppress useStlAlgorithm
+				    domain::enemy::EnemyKind::Skull) {
 				has_skull = true;
 				break;
 			}
@@ -319,19 +347,52 @@ void GameLoop::send_map_to_new_player(Player &player)
 		MapTile map_tile = to_map_tile(element.tile, element.position);
 		elements.push_back(map_tile);
 	}
+	// Decoraciones colocadas después de cargar el mapa.
+	// Envio unicamente el id del item y el cliente resuelve el resto
+	for (const domain::decoration::Placeable *placeable :
+	     map->get_all_placeables()) {
+		const math::Coordinate coordinate =
+			placeable->get_position().coordinate;
+		if (map->has_element_at(coordinate)) {
+			continue;
+		}
+		const core::ItemId item_id = placeable->get_type();
+		if (item_id.value().empty()) {
+			continue;
+		}
+		elements.push_back(MapTile{ .coordinate = coordinate,
+					    .asset_id = 0U,
+					    .sprite_x = 0U,
+					    .sprite_y = 0U,
+					    .sprite_width = 0U,
+					    .sprite_height = 0U,
+					    .item_id = item_id.value() });
+	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),
 			std::make_shared<MapLayout>(width, height, tiles,
 						    overlays, elements));
 	sent_maps_[player.get_id()] = map_id;
+	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
+	send_dungeon_chests(player);
 }
 
 void GameLoop::send_changed_map_layouts()
 {
 	for (Player *player : players_.all()) {
-		const auto it = sent_maps_.find(player->get_id());
-		if (it == sent_maps_.end() ||
-		    it->second != player->get_position().map_id) {
+		const core::MapId map_id = player->get_position().map_id;
+		const domain::world::Map *map = world_.find_map(map_id);
+
+		const auto map_it = sent_maps_.find(player->get_id());
+		const auto revision_it =
+			sent_map_revisions_.find(player->get_id());
+		const bool map_changed = map_it == sent_maps_.end() ||
+					 map_it->second != map_id;
+		const bool layout_changed =
+			map != nullptr &&
+			(revision_it == sent_map_revisions_.end() ||
+			 revision_it->second != map->get_layout_revision());
+		if (map_changed || layout_changed) {
 			send_map_to_new_player(*player);
 		}
 	}
@@ -381,7 +442,8 @@ void GameLoop::send_world_snapshot_to_all_players() const
 				player->get_movement().direction;
 			PlayerState player_state{
 				player->get_id().value(), player->get_units(),
-				to_protocol_direction(serv_dir),
+				core::DirectionUtils::to_protocol_direction(
+					serv_dir),
 				player->get_movement().is_moving
 			};
 			player_states.push_back(player_state);
@@ -395,15 +457,17 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
 		std::vector<EnemyState> enemies = enemies_of(*map);
+		std::vector<AnimalState> animals = animals_of(*map);
 		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
 		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
+		std::vector<TrapState> traps = traps_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
 			std::make_shared<WorldSnapshot>(game_time,
 							player_states, enemies,
-							tilled_tiles,
-							mineral_tiles);
+							animals, tilled_tiles,
+							mineral_tiles, traps);
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -446,6 +510,20 @@ GameLoop::mineral_tiles_of(const domain::world::Map &map) const
 	return mineral_tiles;
 }
 
+std::vector<GameLoop::TrapState>
+GameLoop::traps_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::TrapState> traps;
+	for (const application::dungeon::Trap &trap :
+	     trap_service_.get_traps()) {
+		if (trap.position.map_id == map.get_id()) {
+			traps.push_back(TrapState{ trap.position.coordinate,
+						   trap.type, trap.active });
+		}
+	}
+	return traps;
+}
+
 std::vector<GameLoop::EnemyState>
 GameLoop::enemies_of(const domain::world::Map &map) const
 {
@@ -453,15 +531,30 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
-			enemy->id.value(),
-			math::Coordinate{
-				enemy->position.coordinate.x * UNITS_PER_TILE,
-				enemy->position.coordinate.y * UNITS_PER_TILE },
-			to_protocol_direction(enemy->direction), enemy->kind,
-			enemy->flame, enemy->alive,
-			enemy->hurt_remaining > 0.0 });
+			enemy->get_id().value(), enemy->get_units(),
+			core::DirectionUtils::to_protocol_direction(
+				enemy->get_direction()),
+			enemy->get_kind(), enemy->get_flame(),
+			enemy->is_alive(), enemy->get_movement().is_moving,
+			enemy->is_hurt(), enemy->is_attacking() });
 	}
 	return enemies;
+}
+
+std::vector<GameLoop::AnimalState>
+GameLoop::animals_of(const domain::world::Map &map) const
+{
+	std::vector<GameLoop::AnimalState> animals;
+	for (const auto *animal : animal_service_.in_map(map.get_id())) {
+		// cppcheck-suppress useStlAlgorithm
+		animals.push_back(AnimalState{
+			animal->get_species().value(), animal->get_units(),
+			core::DirectionUtils::to_protocol_direction(
+				animal->get_direction()),
+			animal->get_movement().is_moving,
+			animal->is_ready_to_milk() });
+	}
+	return animals;
 }
 
 void GameLoop::send_inventory_update(Player &player)
@@ -494,6 +587,37 @@ void GameLoop::send_changed_inventories()
 			send_inventory_update(*player);
 		}
 	}
+}
+
+void GameLoop::send_dungeon_chests(const Player &player) const
+{
+	using DungeonChests = Protocol::Server::Message::DungeonChests;
+
+	std::vector<DungeonChestState> chests;
+	for (const auto *chest :
+	     dungeon_chest_service_.in_map(player.get_position().map_id)) {
+		// cppcheck-suppress useStlAlgorithm
+		chests.push_back(DungeonChestState{ chest->position.coordinate,
+						    chest->opened });
+	}
+	monitor.send_to(player.get_id(),
+			std::make_shared<DungeonChests>(chests));
+}
+
+void GameLoop::send_changed_dungeon_chests()
+{
+	const auto &changed_maps =
+		dungeon_chest_service_.maps_with_changed_chests();
+	if (changed_maps.empty()) {
+		return;
+	}
+
+	for (const Player *player : players_.all()) {
+		if (changed_maps.contains(player->get_position().map_id)) {
+			send_dungeon_chests(*player);
+		}
+	}
+	dungeon_chest_service_.clear_changed_maps();
 }
 
 void GameLoop::send_player_stats_update(Player &player)

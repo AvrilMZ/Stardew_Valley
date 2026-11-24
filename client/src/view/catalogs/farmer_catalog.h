@@ -33,17 +33,17 @@ class FarmerCatalog {
 
 	SpriteFactory &factory;
 	const ClothesCatalog &clothes;
-	const std::map<Direction, int> DIRECTION_TO_ROW;
+	const std::map<common::Direction, int> DIRECTION_TO_ROW;
 
 	static int head_drop(SheetCell cell);
 	static SDL2pp::Color hair_color(const Appearance &look);
 
 	// Worn under the arms: pants and shirt.
-	void add_clothes_under_arms(SheetCell cell, Direction dir,
+	void add_clothes_under_arms(SheetCell cell, common::Direction dir,
 				    const Appearance &look,
 				    std::vector<FarmerLayer> &layers) const;
 	// Worn over the arms: hair, accessory and hat.
-	void add_clothes_over_arms(SheetCell cell, Direction dir,
+	void add_clothes_over_arms(SheetCell cell, common::Direction dir,
 				   const Appearance &look,
 				   std::vector<FarmerLayer> &layers) const;
 
@@ -53,17 +53,17 @@ class FarmerCatalog {
     public:
 	FarmerCatalog(SpriteFactory &factory, const ClothesCatalog &clothes);
 
-	int row_of(Direction dir) const;
+	int row_of(common::Direction dir) const;
 
 	Sprite body_at(SheetCell cell) const;
 	Sprite arms_at(SheetCell cell) const;
 
-	Sprite body(int column, Direction dir) const;
-	Sprite arms(int column, Direction dir) const;
+	Sprite body(int column, common::Direction dir) const;
+	Sprite arms(int column, common::Direction dir) const;
 
 	// Every layer of the farmer in pose `cell`, looking at `dir`.
 	std::vector<FarmerLayer>
-	layers(SheetCell cell, Direction dir,
+	layers(SheetCell cell, common::Direction dir,
 	       const std::optional<Appearance> &look) const;
 
 	Sprite held_tool(const std::string &sheet, const SheetRect &rect) const;

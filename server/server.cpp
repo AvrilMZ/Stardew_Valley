@@ -11,7 +11,8 @@ Server::Server(const char *servname, const domain::config::GameConfig &config,
 	: game_data(std::move(loaded_game_data))
 	, items(game_data.items)
 	, crops(game_data.crops, items)
-	, matches_monitor(config, game_data, items, crops)
+	, animals(game_data.animals, items, config)
+	, matches_monitor(config, game_data, items, crops, animals)
 	, users_monitor()
 	, acceptor(servname, matches_monitor, users_monitor)
 {

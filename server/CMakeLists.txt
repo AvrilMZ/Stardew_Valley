@@ -10,18 +10,27 @@ target_sources(sv_server
         application/command/cheats/add_gold.cpp
         application/command/cheats/advance_day.cpp
         application/command/cheats/advance_dungeon_level.cpp
+        application/command/cheats/care_all_animals.cpp
         application/command/cheats/care_all_crops.cpp
         application/command/cheats/complete_all_bundles.cpp
         application/command/cheats/complete_bundle.cpp
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
+        application/community/community_center_status_formatter.cpp
+        application/decoration/decoration_service.cpp
+        application/animal/animal_registry.cpp
+        application/animal/animal_movement_service.cpp
+        application/animal/animal_service.cpp
         application/farming/crop_registry.cpp
         application/farming/farm_service.cpp
         application/day/day_service.cpp
         application/dungeon/dungeon_chest_service.cpp
+        application/dungeon/trap_service.cpp
         application/dungeon/dungeon_service.cpp
         application/enemy/combat_service.cpp
+        application/enemy/enemy_spawn_service.cpp
+        application/enemy/nearest_player_service.cpp
         application/enemy/behaviors/orc_behavior.cpp
         application/enemy/behaviors/skeleton_behavior.cpp
         application/enemy/behaviors/skull_behavior.cpp
@@ -29,18 +38,21 @@ target_sources(sv_server
         application/enemy/behaviors/vampire_behavior.cpp
         application/enemy/enemy_service.cpp
         application/inventory/inventory_service.cpp
+        application/gift/gift_service.cpp
         application/item/item_registry.cpp
         application/market/market_service.cpp
         application/mining/mining_service.cpp
         application/player/player_initializer.cpp
         application/player/player_manager.cpp
         application/time/time_service.cpp
+        domain/capabilities/health.cpp
         domain/decoration/bed.cpp
         domain/decoration/chest.cpp
         domain/decoration/placeable.cpp
         domain/decoration/placeable_registry.cpp
         domain/community/community_center.cpp
         domain/enemy/enemy.cpp
+        domain/animal/animal.cpp
         domain/farming/crop.cpp
         domain/farming/quality_utils.cpp
         domain/inventory/inventory.cpp
@@ -48,17 +60,22 @@ target_sources(sv_server
         domain/market/vendor.cpp
         domain/player/player.cpp
         domain/time/game_clock.cpp
-        domain/world/map.cpp
+        domain/world/map/map.cpp
+        domain/world/interaction_target.cpp
+        domain/world/world_spawn_service.cpp
+        domain/world/movement/world_movement_service.cpp
+        domain/world/movement/movable_entity.cpp
         domain/world/world.cpp
         infrastructure/game/command_handler.cpp
         infrastructure/game/command_handlers/chat_handlers.cpp
+        infrastructure/game/command_handlers/cheats_handlers.cpp
+        infrastructure/game/command_handlers/community_center_handlers.cpp
         infrastructure/game/command_handlers/day_handlers.cpp
         infrastructure/game/command_handlers/interaction_handlers.cpp
         infrastructure/game/command_handlers/inventory_handlers.cpp
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
-        infrastructure/game/command_handlers/cheats_handlers.cpp
         infrastructure/game/game_loop.cpp
         infrastructure/game/match.cpp
         infrastructure/game/matches_monitor.cpp
@@ -90,14 +107,22 @@ target_sources(sv_server
         application/command/move_item_cmd.h
         application/command/use_item_cmd.h
         application/community/community_center_service.h
+        application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
+        application/decoration/decoration_service.h
+        application/animal/animal_registry.h
+        application/animal/animal_movement_service.h
+        application/animal/animal_service.h
         application/farming/crop_registry.h
         application/farming/farm_service.h
         application/day/day_service.h
         application/dungeon/dungeon_chest_service.h
+        application/dungeon/trap_service.h
         application/dungeon/dungeon_service.h
         application/enemy/i_combat_event_listener.h
         application/enemy/combat_service.h
+        application/enemy/enemy_spawn_service.h
+        application/enemy/nearest_player_service.h
         application/enemy/behaviors/i_enemy_behavior.h
         application/enemy/behaviors/orc_behavior.h
         application/enemy/behaviors/skeleton_behavior.h
@@ -115,13 +140,21 @@ target_sources(sv_server
         application/time/time_events.h
         core/strong_id.h
         core/types.h
+        domain/capabilities/health.h
         domain/capabilities/i_container.h
+        domain/capabilities/i_damageable.h
+        domain/capabilities/i_locatable.h
+        domain/capabilities/i_nameable.h
+        domain/capabilities/i_sleepable.h
         domain/inventory/inventory.h
         domain/inventory/inventory_slot.h
         domain/item/item.h
         domain/market/vendor.h
         domain/mining/mineral_node.h
-        domain/player/movement_state.h
+        domain/world/world_spawn_service.h
+        domain/world/movement/world_movement_service.h
+        domain/world/movement/movable_entity.h
+        domain/world/movement/movement_state.h
         domain/player/player.h
         domain/time/game_clock.h
         domain/time/game_time.h
@@ -131,25 +164,28 @@ target_sources(sv_server
         domain/decoration/placeable_registry.h
         domain/community/community_center.h
         domain/community/community_set.h
+        domain/animal/animal.h
         domain/enemy/combat.h
         domain/enemy/enemy.h
         domain/farming/crop.h
         domain/farming/quality_utils.h
-        domain/world/map.h
-        domain/world/map_element.h
+        domain/world/map/map.h
+        domain/world/map/map_element.h
         domain/world/map_position.h
-        domain/world/spawn_zone.h
-        domain/world/tile.h
+        domain/world/interaction_target.h
+        domain/world/map/spawn_zone.h
+        domain/world/map/tile.h
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h
+        infrastructure/game/command_handlers/cheats_handlers.h
+        infrastructure/game/command_handlers/community_center_handlers.h
         infrastructure/game/command_handlers/day_handlers.h
         infrastructure/game/command_handlers/interaction_handlers.h
         infrastructure/game/command_handlers/inventory_handlers.h
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h
-        infrastructure/game/command_handlers/cheats_handlers.h
         infrastructure/game/game_loop.h
         infrastructure/game/match_handle.h
         infrastructure/game/match_info.h

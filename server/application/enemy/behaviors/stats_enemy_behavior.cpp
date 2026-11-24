@@ -4,12 +4,21 @@
 
 #include "stats_enemy_behavior.h"
 
+#include <utility>
+
 namespace application::enemy
 {
 StatsEnemyBehavior::StatsEnemyBehavior(
-	domain::config::GameConfig::EnemyStats stats)
+	const domain::config::GameConfig::EnemyStats &stats,
+	std::string config_id)
 	: stats_(stats)
+	, config_id_(std::move(config_id))
 {
+}
+
+std::string_view StatsEnemyBehavior::config_id() const noexcept
+{
+	return config_id_;
 }
 
 std::int32_t StatsEnemyBehavior::spawn_weight() const noexcept
@@ -28,14 +37,14 @@ bool StatsEnemyBehavior::can_spawn(const int cavern_level,
 	return !unique_per_map() || !unique_present;
 }
 
-void StatsEnemyBehavior::configure(domain::enemy::Enemy &enemy,
-				   std::mt19937 &rng) const
+domain::enemy::EnemyStats
+StatsEnemyBehavior::initial_stats(std::mt19937 &rng) const
 {
 	(void)rng;
-	enemy.max_health = stats_.health;
-	enemy.health = stats_.health;
-	enemy.damage = stats_.damage;
-	enemy.speed_multiplier = stats_.speed_multiplier;
+	return domain::enemy::EnemyStats{ .health = stats_.health,
+					  .damage = stats_.damage,
+					  .speed_multiplier =
+						  stats_.speed_multiplier };
 }
 
 domain::enemy::DeathResolution

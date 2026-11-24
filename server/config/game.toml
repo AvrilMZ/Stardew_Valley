@@ -24,6 +24,9 @@ action_energy_cost = 5
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 
+# Radio de interaccion general en tiles
+interaction_radius = 2.5
+
 # ─── Tiempo ─────────────────────────────────────────────────
 [time]
 minutes_per_day = 1200 # 20 h × 60 min
@@ -47,8 +50,8 @@ max_players = 4
 # Tick rate del game loop (Hz)
 tick_rate = 30
 
-# Mapa del mundo exportado por el editor.
-map_path = "maps/mundo_1_jugadores.toml"
+# Carpeta con los mapas exportados por el editor.
+maps_dir = "maps"
 
 
 # ─── Precios ────────────────────────────────────────────────
@@ -89,11 +92,11 @@ sell = 25
 
 [prices.animal_products.milk]
 buy = 30
-sell = 15
+sell = 30
 
 [prices.animal_products.egg]
 buy = 3
-sell = 1
+sell = 3
 
 [prices.animals.cow]
 buy = 80
@@ -122,6 +125,14 @@ sell = 15
 [prices.decorations.chest]
 buy = 100
 sell = 50
+
+[prices.decorations.chair]
+buy = 60
+sell = 30
+
+[prices.decorations.lamp]
+buy = 80
+sell = 40
 
 
 # ─── Minería ────────────────────────────────────────────────
@@ -236,7 +247,6 @@ spawn_chance = 0.35 # Probabilidad de encontrar un cofre
 max_per_map = 1
 gold_min = 20
 gold_max = 80
-interaction_radius = 2.0 # Distancia para abrir el cofre
 
 
 # ─── Trampas ────────────────────────────────────────────────
@@ -244,11 +254,13 @@ interaction_radius = 2.0 # Distancia para abrir el cofre
 damage = 8
 activation_ms = 2000
 cooldown_ms = 1000
+spawn_chance = 0.3
 
 [traps.flamethrower]
 damage = 12
 activation_ms = 1500
 cooldown_ms = 800
+spawn_chance = 0.2
 
 
 # ─── Calidad ────────────────────────────────────────────────

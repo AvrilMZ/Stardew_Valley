@@ -10,6 +10,8 @@
 #include "server/application/command/cheats/add_gold.h"
 #include "server/application/command/cheats/advance_day.h"
 #include "server/application/command/cheats/advance_dungeon_level.h"
+#include "server/application/animal/animal_service.h"
+#include "server/application/command/cheats/care_all_animals.h"
 #include "server/application/command/cheats/care_all_crops.h"
 #include "server/application/command/cheats/complete_all_bundles.h"
 #include "server/application/command/cheats/complete_bundle.h"
@@ -30,12 +32,13 @@ class CheatsHandlers final {
 	static void register_handlers(
 		CommandHandler &handler,
 		application::player::PlayerManager &players,
-		application::day::DayService &day,
-		domain::world::World &world,
-		application::community::CommunityCenterService &community);
+		application::day::DayService &day, domain::world::World &world,
+		application::community::CommunityCenterService &community,
+		application::animal::AnimalService &animals);
 
-	static void handle_add_gold(const application::ClientRequest &request,
-				    application::player::PlayerManager &players);
+	static void
+	handle_add_gold(const application::ClientRequest &request,
+			application::player::PlayerManager &players);
 
 	static void
 	handle_heal_player(const application::ClientRequest &request,
@@ -56,6 +59,11 @@ class CheatsHandlers final {
 	static void
 	handle_care_all_crops(const application::ClientRequest &request,
 			      domain::world::World &world);
+
+	static void
+	handle_care_all_animals(
+		const application::ClientRequest &request,
+		application::animal::AnimalService &animals);
 
 	static void handle_complete_bundle(
 		const application::ClientRequest &request,

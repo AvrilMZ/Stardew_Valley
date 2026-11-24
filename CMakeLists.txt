@@ -131,15 +131,18 @@ if(SV_SERVER OR SV_TESTS)
             server/infrastructure/config/config_loader.cpp
             server/infrastructure/config/game_data_loader.cpp
             server/infrastructure/config/world_loader.cpp
+            server/infrastructure/config/world_list_loader.cpp
 
         PUBLIC
-            server/application/config/i_config_loader.h
             server/domain/config/game_config.h
             server/domain/config/game_data.h
             server/domain/market/vendor.h
             server/infrastructure/config/config_loader.h
             server/infrastructure/config/game_data_loader.h
             server/infrastructure/config/world_loader.h
+            server/infrastructure/config/world_entry.h
+            server/infrastructure/config/world_list_loader.h
+            server/infrastructure/config/toml_utils.h
     )
 
     target_include_directories(sv_config PUBLIC .)

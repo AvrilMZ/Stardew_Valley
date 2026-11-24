@@ -7,16 +7,16 @@
 #include <optional>
 #include <utility>
 
-const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
-
 namespace application::day
 {
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
 		       player::PlayerManager &players,
-		       domain::world::World &world)
+		       domain::world::World &world,
+		       const domain::config::GameConfig &config)
 	: time_(time)
 	, players_(players)
 	, world_(world)
+	, interaction_radius_(config.player.interaction_radius)
 {
 	events.on_day_ending(
 		[this](const time::DayEnding &) { process_day_end(true); });
@@ -71,15 +71,13 @@ bool DayService::sleep(const core::PlayerId id)
 	// Verifico que el jugador esté cerca de su cama para dormir
 	if (position.map_id != bed_position.map_id ||
 	    position.coordinate.distance_to(bed_position.coordinate) >
-		    INTERACTION_RADIUS) {
+		    interaction_radius_) {
 		return false;
 	}
 
 	bed->sleep(*player);
 
-	if (!waiting_) {
-		waiting_ = true;
-	}
+	waiting_ = true;
 
 	// Si es el único conectado update() termina el día inmediatamente.
 	ready_players_.insert(id);

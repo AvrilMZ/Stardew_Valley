@@ -8,14 +8,16 @@
 #include <utility>
 #include <vector>
 
+#include "common/config.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/spawn_zone.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/spawn_zone.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using domain::enemy::AttackOutcome;
 using application::enemy::EnemyService;
@@ -38,7 +40,10 @@ constexpr int MAP_SIZE = 24;
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
 	config.skull.spawn_weight = 0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	config.enemy_ai.aggro_radius = 6.0;
@@ -72,17 +77,9 @@ stats(const std::int32_t health, const std::int32_t damage,
 
 std::unique_ptr<Map> make_cavern(const int level = 1)
 {
-	auto map = std::make_unique<Map>(
+	return tests::walkable_map(
 		CAVERN_ID, "Cavern Level " + std::to_string(level), MAP_SIZE,
 		MAP_SIZE, MapType::Cavern, level);
-	for (int y = 0; y < MAP_SIZE; ++y) {
-		for (int x = 0; x < MAP_SIZE; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
 }
 
 void mark_spawn_tiles(Map &map, const SpawnZoneType type,
@@ -107,11 +104,10 @@ class EnemyFixture {
 	explicit EnemyFixture(GameConfig config, const int level = 1)
 		: config(std::move(config))
 		, world(4.0)
-		, service(players, world, &this->config)
+		, service(players, world, this->config)
 	{
 		world.add_map(make_cavern(level));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(domain::world::MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}
@@ -129,7 +125,8 @@ class EnemyFixture {
 	const Enemy *first_of(const EnemyKind kind)
 	{
 		for (const Enemy *enemy : service.all()) {
-			if (enemy->kind == kind) {
+			// cppcheck-suppress useStlAlgorithm
+			if (enemy->get_kind() == kind) {
 				return enemy;
 			}
 		}
@@ -149,7 +146,7 @@ class EnemyFixture {
 TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
 			 math::Coordinate{ 3, 4 }, 5, 6);
@@ -158,18 +155,18 @@ TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *enemy = fixture.enemies().front();
-	EXPECT_EQ(enemy->kind, EnemyKind::Skeleton);
-	EXPECT_GE(enemy->position.coordinate.x, 3);
-	EXPECT_LT(enemy->position.coordinate.x, 8);
-	EXPECT_GE(enemy->position.coordinate.y, 4);
-	EXPECT_LT(enemy->position.coordinate.y, 10);
+	EXPECT_EQ(enemy->get_kind(), EnemyKind::Skeleton);
+	EXPECT_GE(enemy->get_position().coordinate.x, 3);
+	EXPECT_LT(enemy->get_position().coordinate.x, 8);
+	EXPECT_GE(enemy->get_position().coordinate.y, 4);
+	EXPECT_LT(enemy->get_position().coordinate.y, 10);
 }
 
 // Comprueba que los tiles marcados sólo para minerales no generen enemigos.
 TEST(EnemyServiceTest, IgnoresMineralZones)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Minerals);
 
@@ -182,7 +179,7 @@ TEST(EnemyServiceTest, IgnoresMineralZones)
 TEST(EnemyServiceTest, OrcsSpawnInGroups)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("orc", stats(10, 1, 100, 3, 6));
+	config.enemies.insert_or_assign("orc", stats(10, 1, 100, 3, 6));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
@@ -191,7 +188,7 @@ TEST(EnemyServiceTest, OrcsSpawnInGroups)
 	EXPECT_GE(fixture.service.count(), 3U);
 	EXPECT_LE(fixture.service.count(), 6U);
 	for (const Enemy *enemy : fixture.enemies()) {
-		EXPECT_EQ(enemy->kind, EnemyKind::Orc);
+		EXPECT_EQ(enemy->get_kind(), EnemyKind::Orc);
 	}
 }
 
@@ -199,8 +196,8 @@ TEST(EnemyServiceTest, OrcsSpawnInGroups)
 TEST(EnemyServiceTest, VampiresSpawnAsLinkedPairs)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 
@@ -211,10 +208,10 @@ TEST(EnemyServiceTest, VampiresSpawnAsLinkedPairs)
 	const Enemy *male = fixture.first_of(EnemyKind::VampireMale);
 	ASSERT_NE(female, nullptr);
 	ASSERT_NE(male, nullptr);
-	ASSERT_TRUE(female->partner_id.has_value());
-	ASSERT_TRUE(male->partner_id.has_value());
-	EXPECT_EQ(*female->partner_id, male->id);
-	EXPECT_EQ(*male->partner_id, female->id);
+	ASSERT_TRUE(female->get_partner_id().has_value());
+	ASSERT_TRUE(male->get_partner_id().has_value());
+	EXPECT_EQ(*female->get_partner_id(), male->get_id());
+	EXPECT_EQ(*male->get_partner_id(), female->get_id());
 }
 
 // Comprueba que sólo haya una calavera por cuarto aunque haya varias zonas.
@@ -230,29 +227,29 @@ TEST(EnemyServiceTest, SpawnsAtMostOneSkullPerRoom)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *skull = fixture.enemies().front();
-	EXPECT_EQ(skull->kind, EnemyKind::Skull);
-	EXPECT_NE(skull->flame, FlameType::None);
-	EXPECT_GT(skull->damage, 0);
+	EXPECT_EQ(skull->get_kind(), EnemyKind::Skull);
+	EXPECT_NE(skull->get_flame(), FlameType::None);
+	EXPECT_GT(skull->get_damage(), 0);
 
 	const AttackOutcome result =
-		fixture.service.damage_enemy(skull->id, 99999);
+		fixture.service.damage_enemy(skull->get_id(), 99999);
 	EXPECT_TRUE(result.hit);
 	EXPECT_FALSE(result.target_died);
-	EXPECT_TRUE(fixture.service.find(skull->id)->alive);
+	EXPECT_TRUE(fixture.service.find(skull->get_id())->is_alive());
 }
 
 // Comprueba que el perseguidor recorte primero el eje más lejano.
 TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 20.0;
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
-	const math::Coordinate start = enemy->position.coordinate;
+	const math::Coordinate start = enemy->get_position().coordinate;
 	fixture.player->set_position(domain::world::MapPosition{
 		CAVERN_ID, { start.x + 5, start.y + 2 } });
 
@@ -260,8 +257,41 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *moved = fixture.enemies().front();
-	EXPECT_EQ(moved->position.coordinate.x, start.x + 1);
-	EXPECT_EQ(moved->position.coordinate.y, start.y);
+	EXPECT_EQ(moved->get_position().coordinate.x, start.x + 1);
+	EXPECT_EQ(moved->get_position().coordinate.y, start.y);
+}
+
+// Comprueba que el enemigo avance en unidades y conserve el tile hasta
+// pasar la mitad del siguiente, igual que el jugador.
+TEST(EnemyServiceTest, MovesInUnitsAndUpdatesTileWhenPassingHalfTile)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
+	fixture.service.spawn_enemies();
+
+	const Enemy *enemy = fixture.enemies().front();
+	const math::Coordinate start = enemy->get_position().coordinate;
+	fixture.player->set_position(domain::world::MapPosition{
+		CAVERN_ID, { start.x + 5, start.y } });
+
+	fixture.service.update(std::chrono::duration<double>{ 0.25 });
+
+	const Enemy *quarter = fixture.enemies().front();
+	EXPECT_EQ(quarter->get_position().coordinate, start);
+	EXPECT_EQ(quarter->get_units().x,
+		  start.x * UNITS_PER_TILE + UNITS_PER_TILE / 4);
+	EXPECT_TRUE(quarter->get_movement().is_moving);
+
+	fixture.service.update(std::chrono::duration<double>{ 0.75 });
+
+	const Enemy *completed = fixture.enemies().front();
+	EXPECT_EQ(completed->get_position().coordinate,
+		  (math::Coordinate{ start.x + 1, start.y }));
+	EXPECT_EQ(completed->get_units().x, (start.x + 1) * UNITS_PER_TILE);
 }
 
 // Comprueba que sin un jugador cercano el movimiento sea aleatorio y no
@@ -269,7 +299,7 @@ TEST(EnemyServiceTest, ChasesAlongTheFarthestCartesianAxis)
 TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
 	config.enemy_ai.aggro_radius = 1.0;
 	config.enemy_ai.move_speed_tiles_per_second = 4.0;
 	EnemyFixture fixture{ config };
@@ -280,39 +310,163 @@ TEST(EnemyServiceTest, WandersInsideTheMapWithoutANearbyPlayer)
 
 	ASSERT_EQ(fixture.service.count(), 1U);
 	const Enemy *enemy = fixture.enemies().front();
-	EXPECT_TRUE(fixture.map()->in_bounds(enemy->position.coordinate));
+	EXPECT_TRUE(fixture.map()->in_bounds(enemy->get_position().coordinate));
+}
+
+// Comprueba que el perseguidor rodee un tile colisionable en lugar de
+// atravesarlo o quedarse bloqueado contra él.
+TEST(EnemyServiceTest, ReroutesWhenPreferredDirectionIsBlocked)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+
+	Tile blocked{};
+	blocked.properties.walkable = false;
+	fixture.map()->set_tile(math::Coordinate{ 6, 5 }, blocked);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 9, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+	const Enemy *enemy = fixture.enemies().front();
+	ASSERT_EQ(enemy->get_position().coordinate,
+		  (math::Coordinate{ 5, 5 }));
+
+	fixture.service.update(std::chrono::duration<double>{ 1.1 });
+
+	const Enemy *moved = fixture.enemies().front();
+	EXPECT_EQ(moved->get_position().coordinate,
+		  (math::Coordinate{ 5, 4 }));
+	EXPECT_TRUE(
+		fixture.map()->is_walkable(moved->get_position().coordinate));
+}
+
+// Comprueba que un enemigo nunca cruce un tile no transitable al perseguir.
+TEST(EnemyServiceTest, NeverCrossesNonWalkableTilesWhileChasing)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 30.0;
+	config.enemy_ai.move_speed_tiles_per_second = 4.0;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+
+	Tile blocked{};
+	blocked.properties.walkable = false;
+	for (int y = 0; y < MAP_SIZE; ++y) {
+		fixture.map()->set_tile(math::Coordinate{ 10, y }, blocked);
+	}
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 20, 10 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 10.0 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	EXPECT_LT(enemy->get_position().coordinate.x, 10);
+	EXPECT_TRUE(fixture.map()->in_bounds(
+		enemy->get_position().coordinate));
+	EXPECT_TRUE(
+		fixture.map()->is_walkable(enemy->get_position().coordinate));
+}
+
+// Comprueba que el enemigo se detenga al alcance de ataque en lugar de
+// seguir avanzando sobre el jugador.
+TEST(EnemyServiceTest, StopsMovingWhenPlayerIsInAttackRange)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemy_ai.move_speed_tiles_per_second = 4.0;
+	config.enemy_ai.attack_radius = 1.5;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 6, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 1.0 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	EXPECT_EQ(enemy->get_position().coordinate,
+		  (math::Coordinate{ 5, 5 }));
+	EXPECT_FALSE(enemy->get_movement().is_moving);
+}
+
+// Comprueba que el enemigo frene a mitad de tile si el jugador entra en el
+// radio de ataque, en lugar de terminar encima suyo.
+TEST(EnemyServiceTest, StopsMidTileWhenPlayerEntersAttackRange)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemy_ai.aggro_radius = 20.0;
+	config.enemy_ai.move_speed_tiles_per_second = 1.0;
+	config.enemy_ai.attack_radius = 1.5;
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters,
+			 math::Coordinate{ 5, 5 }, 1, 1);
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 10, 5 } });
+
+	fixture.service.spawn_enemies();
+	ASSERT_EQ(fixture.service.count(), 1U);
+
+	fixture.service.update(std::chrono::duration<double>{ 0.25 });
+
+	const Enemy *enemy = fixture.enemies().front();
+	const math::Coordinate mid_tile = enemy->get_units();
+	ASSERT_EQ(mid_tile, (math::Coordinate{ 5 * UNITS_PER_TILE + 4,
+					       5 * UNITS_PER_TILE }));
+
+	fixture.player->set_position(
+		domain::world::MapPosition{ CAVERN_ID, { 6, 5 } });
+	fixture.service.update(std::chrono::duration<double>{ 1.0 });
+
+	const Enemy *stopped = fixture.enemies().front();
+	EXPECT_EQ(stopped->get_units(), mid_tile);
+	EXPECT_FALSE(stopped->get_movement().is_moving);
 }
 
 // Comprueba que un esqueleto reviva pasado su tiempo configurado.
 TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *enemy = fixture.enemies().front();
-	const core::EnemyId id = enemy->id;
+	const core::EnemyId id = enemy->get_id();
 	const AttackOutcome death = fixture.service.damage_enemy(id, 999);
 	ASSERT_TRUE(death.target_died);
-	ASSERT_FALSE(fixture.service.find(id)->alive);
+	ASSERT_FALSE(fixture.service.find(id)->is_alive());
 
 	fixture.service.update(std::chrono::duration<double>{ 4.0 });
-	EXPECT_FALSE(fixture.service.find(id)->alive);
+	EXPECT_FALSE(fixture.service.find(id)->is_alive());
 
 	fixture.service.update(std::chrono::duration<double>{ 1.5 });
 	const Enemy *revived = fixture.service.find(id);
-	ASSERT_TRUE(revived->alive);
-	EXPECT_EQ(revived->health, revived->max_health);
+	ASSERT_TRUE(revived->is_alive());
+	EXPECT_EQ(revived->get_health(), revived->get_max_health());
 }
 
 // Comprueba que al morir un vampiro su pareja entre en frenesí.
 TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	config.frenzy.female_speed_multiplier = 2.0;
 	config.frenzy.male_damage_multiplier = 3.0;
 	EnemyFixture fixture{ config };
@@ -323,46 +477,46 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 	const Enemy *male = fixture.first_of(EnemyKind::VampireMale);
 	ASSERT_NE(female, nullptr);
 	ASSERT_NE(male, nullptr);
-	const core::EnemyId male_id = male->id;
-	const std::int32_t base_damage = male->damage;
+	const core::EnemyId male_id = male->get_id();
+	const std::int32_t base_damage = male->get_damage();
 
 	const AttackOutcome result =
-		fixture.service.damage_enemy(female->id, 999);
+		fixture.service.damage_enemy(female->get_id(), 999);
 	ASSERT_TRUE(result.target_died);
 
 	const Enemy *frenzied = fixture.service.find(male_id);
 	ASSERT_NE(frenzied, nullptr);
-	EXPECT_TRUE(frenzied->alive);
-	EXPECT_TRUE(frenzied->frenzied);
-	EXPECT_EQ(frenzied->damage, base_damage * 3);
+	EXPECT_TRUE(frenzied->is_alive());
+	EXPECT_TRUE(frenzied->is_frenzied());
+	EXPECT_EQ(frenzied->get_damage(), base_damage * 3);
 }
 
 // Comprueba que un vampiro muerto reviva si cae sangre cerca.
 TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
 	ASSERT_NE(female, nullptr);
-	const core::EnemyId female_id = female->id;
+	const core::EnemyId female_id = female->get_id();
 	const core::EnemyId male_id =
-		fixture.first_of(EnemyKind::VampireMale)->id;
+		fixture.first_of(EnemyKind::VampireMale)->get_id();
 
 	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
-	ASSERT_FALSE(fixture.service.find(female_id)->alive);
+	ASSERT_FALSE(fixture.service.find(female_id)->is_alive());
 
 	// La sangre de un jugador herido cerca alcanza a la vampira muerta.
-	fixture.player->set_position(female->position);
+	fixture.player->set_position(female->get_position());
 	fixture.service.notify_player_gravely_wounded(PLAYER_ID);
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
-	EXPECT_TRUE(fixture.service.find(female_id)->alive);
-	EXPECT_TRUE(fixture.service.find(male_id)->alive);
+	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
+	EXPECT_TRUE(fixture.service.find(male_id)->is_alive());
 }
 
 // Comprueba que la sangre de un jugador ya herido al morir el vampiro también
@@ -370,21 +524,39 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("vampire_female", stats(10, 4, 50));
-	config.enemies.emplace("vampire_male", stats(10, 6, 50));
+	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
+	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
 	EnemyFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
 	fixture.service.spawn_enemies();
 
 	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
 	ASSERT_NE(female, nullptr);
-	const core::EnemyId female_id = female->id;
+	const core::EnemyId female_id = female->get_id();
 
-	fixture.player->set_position(female->position);
+	fixture.player->set_position(female->get_position());
 	fixture.player->take_damage(90);
 
 	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
-	EXPECT_TRUE(fixture.service.find(female_id)->alive);
+	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
+}
+
+// El identificador de configuración lo define el comportamiento de cada tipo,
+// sin duplicarlo en la entidad de dominio.
+TEST(EnemyServiceTest, ExposesConfigIdFromBehavior)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100));
+	config.enemies.insert_or_assign("orc", stats(10, 1, 100));
+	EnemyFixture fixture{ config };
+
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Skeleton), "skeleton");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Orc), "orc");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::VampireFemale),
+		  "vampire_female");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::VampireMale),
+		  "vampire_male");
+	EXPECT_EQ(fixture.service.enemy_type(EnemyKind::Skull), "skull");
 }

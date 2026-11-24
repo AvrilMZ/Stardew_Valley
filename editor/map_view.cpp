@@ -22,6 +22,22 @@ void MapView::updateMapSize()
 		     map->getHeight() * TILE_SIZE * zoom);
 }
 
+void MapView::configureSelectedPortal(int x, int y)
+{
+	if (selectedPortalType == PortalType::NONE) {
+		return;
+	}
+	MapPortal portal = { x, y, MapType::Cavern,   -1, -1,
+			     x, y, selectedPortalType };
+	portal.destinationY = y;
+	if (selectedPortalType == PortalType::FARM) {
+		portal.destinationMap = MapType::Farm;
+		portal.destinationX = 1;
+		portal.destinationY = map->getHeight() / 2;
+	}
+	map->addPortal(portal);
+}
+
 void MapView::mousePressEvent(QMouseEvent *event)
 {
 	if (event->button() != Qt::LeftButton) {
@@ -36,6 +52,7 @@ void MapView::mousePressEvent(QMouseEvent *event)
 		return;
 	}
 	if (eraseMode) {
+		map->removePortal(tileX, tileY);
 		if (map->removeEntity(tileX, tileY)) {
 			refresh();
 			return;
@@ -73,6 +90,7 @@ void MapView::mousePressEvent(QMouseEvent *event)
 	case TileLayer::NPC:
 		map->addNPC(tileX, tileY, selectedTile, selectedNPC);
 	}
+	configureSelectedPortal(tileX, tileY);
 	refresh();
 }
 
@@ -136,16 +154,20 @@ void MapView::paintEvent(QPaintEvent *event)
 	}
 }
 
-void MapView::setSelectedTile(const Tile &tile, EntityType type)
+void MapView::setSelectedTile(const Tile &tile, EntityType type,
+			      PortalType portalType)
 {
 	selectedTile = tile;
 	selectedEntityType = type;
+	selectedPortalType = portalType;
 }
 
 void MapView::setSelectedNPC(const Tile &tile, NPCName name)
 {
 	selectedTile = tile;
 	selectedNPC = name;
+	selectedEntityType = EntityType::Generic;
+	selectedPortalType = PortalType::NONE;
 }
 
 void MapView::setMap(Map &newMap)

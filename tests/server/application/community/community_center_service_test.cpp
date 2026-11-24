@@ -185,20 +185,20 @@ struct CommunityFixture {
 	explicit CommunityFixture(std::vector<CommunitySet> sets)
 	{
 		service = std::make_unique<CommunityCenterService>(
-			players, items, std::move(sets), &config);
-		first = &players.add(PLAYER_ONE,
-				     tests::make_character("First"));
-		second = &players.add(PLAYER_TWO,
-				      tests::make_character("Second"));
+			players, items, std::move(sets), config);
+		first = &players.add(PLAYER_ONE, "First");
+		second = &players.add(PLAYER_TWO, "Second");
 	}
 
 	[[nodiscard]] CommunityActionResult
 	deposit(const PlayerId player_id, const std::string &set_id,
 		const std::size_t requirement_index,
-		const std::uint16_t quantity)
+		const std::uint16_t quantity,
+		const Quality quality = Quality::BASE)
 	{
 		return service->deposit_item(player_id, set_id,
-					     requirement_index, quantity);
+					     requirement_index, quantity,
+					     quality);
 	}
 
 	[[nodiscard]] CommunityActionResult
@@ -249,14 +249,14 @@ TEST(CommunityCenterServiceTest, FiltersDepositsByMinimumQuality)
 	add_item(*fixture.first, STRAWBERRY, 2, Quality::GOOD);
 	add_item(*fixture.first, STRAWBERRY, 3, Quality::BASE);
 
-	const CommunityActionResult partial =
-		fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 5 });
+	const CommunityActionResult partial = fixture.deposit(
+		PLAYER_ONE, "crops", 0, std::uint16_t{ 5 }, Quality::GOOD);
 	EXPECT_EQ(partial.status, CommunityActionStatus::Ok);
 	EXPECT_EQ(partial.amount, 2);
 	EXPECT_EQ(fixture.first->get_inventory().count(STRAWBERRY), 3);
 
-	const CommunityActionResult missing =
-		fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 1 });
+	const CommunityActionResult missing = fixture.deposit(
+		PLAYER_ONE, "crops", 0, std::uint16_t{ 1 }, Quality::GOOD);
 	EXPECT_EQ(missing.status, CommunityActionStatus::NotEnoughItems);
 	EXPECT_EQ(fixture.first->get_inventory().count(STRAWBERRY), 3);
 }
@@ -510,21 +510,31 @@ TEST(CommunityCenterServiceTest, RejectsInvalidRequests)
 					     gold_reward(0)) } };
 	add_item(*fixture.first, STRAWBERRY, 1);
 
-	EXPECT_EQ(fixture.service->deposit_item(PlayerId{ 99 }, "crops", 0, 1)
+	EXPECT_EQ(fixture.service
+			  ->deposit_item(PlayerId{ 99 }, "crops", 0, 1,
+					 Quality::BASE)
 			  .status,
 		  CommunityActionStatus::UnknownPlayer);
-	EXPECT_EQ(fixture.service->deposit_item(PLAYER_ONE, "missing", 0, 1)
+	EXPECT_EQ(fixture.service
+			  ->deposit_item(PLAYER_ONE, "missing", 0, 1,
+					 Quality::BASE)
 			  .status,
 		  CommunityActionStatus::UnknownSet);
-	EXPECT_EQ(
-		fixture.service->deposit_item(PLAYER_ONE, "crops", 9, 1).status,
-		CommunityActionStatus::UnknownRequirement);
-	EXPECT_EQ(
-		fixture.service->deposit_item(PLAYER_ONE, "crops", 0, 0).status,
-		CommunityActionStatus::InvalidAmount);
-	EXPECT_EQ(
-		fixture.service->deposit_item(PLAYER_ONE, "money", 0, 1).status,
-		CommunityActionStatus::WrongRequirementKind);
+	EXPECT_EQ(fixture.service
+			  ->deposit_item(PLAYER_ONE, "crops", 9, 1,
+					 Quality::BASE)
+			  .status,
+		  CommunityActionStatus::UnknownRequirement);
+	EXPECT_EQ(fixture.service
+			  ->deposit_item(PLAYER_ONE, "crops", 0, 0,
+					 Quality::BASE)
+			  .status,
+		  CommunityActionStatus::InvalidAmount);
+	EXPECT_EQ(fixture.service
+			  ->deposit_item(PLAYER_ONE, "money", 0, 1,
+					 Quality::BASE)
+			  .status,
+		  CommunityActionStatus::WrongRequirementKind);
 	EXPECT_EQ(
 		fixture.service->deposit_gold(PLAYER_ONE, "crops", 0, 10).status,
 		CommunityActionStatus::WrongRequirementKind);

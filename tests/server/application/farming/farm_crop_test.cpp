@@ -14,7 +14,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/config/game_data.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -23,7 +23,7 @@ using application::farming::CropRegistry;
 using application::farming::FarmService;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
-using domain::config::Crop;
+using Crop = domain::farming::CropDefinition;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
@@ -172,7 +172,7 @@ void expect_product_quality(const domain::player::Player &player,
 TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
+	auto &player = players.add(PLAYER_ID, "Player");
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -184,7 +184,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
 	const auto used_seed = farm.use_selected_tool(PLAYER_ID, TARGET);
@@ -267,7 +267,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
+	auto &player = players.add(PLAYER_ID, "Player");
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -279,7 +279,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
@@ -307,7 +307,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 {
 	tests::FakePlayerManager players;
-	auto &player = players.add(PLAYER_ID, tests::make_character("Player"));
+	auto &player = players.add(PLAYER_ID, "Player");
 	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
@@ -319,7 +319,7 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, GREEN_ONION_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);

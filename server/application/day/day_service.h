@@ -13,6 +13,7 @@
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
 #include "server/core/types.h"
+#include "server/domain/config/game_config.h"
 #include "server/domain/world/world.h"
 
 namespace application::day
@@ -37,7 +38,8 @@ class DayService {
 	using DayEndHandler = std::function<void()>;
 
 	DayService(time::TimeService &time, time::TimeEvents &events,
-		   player::PlayerManager &players, domain::world::World &world);
+		   player::PlayerManager &players, domain::world::World &world,
+		   const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Revisa si el día debe terminar por un fin forzado o porque
@@ -133,6 +135,7 @@ class DayService {
 	time::TimeService &time_;
 	player::PlayerManager &players_;
 	domain::world::World &world_;
+	double interaction_radius_{ 2.5 };
 	std::vector<DayEndHandler> day_end_handlers_;
 	std::unordered_set<core::PlayerId> ready_players_;
 	bool waiting_{ false };

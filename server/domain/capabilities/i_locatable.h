@@ -29,6 +29,8 @@ public:
 
 	ILocatable(const ILocatable &) = delete;
 	ILocatable &operator=(const ILocatable &) = delete;
+	ILocatable(ILocatable &&) = default;
+	ILocatable &operator=(ILocatable &&) = default;
 };
 } // namespace domain::capabilities
 

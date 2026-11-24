@@ -1,5 +1,5 @@
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/bed.h"
 #include "tests/server/support/test_character.h"
@@ -102,8 +102,8 @@ TEST(WorldMovementTest, AssignsBedFromPlayersCabinInterior)
 		  second->get_position().map_id);
 }
 
-// Comprueba que el movimiento acumule tiempo y avance al completar un tile.
-TEST(WorldMovementTest, AdvancesPlayerWhenAccumulatorCompletesTile)
+// Comprueba que el jugador cambie de tile al pasar la mitad del siguiente.
+TEST(WorldMovementTest, AdvancesPlayerWhenPassingHalfTile)
 {
 	domain::world::World world{ 4.0 };
 	world.add_map(make_walkable_map(5, 5));
@@ -117,7 +117,7 @@ TEST(WorldMovementTest, AdvancesPlayerWhenAccumulatorCompletesTile)
 	player->set_direction(core::Direction::East);
 	player->set_moving(true);
 
-	world.update(std::chrono::milliseconds{ 200 });
+	world.update(std::chrono::milliseconds{ 100 });
 	EXPECT_EQ(player->get_position().coordinate.x, 2);
 	EXPECT_EQ(player->get_position().coordinate.y, 2);
 
@@ -217,7 +217,7 @@ TEST(WorldMovementTest, StopsWhenNextTileIsNotWalkable)
 	EXPECT_FALSE(player->get_movement().is_moving);
 }
 
-// Comprueba que con energía baja el movimiento requiera el doble de tiempo por tile.
+// Comprueba que la energía baja reduzca la velocidad de movimiento a la mitad.
 TEST(WorldMovementTest, MovesAtHalfSpeedWhenEnergyIsAtTenPercent)
 {
 	domain::world::World world{ 4.0 };
@@ -234,10 +234,10 @@ TEST(WorldMovementTest, MovesAtHalfSpeedWhenEnergyIsAtTenPercent)
 	player->set_direction(core::Direction::East);
 	player->set_moving(true);
 
-	world.update(std::chrono::milliseconds{ 250 });
+	world.update(std::chrono::milliseconds{ 200 });
 	EXPECT_EQ(player->get_position().coordinate.x, 2);
 
-	world.update(std::chrono::milliseconds{ 250 });
+	world.update(std::chrono::milliseconds{ 100 });
 	EXPECT_EQ(player->get_position().coordinate.x, 3);
 }
 

@@ -26,7 +26,8 @@ class MovementHandlers final {
 	MovementHandlers &operator=(const MovementHandlers &) = delete;
 
     private:
-	static core::Direction to_domain_direction(Direction direction);
+	static core::Direction
+	to_domain_direction(common::Direction direction);
 	static void
 	handle_start_movement(application::player::PlayerManager &players,
 			      const application::ClientRequest &request);

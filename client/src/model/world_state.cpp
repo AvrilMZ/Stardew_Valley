@@ -1,5 +1,15 @@
 #include "world_state.h"
 
+bool WorldState::is_game_completed() const
+{
+	return game_completed;
+}
+
+void WorldState::set_game_completed()
+{
+	game_completed = true;
+}
+
 const std::string &WorldState::get_multiplayer_code() const
 {
 	return multiplayer_code;
@@ -58,6 +68,31 @@ const WorldState::PlayerStats &WorldState::get_stats() const
 void WorldState::update_stats(const PlayerStats &new_stats)
 {
 	local_stats = new_stats;
+}
+
+const std::vector<WorldState::CommunitySet> &
+WorldState::get_community_sets() const
+{
+	return community_sets;
+}
+void WorldState::update_community_sets(const std::vector<CommunitySet> &new_sets)
+{
+	community_sets = new_sets;
+}
+
+const std::optional<PendingGift> &WorldState::get_pending_gift() const
+{
+	return pending_gift;
+}
+
+void WorldState::set_pending_gift(const PendingGift &gift)
+{
+	pending_gift = gift;
+}
+
+void WorldState::clear_pending_gift()
+{
+	pending_gift.reset();
 }
 
 ChatState &WorldState::chat()

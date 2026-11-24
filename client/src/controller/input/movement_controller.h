@@ -17,11 +17,11 @@ class MovementController {
 
 	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 
-	std::vector<Direction> held;
-	Direction last_pressed = DOWN;
+	std::vector<common::Direction> held;
+	common::Direction last_pressed = common::Direction::DOWN;
 
 	bool sent_moving = false;
-	Direction sent_direction = DOWN;
+	common::Direction sent_direction = common::Direction::DOWN;
 
 	bool handle_keydown(const SDL_Event &event);
 	bool handle_keyup(const SDL_Event &event);

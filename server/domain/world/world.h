@@ -4,9 +4,11 @@
 
 #ifndef STARDEW_VALLEY_WORLD_H
 #define STARDEW_VALLEY_WORLD_H
-#include "map.h"
+#include "map/map.h"
 #include "map_position.h"
 #include "server/domain/player/player.h"
+#include "server/domain/world/movement/world_movement_service.h"
+#include "server/domain/world/world_spawn_service.h"
 
 #include <chrono>
 #include <cstddef>
@@ -71,6 +73,11 @@ class World {
 	 * @return Cantidad de cabañas o cero si el mundo no tiene granja.
 	 */
 	[[nodiscard]] int max_players() const noexcept;
+
+	/**
+	 * @brief Genera un identificador de objeto colocable único en el mundo.
+	 */
+	[[nodiscard]] core::PlaceableId next_placeable_id() noexcept;
 
 	/**
 	 * @brief Obtiene punteros a todos los mapas registrados en el mundo.
@@ -196,77 +203,15 @@ class World {
 	World &operator=(const World &) = delete;
 
     private:
-	// Identifica una cabaña por el mapa donde está y su posición ordinal
-	// entre las cabañas de ese mapa.
-	struct CabinId {
-		core::MapId map_id;
-		std::size_t ordinal;
-
-		friend bool operator==(const CabinId &,
-				       const CabinId &) = default;
-	};
-
-	// Representa una cabaña del mundo y vincula su ubicación con el mapa
-	// interior que le corresponde, si está disponible.
-	struct Cabin {
-		CabinId id;
-		MapPosition location;
-		std::optional<core::MapId> interior_map_id;
-	};
-
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
 		connected_players_;
 	std::unordered_map<core::PlayerId, std::unique_ptr<player::Player> >
 		disconnected_players_;
 	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
 	std::vector<core::MapId> map_order_;
-	std::vector<Cabin> cabins_;
-	std::unordered_map<core::PlayerId, CabinId> cabin_by_player_;
-	std::vector<core::MapId>
-		home_map_ids_; // Para asociar cada cabaña con su interior
-	std::unordered_map<core::PlayerId, double> move_accumulators_;
-	double seconds_per_tile_{ 1.0 };
-
-	/**
-	 * @brief Asigna una cama libre en el interior asociado a la cabaña.
-	 *
-	 * Si el jugador no tiene cabaña asignada, busca una cama en cualquier mapa.
-	 */
-	void assign_available_bed(core::PlayerId id) noexcept;
-
-	/**
-	 * @brief Asigna al jugador la primera cabaña libre disponible.
-	 */
-	void assign_available_cabin(core::PlayerId id) noexcept;
-
-	/**
-	 * @brief Actualiza las cabañas y sus interiores según los mapas cargados.
-	 */
-	void refresh_cabins();
-
-	/**
-	 * @brief Comprueba si el jugador puede estar en una posición exacta.
-	 *
-	 * @param map_id Mapa en el que está.
-	 * @param units Posición en unidades del mundo.
-	 * @return `true` si todos los tiles que toca el jugador son transitables.
-	 */
-	[[nodiscard]] bool
-	is_area_walkable(core::MapId map_id,
-			 const math::Coordinate &units) const noexcept;
-
-	/**
-	 * @brief Busca una posición de aparición para un jugador.
-	 *
-	 * Primero busca una posición asociada a su cama, luego una posición
-	 * en el interior de su cabaña, después en cualquier interior y,
-	 * por último, en cualquier mapa.
-	 *
-	 * @param id Identificador del jugador.
-	 * @return La posición encontrada o std::nullopt si ningún mapa ofrece una.
-	 */
-	[[nodiscard]] std::optional<MapPosition>
-	find_spawn_for(core::PlayerId id) const noexcept;
+	WorldSpawnService spawn_service_;
+	WorldMovementService movement_service_;
+	core::PlaceableId next_placeable_id_{ 1 };
 };
 } // namespace domain::world
 

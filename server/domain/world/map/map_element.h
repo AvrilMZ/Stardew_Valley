@@ -4,7 +4,7 @@
 
 #ifndef STARDEW_VALLEY_MAP_ELEMENT_H
 #define STARDEW_VALLEY_MAP_ELEMENT_H
-#include "map_position.h"
+#include "../map_position.h"
 #include "tile.h"
 
 #include <algorithm>
@@ -21,9 +21,9 @@ enum class MapElementType : std::uint8_t {
 	Cabin,
 	Bed,
 	Npc,
-	Market,
 	CommunityCenter,
 	Portal,
+	DungeonChest,
 };
 
 /**
@@ -65,12 +65,12 @@ struct MapElement {
 			return "Bed";
 		case MapElementType::Npc:
 			return "Npc";
-		case MapElementType::Market:
-			return "Market";
 		case MapElementType::CommunityCenter:
 			return "CommunityCenter";
 		case MapElementType::Portal:
 			return "Portal";
+		case MapElementType::DungeonChest:
+			return "DungeonChest";
 		}
 		return "Generic";
 	}

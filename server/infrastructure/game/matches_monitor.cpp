@@ -5,18 +5,25 @@
 
 #include "matches_monitor.h"
 #include "common/match_mode.h"
+#include "server/infrastructure/config/world_list_loader.h"
 
 namespace infrastructure::game
 {
 
-MatchesMonitor::MatchesMonitor(const domain::config::GameConfig &config,
-			       const domain::config::GameData &game_data,
-			       const application::item::ItemRegistry &items,
-			       const application::farming::CropRegistry &crops)
+MatchesMonitor::MatchesMonitor(
+	const domain::config::GameConfig &config,
+	const domain::config::GameData &game_data,
+	const application::item::ItemRegistry &items,
+	const application::farming::CropRegistry &crops,
+	const application::animal::AnimalRegistry &animals)
 	: config(config)
 	, game_data(game_data)
 	, items(items)
 	, crops(crops)
+	, animals(animals)
+	, worlds(config::WorldListLoader{}.load(config.game.maps_dir,
+						config.game.max_players))
+
 {
 }
 
@@ -27,16 +34,18 @@ core::MatchId MatchesMonitor::generate_id()
 	return core::MatchId{ std::to_string(id) };
 }
 
-Match &MatchesMonitor::create_match(const std::string &match_name)
+Match &MatchesMonitor::create_match(const std::string &match_name,
+				    const config::WorldEntry &world)
 {
 	core::MatchId id = generate_id();
 	while (matches.contains(id)) {
 		id = generate_id();
 	}
-	// TODO (cuando se use data de mapas): min(config.game.max_players, #cabanias)
+
 	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
-			config.game.max_players };
-	matches.try_emplace(id, info, config, game_data, items, crops);
+			WorldInfo{ world.name, world.max_players } };
+	matches.try_emplace(id, info, world, config, game_data, items, crops,
+			    animals);
 	return matches.at(id);
 }
 
@@ -49,17 +58,30 @@ Match &MatchesMonitor::find_match(core::MatchId match_id)
 	return it->second;
 }
 
-MatchHandle
-MatchesMonitor::create_and_join(const std::string &match_name,
-				const std::string &username,
-				const Customization::Character &character,
-				const PlayerHandle &player_handle)
+const config::WorldEntry &
+MatchesMonitor::find_world(const std::string &world_name)
 {
+	for (const config::WorldEntry &world : worlds) {
+		// cppcheck-suppress useStlAlgorithm
+		if (world.name == world_name) {
+			return world;
+		}
+	}
+	throw WorldNotFound();
+}
+
+MatchHandle MatchesMonitor::create_and_join(
+	const std::string &match_name, const std::string &world_name,
+	const std::string &username, const Customization::Character &character,
+	const PlayerHandle &player_handle)
+{
+	// Garantizamos la existencia del mundo antes de tomar el lock
+	const config::WorldEntry &world_entry = find_world(world_name);
 	Match *match = nullptr;
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
-		match = &create_match(match_name);
+		match = &create_match(match_name, world_entry);
 		player_id = match->add_member(username, character);
 	}
 	match->start();
@@ -85,7 +107,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 		} else {
 			// La partida ya está llena
 			if (match->members_count() >=
-			    match->get_info().max_players) {
+			    match->get_info().world.max_players) {
 				throw MatchFull();
 			}
 			// Ya hay otro jugador en la partida con mismo nombre
@@ -102,7 +124,8 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 			    &match->get_clients_monitor() };
 }
 
-std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
+std::vector<MemberMatch>
+MatchesMonitor::list_matches(const std::string &username)
 {
 	std::lock_guard<std::mutex> lck(mtx);
 	std::vector<MemberMatch> matches_info;
@@ -115,6 +138,17 @@ std::vector<MemberMatch> MatchesMonitor::list(const std::string &username)
 				     match.second.member_character(username) });
 	}
 	return matches_info;
+}
+
+std::vector<WorldInfo> MatchesMonitor::list_worlds() const
+{
+	std::vector<WorldInfo> worlds_info;
+	for (const auto &world : worlds) {
+		// cppcheck-suppress useStlAlgorithm
+		worlds_info.push_back(
+			WorldInfo{ world.name, world.max_players });
+	}
+	return worlds_info;
 }
 
 MatchHandle MatchesMonitor::resume(core::MatchId match_id,

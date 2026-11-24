@@ -4,19 +4,16 @@
 
 #include "vampire_behavior.h"
 
-#include <algorithm>
-#include <cmath>
 #include <utility>
 
 namespace application::enemy
 {
 VampireBehavior::VampireBehavior(
-	const domain::enemy::EnemyKind kind,
-	domain::config::GameConfig::EnemyStats stats,
-	const domain::enemy::EnemyKind partner_kind,
+	const EnemyKind kind, domain::config::GameConfig::EnemyStats stats,
+	const EnemyKind partner_kind,
 	const domain::config::GameConfig::Frenzy &frenzy, const bool leader,
-	VampireSpawnConfig spawn)
-	: StatsEnemyBehavior(std::move(stats))
+	const VampireSpawnConfig spawn, std::string config_id)
+	: StatsEnemyBehavior(std::move(stats), std::move(config_id))
 	, kind_(kind)
 	, partner_kind_(partner_kind)
 	, frenzy_(frenzy)
@@ -25,7 +22,7 @@ VampireBehavior::VampireBehavior(
 {
 }
 
-domain::enemy::EnemyKind VampireBehavior::kind() const noexcept
+EnemyKind VampireBehavior::kind() const noexcept
 {
 	return kind_;
 }
@@ -57,8 +54,7 @@ std::int32_t VampireBehavior::spawn_weight() const noexcept
 	return spawn_.spawn_weight;
 }
 
-std::vector<domain::enemy::EnemyKind>
-VampireBehavior::group_members(std::mt19937 &rng) const
+std::vector<EnemyKind> VampireBehavior::group_members(std::mt19937 &rng) const
 {
 	(void)rng;
 	return { kind_, partner_kind_ };
@@ -70,8 +66,8 @@ void VampireBehavior::link_group(std::vector<domain::enemy::Enemy> &group) const
 		return;
 	}
 
-	group[0].partner_id = group[1].id;
-	group[1].partner_id = group[0].id;
+	group[0].set_partner_id(group[1].get_id());
+	group[1].set_partner_id(group[0].get_id());
 }
 
 domain::enemy::DeathResolution
@@ -86,14 +82,11 @@ VampireBehavior::death_effect(std::mt19937 &rng) const
 
 void VampireBehavior::apply_frenzy(domain::enemy::Enemy &enemy) const noexcept
 {
-	if (enemy.kind == domain::enemy::EnemyKind::VampireFemale) {
-		enemy.speed_multiplier *= frenzy_.female_speed_multiplier;
+	if (enemy.get_kind() == EnemyKind::VampireFemale) {
+		enemy.apply_frenzy(frenzy_.female_speed_multiplier, 1.0);
 		return;
 	}
 
-	enemy.damage = std::max<std::int32_t>(
-		1, static_cast<std::int32_t>(
-			   std::lround(static_cast<double>(enemy.damage) *
-				       frenzy_.male_damage_multiplier)));
+	enemy.apply_frenzy(1.0, frenzy_.male_damage_multiplier);
 }
 } // namespace application::enemy

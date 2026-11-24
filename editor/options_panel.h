@@ -53,7 +53,8 @@ class OptionsPanel : public QWidget {
 	void clear();
 
     signals:
-	void tileSelected(const Tile &tile, EntityType type);
+	void tileSelected(const Tile &tile, EntityType type,
+			  PortalType portalType);
 	void npcSelected(const Tile &tile, NPCName name);
 	void categorySelected(const QString &category);
 	void backToCategories();

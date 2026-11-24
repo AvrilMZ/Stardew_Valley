@@ -10,13 +10,14 @@
 #include <vector>
 
 #include "server/application/enemy/i_combat_event_listener.h"
+#include "server/application/enemy/nearest_player_service.h"
 #include "server/application/enemy/enemy_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy
@@ -55,28 +56,28 @@ class CombatService final {
 	CombatService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world, EnemyService &enemies,
-		      const domain::config::GameConfig *config = nullptr);
+		      const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ataca con la espada al enemigo situado en la coordenada.
 	 *
-	 * Requiere que el jugador tenga una espada seleccionada y que el
-	 * objetivo esté dentro del radio de ataque configurado.
-	 *
 	 * @param player_id Identificador del jugador que ataca.
-	 * @param target Coordenada del tile cliqueado.
-	 * @return Resultado con `handled`, `hit`, `target_died`, daño y oro.
+	 * @param target Coordenada de la casilla cliqueada.
+	 * @return Resultado indicando si se procesó el ataque, impacto, muerte,
+	 * daño y oro obtenido.
 	 */
 	[[nodiscard]] CombatResult
 	player_attack(core::PlayerId player_id, const math::Coordinate &target);
 
 	/**
 	 * @brief Registra un observador de muertes de enemigos.
+	 *
+	 * @param listener Observador que recibirá los eventos de muerte.
 	 */
-	void add_listener(ICombatEventListener *listener) noexcept;
+	void add_listener(ICombatEventListener &listener);
 
 	/**
-	 * @brief Actualiza los enfriamientos y hace atacar a los enemigos.
+	 * @brief Actualiza los enfriamientos y ejecuta ataques enemigos.
 	 *
 	 * @param dt Tiempo transcurrido desde la actualización anterior.
 	 * @return Ataques realizados durante esta actualización.
@@ -92,7 +93,9 @@ class CombatService final {
 	/**
 	 * @brief Aplica daño directo a cualquier entidad dañable.
 	 *
-	 * @return Daño efectivamente aplicado
+	 * @param target Entidad dañable.
+	 * @param amount Cantidad solicitada; valores no positivos no hacen daño.
+	 * @return Daño efectivamente aplicado.
 	 */
 	std::int32_t apply_damage(domain::capabilities::IDamageable &target,
 				  std::int32_t amount);
@@ -107,6 +110,7 @@ class CombatService final {
 	};
 
 	player::PlayerManager &players_;
+	NearestPlayerService nearest_player_service_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	EnemyService &enemies_;
@@ -114,11 +118,12 @@ class CombatService final {
 	domain::config::GameConfig::EnemyAI ai_;
 	std::int32_t weapon_damage_{ 10 };
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	std::unordered_map<core::EnemyId, double> attack_cooldowns_;
 	std::vector<ICombatEventListener *> listeners_;
 
 	/**
-	 * @brief Notifica a los listeners la muerte de un enemigo.
+	 * @brief Notifica a los observadores la muerte de un enemigo.
 	 *
 	 * @param event Datos del enemigo derrotado y del jugador que lo mató.
 	 */
@@ -140,15 +145,11 @@ class CombatService final {
 	 * @param item Objeto que se desea comprobar.
 	 * @return true si el objeto es una espada, false en caso contrario.
 	 */
-	[[nodiscard]] static bool
-	is_sword(const domain::item::Item *item) noexcept;
+	[[nodiscard]] bool
+	is_sword(const domain::item::Item *item) const noexcept;
 
 	/**
-	 * @brief Resuelve mapa, bounds, radio y enemigo objetivo del ataque.
-	 *
-	 * Valida que el mapa del jugador exista, que el clic esté dentro de
-	 * sus límites y del radio de ataque, y busca el enemigo vivo más
-	 * cercano al clic dentro del radio.
+	 * @brief Resuelve el mapa y el objetivo válido del ataque.
 	 *
 	 * @param player Jugador que ataca.
 	 * @param target Coordenada cliqueada.
@@ -170,7 +171,7 @@ class CombatService final {
 			  const AttackTarget &target, CombatResult &result);
 
 	/**
-	 * @brief Busca un enemigo que pueda ser atacado en una posición determinada.
+	 * @brief Busca un enemigo válido para atacar cerca del clic.
 	 *
 	 * @param player Jugador que realiza el ataque.
 	 * @param target Coordenada hacia la que se dirige el ataque.
@@ -179,15 +180,6 @@ class CombatService final {
 	[[nodiscard]] const domain::enemy::Enemy *
 	find_attack_target(const domain::player::Player &player,
 			   const math::Coordinate &target) const;
-
-	/**
-	 * @brief Busca al jugador más cercano a un enemigo.
-	 *
-	 * @param enemy Enemigo desde cuya posición se calcula la distancia.
-	 * @return Puntero al jugador más cercano o nullptr si no hay jugadores disponibles.
-	 */
-	[[nodiscard]] domain::player::Player *
-	nearest_player(const domain::enemy::Enemy &enemy) const;
 };
 } // namespace application::enemy
 

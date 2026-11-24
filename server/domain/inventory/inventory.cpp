@@ -43,10 +43,9 @@ InventorySlot &Inventory::at(const std::size_t slot)
 
 bool Inventory::is_full() const noexcept
 {
-	return std::all_of(slots_.begin(), slots_.end(),
-			   [](const InventorySlot &slot) {
-				   return !slot.empty();
-			   });
+	return std::ranges::all_of(slots_, [](const InventorySlot &slot) {
+		return !slot.empty();
+	});
 }
 
 std::uint16_t Inventory::count(const core::ItemId &id) const noexcept
@@ -69,7 +68,7 @@ bool Inventory::has_changed() const noexcept
 	return changed_;
 }
 
-void Inventory::set_changed(bool inventory_changed) noexcept
+void Inventory::set_changed(const bool inventory_changed) noexcept
 {
 	changed_ = inventory_changed;
 }
@@ -85,10 +84,12 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		std::min(max_stack, item::MAX_STACK_SIZE);
 	std::uint32_t remaining = stack.quantity;
 
+	// Primero completa las pilas existentes del mismo objeto y calidad.
 	for (InventorySlot &slot : slots_) {
 		if (remaining == 0) {
 			break;
 		}
+
 		if (slot.empty() || slot.id != stack.id ||
 		    slot.quality != stack.quality) {
 			continue;
@@ -100,6 +101,7 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 			continue;
 		}
 
+		// Transfiere la cantidad que permita la capacidad restante de la pila.
 		const std::uint32_t free_space =
 			static_cast<std::uint32_t>(slot_limit) - slot.quantity;
 		const std::uint16_t amount = static_cast<std::uint16_t>(
@@ -109,10 +111,12 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		remaining -= amount;
 	}
 
+	// Distribuye el excedente en los espacios vacíos del inventario.
 	for (InventorySlot &slot : slots_) {
 		if (remaining == 0) {
 			break;
 		}
+
 		if (!slot.empty()) {
 			continue;
 		}
@@ -127,10 +131,12 @@ std::uint16_t Inventory::add(const item::ItemStack stack,
 		remaining -= amount;
 	}
 
+	// Notifica cambios únicamente si se logró agregar algún objeto.
 	if (remaining != stack.quantity) {
 		set_changed(true);
 	}
 
+	// Devuelve la cantidad que no pudo almacenarse.
 	return static_cast<std::uint16_t>(remaining);
 }
 
@@ -147,10 +153,12 @@ Inventory::free_space_for(const item::ItemStack &stack,
 	std::uint32_t free_space = 0;
 
 	for (const InventorySlot &slot : slots_) {
+		// Los espacios vacíos pueden almacenar una pila nueva.
 		if (slot.empty()) {
 			free_space += stack_limit;
 		} else if (slot.id == stack.id &&
 			   slot.quality == stack.quality) {
+			// Los espacios compatibles descuentan la capacidad restante.
 			const std::uint16_t slot_limit =
 				std::min(slot.max_stack, item::MAX_STACK_SIZE);
 			if (slot.quantity < slot_limit) {
@@ -160,11 +168,13 @@ Inventory::free_space_for(const item::ItemStack &stack,
 			}
 		}
 
+		// No sigo recorriendo si ya hay espacio suficiente.
 		if (free_space >= stack.quantity) {
 			return stack.quantity;
 		}
 	}
 
+	// Devuelve el espacio disponible, limitado a la cantidad solicitada.
 	return static_cast<std::uint16_t>(std::min(
 		free_space, static_cast<std::uint32_t>(stack.quantity)));
 }
@@ -181,8 +191,7 @@ std::uint16_t Inventory::remove(const std::size_t slot,
 		return 0;
 	}
 
-	const std::uint16_t removed =
-		static_cast<std::uint16_t>(std::min(quantity, target.quantity));
+	const std::uint16_t removed = std::min(quantity, target.quantity);
 	target.quantity = static_cast<std::uint16_t>(target.quantity - removed);
 	if (target.empty()) {
 		target.id = core::ItemId{};
@@ -202,7 +211,7 @@ bool Inventory::move(const std::size_t from, const std::size_t to)
 		return true;
 	}
 
-	bool slot_moved = move_slot(slots_[from], slots_[to]);
+	const bool slot_moved = move_slot(slots_[from], slots_[to]);
 	if (slot_moved) {
 		set_changed(true);
 	}
@@ -220,7 +229,7 @@ bool Inventory::move_to(Inventory &destination, const std::size_t from,
 		return false;
 	}
 
-	bool slot_moved = move_slot(slots_[from], destination.slots_[to]);
+	const bool slot_moved = move_slot(slots_[from], destination.slots_[to]);
 	if (slot_moved) {
 		set_changed(true);
 		destination.set_changed(true);
@@ -229,7 +238,7 @@ bool Inventory::move_to(Inventory &destination, const std::size_t from,
 }
 
 std::optional<std::size_t> Inventory::find_slot(const core::ItemId &id,
-						Quality quality) const
+						const Quality quality) const
 {
 	for (std::size_t i = 0; i < slots_.size(); i++) {
 		const InventorySlot &slot = slots_[i];
@@ -243,7 +252,7 @@ std::optional<std::size_t> Inventory::find_slot(const core::ItemId &id,
 void Inventory::clear() noexcept
 {
 	set_changed(true);
-	std::fill(slots_.begin(), slots_.end(), InventorySlot{});
+	std::ranges::fill(slots_, InventorySlot{});
 }
 
 bool Inventory::valid_slot(const std::size_t slot) const noexcept
@@ -257,12 +266,14 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 		return false;
 	}
 
+	// Si el destino está vacío, transfiere el contenido completo.
 	if (destination.empty()) {
 		destination = source;
 		source = InventorySlot{};
 		return true;
 	}
 
+	// Si ambos espacios contienen el mismo objeto y calidad, intenta apilar.
 	if (source.id == destination.id &&
 	    source.quality == destination.quality) {
 		const std::uint16_t destination_limit =
@@ -271,22 +282,28 @@ bool Inventory::move_slot(InventorySlot &source, InventorySlot &destination)
 			return false;
 		}
 
+		// Calcula cuánto espacio queda disponible en el destino.
 		const std::uint32_t free_space =
 			static_cast<std::uint32_t>(destination_limit) -
 			destination.quantity;
+
 		const std::uint16_t amount = static_cast<std::uint16_t>(
 			std::min(free_space,
 				 static_cast<std::uint32_t>(source.quantity)));
+
 		destination.quantity = static_cast<std::uint16_t>(
 			destination.quantity + amount);
 		source.quantity =
 			static_cast<std::uint16_t>(source.quantity - amount);
+
+		// Restablece el espacio de origen si se transfirió su contenido.
 		if (source.empty()) {
 			source = InventorySlot{};
 		}
 		return true;
 	}
 
+	// Si los objetos son diferentes, intercambia sus contenidos.
 	std::swap(source, destination);
 	return true;
 }

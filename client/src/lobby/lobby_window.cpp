@@ -1,5 +1,6 @@
 #include "lobby_window.h"
 
+#include <QComboBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -40,6 +41,7 @@ QString login_error_text(const LoginStatus status)
 }
 
 const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
+	{ JoinMatchStatus::WORLD_NOT_FOUND, "No existe ese mundo." },
 	{ JoinMatchStatus::MATCH_NOT_FOUND,
 	  "No existe una partida con ese código." },
 	{ JoinMatchStatus::MATCH_FULL, "La partida está llena." },
@@ -165,6 +167,7 @@ void LobbyWindow::cancelPendingAction()
 	pendingAction = PendingAction::NONE;
 	pendingMatchCode.clear();
 	pendingMatchName.clear();
+	pendingWorldName.clear();
 }
 
 void LobbyWindow::finishCustomization(
@@ -184,6 +187,7 @@ void LobbyWindow::finishCustomization(
 	JoinMatchStatus status;
 	if (pendingAction == PendingAction::CREATE) {
 		status = handler.create(pendingMatchName.toStdString(),
+					pendingWorldName.toStdString(),
 					character);
 	} else if (pendingAction == PendingAction::JOIN) {
 		status =
@@ -213,11 +217,30 @@ void LobbyWindow::createGame()
 	QLineEdit *nameInput = new QLineEdit();
 	nameInput->setPlaceholderText("Nombre de la partida:");
 
+	QLabel *worldLabel = new QLabel("Elegí el mundo:");
+	QComboBox *worldInput = new QComboBox();
+	try {
+		for (const auto &world : handler.list_worlds()) {
+			const QString name = QString::fromStdString(world.name);
+			worldInput->addItem(
+				name + " — hasta " +
+					QString::number(world.max_players) +
+					" jugadores",
+				name);
+		}
+	} catch (const std::exception &) {
+		QMessageBox::warning(this, "Error",
+				     "No se pudieron cargar los mundos.");
+		return;
+	}
+
 	QDialogButtonBox *buttons = new QDialogButtonBox(
 		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 	QVBoxLayout *layout = new QVBoxLayout(&dialog);
 	layout->addWidget(label);
 	layout->addWidget(nameInput);
+	layout->addWidget(worldLabel);
+	layout->addWidget(worldInput);
 	layout->addWidget(buttons);
 
 	connect(buttons, &QDialogButtonBox::accepted, &dialog,
@@ -236,6 +259,7 @@ void LobbyWindow::createGame()
 			"Se debe ingresar un nombre para la partida.");
 		return;
 	}
+	pendingWorldName = worldInput->currentData().toString();
 	pendingAction = PendingAction::CREATE;
 	openCustomize();
 }
@@ -313,7 +337,7 @@ void LobbyWindow::openGames()
 			&LobbyWindow::resumeGame);
 	}
 	try {
-		availableMatches = handler.list();
+		availableMatches = handler.list_matches();
 		games->setMatches(availableMatches);
 	} catch (const std::exception &) {
 		QMessageBox::warning(this, "Error",

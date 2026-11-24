@@ -28,16 +28,16 @@ class ClothesCatalog {
     public:
 	explicit ClothesCatalog(SpriteFactory &factory);
 
-	Sprite hair(Customization::Hair hair, Direction dir) const;
-	Sprite shirt(Customization::Shirt shirt, Direction dir) const;
+	Sprite hair(Customization::Hair hair, common::Direction dir) const;
+	Sprite shirt(Customization::Shirt shirt, common::Direction dir) const;
 	Sprite pants(Customization::Pants pants, SheetCell cell) const;
 
 	bool has_hat(Customization::Hat hat) const;
-	Sprite hat(Customization::Hat hat, Direction dir) const;
+	Sprite hat(Customization::Hat hat, common::Direction dir) const;
 	bool has_accessory(Customization::Accessory accessory,
-			   Direction dir) const;
+			   common::Direction dir) const;
 	Sprite accessory(Customization::Accessory accessory,
-			 Direction dir) const;
+			 common::Direction dir) const;
 
 	// Hair accesories (beards) are drawn with the hair color.
 	bool takes_hair_color(Customization::Accessory accessory) const;

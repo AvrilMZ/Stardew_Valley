@@ -13,17 +13,25 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
+#include "common/protocol/server/message/dto/animal_state_dto.h"
+#include "common/protocol/server/message/dto/dungeon_chest_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
+#include "common/protocol/server/message/dto/trap_state_dto.h"
 #include "server/core/types.h"
+#include "server/domain/config/game_data.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
 #include "server/application/client_request.h"
+#include "server/application/animal/animal_registry.h"
+#include "server/application/animal/animal_service.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
+#include "server/application/decoration/decoration_service.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
+#include "server/application/dungeon/trap_service.h"
 #include "server/application/farming/farm_service.h"
 #include "server/application/enemy/combat_service.h"
 #include "server/application/enemy/enemy_service.h"
@@ -35,6 +43,7 @@
 #include "server/application/time/time_service.h"
 #include "server/application/time/time_events.h"
 #include "server/infrastructure/game/command_handler.h"
+#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
 namespace infrastructure::game
@@ -44,7 +53,11 @@ class GameLoop : public Thread {
 	using Player = domain::player::Player;
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using TrapState = Protocol::Server::Message::DTO::TrapState;
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
+	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
+	using DungeonChestState =
+		Protocol::Server::Message::DTO::DungeonChestState;
 
 	core::MatchId match_id_;
 	net::ClientsMonitor &monitor;
@@ -54,21 +67,28 @@ class GameLoop : public Thread {
 	domain::world::World &world_;
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
+	application::decoration::DecorationService decoration_service_;
 	application::farming::FarmService farm_service_;
+	application::animal::AnimalService animal_service_;
 	application::mining::MiningService mining_service_;
 	application::community::CommunityCenterService community_center_service_;
 	application::enemy::EnemyService enemy_service_;
 	application::enemy::CombatService combat_service_;
 	application::dungeon::DungeonChestService dungeon_chest_service_;
 	application::dungeon::DungeonService dungeon_service_;
+	application::dungeon::TrapService trap_service_;
 	application::market::MarketService market_service_;
 	application::time::TimeEvents time_events_;
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
+	InteractionHandlers interaction_handlers_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
 	std::unordered_map<core::PlayerId, core::MapId> sent_maps_;
+	// Última versión del layout enviada a cada jugador.
+	// Cambia cuando se colocan o eliminan decoraciones.
+	std::unordered_map<core::PlayerId, std::uint64_t> sent_map_revisions_;
 
 	/**
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
@@ -100,12 +120,29 @@ class GameLoop : public Thread {
 	mineral_tiles_of(const domain::world::Map &map) const;
 
 	/**
+	 * @brief Obtiene las trampas del mapa y construye, por cada una de ellas,
+	 * un DTO TrapState.
+	 * 
+	 * @return Vector de DTOs TrapState para enviar por snapshot.
+	 */
+	std::vector<TrapState> traps_of(const domain::world::Map &map) const;
+
+	/**
 	 * @brief Obtiene los enemigos del mapa y construye, por cada uno de ellos,
 	 * un DTO EnemyState.
 	 * 
 	 * @return Vector de DTOs EnemyState para enviar por snapshot.
 	 */
 	std::vector<EnemyState> enemies_of(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Obtiene los animales del mapa y construye, por cada uno de ellos,
+	 * un DTO AnimalState.
+	 * 
+	 * @return Vector de DTOs AnimalState para enviar por snapshot.
+	 */
+	std::vector<AnimalState>
+	animals_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el
@@ -171,18 +208,34 @@ class GameLoop : public Thread {
 	 */
 	void send_changed_stats();
 
+	/**
+	 * @brief Envía al jugador los cofres del mapa en el que se encuentra.
+	 *
+	 * Se llama al entrar a un mapa (junto con el MapLayout) para que el
+	 * jugador conozca el estado actual de los cofres, aunque hayan cambiado
+	 * antes de que entrara. En mapas sin cofres la lista va vacía.
+	 */
+	void send_dungeon_chests(const Player &player) const;
+
+	/**
+	 * @brief Envía los cofres a los jugadores de cada mapa cuyos cofres
+	 * cambiaron (se abrió uno o empezó un día nuevo).
+	 */
+	void send_changed_dungeon_chests();
+
     public:
 	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,
 		 domain::world::World &world,
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
+		 const application::animal::AnimalRegistry &animals,
 		 const std::vector<domain::community::CommunitySet>
 			 &community_sets,
 		 const std::vector<domain::market::Vendor> &vendors,
 		 double game_minutes_per_real_second, uint32_t tick_rate,
-		 int action_energy_cost = 0,
-		 const domain::config::GameConfig *config = nullptr);
+		 int action_energy_cost,
+		 const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ejecuta el bucle del servidor y actualiza mundo y tiempo de juego

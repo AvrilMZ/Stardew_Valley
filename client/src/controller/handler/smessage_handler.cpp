@@ -1,11 +1,13 @@
 #include "smessage_handler.h"
 
+#include <iostream>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
 
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
@@ -13,15 +15,20 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_dungeon_chests.h"
 
+using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
+using Protocol::Server::Message::GiftOffer;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
-using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::DungeonChests;
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
 				 WorldState &world_state)
@@ -44,6 +51,16 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_multiplayer_code(m); } },
 		{ Opcode::CHAT,
 		  [this](const ServerMsg &m) { handle_chat_update(m); } },
+		{ Opcode::COMMUNITY_STATUS,
+		  [this](const ServerMsg &m) { handle_community_status(m); } },
+		{ Opcode::DUNGEON_CHESTS,
+		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
+		{ Opcode::GIFT_OFFER,
+		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
+		{ Opcode::GIFT_CANCELLED,
+		  [this](const ServerMsg &) { handle_gift_cancelled(); } },
+		{ Opcode::GAME_COMPLETED,
+		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
 {
 }
@@ -78,6 +95,12 @@ void SmessageHandler::handle_map_layout(const ServerMsg &msg)
 				 map.get_elements());
 }
 
+void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
+{
+	const auto &chests = static_cast<const DungeonChests &>(msg);
+	world_state.map().update_dungeon_chests(chests.get_chests());
+}
+
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 {
 	const auto &snapshot = static_cast<const WorldSnapshot &>(msg);
@@ -86,6 +109,8 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.map().update_mineral_tiles(snapshot.get_mineral_tiles());
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
 	world_state.map().update_enemies(snapshot.get_enemies());
+	world_state.map().update_animals(snapshot.get_animals());
+	world_state.map().update_traps(snapshot.get_traps());
 
 	std::vector<uint16_t> present;
 	for (const auto &p : snapshot.get_players()) {
@@ -121,6 +146,31 @@ void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 {
 	const auto &code_msg = static_cast<const MultiplayerCode &>(msg);
 	world_state.set_multiplayer_code(code_msg.get_code());
+}
+
+void SmessageHandler::handle_community_status(const ServerMsg &msg)
+{
+	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
+	world_state.update_community_sets(community_msg.get_sets());
+}
+
+void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
+{
+	const auto &offer = static_cast<const GiftOffer &>(msg);
+	world_state.set_pending_gift(PendingGift{ offer.get_offer_id(),
+						  offer.get_sender(),
+						  offer.get_offered_item() });
+}
+
+void SmessageHandler::handle_gift_cancelled()
+{
+	world_state.clear_pending_gift();
+}
+
+void SmessageHandler::handle_game_completed()
+{
+	world_state.set_game_completed();
+	std::cout << "You won the game!" << std::endl;
 }
 
 void SmessageHandler::handle()

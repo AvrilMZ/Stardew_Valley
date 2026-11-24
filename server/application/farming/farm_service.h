@@ -58,9 +58,8 @@ class FarmService final {
     public:
 	FarmService(player::PlayerManager &players,
 		    const item::ItemRegistry &items,
-		    domain::world::World &world,
-		    const CropRegistry *crops = nullptr,
-		    const domain::config::GameConfig *config = nullptr);
+		    domain::world::World &world, const CropRegistry *crops,
+		    const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Intenta labrar la casilla cliqueada por el jugador.
@@ -178,9 +177,10 @@ class FarmService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	const CropRegistry *crops_{ nullptr };
-	domain::config::PriceTable crop_prices_;
+	domain::config::GameConfig::PriceTable crop_prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	mutable std::mt19937 rng_;
 
 	/**
@@ -295,7 +295,7 @@ class FarmService final {
 	 */
 	[[nodiscard]] bool
 	plant_at(domain::player::Player &player, const FarmTile &tile,
-		 const domain::config::Crop &definition) const;
+		 const domain::farming::CropDefinition &definition) const;
 
 	/**
 	 * @brief Valida que la casilla cliqueada sea alcanzable por el jugador.

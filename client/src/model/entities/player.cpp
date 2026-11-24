@@ -3,12 +3,13 @@
 Player::Player(int start_x, int start_y)
 	: x(start_x)
 	, y(start_y)
-	, dir(DOWN)
+	, dir(common::Direction::DOWN)
 	, moving(false)
 {
 }
 
-void Player::update(int new_x, int new_y, Direction new_dir, bool walking)
+void Player::update(int new_x, int new_y, common::Direction new_dir,
+		    bool walking)
 {
 	x = new_x;
 	y = new_y;
@@ -32,7 +33,7 @@ int Player::get_y() const
 	return y;
 }
 
-Direction Player::get_direction() const
+common::Direction Player::get_direction() const
 {
 	return dir;
 }

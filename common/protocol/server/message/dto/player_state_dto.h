@@ -15,7 +15,7 @@ namespace Protocol::Server::Message::DTO
 struct PlayerState {
 	uint16_t id;
 	math::Coordinate coordinate;
-	Direction direction;
+	common::Direction direction;
 	bool is_moving;
 
 	void serialize(std::vector<uint8_t> &buffer) const
@@ -39,7 +39,7 @@ struct PlayerState {
 		uint8_t is_moving = Protocol::Helpers::recv_uint8(skt);
 		state.id = id;
 		state.coordinate = math::Coordinate(x, y);
-		state.direction = static_cast<Direction>(direction);
+		state.direction = static_cast<common::Direction>(direction);
 		state.is_moving = static_cast<bool>(is_moving);
 		return state;
 	}

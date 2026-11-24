@@ -13,6 +13,7 @@
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
+#include "common/protocol/server/message/lobby/msg_list_worlds.h"
 #include "common/protocol/server/message/lobby/login_status.h"
 #include "common/protocol/server/message/lobby/msg_login_result.h"
 #include "server/core/types.h"
@@ -24,6 +25,7 @@ using Protocol::Client::Message::Lobby::ResumeMatch;
 using Protocol::Server::Message::Lobby::JoinMatchStatus;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
+using Protocol::Server::Message::Lobby::ListWorlds;
 using Protocol::Server::Message::Lobby::LoginStatus;
 using Protocol::Server::Message::Lobby::LoginResult;
 
@@ -45,7 +47,9 @@ LobbyHandler::LobbyHandler(
 		{ Opcode::JOIN_MATCH,
 		  [this](const ClientMsg &msg) { return handle_join(msg); } },
 		{ Opcode::LIST_MATCHES,
-		  [this](const ClientMsg &msg) { return handle_list(msg); } },
+		  [this](const ClientMsg &) { return handle_list_matches(); } },
+		{ Opcode::LIST_WORLDS,
+		  [this](const ClientMsg &) { return handle_list_worlds(); } },
 		{ Opcode::RESUME_MATCH,
 		  [this](const ClientMsg &msg) { return handle_resume(msg); } },
 	}
@@ -89,7 +93,8 @@ LobbyHandler::MatchHandle LobbyHandler::handle_create(const ClientMsg &msg)
 	if (create_msg == nullptr) {
 		return MatchHandle{};
 	}
-	return create(create_msg->get_name(), create_msg->get_character());
+	return create(create_msg->get_name(), create_msg->get_world_name(),
+		      create_msg->get_character());
 }
 
 LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
@@ -105,10 +110,18 @@ LobbyHandler::MatchHandle LobbyHandler::handle_join(const ClientMsg &msg)
 		    join_msg->get_character());
 }
 
-LobbyHandler::MatchHandle LobbyHandler::handle_list(const ClientMsg &)
+LobbyHandler::MatchHandle LobbyHandler::handle_list_matches()
 {
 	if (username_.has_value()) {
 		list_matches();
+	}
+	return MatchHandle{};
+}
+
+LobbyHandler::MatchHandle LobbyHandler::handle_list_worlds()
+{
+	if (username_.has_value()) {
+		list_worlds();
 	}
 	return MatchHandle{};
 }
@@ -145,13 +158,22 @@ void LobbyHandler::login(const std::string &username)
 
 LobbyHandler::MatchHandle
 LobbyHandler::create(const std::string &match_name,
+		     const std::string &world_name,
 		     const Customization::Character &character)
 {
-	MatchHandle handle = matches.create_and_join(
-		match_name, username_.value(), character, player);
-	player.sender_queue.push(
-		std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
-	return handle;
+	try {
+		MatchHandle handle = matches.create_and_join(match_name,
+							     world_name,
+							     username_.value(),
+							     character, player);
+		player.sender_queue.push(
+			std::make_shared<JoinMatchResult>(JoinMatchStatus::OK));
+		return handle;
+	} catch (const infrastructure::game::WorldNotFound &) {
+		player.sender_queue.push(std::make_shared<JoinMatchResult>(
+			JoinMatchStatus::WORLD_NOT_FOUND));
+	}
+	return MatchHandle{};
 }
 
 LobbyHandler::MatchHandle
@@ -183,13 +205,24 @@ LobbyHandler::join(core::MatchId match_id,
 void LobbyHandler::list_matches()
 {
 	std::vector<MatchSummary> matches_list;
-	for (const auto &match : matches.list(username_.value())) {
+	for (const auto &match : matches.list_matches(username_.value())) {
 		// cppcheck-suppress useStlAlgorithm
 		matches_list.push_back(
 			MatchSummary{ match.info.id.value(), match.info.name,
 				      match.info.mode, match.character });
 	}
 	player.sender_queue.push(std::make_shared<ListMatches>(matches_list));
+}
+
+void LobbyHandler::list_worlds()
+{
+	std::vector<WorldSummary> worlds_list;
+	for (const auto &world : matches.list_worlds()) {
+		// cppcheck-suppress useStlAlgorithm
+		worlds_list.push_back(
+			WorldSummary{ world.name, world.max_players });
+	}
+	player.sender_queue.push(std::make_shared<ListWorlds>(worlds_list));
 }
 
 LobbyHandler::MatchHandle LobbyHandler::resume(core::MatchId match_id)

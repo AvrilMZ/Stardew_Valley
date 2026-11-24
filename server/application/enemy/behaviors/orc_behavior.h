@@ -18,9 +18,15 @@ class OrcBehavior : public StatsEnemyBehavior {
     public:
 	using StatsEnemyBehavior::StatsEnemyBehavior;
 
-	[[nodiscard]] domain::enemy::EnemyKind kind() const noexcept override;
+	[[nodiscard]] EnemyKind kind() const noexcept override;
 
-	[[nodiscard]] std::vector<domain::enemy::EnemyKind>
+	/**
+	 * @brief Forma una manada de orcos según la configuración.
+	 *
+	 * @param rng Generador aleatorio del tamaño de la manada.
+	 * @return Tipos de enemigo de la manada.
+	 */
+	[[nodiscard]] std::vector<EnemyKind>
 	group_members(std::mt19937 &rng) const override;
 };
 } // namespace application::enemy

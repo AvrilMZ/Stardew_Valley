@@ -2,11 +2,9 @@
 #define __CLICK_CONTROLLER_H_
 
 #include <memory>
-#include <vector>
 
 #include <SDL2/SDL.h>
 
-#include "common/direction.h"
 #include "common/queue.h"
 #include "client/src/model/inventory.h"
 #include "client/src/model/players_state.h"
@@ -22,7 +20,7 @@ class ClickController {
 	const Inventory &inventory;
 	PlayersState &players;
 
-	void use_item();
+	void use_item(int screen_x, int screen_y);
 	void interact(int screen_x, int screen_y);
 
 	ClickController(const ClickController &) = delete;

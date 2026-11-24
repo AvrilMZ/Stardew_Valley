@@ -232,6 +232,7 @@ class GameLoop : public Thread {
 	GameLoop(const std::string &saves_dir, const core::MatchId &match_id,
 		 const std::string &match_name, const std::string &match_world,
 		 net::ClientsMonitor &monitor, domain::world::World &world,
+		 std::uint32_t initial_day,
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,

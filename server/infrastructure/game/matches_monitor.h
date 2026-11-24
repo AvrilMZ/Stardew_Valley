@@ -23,6 +23,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/network/server_protocol.h"
 #include "server/infrastructure/network/client_handler/player_handle.h"
+#include "server/infrastructure/persistence/match_storage.h"
 
 namespace infrastructure::game
 {
@@ -90,8 +91,20 @@ class MatchesMonitor {
 	// Mundos disponibles. Se cargan una vez en el constructor y no cambian:
 	// se pueden leer sin el mutex.
 	std::vector<config::WorldEntry> worlds;
+	persistence::MatchStorage storage;
 
 	core::MatchId generate_id();
+
+	/**
+	 * @brief Reconstruye una partida a partir de sus datos persistidos, la
+	 * agrega al diccionario de partidas e inicia su game loop.
+	 *
+	 * Se llama sólo desde el constructor, antes de aceptar conexiones, por
+	 * lo que no necesita tomar el mutex.
+	 *
+	 * @throws WorldNotFound si el mundo de la partida no existe.
+	 */
+	void load_match(const persistence::SavedMatch &saved);
 
 	/**
 	 * @brief Crea una nueva partida a partir del nombre y mundo ingresados

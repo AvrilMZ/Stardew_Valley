@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <toml++/toml.hpp>
+#include <vector>
 
 #include "server/core/types.h"
 
@@ -18,14 +19,39 @@ struct SaveError : public std::runtime_error {
 	}
 };
 
+struct SavedMatch {
+	core::MatchId id;
+	std::string name;
+	std::string world;
+	std::uint32_t day;
+};
+
 class MatchStorage {
     private:
 	const std::string saves_dir;
 
+	/**
+	 * @brief Agrega a 'root' la sección [match] con los datos generales de
+	 * la partida.
+	 */
 	void write_match(toml::table &root, const core::MatchId &match_id,
 			 const std::string &match_name,
 			 const std::string &world_name,
 			 std::uint32_t day) const;
+
+	/**
+	 * @brief Lee la sección [match] de 'root' y completa los datos generales
+	 * de la partida en 'saved'.
+	 */
+	void read_match(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee un archivo de guardado y construye la partida persistida
+	 * a partir de sus secciones.
+	 *
+	 * @throws toml::parse_error si el archivo no es un TOML válido.
+	 */
+	SavedMatch load_file(const std::string &path) const;
 
     public:
 	explicit MatchStorage(const std::string &saves_dir);
@@ -39,13 +65,23 @@ class MatchStorage {
      * 
      * Primero crea un archivo temporal en el que se vuelca todo el contenido.
      * Luego, si la escritura concluyó correctamente se renombra el archivo sin
-     * .tmp. Si falla, el archivo temporal queda en el directorio pero se en el
+     * .tmp. Si falla, el archivo temporal queda en el directorio pero en el
      * próximo guardado se vacía y reusa.
      * 
      * @throws SaveError si hubo un error al escribir el archivo.
      */
 	void save(const core::MatchId &match_id, const std::string &match_name,
 		  const std::string &world_name, std::uint32_t day);
+
+	/**
+	 * @brief Carga todas las partidas persistidas en 'saves_dir'.
+	 *
+	 * Si el directorio no existe, devuelve un vector vacío. Sólo se leen los
+	 * archivos .toml, por lo que se ignoran los temporales que hayan quedado
+	 * de un guardado fallido. Los archivos inválidos se ignoran con un aviso
+	 * por std::cerr.
+	 */
+	std::vector<SavedMatch> load_all() const;
 };
 
 } // namespace infrastructure::persistence

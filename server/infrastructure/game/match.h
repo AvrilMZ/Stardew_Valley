@@ -39,6 +39,7 @@ class Match {
 
     public:
 	Match(const MatchInfo &info, const config::WorldEntry &world_entry,
+	      std::uint32_t initial_day,
 	      const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items,

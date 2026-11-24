@@ -17,6 +17,7 @@ namespace infrastructure::game
 
 Match::Match(const MatchInfo &info,
 	     const infrastructure::config::WorldEntry &world_entry,
+	     std::uint32_t initial_day,
 	     const domain::config::GameConfig &config,
 	     const domain::config::GameData &game_data,
 	     const application::item::ItemRegistry &items,
@@ -36,8 +37,8 @@ Match::Match(const MatchInfo &info,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
 	, loop(config.game.saves_dir, info.id, info.name, info.world.name,
-	       clients_monitor, world, players, items, crops, animals,
-	       game_data.community_sets, game_data.vendors,
+	       clients_monitor, world, initial_day, players, items, crops,
+	       animals, game_data.community_sets, game_data.vendors,
 	       config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, &config)
 {

@@ -23,8 +23,16 @@ MatchesMonitor::MatchesMonitor(
 	, animals(animals)
 	, worlds(config::WorldListLoader{}.load(config.game.maps_dir,
 						config.game.max_players))
-
+	, storage(config.game.saves_dir)
 {
+	for (const persistence::SavedMatch &saved : storage.load_all()) {
+		try {
+			load_match(saved);
+		} catch (const WorldNotFound &) {
+			std::cerr << "Partida ignorada (mundo inexistente): "
+				  << saved.id.value() << std::endl;
+		}
+	}
 }
 
 core::MatchId MatchesMonitor::generate_id()
@@ -32,6 +40,17 @@ core::MatchId MatchesMonitor::generate_id()
 	uint32_t id = match_counter;
 	match_counter++;
 	return core::MatchId{ std::to_string(id) };
+}
+
+void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
+{
+	const config::WorldEntry &world = find_world(saved.world);
+
+	MatchInfo info{ saved.id, saved.name, MatchMode::SINGLE_PLAYER,
+			WorldInfo{ world.name, world.max_players } };
+	matches.try_emplace(saved.id, info, world, saved.day, config, game_data,
+			    items, crops, animals);
+	matches.at(saved.id).start();
 }
 
 Match &MatchesMonitor::create_match(const std::string &match_name,
@@ -44,7 +63,7 @@ Match &MatchesMonitor::create_match(const std::string &match_name,
 
 	MatchInfo info{ id, match_name, MatchMode::SINGLE_PLAYER,
 			WorldInfo{ world.name, world.max_players } };
-	matches.try_emplace(id, info, world, config, game_data, items, crops,
+	matches.try_emplace(id, info, world, 1, config, game_data, items, crops,
 			    animals);
 	return matches.at(id);
 }

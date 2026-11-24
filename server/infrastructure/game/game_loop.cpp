@@ -70,7 +70,7 @@ GameLoop::GameLoop(
 	const std::string &saves_dir, const core::MatchId &match_id,
 	const std::string &match_name, const std::string &match_world,
 	net::ClientsMonitor &monitor, domain::world::World &world,
-	application::player::PlayerManager &players,
+	std::uint32_t initial_day, application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
 	const application::animal::AnimalRegistry &animals,
@@ -102,7 +102,8 @@ GameLoop::GameLoop(
 	, trap_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
-	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
+	, time_service_(domain::time::GameClock{ domain::time::GameTime{
+							 initial_day },
 						 game_minutes_per_real_second },
 			time_events_)
 	, day_service_(time_service_, time_events_, players_, world_, config)

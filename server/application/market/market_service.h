@@ -49,8 +49,8 @@ struct TradeResult {
  * @brief Servicio neutral que resuelve las compras y ventas del mercado.
  *
  * Los vendedores se cargan desde `GameData` y sus precios desde `GameConfig`.
- * Si el mundo contiene un NPC identificado con el vendedor, la operación
- * exige que el jugador esté cerca de él.
+ * Las operaciones exigen que el jugador esté cerca del NPC identificado con
+ * el vendedor.
  */
 class MarketService final : public community::IMarketBonusReceiver {
     public:
@@ -285,7 +285,8 @@ class MarketService final : public community::IMarketBonusReceiver {
 	 *
 	 * @param player Jugador que se comprobará.
 	 * @param vendor Vendedor que se comprobará.
-	 * @return true si está al alcance o no hay ubicación de NPC.
+	 * @return true si está en el mismo mapa y dentro del radio del NPC;
+	 * false si no hay NPC o está lejos.
 	 */
 	[[nodiscard]] bool
 	is_near_vendor(const domain::player::Player &player,

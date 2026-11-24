@@ -163,12 +163,25 @@ struct MarketFixture {
 	std::unique_ptr<MarketService> market;
 	Player *player{ nullptr };
 
-	MarketFixture()
+	explicit MarketFixture(const bool with_npcs = true)
 	{
 		market = std::make_unique<MarketService>(
 			players, items, &config, vendors, &world);
 		player = &players.add(PLAYER_ID, "Player");
 		player->set_gold(1000);
+
+		if (!with_npcs) {
+			return;
+		}
+
+		// El editor exporta los NPC del pueblo; el jugador arranca al lado.
+		std::unique_ptr<Map> town = make_town_map();
+		for (const Vendor &vendor : vendors) {
+			add_npc(*town, math::Coordinate{ 5, 5 }, vendor.id);
+		}
+		world.add_map(std::move(town));
+		player->set_position(
+			domain::world::MapPosition{ TOWN_ID, { 5, 5 } });
 	}
 
 	[[nodiscard]] Player &get_player() const
@@ -401,14 +414,10 @@ TEST(MarketServiceTest, RejectsItemsOutsideTheDailyRotation)
 	EXPECT_EQ(result.status, TradeStatus::NOT_SOLD);
 }
 
-// Comprueba que, si el NPC existe, el jugador deba estar cerca para comerciar.
-TEST(MarketServiceTest, RequiresProximityWhenNpcExists)
+// Comprueba que el jugador deba estar cerca del NPC para comerciar.
+TEST(MarketServiceTest, RequiresProximityToVendorNpc)
 {
 	MarketFixture fixture;
-	std::unique_ptr<Map> town = make_town_map();
-	add_npc(*town, math::Coordinate{ 5, 5 }, "marnie");
-	fixture.world.add_map(std::move(town));
-
 	auto &player = fixture.get_player();
 	player.set_position(domain::world::MapPosition{ TOWN_ID, { 0, 0 } });
 
@@ -424,10 +433,22 @@ TEST(MarketServiceTest, RequiresProximityWhenNpcExists)
 	EXPECT_EQ(player.get_gold(), 920);
 }
 
+// Comprueba que no se pueda comerciar si el mapa no tiene el NPC del vendedor.
+TEST(MarketServiceTest, RejectsTradesWithoutVendorNpc)
+{
+	MarketFixture fixture{ false };
+
+	const application::market::TradeResult result =
+		fixture.service().buy(PLAYER_ID, "marnie", COW);
+	EXPECT_EQ(result.status, TradeStatus::TOO_FAR);
+	EXPECT_FALSE(fixture.service().can_trade(PLAYER_ID, "marnie"));
+	EXPECT_FALSE(fixture.service().vendor_position("marnie").has_value());
+}
+
 // Comprueba que la posición del NPC se pueda consultar con su identificador.
 TEST(MarketServiceTest, FindsVendorPositionByNpcIdentity)
 {
-	MarketFixture fixture;
+	MarketFixture fixture{ false };
 	std::unique_ptr<Map> town = make_town_map();
 	add_npc(*town, math::Coordinate{ 4, 6 }, "clint");
 	fixture.world.add_map(std::move(town));
@@ -443,7 +464,7 @@ TEST(MarketServiceTest, FindsVendorPositionByNpcIdentity)
 // Comprueba que no se use el asset del NPC para identificar al vendedor.
 TEST(MarketServiceTest, DoesNotFindVendorPositionByAssetName)
 {
-	MarketFixture fixture;
+	MarketFixture fixture{ false };
 	std::unique_ptr<Map> town = make_town_map();
 	MapElement element;
 	element.type = MapElementType::Npc;

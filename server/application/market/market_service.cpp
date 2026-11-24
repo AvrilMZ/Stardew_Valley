@@ -493,9 +493,7 @@ bool MarketService::is_near_vendor(const domain::player::Player &player,
 {
 	const std::optional<VendorLocation> location = locate_vendor(vendor);
 	if (!location) {
-		// El editor todavía no exportó la posición del NPC: se permite
-		// comerciar para no bloquear el mercado mientras tanto.
-		return true;
+		return false;
 	}
 
 	const domain::world::MapPosition position = player.get_position();

@@ -259,6 +259,7 @@ void GameLoop::process_requests()
 			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				request.character.value());
+			usernames_[request.player_id] = request.username;
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));

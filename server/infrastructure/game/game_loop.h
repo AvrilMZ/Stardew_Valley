@@ -70,6 +70,8 @@ class GameLoop : public Thread {
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
+	// Username de todos los jugadores. Utilizado para persistencia.
+	std::unordered_map<core::PlayerId, std::string> usernames_;
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::decoration::DecorationService decoration_service_;

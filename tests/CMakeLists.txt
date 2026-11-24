@@ -47,6 +47,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/player/player_initializer.cpp
 		${CMAKE_SOURCE_DIR}/server/application/player/player_manager.cpp
 		${CMAKE_SOURCE_DIR}/server/application/time/time_service.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/capabilities/health.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/bed.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/chest.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/decoration/placeable.cpp

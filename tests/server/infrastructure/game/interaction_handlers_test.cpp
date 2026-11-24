@@ -19,6 +19,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
+#include "server/domain/config/game_config.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -35,6 +36,7 @@ using application::player::PlayerInitializer;
 using application::player::PlayerManager;
 using application::time::TimeEvents;
 using application::time::TimeService;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::time::GameClock;
@@ -73,9 +75,10 @@ class InteractionHandlersTest : public ::testing::Test {
 	PlayerManager players{ world, initializer };
 	InventoryService inventory{ players, items };
 	TimeEvents events;
+	GameConfig config;
 	TimeService time{ GameClock{ GameTime{}, 1.0 }, events };
-	DayService day{ time, events, players, world };
-	MarketService market{ players, items, nullptr, {} };
+	DayService day{ time, events, players, world, config };
+	MarketService market{ players, items, config, {} };
 	ClientsMonitor monitor;
 	MsgQueue giver_messages;
 	MsgQueue target_messages;
@@ -94,9 +97,13 @@ class InteractionHandlersTest : public ::testing::Test {
 		monitor.add_client_queue(TARGET, target_messages);
 
 		interactions.register_handlers(
-			handler, InteractionServices{ day, world, market, monitor,
-						      nullptr, nullptr, nullptr,
-						      nullptr, &inventory });
+			handler,
+			InteractionServices{ .day_service = day,
+					     .world = world,
+					     .market = market,
+					     .monitor = monitor,
+					     .inventory = &inventory,
+					     .config = config });
 	}
 
 	void give_selected_apple()

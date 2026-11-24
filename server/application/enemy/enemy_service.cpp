@@ -55,66 +55,58 @@ namespace application::enemy
 {
 constexpr std::size_t MAX_STEPS_PER_UPDATE = 256;
 
+constexpr std::string_view SKELETON_ID = "skeleton";
+constexpr std::string_view ORC_ID = "orc";
+constexpr std::string_view VAMPIRE_FEMALE_ID = "vampire_female";
+constexpr std::string_view VAMPIRE_MALE_ID = "vampire_male";
+constexpr std::string_view SKULL_ID = "skull";
+
 EnemyService::EnemyService(player::PlayerManager &players,
 			   domain::world::World &world,
-			   const domain::config::GameConfig *config)
+			   const domain::config::GameConfig &config)
 	: players_(players)
 	, nearest_player_service_(players_)
 	, world_(world)
-	, ai_(config != nullptr ? config->enemy_ai :
-				  domain::config::GameConfig::EnemyAI{})
+	, ai_(config.enemy_ai)
 	, rng_(std::random_device{}())
 	, spawner_(players_, world_, ai_, behaviors_, behavior_by_kind_,
 		   enemies_, rng_, next_id_, next_group_id_)
 {
-	domain::config::GameConfig defaults;
-	const domain::config::GameConfig &values = config != nullptr ? *config :
-								       defaults;
+	const auto &skeleton = config.enemies.at(std::string{ SKELETON_ID });
+	const auto &orc = config.enemies.at(std::string{ ORC_ID });
+	const auto &female = config.enemies.at(std::string{ VAMPIRE_FEMALE_ID });
+	const auto &male = config.enemies.at(std::string{ VAMPIRE_MALE_ID });
 
 	add_behavior(std::make_unique<SkeletonBehavior>(
-		stats_or(values, "skeleton")));
-	add_behavior(std::make_unique<OrcBehavior>(stats_or(values, "orc")));
+		skeleton, std::string{ SKELETON_ID }));
+	add_behavior(std::make_unique<OrcBehavior>(orc, std::string{ ORC_ID }));
 
-	// La pareja de vampiros necesita ambas configuraciones para aparecer.
-	const auto female = values.enemies.find("vampire_female");
-	const auto male = values.enemies.find("vampire_male");
-	const bool vampires_configured = female != values.enemies.end() &&
-					 male != values.enemies.end();
-	const bool vampires_enabled = vampires_configured &&
-				      std::max(female->second.spawn_weight,
-					       male->second.spawn_weight) > 0;
+	const bool vampires_enabled =
+		std::max(female.spawn_weight, male.spawn_weight) > 0;
 	const std::int32_t vampire_level =
-		vampires_configured ? std::max(female->second.min_cavern_level,
-					       male->second.min_cavern_level) :
-				      0;
-	const std::int32_t female_weight =
-		vampires_configured ? female->second.spawn_weight : 0;
+		std::max(female.min_cavern_level, male.min_cavern_level);
 
 	add_behavior(std::make_unique<VampireBehavior>(
-		EnemyKind::VampireFemale, stats_or(values, "vampire_female"),
-		EnemyKind::VampireMale, values.frenzy, true,
+		EnemyKind::VampireFemale, female, EnemyKind::VampireMale,
+		config.frenzy, true,
 		VampireSpawnConfig{
 			.spawnable = vampires_enabled,
-			.spawn_weight = female_weight,
+			.spawn_weight = female.spawn_weight,
 			.min_cavern_level = vampire_level,
-		}));
+		},
+		std::string{ VAMPIRE_FEMALE_ID }));
 	add_behavior(std::make_unique<VampireBehavior>(
-		EnemyKind::VampireMale, stats_or(values, "vampire_male"),
-		EnemyKind::VampireFemale, values.frenzy, false,
-		VampireSpawnConfig{}));
+		EnemyKind::VampireMale, male, EnemyKind::VampireFemale,
+		config.frenzy, false, VampireSpawnConfig{},
+		std::string{ VAMPIRE_MALE_ID }));
 
-	add_behavior(std::make_unique<SkullBehavior>(values.skull));
+	add_behavior(std::make_unique<SkullBehavior>(
+		config.skull, std::string{ SKULL_ID }));
 }
 
-domain::config::GameConfig::EnemyStats
-EnemyService::stats_or(const domain::config::GameConfig &config,
-		       const std::string_view &kind) const
+std::string_view EnemyService::enemy_type(const EnemyKind kind) const noexcept
 {
-	const auto found = config.enemies.find(std::string{ kind });
-	if (found == config.enemies.end()) {
-		return domain::config::GameConfig::EnemyStats{};
-	}
-	return found->second;
+	return behavior_for(kind).config_id();
 }
 
 void EnemyService::add_behavior(std::unique_ptr<IEnemyBehavior> behavior)
@@ -146,25 +138,15 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 	update_wounded_players();
 
-	// cppcheck-suppress unassignedVariable
 	for (auto &[id, enemy] : enemies_) {
-		enemy.set_hurt_remaining(
-			std::max(0.0, enemy.get_hurt_remaining() - seconds));
-		enemy.set_attack_remaining(
-			std::max(0.0, enemy.get_attack_remaining() - seconds));
-		if (!enemy.is_alive()) {
+		const domain::enemy::Enemy::TickResult tick =
+			enemy.tick(seconds);
+		if (tick == domain::enemy::Enemy::TickResult::Revived) {
 			// Descarto el avance pendiente para que no se mueva de
 			// golpe al revivir.
 			move_accumulators_[id] = 0.0;
-			if (enemy.get_revive_remaining() <= 0.0) {
-				continue;
-			}
-
-			enemy.set_revive_remaining(
-				enemy.get_revive_remaining() - seconds);
-			if (enemy.get_revive_remaining() <= 0.0) {
-				enemy.revive();
-			}
+		}
+		if (tick != domain::enemy::Enemy::TickResult::Active) {
 			continue;
 		}
 
@@ -206,36 +188,28 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 	}
 
 	domain::enemy::Enemy &enemy = found->second;
-	const IEnemyBehavior *behavior = behavior_for(enemy.get_kind());
-	const bool killable = behavior != nullptr ? behavior->can_be_killed() :
-						    enemy.can_be_killed();
-	if (!killable) {
+	const IEnemyBehavior &behavior = behavior_for(enemy.get_kind());
+	if (!behavior.can_be_killed()) {
 		// La calavera recibe el impacto, pero no puede ser derrotada.
 		result.hit = true;
 		return result;
 	}
 
-	const std::int32_t health_before = enemy.get_health();
-	if (!enemy.apply_damage(amount)) {
+	const std::int32_t applied = enemy.take_damage(amount);
+	if (applied == 0) {
 		return result;
 	}
 
 	result.hit = true;
-	result.damage_dealt =
-		std::max<std::int32_t>(0, health_before - enemy.get_health());
+	result.damage_dealt = applied;
 	if (enemy.is_alive()) {
 		return result;
 	}
 
 	result.target_died = true;
 
-	if (behavior == nullptr) {
-		enemy.die(0.0);
-		return result;
-	}
-
 	const domain::enemy::DeathResolution outcome =
-		behavior->death_effect(rng_);
+		behavior.death_effect(rng_);
 	result.gold_reward = outcome.gold_reward;
 	enemy.die(outcome.revive_seconds);
 
@@ -260,12 +234,8 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 		const auto partner = enemies_.find(*enemy.get_partner_id());
 		if (partner != enemies_.end() && partner->second.is_alive() &&
 		    !partner->second.is_frenzied()) {
-			partner->second.set_frenzied(true);
-			if (const IEnemyBehavior *partner_behavior =
-				    behavior_for(partner->second.get_kind());
-			    partner_behavior != nullptr) {
-				partner_behavior->apply_frenzy(partner->second);
-			}
+			behavior_for(partner->second.get_kind())
+				.apply_frenzy(partner->second);
 		}
 	}
 
@@ -327,11 +297,10 @@ std::size_t EnemyService::count() const noexcept
 	return enemies_.size();
 }
 
-const IEnemyBehavior *
-EnemyService::behavior_for(const EnemyKind kind) const noexcept
+const IEnemyBehavior &
+EnemyService::behavior_for(const EnemyKind kind) const
 {
-	const auto found = behavior_by_kind_.find(kind);
-	return found == behavior_by_kind_.end() ? nullptr : found->second;
+	return *behavior_by_kind_.at(kind);
 }
 
 bool EnemyService::move_enemy(domain::enemy::Enemy &enemy,
@@ -510,9 +479,10 @@ void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 {
 	for (auto &entry : enemies_) {
 		domain::enemy::Enemy &enemy = entry.second;
-		if (enemy.is_alive() || !enemy.is_vampire() ||
+		if (enemy.is_alive() ||
+		    !behavior_for(enemy.get_kind()).revived_by_blood() ||
 		    enemy.get_position().map_id != position.map_id ||
-		    enemy.get_revive_remaining() > 0.0) {
+		    enemy.is_revive_pending()) {
 			continue;
 		}
 
@@ -521,11 +491,7 @@ void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 			continue;
 		}
 
-		if (ai_.blood_revive_seconds <= 0.0) {
-			enemy.revive();
-		} else {
-			enemy.set_revive_remaining(ai_.blood_revive_seconds);
-		}
+		enemy.revive_after(ai_.blood_revive_seconds);
 	}
 }
 } // namespace application::enemy

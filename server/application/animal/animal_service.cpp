@@ -30,13 +30,11 @@ AnimalService::clamp_quantity(const std::uint32_t quantity) const noexcept
 AnimalService::AnimalService(player::PlayerManager &players,
 			     domain::world::World &world,
 			     const item::ItemRegistry &items,
-			     const AnimalRegistry &registry,
-			     const domain::config::GameConfig *config)
+			     const AnimalRegistry &registry)
 	: players_(players)
 	, world_(&world)
 	, items_(items)
 	, registry_(registry)
-	, config_(config)
 	, rng_(std::random_device{}())
 	, movement_(rng_)
 {

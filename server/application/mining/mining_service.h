@@ -51,7 +51,7 @@ class MiningService final {
 	MiningService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world,
-		      const domain::config::GameConfig *config = nullptr);
+		      const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ejecuta la acción de minar sobre la coordenada cliqueada.
@@ -106,15 +106,40 @@ class MiningService final {
 	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 
+	/**
+	 * @brief Obtiene el objeto seleccionado por el jugador.
+	 *
+	 * @param player Jugador cuyo inventario se consulta.
+	 * @return Objeto seleccionado o nullptr.
+	 */
 	[[nodiscard]] const domain::item::Item *
 	selected_item(const domain::player::Player &player) const noexcept;
 
+	/**
+	 * @brief Comprueba si un objeto es un pico.
+	 *
+	 * @param item Objeto a comprobar.
+	 * @return true si es un pico.
+	 */
 	[[nodiscard]] static bool
 	is_pickaxe(const domain::item::Item *item) noexcept;
 
+	/**
+	 * @brief Busca la configuración de un mineral.
+	 *
+	 * @param id Identificador del mineral.
+	 * @return Estadísticas del mineral o nullptr.
+	 */
 	[[nodiscard]] const domain::config::GameConfig::MineralStats *
 	mineral_stats(const core::ItemId &id) const noexcept;
 
+	/**
+	 * @brief Resuelve el tile cliqueado dentro del radio del jugador.
+	 *
+	 * @param player Jugador que mina.
+	 * @param clicked Coordenada del clic.
+	 * @return Posición válida en el mapa o std::nullopt.
+	 */
 	[[nodiscard]] std::optional<domain::world::MapPosition>
 	resolve_target(const domain::player::Player &player,
 		       const math::Coordinate &clicked) const;
@@ -168,6 +193,11 @@ class MiningService final {
 	[[nodiscard]] std::vector<MineralOption>
 	options_for(const domain::world::Map &map) const;
 
+	/**
+	 * @brief Genera nodos de mineral en un mapa.
+	 *
+	 * @param map Mapa donde se generan los nodos.
+	 */
 	void spawn_in_map(domain::world::Map &map) const;
 };
 } // namespace application::mining

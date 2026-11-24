@@ -34,11 +34,6 @@ void InteractionHandlers::handle_interact(
 
 	const math::Coordinate &clicked = interact->get_coordinate();
 
-	if (services.config != nullptr) {
-		interaction_radius_ =
-			services.config->player.interaction_radius;
-	}
-
 	if (services.inventory != nullptr &&
 	    try_gift(request.player_id, services.world, services.inventory,
 		     services.monitor, player->get_position(), clicked)) {
@@ -407,6 +402,8 @@ void InteractionHandlers::cancel_offers_by(core::PlayerId player_id,
 void InteractionHandlers::register_handlers(CommandHandler &handler,
 					    const InteractionServices &services)
 {
+	interaction_radius_ = services.config.player.interaction_radius;
+
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::INTERACT,
 		[this, services](const application::ClientRequest &request) {

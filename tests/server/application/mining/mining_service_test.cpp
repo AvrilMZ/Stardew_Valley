@@ -135,7 +135,7 @@ class MiningFixture {
 		, building_config(config)
 		, world(4.0)
 		, inventory(players, items)
-		, service(players, items, world, &building_config)
+		, service(players, items, world, building_config)
 	{
 		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(

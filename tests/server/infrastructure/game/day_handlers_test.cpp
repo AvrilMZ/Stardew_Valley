@@ -23,6 +23,7 @@
 using application::day::DayService;
 using application::time::TimeEvents;
 using application::time::TimeService;
+using domain::config::GameConfig;
 using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
@@ -81,7 +82,8 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::DayHandlers::register_handlers(handler, day);
 
@@ -122,7 +124,8 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::DayHandlers::register_handlers(handler, day);
 

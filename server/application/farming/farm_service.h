@@ -58,9 +58,8 @@ class FarmService final {
     public:
 	FarmService(player::PlayerManager &players,
 		    const item::ItemRegistry &items,
-		    domain::world::World &world,
-		    const CropRegistry *crops = nullptr,
-		    const domain::config::GameConfig *config = nullptr);
+		    domain::world::World &world, const CropRegistry *crops,
+		    const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Intenta labrar la casilla cliqueada por el jugador.

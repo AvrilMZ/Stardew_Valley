@@ -25,23 +25,19 @@ namespace application::market
 
 MarketService::MarketService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
-			     const domain::config::GameConfig *config,
+			     const domain::config::GameConfig &config,
 			     std::vector<domain::market::Vendor> vendors,
 			     domain::world::World *world)
 	: players_(players)
+	, action_energy_cost_(config.player.action_energy_cost)
+	, interaction_radius_(config.player.interaction_radius)
 	, items_(items)
 	, vendors_(std::move(vendors))
 	, world_(world)
+	, prices_(config.prices)
+	, quality_multipliers_(config.quality_multipliers)
+	, catalog_size_(config.market.robin_catalog_size)
 {
-	if (config == nullptr) {
-		return;
-	}
-
-	prices_ = config->prices;
-	quality_multipliers_ = config->quality_multipliers;
-	catalog_size_ = config->market.robin_catalog_size;
-	action_energy_cost_ = config->player.action_energy_cost;
-	interaction_radius_ = config->player.interaction_radius;
 }
 
 void MarketService::set_animal_service(animal::AnimalService *animals) noexcept

@@ -184,7 +184,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
 	const auto used_seed = farm.use_selected_tool(PLAYER_ID, TARGET);
@@ -279,7 +279,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, STRAWBERRY_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
@@ -319,7 +319,7 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 				  items };
 	const GameConfig config = make_game_config();
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world, &crops, &config };
+	FarmService farm{ players, items, world, &crops, config };
 
 	give_seed(inventory, GREEN_ONION_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);

@@ -22,17 +22,14 @@ constexpr double DIST_MINERAL_PLAYER =
 MiningService::MiningService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world,
-			     const domain::config::GameConfig *config)
+			     const domain::config::GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
-	, mining_(config->mining)
-	, action_energy_cost_(config->player.action_energy_cost)
+	, mining_(config.mining)
+	, action_energy_cost_(config.player.action_energy_cost)
 	, rng_(std::random_device{}())
 {
-	if (mining_.minerals.empty()) {
-		mining_ = domain::config::GameConfig::Mining{};
-	}
 }
 
 MiningResult

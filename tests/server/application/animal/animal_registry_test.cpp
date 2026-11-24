@@ -44,7 +44,8 @@ TEST(AnimalRegistryTest, FindsDefinitionsBySpeciesItemAndProduct)
 {
 	const auto registry_items = items();
 	const auto definition = chicken();
-	const AnimalRegistry registry{ { definition }, registry_items };
+	const GameConfig config;
+	const AnimalRegistry registry{ { definition }, registry_items, config };
 
 	ASSERT_EQ(registry.size(), 1U);
 	EXPECT_EQ(registry.all().size(), 1U);
@@ -74,7 +75,7 @@ TEST(AnimalRegistryTest, FillsMissingValuesFromConfig)
 
 	const auto registry_items = items();
 	const auto missing = chicken(0, 0);
-	const AnimalRegistry registry{ { missing }, registry_items, &config };
+	const AnimalRegistry registry{ { missing }, registry_items, config };
 
 	const auto *found = registry.find(core::AnimalId{ "chicken" });
 	ASSERT_NE(found, nullptr);
@@ -94,7 +95,8 @@ TEST(AnimalRegistryTest, UsesSafeDefaultsWithoutConfig)
 	definition.pause_min_seconds = 0.0;
 	definition.pause_max_seconds = 0.0;
 
-	const AnimalRegistry registry{ { definition }, registry_items };
+	const GameConfig config;
+	const AnimalRegistry registry{ { definition }, registry_items, config };
 	const auto *found = registry.find(core::AnimalId{ "chicken" });
 
 	ASSERT_NE(found, nullptr);
@@ -108,8 +110,9 @@ TEST(AnimalRegistryTest, UsesSafeDefaultsWithoutConfig)
 TEST(AnimalRegistryTest, RejectsInvalidDefinitions)
 {
 	const auto registry_items = items();
+	const GameConfig config;
 	const auto build = [&](const std::vector<AnimalDefinition> &definitions) {
-		return AnimalRegistry(definitions, registry_items);
+		return AnimalRegistry(definitions, registry_items, config);
 	};
 
 	auto no_species = chicken();

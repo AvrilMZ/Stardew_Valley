@@ -76,8 +76,7 @@ class AnimalService final {
 	AnimalService(player::PlayerManager &players,
 		      domain::world::World &world,
 		      const item::ItemRegistry &items,
-		      const AnimalRegistry &registry,
-		      const domain::config::GameConfig *config = nullptr);
+		      const AnimalRegistry &registry);
 
 	/**
 	 * @brief Agrega animales a la granja respetando el tope configurado.
@@ -214,7 +213,6 @@ class AnimalService final {
 	domain::world::World *world_{ nullptr };
 	const item::ItemRegistry &items_;
 	const AnimalRegistry &registry_;
-	const domain::config::GameConfig *config_{ nullptr };
 	std::mt19937 rng_;
 	AnimalMovementService movement_;
 	std::unordered_map<core::PlayerId, std::vector<domain::animal::Animal> >
@@ -272,8 +270,7 @@ class AnimalService final {
 	 * @param owned Animales del jugador, actualizados al día actual.
 	 * @return Avisos de producción que requieren atención.
 	 */
-	std::vector<AnimalDayNotice>
-	build_day_notices(
+	std::vector<AnimalDayNotice> build_day_notices(
 		core::PlayerId player_id,
 		const std::vector<domain::animal::Animal> &owned) const;
 };

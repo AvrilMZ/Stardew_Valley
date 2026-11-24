@@ -22,19 +22,17 @@ constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
 			 domain::world::World &world, const CropRegistry *crops,
-			 const domain::config::GameConfig *config)
+			 const domain::config::GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
 	, crops_(crops)
+	, crop_prices_(config.prices.crops)
+	, quality_multipliers_(config.quality_multipliers)
+	, action_energy_cost_(config.player.action_energy_cost)
+	, interaction_radius_(config.player.interaction_radius)
 	, rng_(std::random_device{}())
 {
-	if (config != nullptr) {
-		crop_prices_ = config->prices.crops;
-		quality_multipliers_ = config->quality_multipliers;
-		action_energy_cost_ = config->player.action_energy_cost;
-		interaction_radius_ = config->player.interaction_radius;
-	}
 }
 
 std::optional<FarmService::FarmTile>

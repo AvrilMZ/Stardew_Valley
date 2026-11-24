@@ -76,7 +76,7 @@ GameLoop::GameLoop(
 	const std::vector<domain::community::CommunitySet> &community_sets,
 	const std::vector<domain::market::Vendor> &vendors,
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
-	const int action_energy_cost, const domain::config::GameConfig *config)
+	const int action_energy_cost, const domain::config::GameConfig &config)
 	: match_id_(match_id)
 	, monitor(monitor)
 	, match_requests()
@@ -87,7 +87,7 @@ GameLoop::GameLoop(
 	, inventory_service_(players_, items, action_energy_cost)
 	, decoration_service_(players_, items, world_)
 	, farm_service_(players_, items, world_, &crops, config)
-	, animal_service_(players_, world_, items, animals, config)
+	, animal_service_(players_, world_, items, animals)
 	, mining_service_(players_, items, world_, config)
 	, community_center_service_(players_, items, community_sets, config)
 	, enemy_service_(players_, world_, config)
@@ -136,7 +136,7 @@ GameLoop::GameLoop(
 	CommunityCenterHandlers::register_handlers(
 		command_handler_, monitor, players_, community_center_service_);
 
-	combat_service_.add_listener(&community_center_service_);
+	combat_service_.add_listener(community_center_service_);
 	community_center_service_.set_market_bonus_receiver(&market_service_);
 	community_center_service_.set_animal_service(&animal_service_);
 	market_service_.set_animal_service(&animal_service_);
@@ -537,8 +537,7 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 				enemy->get_direction()),
 			enemy->get_kind(), enemy->get_flame(),
 			enemy->is_alive(), enemy->get_movement().is_moving,
-			enemy->get_hurt_remaining() > 0.0,
-			enemy->get_attack_remaining() > 0.0 });
+			enemy->is_hurt(), enemy->is_attacking() });
 	}
 	return enemies;
 }

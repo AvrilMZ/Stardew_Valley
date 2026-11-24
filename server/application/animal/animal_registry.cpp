@@ -16,7 +16,7 @@ namespace application::animal
 AnimalRegistry::AnimalRegistry(
 	std::vector<domain::animal::AnimalDefinition> animals,
 	const item::ItemRegistry &items,
-	const domain::config::GameConfig *config)
+	const domain::config::GameConfig &config)
 {
 	animals_.reserve(animals.size());
 
@@ -64,11 +64,10 @@ AnimalRegistry::AnimalRegistry(
 		animal.production_days =
 			resolve_production_days(animal, config);
 
-		if (animal.move_speed_tiles_per_second <= 0.0 &&
-		    config != nullptr) {
+		if (animal.move_speed_tiles_per_second <= 0.0) {
 			const auto found =
-				config->animals.find(animal.species.value());
-			if (found != config->animals.end()) {
+				config.animals.find(animal.species.value());
+			if (found != config.animals.end()) {
 				animal.move_speed_tiles_per_second =
 					found->second
 						.move_speed_tiles_per_second;
@@ -78,10 +77,10 @@ AnimalRegistry::AnimalRegistry(
 			animal.move_speed_tiles_per_second = 1.0;
 		}
 
-		if (animal.pause_min_seconds <= 0.0 && config != nullptr) {
+		if (animal.pause_min_seconds <= 0.0) {
 			const auto found =
-				config->animals.find(animal.species.value());
-			if (found != config->animals.end()) {
+				config.animals.find(animal.species.value());
+			if (found != config.animals.end()) {
 				animal.pause_min_seconds =
 					found->second.pause_min_seconds;
 			}
@@ -90,10 +89,10 @@ AnimalRegistry::AnimalRegistry(
 			animal.pause_min_seconds = 1.0;
 		}
 
-		if (animal.pause_max_seconds <= 0.0 && config != nullptr) {
+		if (animal.pause_max_seconds <= 0.0) {
 			const auto found =
-				config->animals.find(animal.species.value());
-			if (found != config->animals.end()) {
+				config.animals.find(animal.species.value());
+			if (found != config.animals.end()) {
 				animal.pause_max_seconds =
 					found->second.pause_max_seconds;
 			}
@@ -180,33 +179,25 @@ std::size_t AnimalRegistry::size() const noexcept
 
 std::uint32_t AnimalRegistry::resolve_max_per_farm(
 	const domain::animal::AnimalDefinition &animal,
-	const domain::config::GameConfig *config)
+	const domain::config::GameConfig &config)
 {
 	if (animal.max_per_farm > 0) {
 		return animal.max_per_farm;
 	}
-	if (config != nullptr) {
-		const auto found = config->animals.find(animal.species.value());
-		if (found != config->animals.end()) {
-			return found->second.max_per_farm;
-		}
-	}
-	return 0;
+	const auto found = config.animals.find(animal.species.value());
+	return found == config.animals.end() ? 0 : found->second.max_per_farm;
 }
 
 std::uint32_t AnimalRegistry::resolve_production_days(
 	const domain::animal::AnimalDefinition &animal,
-	const domain::config::GameConfig *config)
+	const domain::config::GameConfig &config)
 {
 	if (animal.production_days > 0) {
 		return animal.production_days;
 	}
-	if (config != nullptr) {
-		const auto found = config->animals.find(animal.species.value());
-		if (found != config->animals.end() &&
-		    found->second.production_days > 0) {
-			return found->second.production_days;
-		}
+	const auto found = config.animals.find(animal.species.value());
+	if (found != config.animals.end() && found->second.production_days > 0) {
+		return found->second.production_days;
 	}
 	return 1;
 }

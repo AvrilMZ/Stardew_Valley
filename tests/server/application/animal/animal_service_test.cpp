@@ -13,6 +13,7 @@
 using application::animal::AnimalRegistry;
 using application::animal::AnimalService;
 using domain::animal::AnimalDefinition;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::world::MapType;
@@ -59,7 +60,8 @@ class AnimalServiceTest : public ::testing::Test {
 		{ EGG, "Egg", ItemCategory::AnimalProduct, 50, true, true },
 		{ MILK, "Milk", ItemCategory::AnimalProduct, 50, true, true },
 	} };
-	AnimalRegistry registry{ { chicken(EGG), cow(MILK) }, items };
+	GameConfig config;
+	AnimalRegistry registry{ { chicken(EGG), cow(MILK) }, items, config };
 	World world{ 4.0 };
 	AnimalService service{ players, world, items, registry };
 
@@ -176,7 +178,8 @@ TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFul
 	}
 
 	application::item::ItemRegistry items{ definitions };
-	AnimalRegistry registry{ { chicken(EGG) }, items };
+	GameConfig config;
+	AnimalRegistry registry{ { chicken(EGG) }, items, config };
 	World world{ 4.0 };
 	AnimalService service{ players, world, items, registry };
 	world.add_map(tests::walkable_map(farm, "Farm", 4, 4, MapType::Farm));

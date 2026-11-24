@@ -175,7 +175,7 @@ struct MarketFixture {
 	explicit MarketFixture(const bool with_npcs = true)
 	{
 		market = std::make_unique<MarketService>(
-			players, items, &config, vendors, &world);
+			players, items, config, vendors, &world);
 		player = &players.add(PLAYER_ID, "Player");
 		player->set_gold(1000);
 
@@ -220,9 +220,9 @@ struct AnimalMarketFixture : MarketFixture {
 		    .max_per_farm = 10,
 		    .production_days = 1 } },
 		items,
-		&config
+		config
 	};
-	AnimalService animals{ players, world, items, animal_registry, &config };
+	AnimalService animals{ players, world, items, animal_registry };
 
 	AnimalMarketFixture()
 	{

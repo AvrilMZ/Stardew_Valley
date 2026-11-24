@@ -185,7 +185,7 @@ struct CommunityFixture {
 	explicit CommunityFixture(std::vector<CommunitySet> sets)
 	{
 		service = std::make_unique<CommunityCenterService>(
-			players, items, std::move(sets), &config);
+			players, items, std::move(sets), config);
 		first = &players.add(PLAYER_ONE, "First");
 		second = &players.add(PLAYER_TWO, "Second");
 	}

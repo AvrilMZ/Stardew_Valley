@@ -51,8 +51,11 @@ const core::ItemId COAL{ "coal" };
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
-	config.enemies.emplace("skeleton", GameConfig::EnemyStats{
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
+	config.enemies.insert_or_assign("skeleton", GameConfig::EnemyStats{
 						   .health = 10,
 						   .damage = 1,
 						   .speed_multiplier = 1.0,
@@ -127,9 +130,9 @@ class DungeonFixture {
 		: config(std::move(config))
 		, world(4.0)
 		, items(make_items())
-		, mining(players, items, world, &this->config)
-		, enemies(players, world, &this->config)
-		, chests(players, world, enemies, &this->config)
+		, mining(players, items, world, this->config)
+		, enemies(players, world, this->config)
+		, chests(players, world, enemies, this->config)
 		, dungeon(mining, enemies, chests)
 	{
 		world.add_map(make_cavern());

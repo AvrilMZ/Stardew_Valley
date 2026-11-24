@@ -22,15 +22,13 @@ namespace application::community
 CommunityCenterService::CommunityCenterService(
 	player::PlayerManager &players, const item::ItemRegistry &items,
 	std::vector<domain::community::CommunitySet> sets,
-	const domain::config::GameConfig *config)
+	const domain::config::GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, center_(std::move(sets))
+	, animal_caps_(config.animals)
+	, animal_prices_(config.prices.animals)
 {
-	if (config != nullptr) {
-		animal_caps_ = config->animals;
-		animal_prices_ = config->prices.animals;
-	}
 }
 
 core::ItemId CommunityCenterService::animal_item_id(

@@ -73,7 +73,7 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	CommunityCenterService(
 		player::PlayerManager &players, const item::ItemRegistry &items,
 		std::vector<domain::community::CommunitySet> sets,
-		const domain::config::GameConfig *config = nullptr);
+		const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Deposita unidades de un ítem en un requisito de tipo ítem.

@@ -82,7 +82,7 @@ TEST(TrapServiceTest, SpawnCreatesFloorTrapsInSpawnZones)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	EXPECT_GT(service.count(), 0U);
@@ -109,7 +109,7 @@ TEST(TrapServiceTest, AppliesDamageAfterActivationTime)
 	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	const int initial_health = player->get_health();
@@ -140,7 +140,7 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	auto *player = &players.add(PLAYER_ID, "Player");
 	player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 
-	TrapService service{ players, world, &config };
+	TrapService service{ players, world, config };
 	service.spawn_traps();
 
 	const auto *trap = service.find_at(CAVERN_ID, { 1, 2 });
@@ -167,6 +167,6 @@ TEST(TrapServiceTest, RequiresTrapStatsInsteadOfUsingHardcodedDefaults)
 	mark_spawn_tile(*map, { 2, 2 });
 
 	tests::FakePlayerManager players;
-	TrapService service{ players, world, &config };
-	EXPECT_THROW(service.spawn_traps(), std::invalid_argument);
+	TrapService service{ players, world, config };
+	EXPECT_THROW(service.spawn_traps(), std::out_of_range);
 }

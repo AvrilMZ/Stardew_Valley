@@ -56,7 +56,7 @@ class MarketService final : public community::IMarketBonusReceiver {
     public:
 	MarketService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
-		      const domain::config::GameConfig *config,
+		      const domain::config::GameConfig &config,
 		      std::vector<domain::market::Vendor> vendors,
 		      domain::world::World *world = nullptr);
 

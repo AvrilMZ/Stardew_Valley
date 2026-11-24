@@ -24,6 +24,7 @@ using application::command::CompleteAllBundlesCommand;
 using application::command::CompleteBundleCommand;
 using application::command::HealPlayerCommand;
 using application::command::RestoreEnergyCommand;
+using domain::config::GameConfig;
 using domain::community::CommunitySet;
 using domain::farming::Crop;
 using domain::farming::CropDefinition;
@@ -161,8 +162,10 @@ TEST(CheatCommandsTest, CompleteBundleAffectsOnlyTheRequestedSet)
 		{ "crops", "Crops", { gold_requirement() }, {} },
 		{ "animals", "Animals", { gold_requirement() }, {} },
 	};
+	const GameConfig config;
 	application::community::CommunityCenterService community{ players,
-								  items, sets };
+								  items, sets,
+								  config };
 
 	CompleteBundleCommand(community, "crops").execute();
 
@@ -182,8 +185,10 @@ TEST(CheatCommandsTest, CompleteAllBundlesCompletesEverySet)
 		{ "crops", "Crops", { gold_requirement() }, {} },
 		{ "animals", "Animals", { gold_requirement() }, {} },
 	};
+	const GameConfig config;
 	application::community::CommunityCenterService community{ players,
-								  items, sets };
+								  items, sets,
+								  config };
 
 	CompleteAllBundlesCommand(community).execute();
 
@@ -199,7 +204,9 @@ TEST(CheatCommandsTest, AdvanceDaySkipsToNextDay)
 	application::time::TimeService time{
 		domain::time::GameClock{ GameTime{}, 1.0 }, events
 	};
-	application::day::DayService day{ time, events, players, world };
+	const GameConfig config;
+	application::day::DayService day{ time, events, players, world,
+					 config };
 
 	AdvanceDayCommand(day).execute();
 

@@ -22,28 +22,10 @@ const char *trap_name(const TrapType type) noexcept
 	return "flamethrower";
 }
 
-const domain::config::GameConfig::TrapStats *
+const domain::config::GameConfig::TrapStats &
 trap_stats(const domain::config::GameConfig &config, const TrapType type)
 {
-	const auto stats = config.traps.find(trap_name(type));
-	if (stats == config.traps.end()) {
-		return nullptr;
-	}
-	return &stats->second;
-}
-
-const domain::config::GameConfig::TrapStats &
-require_trap_stats(const domain::config::GameConfig &config,
-		   const TrapType type)
-{
-	const domain::config::GameConfig::TrapStats *stats =
-		trap_stats(config, type);
-	if (stats == nullptr) {
-		throw std::invalid_argument("Missing configuration for trap '" +
-					    std::string{ trap_name(type) } +
-					    "'");
-	}
-	return *stats;
+	return config.traps.at(trap_name(type));
 }
 
 bool affects_player(const Trap &trap,
@@ -62,10 +44,10 @@ bool affects_player(const Trap &trap,
 
 TrapService::TrapService(player::PlayerManager &players,
 			 domain::world::World &world,
-			 const domain::config::GameConfig *config)
+			 const domain::config::GameConfig &config)
 	: players_(players)
 	, world_(world)
-	, config_(config != nullptr ? *config : domain::config::GameConfig{})
+	, config_(config)
 	, rng_(std::random_device{}())
 {
 }
@@ -76,8 +58,7 @@ void TrapService::spawn_traps()
 	next_id_ = core::TrapId{ 1 };
 
 	for (const domain::world::Map *map : world_.all_maps()) {
-		if (map != nullptr &&
-		    map->get_type() == domain::world::MapType::Cavern) {
+		if (map->get_type() == domain::world::MapType::Cavern) {
 			spawn_in_map(*map);
 		}
 	}
@@ -86,9 +67,9 @@ void TrapService::spawn_traps()
 void TrapService::spawn_in_map(const domain::world::Map &map)
 {
 	const double floor_chance =
-		require_trap_stats(config_, TrapType::FloorSpikes).spawn_chance;
+		trap_stats(config_, TrapType::FloorSpikes).spawn_chance;
 	const double wall_chance =
-		require_trap_stats(config_, TrapType::WallFlamethrower)
+		trap_stats(config_, TrapType::WallFlamethrower)
 			.spawn_chance;
 
 	std::uniform_real_distribution<double> probability(0.0, 1.0);
@@ -129,13 +110,7 @@ void TrapService::add_trap(const domain::world::Map &map,
 			   const TrapType type)
 {
 	const domain::config::GameConfig::TrapStats &stats =
-		require_trap_stats(config_, type);
-	if (stats.damage <= 0 || stats.activation_ms == 0 ||
-	    stats.cooldown_ms == 0) {
-		throw std::invalid_argument(
-			"Trap '" + std::string{ trap_name(type) } +
-			"' must have positive damage, activation_ms, and cooldown_ms");
-	}
+		trap_stats(config_, type);
 
 	Trap trap;
 	trap.id = next_id_;

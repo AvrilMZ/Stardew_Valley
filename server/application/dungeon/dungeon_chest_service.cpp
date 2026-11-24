@@ -14,18 +14,14 @@ namespace application::dungeon
 {
 DungeonChestService::DungeonChestService(
 	player::PlayerManager &players, domain::world::World &world,
-	enemy::EnemyService &enemies, const domain::config::GameConfig *config)
+	enemy::EnemyService &enemies, const domain::config::GameConfig &config)
 	: players_(players)
 	, world_(world)
 	, enemies_(enemies)
-	, config_(config != nullptr ?
-			  config->dungeon.chests :
-			  domain::config::GameConfig::Dungeon::Chests{})
+	, config_(config.dungeon.chests)
+	, interaction_radius_(config.player.interaction_radius)
 	, rng_(std::random_device{}())
 {
-	if (config != nullptr) {
-		interaction_radius_ = config->player.interaction_radius;
-	}
 }
 
 void DungeonChestService::advance_day()

@@ -24,21 +24,18 @@ constexpr std::string_view SWORD_TOOL_KIND = "sword";
 CombatService::CombatService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
 			     domain::world::World &world, EnemyService &enemies,
-			     const domain::config::GameConfig *config)
+			     const domain::config::GameConfig &config)
 	: players_(players)
 	, nearest_player_service_(players_)
 	, items_(items)
 	, world_(world)
 	, enemies_(enemies)
-	, combat_(config->combat)
-	, ai_(config->enemy_ai)
-	, weapon_damage_(config->player.weapon_damage)
-	, action_energy_cost_(config->player.action_energy_cost)
-	, interaction_radius_(config->player.interaction_radius)
+	, combat_(config.combat)
+	, ai_(config.enemy_ai)
+	, weapon_damage_(config.player.weapon_damage)
+	, action_energy_cost_(config.player.action_energy_cost)
+	, interaction_radius_(config.player.interaction_radius)
 {
-	if (action_energy_cost_ <= 0) {
-		action_energy_cost_ = 5;
-	}
 }
 
 CombatResult CombatService::player_attack(const core::PlayerId player_id,
@@ -107,7 +104,7 @@ void CombatService::apply_attack(domain::player::Player &player,
 	const domain::community::EnemyDefeat defeat{
 		.player_id = player.get_id(),
 		.enemy_id = target.enemy.get_id(),
-		.enemy_type = std::string{ domain::enemy::Enemy::enemy_kind_id(
+		.enemy_type = std::string{ enemies_.enemy_type(
 			target.enemy.get_kind()) },
 		.group_id = target.enemy.get_group_id(),
 		.partner_id = target.enemy.get_partner_id(),
@@ -132,20 +129,16 @@ void CombatService::apply_attack(domain::player::Player &player,
 	}
 }
 
-void CombatService::add_listener(ICombatEventListener *listener) noexcept
+void CombatService::add_listener(ICombatEventListener &listener)
 {
-	if (listener != nullptr) {
-		listeners_.push_back(listener);
-	}
+	listeners_.push_back(&listener);
 }
 
 void CombatService::notify_enemy_killed(
 	const domain::community::EnemyDefeat &event) const
 {
 	for (ICombatEventListener *listener : listeners_) {
-		if (listener != nullptr) {
-			listener->on_enemy_killed(event);
-		}
+		listener->on_enemy_killed(event);
 	}
 }
 
@@ -210,12 +203,7 @@ CombatService::apply_damage(domain::capabilities::IDamageable &target,
 	if (amount <= 0) {
 		return 0;
 	}
-
-	const std::int32_t before = target.get_health();
-	target.take_damage(amount);
-	const std::int32_t after = target.get_health();
-
-	return std::max<std::int32_t>(0, before - after);
+	return target.take_damage(amount);
 }
 
 const domain::item::Item *CombatService::selected_item(

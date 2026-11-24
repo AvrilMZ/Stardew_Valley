@@ -22,6 +22,7 @@ using application::farming::FarmService;
 using application::farming::ToolUseResult;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::world::Map;
@@ -85,8 +86,9 @@ class FarmServiceTest : public ::testing::Test {
 	tests::FakePlayerManager players;
 	ItemRegistry items{ make_registry() };
 	World world{ 4.0 };
+	GameConfig config;
 	InventoryService inventory{ players, items };
-	FarmService farm{ players, items, world };
+	FarmService farm{ players, items, world, nullptr, config };
 	domain::player::Player &player = players.add(PLAYER, "Player");
 
 	FarmServiceTest()

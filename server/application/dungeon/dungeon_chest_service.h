@@ -31,7 +31,7 @@ class DungeonChestService final {
 	DungeonChestService(player::PlayerManager &players,
 			    domain::world::World &world,
 			    enemy::EnemyService &enemies,
-			    const domain::config::GameConfig *config = nullptr);
+			    const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Elimina los cofres actuales y genera los del nuevo día.
@@ -59,9 +59,17 @@ class DungeonChestService final {
 	[[nodiscard]] domain::decoration::DungeonChestOpenResult
 	open(core::PlayerId player_id, core::PlaceableId chest_id);
 
+	/** @brief Obtiene todos los cofres generados. */
 	[[nodiscard]] const std::vector<domain::decoration::DungeonChest> &
 	chests() const noexcept;
 
+	/**
+	 * @brief Busca el cofre situado en una coordenada.
+	 *
+	 * @param map_id Identificador del mapa.
+	 * @param coordinate Coordenada a inspeccionar.
+	 * @return Cofre encontrado o nullptr.
+	 */
 	[[nodiscard]] const domain::decoration::DungeonChest *
 	find_at(core::MapId map_id,
 		const math::Coordinate &coordinate) const noexcept;
@@ -102,9 +110,22 @@ class DungeonChestService final {
 	std::uint32_t next_chest_id_{ 1 };
 	mutable std::mt19937 rng_;
 
+	/**
+	 * @brief Busca un cofre por su identificador de lugar.
+	 *
+	 * @param chest_id Identificador del cofre.
+	 * @return Cofre encontrado o nullptr.
+	 */
 	[[nodiscard]] domain::decoration::DungeonChest *
 	find_chest(core::PlaceableId chest_id) noexcept;
 
+	/**
+	 * @brief Comprueba si un jugador o enemigo ocupa la coordenada.
+	 *
+	 * @param map Mapa al que pertenece la coordenada.
+	 * @param coordinate Coordenada a comprobar.
+	 * @return true si la casilla está ocupada.
+	 */
 	[[nodiscard]] bool
 	is_occupied(const domain::world::Map &map,
 		    const math::Coordinate &coordinate) const;

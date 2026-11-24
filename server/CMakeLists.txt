@@ -45,6 +45,7 @@ target_sources(sv_server
         application/player/player_initializer.cpp
         application/player/player_manager.cpp
         application/time/time_service.cpp
+        domain/capabilities/health.cpp
         domain/decoration/bed.cpp
         domain/decoration/chest.cpp
         domain/decoration/placeable.cpp
@@ -139,7 +140,12 @@ target_sources(sv_server
         application/time/time_events.h
         core/strong_id.h
         core/types.h
+        domain/capabilities/health.h
         domain/capabilities/i_container.h
+        domain/capabilities/i_damageable.h
+        domain/capabilities/i_locatable.h
+        domain/capabilities/i_nameable.h
+        domain/capabilities/i_sleepable.h
         domain/inventory/inventory.h
         domain/inventory/inventory_slot.h
         domain/item/item.h

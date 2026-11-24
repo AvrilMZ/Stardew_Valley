@@ -22,6 +22,7 @@
 using application::day::DayService;
 using application::time::TimeEvents;
 using application::time::TimeService;
+using domain::config::GameConfig;
 using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
@@ -118,7 +119,8 @@ TEST(DayServiceTest, EndsTheDayAtTwoWithoutWaitingForConfirmations)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	advance_to_day_end(time, 14.0);
 	time.update(tick());
@@ -150,7 +152,8 @@ TEST(DayServiceTest, SleepingStartsConfirmationWaitWhileTheClockKeepsRunning)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 
@@ -181,7 +184,8 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
@@ -223,7 +227,8 @@ TEST(DayServiceTest, SinglePlayerSleepingEndsTheDayImmediately)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	// No hace falta enviar DayOK: acostarse cierra el día.
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
@@ -254,7 +259,8 @@ TEST(DayServiceTest, ForcedEndCollapsesAwakePlayersButKeepsSleepersRested)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
@@ -295,7 +301,8 @@ TEST(DayServiceTest, EndsTheDayEarlyWhenEveryPlayerIsUnconscious)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	day.update();
 
@@ -323,7 +330,8 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	EXPECT_FALSE(day.sleep(core::PlayerId{ 1 }));
 	EXPECT_FALSE(day.is_waiting_for_day());
@@ -345,7 +353,8 @@ TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	day.update();
 
@@ -368,7 +377,8 @@ TEST(DayServiceTest, DayEndUpdatesRunBeforeStartingTheNextDay)
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 
 	int updates = 0;
 	GameTime observed{};

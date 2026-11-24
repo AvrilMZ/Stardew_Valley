@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "SDL/font_manager.h"
 #include "SDL/texture_manager.h"
 
 // Loads every resource of the game before the game loop. Nothing is
@@ -18,6 +19,8 @@ class Resources {
 	std::vector<std::string> enemy_sheets() const;
 	void load_all(TextureManager &textures,
 		      const std::vector<std::string> &sheets) const;
+	// Every font of the HUD, at each size it is used at.
+	void load_fonts(FontManager &fonts) const;
 
 	Resources(const Resources &) = delete;
 	Resources &operator=(const Resources &) = delete;
@@ -25,7 +28,7 @@ class Resources {
     public:
 	Resources() = default;
 
-	void init(TextureManager &textures) const;
+	void init(TextureManager &textures, FontManager &fonts) const;
 
 	~Resources() = default;
 };

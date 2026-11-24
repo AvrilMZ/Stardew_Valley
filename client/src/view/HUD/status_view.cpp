@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <string>
 
-#include "client/src/asset_paths.h"
 #include "client/src/view/sprite_layout.h"
 #include "client/src/view/view_constants.h"
 
@@ -15,10 +14,11 @@ using Layout::Clock::DAY_START_MINUTES;
 using Layout::Clock::HAND_START_DEG;
 using Layout::Clock::HAND_SWEEP_DEG;
 
-StatusView::StatusView(Canvas &canvas, const HudCatalog &hud, int screen_w)
+StatusView::StatusView(Canvas &canvas, SDL2pp::Font &font,
+		       const HudCatalog &hud, int screen_w)
 	: canvas(canvas)
 	, hud(hud)
-	, font(AssetPaths::getAssetsPath(HudStyle::FONT), HudStyle::FONT_PX)
+	, font(font)
 	, day_label(canvas, font, HudStyle::TEXT)
 	, time_label(canvas, font, HudStyle::TEXT)
 	, screen_width(screen_w)

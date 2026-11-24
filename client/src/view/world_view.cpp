@@ -24,11 +24,18 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, camera(config.width, config.height,
 		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmer_catalog)
-	, hotbar_view(canvas, item_catalog, hud_catalog, config.width,
-		      config.height)
-	, status_view(canvas, hud_catalog, config.width)
+	, hotbar_view(canvas,
+		      window.get_fonts().get(HudStyle::FONT,
+					     HudStyle::QUANTITY_FONT_PX),
+		      item_catalog, hud_catalog, config.width, config.height)
+	, status_view(canvas,
+		      window.get_fonts().get(HudStyle::FONT, HudStyle::FONT_PX),
+		      hud_catalog, config.width)
 	, vitals_view(canvas, hud_catalog, config.width, config.height)
-	, chat_view(canvas, hud_catalog, config.height)
+	, chat_view(canvas,
+		    window.get_fonts().get(HudStyle::CHAT_FONT,
+					   HudStyle::CHAT_FONT_PX),
+		    hud_catalog, config.height)
 	, crop_view(canvas, crop_catalog)
 	, mineral_view(mineral_catalog)
 	, enemy_view(enemy_catalog)

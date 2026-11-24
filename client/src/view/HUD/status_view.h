@@ -22,7 +22,7 @@ class StatusView {
 
 	Canvas &canvas;
 	const HudCatalog &hud;
-	SDL2pp::Font font;
+	SDL2pp::Font &font;
 	TextLabel day_label;
 	TextLabel time_label;
 	int screen_width;
@@ -53,7 +53,8 @@ class StatusView {
 	StatusView &operator=(const StatusView &) = delete;
 
     public:
-	StatusView(Canvas &canvas, const HudCatalog &hud, int screen_w);
+	StatusView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud,
+		   int screen_w);
 
 	void set_screen_width(int screen_w);
 	void draw(const GameTime &time, const PlayerStats &stats);

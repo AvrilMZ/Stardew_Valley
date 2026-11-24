@@ -2,8 +2,6 @@
 
 #include "view_constants.h"
 
-// Add here every new sheet used on its own: drawing one that isn't loaded
-// throws.
 std::vector<std::string> Resources::loose_sheets() const
 {
 	return {
@@ -44,9 +42,17 @@ void Resources::load_all(TextureManager &textures,
 	}
 }
 
-void Resources::init(TextureManager &textures) const
+void Resources::load_fonts(FontManager &fonts) const
+{
+	fonts.load(HudStyle::FONT, HudStyle::FONT_PX);
+	fonts.load(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX);
+	fonts.load(HudStyle::CHAT_FONT, HudStyle::CHAT_FONT_PX);
+}
+
+void Resources::init(TextureManager &textures, FontManager &fonts) const
 {
 	load_all(textures, loose_sheets());
 	load_all(textures, map_sheets());
 	load_all(textures, enemy_sheets());
+	load_fonts(fonts);
 }

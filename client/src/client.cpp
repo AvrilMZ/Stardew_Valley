@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <cstdint>
-#include <stdexcept>
 
 #include "client/src/net/client_protocol.h"
 #include "common/config.h"
@@ -58,7 +57,7 @@ void Client::run()
 
 	GameWindow window(config);
 	Resources resources;
-	resources.init(window.get_textures());
+	resources.init(window.get_textures(), window.get_fonts());
 	WorldView world_view(window, config);
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players());

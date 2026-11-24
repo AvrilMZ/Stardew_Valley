@@ -20,7 +20,7 @@ class HotbarView {
 	Canvas &canvas;
 	const ItemCatalog &catalog;
 	const HudCatalog &hud;
-	SDL2pp::Font font;
+	SDL2pp::Font &font;
 	std::vector<std::unique_ptr<TextLabel> > quantities;
 	int screen_width;
 	int screen_height;
@@ -46,8 +46,9 @@ class HotbarView {
 	HotbarView &operator=(const HotbarView &) = delete;
 
     public:
-	HotbarView(Canvas &canvas, const ItemCatalog &catalog,
-		   const HudCatalog &hud, int screen_w, int screen_h);
+	HotbarView(Canvas &canvas, SDL2pp::Font &font,
+		   const ItemCatalog &catalog, const HudCatalog &hud,
+		   int screen_w, int screen_h);
 
 	void set_screen_size(int screen_w, int screen_h);
 	void set_on_top(bool top);

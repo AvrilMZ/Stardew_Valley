@@ -38,3 +38,8 @@ TextureManager &GameWindow::get_textures()
 {
 	return textures;
 }
+
+FontManager &GameWindow::get_fonts()
+{
+	return fonts;
+}

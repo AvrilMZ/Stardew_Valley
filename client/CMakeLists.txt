@@ -20,6 +20,7 @@ target_sources(sv_client
         src/view/SDL/system_cursor.cpp
         src/view/SDL/game_window.cpp
         src/view/SDL/canvas.cpp
+        src/view/SDL/font_manager.cpp
 
         src/view/catalogs/farmer_catalog.cpp
         src/view/catalogs/clothes_catalog.cpp
@@ -99,6 +100,7 @@ target_sources(sv_client
         src/view/SDL/system_cursor.h
         src/view/SDL/game_window.h
         src/view/SDL/canvas.h
+        src/view/SDL/font_manager.h
 
         src/view/sprite_layout.h
         src/view/view_constants.h

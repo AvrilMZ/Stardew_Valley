@@ -22,7 +22,7 @@ class ChatView {
 	const HudCatalog &hud;
 	int screen_height;
 
-	SDL2pp::Font font;
+	SDL2pp::Font &font;
 	std::vector<std::unique_ptr<TextLabel> > lines;
 	TextLabel input_label;
 
@@ -47,7 +47,8 @@ class ChatView {
 	ChatView &operator=(const ChatView &) = delete;
 
     public:
-	ChatView(Canvas &canvas, const HudCatalog &hud, int screen_h);
+	ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud,
+		 int screen_h);
 
 	void set_screen_size(int screen_w, int screen_h);
 	void draw(const ChatState &chat);

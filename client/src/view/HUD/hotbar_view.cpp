@@ -3,7 +3,6 @@
 #include <memory>
 #include <string>
 
-#include "client/src/asset_paths.h"
 #include "client/src/view/view_constants.h"
 
 using Layout::SCREEN_MARGIN_PX;
@@ -14,13 +13,13 @@ using Layout::Hotbar::SLOT_PX;
 using Layout::Hotbar::STAR_MARGIN_PX;
 using Layout::Hotbar::STAR_PX;
 
-HotbarView::HotbarView(Canvas &canvas, const ItemCatalog &catalog,
-		       const HudCatalog &hud, int screen_w, int screen_h)
+HotbarView::HotbarView(Canvas &canvas, SDL2pp::Font &font,
+		       const ItemCatalog &catalog, const HudCatalog &hud,
+		       int screen_w, int screen_h)
 	: canvas(canvas)
 	, catalog(catalog)
 	, hud(hud)
-	, font(AssetPaths::getAssetsPath(HudStyle::FONT),
-	       HudStyle::QUANTITY_FONT_PX)
+	, font(font)
 	, screen_width(screen_w)
 	, screen_height(screen_h)
 {

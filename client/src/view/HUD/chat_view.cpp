@@ -3,7 +3,6 @@
 #include <sstream>
 #include <string>
 
-#include "client/src/asset_paths.h"
 #include "client/src/view/view_constants.h"
 
 using Layout::SCREEN_MARGIN_PX;
@@ -13,12 +12,12 @@ using Layout::Chat::MESSAGE_VISIBLE;
 using Layout::Chat::PADDING_PX;
 using Layout::Chat::WIDTH_PX;
 
-ChatView::ChatView(Canvas &canvas, const HudCatalog &hud, int screen_h)
+ChatView::ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud,
+		   int screen_h)
 	: canvas(canvas)
 	, hud(hud)
 	, screen_height(screen_h)
-	, font(AssetPaths::getAssetsPath(HudStyle::CHAT_FONT),
-	       HudStyle::CHAT_FONT_PX)
+	, font(font)
 	, input_label(canvas, font, HudStyle::CHAT_TEXT)
 {
 	for (std::size_t i = 0; i < ChatLimits::MAX_MESSAGES; ++i)

@@ -5,6 +5,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "canvas.h"
+#include "font_manager.h"
 #include "texture_manager.h"
 #include "window_config.h"
 
@@ -18,6 +19,7 @@ class GameWindow {
 	SDL2pp::Renderer renderer;
 
 	TextureManager textures;
+	FontManager fonts;
 	Canvas canvas;
 
 	uint32_t window_flags(const WindowConfig &config) const;
@@ -32,6 +34,7 @@ class GameWindow {
 
 	Canvas &get_canvas();
 	TextureManager &get_textures();
+	FontManager &get_fonts();
 
 	~GameWindow() = default;
 };

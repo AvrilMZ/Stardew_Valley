@@ -108,13 +108,17 @@ void WorldView::update_cursor(const WorldState &state)
 	cursor.set(ready ? CursorType::HARVEST : CursorType::DEFAULT);
 }
 
-void WorldView::render(const WorldState &state, uint64_t it)
+void WorldView::update(const WorldState &state, uint64_t it)
 {
-	canvas.clear(WorldStyle::BACKGROUND);
-
 	player_view.update(state.players(), it);
 	update_screen_size();
 	follow_local_player(state);
+	place_hotbar(state);
+	update_cursor(state);
+}
+
+void WorldView::draw_world(const WorldState &state)
+{
 	map_view.draw_ground(camera);
 	crop_view.draw_soil(state.map(), camera);
 
@@ -124,13 +128,20 @@ void WorldView::render(const WorldState &state, uint64_t it)
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
 	z_renderer.render_in_z_order(moving, camera);
+}
 
-	place_hotbar(state);
+void WorldView::draw_hud(const WorldState &state)
+{
 	hotbar_view.draw(state.inventory());
 	status_view.draw(state.get_game_time(), state.get_stats());
 	vitals_view.draw(state.get_stats());
 	chat_view.draw(state.chat());
-	update_cursor(state);
+}
 
+void WorldView::render(const WorldState &state)
+{
+	canvas.clear(WorldStyle::BACKGROUND);
+	draw_world(state);
+	draw_hud(state);
 	canvas.present();
 }

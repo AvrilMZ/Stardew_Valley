@@ -63,6 +63,9 @@ class WorldView {
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);
 
+	void draw_world(const WorldState &state);
+	void draw_hud(const WorldState &state);
+
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
 
@@ -70,7 +73,8 @@ class WorldView {
 	WorldView(GameWindow &window, const WindowConfig &config);
 
 	void set_map(const MapState &map);
-	void render(const WorldState &state, uint64_t it);
+	void update(const WorldState &state, uint64_t it);
+	void render(const WorldState &state);
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
 

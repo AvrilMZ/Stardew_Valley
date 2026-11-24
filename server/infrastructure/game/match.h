@@ -61,13 +61,13 @@ class Match {
 	Queue<application::ClientRequest> &get_requests_queue();
 
 	/**
-	 * @brief Agrega un jugador restaurado desde persistencia al listado de miembros.
+	 * @brief Agrega un jugador restaurado desde persistencia al listado de miembros
+	 * y al gameloop.
 	 * 
 	 * Sólo se llama al restaurar una partida guardada, antes de aceptar conexiones,
 	 * por lo que no requiere mutex.
 	 */
-	void restore_member(const std::string &username,
-			    const MatchMember &member);
+	void restore_player(const persistence::SavedPlayer &player);
 
 	// Funciones llamadas sólo con mutex por el monitor de partidas
 	void set_multiplayer_mode();

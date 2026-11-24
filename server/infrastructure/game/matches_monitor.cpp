@@ -1,7 +1,9 @@
+#include <algorithm>
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <toml++/toml.hpp>
@@ -58,13 +60,21 @@ void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
 	MatchInfo info{ saved.id, saved.name, mode,
 			WorldInfo{ world.name, world.max_players } };
 
-  matches.try_emplace(saved.id, build_match(info, world, saved.day));
+	matches.try_emplace(saved.id, build_match(info, world, saved.day));
 
 	Match &match = *matches.at(saved.id);
-	for (const persistence::SavedPlayer &player : saved.players) {
-		match.restore_member(player.username,
-				     MatchMember{ player.id,
-						  player.character });
+
+	// Se restauran en orden de id (el orden en que entraron), porque cada
+	// jugador nuevo recibe la primera cabaña libre: así cada uno vuelve a
+	// la suya.
+	std::vector<persistence::SavedPlayer> players = saved.players;
+	std::sort(players.begin(), players.end(),
+		  [](const persistence::SavedPlayer &a,
+		     const persistence::SavedPlayer &b) {
+			  return a.id.value() < b.id.value();
+		  });
+	for (const persistence::SavedPlayer &player : players) {
+		match.restore_player(player);
 	}
 	match.start();
 }

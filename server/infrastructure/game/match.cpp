@@ -68,10 +68,10 @@ net::ClientsMonitor &Match::get_clients_monitor()
 	return clients_monitor;
 }
 
-void Match::restore_member(const std::string &username,
-			   const MatchMember &member)
+void Match::restore_player(const persistence::SavedPlayer &player)
 {
-	members[username] = member;
+	members[player.username] = MatchMember{ player.id, player.character };
+	loop.restore_player(player);
 }
 
 // Functions called with mutex

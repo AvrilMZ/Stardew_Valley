@@ -253,6 +253,15 @@ class GameLoop : public Thread {
 	void run() override;
 
 	/**
+	 * @brief Inicializa un Player a partir de los datos persistidos en disco
+	 * y lo agrega al map `usernames_` y a la lista de desconectados.
+	 * 
+	 * Sólo se llama al restaurar una partida guardada, antes de iniciar el loop,
+	 * por lo que no requiere mutex.
+	 */
+	void restore_player(const persistence::SavedPlayer &saved);
+
+	/**
 	 * @brief Devuelve la cola usada para entregar solicitudes al bucle.
 	 *
 	 * @return Referencia a la cola compartida de solicitudes de clientes.

@@ -25,6 +25,7 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/domain/inventory/inventory_slot.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
 #include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -227,6 +228,25 @@ void GameLoop::run()
 		send_changed_stats();
 		send_changed_dungeon_chests();
 	}
+}
+
+void GameLoop::restore_player(const persistence::SavedPlayer &saved)
+{
+	// No hay forma de crear un jugador desconectado: add() lo crea
+	// (asignándole cabaña, cama y spawn) y remove() lo pasa a
+	// desconectados hasta que retome la partida.
+	usernames_[saved.id] = saved.username;
+	Player &player = players_.add(saved.id, saved.character);
+	player.set_gold(saved.gold);
+	player.set_vitals(saved.vitals);
+	domain::inventory::Inventory &inventory = player.get_inventory();
+	inventory.clear();
+	for (const persistence::SavedSlot &slot : saved.inventory) {
+		if (slot.slot < inventory.capacity()) {
+			inventory.at(slot.slot) = slot.content;
+		}
+	}
+	players_.remove(saved.id);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()

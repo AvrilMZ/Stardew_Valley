@@ -86,6 +86,10 @@ class PlayerView {
 	void update(const PlayersState &players, uint64_t it);
 	void collect(const PlayersState &players,
 		     std::vector<Drawable> &items) const;
+	// The body of every player but the local one, to know what the mouse
+	// is over.
+	void collect_others(const PlayersState &players,
+			    std::vector<Drawable> &items) const;
 
 	~PlayerView() = default;
 };

@@ -157,14 +157,14 @@ void SmessageHandler::handle_community_status(const ServerMsg &msg)
 void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
 {
 	const auto &offer = static_cast<const GiftOffer &>(msg);
-	world_state.set_pending_gift(PendingGift{ offer.get_offer_id(),
-						  offer.get_sender(),
-						  offer.get_offered_item() });
+	world_state.dialogs().offer_gift(
+		PendingGift{ offer.get_offer_id(), offer.get_sender(),
+			     offer.get_offered_item() });
 }
 
 void SmessageHandler::handle_gift_cancelled()
 {
-	world_state.clear_pending_gift();
+	world_state.dialogs().close_gift();
 }
 
 void SmessageHandler::handle_game_completed()

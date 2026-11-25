@@ -7,19 +7,13 @@
 #include <vector>
 
 #include "chat_state.h"
+#include "dialog_state.h"
 #include "inventory.h"
 #include "map_state.h"
 #include "players_state.h"
 #include "common/protocol/server/message/dto/community_set_dto.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
-
-// Gift offer that the local player has to accepto or reject.
-struct PendingGift {
-	uint32_t offer_id;
-	std::string sender;
-	std::string item;
-};
 
 // Represents the current state of the world obtained from each snapshot.
 class WorldState {
@@ -37,7 +31,7 @@ class WorldState {
 	PlayerStats local_stats{};
 	ChatState chat_state;
 	std::vector<CommunitySet> community_sets; // community center status
-	std::optional<PendingGift> pending_gift; // vacío si no hay oferta
+	DialogState dialog_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -60,10 +54,6 @@ class WorldState {
 	const std::vector<CommunitySet> &get_community_sets() const;
 	void update_community_sets(const std::vector<CommunitySet> &new_sets);
 
-	const std::optional<PendingGift> &get_pending_gift() const;
-	void set_pending_gift(const PendingGift &gift);
-	void clear_pending_gift();
-
 	PlayersState &players();
 	const PlayersState &players() const;
 
@@ -75,6 +65,9 @@ class WorldState {
 
 	ChatState &chat();
 	const ChatState &chat() const;
+
+	DialogState &dialogs();
+	const DialogState &dialogs() const;
 
 	~WorldState() = default;
 };

@@ -595,8 +595,11 @@ GameLoop::traps_of(const domain::world::Map &map) const
 	for (const application::dungeon::Trap &trap :
 	     trap_service_.get_traps()) {
 		if (trap.position.map_id == map.get_id()) {
-			traps.push_back(TrapState{ trap.position.coordinate,
-						   trap.type, trap.active });
+			traps.push_back(TrapState{
+				trap.position.coordinate, trap.type,
+				trap.active,
+				core::DirectionUtils::to_protocol_direction(
+					trap.direction) });
 		}
 	}
 	return traps;

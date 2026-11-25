@@ -2,11 +2,12 @@
 
 #include <memory>
 
-GameController::GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
-			       const Inventory &inventory,
-			       const WorldView &world_view,
-			       ChatState &chat_state, PlayersState &players)
-	: chat(command_queue, chat_state)
+GameController::GameController(
+	Queue<std::shared_ptr<ClientMsg> > &command_queue,
+	const Inventory &inventory, const WorldView &world_view,
+	ChatState &chat_state, PlayersState &players, DialogState &dialogs)
+	: dialog(command_queue, world_view, dialogs)
+	, chat(command_queue, chat_state)
 	, movement(command_queue)
 	, hotbar(command_queue, inventory)
 	, click(command_queue, world_view, inventory, players)
@@ -18,6 +19,10 @@ bool GameController::handle_event(const SDL_Event &event)
 	if (event.type == SDL_QUIT)
 		return false;
 
+	if (dialog.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
 	if (chat.handle_event(event)) {
 		if (chat.is_open())
 			movement.clear();

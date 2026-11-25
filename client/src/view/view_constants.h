@@ -23,6 +23,7 @@
 //  - Tiles: size of a tile and scale of the whole game.
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
+//  - ModalText: texts of the dialogs shown over the game.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -52,6 +53,25 @@ inline const std::string COW = "Farm/animals/calf-white.png";
 inline const std::string CHEST = "Misc/chest.png";
 inline const std::string CHAT = "hud/chat_box.png";
 inline const std::string EMOTES = "Misc/misc-emotes.png";
+// Dungeon traps and chests: one file per frame.
+inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
+inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
+inline const std::vector<std::string> FLAMES_DOWN = {
+	"Caverns/Traps/flamethrower_1_1.png",
+	"Caverns/Traps/flamethrower_1_2.png",
+};
+inline const std::vector<std::string> FLAMES_SIDE = {
+	"Caverns/Traps/flamethrower_2_1.png",
+	"Caverns/Traps/flamethrower_2_2.png",
+};
+inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
+// Spinning gold coin: one file per frame.
+inline const std::vector<std::string> COINS = {
+	"Misc/coin/coin_1.png",
+	"Misc/coin/coin_2.png",
+	"Misc/coin/coin_3.png",
+	"Misc/coin/coin_4.png",
+};
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -394,6 +414,8 @@ inline constexpr SheetCell DEFAULT{ 0, 0 };
 inline constexpr SheetCell HARVEST{ 6, 0 };
 // Grabbing glove: over something the player can interact with.
 inline constexpr SheetCell HAND{ 2, 0 };
+// Gift box: over another player while holding something that can be given.
+inline constexpr SheetCell GIFT{ 3, 0 };
 } // namespace Cursor
 
 namespace Hud
@@ -428,6 +450,10 @@ inline constexpr SheetRect MONEY_DIGIT{ 286, 502, 5, 8 };
 inline constexpr SheetRect ENERGY_BAR{ 256, 408, 12, 56 };
 inline constexpr SheetRect HEALTH_BAR{ 268, 408, 12, 56 };
 inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
+
+inline constexpr int BUTTON_PX = 64;
+inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
+inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
 } // namespace Hud
 
 namespace Chat
@@ -473,6 +499,43 @@ inline constexpr int WATER_ROW = 7;
 inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
 inline constexpr uint32_t STEP_MS = 150;
 } // namespace Emotes
+
+// Dungeon traps and chests. Each frame is a whole file.
+namespace Dungeon
+{
+inline constexpr SheetRect SPIKES{ 0, 0, 16, 16 };
+// The flames come out of the wall and cover the tile next to it: one sheet
+// goes down, the other one to the right.
+inline constexpr SheetRect FLAME_DOWN{ 0, 0, 16, 32 };
+inline constexpr SheetRect FLAME_SIDE{ 0, 0, 32, 16 };
+inline constexpr SheetRect OPEN_CHEST{ 0, 0, 16, 16 };
+// How the flame is drawn for each direction: which sheet, whether it is
+// mirrored, and where it starts, in tiles from the wall.
+struct FlameLook {
+	bool side;
+	bool flip;
+	bool flip_vertical;
+	SheetPoint offset_tiles;
+};
+inline const std::map<common::Direction, FlameLook> FLAME_LOOKS = {
+	{ common::Direction::DOWN, { false, false, false, { 0, 0 } } },
+	{ common::Direction::UP, { false, false, true, { 0, -1 } } },
+	{ common::Direction::RIGHT, { true, false, false, { 0, 0 } } },
+	{ common::Direction::LEFT, { true, true, false, { -1, 0 } } },
+};
+// Index in Sheets::FLAMES_DOWN / FLAMES_SIDE of each frame of the flame.
+inline const std::vector<int> FLAME_FRAMES = { 0, 1 };
+inline constexpr uint32_t FLAME_STEP_MS = 120;
+} // namespace Dungeon
+
+// Gold coin shown when the player gets gold. Each frame is a whole file.
+namespace Coin
+{
+inline constexpr SheetRect FRAME{ 0, 0, 16, 16 };
+// Index in Sheets::COINS of each frame of the spin.
+inline const std::vector<int> FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 100;
+} // namespace Coin
 
 // Farm animals. Every row of a sheet faces one way and its columns are the
 // walking frames.
@@ -538,9 +601,18 @@ inline const SDL2pp::Color QUANTITY_OUTLINE(40, 16, 6);
 inline constexpr int QUANTITY_OUTLINE_PX = 2;
 inline constexpr int QUANTITY_FONT_PX = 32;
 
+inline const SDL2pp::Color GOLD_GAIN(255, 214, 70);
+
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle
+
+namespace ModalText
+{
+inline const std::string GIFT_TITLE = "Gift";
+// Goes between the name of the sender and the item.
+inline const std::string GIFT_BODY = " wants to give you ";
+} // namespace ModalText
 
 namespace WorldStyle
 {
@@ -601,6 +673,27 @@ inline const std::string EMPTY_INPUT = "|";
 // How long a message stays on screen while the chat is closed.
 inline constexpr std::chrono::milliseconds MESSAGE_VISIBLE{ 5000 };
 } // namespace Chat
+
+namespace Modal
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int LINE_GAP_PX = 8;
+inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_GAP_PX = 24;
+} // namespace Modal
+
+// "+N" with a coin that rises over the player when they get gold.
+namespace GoldPopup
+{
+inline constexpr int COIN_PX = SpriteSizes::Coin::FRAME.w * Tiles::SCALE;
+// Between the coin and the number.
+inline constexpr int GAP_PX = 2;
+// Between the head of the player and the popup when it appears.
+inline constexpr int HEAD_GAP_PX = 4;
+inline constexpr int RISE_PX = 48;
+inline constexpr uint64_t DURATION_MS = 1200;
+} // namespace GoldPopup
 
 } // namespace Layout
 

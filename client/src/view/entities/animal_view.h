@@ -30,6 +30,9 @@ class AnimalView {
 	void update(uint64_t it);
 	// Animals: sorted by depth with the rest of the world.
 	void collect(const MapState &map, std::vector<Drawable> &out) const;
+	// Only the animals with milk or eggs to pick up.
+	void collect_ready(const MapState &map,
+			   std::vector<Drawable> &out) const;
 
 	~AnimalView() = default;
 };

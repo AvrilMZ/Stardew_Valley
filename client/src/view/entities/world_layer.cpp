@@ -91,6 +91,13 @@ math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
 	return tile_of(world);
 }
 
+bool WorldLayer::is_ready_animal_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return top_at(ready_animals, world).has_value();
+}
+
 std::optional<int>
 WorldLayer::player_feet_on_screen(const WorldState &state) const
 {
@@ -124,6 +131,9 @@ void WorldLayer::collect(const WorldState &state)
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
 	animal_view.collect(state.map(), moving);
+
+	ready_animals.clear();
+	animal_view.collect_ready(state.map(), ready_animals);
 }
 
 void WorldLayer::update(const WorldState &state, uint64_t it,

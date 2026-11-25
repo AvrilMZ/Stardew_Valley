@@ -44,3 +44,14 @@ void AnimalView::collect(const MapState &map, std::vector<Drawable> &out) const
 		out.push_back(animal_drawable(animal));
 	}
 }
+
+void AnimalView::collect_ready(const MapState &map,
+			       std::vector<Drawable> &out) const
+{
+	for (const AnimalState &animal : map.get_animals()) {
+		if (!animal.ready || !catalog.has_species(animal.species)) {
+			continue;
+		}
+		out.push_back(animal_drawable(animal));
+	}
+}

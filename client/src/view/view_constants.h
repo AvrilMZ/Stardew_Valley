@@ -392,6 +392,8 @@ inline constexpr int CELL_PX = 16;
 inline constexpr int HOTSPOT_PX = 0; // tip of the arrow: top-left corner
 inline constexpr SheetCell DEFAULT{ 0, 0 };
 inline constexpr SheetCell HARVEST{ 6, 0 };
+// Grabbing glove: over something the player can interact with.
+inline constexpr SheetCell HAND{ 2, 0 };
 } // namespace Cursor
 
 namespace Hud

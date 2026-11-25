@@ -56,6 +56,10 @@ void WorldView::update_cursor(const WorldState &state)
 	int y = 0;
 	SDL_GetMouseState(&x, &y);
 
+	if (world.is_ready_animal_at(x, y)) {
+		cursor.set(CursorType::HAND);
+		return;
+	}
 	bool ready = is_harvestable(state.map(), tile_at(x, y));
 	cursor.set(ready ? CursorType::HARVEST : CursorType::DEFAULT);
 }

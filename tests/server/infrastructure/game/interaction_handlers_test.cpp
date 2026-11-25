@@ -233,7 +233,7 @@ TEST_F(InteractionHandlersTest, UsesCommunityCenterFromItsFarEdge)
 	map->add_element(domain::world::MapElement{
 		.type = domain::world::MapElementType::CommunityCenter,
 		.position = math::Coordinate{ 2, 2 },
-		.tile = { .sprite_width = 48, .sprite_height = 48 },
+		.footprint = math::Coordinate{ 3, 3 },
 	});
 	ASSERT_NE(players.find(GIVER), nullptr);
 	players.find(GIVER)->set_position({ TOWN, { 5, 5 } });

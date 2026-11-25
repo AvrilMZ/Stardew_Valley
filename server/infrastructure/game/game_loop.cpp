@@ -13,6 +13,7 @@
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
+#include "common/protocol/server/message/dto/map_element_tile.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
@@ -45,6 +46,7 @@ namespace
 {
 using Tile = domain::world::Tile;
 using MapTile = Protocol::Server::Message::DTO::MapTile;
+using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
 /**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
@@ -69,16 +71,17 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 /**
  * @brief Crea el DTO de un elemento, incluyendo su caja física de interacción.
  */
-MapTile to_map_tile(const domain::world::MapElement &element)
+MapElementTile to_map_element_tile(const domain::world::MapElement &element)
 {
-	MapTile tile = to_map_tile(element.tile, element.position);
 	const math::Coordinate size = element.footprint_tiles();
 	const math::Coordinate offset = element.footprint_offset;
-	tile.footprint_width = static_cast<uint32_t>(size.x);
-	tile.footprint_height = static_cast<uint32_t>(size.y);
-	tile.footprint_offset_x = static_cast<uint32_t>(std::max(0, offset.x));
-	tile.footprint_offset_y = static_cast<uint32_t>(std::max(0, offset.y));
-	return tile;
+	return MapElementTile{
+		.tile = to_map_tile(element.tile, element.position),
+		.footprint_width = static_cast<uint32_t>(size.x),
+		.footprint_height = static_cast<uint32_t>(size.y),
+		.footprint_offset_x = static_cast<uint32_t>(offset.x),
+		.footprint_offset_y = static_cast<uint32_t>(offset.y)
+	};
 }
 } // namespace
 
@@ -263,16 +266,19 @@ void GameLoop::refresh_collisions() const
 {
 	std::vector<const domain::world::MovableEntity *> entities;
 	for (const Player *player : players_.all()) {
+		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(player);
 	}
 
 	for (const domain::enemy::Enemy *enemy : enemy_service_.all()) {
 		if (enemy->is_alive()) {
+			// cppcheck-suppress useStlAlgorithm
 			entities.push_back(enemy);
 		}
 	}
 
 	for (const domain::animal::Animal &animal : animal_service_.animals()) {
+		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(&animal);
 	}
 
@@ -357,6 +363,7 @@ void GameLoop::observe_community_rooms()
 void GameLoop::send_map_to_new_player(const Player &player)
 {
 	using MapLayout = Protocol::Server::Message::MapLayout;
+	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
 	const core::MapId map_id = player.get_position().map_id;
 	const domain::world::Map *map = world_.find_map(map_id);
@@ -392,13 +399,13 @@ void GameLoop::send_map_to_new_player(const Player &player)
 		}
 	}
 	// Elements
-	std::vector<MapTile> elements;
+	std::vector<MapElementTile> elements;
 	for (const auto &element : map->get_elements()) {
 		// Los portales no tienen representación visual
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		elements.push_back(to_map_tile(element));
+		elements.push_back(to_map_element_tile(element));
 	}
 	// Decoraciones colocadas después de cargar el mapa.
 	// Envio unicamente el id del item y el cliente resuelve el resto
@@ -413,13 +420,15 @@ void GameLoop::send_map_to_new_player(const Player &player)
 		if (item_id.value().empty()) {
 			continue;
 		}
-		elements.push_back(MapTile{ .coordinate = coordinate,
-					    .asset_id = 0U,
-					    .sprite_x = 0U,
-					    .sprite_y = 0U,
-					    .sprite_width = 0U,
-					    .sprite_height = 0U,
-					    .item_id = item_id.value() });
+		// Las decoraciones colocadas ocupan un tile (caja 1x1 por defecto).
+		elements.push_back(MapElementTile{
+			.tile = MapTile{ .coordinate = coordinate,
+					 .asset_id = 0U,
+					 .sprite_x = 0U,
+					 .sprite_y = 0U,
+					 .sprite_width = 0U,
+					 .sprite_height = 0U,
+					 .item_id = item_id.value() } });
 	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),

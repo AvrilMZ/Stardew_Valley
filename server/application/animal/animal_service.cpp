@@ -1,7 +1,3 @@
-//
-// Casos de uso de los animales de granja.
-//
-
 #include "animal_service.h"
 
 #include <algorithm>
@@ -11,6 +7,7 @@
 #include <string>
 #include <utility>
 
+#include "common/config.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -54,13 +51,13 @@ AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 		return { .granted = 0, .rejected = quantity };
 	}
 
-	// Cantidad maxima que puedo agregar.
-	const std::uint16_t available = available_capacity(animal_id);
-	const std::uint16_t granted = std::min(quantity, available);
-
-	// Calculo que tiles estan disponible para el spawn del animal.
-	const std::vector<FarmSpawnCandidate> spawn_points =
+	// Cantidad maxima que puedo agregar: tambien depende de los tiles libres.
+	const std::uint16_t available =
+		std::min(quantity, available_capacity(animal_id));
+	std::vector<FarmSpawnCandidate> spawn_points =
 		collect_farm_spawn_candidates();
+	const std::uint16_t granted =
+		std::min(available, clamp_quantity(spawn_points.size()));
 
 	animals_.reserve(animals_.size() + granted);
 	for (std::uint16_t index = 0; index < granted; ++index) {
@@ -107,17 +104,31 @@ AnimalService::collect_farm_spawn_candidates() const
 			continue;
 		}
 
-		// Guardo todos los tiles transitables como posibles puntos de spawn.
+		// Guardo tiles transitables, sin portal y sin entidades encima.
 		for (int y = 0; y < map->get_height(); ++y) {
 			for (int x = 0; x < map->get_width(); ++x) {
 				const math::Coordinate coord{ x, y };
-				if (map->is_walkable(coord)) {
-					candidates.push_back({ map, coord });
+				const domain::world::MapPosition position{
+					.map_id = map->get_id(),
+					.coordinate = coord
+				};
+
+				// Las vacas son más anchas que un tile: se comprueba
+				// el área que ocupa el sprite.
+				const math::Coordinate center{
+					x * UNITS_PER_TILE + UNITS_PER_TILE / 2,
+					y * UNITS_PER_TILE + UNITS_PER_TILE / 2
+				};
+
+				if (map->is_area_walkable(center) &&
+				    !is_position_occupied(position)) {
+					candidates.push_back(
+						{ .map = map, .coord = coord });
 				}
 			}
 		}
 
-		// Uso el primer mapa de granja que tenga al menos un tile transitable.
+		// Uso el primer mapa de granja que tenga casillas libres.
 		if (!candidates.empty()) {
 			return candidates;
 		}
@@ -126,10 +137,38 @@ AnimalService::collect_farm_spawn_candidates() const
 	return candidates;
 }
 
+bool AnimalService::is_position_occupied(
+	const domain::world::MapPosition &position) const
+{
+	// Los portales no aplican colisión dinámica: tampoco son lugar para
+	// aparecer.
+	const domain::world::Map *map = world_->find_map(position.map_id);
+	if (map != nullptr && map->portal_at(position.coordinate).has_value()) {
+		return true;
+	}
+
+	for (const domain::player::Player *player : players_.all()) {
+		if (player != nullptr && player->get_position() == position) {
+			return true;
+		}
+	}
+
+	for (const domain::animal::Animal &animal : animals_) {
+		if (animal.get_position() == position) {
+			return true;
+		}
+	}
+
+	// Enemigos y cualquier otra entidad registrada por el game loop.
+	const domain::world::MovableEntity probe{ position };
+	const math::Coordinate units{ position.coordinate.x * UNITS_PER_TILE,
+				      position.coordinate.y * UNITS_PER_TILE };
+	return world_->is_occupied(probe, units);
+}
+
 void AnimalService::assign_random_position(
-	// cppcheck-suppress constParameter
 	domain::animal::Animal &animal,
-	const std::vector<FarmSpawnCandidate> &candidates)
+	std::vector<FarmSpawnCandidate> &candidates)
 {
 	if (candidates.empty()) {
 		return;
@@ -140,6 +179,11 @@ void AnimalService::assign_random_position(
 
 	animal.set_position(
 		{ .map_id = spawn.map->get_id(), .coordinate = spawn.coord });
+
+	// Borro la posicion que acabo de asignarle al animal.
+	// Muevo el ultimo al hueco y recorto (sirve porque no me importa el orden).
+	candidates[choice] = candidates.back();
+	candidates.pop_back();
 }
 
 std::uint16_t AnimalService::remove(const core::AnimalId &animal_id,
@@ -243,6 +287,26 @@ MilkResult AnimalService::milk_ready(domain::player::Player &player)
 		}
 	}
 
+	return result;
+}
+
+MilkResult AnimalService::milk_at(const core::MapId map_id,
+				  const math::Coordinate &coordinate,
+				  domain::player::Player &player)
+{
+	MilkResult result;
+	for (domain::animal::Animal &animal : animals_) {
+		const domain::world::MapPosition &position =
+			animal.get_position();
+		if (position.map_id != map_id ||
+		    position.coordinate != coordinate ||
+		    !animal.is_ready_to_milk()) {
+			continue;
+		}
+
+		milk_animal(player, animal, result);
+		break;
+	}
 	return result;
 }
 

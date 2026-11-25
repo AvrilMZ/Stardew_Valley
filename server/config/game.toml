@@ -24,7 +24,7 @@ action_energy_cost = 5
 # Velocidad de movimiento, en tiles por segundo
 move_speed_tiles_per_second = 4.0
 
-# Radio de interaccion general en tiles
+# Radio de interacción en tiles: alcance de herramientas e interacciones
 interaction_radius = 2.5
 
 # ─── Tiempo ─────────────────────────────────────────────────
@@ -137,7 +137,6 @@ sell = 40
 
 # ─── Minería ────────────────────────────────────────────────
 [mining]
-action_radius = 2.5
 # Probabilidad de que aparezca un mineral.
 spawn_density = 0.08
 # Tope de piedras por zona, por nivel de caverna.
@@ -274,12 +273,14 @@ perfect = 8.0
 
 # ─── Animales ───────────────────────────────────────────────
 [animals.cow]
-max_per_farm = 5
-production_days = 2
+move_speed_tiles_per_second = 1.0
+pause_min_seconds = 1.0
+pause_max_seconds = 3.0
 
 [animals.chicken]
-max_per_farm = 10
-production_days = 1
+move_speed_tiles_per_second = 1.0
+pause_min_seconds = 1.0
+pause_max_seconds = 3.0
 
 
 # ─── Mercado ────────────────────────────────────────────────

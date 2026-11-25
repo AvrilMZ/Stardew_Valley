@@ -431,6 +431,16 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	// Las celdas exportadas por el editor marcan el área ocupada por los
 	// edificios y los NPC del pueblo.
 	EXPECT_TRUE(town->has_element_type(MapElementType::Npc));
+	const domain::world::MapElement *community = nullptr;
+	for (const domain::world::MapElement &element : town->get_elements()) {
+		if (element.type == MapElementType::CommunityCenter) {
+			community = &element;
+			break;
+		}
+	}
+	ASSERT_NE(community, nullptr);
+	EXPECT_EQ(community->footprint, (math::Coordinate{ 12, 8 }));
+	EXPECT_EQ(community->footprint_offset, (math::Coordinate{ 0, 2 }));
 	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 7 }));
 	EXPECT_TRUE(town->is_blocked(math::Coordinate{ 11, 8 }));
 	EXPECT_FALSE(town->is_blocked(math::Coordinate{ 12, 8 }));

@@ -2,6 +2,7 @@
 
 #include "common/protocol/client/message/cheats/msg_cheat_amount.h"
 #include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
+#include "common/protocol/server/message/msg_game_completed.h"
 #include "server/application/command/cheats/add_gold.h"
 #include "server/application/command/cheats/advance_day.h"
 #include "server/application/command/cheats/advance_dungeon_level.h"
@@ -11,6 +12,7 @@
 #include "server/application/command/cheats/complete_bundle.h"
 #include "server/application/command/cheats/heal_player.h"
 #include "server/application/command/cheats/restore_energy.h"
+#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 
 namespace infrastructure::game
 {
@@ -29,6 +31,24 @@ using application::command::CompleteAllBundlesCommand;
 using application::command::CompleteBundleCommand;
 using application::command::HealPlayerCommand;
 using application::command::RestoreEnergyCommand;
+using Protocol::Server::Message::GameCompleted;
+
+namespace
+{
+/**
+ * @brief Refresca el estado del centro comunitario en todos los clientes tras
+ * un cheat de bundles y avisa si recién se completó la partida.
+ */
+void notify_community_state(const CommunityCenterService &community,
+			    net::ClientsMonitor &monitor,
+			    const bool was_completed)
+{
+	monitor.broadcast(CommunityCenterHandlers::status_message(community));
+	if (!was_completed && community.all_claimed()) {
+		monitor.broadcast(std::make_shared<GameCompleted>());
+	}
+}
+} // namespace
 
 void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
 				     PlayerManager &players)
@@ -91,30 +111,35 @@ void CheatsHandlers::handle_care_all_animals(
 
 void CheatsHandlers::handle_complete_bundle(
 	const application::ClientRequest &request,
-	CommunityCenterService &community)
+	CommunityCenterService &community, net::ClientsMonitor &monitor)
 {
 	const auto *cheat =
 		dynamic_cast<const CompleteBundle *>(request.msg.get());
 	if (cheat == nullptr) {
 		return;
 	}
+	const bool was_completed = community.all_claimed();
 	CompleteBundleCommand command{ community, cheat->get_bundle_id() };
 	command.execute();
+	notify_community_state(community, monitor, was_completed);
 }
 
 void CheatsHandlers::handle_complete_all_bundles(
 	const application::ClientRequest &request,
-	CommunityCenterService &community)
+	CommunityCenterService &community, net::ClientsMonitor &monitor)
 {
 	(void)request;
+	const bool was_completed = community.all_claimed();
 	CompleteAllBundlesCommand command{ community };
 	command.execute();
+	notify_community_state(community, monitor, was_completed);
 }
 
 void CheatsHandlers::register_handlers(
 	CommandHandler &handler, PlayerManager &players, DayService &day,
 	World &world, CommunityCenterService &community,
-	application::animal::AnimalService &animals)
+	application::animal::AnimalService &animals,
+	net::ClientsMonitor &monitor)
 {
 	(void)animals;
 	handler.register_handler(
@@ -161,14 +186,17 @@ void CheatsHandlers::register_handlers(
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_COMPLETE_BUNDLE,
-		[&community](const application::ClientRequest &request) {
-			handle_complete_bundle(request, community);
+		[&community,
+		 &monitor](const application::ClientRequest &request) {
+			handle_complete_bundle(request, community, monitor);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_COMPLETE_ALL_BUNDLES,
-		[&community](const application::ClientRequest &request) {
-			handle_complete_all_bundles(request, community);
+		[&community,
+		 &monitor](const application::ClientRequest &request) {
+			handle_complete_all_bundles(request, community,
+						    monitor);
 		});
 }
 } // namespace infrastructure::game

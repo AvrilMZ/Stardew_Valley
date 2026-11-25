@@ -7,6 +7,7 @@
 #include "map/map.h"
 #include "map_position.h"
 #include "server/domain/player/player.h"
+#include "server/domain/world/movement/dynamic_collision.h"
 #include "server/domain/world/movement/world_movement_service.h"
 #include "server/domain/world/world_spawn_service.h"
 
@@ -14,7 +15,6 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
-#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -193,6 +193,34 @@ class World {
 	get_respawn_position(core::PlayerId id) const noexcept;
 
 	/**
+	 * @brief Establece las entidades que participan de las colisiones
+	 * dinámicas (jugadores, enemigos vivos y animales).
+	 *
+	 * El bucle principal la llama una vez por tick con los punteros vigentes.
+	 */
+	void set_collision_entities(
+		std::vector<const MovableEntity *> entities) noexcept;
+
+	/**
+	 * @brief Indica si otra entidad ocupa la posición exacta indicada.
+	 *
+	 * Los tiles portal son la excepción: no se comprueba la colisión
+	 * dinámica en ellos, para que las entidades puedan superponerse.
+	 */
+	[[nodiscard]] bool
+	is_occupied(const MovableEntity &entity,
+		    const math::Coordinate &units) const noexcept;
+
+	/**
+	 * @brief Indica si una entidad puede ocupar una posición exacta.
+	 *
+	 * Comprueba que el área sea transitable y que no haya otra entidad en destino.
+	 */
+	[[nodiscard]] bool
+	can_occupy(const MovableEntity &entity,
+		   const math::Coordinate &units) const noexcept;
+
+	/**
 	 * @brief Actualiza el movimiento de los jugadores según el tiempo transcurrido.
 	 *
 	 * @param dt Duración transcurrida desde la actualización anterior.
@@ -210,6 +238,7 @@ class World {
 	std::unordered_map<core::MapId, std::unique_ptr<Map> > maps_;
 	std::vector<core::MapId> map_order_;
 	WorldSpawnService spawn_service_;
+	DynamicCollision collisions_;
 	WorldMovementService movement_service_;
 	core::PlaceableId next_placeable_id_{ 1 };
 };

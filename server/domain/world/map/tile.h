@@ -36,12 +36,12 @@ struct Tile {
 	/**
 	 * @brief Cultivo vivo plantado en el tile, si existe.
 	 */
-	std::optional<domain::farming::Crop> crop{};
+	std::optional<farming::Crop> crop{};
 
 	/**
 	 * @brief Piedra con mineral incrustado, si existe.
 	 */
-	std::optional<domain::mining::MineralNode> mineral{};
+	std::optional<mining::MineralNode> mineral{};
 
 	/**
 	 * @brief Recorte del sprite dentro de la hoja indicada por `asset_id`.

@@ -16,8 +16,6 @@
 namespace application::mining
 {
 constexpr std::string_view PICKAXE_TOOL_KIND = "pickaxe";
-constexpr double DIST_MINERAL_PLAYER =
-	1.0; // Evita que aparezcan piedras sobre jugadores.
 
 MiningService::MiningService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
@@ -27,6 +25,7 @@ MiningService::MiningService(player::PlayerManager &players,
 	, items_(items)
 	, world_(world)
 	, mining_(config.mining)
+	, interaction_radius_(config.player.interaction_radius)
 	, action_energy_cost_(config.player.action_energy_cost)
 	, rng_(std::random_device{}())
 {
@@ -212,7 +211,7 @@ MiningService::resolve_target(const domain::player::Player &player,
 			      const math::Coordinate &clicked) const
 {
 	return domain::world::InteractionTargetResolver::resolve(
-		player, world_, clicked, mining_.action_radius);
+		player, world_, clicked, interaction_radius_);
 }
 
 std::vector<MiningService::MineralOption>
@@ -283,16 +282,10 @@ MiningService::spawn_candidates(const domain::world::Map &map) const
 				continue;
 			}
 
-			bool blocked_by_player = false;
-			for (const math::Coordinate &occupied_coordinate :
-			     occupied) {
-				if (coordinate.distance_to(
-					    occupied_coordinate) <
-				    DIST_MINERAL_PLAYER) {
-					blocked_by_player = true;
-					break;
-				}
-			}
+			// Evita que aparezcan piedras sobre el tile de un jugador.
+			const bool blocked_by_player =
+				std::ranges::find(occupied, coordinate) !=
+				occupied.end();
 			if (!blocked_by_player) {
 				candidates.push_back(coordinate);
 			}

@@ -80,7 +80,6 @@ make_config(const std::vector<std::pair<std::string, GameConfig::MineralStats> >
 	    const std::uint32_t max_nodes = 4)
 {
 	GameConfig config;
-	config.mining.action_radius = 2.5;
 	config.mining.spawn_density = 1.0;
 	config.mining.max_nodes_per_zone = max_nodes;
 	config.mining.minerals.clear();

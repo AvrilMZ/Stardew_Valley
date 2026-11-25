@@ -10,7 +10,7 @@ MapState::MapState()
 void MapState::update(uint32_t new_width, uint32_t new_height,
 		      const std::vector<MapTile> &new_tiles,
 		      const std::vector<MapTile> &new_overlays,
-		      const std::vector<MapTile> &new_elements)
+		      const std::vector<MapElementTile> &new_elements)
 {
 	width = new_width;
 	height = new_height;
@@ -58,7 +58,7 @@ const std::vector<MapState::MapTile> &MapState::get_overlays() const
 	return overlays;
 }
 
-const std::vector<MapState::MapTile> &MapState::get_elements() const
+const std::vector<MapState::MapElementTile> &MapState::get_elements() const
 {
 	return elements;
 }

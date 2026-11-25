@@ -20,6 +20,7 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_status_formatter.cpp
+		${CMAKE_SOURCE_DIR}/server/application/decoration/common_chest_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/decoration_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_registry.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_movement_service.cpp
@@ -67,9 +68,12 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/world/world_spawn_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/world_movement_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/movable_entity.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/movement/dynamic_collision.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handler.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/cheats_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/community_center_handlers.cpp
+		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/container_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/day_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/interaction_handlers.cpp
 		${CMAKE_SOURCE_DIR}/server/infrastructure/game/command_handlers/inventory_handlers.cpp

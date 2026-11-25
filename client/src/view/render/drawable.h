@@ -11,6 +11,8 @@
 struct Drawable {
 	Sprite sprite;
 	SDL2pp::Rect dst;
+	// Area that takes clicks, if it differs from dst. Not used for drawing.
+	std::optional<SDL2pp::Rect> hitbox;
 	// Mirrored left to right.
 	bool flip = false;
 	// Mirrored upside down.

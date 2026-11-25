@@ -5,6 +5,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "common/config.h"
@@ -12,6 +13,7 @@
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
+#include "common/protocol/server/message/dto/map_element_tile.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_state_dto.h"
@@ -25,6 +27,8 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/domain/animal/animal.h"
+#include "server/domain/enemy/enemy.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
 #include "server/infrastructure/game/command_handlers/cheats_handlers.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -42,6 +46,7 @@ namespace
 {
 using Tile = domain::world::Tile;
 using MapTile = Protocol::Server::Message::DTO::MapTile;
+using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
 /**
  * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
@@ -61,6 +66,22 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 			static_cast<uint32_t>(tile.sprite_width),
 			static_cast<uint32_t>(tile.sprite_height),
 			std::string{} };
+}
+
+/**
+ * @brief Crea el DTO de un elemento, incluyendo su caja física de interacción.
+ */
+MapElementTile to_map_element_tile(const domain::world::MapElement &element)
+{
+	const math::Coordinate size = element.footprint_tiles();
+	const math::Coordinate offset = element.footprint_offset;
+	return MapElementTile{
+		.tile = to_map_tile(element.tile, element.position),
+		.footprint_width = static_cast<uint32_t>(size.x),
+		.footprint_height = static_cast<uint32_t>(size.y),
+		.footprint_offset_x = static_cast<uint32_t>(offset.x),
+		.footprint_offset_y = static_cast<uint32_t>(offset.y)
+	};
 }
 } // namespace
 
@@ -86,6 +107,8 @@ GameLoop::GameLoop(
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, decoration_service_(players_, items, world_)
+	, common_chest_service_(world_, inventory_service_,
+				config.player.interaction_radius)
 	, farm_service_(players_, items, world_, &crops, config)
 	, animal_service_(players_, world_, items, animals)
 	, mining_service_(players_, items, world_, config)
@@ -122,16 +145,19 @@ GameLoop::GameLoop(
 			.farm = &farm_service_,
 			.animals = &animal_service_,
 			.chests = &dungeon_chest_service_,
+			.common_chests = &common_chest_service_,
 			.community = &community_center_service_,
 			.inventory = &inventory_service_,
 			.config = config,
 		});
+	container_handlers_.register_handlers(command_handler_,
+					      common_chest_service_, monitor);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
 					  day_service_, world_,
 					  community_center_service_,
-					  animal_service_);
+					  animal_service_, monitor);
 	ChatHandlers::register_handlers(command_handler_, players_, monitor);
 	CommunityCenterHandlers::register_handlers(
 		command_handler_, monitor, players_, community_center_service_);
@@ -180,6 +206,14 @@ void GameLoop::run()
 		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
+		// Un cofre recogido o un jugador que se aleja cierra su popup.
+		for (const auto &[player_id, chest_id] :
+		     common_chest_service_.prune_stale()) {
+			(void)player_id;
+			(void)chest_id;
+			// ContainerHandlers::notify_close(monitor, player_id, chest_id);
+		}
+		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 
 		world_.update(frame_time_ *
@@ -190,6 +224,7 @@ void GameLoop::run()
 				      static_cast<double>(elapsed_frames));
 		trap_service_.update(frame_time_ *
 				     static_cast<double>(elapsed_frames));
+
 		const std::vector<application::enemy::EnemyAttackEvent>
 			attack_events = combat_service_.update(
 				frame_time_ *
@@ -201,7 +236,12 @@ void GameLoop::run()
 					event.player_id);
 			}
 		}
+
 		observe_community_rooms();
+		// El centro comunitario puede dar animales: se registran de inmediato
+		// para que la colisión dinámica los detecte desde este mismo frame.
+		refresh_collisions();
+
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
 		time_service_.update(frame_duration *
@@ -235,6 +275,29 @@ void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
 	trap_service_.spawn_traps();
+}
+
+void GameLoop::refresh_collisions() const
+{
+	std::vector<const domain::world::MovableEntity *> entities;
+	for (const Player *player : players_.all()) {
+		// cppcheck-suppress useStlAlgorithm
+		entities.push_back(player);
+	}
+
+	for (const domain::enemy::Enemy *enemy : enemy_service_.all()) {
+		if (enemy->is_alive()) {
+			// cppcheck-suppress useStlAlgorithm
+			entities.push_back(enemy);
+		}
+	}
+
+	for (const domain::animal::Animal &animal : animal_service_.animals()) {
+		// cppcheck-suppress useStlAlgorithm
+		entities.push_back(&animal);
+	}
+
+	world_.set_collision_entities(std::move(entities));
 }
 
 void GameLoop::process_requests()
@@ -312,9 +375,10 @@ void GameLoop::observe_community_rooms()
 	}
 }
 
-void GameLoop::send_map_to_new_player(Player &player)
+void GameLoop::send_map_to_new_player(const Player &player)
 {
 	using MapLayout = Protocol::Server::Message::MapLayout;
+	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
 	const core::MapId map_id = player.get_position().map_id;
 	const domain::world::Map *map = world_.find_map(map_id);
@@ -350,14 +414,13 @@ void GameLoop::send_map_to_new_player(Player &player)
 		}
 	}
 	// Elements
-	std::vector<MapTile> elements;
+	std::vector<MapElementTile> elements;
 	for (const auto &element : map->get_elements()) {
 		// Los portales no tienen representación visual
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		MapTile map_tile = to_map_tile(element.tile, element.position);
-		elements.push_back(map_tile);
+		elements.push_back(to_map_element_tile(element));
 	}
 	// Decoraciones colocadas después de cargar el mapa.
 	// Envio unicamente el id del item y el cliente resuelve el resto
@@ -372,13 +435,15 @@ void GameLoop::send_map_to_new_player(Player &player)
 		if (item_id.value().empty()) {
 			continue;
 		}
-		elements.push_back(MapTile{ .coordinate = coordinate,
-					    .asset_id = 0U,
-					    .sprite_x = 0U,
-					    .sprite_y = 0U,
-					    .sprite_width = 0U,
-					    .sprite_height = 0U,
-					    .item_id = item_id.value() });
+		// Las decoraciones colocadas ocupan un tile (caja 1x1 por defecto).
+		elements.push_back(MapElementTile{
+			.tile = MapTile{ .coordinate = coordinate,
+					 .asset_id = 0U,
+					 .sprite_x = 0U,
+					 .sprite_y = 0U,
+					 .sprite_width = 0U,
+					 .sprite_height = 0U,
+					 .item_id = item_id.value() } });
 	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),

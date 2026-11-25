@@ -21,7 +21,13 @@ void MapView::set_map(const MapState &map)
 
 	add_layer(map, map.get_tiles(), ground);
 	add_layer(map, map.get_overlays(), ground);
-	add_layer(map, map.get_elements(), elements);
+	for (const MapElementTile &element : map.get_elements()) {
+		MapSheet sheet = map.sheet_of(element.tile);
+		if (!catalog.has_sheet(sheet)) {
+			continue;
+		}
+		elements.push_back(to_drawable(sheet, element));
+	}
 }
 
 void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
@@ -43,6 +49,21 @@ Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile) const
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
 	return Drawable(sprite, dst);
+}
+
+Drawable MapView::to_drawable(MapSheet sheet,
+			      const MapElementTile &element) const
+{
+	Drawable drawable = to_drawable(sheet, element.tile);
+	drawable.hitbox = SDL2pp::Rect(
+		tile_to_px(element.tile.coordinate.x +
+			   static_cast<int>(element.footprint_offset_x)),
+		tile_to_px(element.tile.coordinate.y +
+			   static_cast<int>(element.footprint_offset_y)),
+		static_cast<int>(element.footprint_width) * Tiles::PX_PER_TILE,
+		static_cast<int>(element.footprint_height) *
+			Tiles::PX_PER_TILE);
+	return drawable;
 }
 
 int MapView::width_px() const

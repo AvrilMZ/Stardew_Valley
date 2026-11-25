@@ -27,6 +27,7 @@ void CursorView::load_cursors()
 			make_cursor(sheet, Cursor::DEFAULT));
 	cursors.emplace(CursorType::HARVEST,
 			make_cursor(sheet, Cursor::HARVEST));
+	cursors.emplace(CursorType::HAND, make_cursor(sheet, Cursor::HAND));
 }
 
 void CursorView::set(CursorType type)

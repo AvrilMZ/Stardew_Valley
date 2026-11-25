@@ -8,7 +8,8 @@ using Layout::World::SEARCH_MARGIN_TILES;
 WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const FarmerCatalog &farmers, const CropCatalog &crops,
 		       const MineralCatalog &minerals,
-		       const EnemyCatalog &enemies, const MapCatalog &maps)
+		       const EnemyCatalog &enemies,
+		       const AnimalCatalog &animals, const MapCatalog &maps)
 	: canvas(canvas)
 	, z_renderer(canvas)
 	, map_view(canvas, maps)
@@ -18,6 +19,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, crop_view(crops)
 	, mineral_view(minerals)
 	, enemy_view(enemies)
+	, animal_view(animals)
 {
 }
 
@@ -97,6 +99,13 @@ math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
 	return tile_of(world);
 }
 
+bool WorldLayer::is_ready_animal_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return top_at(ready_animals, world).has_value();
+}
+
 std::optional<int>
 WorldLayer::player_feet_on_screen(const WorldState &state) const
 {
@@ -129,6 +138,10 @@ void WorldLayer::collect(const WorldState &state)
 	crop_view.collect(state.map(), moving);
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
+	animal_view.collect(state.map(), moving);
+
+	ready_animals.clear();
+	animal_view.collect_ready(state.map(), ready_animals);
 }
 
 void WorldLayer::update(const WorldState &state, uint64_t it,
@@ -136,6 +149,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 {
 	player_view.update(state.players(), it);
 	crop_view.update(it);
+	animal_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
 	collect(state);

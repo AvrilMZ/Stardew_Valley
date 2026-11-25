@@ -10,7 +10,8 @@ std::vector<std::string> Resources::loose_sheets() const
 		Sheets::TOOLS,	   Sheets::WEAPONS,	  Sheets::HUD_PANELS,
 		Sheets::HUD_SLOTS, Sheets::QUALITY_STARS, Sheets::GROUND,
 		Sheets::CROPS,	   Sheets::ITEMS,	  Sheets::ORE,
-		Sheets::CHAT,	   Sheets::EMOTES,
+		Sheets::CHAT,	   Sheets::EMOTES,	  Sheets::COW,
+		Sheets::CHICKEN,   Sheets::EGG,		  Sheets::MILK,
 	};
 }
 

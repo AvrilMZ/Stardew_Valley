@@ -11,7 +11,10 @@
 struct Drawable {
 	Sprite sprite;
 	SDL2pp::Rect dst;
+	// Mirrored left to right.
 	bool flip = false;
+	// Mirrored upside down.
+	bool flip_vertical = false;
 	std::optional<int> sort_y;
 
 	// Rotation in degrees, around the pivot.

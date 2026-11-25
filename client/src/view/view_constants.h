@@ -56,9 +56,13 @@ inline const std::string EMOTES = "Misc/misc-emotes.png";
 // Dungeon traps and chests: one file per frame.
 inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
 inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
-inline const std::vector<std::string> FLAMES = {
+inline const std::vector<std::string> FLAMES_DOWN = {
 	"Caverns/Traps/flamethrower_1_1.png",
 	"Caverns/Traps/flamethrower_1_2.png",
+};
+inline const std::vector<std::string> FLAMES_SIDE = {
+	"Caverns/Traps/flamethrower_2_1.png",
+	"Caverns/Traps/flamethrower_2_2.png",
 };
 inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
 // Spinning gold coin: one file per frame.
@@ -500,10 +504,26 @@ inline constexpr uint32_t STEP_MS = 150;
 namespace Dungeon
 {
 inline constexpr SheetRect SPIKES{ 0, 0, 16, 16 };
-// The flame comes out of the wall and covers the tile below it.
-inline constexpr SheetRect FLAME{ 0, 0, 16, 32 };
+// The flames come out of the wall and cover the tile next to it: one sheet
+// goes down, the other one to the right.
+inline constexpr SheetRect FLAME_DOWN{ 0, 0, 16, 32 };
+inline constexpr SheetRect FLAME_SIDE{ 0, 0, 32, 16 };
 inline constexpr SheetRect OPEN_CHEST{ 0, 0, 16, 16 };
-// Index in Sheets::FLAMES of each frame of the burning flame.
+// How the flame is drawn for each direction: which sheet, whether it is
+// mirrored, and where it starts, in tiles from the wall.
+struct FlameLook {
+	bool side;
+	bool flip;
+	bool flip_vertical;
+	SheetPoint offset_tiles;
+};
+inline const std::map<common::Direction, FlameLook> FLAME_LOOKS = {
+	{ common::Direction::DOWN, { false, false, false, { 0, 0 } } },
+	{ common::Direction::UP, { false, false, true, { 0, -1 } } },
+	{ common::Direction::RIGHT, { true, false, false, { 0, 0 } } },
+	{ common::Direction::LEFT, { true, true, false, { -1, 0 } } },
+};
+// Index in Sheets::FLAMES_DOWN / FLAMES_SIDE of each frame of the flame.
 inline const std::vector<int> FLAME_FRAMES = { 0, 1 };
 inline constexpr uint32_t FLAME_STEP_MS = 120;
 } // namespace Dungeon

@@ -24,11 +24,18 @@ Drawable DungeonView::spikes_of(const TrapState &trap) const
 	return Drawable(spikes, at_tile(spikes, trap.coordinate));
 }
 
-// Starts on the wall and goes down over the tile below it.
+// Covers the wall and the floor next to it, towards the trap's direction.
 Drawable DungeonView::flame_of(const TrapState &trap) const
 {
-	Sprite flame = catalog.flame(flame_anim.current_frame());
-	return Drawable(flame, at_tile(flame, trap.coordinate));
+	const Dungeon::FlameLook &look =
+		Dungeon::FLAME_LOOKS.at(trap.direction);
+	Sprite flame = catalog.flame(look.side, flame_anim.current_frame());
+	math::Coordinate start(trap.coordinate.x + look.offset_tiles.x,
+			       trap.coordinate.y + look.offset_tiles.y);
+
+	Drawable item(flame, at_tile(flame, start), look.flip);
+	item.flip_vertical = look.flip_vertical;
+	return item;
 }
 
 Drawable DungeonView::open_chest_of(const DungeonChestState &chest) const

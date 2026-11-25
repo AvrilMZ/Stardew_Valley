@@ -7,7 +7,14 @@ Canvas::Canvas(SDL2pp::Renderer &renderer)
 
 SDL_RendererFlip Canvas::flip_of(const Drawable &item) const
 {
-	return item.flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+	int flags = SDL_FLIP_NONE;
+	if (item.flip) {
+		flags |= SDL_FLIP_HORIZONTAL;
+	}
+	if (item.flip_vertical) {
+		flags |= SDL_FLIP_VERTICAL;
+	}
+	return static_cast<SDL_RendererFlip>(flags);
 }
 
 SDL2pp::Optional<SDL2pp::Point> Canvas::pivot_of(const Drawable &item) const

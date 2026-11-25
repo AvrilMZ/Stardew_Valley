@@ -40,8 +40,10 @@ std::vector<std::string> Resources::dungeon_sheets() const
 	std::vector<std::string> sheets = { Sheets::SPIKES_UP,
 					    Sheets::SPIKES_DOWN,
 					    Sheets::OPEN_CHEST };
-	sheets.insert(sheets.end(), Sheets::FLAMES.begin(),
-		      Sheets::FLAMES.end());
+	sheets.insert(sheets.end(), Sheets::FLAMES_DOWN.begin(),
+		      Sheets::FLAMES_DOWN.end());
+	sheets.insert(sheets.end(), Sheets::FLAMES_SIDE.begin(),
+		      Sheets::FLAMES_SIDE.end());
 	sheets.insert(sheets.end(), Sheets::COINS.begin(), Sheets::COINS.end());
 	return sheets;
 }

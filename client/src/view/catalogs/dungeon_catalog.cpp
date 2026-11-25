@@ -21,9 +21,12 @@ Sprite DungeonCatalog::spikes(bool active) const
 	return cut(sheet, Dungeon::SPIKES);
 }
 
-Sprite DungeonCatalog::flame(int frame) const
+Sprite DungeonCatalog::flame(bool side, int frame) const
 {
-	return cut(Sheets::FLAMES.at(frame), Dungeon::FLAME);
+	if (side) {
+		return cut(Sheets::FLAMES_SIDE.at(frame), Dungeon::FLAME_SIDE);
+	}
+	return cut(Sheets::FLAMES_DOWN.at(frame), Dungeon::FLAME_DOWN);
 }
 
 Sprite DungeonCatalog::open_chest() const

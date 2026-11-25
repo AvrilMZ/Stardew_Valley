@@ -23,8 +23,8 @@ class DungeonCatalog {
 
 	// Spikes up while the trap hurts, holes in the floor while it doesn't.
 	Sprite spikes(bool active) const;
-	// Frame of the burning flame, as listed in Sheets::FLAMES.
-	Sprite flame(int frame) const;
+	// Frame of the burning flame: going to the side or down.
+	Sprite flame(bool side, int frame) const;
 	Sprite open_chest() const;
 
 	~DungeonCatalog() = default;

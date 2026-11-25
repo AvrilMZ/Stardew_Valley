@@ -222,11 +222,9 @@ bool InteractionHandlers::try_use_community_center(
 			continue;
 		}
 
-		const domain::world::MapPosition target{
-			.map_id = player_position.map_id,
-			.coordinate = element.position,
-		};
-		if (is_near(player_position, target)) {
+		// El alcance se mide desde cualquier tile de la hitbox.
+		if (element.distance_to(player_position.coordinate) <=
+		    interaction_radius_) {
 			monitor.send_to(
 				player_id,
 				std::make_shared<

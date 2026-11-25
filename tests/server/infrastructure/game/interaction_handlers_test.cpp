@@ -12,6 +12,7 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
+#include "server/application/community/community_center_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
@@ -28,6 +29,7 @@
 #include "tests/server/support/test_worlds.h"
 
 using application::ClientRequest;
+using application::community::CommunityCenterService;
 using application::day::DayService;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
@@ -79,6 +81,7 @@ class InteractionHandlersTest : public ::testing::Test {
 	TimeService time{ GameClock{ GameTime{}, 1.0 }, events };
 	DayService day{ time, events, players, world, config };
 	MarketService market{ players, items, config, {} };
+	CommunityCenterService community{ players, items, {}, config };
 	ClientsMonitor monitor;
 	MsgQueue giver_messages;
 	MsgQueue target_messages;
@@ -102,6 +105,7 @@ class InteractionHandlersTest : public ::testing::Test {
 					     .world = world,
 					     .market = market,
 					     .monitor = monitor,
+					     .community = &community,
 					     .inventory = &inventory,
 					     .config = config });
 	}
@@ -218,6 +222,29 @@ TEST_F(InteractionHandlersTest, IgnoresClicksAwayFromOtherPlayers)
 
 	std::shared_ptr<ServerMsg> message;
 	EXPECT_FALSE(target_messages.try_pop(message));
+}
+
+// El alcance al centro comunitario se mide desde cualquier tile de su
+// hitbox, no desde el tile de origen (esquina superior izquierda).
+TEST_F(InteractionHandlersTest, UsesCommunityCenterFromItsFarEdge)
+{
+	domain::world::Map *map = world.find_map(TOWN);
+	ASSERT_NE(map, nullptr);
+	map->add_element(domain::world::MapElement{
+		.type = domain::world::MapElementType::CommunityCenter,
+		.position = math::Coordinate{ 2, 2 },
+		.tile = { .sprite_width = 48, .sprite_height = 48 },
+	});
+	ASSERT_NE(players.find(GIVER), nullptr);
+	players.find(GIVER)->set_position({ TOWN, { 5, 5 } });
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 2, 2 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	EXPECT_TRUE(giver_messages.try_pop(message));
 }
 
 // El clic debe caer sobre el tile de la entidad, no sobre un tile vecino.

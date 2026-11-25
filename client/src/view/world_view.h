@@ -2,6 +2,7 @@
 #define __WORLD_VIEW_H__
 
 #include <cstdint>
+#include <optional>
 
 #include "common/math/coordinate.h"
 #include "client/src/model/world_state.h"
@@ -57,6 +58,8 @@ class WorldView {
 	void render();
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
+	// The button of the dialog at a point of the screen, if any.
+	std::optional<DialogAnswer> answer_at(int screen_x, int screen_y) const;
 
 	~WorldView() = default;
 };

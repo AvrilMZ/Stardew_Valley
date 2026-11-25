@@ -11,6 +11,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	, vitals(canvas, hud)
 	, chat(canvas, fonts.get(HudStyle::CHAT_FONT, HudStyle::CHAT_FONT_PX),
 	       hud)
+	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
+		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
 }
 
@@ -22,11 +24,17 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen)
 	gold.update(state, screen);
 	vitals.update(state, screen);
 	chat.update(state, screen);
+	modal.update(state, screen);
 }
 
 void HudLayer::place_hotbar(int player_feet_on_screen)
 {
 	hotbar.set_on_top(player_feet_on_screen > hotbar.bottom_y());
+}
+
+std::optional<DialogAnswer> HudLayer::answer_at(int x, int y) const
+{
+	return modal.answer_at(x, y);
 }
 
 void HudLayer::draw()
@@ -36,4 +44,5 @@ void HudLayer::draw()
 	gold.draw();
 	vitals.draw();
 	chat.draw();
+	modal.draw();
 }

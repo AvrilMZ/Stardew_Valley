@@ -44,6 +44,8 @@ class WorldLayer {
 	std::vector<Drawable> moving;
 	// Animals with milk or eggs to pick up.
 	std::vector<Drawable> ready_animals;
+	// Players other than the local one, who can be given a gift.
+	std::vector<Drawable> other_players;
 
 	void follow_local_player(const WorldState &state);
 	void collect(const WorldState &state);
@@ -80,6 +82,8 @@ class WorldLayer {
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over an animal with milk or eggs to pick up.
 	bool is_ready_animal_at(int screen_x, int screen_y) const;
+	// Whether the mouse is over another player.
+	bool is_other_player_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
 
 	~WorldLayer() = default;

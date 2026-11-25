@@ -23,6 +23,7 @@
 //  - Tiles: size of a tile and scale of the whole game.
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
+//  - ModalText: texts of the dialogs shown over the game.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -394,6 +395,8 @@ inline constexpr SheetCell DEFAULT{ 0, 0 };
 inline constexpr SheetCell HARVEST{ 6, 0 };
 // Grabbing glove: over something the player can interact with.
 inline constexpr SheetCell HAND{ 2, 0 };
+// Gift box: over another player while holding something that can be given.
+inline constexpr SheetCell GIFT{ 3, 0 };
 } // namespace Cursor
 
 namespace Hud
@@ -428,6 +431,10 @@ inline constexpr SheetRect MONEY_DIGIT{ 286, 502, 5, 8 };
 inline constexpr SheetRect ENERGY_BAR{ 256, 408, 12, 56 };
 inline constexpr SheetRect HEALTH_BAR{ 268, 408, 12, 56 };
 inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
+
+inline constexpr int BUTTON_PX = 64;
+inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
+inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
 } // namespace Hud
 
 namespace Chat
@@ -542,6 +549,13 @@ inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle
 
+namespace ModalText
+{
+inline const std::string GIFT_TITLE = "Gift";
+// Goes between the name of the sender and the item.
+inline const std::string GIFT_BODY = " wants to give you ";
+} // namespace ModalText
+
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -601,6 +615,15 @@ inline const std::string EMPTY_INPUT = "|";
 // How long a message stays on screen while the chat is closed.
 inline constexpr std::chrono::milliseconds MESSAGE_VISIBLE{ 5000 };
 } // namespace Chat
+
+namespace Modal
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int LINE_GAP_PX = 8;
+inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_GAP_PX = 24;
+} // namespace Modal
 
 } // namespace Layout
 

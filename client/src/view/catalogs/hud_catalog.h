@@ -39,6 +39,9 @@ class HudCatalog {
 	Sprite health_bar() const;
 	Sprite energy_bar() const;
 
+	Sprite ok_button() const;
+	Sprite cancel_button() const;
+
 	NineSlice chat_history_box() const;
 	NineSlice chat_input_box() const;
 

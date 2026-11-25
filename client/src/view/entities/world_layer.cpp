@@ -98,6 +98,13 @@ bool WorldLayer::is_ready_animal_at(int screen_x, int screen_y) const
 	return top_at(ready_animals, world).has_value();
 }
 
+bool WorldLayer::is_other_player_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return top_at(other_players, world).has_value();
+}
+
 std::optional<int>
 WorldLayer::player_feet_on_screen(const WorldState &state) const
 {
@@ -134,6 +141,9 @@ void WorldLayer::collect(const WorldState &state)
 
 	ready_animals.clear();
 	animal_view.collect_ready(state.map(), ready_animals);
+
+	other_players.clear();
+	player_view.collect_others(state.players(), other_players);
 }
 
 void WorldLayer::update(const WorldState &state, uint64_t it,

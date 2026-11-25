@@ -34,6 +34,12 @@ math::Coordinate WorldView::tile_at(int screen_x, int screen_y) const
 	return world.tile_at(screen_x, screen_y);
 }
 
+std::optional<DialogAnswer> WorldView::answer_at(int screen_x,
+						 int screen_y) const
+{
+	return hud.answer_at(screen_x, screen_y);
+}
+
 // The hotbar moves to the top while the player is behind it.
 void WorldView::place_hotbar(const WorldState &state)
 {
@@ -56,6 +62,11 @@ void WorldView::update_cursor(const WorldState &state)
 	int y = 0;
 	SDL_GetMouseState(&x, &y);
 
+	if (world.is_other_player_at(x, y) &&
+	    state.inventory().selected_is_giftable()) {
+		cursor.set(CursorType::GIFT);
+		return;
+	}
 	if (world.is_ready_animal_at(x, y)) {
 		cursor.set(CursorType::HAND);
 		return;

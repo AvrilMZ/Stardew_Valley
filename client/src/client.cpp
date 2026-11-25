@@ -61,7 +61,8 @@ void Client::run()
 	resources.init(window.get_textures(), window.get_fonts());
 	WorldView world_view(window, config);
 	GameController controller(commands, world_state.inventory(), world_view,
-				  world_state.chat(), world_state.players());
+				  world_state.chat(), world_state.players(),
+				  world_state.dialogs());
 
 	game_loop(world_view, controller);
 }

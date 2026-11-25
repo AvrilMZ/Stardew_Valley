@@ -1,12 +1,15 @@
 #ifndef __HUD_LAYER_H__
 #define __HUD_LAYER_H__
 
+#include <optional>
+
 #include <SDL2pp/SDL2pp.hh>
 
 #include "chat_view.h"
 #include "clock_view.h"
 #include "gold_view.h"
 #include "hotbar_view.h"
+#include "modal_view.h"
 #include "vitals_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
@@ -23,6 +26,8 @@ class HudLayer {
 	GoldView gold;
 	VitalsView vitals;
 	ChatView chat;
+	// Last: drawn over every other widget.
+	ModalView modal;
 
 	HudLayer(const HudLayer &) = delete;
 	HudLayer &operator=(const HudLayer &) = delete;
@@ -35,6 +40,8 @@ class HudLayer {
 	// Moves the hotbar to the top while the player is behind it. Goes after
 	// update, which sets the size of the screen.
 	void place_hotbar(int player_feet_on_screen);
+	// The button of the dialog at a point of the screen, if any.
+	std::optional<DialogAnswer> answer_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

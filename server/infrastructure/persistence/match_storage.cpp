@@ -26,6 +26,7 @@ void MatchStorage::save(
 	write_match(root, match_id, match_name, world_name, day);
 	write_players(root, usernames, world);
 	write_tiles(root, world);
+	write_decorations(root, world);
 
 	const std::string final_path =
 		saves_dir + "/" + match_id.value() + ".toml";
@@ -196,6 +197,37 @@ toml::table MatchStorage::write_crop(const domain::farming::Crop &crop) const
 			    { "days_ready", crop.get_days_ready() },
 			    { "regrowing", crop.is_regrowing() },
 			    { "harvested", crop.was_harvested() } };
+}
+
+void MatchStorage::write_decorations(toml::table &root,
+				     const domain::world::World &world) const
+{
+	toml::array decorations;
+	for (const auto &map : world.all_maps()) {
+		for (const auto &placeable : map->get_all_placeables()) {
+			if (placeable->get_type().value() == "bed") {
+				continue;
+			}
+			toml::table decoration_table{
+				{ "map", map->get_id().value() },
+				{ "type", placeable->get_type().value() },
+				{ "x", placeable->get_position().coordinate.x },
+				{ "y", placeable->get_position().coordinate.y },
+			};
+			const auto *chest =
+				dynamic_cast<const domain::decoration::Chest *>(
+					placeable);
+			if (chest != nullptr) {
+				decoration_table.insert(
+					"inventory",
+					write_inventory(
+						chest->get_inventory()));
+			}
+			decoration_table.is_inline(true);
+			decorations.push_back(decoration_table);
+		}
+	}
+	root.insert("decorations", decorations);
 }
 
 void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const

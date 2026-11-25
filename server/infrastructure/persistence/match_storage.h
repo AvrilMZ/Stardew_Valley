@@ -18,6 +18,7 @@
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
 #include "server/domain/inventory/inventory.h"
+#include "server/domain/decoration/chest.h"
 
 namespace infrastructure::persistence
 {
@@ -139,6 +140,22 @@ class MatchStorage {
 	 * contadores de crecimiento, riego y cosecha.
 	 */
 	toml::table write_crop(const domain::farming::Crop &crop) const;
+
+	/**
+	 * @brief Agrega a `root` la lista `decorations` con los objetos
+	 * colocados en todos los mapas del mundo.
+	 *
+	 * Cada decoración guarda su mapa, su tipo y su posición. Si es un
+	 * cofre, guarda también su inventario.
+	 *
+	 * Las camas no se guardan: las crea el mapa del mundo al cargarlo, y
+	 * guardarlas las duplicaría.
+	 *
+	 * Se utiliza table.is_inline(true) para que cada decoración ocupe una
+	 * línea.
+	 */
+	void write_decorations(toml::table &root,
+			       const domain::world::World &world) const;
 
 	/**
 	 * @brief Lee de `root` la sección [match] y completa los datos generales

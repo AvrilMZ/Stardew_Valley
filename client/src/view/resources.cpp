@@ -35,6 +35,17 @@ std::vector<std::string> Resources::enemy_sheets() const
 	return sheets;
 }
 
+std::vector<std::string> Resources::dungeon_sheets() const
+{
+	std::vector<std::string> sheets = { Sheets::SPIKES_UP,
+					    Sheets::SPIKES_DOWN,
+					    Sheets::OPEN_CHEST };
+	sheets.insert(sheets.end(), Sheets::FLAMES.begin(),
+		      Sheets::FLAMES.end());
+	sheets.insert(sheets.end(), Sheets::COINS.begin(), Sheets::COINS.end());
+	return sheets;
+}
+
 void Resources::load_all(TextureManager &textures,
 			 const std::vector<std::string> &sheets) const
 {
@@ -55,5 +66,6 @@ void Resources::init(TextureManager &textures, FontManager &fonts) const
 	load_all(textures, loose_sheets());
 	load_all(textures, map_sheets());
 	load_all(textures, enemy_sheets());
+	load_all(textures, dungeon_sheets());
 	load_fonts(fonts);
 }

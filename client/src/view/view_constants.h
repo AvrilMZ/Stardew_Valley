@@ -53,6 +53,21 @@ inline const std::string COW = "Farm/animals/calf-white.png";
 inline const std::string CHEST = "Misc/chest.png";
 inline const std::string CHAT = "hud/chat_box.png";
 inline const std::string EMOTES = "Misc/misc-emotes.png";
+// Dungeon traps and chests: one file per frame.
+inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
+inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
+inline const std::vector<std::string> FLAMES = {
+	"Caverns/Traps/flamethrower_1_1.png",
+	"Caverns/Traps/flamethrower_1_2.png",
+};
+inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
+// Spinning gold coin: one file per frame.
+inline const std::vector<std::string> COINS = {
+	"Misc/coin/coin_1.png",
+	"Misc/coin/coin_2.png",
+	"Misc/coin/coin_3.png",
+	"Misc/coin/coin_4.png",
+};
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -481,6 +496,27 @@ inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
 inline constexpr uint32_t STEP_MS = 150;
 } // namespace Emotes
 
+// Dungeon traps and chests. Each frame is a whole file.
+namespace Dungeon
+{
+inline constexpr SheetRect SPIKES{ 0, 0, 16, 16 };
+// The flame comes out of the wall and covers the tile below it.
+inline constexpr SheetRect FLAME{ 0, 0, 16, 32 };
+inline constexpr SheetRect OPEN_CHEST{ 0, 0, 16, 16 };
+// Index in Sheets::FLAMES of each frame of the burning flame.
+inline const std::vector<int> FLAME_FRAMES = { 0, 1 };
+inline constexpr uint32_t FLAME_STEP_MS = 120;
+} // namespace Dungeon
+
+// Gold coin shown when the player gets gold. Each frame is a whole file.
+namespace Coin
+{
+inline constexpr SheetRect FRAME{ 0, 0, 16, 16 };
+// Index in Sheets::COINS of each frame of the spin.
+inline const std::vector<int> FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 100;
+} // namespace Coin
+
 // Farm animals. Every row of a sheet faces one way and its columns are the
 // walking frames.
 namespace Animals
@@ -544,6 +580,8 @@ inline const SDL2pp::Color QUANTITY_TEXT(255, 250, 235);
 inline const SDL2pp::Color QUANTITY_OUTLINE(40, 16, 6);
 inline constexpr int QUANTITY_OUTLINE_PX = 2;
 inline constexpr int QUANTITY_FONT_PX = 32;
+
+inline const SDL2pp::Color GOLD_GAIN(255, 214, 70);
 
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
@@ -624,6 +662,18 @@ inline constexpr int LINE_GAP_PX = 8;
 inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
+
+// "+N" with a coin that rises over the player when they get gold.
+namespace GoldPopup
+{
+inline constexpr int COIN_PX = SpriteSizes::Coin::FRAME.w * Tiles::SCALE;
+// Between the coin and the number.
+inline constexpr int GAP_PX = 2;
+// Between the head of the player and the popup when it appears.
+inline constexpr int HEAD_GAP_PX = 4;
+inline constexpr int RISE_PX = 48;
+inline constexpr uint64_t DURATION_MS = 1200;
+} // namespace GoldPopup
 
 } // namespace Layout
 

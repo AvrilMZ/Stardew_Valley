@@ -17,6 +17,9 @@ class Resources {
 	std::vector<std::string> map_sheets() const;
 	// One sheet for each animation of each enemy.
 	std::vector<std::string> enemy_sheets() const;
+	// One file for each frame of the dungeon traps and chests, and of the
+	// gold coin.
+	std::vector<std::string> dungeon_sheets() const;
 	void load_all(TextureManager &textures,
 		      const std::vector<std::string> &sheets) const;
 	// Every font of the HUD, at each size it is used at.

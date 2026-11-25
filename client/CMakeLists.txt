@@ -29,6 +29,7 @@ target_sources(sv_client
         src/view/catalogs/hud_catalog.cpp
         src/view/catalogs/crop_catalog.cpp
         src/view/catalogs/mineral_catalog.cpp
+        src/view/catalogs/dungeon_catalog.cpp
         src/view/catalogs/enemy_catalog.cpp
         src/view/catalogs/animal_catalog.cpp
         src/view/catalogs/map_catalog.cpp
@@ -51,6 +52,7 @@ target_sources(sv_client
         src/view/entities/map_view.cpp
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
+        src/view/entities/dungeon_view.cpp
         src/view/entities/enemy_view.cpp
         src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
@@ -61,6 +63,7 @@ target_sources(sv_client
         src/view/HUD/clock_view.cpp
         src/view/HUD/cursor_view.cpp
         src/view/HUD/gold_view.cpp
+        src/view/HUD/gold_popup_view.cpp
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
         src/view/HUD/modal_view.cpp
@@ -96,6 +99,7 @@ target_sources(sv_client
         src/view/entities/map_view.h
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h
+        src/view/entities/dungeon_view.h
         src/view/entities/enemy_view.h
         src/view/entities/animal_view.h
         src/view/entities/world_layer.h
@@ -122,6 +126,7 @@ target_sources(sv_client
         src/view/catalogs/hud_catalog.h
         src/view/catalogs/crop_catalog.h
         src/view/catalogs/mineral_catalog.h
+        src/view/catalogs/dungeon_catalog.h
         src/view/catalogs/enemy_catalog.h
         src/view/catalogs/animal_catalog.h
         src/view/catalogs/map_catalog.h
@@ -144,6 +149,7 @@ target_sources(sv_client
         src/view/HUD/clock_view.h
         src/view/HUD/cursor_view.h
         src/view/HUD/gold_view.h
+        src/view/HUD/gold_popup_view.h
         src/view/HUD/hotbar_view.h
         src/view/HUD/hud_layer.h
         src/view/HUD/modal_view.h

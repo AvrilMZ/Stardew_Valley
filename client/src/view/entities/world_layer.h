@@ -9,6 +9,7 @@
 
 #include "animal_view.h"
 #include "crop_view.h"
+#include "dungeon_view.h"
 #include "enemy_view.h"
 #include "map_view.h"
 #include "mineral_view.h"
@@ -17,6 +18,7 @@
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/window_config.h"
 #include "client/src/view/catalogs/crop_catalog.h"
+#include "client/src/view/catalogs/dungeon_catalog.h"
 #include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/catalogs/farmer_catalog.h"
 #include "client/src/view/catalogs/map_catalog.h"
@@ -39,6 +41,7 @@ class WorldLayer {
 	MineralView mineral_view;
 	EnemyView enemy_view;
 	AnimalView animal_view;
+	DungeonView dungeon_view;
 
 	std::vector<Drawable> soil;
 	std::vector<Drawable> moving;
@@ -70,7 +73,8 @@ class WorldLayer {
 	WorldLayer(Canvas &canvas, const WindowConfig &config,
 		   const FarmerCatalog &farmers, const CropCatalog &crops,
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
-		   const AnimalCatalog &animals, const MapCatalog &maps);
+		   const AnimalCatalog &animals, const MapCatalog &maps,
+		   const DungeonCatalog &dungeon);
 
 	void set_map(const MapState &map);
 
@@ -85,6 +89,9 @@ class WorldLayer {
 	// Whether the mouse is over another player.
 	bool is_other_player_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
+	// Top of the head of the local player, on screen.
+	std::optional<SDL2pp::Point>
+	player_head_on_screen(const WorldState &state) const;
 
 	~WorldLayer() = default;
 };

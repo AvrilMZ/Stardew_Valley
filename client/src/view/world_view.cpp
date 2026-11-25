@@ -18,8 +18,9 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, enemy_catalog(sprite_factory)
 	, animal_catalog(sprite_factory)
 	, map_catalog(sprite_factory)
+	, dungeon_catalog(sprite_factory)
 	, world(canvas, config, farmer_catalog, crop_catalog, mineral_catalog,
-		enemy_catalog, animal_catalog, map_catalog)
+		enemy_catalog, animal_catalog, map_catalog, dungeon_catalog)
 	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog)
 {
 }
@@ -46,6 +47,13 @@ void WorldView::place_hotbar(const WorldState &state)
 	std::optional<int> feet = world.player_feet_on_screen(state);
 	if (feet.has_value())
 		hud.place_hotbar(feet.value());
+}
+
+void WorldView::place_gold_popup(const WorldState &state)
+{
+	std::optional<SDL2pp::Point> head = world.player_head_on_screen(state);
+	if (head.has_value())
+		hud.place_gold_popup(head.value());
 }
 
 bool WorldView::is_harvestable(const MapState &map,
@@ -80,8 +88,9 @@ void WorldView::update(const WorldState &state, uint64_t it)
 {
 	SDL2pp::Point screen = canvas.screen_size();
 	world.update(state, it, screen);
-	hud.update(state, screen);
+	hud.update(state, screen, it);
 	place_hotbar(state);
+	place_gold_popup(state);
 	update_cursor(state);
 }
 

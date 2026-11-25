@@ -9,7 +9,8 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const FarmerCatalog &farmers, const CropCatalog &crops,
 		       const MineralCatalog &minerals,
 		       const EnemyCatalog &enemies,
-		       const AnimalCatalog &animals, const MapCatalog &maps)
+		       const AnimalCatalog &animals, const MapCatalog &maps,
+		       const DungeonCatalog &dungeon)
 	: canvas(canvas)
 	, z_renderer(canvas)
 	, map_view(canvas, maps)
@@ -20,6 +21,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, mineral_view(minerals)
 	, enemy_view(enemies)
 	, animal_view(animals)
+	, dungeon_view(dungeon)
 {
 }
 
@@ -115,6 +117,19 @@ WorldLayer::player_feet_on_screen(const WorldState &state) const
 	return Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
 }
 
+std::optional<SDL2pp::Point>
+WorldLayer::player_head_on_screen(const WorldState &state) const
+{
+	if (!state.players().has_local()) {
+		return std::nullopt;
+	}
+	const Player &me = state.players().get_local();
+	const SDL2pp::Rect &view = camera.view_area();
+	int body_px = SpriteSizes::Farmer::FRAME_H * Tiles::SCALE;
+	return SDL2pp::Point(Tiles::feet_x_px(me.get_x()) - view.x,
+			     Tiles::feet_y_px(me.get_y()) - body_px - view.y);
+}
+
 void WorldLayer::follow_local_player(const WorldState &state)
 {
 	// TODO: corregir para evitar este checkeo
@@ -131,6 +146,7 @@ void WorldLayer::collect(const WorldState &state)
 {
 	soil.clear();
 	crop_view.collect_soil(state.map(), soil);
+	dungeon_view.collect_floor(state.map(), soil);
 
 	moving.clear();
 	player_view.collect(state.players(), moving);
@@ -138,6 +154,7 @@ void WorldLayer::collect(const WorldState &state)
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
 	animal_view.collect(state.map(), moving);
+	dungeon_view.collect(state.map(), moving);
 
 	ready_animals.clear();
 	animal_view.collect_ready(state.map(), ready_animals);
@@ -152,6 +169,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 	player_view.update(state.players(), it);
 	crop_view.update(it);
 	animal_view.update(it);
+	dungeon_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
 	collect(state);

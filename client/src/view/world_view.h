@@ -13,6 +13,7 @@
 #include "catalogs/farmer_catalog.h"
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
+#include "catalogs/dungeon_catalog.h"
 #include "catalogs/mineral_catalog.h"
 #include "catalogs/enemy_catalog.h"
 #include "catalogs/animal_catalog.h"
@@ -38,11 +39,13 @@ class WorldView {
 	EnemyCatalog enemy_catalog;
 	AnimalCatalog animal_catalog;
 	MapCatalog map_catalog;
+	DungeonCatalog dungeon_catalog;
 
 	WorldLayer world;
 	HudLayer hud;
 
 	void place_hotbar(const WorldState &state);
+	void place_gold_popup(const WorldState &state);
 	bool is_harvestable(const MapState &map,
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);

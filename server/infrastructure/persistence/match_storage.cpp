@@ -69,6 +69,7 @@ SavedMatch MatchStorage::load_file(const std::string &path) const
 	SavedMatch saved{};
 	read_match(root, saved);
 	read_players(root, saved);
+	read_tiles(root, saved);
 	return saved;
 }
 
@@ -293,6 +294,42 @@ MatchStorage::read_inventory(const toml::table &player_table) const
 			slots.push_back(saved_slot);
 		});
 	return slots;
+}
+
+void MatchStorage::read_tiles(const toml::table &root, SavedMatch &saved) const
+{
+	config::TomlUtils::for_each_table(
+		root, "tiles", [this, &saved](const toml::table &tile_table) {
+			SavedTile tile{};
+			tile.map = core::MapId{ tile_table["map"].value_or(
+				std::uint16_t{ 0 }) };
+			const int x = tile_table["x"].value_or(0);
+			const int y = tile_table["y"].value_or(0);
+			tile.position = math::Coordinate(x, y);
+			const toml::table *crop_table =
+				tile_table["crop"].as_table();
+			if (crop_table) {
+				tile.crop = read_crop(*crop_table);
+			}
+			saved.tiles.push_back(tile);
+		});
+}
+
+SavedCrop MatchStorage::read_crop(const toml::table &crop_table) const
+{
+	SavedCrop crop{};
+	crop.id = crop_table["id"].value_or(std::string{});
+	crop.state.growth_days_done =
+		crop_table["growth_days_done"].value_or(std::int32_t{ 0 });
+	crop.state.cycle_days =
+		crop_table["cycle_days"].value_or(std::int32_t{ 0 });
+	crop.state.watered_days =
+		crop_table["watered_days"].value_or(std::int32_t{ 0 });
+	crop.state.days_ready =
+		crop_table["days_ready"].value_or(std::int32_t{ 0 });
+	crop.state.regrowing = crop_table["regrowing"].value_or(false);
+	crop.state.harvested = crop_table["harvested"].value_or(false);
+	return crop;
 }
 
 } // namespace infrastructure::persistence

@@ -62,6 +62,21 @@ class FarmService final {
 		    const domain::config::GameConfig &config);
 
 	/**
+	 * @brief Marca como labrado un tile de una partida guardada.
+	 */
+	void restore_tilled(core::MapId map_id, math::Coordinate position);
+
+	/**
+	 * @brief Planta un cultivo persistido en disco con su estado.
+	 *
+	 * Busca la definición del cultivo por su id. Si el mapa o el cultivo
+	 * ya no existen, no hace nada.
+	 */
+	void restore_crop(core::MapId map_id, math::Coordinate position,
+			  const std::string &crop_id,
+			  const domain::farming::CropState &state);
+
+	/**
 	 * @brief Intenta labrar la casilla cliqueada por el jugador.
 	 *
 	 * La casilla debe pertenecer al mapa actual del jugador y estar dentro

@@ -1,6 +1,8 @@
-#include <memory>
-
 #include "match.h"
+
+#include <algorithm>
+#include <memory>
+#include <vector>
 
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
@@ -72,6 +74,23 @@ void Match::restore_player(const persistence::SavedPlayer &player)
 {
 	members[player.username] = MatchMember{ player.id, player.character };
 	loop.restore_player(player);
+}
+
+void Match::restore(const persistence::SavedMatch &saved)
+{
+	// Se restauran en orden de id (el orden en que entraron), porque cada
+	// jugador nuevo recibe la primera cabaña libre: así cada uno vuelve a
+	// la suya.
+	std::vector<persistence::SavedPlayer> players = saved.players;
+	std::sort(players.begin(), players.end(),
+		  [](const persistence::SavedPlayer &a,
+		     const persistence::SavedPlayer &b) {
+			  return a.id.value() < b.id.value();
+		  });
+	for (const persistence::SavedPlayer &player : players) {
+		restore_player(player);
+	}
+	loop.restore_world(saved);
 }
 
 // Functions called with mutex

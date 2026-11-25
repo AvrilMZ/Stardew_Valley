@@ -249,6 +249,23 @@ void GameLoop::restore_player(const persistence::SavedPlayer &saved)
 	players_.remove(saved.id);
 }
 
+void GameLoop::restore_tiles(const std::vector<persistence::SavedTile> &tiles)
+{
+	for (const persistence::SavedTile &tile : tiles) {
+		farm_service_.restore_tilled(tile.map, tile.position);
+		if (tile.crop.has_value()) {
+			farm_service_.restore_crop(tile.map, tile.position,
+						   tile.crop->id,
+						   tile.crop->state);
+		}
+	}
+}
+
+void GameLoop::restore_world(const persistence::SavedMatch &saved)
+{
+	restore_tiles(saved.tiles);
+}
+
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 {
 	return match_requests;

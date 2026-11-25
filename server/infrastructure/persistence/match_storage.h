@@ -3,12 +3,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <toml++/toml.hpp>
 #include <unordered_map>
 #include <vector>
 
+#include "common/math/coordinate.h"
 #include "common/customization/appearance.h"
 #include "common/customization/character.h"
 #include "server/core/types.h"
@@ -42,12 +44,31 @@ struct SavedPlayer {
 	std::vector<SavedSlot> inventory;
 };
 
+/**
+ * @brief Cultivo guardado: su id para buscar la definición en
+ * el CropRegistry y el estado que cambió durante el juego.
+ */
+struct SavedCrop {
+	std::string id;
+	domain::farming::CropState state;
+};
+
+/**
+ * @brief Tile labrado guardado, con su cultivo si tiene uno.
+ */
+struct SavedTile {
+	core::MapId map;
+	math::Coordinate position;
+	std::optional<SavedCrop> crop;
+};
+
 struct SavedMatch {
 	core::MatchId id;
 	std::string name;
 	std::string world;
 	std::uint32_t day;
 	std::vector<SavedPlayer> players;
+	std::vector<SavedTile> tiles;
 };
 
 class MatchStorage {
@@ -160,6 +181,20 @@ class MatchStorage {
 	 */
 	std::vector<SavedSlot>
 	read_inventory(const toml::table &player_table) const;
+
+	/**
+	 * @brief Lee de `root` la lista `tiles` y completa los tiles labrados
+	 * de la partida en `saved`.
+	 *
+	 * `tiles` es una lista de tablas. Cada tabla corresponde a un tile
+	 * labrado; si tiene la sub-tabla `crop`, también se lee su cultivo.
+	 */
+	void read_tiles(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee la tabla de un cultivo: su id y su estado.
+	 */
+	SavedCrop read_crop(const toml::table &crop_table) const;
 
 	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida

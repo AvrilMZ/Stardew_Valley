@@ -63,19 +63,7 @@ void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
 	matches.try_emplace(saved.id, build_match(info, world, saved.day));
 
 	Match &match = *matches.at(saved.id);
-
-	// Se restauran en orden de id (el orden en que entraron), porque cada
-	// jugador nuevo recibe la primera cabaña libre: así cada uno vuelve a
-	// la suya.
-	std::vector<persistence::SavedPlayer> players = saved.players;
-	std::sort(players.begin(), players.end(),
-		  [](const persistence::SavedPlayer &a,
-		     const persistence::SavedPlayer &b) {
-			  return a.id.value() < b.id.value();
-		  });
-	for (const persistence::SavedPlayer &player : players) {
-		match.restore_player(player);
-	}
+	match.restore(saved);
 	match.start();
 }
 

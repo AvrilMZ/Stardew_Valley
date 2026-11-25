@@ -389,4 +389,31 @@ FarmService::resolve_target(const domain::player::Player &player,
 	return domain::world::InteractionTargetResolver::resolve(
 		player, world_, clicked, interaction_radius_);
 }
+
+void FarmService::restore_tilled(const core::MapId map_id,
+				 const math::Coordinate position)
+{
+	domain::world::Map *map = world_.find_map(map_id);
+	if (map == nullptr) {
+		return;
+	}
+	(void)map->till(position);
+}
+
+void FarmService::restore_crop(const core::MapId map_id,
+			       const math::Coordinate position,
+			       const std::string &crop_id,
+			       const domain::farming::CropState &state)
+{
+	domain::world::Map *map = world_.find_map(map_id);
+	if (map == nullptr || crops_ == nullptr) {
+		return;
+	}
+	const domain::farming::CropDefinition *definition =
+		crops_->find_by_id(crop_id);
+	if (definition == nullptr) {
+		return;
+	}
+	(void)map->plant(position, domain::farming::Crop{ *definition, state });
+}
 } // namespace application::farming

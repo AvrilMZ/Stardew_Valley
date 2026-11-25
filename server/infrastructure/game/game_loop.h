@@ -262,6 +262,19 @@ class GameLoop : public Thread {
 	void restore_player(const persistence::SavedPlayer &saved);
 
 	/**
+	 * @brief Restaura los tiles labrados de una partida guardada y, si
+	 * tienen, sus cultivos.
+	 *
+	 * Debe llamarse antes de iniciar el loop.
+	 */
+	void restore_tiles(const std::vector<persistence::SavedTile> &tiles);
+
+	/**
+	 * @brief Restaura el estado del mundo de una partida guardada.
+	 */
+	void restore_world(const persistence::SavedMatch &saved);
+
+	/**
 	 * @brief Devuelve la cola usada para entregar solicitudes al bucle.
 	 *
 	 * @return Referencia a la cola compartida de solicitudes de clientes.

@@ -220,6 +220,20 @@ TEST_F(InteractionHandlersTest, IgnoresClicksAwayFromOtherPlayers)
 	EXPECT_FALSE(target_messages.try_pop(message));
 }
 
+// El clic debe caer sobre el tile de la entidad, no sobre un tile vecino.
+TEST_F(InteractionHandlersTest, IgnoresClicksNextToOtherPlayers)
+{
+	give_selected_apple();
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 2, 2 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	EXPECT_FALSE(target_messages.try_pop(message));
+}
+
 // Comprueba que ofrecer un regalo sin objeto seleccionado no envíe mensajes.
 TEST_F(InteractionHandlersTest, IgnoresGiftWithoutSelectedItem)
 {

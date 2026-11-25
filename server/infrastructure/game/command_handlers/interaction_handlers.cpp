@@ -144,9 +144,9 @@ bool InteractionHandlers::try_sleep(
 	}
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
+	// El cliente envía el tile de la entidad clickeada, no hace falta radio.
 	if (bed_position.map_id != player_position.map_id ||
-	    clicked_coordinate.distance_to(bed_position.coordinate) >
-		    interaction_radius_) {
+	    clicked_coordinate != bed_position.coordinate) {
 		return false;
 	}
 
@@ -172,9 +172,7 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (vendor_position->map_id != player_position.map_id ||
-		    clicked_coordinate.distance_to(
-			    vendor_position->coordinate) >
-			    interaction_radius_) {
+		    clicked_coordinate != vendor_position->coordinate) {
 			continue;
 		}
 
@@ -220,10 +218,7 @@ bool InteractionHandlers::try_use_community_center(
 			continue;
 		}
 
-		const bool clicked_on_element =
-			element.position.distance_to(clicked_coordinate) <=
-			interaction_radius_;
-		if (!clicked_on_element) {
+		if (element.position != clicked_coordinate) {
 			continue;
 		}
 
@@ -272,9 +267,7 @@ bool InteractionHandlers::try_gift(
 		if (target->get_position().map_id != player_position.map_id) {
 			continue;
 		}
-		if (clicked_coordinate.distance_to(
-			    target->get_position().coordinate) >
-		    interaction_radius_) {
+		if (clicked_coordinate != target->get_position().coordinate) {
 			continue;
 		}
 		if (!is_near(player_position, target->get_position())) {

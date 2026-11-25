@@ -63,6 +63,18 @@ struct SavedTile {
 	std::optional<SavedCrop> crop;
 };
 
+/**
+ * @brief Decoración colocada guardada.
+ *
+ * Si la decoración no es un cofre, `inventory` queda vacío.
+ */
+struct SavedDecoration {
+	core::MapId map;
+	math::Coordinate position;
+	core::ItemId type;
+	std::vector<SavedSlot> inventory;
+};
+
 struct SavedMatch {
 	core::MatchId id;
 	std::string name;
@@ -70,6 +82,7 @@ struct SavedMatch {
 	std::uint32_t day;
 	std::vector<SavedPlayer> players;
 	std::vector<SavedTile> tiles;
+	std::vector<SavedDecoration> decorations;
 };
 
 class MatchStorage {
@@ -212,6 +225,16 @@ class MatchStorage {
 	 * @brief Lee la tabla de un cultivo: su id y su estado.
 	 */
 	SavedCrop read_crop(const toml::table &crop_table) const;
+
+	/**
+	 * @brief Lee de `root` la lista `decorations` y completa las
+	 * decoraciones colocadas de la partida en `saved`.
+	 *
+	 * `decorations` es una lista de tablas. Cada tabla corresponde a una
+	 * decoración; si tiene la lista `inventory` (cofres), también se lee su
+	 * contenido con read_inventory.
+	 */
+	void read_decorations(const toml::table &root, SavedMatch &saved) const;
 
 	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida

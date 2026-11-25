@@ -71,6 +71,7 @@ SavedMatch MatchStorage::load_file(const std::string &path) const
 	read_match(root, saved);
 	read_players(root, saved);
 	read_tiles(root, saved);
+	read_decorations(root, saved);
 	return saved;
 }
 
@@ -362,6 +363,27 @@ SavedCrop MatchStorage::read_crop(const toml::table &crop_table) const
 	crop.state.regrowing = crop_table["regrowing"].value_or(false);
 	crop.state.harvested = crop_table["harvested"].value_or(false);
 	return crop;
+}
+
+void MatchStorage::read_decorations(const toml::table &root,
+				    SavedMatch &saved) const
+{
+	config::TomlUtils::for_each_table(
+		root, "decorations",
+		[this, &saved](const toml::table &decoration_table) {
+			SavedDecoration decoration{};
+			decoration.map =
+				core::MapId{ decoration_table["map"].value_or(
+					std::uint16_t{ 0 }) };
+			const int x = decoration_table["x"].value_or(0);
+			const int y = decoration_table["y"].value_or(0);
+			decoration.type = core::ItemId{
+				decoration_table["type"].value_or(std::string{})
+			};
+			decoration.position = math::Coordinate(x, y);
+			decoration.inventory = read_inventory(decoration_table);
+			saved.decorations.push_back(decoration);
+		});
 }
 
 } // namespace infrastructure::persistence

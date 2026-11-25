@@ -30,7 +30,7 @@
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/decoration/decoration_service.h"
-#include "../../application/decoration/common_chest_service.h"
+#include "server/application/decoration/common_chest_service.h"
 #include "server/infrastructure/game/command_handlers/container_handlers.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
@@ -278,6 +278,22 @@ class GameLoop : public Thread {
 	 * Debe llamarse antes de iniciar el loop.
 	 */
 	void restore_tiles(const std::vector<persistence::SavedTile> &tiles);
+
+	/**
+	 * @brief Carga en `inventory` los slots guardados, cada uno en su
+	 * posición. Se usa para el inventario de los jugadores y el de los
+	 * cofres.
+	 */
+	void
+	restore_inventory(domain::inventory::Inventory &inventory,
+			  const std::vector<persistence::SavedSlot> &slots);
+
+	/**
+	 * @brief Vuelve a colocar las decoraciones guardadas en sus mapas y, si
+	 * son cofres, restaura su contenido.
+	 */
+	void restore_decorations(
+		const std::vector<persistence::SavedDecoration> &decorations);
 
 	/**
 	 * @brief Restaura el estado del mundo de una partida guardada.

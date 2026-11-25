@@ -280,12 +280,7 @@ void GameLoop::restore_player(const persistence::SavedPlayer &saved)
 	player.set_gold(saved.gold);
 	player.set_vitals(saved.vitals);
 	domain::inventory::Inventory &inventory = player.get_inventory();
-	inventory.clear();
-	for (const persistence::SavedSlot &slot : saved.inventory) {
-		if (slot.slot < inventory.capacity()) {
-			inventory.at(slot.slot) = slot.content;
-		}
-	}
+	restore_inventory(inventory, saved.inventory);
 	players_.remove(saved.id);
 }
 
@@ -301,9 +296,36 @@ void GameLoop::restore_tiles(const std::vector<persistence::SavedTile> &tiles)
 	}
 }
 
+void GameLoop::restore_inventory(
+	domain::inventory::Inventory &inventory,
+	const std::vector<persistence::SavedSlot> &slots)
+{
+	inventory.clear();
+	for (const persistence::SavedSlot &slot : slots) {
+		if (slot.slot < inventory.capacity()) {
+			inventory.at(slot.slot) = slot.content;
+		}
+	}
+}
+
+void GameLoop::restore_decorations(
+	const std::vector<persistence::SavedDecoration> &decorations)
+{
+	for (const persistence::SavedDecoration &decoration : decorations) {
+		domain::inventory::Inventory *inventory =
+			decoration_service_.restore(decoration.map,
+						    decoration.position,
+						    decoration.type);
+		if (inventory != nullptr) {
+			restore_inventory(*inventory, decoration.inventory);
+		}
+	}
+}
+
 void GameLoop::restore_world(const persistence::SavedMatch &saved)
 {
 	restore_tiles(saved.tiles);
+	restore_decorations(saved.decorations);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()

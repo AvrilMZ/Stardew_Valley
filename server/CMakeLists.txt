@@ -18,6 +18,7 @@ target_sources(sv_server
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
         application/community/community_center_status_formatter.cpp
+        application/decoration/common_chest_service.cpp
         application/decoration/decoration_service.cpp
         application/animal/animal_registry.cpp
         application/animal/animal_movement_service.cpp
@@ -71,6 +72,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/chat_handlers.cpp
         infrastructure/game/command_handlers/cheats_handlers.cpp
         infrastructure/game/command_handlers/community_center_handlers.cpp
+        infrastructure/game/command_handlers/container_handlers.cpp
         infrastructure/game/command_handlers/day_handlers.cpp
         infrastructure/game/command_handlers/interaction_handlers.cpp
         infrastructure/game/command_handlers/inventory_handlers.cpp
@@ -110,6 +112,7 @@ target_sources(sv_server
         application/community/community_center_service.h
         application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
+        application/decoration/common_chest_service.h
         application/decoration/decoration_service.h
         application/animal/animal_registry.h
         application/animal/animal_movement_service.h
@@ -182,6 +185,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/chat_handlers.h
         infrastructure/game/command_handlers/cheats_handlers.h
         infrastructure/game/command_handlers/community_center_handlers.h
+        infrastructure/game/command_handlers/container_handlers.h
         infrastructure/game/command_handlers/day_handlers.h
         infrastructure/game/command_handlers/interaction_handlers.h
         infrastructure/game/command_handlers/inventory_handlers.h

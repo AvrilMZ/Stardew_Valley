@@ -15,6 +15,7 @@
 #include "server/application/animal/animal_registry.h"
 #include "server/application/animal/animal_service.h"
 #include "server/application/community/community_center_service.h"
+#include "../../../../server/application/decoration/common_chest_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
 #include "server/application/market/market_service.h"
@@ -23,6 +24,7 @@
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
 #include "server/domain/config/game_config.h"
+#include "server/domain/decoration/chest.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -31,6 +33,7 @@
 #include "tests/server/support/test_worlds.h"
 
 using application::ClientRequest;
+using application::chest::CommonChestService;
 using application::community::CommunityCenterService;
 using application::day::DayService;
 using application::inventory::InventoryService;
@@ -83,6 +86,8 @@ class InteractionHandlersTest : public ::testing::Test {
 	InventoryService inventory{ players, items };
 	TimeEvents events;
 	GameConfig config;
+	CommonChestService common_chests{ world, inventory,
+					  config.player.interaction_radius };
 	TimeService time{ GameClock{ GameTime{}, 1.0 }, events };
 	DayService day{ time, events, players, world, config };
 	MarketService market{ players, items, config, {} };
@@ -110,6 +115,7 @@ class InteractionHandlersTest : public ::testing::Test {
 					     .world = world,
 					     .market = market,
 					     .monitor = monitor,
+					     .common_chests = &common_chests,
 					     .community = &community,
 					     .inventory = &inventory,
 					     .config = config });
@@ -376,4 +382,36 @@ TEST_F(InteractionHandlersTest, ClickingReadyCowCollectsOnlyMilk)
 					     math::Coordinate{ 1, 1 }) });
 	EXPECT_EQ(player->get_inventory().count(MILK), 1U);
 	EXPECT_EQ(player->get_inventory().count(EGG), 0U);
+}
+
+// El clic derecho sobre un cofre colocado abre su popup.
+TEST_F(InteractionHandlersTest, InteractOpensTheChestPopup)
+{
+	world.add_map(tests::walkable_map(FARM, "Farm", 5, 5, MapType::Farm));
+	domain::world::Map *farm = world.find_map(FARM);
+	ASSERT_NE(farm, nullptr);
+
+	const core::PlaceableId chest_id{ 42 };
+	ASSERT_TRUE(farm->add_placeable(
+		std::make_unique<domain::decoration::Chest>(
+			chest_id,
+			domain::world::MapPosition{ FARM,
+						    math::Coordinate{ 1, 1 } })));
+	players.find(GIVER)->set_position({ FARM, { 1, 1 } });
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 1, 1 }) });
+
+	ASSERT_TRUE(common_chests.open_chest(GIVER).has_value());
+	EXPECT_EQ(*common_chests.open_chest(GIVER), chest_id);
+
+	// Un segundo clic sobre el mismo cofre cierra el popup.
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 1, 1 }) });
+
+	EXPECT_FALSE(common_chests.open_chest(GIVER).has_value());
 }

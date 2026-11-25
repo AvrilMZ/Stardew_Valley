@@ -67,6 +67,13 @@ void InventoryHandlers::handle_use_item(
 
 	const math::Coordinate &clicked = use_item->get_coordinate();
 
+	// Con la mano libre, se recoge la decoración clickeada.
+	// `pick_up` ya exige que el slot seleccionado esté vacío.
+	if (decoration != nullptr &&
+	    decoration->pick_up(request.player_id, clicked).picked_up) {
+		return;
+	}
+
 	if (decoration != nullptr &&
 	    decoration->place_selected(request.player_id, clicked).placed) {
 		return;

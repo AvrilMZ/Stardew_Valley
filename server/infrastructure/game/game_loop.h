@@ -29,6 +29,8 @@
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/decoration/decoration_service.h"
+#include "../../application/decoration/common_chest_service.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
 #include "server/application/dungeon/trap_service.h"
@@ -68,6 +70,7 @@ class GameLoop : public Thread {
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::decoration::DecorationService decoration_service_;
+	application::chest::CommonChestService common_chest_service_;
 	application::farming::FarmService farm_service_;
 	application::animal::AnimalService animal_service_;
 	application::mining::MiningService mining_service_;
@@ -82,6 +85,7 @@ class GameLoop : public Thread {
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
 	InteractionHandlers interaction_handlers_;
+	ContainerHandlers container_handlers_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.

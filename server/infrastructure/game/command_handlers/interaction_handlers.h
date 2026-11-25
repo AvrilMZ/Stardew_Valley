@@ -7,6 +7,8 @@
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
+#include "../../../application/decoration/common_chest_service.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 #include "server/application/community/community_center_service.h"
 #include "server/domain/config/game_config.h"
 #include "server/application/day/day_service.h"
@@ -33,6 +35,7 @@ struct InteractionServices {
 	application::farming::FarmService *farm{ nullptr };
 	application::animal::AnimalService *animals{ nullptr };
 	application::dungeon::DungeonChestService *chests{ nullptr };
+	application::chest::CommonChestService *common_chests{ nullptr };
 	application::community::CommunityCenterService *community{ nullptr };
 	application::inventory::InventoryService *inventory{ nullptr };
 	const domain::config::GameConfig &config;
@@ -144,6 +147,20 @@ class InteractionHandlers final {
 	bool try_open_chest(application::dungeon::DungeonChestService &chests,
 			    core::PlayerId player_id,
 			    const math::Coordinate &clicked_coordinate);
+
+	/**
+	 * @brief Abre (o cierra) el cofre colocado en la coordenada.
+	 *
+	 * @param chests Servicio de cofres comunes.
+	 * @param monitor Monitor que notifica el estado del popup al cliente.
+	 * @param player_id Jugador que interactúa.
+	 * @param clicked_coordinate Coordenada del cofre.
+	 * @return true si el clic correspondió a un cofre colocado.
+	 */
+	bool try_use_common_chest(application::chest::CommonChestService &chests,
+				  net::ClientsMonitor &monitor,
+				  core::PlayerId player_id,
+				  const math::Coordinate &clicked_coordinate);
 
 	/**
 	 * @brief Intenta cosechar en la coordenada cliqueada.

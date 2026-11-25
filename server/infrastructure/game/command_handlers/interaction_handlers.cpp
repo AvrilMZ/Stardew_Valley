@@ -64,6 +64,12 @@ void InteractionHandlers::handle_interact(
 		}
 	}
 
+	if (services.common_chests != nullptr &&
+	    try_use_common_chest(*services.common_chests, services.monitor,
+				 request.player_id, clicked)) {
+		return;
+	}
+
 	if (services.farm != nullptr) {
 		if (try_harvest(*services.farm, request.player_id, clicked)) {
 			return;
@@ -82,6 +88,28 @@ bool InteractionHandlers::try_open_chest(
 	const math::Coordinate &clicked_coordinate)
 {
 	return chests.open_at(player_id, clicked_coordinate).handled;
+}
+
+bool InteractionHandlers::try_use_common_chest(
+	application::chest::CommonChestService &chests,
+	net::ClientsMonitor &monitor, const core::PlayerId player_id,
+	const math::Coordinate &clicked_coordinate)
+{
+	const application::chest::ChestInteractionResult result =
+		chests.toggle(player_id, clicked_coordinate);
+	if (result.opened) {
+		const domain::decoration::Chest *chest =
+			chests.chest(result.placeable_id);
+		if (chest != nullptr) {
+			ContainerHandlers::notify_open(monitor, player_id,
+						       chest->get_id(),
+						       chest->get_inventory());
+		}
+	} else if (result.closed) {
+		ContainerHandlers::notify_close(monitor, player_id,
+						result.placeable_id);
+	}
+	return result.handled;
 }
 
 bool InteractionHandlers::try_harvest(

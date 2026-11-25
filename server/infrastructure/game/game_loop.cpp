@@ -107,6 +107,8 @@ GameLoop::GameLoop(
 	, players_(players)
 	, inventory_service_(players_, items, action_energy_cost)
 	, decoration_service_(players_, items, world_)
+	, common_chest_service_(world_, inventory_service_,
+				config.player.interaction_radius)
 	, farm_service_(players_, items, world_, &crops, config)
 	, animal_service_(players_, world_, items, animals)
 	, mining_service_(players_, items, world_, config)
@@ -143,10 +145,13 @@ GameLoop::GameLoop(
 			.farm = &farm_service_,
 			.animals = &animal_service_,
 			.chests = &dungeon_chest_service_,
+			.common_chests = &common_chest_service_,
 			.community = &community_center_service_,
 			.inventory = &inventory_service_,
 			.config = config,
 		});
+	container_handlers_.register_handlers(command_handler_,
+					      common_chest_service_, monitor);
 	MarketHandlers::register_handlers(command_handler_, market_service_,
 					  monitor);
 	CheatsHandlers::register_handlers(command_handler_, players_,
@@ -201,6 +206,13 @@ void GameLoop::run()
 		std::chrono::duration<double>(loop_.get_frame_duration());
 	while (should_keep_running()) {
 		process_requests();
+		// Un cofre recogido o un jugador que se aleja cierra su popup.
+		for (const auto &[player_id, chest_id] :
+		     common_chest_service_.prune_stale()) {
+			(void)player_id;
+			(void)chest_id;
+			// ContainerHandlers::notify_close(monitor, player_id, chest_id);
+		}
 		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 

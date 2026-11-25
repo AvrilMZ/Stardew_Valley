@@ -21,28 +21,41 @@ void MapView::set_map(const MapState &map)
 
 	add_layer(map, map.get_tiles(), ground);
 	add_layer(map, map.get_overlays(), ground);
-	add_layer(map, map.get_elements(), elements);
+	add_layer(map, map.get_elements(), elements, true);
 }
 
 void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
-			std::vector<Drawable> &out)
+			std::vector<Drawable> &out, const bool with_hitbox)
 {
 	for (const MapTile &tile : layer) {
 		MapSheet sheet = map.sheet_of(tile);
 		if (!catalog.has_sheet(sheet)) {
 			continue;
 		}
-		out.push_back(to_drawable(sheet, tile));
+		out.push_back(to_drawable(sheet, tile, with_hitbox));
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile) const
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile,
+			      const bool with_hitbox) const
 {
 	Sprite sprite = catalog.tile(sheet, tile);
 	SDL2pp::Rect dst = Tiles::place_at(sprite,
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
-	return Drawable(sprite, dst);
+	Drawable drawable(sprite, dst);
+	if (with_hitbox) {
+		drawable.hitbox = SDL2pp::Rect(
+			tile_to_px(tile.coordinate.x +
+				   static_cast<int>(tile.footprint_offset_x)),
+			tile_to_px(tile.coordinate.y +
+				   static_cast<int>(tile.footprint_offset_y)),
+			static_cast<int>(tile.footprint_width) *
+				Tiles::PX_PER_TILE,
+			static_cast<int>(tile.footprint_height) *
+				Tiles::PX_PER_TILE);
+	}
+	return drawable;
 }
 
 int MapView::width_px() const

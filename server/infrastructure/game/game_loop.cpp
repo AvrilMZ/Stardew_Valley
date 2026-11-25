@@ -65,6 +65,21 @@ MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
 			static_cast<uint32_t>(tile.sprite_height),
 			std::string{} };
 }
+
+/**
+ * @brief Crea el DTO de un elemento, incluyendo su caja física de interacción.
+ */
+MapTile to_map_tile(const domain::world::MapElement &element)
+{
+	MapTile tile = to_map_tile(element.tile, element.position);
+	const math::Coordinate size = element.footprint_tiles();
+	const math::Coordinate offset = element.footprint_offset;
+	tile.footprint_width = static_cast<uint32_t>(size.x);
+	tile.footprint_height = static_cast<uint32_t>(size.y);
+	tile.footprint_offset_x = static_cast<uint32_t>(std::max(0, offset.x));
+	tile.footprint_offset_y = static_cast<uint32_t>(std::max(0, offset.y));
+	return tile;
+}
 } // namespace
 
 namespace infrastructure::game
@@ -383,8 +398,7 @@ void GameLoop::send_map_to_new_player(const Player &player)
 		if (element.type == domain::world::MapElementType::Portal) {
 			continue;
 		}
-		MapTile map_tile = to_map_tile(element.tile, element.position);
-		elements.push_back(map_tile);
+		elements.push_back(to_map_tile(element));
 	}
 	// Decoraciones colocadas después de cargar el mapa.
 	// Envio unicamente el id del item y el cliente resuelve el resto

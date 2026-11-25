@@ -11,6 +11,9 @@
 struct Drawable {
 	Sprite sprite;
 	SDL2pp::Rect dst;
+	// Caja física de interacción (en píxeles), si el sprite tiene una.
+	// Se usa para hit-testing; el dibujo sigue usando `dst`.
+	std::optional<SDL2pp::Rect> hitbox;
 	bool flip = false;
 	std::optional<int> sort_y;
 

@@ -42,7 +42,15 @@ std::optional<Drawable> WorldLayer::top_at(const std::vector<Drawable> &items,
 	for (const Drawable &item : items) {
 		bool in_front = !top.has_value() ||
 				item.base_y() > top.value().base_y();
-		if (item.dst.Contains(world) && in_front) {
+
+		// Los elementos usan su caja física; las entidades móviles, el sprite.
+		const SDL2pp::Rect *area_ptr = &item.dst;
+		if (item.hitbox.has_value()) {
+			area_ptr = &item.hitbox.value();
+		}
+
+		const SDL2pp::Rect &area = *area_ptr;
+		if (area.Contains(world) && in_front) {
 			top = item;
 		}
 	}

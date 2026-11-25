@@ -547,6 +547,8 @@ GameLoop::enemies_of(const domain::world::Map &map) const
 			enemy->get_id().value(), enemy->get_units(),
 			core::DirectionUtils::to_protocol_direction(
 				enemy->get_direction()),
+			static_cast<uint32_t>(enemy->get_health()),
+			static_cast<uint32_t>(enemy->get_max_health()),
 			enemy->get_kind(), enemy->get_flame(),
 			enemy->is_alive(), enemy->get_movement().is_moving,
 			enemy->is_hurt(), enemy->is_attacking() });

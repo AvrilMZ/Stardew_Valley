@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "animal_view.h"
 #include "crop_view.h"
 #include "enemy_view.h"
 #include "map_view.h"
@@ -37,9 +38,12 @@ class WorldLayer {
 	CropView crop_view;
 	MineralView mineral_view;
 	EnemyView enemy_view;
+	AnimalView animal_view;
 
 	std::vector<Drawable> soil;
 	std::vector<Drawable> moving;
+	// Animals with milk or eggs to pick up.
+	std::vector<Drawable> ready_animals;
 
 	void follow_local_player(const WorldState &state);
 	void collect(const WorldState &state);
@@ -64,7 +68,7 @@ class WorldLayer {
 	WorldLayer(Canvas &canvas, const WindowConfig &config,
 		   const FarmerCatalog &farmers, const CropCatalog &crops,
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
-		   const MapCatalog &maps);
+		   const AnimalCatalog &animals, const MapCatalog &maps);
 
 	void set_map(const MapState &map);
 
@@ -74,6 +78,8 @@ class WorldLayer {
 	void draw();
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
+	// Whether the mouse is over an animal with milk or eggs to pick up.
+	bool is_ready_animal_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
 
 	~WorldLayer() = default;

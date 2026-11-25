@@ -158,18 +158,20 @@ class InteractionHandlers final {
 			 const math::Coordinate &clicked_coordinate);
 
 	/**
-	 * @brief Ordeña los animales listos si el jugador está en una granja.
+	 * @brief Ordeña el animal clickeado si el jugador está en una granja.
 	 *
 	 * @param world Mundo usado para comprobar el mapa actual.
-	 * @param animals Servicio que recolecta la leche.
+	 * @param animals Servicio que recolecta el producto.
 	 * @param monitor Monitor que informa si faltó espacio.
 	 * @param player_id Jugador que ordeña.
 	 * @param player_position Posición actual del jugador.
+	 * @param clicked_coordinate Tile del animal sobre el que se hizo clic.
 	 */
 	void try_milk(domain::world::World &world,
 		      application::animal::AnimalService &animals,
 		      net::ClientsMonitor &monitor, core::PlayerId player_id,
-		      const domain::world::MapPosition &player_position);
+		      const domain::world::MapPosition &player_position,
+		      const math::Coordinate &clicked_coordinate);
 
 	/**
 	 * @brief Intenta transferir el objeto seleccionado a otro jugador.

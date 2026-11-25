@@ -12,6 +12,8 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
+#include "server/application/animal/animal_registry.h"
+#include "server/application/animal/animal_service.h"
 #include "server/application/community/community_center_service.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
@@ -63,7 +65,10 @@ namespace
 const core::PlayerId GIVER{ 1 };
 const core::PlayerId TARGET{ 2 };
 const core::MapId TOWN{ 0 };
+const core::MapId FARM{ 10 };
 const core::ItemId APPLE{ "apple" };
+const core::ItemId MILK{ "milk" };
+const core::ItemId EGG{ "egg" };
 } // namespace
 
 class InteractionHandlersTest : public ::testing::Test {
@@ -286,4 +291,89 @@ TEST_F(InteractionHandlersTest, CancellingOffersNotifiesAndInvalidatesThem)
 
 	respond(offer_id, true);
 	EXPECT_EQ(players.find(TARGET)->get_inventory().count(APPLE), 0U);
+}
+
+// Un clic sobre una vaca lista entrega sólo leche: ni los huevos de otras
+// gallinas ni productos de animales que no estén en el tile clickeado.
+TEST_F(InteractionHandlersTest, ClickingReadyCowCollectsOnlyMilk)
+{
+	world.add_map(tests::walkable_map(FARM, "Farm", 6, 6, MapType::Farm));
+
+	std::vector<Item> animal_items{
+		{ core::ItemId{ "cow" }, "Cow", ItemCategory::Animal, 1, false,
+		  false },
+		{ core::ItemId{ "chicken" }, "Chicken", ItemCategory::Animal, 1,
+		  false, false },
+		{ MILK, "Milk", ItemCategory::AnimalProduct, 50, true, true },
+		{ EGG, "Egg", ItemCategory::AnimalProduct, 50, true, true },
+	};
+	application::item::ItemRegistry animal_registry_items{ animal_items };
+	GameConfig animal_config;
+	const GameConfig::AnimalStats stats{ .max_per_farm = 2,
+					     .production_days = 1,
+					     .move_speed_tiles_per_second = 1.0,
+					     .pause_min_seconds = 1.0,
+					     .pause_max_seconds = 3.0 };
+	animal_config.animals["cow"] = stats;
+	animal_config.animals["chicken"] = stats;
+	application::animal::AnimalRegistry animal_registry{
+		{ domain::animal::AnimalDefinition{
+			  .species = core::AnimalId{ "cow" },
+			  .product_id = MILK,
+			  .max_per_farm = 2,
+			  .production_days = 1 },
+		  domain::animal::AnimalDefinition{
+			  .species = core::AnimalId{ "chicken" },
+			  .product_id = EGG,
+			  .accumulates_products = true,
+			  .max_per_farm = 2,
+			  .production_days = 1 } },
+		animal_registry_items, animal_config
+	};
+	application::animal::AnimalService animals{
+		players, world, animal_registry_items, animal_registry
+	};
+	ASSERT_EQ(animals.add(core::AnimalId{ "cow" }, 1).granted, 1U);
+	ASSERT_EQ(animals.add(core::AnimalId{ "chicken" }, 1).granted, 1U);
+	(void)animals.advance_day();
+	(void)animals.advance_day();
+
+	// Se ubican los animales en tiles distintos: la gallina queda fuera
+	// del alcance del jugador para comprobar que no se la recolecta.
+	auto &definitions =
+		const_cast<std::vector<domain::animal::Animal> &>(animals.animals());
+	ASSERT_EQ(definitions.size(), 2U);
+	definitions[0].set_position({ FARM, { 3, 2 } });
+	definitions[1].set_position({ FARM, { 5, 5 } });
+	players.find(GIVER)->set_position({ FARM, { 2, 2 } });
+
+	interactions.register_handlers(
+		handler, InteractionServices{ .day_service = day,
+					     .world = world,
+					     .market = market,
+					     .monitor = monitor,
+					     .animals = &animals,
+					     .community = &community,
+					     .inventory = &inventory,
+					     .config = config });
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 3, 2 }) });
+
+	domain::player::Player *player = players.find(GIVER);
+	ASSERT_NE(player, nullptr);
+	EXPECT_EQ(player->get_inventory().count(MILK), 1U);
+	EXPECT_EQ(player->get_inventory().count(EGG), 0U);
+	EXPECT_EQ(definitions[0].pending_products(), 0U);
+	EXPECT_EQ(definitions[1].pending_products(), 2U);
+
+	// Un clic sobre un tile sin animal no entrega nada.
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 1, 1 }) });
+	EXPECT_EQ(player->get_inventory().count(MILK), 1U);
+	EXPECT_EQ(player->get_inventory().count(EGG), 0U);
 }

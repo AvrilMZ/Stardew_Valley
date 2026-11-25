@@ -25,22 +25,6 @@ constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
 	core::Direction::West
 };
 
-[[nodiscard]] core::Direction
-opposite_direction(const core::Direction direction) noexcept
-{
-	switch (direction) {
-	case core::Direction::North:
-		return core::Direction::South;
-	case core::Direction::South:
-		return core::Direction::North;
-	case core::Direction::East:
-		return core::Direction::West;
-	case core::Direction::West:
-		return core::Direction::East;
-	}
-	return core::Direction::South;
-}
-
 } // namespace
 
 namespace application::enemy
@@ -143,9 +127,8 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 			continue;
 		}
 
-		domain::world::Map *map =
-			world_.find_map(enemy.get_position().map_id);
-		if (map == nullptr || enemy.get_speed_multiplier() <= 0.0) {
+		if (world_.find_map(enemy.get_position().map_id) == nullptr ||
+		    enemy.get_speed_multiplier() <= 0.0) {
 			enemy.set_moving(false);
 			continue;
 		}
@@ -160,7 +143,7 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 		std::size_t steps = 0;
 		while (accumulator >= 1.0 && steps < MAX_STEPS_PER_UPDATE) {
-			if (!move_enemy(enemy, *map)) {
+			if (!move_enemy(enemy)) {
 				accumulator = 0.0;
 				enemy.set_moving(false);
 				break;
@@ -303,8 +286,7 @@ const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 	return *behavior_by_kind_.at(kind);
 }
 
-bool EnemyService::move_enemy(domain::enemy::Enemy &enemy,
-			      const domain::world::Map &map) const
+bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 {
 	const math::Coordinate units = enemy.get_units();
 	const bool at_tile_start = is_at_tile_start(units);
@@ -318,19 +300,19 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy,
 	}
 
 	if (at_tile_start &&
-	    !pick_direction_at_tile_start(enemy, map, units, current, target)) {
+	    !pick_direction_at_tile_start(enemy, units, current, target)) {
 		// Ninguna dirección transitable
 		return false;
 	}
 
 	// Avance de un paso en la dirección actual.
-	if (try_step(enemy, map, units, enemy.get_direction())) {
+	if (try_step(enemy, units, enemy.get_direction())) {
 		return true;
 	}
 
 	// Un obstáculo dinámico puede bloquear a mitad de tile: se retrocede
 	// al inicio del tile para reelegir dirección en el próximo tick.
-	if (!at_tile_start && try_reverse_to_tile_start(enemy, map, units)) {
+	if (!at_tile_start && try_reverse_to_tile_start(enemy, units)) {
 		return true;
 	}
 
@@ -343,21 +325,12 @@ bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
 }
 
 bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
-			    const domain::world::Map &map,
 			    const math::Coordinate &units,
 			    const core::Direction direction) const
 {
 	const math::Coordinate offset = core::DirectionUtils::offset(direction);
 	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
-	if (!map.is_area_walkable(next)) {
-		return false;
-	}
-
-	const domain::world::MapPosition next_position{
-		.map_id = enemy.get_position().map_id,
-		.coordinate = domain::world::MovableEntity::tile_of(next)
-	};
-	return !world_.is_occupied(enemy, next_position);
+	return world_.can_occupy(enemy, next);
 }
 
 bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
@@ -375,8 +348,8 @@ bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
 }
 
 bool EnemyService::pick_direction_at_tile_start(
-	domain::enemy::Enemy &enemy, const domain::world::Map &map,
-	const math::Coordinate &units, const math::Coordinate &current,
+	domain::enemy::Enemy &enemy, const math::Coordinate &units,
+	const math::Coordinate &current,
 	const domain::player::Player *target) const
 {
 	std::array<core::Direction, 4> candidates{};
@@ -394,7 +367,7 @@ bool EnemyService::pick_direction_at_tile_start(
 
 	// Primera candidata transitable gana.
 	for (std::size_t i = 0; i < candidate_count; ++i) {
-		if (!can_step(enemy, map, units, candidates[i])) {
+		if (!can_step(enemy, units, candidates[i])) {
 			continue;
 		}
 		enemy.set_direction(candidates[i]);
@@ -429,11 +402,10 @@ EnemyService::build_chase_candidates(const math::Coordinate &current,
 }
 
 bool EnemyService::try_step(domain::enemy::Enemy &enemy,
-			    const domain::world::Map &map,
 			    const math::Coordinate &units,
 			    const core::Direction direction) const
 {
-	if (!can_step(enemy, map, units, direction)) {
+	if (!can_step(enemy, units, direction)) {
 		return false;
 	}
 	const math::Coordinate offset = core::DirectionUtils::offset(direction);
@@ -443,11 +415,10 @@ bool EnemyService::try_step(domain::enemy::Enemy &enemy,
 }
 
 bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
-					     const domain::world::Map &map,
 					     const math::Coordinate &units) const
 {
 	const core::Direction reverse =
-		::opposite_direction(enemy.get_direction());
+		core::DirectionUtils::opposite(enemy.get_direction());
 	const math::Coordinate offset = core::DirectionUtils::offset(reverse);
 	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
 
@@ -455,12 +426,7 @@ bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
 	if (next.x < 0 || next.y < 0) {
 		return false;
 	}
-	const domain::world::MapPosition next_position{
-		enemy.get_position().map_id,
-		domain::world::MovableEntity::tile_of(next)
-	};
-	if (!map.is_walkable(next_position.coordinate) ||
-	    world_.is_occupied(enemy, next_position)) {
+	if (!world_.can_occupy(enemy, next)) {
 		return false;
 	}
 

@@ -273,12 +273,14 @@ perfect = 8.0
 
 # ─── Animales ───────────────────────────────────────────────
 [animals.cow]
-max_per_farm = 5
-production_days = 2
+move_speed_tiles_per_second = 1.0
+pause_min_seconds = 1.0
+pause_max_seconds = 3.0
 
 [animals.chicken]
-max_per_farm = 10
-production_days = 1
+move_speed_tiles_per_second = 1.0
+pause_min_seconds = 1.0
+pause_max_seconds = 3.0
 
 
 # ─── Mercado ────────────────────────────────────────────────

@@ -160,20 +160,14 @@ class EnemyService final {
 	 * @brief Avanza un enemigo una unidad del mundo.
 	 *
 	 * @param enemy Enemigo cuya posición se actualizará.
-	 * @param map Mapa en el que se encuentra.
 	 * @return true si avanzó; false si quedó bloqueado.
 	 */
-	[[nodiscard]] bool move_enemy(domain::enemy::Enemy &enemy,
-				      const domain::world::Map &map) const;
+	[[nodiscard]] bool move_enemy(domain::enemy::Enemy &enemy) const;
 
 	/**
 	 * @brief Indica si el enemigo puede avanzar un paso en una dirección.
-	 *
-	 * Comprueba tanto el mapa (colisión estática) como el resto de entidades
-	 * móviles (colisión dinámica).
 	 */
 	[[nodiscard]] bool can_step(const domain::enemy::Enemy &enemy,
-				    const domain::world::Map &map,
 				    const math::Coordinate &units,
 				    core::Direction direction) const;
 
@@ -234,7 +228,6 @@ class EnemyService final {
 	 * @brief Elige y fija la dirección del enemigo al inicio de un tile.
 	 *
 	 * @param enemy Enemigo al que se le fija la dirección.
-	 * @param map Mapa donde se mueve; usado para colisión.
 	 * @param units Coordenada actual en unidades.
 	 * @param current Coordenada actual en tiles.
 	 * @param target Jugador objetivo; puede ser nullptr.
@@ -242,8 +235,8 @@ class EnemyService final {
 	 * false si ninguna candidata es transitable.
 	 */
 	bool pick_direction_at_tile_start(
-		domain::enemy::Enemy &enemy, const domain::world::Map &map,
-		const math::Coordinate &units, const math::Coordinate &current,
+		domain::enemy::Enemy &enemy, const math::Coordinate &units,
+		const math::Coordinate &current,
 		const domain::player::Player *target) const;
 
 	/**
@@ -261,13 +254,11 @@ class EnemyService final {
 	 * @brief Intenta mover al enemigo 1 unidad en la dirección dada.
 	 *
 	 * @param enemy Enemigo a mover.
-	 * @param map Mapa donde se mueve; usado para colisión.
 	 * @param units Coordenada actual en unidades.
 	 * @param direction Dirección en la que intenta el paso.
 	 * @return true si se movió 1 unidad.
 	 */
 	bool try_step(domain::enemy::Enemy &enemy,
-		      const domain::world::Map &map,
 		      const math::Coordinate &units,
 		      core::Direction direction) const;
 
@@ -276,12 +267,10 @@ class EnemyService final {
 	 * del tile, cuando un obstáculo dinámico bloquea a mitad de tile.
 	 *
 	 * @param enemy Enemigo a retroceder.
-	 * @param map Mapa donde se mueve; usado para colisión.
 	 * @param units Coordenada actual en unidades.
 	 * @return true si el retroceso es válido y se aplicó.
 	 */
 	bool try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
-				       const domain::world::Map &map,
 				       const math::Coordinate &units) const;
 };
 } // namespace application::enemy

@@ -223,6 +223,9 @@ void GameLoop::run()
 		}
 
 		observe_community_rooms();
+		// El centro comunitario puede dar animales: se registran de inmediato
+		// para que la colisión dinámica los detecte desde este mismo frame.
+		refresh_collisions();
 
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.

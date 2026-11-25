@@ -1,11 +1,20 @@
 #include "animal_movement_service.h"
 
 #include <algorithm>
+#include <array>
 
 #include "common/config.h"
 
 namespace application::animal
 {
+namespace
+{
+constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
+	core::Direction::North, core::Direction::South, core::Direction::East,
+	core::Direction::West
+};
+} // namespace
+
 AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
 	: rng_(rng)
 {
@@ -20,26 +29,9 @@ void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
 		return;
 	}
 
-	domain::world::Map *farm = find_farm_map(world);
-	if (farm == nullptr) {
-		return;
-	}
-
 	for (domain::animal::Animal &animal : animals) {
-		advance_animal(animal, *farm, world, seconds);
+		advance_animal(animal, world, seconds);
 	}
-}
-
-domain::world::Map *
-AnimalMovementService::find_farm_map(domain::world::World &world) const
-{
-	for (domain::world::Map *map : world.all_maps()) {
-		if (map != nullptr &&
-		    map->get_type() == domain::world::MapType::Farm) {
-			return map;
-		}
-	}
-	return nullptr;
 }
 
 bool AnimalMovementService::consume_pause(domain::animal::Animal &animal,
@@ -80,34 +72,49 @@ bool AnimalMovementService::try_pause_at_tile_start(
 }
 
 bool AnimalMovementService::is_at_tile_start(
-	const domain::animal::Animal &animal) const
+	const math::Coordinate &units) noexcept
 {
-	const math::Coordinate units = animal.get_units();
 	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
 }
 
-bool AnimalMovementService::try_move_one_unit(domain::animal::Animal &animal,
-					      const domain::world::Map &farm,
-					      const domain::world::World &world)
+bool AnimalMovementService::pick_direction_at_tile_start(
+	domain::animal::Animal &animal, const domain::world::World &world,
+	const math::Coordinate &units)
 {
-	const math::Coordinate units = animal.get_units();
-	const auto offset =
-		core::DirectionUtils::offset(animal.get_direction());
+	const std::size_t start = rng_() % ALL_DIRECTIONS.size();
+	for (std::size_t i = 0; i < ALL_DIRECTIONS.size(); ++i) {
+		const core::Direction candidate =
+			ALL_DIRECTIONS[(start + i) % ALL_DIRECTIONS.size()];
+		const math::Coordinate offset =
+			core::DirectionUtils::offset(candidate);
+		const math::Coordinate next{ units.x + offset.x,
+					     units.y + offset.y };
+		if (next.x < 0 || next.y < 0) {
+			continue;
+		}
+
+		if (!world.can_occupy(animal, next)) {
+			continue;
+		}
+
+		animal.set_direction(candidate);
+		return true;
+	}
+	return false;
+}
+
+bool AnimalMovementService::try_step(domain::animal::Animal &animal,
+				     const domain::world::World &world,
+				     const math::Coordinate &units,
+				     const core::Direction direction)
+{
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
 	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
 	if (next.x < 0 || next.y < 0) {
 		return false;
 	}
 
-	const math::Coordinate next_tile{ next.x / UNITS_PER_TILE,
-					  next.y / UNITS_PER_TILE };
-	if (!farm.in_bounds(next_tile) || !farm.is_walkable(next_tile)) {
-		return false;
-	}
-
-	const domain::world::MapPosition next_position{
-		farm.get_id(), domain::world::MovableEntity::tile_of(next)
-	};
-	if (world.is_occupied(animal, next_position)) {
+	if (!world.can_occupy(animal, next)) {
 		return false;
 	}
 
@@ -116,8 +123,29 @@ bool AnimalMovementService::try_move_one_unit(domain::animal::Animal &animal,
 	return true;
 }
 
+bool AnimalMovementService::try_reverse_to_tile_start(
+	domain::animal::Animal &animal, const domain::world::World &world,
+	const math::Coordinate &units)
+{
+	const core::Direction reverse =
+		core::DirectionUtils::opposite(animal.get_direction());
+	const math::Coordinate offset = core::DirectionUtils::offset(reverse);
+	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
+	if (next.x < 0 || next.y < 0) {
+		return false;
+	}
+
+	if (!world.can_occupy(animal, next)) {
+		return false;
+	}
+
+	animal.set_direction(reverse);
+	animal.set_units(next);
+	animal.set_moving(true);
+	return true;
+}
+
 void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
-					   const domain::world::Map &farm,
 					   const domain::world::World &world,
 					   const double seconds)
 {
@@ -139,24 +167,42 @@ void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
 	constexpr std::size_t MAX_STEPS = 64;
 	std::size_t steps = 0;
 	while (accumulator >= 1.0 && steps < MAX_STEPS) {
-		if (is_at_tile_start(animal)) {
+		const math::Coordinate units = animal.get_units();
+		const bool at_tile_start = is_at_tile_start(units);
+
+		if (at_tile_start) {
 			if (try_pause_at_tile_start(animal)) {
 				animal.set_move_accumulator(0.0);
 				return;
 			}
-			animal.set_direction(
-				static_cast<core::Direction>(rng_() % 4));
+			if (!pick_direction_at_tile_start(animal, world,
+							  units)) {
+				animal.set_moving(false);
+				animal.set_move_accumulator(0.0);
+				return;
+			}
 		}
 
-		if (!try_move_one_unit(animal, farm, world)) {
-			animal.set_moving(false);
-			animal.set_move_accumulator(0.0);
-			return;
+		if (try_step(animal, world, units, animal.get_direction())) {
+			accumulator -= 1.0;
+			animal.set_move_accumulator(accumulator);
+			++steps;
+			continue;
 		}
 
-		accumulator -= 1.0;
-		animal.set_move_accumulator(accumulator);
-		++steps;
+		// Si el bloqueo aparece a mitad de tile, se retrocede al inicio
+		// para elegir otra dirección.
+		if (!at_tile_start &&
+		    try_reverse_to_tile_start(animal, world, units)) {
+			accumulator -= 1.0;
+			animal.set_move_accumulator(accumulator);
+			++steps;
+			continue;
+		}
+
+		animal.set_moving(false);
+		animal.set_move_accumulator(0.0);
+		return;
 	}
 }
 } // namespace application::animal

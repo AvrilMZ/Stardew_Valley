@@ -227,14 +227,32 @@ void World::set_collision_entities(
 }
 
 bool World::is_occupied(const MovableEntity &entity,
-			const MapPosition &position) const noexcept
+			const math::Coordinate &units) const noexcept
 {
-	const Map *map = find_map(position.map_id);
-	if (map != nullptr && map->portal_at(position.coordinate).has_value()) {
+	const core::MapId map_id = entity.get_position().map_id;
+	const Map *map = find_map(map_id);
+	if (map != nullptr) {
 		// En un portal no se aplica la colisión entre entidades dinamicas.
-		return false;
+		// Se mira el área que ocupa la entidad para poder entrar al portal.
+		const int first_x = units.x / UNITS_PER_TILE;
+		const int first_y = units.y / UNITS_PER_TILE;
+		for (int y = first_y; y <= first_y + 1; ++y) {
+			for (int x = first_x; x <= first_x + 1; ++x) {
+				if (map->portal_at({ x, y }).has_value()) {
+					return false;
+				}
+			}
+		}
 	}
-	return collisions_.is_occupied(entity, position);
+	return collisions_.is_occupied(entity, map_id, units);
+}
+
+bool World::can_occupy(const MovableEntity &entity,
+		       const math::Coordinate &units) const noexcept
+{
+	const Map *map = find_map(entity.get_position().map_id);
+	return map != nullptr && map->is_area_walkable(units) &&
+	       !is_occupied(entity, units);
 }
 
 void World::update(const std::chrono::duration<double> dt)

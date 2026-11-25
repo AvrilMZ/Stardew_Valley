@@ -10,10 +10,7 @@ namespace domain::world
 /**
  * @brief Colisiones entre las entidades móviles del mundo.
  *
- * El cliente resuelve la hitbox visual, así que acá alcanza con comparar el
- * tile que ocupa cada entidad (colisión puntual). Se guardan punteros, no
- * copias, para leer siempre la posición vigente mientras las entidades se
- * desplazan durante un mismo tick.
+ * Se guardan punteros para leer siempre la posición vigente durante un tick.
  */
 class DynamicCollision final {
     public:
@@ -23,14 +20,15 @@ class DynamicCollision final {
 	void set_entities(std::vector<const MovableEntity *> entities) noexcept;
 
 	/**
-	 * @brief Indica si otra entidad ocupa el tile indicado.
+	 * @brief Indica si otra entidad ocupa la posición exacta indicada.
 	 *
 	 * @param self Entidad que se quiere mover (no se cuenta a sí misma).
-	 * @param position Mapa y tile destino.
+	 * @param map_id Mapa de destino.
+	 * @param units Posición exacta destino, en unidades del mundo.
 	 */
 	[[nodiscard]] bool
-	is_occupied(const MovableEntity &self,
-		    const MapPosition &position) const noexcept;
+	is_occupied(const MovableEntity &self, core::MapId map_id,
+		    const math::Coordinate &units) const noexcept;
 
     private:
 	std::vector<const MovableEntity *> entities_;

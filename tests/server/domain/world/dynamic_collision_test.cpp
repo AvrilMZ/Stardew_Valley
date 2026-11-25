@@ -39,7 +39,8 @@ domain::animal::AnimalDefinition animal_definition()
 }
 } // namespace
 
-// La colisión es puntual: mismo mapa y mismo tile, sin contarse a sí mismo.
+// La colisión compara mapa, tile redondeado y distancia real, sin contarse
+// a sí mismo.
 TEST(DynamicCollisionTest, ComparesTheTileOccupiedByEachEntity)
 {
 	MovableEntity first{ MapPosition{ core::MapId{ 1 }, { 2, 2 } } };
@@ -50,15 +51,20 @@ TEST(DynamicCollisionTest, ComparesTheTileOccupiedByEachEntity)
 	DynamicCollision collisions;
 	collisions.set_entities({ &first, &same_tile, &other_tile, &other_map });
 
-	const MapPosition occupied{ core::MapId{ 2 }, { 2, 2 } };
-	const MapPosition free_tile{ core::MapId{ 2 }, { 7, 7 } };
+	const math::Coordinate occupied{ 2 * UNITS_PER_TILE,
+					 2 * UNITS_PER_TILE };
+	const math::Coordinate free_tile{ 7 * UNITS_PER_TILE,
+					  7 * UNITS_PER_TILE };
 
 	DynamicCollision only_first;
 	only_first.set_entities({ &first });
-	EXPECT_FALSE(only_first.is_occupied(first, first.get_position()));
+	EXPECT_FALSE(only_first.is_occupied(first, core::MapId{ 1 },
+					   first.get_units()));
 
-	EXPECT_TRUE(collisions.is_occupied(first, occupied));
-	EXPECT_FALSE(collisions.is_occupied(first, free_tile));
+	EXPECT_TRUE(
+		collisions.is_occupied(first, core::MapId{ 2 }, occupied));
+	EXPECT_FALSE(
+		collisions.is_occupied(first, core::MapId{ 2 }, free_tile));
 }
 
 // Un jugador no puede avanzar hacia el tile ocupado por otro jugador.
@@ -184,6 +190,88 @@ TEST(DynamicCollisionTest, PlayersCanStackOnPortalDestination)
 	EXPECT_EQ(second->get_position(), destination);
 }
 
+// Un jugador tampoco puede avanzar hacia el tile ocupado por un animal.
+TEST(DynamicCollisionTest, PlayerStopsBeforeAnAnimal)
+{
+	World world;
+	world.add_map(make_farm());
+	auto *mover =
+		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	ASSERT_NE(mover, nullptr);
+	mover->set_position({ core::MapId{ 1 }, { 2, 2 } });
+
+	domain::animal::Animal blocker{
+		animal_definition(),
+		MapPosition{ core::MapId{ 1 }, { 3, 2 } }
+	};
+	world.set_collision_entities({ mover, &blocker });
+
+	mover->set_direction(core::Direction::East);
+	mover->set_moving(true);
+	world.update(std::chrono::milliseconds{ 300 });
+
+	EXPECT_EQ(mover->get_position().coordinate, (math::Coordinate{ 2, 2 }));
+	EXPECT_FALSE(mover->get_movement().is_moving);
+}
+
+// El jugador usa la misma colisión: no puede caminar encima de un animal
+// aunque sus tiles redondeados sean distintos.
+TEST(DynamicCollisionTest, PlayerDoesNotWalkOverAnAnimal)
+{
+	World world;
+	world.add_map(make_farm());
+	auto *player =
+		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	ASSERT_NE(player, nullptr);
+	player->set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
+
+	domain::animal::Animal blocker{
+		animal_definition(),
+		MapPosition{ core::MapId{ 1 }, { 3, 2 } }
+	};
+	blocker.set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 15, 2 * UNITS_PER_TILE });
+	world.set_collision_entities({ player, &blocker });
+
+	player->set_direction(core::Direction::East);
+	player->set_moving(true);
+	world.update(std::chrono::milliseconds{ 200 });
+
+	EXPECT_EQ(player->get_units().x, 2 * UNITS_PER_TILE + 7);
+}
+
+// El tile redondeado permite que un animal se acerque demasiado al jugador
+// cuando ambos están a distintos lados de la mitad de un tile. La colisión
+// compartida también respeta la distancia real en unidades.
+TEST(DynamicCollisionTest, AnimalDoesNotWalkOverThePlayer)
+{
+	World world;
+	world.add_map(make_farm());
+	auto *player =
+		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	ASSERT_NE(player, nullptr);
+	// Pies en la unidad 39: su tile redondeado es 2.
+	player->set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
+
+	std::vector<domain::animal::Animal> animals;
+	animals.emplace_back(animal_definition(),
+			     MapPosition{ core::MapId{ 1 }, { 2, 2 } });
+	domain::animal::Animal &animal = animals.front();
+	// Pies en la unidad 47: tile redondeado 3, a 8 unidades del jugador.
+	animal.set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 15, 2 * UNITS_PER_TILE });
+	animal.set_direction(core::Direction::West);
+	world.set_collision_entities({ player, &animal });
+
+	std::mt19937 rng{ 1 };
+	application::animal::AnimalMovementService movement{ rng };
+	movement.update(animals, world, std::chrono::milliseconds{ 200 });
+
+	EXPECT_EQ(animals.front().get_units().x, 2 * UNITS_PER_TILE + 15);
+}
+
 // Un animal tampoco entra en el tile ocupado por un jugador.
 TEST(DynamicCollisionTest, AnimalStopsBeforeAnOccupiedTile)
 {
@@ -194,18 +282,16 @@ TEST(DynamicCollisionTest, AnimalStopsBeforeAnOccupiedTile)
 	ASSERT_NE(blocker, nullptr);
 	blocker->set_position({ core::MapId{ 1 }, { 3, 2 } });
 
-	domain::animal::Animal animal{
-		animal_definition(),
-		MapPosition{ core::MapId{ 1 }, { 2, 2 } }
-	};
+	std::vector<domain::animal::Animal> animals;
+	animals.emplace_back(animal_definition(),
+			     MapPosition{ core::MapId{ 1 }, { 2, 2 } });
+	domain::animal::Animal &animal = animals.front();
 	// A mitad de tile no se elige una dirección aleatoria: se mantiene el Este.
 	animal.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 7,
 					   2 * UNITS_PER_TILE });
 	animal.set_direction(core::Direction::East);
 	world.set_collision_entities({ blocker, &animal });
 
-	std::vector<domain::animal::Animal> animals;
-	animals.push_back(std::move(animal));
 	std::mt19937 rng{ 1 };
 	application::animal::AnimalMovementService movement{ rng };
 	movement.update(animals, world, std::chrono::milliseconds{ 200 });

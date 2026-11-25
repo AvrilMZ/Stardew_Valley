@@ -72,7 +72,7 @@ void InteractionHandlers::handle_interact(
 
 	if (services.animals != nullptr) {
 		try_milk(services.world, *services.animals, services.monitor,
-			 request.player_id, player->get_position());
+			 request.player_id, player->get_position(), clicked);
 	}
 }
 
@@ -97,7 +97,8 @@ void InteractionHandlers::try_milk(
 	domain::world::World &world,
 	application::animal::AnimalService &animals,
 	net::ClientsMonitor &monitor, const core::PlayerId player_id,
-	const domain::world::MapPosition &player_position)
+	const domain::world::MapPosition &player_position,
+	const math::Coordinate &clicked_coordinate)
 {
 	const domain::world::Map *map = world.find_map(player_position.map_id);
 	domain::player::Player *player = world.find_player(player_id);
@@ -105,8 +106,17 @@ void InteractionHandlers::try_milk(
 		return;
 	}
 
-	const application::animal::MilkResult milked =
-		animals.milk_ready(*player);
+	// El clic debe caer sobre el animal y el jugador debe estar al alcance.
+	const domain::world::MapPosition target{
+		.map_id = player_position.map_id,
+		.coordinate = clicked_coordinate
+	};
+	if (!is_near(player_position, target)) {
+		return;
+	}
+
+	const application::animal::MilkResult milked = animals.milk_at(
+		player_position.map_id, clicked_coordinate, *player);
 	if (milked.pending_ready > 0) {
 		monitor.send_to(
 			player_id,

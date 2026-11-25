@@ -151,11 +151,15 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(cow->species.value(), "cow");
 	EXPECT_EQ(cow->product_id.value(), "milk");
 	EXPECT_FALSE(cow->accumulates_products);
+	EXPECT_EQ(cow->max_per_farm, 5U);
+	EXPECT_EQ(cow->production_days, 2U);
 
 	const auto *chicken = find_animal("chicken");
 	ASSERT_NE(chicken, nullptr);
 	EXPECT_EQ(chicken->product_id.value(), "egg");
 	EXPECT_TRUE(chicken->accumulates_products);
+	EXPECT_EQ(chicken->max_per_farm, 10U);
+	EXPECT_EQ(chicken->production_days, 1U);
 
 	const auto *cow_item = find_item("cow");
 	ASSERT_NE(cow_item, nullptr);

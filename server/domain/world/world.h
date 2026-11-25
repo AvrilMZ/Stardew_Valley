@@ -202,14 +202,23 @@ class World {
 		std::vector<const MovableEntity *> entities) noexcept;
 
 	/**
-	 * @brief Indica si otra entidad ocupa el tile indicado.
+	 * @brief Indica si otra entidad ocupa la posición exacta indicada.
 	 *
 	 * Los tiles portal son la excepción: no se comprueba la colisión
 	 * dinámica en ellos, para que las entidades puedan superponerse.
 	 */
 	[[nodiscard]] bool
 	is_occupied(const MovableEntity &entity,
-		    const MapPosition &position) const noexcept;
+		    const math::Coordinate &units) const noexcept;
+
+	/**
+	 * @brief Indica si una entidad puede ocupar una posición exacta.
+	 *
+	 * Comprueba que el área sea transitable y que no haya otra entidad en destino.
+	 */
+	[[nodiscard]] bool
+	can_occupy(const MovableEntity &entity,
+		   const math::Coordinate &units) const noexcept;
 
 	/**
 	 * @brief Actualiza el movimiento de los jugadores según el tiempo transcurrido.

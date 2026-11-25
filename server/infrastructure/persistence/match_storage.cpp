@@ -25,6 +25,7 @@ void MatchStorage::save(
 	toml::table root;
 	write_match(root, match_id, match_name, world_name, day);
 	write_players(root, usernames, world);
+	write_tiles(root, world);
 
 	const std::string final_path =
 		saves_dir + "/" + match_id.value() + ".toml";
@@ -161,6 +162,39 @@ toml::array MatchStorage::write_inventory(
 		slots.push_back(slot_table);
 	}
 	return slots;
+}
+
+void MatchStorage::write_tiles(toml::table &root,
+			       const domain::world::World &world) const
+{
+	toml::array tilled_tiles;
+	for (const auto &map : world.all_maps()) {
+		for (const auto &pos : map->tilled_positions()) {
+			toml::table tile_table{
+				{ "map", map->get_id().value() },
+				{ "x", pos.x },
+				{ "y", pos.y },
+			};
+			const domain::farming::Crop *crop = map->crop_at(pos);
+			if (crop) {
+				tile_table.insert("crop", write_crop(*crop));
+			}
+			tile_table.is_inline(true);
+			tilled_tiles.push_back(tile_table);
+		}
+	}
+	root.insert("tiles", tilled_tiles);
+}
+
+toml::table MatchStorage::write_crop(const domain::farming::Crop &crop) const
+{
+	return toml::table{ { "id", crop.get_definition().id },
+			    { "growth_days_done", crop.get_growth_days_done() },
+			    { "cycle_days", crop.get_cycle_days() },
+			    { "watered_days", crop.get_watered_days() },
+			    { "days_ready", crop.get_days_ready() },
+			    { "regrowing", crop.is_regrowing() },
+			    { "harvested", crop.was_harvested() } };
 }
 
 void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const

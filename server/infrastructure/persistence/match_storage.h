@@ -12,6 +12,7 @@
 #include "common/customization/appearance.h"
 #include "common/customization/character.h"
 #include "server/core/types.h"
+#include "server/domain/farming/crop.h"
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
 #include "server/domain/inventory/inventory.h"
@@ -98,6 +99,25 @@ class MatchStorage {
 	 */
 	toml::array
 	write_inventory(const domain::inventory::Inventory &inventory) const;
+
+	/**
+	 * @brief Agrega a `root` la lista `tiles` con los tiles labrados de
+	 * todos los mapas del mundo.
+	 *
+	 * Solo se guardan los tiles que cambiaron durante el juego (labrados);
+	 * el resto del mapa se vuelve a leer del archivo del mundo. Cada tile
+	 * guarda su mapa, su posición y, si tiene, su cultivo.
+	 *
+	 * Se utiliza table.is_inline(true) para que cada tile ocupe una línea.
+	 */
+	void write_tiles(toml::table &root,
+			 const domain::world::World &world) const;
+
+	/**
+	 * @brief Construye la tabla con el estado de un cultivo: su id y sus
+	 * contadores de crecimiento, riego y cosecha.
+	 */
+	toml::table write_crop(const domain::farming::Crop &crop) const;
 
 	/**
 	 * @brief Lee de `root` la sección [match] y completa los datos generales

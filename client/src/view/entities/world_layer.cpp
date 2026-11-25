@@ -8,7 +8,8 @@ using Layout::World::SEARCH_MARGIN_TILES;
 WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const FarmerCatalog &farmers, const CropCatalog &crops,
 		       const MineralCatalog &minerals,
-		       const EnemyCatalog &enemies, const MapCatalog &maps)
+		       const EnemyCatalog &enemies,
+		       const AnimalCatalog &animals, const MapCatalog &maps)
 	: canvas(canvas)
 	, z_renderer(canvas)
 	, map_view(canvas, maps)
@@ -18,6 +19,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, crop_view(crops)
 	, mineral_view(minerals)
 	, enemy_view(enemies)
+	, animal_view(animals)
 {
 }
 
@@ -121,6 +123,7 @@ void WorldLayer::collect(const WorldState &state)
 	crop_view.collect(state.map(), moving);
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
+	animal_view.collect(state.map(), moving);
 }
 
 void WorldLayer::update(const WorldState &state, uint64_t it,
@@ -128,6 +131,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 {
 	player_view.update(state.players(), it);
 	crop_view.update(it);
+	animal_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
 	collect(state);

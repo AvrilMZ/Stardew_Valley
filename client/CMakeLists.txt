@@ -29,6 +29,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.cpp
         src/view/catalogs/mineral_catalog.cpp
         src/view/catalogs/enemy_catalog.cpp
+        src/view/catalogs/animal_catalog.cpp
         src/view/catalogs/map_catalog.cpp
 
         src/controller/game_controller.cpp
@@ -49,6 +50,7 @@ target_sources(sv_client
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
         src/view/entities/enemy_view.cpp
+        src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
         src/view/world_view.cpp
         src/view/resources.cpp
@@ -91,6 +93,7 @@ target_sources(sv_client
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h
         src/view/entities/enemy_view.h
+        src/view/entities/animal_view.h
         src/view/entities/world_layer.h
         src/view/world_view.h
         src/view/resources.h
@@ -116,6 +119,7 @@ target_sources(sv_client
         src/view/catalogs/crop_catalog.h
         src/view/catalogs/mineral_catalog.h
         src/view/catalogs/enemy_catalog.h
+        src/view/catalogs/animal_catalog.h
         src/view/catalogs/map_catalog.h
 
         src/controller/game_controller.h

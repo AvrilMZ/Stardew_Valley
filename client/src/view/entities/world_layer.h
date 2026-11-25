@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "animal_view.h"
 #include "crop_view.h"
 #include "enemy_view.h"
 #include "map_view.h"
@@ -37,6 +38,7 @@ class WorldLayer {
 	CropView crop_view;
 	MineralView mineral_view;
 	EnemyView enemy_view;
+	AnimalView animal_view;
 
 	std::vector<Drawable> soil;
 	std::vector<Drawable> moving;
@@ -64,7 +66,7 @@ class WorldLayer {
 	WorldLayer(Canvas &canvas, const WindowConfig &config,
 		   const FarmerCatalog &farmers, const CropCatalog &crops,
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
-		   const MapCatalog &maps);
+		   const AnimalCatalog &animals, const MapCatalog &maps);
 
 	void set_map(const MapState &map);
 

@@ -11,6 +11,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/direction.h"
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
@@ -44,10 +45,10 @@ inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
 inline const std::string ITEMS = "Farm/crops/various_items.png";
 inline const std::string ORE = "Caverns/Mining/ore.png";
-inline const std::string EGG = "Farm/Animals/egg.png";
-inline const std::string MILK = "Farm/Animals/milk.png";
-inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
-inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
+inline const std::string EGG = "Farm/animals/egg.png";
+inline const std::string MILK = "Farm/animals/milk.png";
+inline const std::string CHICKEN = "Farm/animals/chicken-brown.png";
+inline const std::string COW = "Farm/animals/calf-white.png";
 inline const std::string CHEST = "Misc/chest.png";
 inline const std::string CHAT = "hud/chat_box.png";
 inline const std::string EMOTES = "Misc/misc-emotes.png";
@@ -374,7 +375,6 @@ inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
 inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
 inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
 inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
-inline constexpr SheetRect COW{ 3, 10, 22, 22 };
 inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
 } // namespace ItemIcons
 
@@ -471,6 +471,44 @@ inline constexpr int WATER_ROW = 7;
 inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
 inline constexpr uint32_t STEP_MS = 150;
 } // namespace Emotes
+
+// Farm animals. Every row of a sheet faces one way and its columns are the
+// walking frames.
+namespace Animals
+{
+struct Facing {
+	int row;
+	bool flip;
+};
+
+struct Look {
+	std::string sheet;
+	int cell_px;
+	std::map<common::Direction, Facing> facings;
+};
+
+inline const std::vector<int> WALK_FRAMES = { 0, 1, 2, 3 };
+// Column shown while the animal stands still.
+inline constexpr int STANDING_FRAME = 0;
+inline constexpr uint32_t STEP_MS = 150;
+
+inline const std::map<std::string, Look> LOOKS = {
+	{ "cow",
+	  { Sheets::COW,
+	    32,
+	    { { common::Direction::UP, { 2, false } },
+	      { common::Direction::DOWN, { 0, false } },
+	      { common::Direction::LEFT, { 1, true } },
+	      { common::Direction::RIGHT, { 1, false } } } } },
+	{ "chicken",
+	  { Sheets::CHICKEN,
+	    16,
+	    { { common::Direction::UP, { 1, false } },
+	      { common::Direction::DOWN, { 6, false } },
+	      { common::Direction::LEFT, { 3, false } },
+	      { common::Direction::RIGHT, { 1, false } } } } },
+};
+} // namespace Animals
 } // namespace SpriteSizes
 
 namespace HudStyle

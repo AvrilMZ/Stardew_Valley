@@ -21,40 +21,48 @@ void MapView::set_map(const MapState &map)
 
 	add_layer(map, map.get_tiles(), ground);
 	add_layer(map, map.get_overlays(), ground);
-	add_layer(map, map.get_elements(), elements, true);
+	for (const MapElementTile &element : map.get_elements()) {
+		MapSheet sheet = map.sheet_of(element.tile);
+		if (!catalog.has_sheet(sheet)) {
+			continue;
+		}
+		elements.push_back(to_drawable(sheet, element));
+	}
 }
 
 void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
-			std::vector<Drawable> &out, const bool with_hitbox)
+			std::vector<Drawable> &out)
 {
 	for (const MapTile &tile : layer) {
 		MapSheet sheet = map.sheet_of(tile);
 		if (!catalog.has_sheet(sheet)) {
 			continue;
 		}
-		out.push_back(to_drawable(sheet, tile, with_hitbox));
+		out.push_back(to_drawable(sheet, tile));
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile,
-			      const bool with_hitbox) const
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile) const
 {
 	Sprite sprite = catalog.tile(sheet, tile);
 	SDL2pp::Rect dst = Tiles::place_at(sprite,
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
-	Drawable drawable(sprite, dst);
-	if (with_hitbox) {
-		drawable.hitbox = SDL2pp::Rect(
-			tile_to_px(tile.coordinate.x +
-				   static_cast<int>(tile.footprint_offset_x)),
-			tile_to_px(tile.coordinate.y +
-				   static_cast<int>(tile.footprint_offset_y)),
-			static_cast<int>(tile.footprint_width) *
-				Tiles::PX_PER_TILE,
-			static_cast<int>(tile.footprint_height) *
-				Tiles::PX_PER_TILE);
-	}
+	return Drawable(sprite, dst);
+}
+
+Drawable MapView::to_drawable(MapSheet sheet,
+			      const MapElementTile &element) const
+{
+	Drawable drawable = to_drawable(sheet, element.tile);
+	drawable.hitbox = SDL2pp::Rect(
+		tile_to_px(element.tile.coordinate.x +
+			   static_cast<int>(element.footprint_offset_x)),
+		tile_to_px(element.tile.coordinate.y +
+			   static_cast<int>(element.footprint_offset_y)),
+		static_cast<int>(element.footprint_width) * Tiles::PX_PER_TILE,
+		static_cast<int>(element.footprint_height) *
+			Tiles::PX_PER_TILE);
 	return drawable;
 }
 

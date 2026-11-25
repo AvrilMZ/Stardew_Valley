@@ -47,9 +47,52 @@ struct MapElement {
 	std::optional<MapPosition> target{};
 
 	/**
-	 * @brief Identificador lógico del NPC.
+	 * @brief Identificador lógico si es NPC.
 	 */
 	std::optional<std::string> npc_id{};
+
+	/**
+	 * @brief Tamaño de la caja física en tiles (ancho, alto).
+	 *
+	 * Es dato de juego del mapa, independiente del sprite usado para dibujar.
+	 */
+	math::Coordinate footprint{ 1, 1 };
+
+	/**
+	 * @brief Desplazamiento de la caja física desde el tile de origen.
+	 */
+	math::Coordinate footprint_offset{ 0, 0 };
+
+	/**
+	 * @brief Tamaño de la caja física, con un mínimo de 1x1.
+	 */
+	[[nodiscard]] math::Coordinate footprint_tiles() const noexcept
+	{
+		return math::Coordinate{ std::max(1, footprint.x),
+					 std::max(1, footprint.y) };
+	}
+
+	/**
+	 * @brief Distancia mínima desde un tile hasta el área del elemento.
+	 *
+	 * El alcance de una interacción se mide desde cualquier tile de la
+	 * caja física, no sólo desde el tile de origen del elemento.
+	 */
+	[[nodiscard]] float
+	distance_to(const math::Coordinate &coordinate) const noexcept
+	{
+		const math::Coordinate size = footprint_tiles();
+		const math::Coordinate origin{ position.x + footprint_offset.x,
+					       position.y +
+						       footprint_offset.y };
+		const math::Coordinate closest{
+			std::clamp(coordinate.x, origin.x,
+				   origin.x + size.x - 1),
+			std::clamp(coordinate.y, origin.y,
+				   origin.y + size.y - 1)
+		};
+		return coordinate.distance_to(closest);
+	}
 
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept

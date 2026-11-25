@@ -1,7 +1,3 @@
-//
-// Casos de uso de los animales de granja.
-//
-
 #ifndef STARDEW_VALLEY_ANIMAL_SERVICE_H
 #define STARDEW_VALLEY_ANIMAL_SERVICE_H
 
@@ -140,6 +136,18 @@ class AnimalService final {
 	[[nodiscard]] MilkResult milk_ready(domain::player::Player &player);
 
 	/**
+	 * @brief Recolecta el producto del animal ubicado en un tile concreto.
+	 *
+	 * @param map_id Mapa donde se hizo el clic.
+	 * @param coordinate Tile del animal clickeado.
+	 * @param player Jugador que recibe el producto en su inventario.
+	 * @return Producto recolectado, vacío si no había un animal listo allí.
+	 */
+	[[nodiscard]] MilkResult milk_at(core::MapId map_id,
+					 const math::Coordinate &coordinate,
+					 domain::player::Player &player);
+
+	/**
 	 * @brief Indica si hay animales listos para ordeñar en la granja.
 	 *
 	 * @return true si al menos un animal está listo.
@@ -215,7 +223,8 @@ class AnimalService final {
 	 * @param result Resultado que se va completando.
 	 */
 	void milk_animal(domain::player::Player &player,
-			 domain::animal::Animal &animal, MilkResult &result) const;
+			 domain::animal::Animal &animal,
+			 MilkResult &result) const;
 
 	/**
 	 * @brief Comprueba si una solicitud puede iniciar una concesión.
@@ -231,25 +240,39 @@ class AnimalService final {
 	 * @param animal_id Especie cuyo espacio se calcula.
 	 * @return Capacidad restante de la especie.
 	 */
-	std::uint16_t
-	available_capacity(const core::AnimalId &animal_id) const;
+	std::uint16_t available_capacity(const core::AnimalId &animal_id) const;
 
 	/**
-	 * @brief Reúne casillas transitables del primer mapa de granja disponible.
+	 * @brief Reúne casillas transitables y libres del primer mapa de granja.
 	 *
-	 * @return Candidatos de aparición; vacío si no hay mapa o casillas válidas.
+	 * Se descartan portales y casillas ocupadas por jugadores, animales ya
+	 * creados o cualquier entidad registrada en la colisión dinámica.
+	 *
+	 * @return Candidatos de aparición; vacío si no hay mapa o casillas libres.
 	 */
 	std::vector<FarmSpawnCandidate> collect_farm_spawn_candidates() const;
 
 	/**
+	 * @brief Comprueba si una posición ya está ocupada por otra entidad.
+	 *
+	 * @param position Posición a comprobar.
+	 * @return true si hay un jugador, animal o entidad dinámica en esa casilla.
+	 */
+	[[nodiscard]] bool
+	is_position_occupied(const domain::world::MapPosition &position) const;
+
+	/**
 	 * @brief Asigna una posición aleatoria de aparición al animal.
 	 *
+	 * La casilla elegida se quita de la lista para que otro animal de la
+	 * misma tanda no aparezca superpuesto.
+	 *
 	 * @param animal Animal al que se asignará posición.
-	 * @param candidates Posiciones válidas de aparición.
+	 * @param candidates Posiciones válidas de aparición (se modifica).
 	 */
-	void assign_random_position(
-		domain::animal::Animal &animal,
-		const std::vector<FarmSpawnCandidate> &candidates);
+	void
+	assign_random_position(domain::animal::Animal &animal,
+			       std::vector<FarmSpawnCandidate> &candidates);
 
 	/**
 	 * @brief Construye avisos diarios agrupados por especie.
@@ -257,8 +280,8 @@ class AnimalService final {
 	 * @param owned Animales de la granja, actualizados al día actual.
 	 * @return Avisos de producción que requieren atención.
 	 */
-	std::vector<AnimalDayNotice>
-	build_day_notices(const std::vector<domain::animal::Animal> &owned) const;
+	std::vector<AnimalDayNotice> build_day_notices(
+		const std::vector<domain::animal::Animal> &owned) const;
 };
 } // namespace application::animal
 

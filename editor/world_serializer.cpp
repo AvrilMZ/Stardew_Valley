@@ -291,10 +291,23 @@ toml::table cellToToml(const Cell &cell)
 	return t;
 }
 
-toml::table entityToToml(const MapEntity &entity)
+toml::table entityToToml(const MapEntity &entity, const SpriteSheet &sheet)
 {
 	toml::table t = tileToToml(entity.tile, entity.x, entity.y);
 	t.insert("type", entityTypeToString(entity.type));
+
+	// La caja física es dato de juego.
+	const TileOption *option = sheet.findTile(entity.tile);
+	const Collision &collision = option != nullptr ?
+					     option->tile.collision :
+					     entity.tile.collision;
+	if (collision.footprintW != 1 || collision.footprintH != 1 ||
+	    collision.offsetX != 0 || collision.offsetY != 0) {
+		t.insert("footprint_width", collision.footprintW);
+		t.insert("footprint_height", collision.footprintH);
+		t.insert("footprint_offset_x", collision.offsetX);
+		t.insert("footprint_offset_y", collision.offsetY);
+	}
 	t.is_inline(true);
 	return t;
 }
@@ -321,7 +334,7 @@ std::vector<Cell> expandCells(const Tile &tile, int x, int y,
 
 TileProperties propertiesFromToml(const toml::table &data)
 {
-	TileProperties properties{};
+	TileProperties properties;
 	properties.walkable = data["walkable"].value_or(false);
 	properties.tillable = data["tillable"].value_or(false);
 	properties.plantable = data["plantable"].value_or(false);
@@ -344,6 +357,10 @@ Tile tileFromToml(const toml::table &data, TileLayer layer)
 	tile.assetPath = assetPathFromId(data["asset_id"].value_or(0));
 	tile.layer = layer;
 	tile.properties = propertiesFromToml(data);
+	tile.collision.footprintW = data["footprint_width"].value_or(1);
+	tile.collision.footprintH = data["footprint_height"].value_or(1);
+	tile.collision.offsetX = data["footprint_offset_x"].value_or(0);
+	tile.collision.offsetY = data["footprint_offset_y"].value_or(0);
 	return tile;
 }
 
@@ -381,7 +398,7 @@ toml::table mapToToml(const Map &map, const SpriteSheet &sheet)
 	const auto &mapEntities = map.getEntities();
 	toml::array entities;
 	for (const MapEntity &entity : mapEntities) {
-		entities.push_back(entityToToml(entity));
+		entities.push_back(entityToToml(entity, sheet));
 		auto cells_entity =
 			expandCells(entity.tile, entity.x, entity.y, sheet);
 		for (Cell &cell : cells_entity) {
@@ -679,7 +696,7 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 		throw std::runtime_error(
 			"No se pudo abrir el archivo para guardar");
 	}
-	
+
 	std::ostringstream worldStream;
 	worldStream << toml::toml_formatter{
 		worldTable, toml::toml_formatter::default_flags &
@@ -692,8 +709,7 @@ void WorldSerializer::save(World &world, const SpriteSheet &sheet,
 			      ~toml::format_flags::indentation
 	};
 
-	file << "[world]\n" << worldStream.str() << "\n\n"
-	     << rootStream.str();
+	file << "[world]\n" << worldStream.str() << "\n\n" << rootStream.str();
 	if (!file) {
 		throw std::runtime_error("Error al escribir el archivo TOML");
 	}

@@ -8,7 +8,9 @@ using Layout::World::SEARCH_MARGIN_TILES;
 WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const FarmerCatalog &farmers, const CropCatalog &crops,
 		       const MineralCatalog &minerals,
-		       const EnemyCatalog &enemies, const MapCatalog &maps)
+		       const EnemyCatalog &enemies,
+		       const AnimalCatalog &animals, const MapCatalog &maps,
+		       const DungeonCatalog &dungeon)
 	: canvas(canvas)
 	, z_renderer(canvas)
 	, map_view(canvas, maps)
@@ -18,6 +20,8 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, crop_view(crops)
 	, mineral_view(minerals)
 	, enemy_view(enemies)
+	, animal_view(animals)
+	, dungeon_view(dungeon)
 {
 }
 
@@ -42,7 +46,15 @@ std::optional<Drawable> WorldLayer::top_at(const std::vector<Drawable> &items,
 	for (const Drawable &item : items) {
 		bool in_front = !top.has_value() ||
 				item.base_y() > top.value().base_y();
-		if (item.dst.Contains(world) && in_front) {
+
+		// Los elementos usan su caja física; las entidades móviles, el sprite.
+		const SDL2pp::Rect *area_ptr = &item.dst;
+		if (item.hitbox.has_value()) {
+			area_ptr = &item.hitbox.value();
+		}
+
+		const SDL2pp::Rect &area = *area_ptr;
+		if (area.Contains(world) && in_front) {
 			top = item;
 		}
 	}
@@ -89,6 +101,20 @@ math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
 	return tile_of(world);
 }
 
+bool WorldLayer::is_ready_animal_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return top_at(ready_animals, world).has_value();
+}
+
+bool WorldLayer::is_other_player_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return top_at(other_players, world).has_value();
+}
+
 std::optional<int>
 WorldLayer::player_feet_on_screen(const WorldState &state) const
 {
@@ -97,6 +123,19 @@ WorldLayer::player_feet_on_screen(const WorldState &state) const
 	}
 	const Player &me = state.players().get_local();
 	return Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
+}
+
+std::optional<SDL2pp::Point>
+WorldLayer::player_head_on_screen(const WorldState &state) const
+{
+	if (!state.players().has_local()) {
+		return std::nullopt;
+	}
+	const Player &me = state.players().get_local();
+	const SDL2pp::Rect &view = camera.view_area();
+	int body_px = SpriteSizes::Farmer::FRAME_H * Tiles::SCALE;
+	return SDL2pp::Point(Tiles::feet_x_px(me.get_x()) - view.x,
+			     Tiles::feet_y_px(me.get_y()) - body_px - view.y);
 }
 
 void WorldLayer::follow_local_player(const WorldState &state)
@@ -115,12 +154,21 @@ void WorldLayer::collect(const WorldState &state)
 {
 	soil.clear();
 	crop_view.collect_soil(state.map(), soil);
+	dungeon_view.collect_floor(state.map(), soil);
 
 	moving.clear();
 	player_view.collect(state.players(), moving);
 	crop_view.collect(state.map(), moving);
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
+	animal_view.collect(state.map(), moving);
+	dungeon_view.collect(state.map(), moving);
+
+	ready_animals.clear();
+	animal_view.collect_ready(state.map(), ready_animals);
+
+	other_players.clear();
+	player_view.collect_others(state.players(), other_players);
 }
 
 void WorldLayer::update(const WorldState &state, uint64_t it,
@@ -128,6 +176,8 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 {
 	player_view.update(state.players(), it);
 	crop_view.update(it);
+	animal_view.update(it);
+	dungeon_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);
 	collect(state);

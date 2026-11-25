@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <string>
 
 #include "common/quality.h"
@@ -27,13 +28,18 @@ class Inventory {
     private:
 	std::array<InventorySlot, INVENTORY_SLOTS> slots;
 	std::size_t selected = 0;
+	// Tools and the bed: every other item can be given to another player.
+	// Not const, so the inventory can still be assigned.
+	std::set<std::string> not_giftable;
 
     public:
-	Inventory() = default;
+	Inventory();
 
 	std::size_t size() const;
 	const InventorySlot &slot(std::size_t index) const;
 	std::size_t get_selected() const;
+	// Whether the selected slot holds something that can be given.
+	bool selected_is_giftable() const;
 
 	void set_slot(std::size_t index, const std::string &item_id,
 		      uint16_t quantity, Quality quality);

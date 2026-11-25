@@ -10,6 +10,7 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
+#include "server/domain/decoration/chest.h"
 #include "server/domain/item/item.h"
 #include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
@@ -33,6 +34,8 @@ const core::PlayerId PLAYER_ID{ 1 };
 const core::MapId FARM_ID{ 0 };
 const core::MapId TOWN_ID{ 1 };
 const core::ItemId CHAIR{ "chair" };
+const core::ItemId CHEST{ "chest" };
+const core::ItemId ORE{ "ore" };
 const core::ItemId TOOL{ "tool" };
 
 std::unique_ptr<Map> make_map(const core::MapId id, const MapType type)
@@ -52,6 +55,8 @@ ItemRegistry make_registry()
 {
 	return ItemRegistry{ std::vector<Item>{
 		{ CHAIR, "Chair", ItemCategory::Decoration, 1 },
+		{ CHEST, "Chest", ItemCategory::Decoration, 1 },
+		{ ORE, "Ore", ItemCategory::Material, 5 },
 		{ TOOL, "Tool", ItemCategory::Tool, 1, false, false, false,
 		  false },
 	} };
@@ -220,4 +225,146 @@ TEST(DecorationServiceTest, UseItemCommandKeepsDecorationWhenPlacementFails)
 	command.execute();
 
 	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 1);
+}
+
+// Un cofre colocado es un Placeable con inventario propio (IContainer).
+TEST(DecorationServiceTest, PlacesChestAsAContainer)
+{
+	Fixture fixture;
+	fixture.give(CHEST);
+
+	const auto result =
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	ASSERT_TRUE(result.placed);
+
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	const auto *placed = map->placeable_at({ 1, 1 });
+	ASSERT_NE(placed, nullptr);
+
+	const auto *chest =
+		dynamic_cast<const domain::decoration::Chest *>(placed);
+	ASSERT_NE(chest, nullptr);
+	EXPECT_EQ(chest->get_inventory().capacity(),
+		  domain::decoration::Chest::CHEST_SLOTS);
+	EXPECT_EQ(chest->get_type(), CHEST);
+}
+
+// El resto de las decoraciones siguen siendo objetos sin comportamiento.
+TEST(DecorationServiceTest, PlacesOtherDecorationsAsPlainPlaceables)
+{
+	Fixture fixture;
+	fixture.give(CHAIR);
+
+	ASSERT_TRUE(
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	const auto *placed = map->placeable_at({ 1, 1 });
+	ASSERT_NE(placed, nullptr);
+	EXPECT_EQ(dynamic_cast<const domain::decoration::Chest *>(placed),
+		  nullptr);
+}
+
+// Recoger devuelve el objeto y vuelca el contenido del cofre al jugador.
+TEST(DecorationServiceTest, PicksUpChestAndReturnsItsContents)
+{
+	Fixture fixture;
+	fixture.give(CHEST);
+	const auto placed_result =
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	ASSERT_TRUE(placed_result.placed);
+
+	Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	auto *chest = dynamic_cast<domain::decoration::Chest *>(
+		map->find_placeable(placed_result.placeable_id));
+	ASSERT_NE(chest, nullptr);
+	ASSERT_EQ(chest->get_inventory().add({ ORE, 3 }, 5), 0);
+
+	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
+
+	ASSERT_TRUE(result.picked_up);
+	EXPECT_EQ(result.status, application::decoration::PickupStatus::Ok);
+	EXPECT_EQ(result.item_id, CHEST);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHEST), 1);
+	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 3);
+	EXPECT_EQ(map->placeable_count(), 0U);
+	EXPECT_TRUE(map->is_walkable({ 1, 1 }));
+}
+
+// Si el contenido no cabe, no se recoge nada y el cofre queda intacto.
+TEST(DecorationServiceTest, KeepsChestWhenItsContentsDoNotFit)
+{
+	Fixture fixture;
+	fixture.give(CHEST);
+	{
+		const domain::item::Item *definition = fixture.items.find(ORE);
+		ASSERT_NE(definition, nullptr);
+		for (std::size_t slot = 1; slot < 9; ++slot) {
+			EXPECT_EQ(fixture.player->get_inventory().add(
+					  { ORE, 5 }, definition->max_stack),
+				  0);
+		}
+	}
+
+	const auto placed_result =
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	ASSERT_TRUE(placed_result.placed);
+
+	Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	auto *chest = dynamic_cast<domain::decoration::Chest *>(
+		map->find_placeable(placed_result.placeable_id));
+	ASSERT_NE(chest, nullptr);
+	for (std::size_t slot = 0; slot < 9; ++slot) {
+		ASSERT_EQ(chest->get_inventory().add({ ORE, 5 }, 5), 0);
+	}
+
+	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
+
+	EXPECT_FALSE(result.picked_up);
+	EXPECT_EQ(result.status, application::decoration::PickupStatus::NoSpace);
+	EXPECT_NE(map->placeable_at({ 1, 1 }), nullptr);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHEST), 0);
+	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 40);
+}
+
+// La recogida exige el slot seleccionado vacío.
+TEST(DecorationServiceTest, RejectsPickupWithAnItemSelected)
+{
+	Fixture fixture;
+	fixture.give(CHAIR, 2);
+	ASSERT_TRUE(
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	// Las sillas no apilan: queda una en el slot 1. Hay que seleccionarla.
+	ASSERT_TRUE(fixture.player->select_slot(1));
+
+	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
+
+	EXPECT_FALSE(result.picked_up);
+	EXPECT_EQ(result.status,
+		  application::decoration::PickupStatus::NotEmptySlot);
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_NE(map->placeable_at({ 1, 1 }), nullptr);
+}
+
+// Cualquier decoración se puede recoger, no sólo los cofres.
+TEST(DecorationServiceTest, PicksUpPlainDecorations)
+{
+	Fixture fixture;
+	fixture.give(CHAIR);
+	ASSERT_TRUE(
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+
+	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
+
+	ASSERT_TRUE(result.picked_up);
+	EXPECT_EQ(result.item_id, CHAIR);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 1);
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_TRUE(map->is_walkable({ 1, 1 }));
 }

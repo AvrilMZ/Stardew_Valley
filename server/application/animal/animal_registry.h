@@ -25,7 +25,7 @@ class AnimalRegistry final {
 	 *
 	 * @param animals Definiciones leídas de los datos del juego.
 	 * @param items Registro de objetos, sin uso en este momento.
-	 * @param config Configuración general, sin uso en este momento.
+	 * @param config Configuración con los parámetros de cada especie.
 	 */
 	AnimalRegistry(std::vector<domain::animal::AnimalDefinition> animals,
 		       const item::ItemRegistry &items,

@@ -124,8 +124,6 @@ void TomlConfigLoader::parse_mining(const toml::table &table,
 				    domain::config::GameConfig &config)
 {
 	domain::config::GameConfig::Mining &values = config.mining;
-	values.action_radius =
-		TomlUtils::get(table, "action_radius", values.action_radius);
 	values.spawn_density =
 		TomlUtils::get(table, "spawn_density", values.spawn_density);
 	values.max_nodes_per_zone = TomlUtils::get(table, "max_nodes_per_zone",

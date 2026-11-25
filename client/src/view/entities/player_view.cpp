@@ -52,6 +52,19 @@ void PlayerView::collect(const PlayersState &players,
 	}
 }
 
+void PlayerView::collect_others(const PlayersState &players,
+				std::vector<Drawable> &items) const
+{
+	for (const auto &[id, player] : players.get_all()) {
+		if (players.is_local(id)) {
+			continue;
+		}
+		SheetCell cell{ 0, catalog.row_of(player.get_direction()) };
+		Sprite body = catalog.body_at(cell);
+		items.push_back(Drawable(body, body_dst(player, body)));
+	}
+}
+
 void PlayerView::delete_missing(const PlayersState &players)
 {
 	const auto &all = players.get_all();

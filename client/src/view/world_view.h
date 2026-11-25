@@ -2,6 +2,7 @@
 #define __WORLD_VIEW_H__
 
 #include <cstdint>
+#include <optional>
 
 #include "common/math/coordinate.h"
 #include "client/src/model/world_state.h"
@@ -12,8 +13,10 @@
 #include "catalogs/farmer_catalog.h"
 #include "catalogs/hud_catalog.h"
 #include "catalogs/crop_catalog.h"
+#include "catalogs/dungeon_catalog.h"
 #include "catalogs/mineral_catalog.h"
 #include "catalogs/enemy_catalog.h"
+#include "catalogs/animal_catalog.h"
 #include "catalogs/map_catalog.h"
 
 #include "HUD/cursor_view.h"
@@ -34,12 +37,15 @@ class WorldView {
 	CropCatalog crop_catalog;
 	MineralCatalog mineral_catalog;
 	EnemyCatalog enemy_catalog;
+	AnimalCatalog animal_catalog;
 	MapCatalog map_catalog;
+	DungeonCatalog dungeon_catalog;
 
 	WorldLayer world;
 	HudLayer hud;
 
 	void place_hotbar(const WorldState &state);
+	void place_gold_popup(const WorldState &state);
 	bool is_harvestable(const MapState &map,
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);
@@ -55,6 +61,8 @@ class WorldView {
 	void render();
 
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
+	// The button of the dialog at a point of the screen, if any.
+	std::optional<DialogAnswer> answer_at(int screen_x, int screen_y) const;
 
 	~WorldView() = default;
 };

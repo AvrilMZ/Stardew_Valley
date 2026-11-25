@@ -28,6 +28,19 @@ application::item::ItemRegistry items()
 	} };
 }
 
+GameConfig config_with_chicken()
+{
+	GameConfig config;
+	config.animals["chicken"] = GameConfig::AnimalStats{
+		.max_per_farm = 7,
+		.production_days = 3,
+		.move_speed_tiles_per_second = 1.75,
+		.pause_min_seconds = 2.0,
+		.pause_max_seconds = 4.5,
+	};
+	return config;
+}
+
 AnimalDefinition chicken(const std::uint32_t max = 4,
 			 const std::uint32_t days = 2)
 {
@@ -38,12 +51,31 @@ AnimalDefinition chicken(const std::uint32_t max = 4,
 }
 } // namespace
 
+// Sólo los parámetros de divague se copian de game.toml; el resto de la
+// definición (datos de consigna) queda intacto.
+TEST(AnimalRegistryTest, UsesWanderStatsFromConfig)
+{
+	const auto registry_items = items();
+	const auto config = config_with_chicken();
+	const AnimalDefinition definition{ .species = core::AnimalId{ "chicken" },
+					   .product_id = EGG };
+	const AnimalRegistry registry{ { definition }, registry_items, config };
+
+	const auto *found = registry.find(core::AnimalId{ "chicken" });
+	ASSERT_NE(found, nullptr);
+	EXPECT_DOUBLE_EQ(found->move_speed_tiles_per_second, 1.75);
+	EXPECT_DOUBLE_EQ(found->pause_min_seconds, 2.0);
+	EXPECT_DOUBLE_EQ(found->pause_max_seconds, 4.5);
+	EXPECT_EQ(found->max_per_farm, 0U);
+	EXPECT_EQ(found->production_days, 1U);
+}
+
 // Comprueba que el registro permita buscar una especie por sus cuatro claves.
 TEST(AnimalRegistryTest, FindsDefinitionsBySpeciesItemAndProduct)
 {
 	const auto registry_items = items();
 	const auto definition = chicken();
-	const GameConfig config;
+	const auto config = config_with_chicken();
 	const AnimalRegistry registry{ { definition }, registry_items, config };
 
 	ASSERT_EQ(registry.size(), 1U);
@@ -61,4 +93,3 @@ TEST(AnimalRegistryTest, FindsDefinitionsBySpeciesItemAndProduct)
 	EXPECT_EQ(registry.find_by_item(COW_ITEM), nullptr);
 	EXPECT_EQ(registry.find_by_product(MILK), nullptr);
 }
-

@@ -18,6 +18,7 @@
 class MapView {
     private:
 	using MapTile = Protocol::Server::Message::DTO::MapTile;
+	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
 	Canvas &canvas;
 	const MapCatalog &catalog;
@@ -29,6 +30,8 @@ class MapView {
 	void add_layer(const MapState &map, const std::vector<MapTile> &layer,
 		       std::vector<Drawable> &out);
 	Drawable to_drawable(MapSheet sheet, const MapTile &tile) const;
+	Drawable to_drawable(MapSheet sheet,
+			     const MapElementTile &element) const;
 
 	MapView(const MapView &) = delete;
 	MapView &operator=(const MapView &) = delete;

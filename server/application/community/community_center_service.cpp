@@ -51,9 +51,10 @@ CommunityActionResult CommunityCenterService::deposit_item(
 	}
 
 	CommunityActionStatus error{};
-	const std::optional<std::size_t> set_index = resolve_deposit_requirement(
-		set_id, requirement_index,
-		domain::community::RequirementKind::Item, error);
+	const std::optional<std::size_t> set_index =
+		resolve_deposit_requirement(
+			set_id, requirement_index,
+			domain::community::RequirementKind::Item, error);
 	if (!set_index) {
 		return { error };
 	}
@@ -108,9 +109,10 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 	}
 
 	CommunityActionStatus error{};
-	const std::optional<std::size_t> set_index = resolve_deposit_requirement(
-		set_id, requirement_index,
-		domain::community::RequirementKind::DonateGold, error);
+	const std::optional<std::size_t> set_index =
+		resolve_deposit_requirement(
+			set_id, requirement_index,
+			domain::community::RequirementKind::DonateGold, error);
 	if (!set_index) {
 		return { error };
 	}
@@ -142,8 +144,7 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 	return result;
 }
 
-std::optional<std::size_t>
-CommunityCenterService::resolve_deposit_requirement(
+std::optional<std::size_t> CommunityCenterService::resolve_deposit_requirement(
 	const std::string_view set_id, const std::size_t requirement_index,
 	const domain::community::RequirementKind kind,
 	CommunityActionStatus &error) const
@@ -297,13 +298,30 @@ void CommunityCenterService::force_complete(const std::string_view &set_id)
 	if (!index) {
 		return;
 	}
-	center_.force_complete(*index);
+	force_complete_set(*index);
 }
 
 void CommunityCenterService::force_complete_all()
 {
 	for (std::size_t i = 0; i < center_.size(); ++i) {
-		center_.force_complete(i);
+		force_complete_set(i);
+	}
+}
+
+void CommunityCenterService::force_complete_set(const std::size_t set_index)
+{
+	if (center_.set_claimed(set_index)) {
+		return;
+	}
+
+	center_.force_complete(set_index);
+	if (!center_.claim(set_index)) {
+		return;
+	}
+
+	apply_reward(center_.sets()[set_index].reward);
+	if (center_.all_claimed()) {
+		notify_completion();
 	}
 }
 
@@ -473,16 +491,16 @@ void CommunityCenterService::grant_animals_via_service(
 	const domain::community::Reward &reward) const
 {
 	for (const domain::community::AnimalReward &entry : reward.animals) {
-		const std::uint16_t requested = static_cast<std::uint16_t>(
-			std::min<std::int32_t>(
+		const std::uint16_t requested =
+			static_cast<std::uint16_t>(std::min<std::int32_t>(
 				entry.quantity,
 				std::numeric_limits<std::uint16_t>::max()));
 		const animal::AnimalGrantResult granted =
 			animals_->add(entry.animal_id, requested);
 		if (reward.fallback_to_gold_if_at_cap && granted.rejected > 0) {
 			grant_gold(player,
-				   granted.rejected *
-					   animal_fallback_gold(entry.animal_id));
+				   granted.rejected * animal_fallback_gold(
+							      entry.animal_id));
 		}
 	}
 }

@@ -85,7 +85,7 @@ class DayService {
 	 * @brief Fuerza el cierre del día actual y avanza al siguiente.
 	 *
 	 * Pensado para cheats de servidor: procesa el fin de día sin desmayar a
-	 * los jugadores y avanza el reloj al comienzo del día siguiente.
+	 * los jugadores (vida y energia al maximo).
 	 */
 	void skip_to_next_day();
 
@@ -99,8 +99,11 @@ class DayService {
 	 * o no. Finalmente, reinicia el estado de espera.
 	 *
 	 * @param forced Indica si el cierre del día es forzado.
+	 * @param all_rested Indica si todos los jugadores deben despertar con
+	 * vida y energía completas, hayan dormido o no. Lo usa el cheat de
+	 * avance de día para no penalizar a quienes no estaban durmiendo.
 	 */
-	void process_day_end(bool forced);
+	void process_day_end(bool forced, bool all_rested = false);
 
 	/**
 	 * @brief Finaliza anticipadamente el día.

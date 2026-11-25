@@ -18,6 +18,8 @@ struct EnemyState {
 	uint32_t id;
 	math::Coordinate coordinate;
 	common::Direction direction;
+	uint32_t health;
+	uint32_t max_health;
 	EnemyKind kind;
 	FlameType flame;
 	bool alive;
@@ -33,6 +35,8 @@ struct EnemyState {
 		Protocol::Helpers::add_uint32_to_buffer(buffer, x);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, y);
 		buffer.push_back(static_cast<uint8_t>(direction));
+		Protocol::Helpers::add_uint32_to_buffer(buffer, health);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, max_health);
 		buffer.push_back(static_cast<uint8_t>(kind));
 		buffer.push_back(static_cast<uint8_t>(flame));
 		buffer.push_back(static_cast<uint8_t>(alive));
@@ -47,6 +51,8 @@ struct EnemyState {
 		uint32_t x = Protocol::Helpers::recv_uint32(skt);
 		uint32_t y = Protocol::Helpers::recv_uint32(skt);
 		uint8_t direction = Protocol::Helpers::recv_uint8(skt);
+		uint32_t health = Protocol::Helpers::recv_uint32(skt);
+		uint32_t max_health = Protocol::Helpers::recv_uint32(skt);
 		uint8_t kind = Protocol::Helpers::recv_uint8(skt);
 		uint8_t flame = Protocol::Helpers::recv_uint8(skt);
 		uint8_t alive = Protocol::Helpers::recv_uint8(skt);
@@ -56,6 +62,8 @@ struct EnemyState {
 		return EnemyState{ id,
 				   math::Coordinate(x, y),
 				   static_cast<common::Direction>(direction),
+				   health,
+				   max_health,
 				   static_cast<EnemyKind>(kind),
 				   static_cast<FlameType>(flame),
 				   static_cast<bool>(alive),

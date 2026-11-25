@@ -98,11 +98,11 @@ bool DayService::is_waiting_for_day() const noexcept
 
 void DayService::skip_to_next_day()
 {
-	process_day_end(false);
+	process_day_end(false, true);
 	time_.sleep_until_next_day();
 }
 
-void DayService::process_day_end(const bool forced)
+void DayService::process_day_end(const bool forced, const bool all_rested)
 {
 	if (forced) {
 		// Quien no estaba durmiendo esperando a los demás se desmaya.
@@ -119,8 +119,9 @@ void DayService::process_day_end(const bool forced)
 	}
 
 	for (auto *player : players_.all()) {
-		// Me fijo si el jugador llegó a dormir
-		const bool rested = player->is_sleeping();
+		// Me fijo si el jugador llegó a dormir. El cheat de avance de
+		// día trata a todos como descansados para no dejarlos a medias.
+		const bool rested = all_rested || player->is_sleeping();
 
 		// Todos los jugadores reaparecen en su cama o, si no
 		// tienen una, en un lugar libre de la cabaña.

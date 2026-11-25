@@ -69,6 +69,24 @@ struct DirectionUtils {
 	}
 
 	/**
+	 * @brief Devuelve la dirección contraria.
+	 */
+	[[nodiscard]] static Direction opposite(const Direction direction) noexcept
+	{
+		switch (direction) {
+		case Direction::North:
+			return Direction::South;
+		case Direction::South:
+			return Direction::North;
+		case Direction::East:
+			return Direction::West;
+		case Direction::West:
+			return Direction::East;
+		}
+		return direction;
+	}
+
+	/**
 	 * @brief Convierte una Direction interna a su equivalente common::Direction del protocolo.
 	 *
 	 * @param direction Dirección interna a convertir.

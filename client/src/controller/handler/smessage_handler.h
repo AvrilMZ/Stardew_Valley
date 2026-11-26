@@ -5,6 +5,8 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "client/src/model/entities/player.h"
 #include "client/src/model/world_state.h"
@@ -58,6 +60,7 @@ class SmessageHandler {
 	void handle_dungeon_chests(const ServerMsg &msg);
 	void handle_gift_offer(const ServerMsg &msg);
 	void handle_gift_cancelled();
+	void handle_sleep_confirm();
 	void handle_game_completed();
 
 	// Compare the previous state with the one just updated by the server.

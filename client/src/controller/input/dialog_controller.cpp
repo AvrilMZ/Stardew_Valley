@@ -4,8 +4,10 @@
 
 #include "client/src/sound/sound_constants.h"
 #include "client/src/sound/sound_manager.h"
+#include "common/protocol/client/message/msg_day_ok.h"
 #include "common/protocol/client/message/msg_gift_response.h"
 
+using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::GiftResponse;
 
 DialogController::DialogController(
@@ -33,6 +35,8 @@ DialogController::DialogController(
 	, ANSWER_HANDLERS({
 		  { DialogKind::GIFT_OFFER,
 		    [this](DialogAnswer answer) { answer_gift(answer); } },
+		  { DialogKind::SLEEP_CONFIRM,
+		    [this](DialogAnswer answer) { answer_sleep(answer); } },
 		  { DialogKind::GAME_COMPLETED,
 		    [this](DialogAnswer answer) {
 			    answer_game_completed(answer);
@@ -50,6 +54,14 @@ void DialogController::answer_gift(DialogAnswer answer)
 		sounds.play_next("gift", SoundEvents::GIFT);
 	}
 	dialogs.close_gift();
+}
+
+void DialogController::answer_sleep(DialogAnswer answer)
+{
+	if (answer == DialogAnswer::ACCEPT) {
+		command_queue.push(std::make_shared<DayOK>());
+	}
+	dialogs.close_sleep();
 }
 
 void DialogController::answer_game_completed(DialogAnswer)

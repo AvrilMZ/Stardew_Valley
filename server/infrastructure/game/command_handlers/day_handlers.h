@@ -20,6 +20,10 @@ class DayHandlers final {
 			  application::day::DayService &day_service);
 
     private:
+	/**
+	 * @brief El jugador confirmó que quiere dormir: se lo acuesta si
+	 * todavía puede hacerlo.
+	 */
 	static void handle_day_ok(application::day::DayService &day_service,
 				  const application::ClientRequest &request);
 };

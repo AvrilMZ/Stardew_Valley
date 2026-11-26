@@ -77,6 +77,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
 		{ Opcode::GIFT_CANCELLED,
 		  [this](const ServerMsg &) { handle_gift_cancelled(); } },
+		{ Opcode::SLEEP_CONFIRM,
+		  [this](const ServerMsg &) { handle_sleep_confirm(); } },
 		{ Opcode::GAME_COMPLETED,
 		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
@@ -255,6 +257,12 @@ void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
 void SmessageHandler::handle_gift_cancelled()
 {
 	world_state.dialogs().close_gift();
+}
+
+void SmessageHandler::handle_sleep_confirm()
+{
+	// La coordenada no se usa: el server ya sabe cuál es la cama.
+	world_state.dialogs().ask_sleep(math::Coordinate{});
 }
 
 void SmessageHandler::handle_game_completed()

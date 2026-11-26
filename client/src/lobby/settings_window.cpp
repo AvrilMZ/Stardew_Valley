@@ -33,8 +33,9 @@ void SettingsWindow::setupWindow()
     muteCheckBox->setStyleSheet("font-size: 14px; color: #65401F;");
 	// clang-format on
 
-	backButton = new QPushButton("Volver");
-	Style::stylizeButton(backButton);
+	const QSize buttonSize(120, 100);
+	backButton = Style::createSpriteButton(
+		IMG::LOBBY_TILESET, QRect(258, 222, 50, 22), buttonSize, false);
 
 	QWidget *content = new QWidget;
 	content->setObjectName("settingsPanel");
@@ -53,7 +54,7 @@ void SettingsWindow::setupWindow()
 	contentLayout->addWidget(volumeSlider);
 	contentLayout->addWidget(muteCheckBox);
 	contentLayout->addSpacing(20);
-	contentLayout->addWidget(backButton);
+	contentLayout->addWidget(backButton, 0, Qt::AlignHCenter);
 
 	QVBoxLayout *mainLayout = new QVBoxLayout(this);
 	mainLayout->addStretch();

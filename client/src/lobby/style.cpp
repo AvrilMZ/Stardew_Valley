@@ -171,6 +171,17 @@ QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
 		return button;
 }
 
+void stylizeTitle(QLabel *title)
+{
+	title->setAlignment(Qt::AlignCenter);
+	// clang-format off
+    title->setStyleSheet(
+        "font-size: 26px;"
+        "font-weight: bold;"
+        "color: #FFF4D6;");
+	// clang-format on
+}
+
 void stylizeDialog(QDialog &dialog)
 {
 	// clang-format off

@@ -11,6 +11,7 @@
 #include <QRect>
 #include <QWidget>
 #include <QSpinBox>
+#include <QSlider>
 #include "img_paths.h"
 
 namespace Style
@@ -30,9 +31,9 @@ QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
 				Qt::AspectRatioMode mode = Qt::KeepAspectRatio);
 
 /*
-* Estiliza un botón
+* Estiliza un título
 */
-void stylizeButton(QPushButton *button);
+void stylizeTitle(QLabel *title);
 
 /*
 * Estiliza la ventana de solicitud de información
@@ -63,6 +64,16 @@ QWidget *createArrowSelector(QSpinBox *spinBox);
 * Estiliza el listado de partidas
 */
 void stylizeGamesList(QListWidget *gamesList, const QString &img);
+
+/*
+* Estiliza la barra de volumen
+*/
+void stylizeVolumeSlider(QSlider *slider);
+
+/*
+* Estiliza el texto del volumen
+*/
+void stylizeVolumeText(QLabel *vol);
 
 /*
 * Estiliza el slider de colores

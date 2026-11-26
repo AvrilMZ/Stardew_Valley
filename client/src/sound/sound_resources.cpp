@@ -4,7 +4,8 @@
 
 // MIX_MAX_VOLUME: Volume of a chunk
 constexpr int STEP_VOLUME = MIX_MAX_VOLUME / 2;
-constexpr int FIREBALL_VOLUME = MIX_MAX_VOLUME / 2;
+constexpr int FIREBALL_VOLUME = MIX_MAX_VOLUME / 4;
+constexpr int ANIMAL_VOLUME = MIX_MAX_VOLUME / 4;
 
 std::vector<std::string> SoundResources::character_sheets() const
 {
@@ -55,6 +56,22 @@ void SoundResources::init(SoundManager &sounds) const
 		sounds.set_volume(step, STEP_VOLUME);
 	}
 	sounds.set_volume(SoundSheets::FIREBALL, FIREBALL_VOLUME);
+
+	const std::vector<std::string> chickens = {
+		SoundSheets::CHICKEN_BAWK_1,
+		SoundSheets::CHICKEN_BAWK_2,
+		SoundSheets::CHICKEN_CLUCK,
+	};
+	for (const std::string &chicken : chickens) {
+		sounds.set_volume(chicken, ANIMAL_VOLUME);
+	}
+
+	const std::vector<std::string> cows = { SoundSheets::COW_MOO_1,
+						SoundSheets::COW_MOO_2,
+						SoundSheets::COW_MOO_3 };
+	for (const std::string &cow : cows) {
+		sounds.set_volume(cow, ANIMAL_VOLUME / 2);
+	}
 
 	for (const std::string &sheet : ambience_sheets()) {
 		sounds.load_music(sheet);

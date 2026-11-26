@@ -39,6 +39,8 @@ namespace
 {
 // Snapshots arrive faster than the player can take two steps.
 constexpr auto STEP_GAP = std::chrono::milliseconds(300);
+// Animal calls are background noise: one at a time, well separated.
+constexpr auto ANIMAL_GAP = std::chrono::seconds(12);
 } // namespace
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
@@ -145,9 +147,15 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	const bool first = !got_snapshot;
 	const bool new_map = world_state.map().has_changed();
 	got_snapshot = true;
+	// Don't play an animal call right after connecting.
+	if (first) {
+		last_animal_call = std::chrono::steady_clock::now();
+	}
 
 	const std::vector<TilledTile> old_tilled =
 		world_state.map().get_tilled_tiles();
+	const std::vector<EnemyState> old_enemies =
+		world_state.map().get_enemies();
 	const std::vector<TrapState> old_traps = world_state.map().get_traps();
 	const bool had_local = world_state.players().has_local();
 	int old_x = 0;
@@ -174,8 +182,8 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.players().remove_missing(present);
 
 	if (!first && !new_map) {
-		play_snapshot_sounds(old_tilled, old_traps, had_local, old_x,
-				     old_y);
+		play_snapshot_sounds(old_tilled, old_enemies, old_traps,
+				     had_local, old_x, old_y);
 	}
 }
 
@@ -261,10 +269,13 @@ void SmessageHandler::play_stats_sounds(const Stats &before)
 
 void SmessageHandler::play_snapshot_sounds(
 	const std::vector<TilledTile> &old_tilled,
+	const std::vector<EnemyState> &old_enemies,
 	const std::vector<TrapState> &old_traps, const bool had_local,
 	const int old_x, const int old_y)
 {
 	play_crop_sounds(old_tilled);
+	play_animal_sounds();
+	play_enemy_sounds(old_enemies);
 	play_trap_sounds(old_traps);
 	play_step_sounds(had_local, old_x, old_y);
 }
@@ -287,23 +298,133 @@ void SmessageHandler::play_crop_sounds(const std::vector<TilledTile> &old_tilled
 	}
 }
 
+std::string SmessageHandler::animal_species_to_play()
+{
+	const std::vector<AnimalState> &animals = world_state.map().get_animals();
+	// Alternate species so chickens are not hidden behind the cows.
+	const bool want_cow = next_animal_is_cow;
+	next_animal_is_cow = !next_animal_is_cow;
+
+	std::string species = animals.front().species;
+	for (const AnimalState &animal : animals) {
+		if ((animal.species == "cow") == want_cow) {
+			species = animal.species;
+			break;
+		}
+	}
+	return species;
+}
+
+void SmessageHandler::play_animal_call(const std::string &species)
+{
+	if (species == "cow") {
+		sounds.play_next("cow", SoundEvents::COW);
+	} else if (species == "chicken") {
+		sounds.play_next("chicken", SoundEvents::CHICKEN);
+	}
+}
+
+void SmessageHandler::play_animal_sounds()
+{
+	if (world_state.map().get_animals().empty()) {
+		return;
+	}
+
+	// One call for the whole farm, spaced out to stay in the background.
+	const auto now = std::chrono::steady_clock::now();
+	if (now - last_animal_call < ANIMAL_GAP) {
+		return;
+	}
+	last_animal_call = now;
+
+	play_animal_call(animal_species_to_play());
+}
+
+bool SmessageHandler::previous_enemy_flags(
+	const std::vector<EnemyState> &old_enemies, const EnemyState &enemy,
+	bool &was_alive, bool &was_hurt, bool &was_moving) const
+{
+	for (const EnemyState &previous : old_enemies) {
+		if (previous.id == enemy.id) {
+			was_alive = previous.alive;
+			was_hurt = previous.hurt;
+			was_moving = previous.moving;
+			return true;
+		}
+	}
+	return false;
+}
+
+void SmessageHandler::play_enemy_death(const EnemyState &enemy)
+{
+	// Skeletons have their own death sound; the rest share one.
+	if (enemy.kind == EnemyKind::Skeleton) {
+		sounds.play_next("skeleton_die", SoundEvents::SKELETON_DIE);
+	} else {
+		sounds.play_next("monster_dead", SoundEvents::MONSTER_DEAD);
+	}
+}
+
+void SmessageHandler::play_enemy_sounds(
+	const std::vector<EnemyState> &old_enemies)
+{
+	for (const EnemyState &enemy : world_state.map().get_enemies()) {
+		bool was_alive = false;
+		bool was_hurt = false;
+		bool was_moving = false;
+		if (!previous_enemy_flags(old_enemies, enemy, was_alive, was_hurt,
+					  was_moving)) {
+			continue;
+		}
+		if (was_alive && !enemy.alive) {
+			play_enemy_death(enemy);
+		} else if (!was_hurt && enemy.hurt &&
+			   enemy.kind == EnemyKind::Skeleton) {
+			sounds.play_next("skeleton_hit", SoundEvents::SKELETON_HIT);
+		} else if (!was_moving && enemy.moving &&
+			   enemy.kind == EnemyKind::Skeleton) {
+			sounds.play_next("skeleton_step", SoundEvents::SKELETON_STEP);
+		}
+	}
+}
+
+bool SmessageHandler::trap_just_activated(
+	const TrapState &trap, const std::vector<TrapState> &old_traps) const
+{
+	for (const TrapState &previous : old_traps) {
+		if (previous.coordinate == trap.coordinate &&
+		    previous.type == trap.type) {
+			return !previous.active;
+		}
+	}
+	return false;
+}
+
 void SmessageHandler::play_trap_sounds(const std::vector<TrapState> &old_traps)
 {
 	for (const TrapState &trap : world_state.map().get_traps()) {
 		if (trap.type != TrapType::WallFlamethrower || !trap.active) {
 			continue;
 		}
-		bool was_off = false;
-		for (const TrapState &previous : old_traps) {
-			if (previous.coordinate == trap.coordinate &&
-			    previous.type == trap.type) {
-				was_off = !previous.active;
-				break;
-			}
-		}
-		if (was_off) {
+		if (trap_just_activated(trap, old_traps)) {
+			// Many traps can switch on at once: one sound is enough.
 			sounds.play_next("fireball", SoundEvents::FIREBALL);
+			break;
 		}
+	}
+}
+
+void SmessageHandler::play_step_for_terrain(MapState::Terrain terrain)
+{
+	if (terrain == MapState::Terrain::GRASS ||
+	    terrain == MapState::Terrain::DIRT) {
+		sounds.play_next("grassy_step", SoundEvents::GRASSY_STEP);
+	} else if (terrain == MapState::Terrain::SAND) {
+		sounds.play_next("sandy_step", SoundEvents::SANDY_STEP);
+	} else if (terrain == MapState::Terrain::STONE) {
+		sounds.play_next("stone_step", SoundEvents::STONE_STEP);
+	} else if (terrain == MapState::Terrain::WOOD) {
+		sounds.play_next("woody_step", SoundEvents::WOODY_STEP);
 	}
 }
 
@@ -330,18 +451,7 @@ void SmessageHandler::play_step_sounds(bool had_local, int old_x, int old_y)
 	// Positions are in world units; the map is indexed by tile.
 	const math::Coordinate tile{ current.get_x() / UNITS_PER_TILE,
 				     current.get_y() / UNITS_PER_TILE };
-	const MapState::Terrain terrain = world_state.map().terrain_at(tile);
-
-	if (terrain == MapState::Terrain::GRASS ||
-	    terrain == MapState::Terrain::DIRT) {
-		sounds.play_next("grassy_step", SoundEvents::GRASSY_STEP);
-	} else if (terrain == MapState::Terrain::SAND) {
-		sounds.play_next("sandy_step", SoundEvents::SANDY_STEP);
-	} else if (terrain == MapState::Terrain::STONE) {
-		sounds.play_next("stone_step", SoundEvents::STONE_STEP);
-	} else if (terrain == MapState::Terrain::WOOD) {
-		sounds.play_next("woody_step", SoundEvents::WOODY_STEP);
-	}
+	play_step_for_terrain(world_state.map().terrain_at(tile));
 }
 
 void SmessageHandler::play_chest_sounds(

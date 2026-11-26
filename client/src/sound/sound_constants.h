@@ -65,6 +65,28 @@ inline const std::vector<std::string> DEATH = { SoundSheets::DEATH };
 inline const std::vector<std::string> DIALOGUE = {
 	SoundSheets::DIALOGUE_CHARACTER,
 };
+
+// Animal calls and enemy feedback.
+inline const std::vector<std::string> CHICKEN = {
+	SoundSheets::CHICKEN_BAWK_1,
+	SoundSheets::CHICKEN_BAWK_2,
+	SoundSheets::CHICKEN_CLUCK,
+};
+inline const std::vector<std::string> COW = { SoundSheets::COW_MOO_1,
+					       SoundSheets::COW_MOO_2,
+					       SoundSheets::COW_MOO_3 };
+inline const std::vector<std::string> SKELETON_STEP = {
+	SoundSheets::SKELETON_STEP,
+};
+inline const std::vector<std::string> SKELETON_HIT = {
+	SoundSheets::SKELETON_HIT,
+};
+inline const std::vector<std::string> MONSTER_DEAD = {
+	SoundSheets::MONSTER_DEAD,
+};
+inline const std::vector<std::string> SKELETON_DIE = {
+	SoundSheets::SKELETON_DIE,
+};
 inline const std::vector<std::string> GIFT = { SoundSheets::GIVE_GIFT };
 inline const std::vector<std::string> GLUG = { SoundSheets::GLUG };
 inline const std::vector<std::string> GRASSY_STEP = {

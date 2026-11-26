@@ -24,6 +24,7 @@
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
 //  - ModalText: texts of the dialogs shown over the game.
+//  - CommunityText: texts of the community center panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -617,6 +618,17 @@ inline const std::string GAME_COMPLETED_BODY =
 	"You completed the community center!";
 } // namespace ModalText
 
+namespace CommunityText
+{
+inline const std::string TITLE = "Community Center";
+// Shown until the server sends the sets, when the player visits the center.
+inline const std::string NO_DATA =
+	"Visit the community center to see the bundles";
+inline const std::string IN_PROGRESS = "In progress";
+inline const std::string READY = "Ready to claim";
+inline const std::string CLAIMED = "Claimed";
+} // namespace CommunityText
+
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -685,6 +697,17 @@ inline constexpr int LINE_GAP_PX = 8;
 inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
+
+namespace Community
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Between the title and the first set.
+inline constexpr int TITLE_GAP_PX = 16;
+inline constexpr int ROW_GAP_PX = 8;
+// Between the name of a set and its state.
+inline constexpr int COLUMN_GAP_PX = 48;
+} // namespace Community
 
 // "+N" with a coin that rises over the player when they get gold.
 namespace GoldPopup

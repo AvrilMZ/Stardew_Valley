@@ -11,6 +11,8 @@ class CommunityState {
 	using CommunitySet = Protocol::Server::Message::DTO::CommunitySet;
 
 	std::vector<CommunitySet> sets;
+	// Whether the panel with the sets is shown.
+	bool opened;
 
 	CommunityState(const CommunityState &) = delete;
 	CommunityState &operator=(const CommunityState &) = delete;
@@ -20,6 +22,10 @@ class CommunityState {
 
 	const std::vector<CommunitySet> &get_sets() const;
 	void update_sets(const std::vector<CommunitySet> &new_sets);
+
+	bool is_open() const;
+	void open();
+	void close();
 
 	~CommunityState() = default;
 };

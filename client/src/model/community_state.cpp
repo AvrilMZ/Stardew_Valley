@@ -2,6 +2,7 @@
 
 CommunityState::CommunityState()
 	: sets()
+	, opened(false)
 {
 }
 
@@ -14,4 +15,19 @@ CommunityState::get_sets() const
 void CommunityState::update_sets(const std::vector<CommunitySet> &new_sets)
 {
 	sets = new_sets;
+}
+
+bool CommunityState::is_open() const
+{
+	return opened;
+}
+
+void CommunityState::open()
+{
+	opened = true;
+}
+
+void CommunityState::close()
+{
+	opened = false;
 }

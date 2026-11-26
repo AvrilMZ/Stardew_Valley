@@ -8,6 +8,7 @@
 
 #include "chat_view.h"
 #include "clock_view.h"
+#include "community_view.h"
 #include "gold_popup_view.h"
 #include "gold_view.h"
 #include "hotbar_view.h"
@@ -29,6 +30,7 @@ class HudLayer {
 	VitalsView vitals;
 	ChatView chat;
 	GoldPopupView gold_popup;
+	CommunityView community;
 	// Last: drawn over every other widget.
 	ModalView modal;
 

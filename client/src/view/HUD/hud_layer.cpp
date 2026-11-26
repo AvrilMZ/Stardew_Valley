@@ -13,6 +13,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	       hud)
 	, gold_popup(canvas,
 		     fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
+	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
+		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
@@ -28,6 +30,7 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	vitals.update(state, screen);
 	chat.update(state, screen);
 	gold_popup.update(state, it);
+	community.update(state, screen);
 	modal.update(state, screen);
 }
 
@@ -54,5 +57,6 @@ void HudLayer::draw()
 	vitals.draw();
 	chat.draw();
 	gold_popup.draw();
+	community.draw();
 	modal.draw();
 }

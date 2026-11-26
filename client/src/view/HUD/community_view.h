@@ -56,6 +56,12 @@ class CommunityView {
 	int content_height() const;
 	SDL2pp::Rect panel_rect() const;
 
+	// Grey while the item is missing, in color once it was donated.
+	void draw_icon(const Requirement &requirement,
+		       const SDL2pp::Rect &cell);
+	// Quality asked, bottom left, and a tick if it is done, top right.
+	void draw_marks(const Requirement &requirement,
+			const SDL2pp::Rect &cell);
 	// Slot with the icon, and the progress next to it. Returns the x of the
 	// next item.
 	int draw_item(const Requirement &requirement, TextLabel &label, int x,

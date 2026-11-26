@@ -43,6 +43,7 @@ class HudCatalog {
 	Sprite cancel_button() const;
 	// Frame of the spinning coin, as listed in Sheets::COINS.
 	Sprite coin(int frame) const;
+	Sprite check() const;
 
 	NineSlice chat_history_box() const;
 	NineSlice chat_input_box() const;

@@ -165,18 +165,49 @@ SDL2pp::Rect CommunityView::panel_rect() const
 	return SDL2pp::Rect((screen.x - w) / 2, (screen.y - h) / 2, w, h);
 }
 
+void CommunityView::draw_icon(const Requirement &requirement,
+			      const SDL2pp::Rect &cell)
+{
+	if (!items.has_icon(requirement.target_id)) {
+		return;
+	}
+	int margin = (Panel::CELL_PX - Panel::ICON_PX) / 2;
+	SDL2pp::Rect rect(cell.x + margin, cell.y + margin, Panel::ICON_PX,
+			  Panel::ICON_PX);
+	Drawable icon(items.icon(requirement.target_id), rect);
+	if (!requirement.completed) {
+		icon.tint = HudStyle::MISSING_ITEM;
+	}
+	canvas.draw(icon);
+}
+
+void CommunityView::draw_marks(const Requirement &requirement,
+			       const SDL2pp::Rect &cell)
+{
+	if (hud.has_quality_star(requirement.min_quality)) {
+		SDL2pp::Rect star(cell.x + Panel::MARK_MARGIN_PX,
+				  cell.y + cell.h - Panel::STAR_PX -
+					  Panel::MARK_MARGIN_PX,
+				  Panel::STAR_PX, Panel::STAR_PX);
+		canvas.draw(Drawable(hud.quality_star(requirement.min_quality),
+				     star));
+	}
+	if (requirement.completed) {
+		SDL2pp::Rect check(cell.x + cell.w - Panel::CHECK_W_PX -
+					   Panel::MARK_MARGIN_PX,
+				   cell.y + Panel::MARK_MARGIN_PX,
+				   Panel::CHECK_W_PX, Panel::CHECK_H_PX);
+		canvas.draw(Drawable(hud.check(), check));
+	}
+}
+
 int CommunityView::draw_item(const Requirement &requirement, TextLabel &label,
 			     int x, int y)
 {
 	SDL2pp::Rect cell(x, y, Panel::CELL_PX, Panel::CELL_PX);
 	canvas.draw(Drawable(hud.slot(), cell));
-
-	if (items.has_icon(requirement.target_id)) {
-		int margin = (Panel::CELL_PX - Panel::ICON_PX) / 2;
-		SDL2pp::Rect icon(x + margin, y + margin, Panel::ICON_PX,
-				  Panel::ICON_PX);
-		canvas.draw(Drawable(items.icon(requirement.target_id), icon));
-	}
+	draw_icon(requirement, cell);
+	draw_marks(requirement, cell);
 
 	int label_x = x + Panel::CELL_PX + Panel::PROGRESS_GAP_PX;
 	label.draw(label_x, y + (Panel::CELL_PX - label.height()) / 2);

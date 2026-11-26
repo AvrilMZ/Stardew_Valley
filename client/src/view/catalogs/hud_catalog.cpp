@@ -92,6 +92,11 @@ Sprite HudCatalog::coin(int frame) const
 	return cut(Sheets::COINS.at(frame), SpriteSizes::Coin::FRAME);
 }
 
+Sprite HudCatalog::check() const
+{
+	return cut(Sheets::CHECK, Hud::CHECK);
+}
+
 NineSlice HudCatalog::chat_history_box() const
 {
 	return NineSlice(cut(Sheets::CHAT, SpriteSizes::Chat::HISTORY_BOX),

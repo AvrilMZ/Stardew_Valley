@@ -43,6 +43,7 @@ inline const std::string CURSORS = "hud/cursors.png";
 inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
+inline const std::string CHECK = "hud/check.png";
 inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
 inline const std::string ITEMS = "Farm/crops/various_items.png";
@@ -455,6 +456,8 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 inline constexpr int BUTTON_PX = 64;
 inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
 inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Green tick: a whole file.
+inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
 
 namespace Chat
@@ -603,6 +606,8 @@ inline constexpr int QUANTITY_OUTLINE_PX = 2;
 inline constexpr int QUANTITY_FONT_PX = 32;
 
 inline const SDL2pp::Color GOLD_GAIN(255, 214, 70);
+// Items of the community center that were not donated yet.
+inline const SDL2pp::Color MISSING_ITEM(90, 90, 90);
 
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
@@ -718,6 +723,12 @@ inline constexpr int ITEMS_GAP_PX = 6;
 inline constexpr int PROGRESS_GAP_PX = 6;
 // Between one item and the next one.
 inline constexpr int ITEM_GAP_PX = 24;
+// Quality asked (bottom left) and tick when done (top right), in the corners
+// of the slot. Twice the size of their sprites.
+inline constexpr int STAR_PX = 2 * HudStyle::QUALITY_STAR_PX;
+inline constexpr int CHECK_W_PX = 2 * SpriteSizes::Hud::CHECK.w;
+inline constexpr int CHECK_H_PX = 2 * SpriteSizes::Hud::CHECK.h;
+inline constexpr int MARK_MARGIN_PX = 2;
 } // namespace Community
 
 // "+N" with a coin that rises over the player when they get gold.

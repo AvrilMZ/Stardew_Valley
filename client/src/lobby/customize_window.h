@@ -5,14 +5,17 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QPushButton>
-#include <QColorDialog>
 #include <QString>
 #include <vector>
+#include <QSpinBox>
+#include <QPixmap>
+#include <QLineEdit>
 
 #include "character/character_options.h"
 #include "character/character_render.h"
 #include "common/customization/appearance.h"
 #include "style.h"
+#include "img_paths.h"
 
 class CustomizeWindow : public QWidget {
 	Q_OBJECT
@@ -24,17 +27,21 @@ class CustomizeWindow : public QWidget {
 
 	QLabel *characterPreview;
 	QLineEdit *characterNameInput;
+	QLabel *nameErrorLabel;
+	QPixmap previewBackground;
 
 	QPushButton *saveButton;
 	QPushButton *backButton;
 
-	QComboBox *hairCombo;
-	QComboBox *shirtCombo;
-	QComboBox *pantsCombo;
-	QComboBox *hatCombo;
-	QComboBox *accessoriesCombo;
+	QSpinBox *hairSelector;
+	QSpinBox *shirtSelector;
+	QSpinBox *pantsSelector;
+	QSpinBox *hatSelector;
+	QSpinBox *accessoriesSelector;
 
-	QPushButton *hairColorButton;
+	QSlider *hueSlider;
+	QSlider *satSlider;
+	QSlider *valSlider;
 
 	QWidget *controlsContainer;
 
@@ -54,12 +61,6 @@ class CustomizeWindow : public QWidget {
 	void saveCustomization();
 
 	/*
-    * Agrego las opciones de la sección pedida
-    */
-	void addOptions(QComboBox *comboBox, QString name,
-			const std::vector<CroppedSprite> &sprites);
-
-	/*
     * Inicia los controles de customización
     */
 	void setupCustomizationControls();
@@ -74,6 +75,16 @@ class CustomizeWindow : public QWidget {
     * Cambia el color de pelo
     */
 	void changeHairColor(const QColor &color);
+
+	/*
+	* Crea los sliders para elegir el color de pelo
+	*/
+	QWidget *createColorPicker();
+
+	/*
+	* Actualiza los degradés de los sliders de color
+	*/
+	void updateColorSliderStyles();
 
     public:
 	/*

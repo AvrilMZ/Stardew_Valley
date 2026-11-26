@@ -18,6 +18,12 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 	, kind(DialogKind::NONE)
 	, has_cancel(false)
 	, screen(0, 0)
+	, SHOW_HANDLERS({
+		  { DialogKind::GIFT_OFFER,
+		    [this](const DialogState &dialogs) {
+			    show_gift(dialogs.get_gift().value());
+		    } },
+	  })
 {
 }
 
@@ -100,8 +106,9 @@ void ModalView::update(const WorldState &state,
 {
 	screen = screen_size;
 	kind = state.dialogs().active();
-	if (kind == DialogKind::GIFT_OFFER) {
-		show_gift(state.dialogs().get_gift().value());
+	auto it = SHOW_HANDLERS.find(kind);
+	if (it != SHOW_HANDLERS.end()) {
+		it->second(state.dialogs());
 	}
 }
 

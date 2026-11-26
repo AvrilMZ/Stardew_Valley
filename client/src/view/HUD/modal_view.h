@@ -1,6 +1,8 @@
 #ifndef __MODAL_VIEW_H__
 #define __MODAL_VIEW_H__
 
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 
@@ -16,6 +18,8 @@
 // a title, a body and the OK and cancel buttons.
 class ModalView {
     private:
+	using ShowHandler = std::function<void(const DialogState &)>;
+
 	Canvas &canvas;
 	const HudCatalog &hud;
 	TextLabel title;
@@ -24,6 +28,8 @@ class ModalView {
 	// Whether the dialog shown has a cancel button, next to the OK one.
 	bool has_cancel;
 	SDL2pp::Point screen;
+	// Sets the texts and buttons of each kind of dialog.
+	const std::map<DialogKind, ShowHandler> SHOW_HANDLERS;
 
 	std::string formatted(const std::string &item_id) const;
 	void show_gift(const PendingGift &gift);

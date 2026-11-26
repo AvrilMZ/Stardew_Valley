@@ -333,11 +333,19 @@ void GameLoop::restore_animals(
 	}
 }
 
+void GameLoop::restore_community(const std::vector<persistence::SavedSet> &sets)
+{
+	for (const persistence::SavedSet &set : sets) {
+		community_center_service_.restore(set.id, set.progress);
+	}
+}
+
 void GameLoop::restore_world(const persistence::SavedMatch &saved)
 {
 	restore_tiles(saved.tiles);
 	restore_decorations(saved.decorations);
 	restore_animals(saved.animals);
+	restore_community(saved.community_sets);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()

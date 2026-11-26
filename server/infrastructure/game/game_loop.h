@@ -302,6 +302,11 @@ class GameLoop : public Thread {
 	restore_animals(const std::vector<persistence::SavedAnimal> &animals);
 
 	/**
+	 * @brief Restaura el progreso de los sets del centro comunitario.
+	 */
+	void restore_community(const std::vector<persistence::SavedSet> &sets);
+
+	/**
 	 * @brief Restaura el estado del mundo de una partida guardada.
 	 */
 	void restore_world(const persistence::SavedMatch &saved);

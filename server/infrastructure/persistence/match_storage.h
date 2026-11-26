@@ -86,6 +86,15 @@ struct SavedAnimal {
 	domain::animal::AnimalState state;
 };
 
+/**
+ * @brief Set del centro comunitario guardado: su id, para buscarlo
+ * su definición en la config, y su progreso.
+ */
+struct SavedSet {
+	std::string id;
+	domain::community::SetProgress progress;
+};
+
 struct SavedMatch {
 	core::MatchId id;
 	std::string name;
@@ -95,6 +104,7 @@ struct SavedMatch {
 	std::vector<SavedTile> tiles;
 	std::vector<SavedDecoration> decorations;
 	std::vector<SavedAnimal> animals;
+	std::vector<SavedSet> community_sets;
 };
 
 class MatchStorage {
@@ -281,6 +291,12 @@ class MatchStorage {
 	 * granja en `saved`.
 	 */
 	void read_animals(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee de `root` la lista `community_sets` y completa el progreso
+	 * de cada set del centro comunitario en `saved`.
+	 */
+	void read_community(const toml::table &root, SavedMatch &saved) const;
 
 	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida

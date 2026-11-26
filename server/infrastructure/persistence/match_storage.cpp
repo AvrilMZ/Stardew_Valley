@@ -77,6 +77,7 @@ SavedMatch MatchStorage::load_file(const std::string &path) const
 	read_tiles(root, saved);
 	read_decorations(root, saved);
 	read_animals(root, saved);
+	read_community(root, saved);
 	return saved;
 }
 
@@ -270,11 +271,11 @@ void MatchStorage::write_community(
 		};
 		toml::array requirements;
 		for (const auto &sv_req : set.requirements) {
-			toml::table requirement{
+			toml::table requirement_table{
 				{ "current", sv_req.current },
 				{ "completed", sv_req.complete },
 			};
-			requirements.push_back(requirement);
+			requirements.push_back(requirement_table);
 		}
 		set_table.insert("requirements", requirements);
 		set_table.is_inline(true);
@@ -454,6 +455,36 @@ void MatchStorage::read_animals(const toml::table &root,
 				animal_table["pending_products"].value_or(
 					std::uint32_t{ 0 });
 			saved.animals.push_back(animal);
+		});
+}
+
+void MatchStorage::read_community(const toml::table &root,
+				  SavedMatch &saved) const
+{
+	config::TomlUtils::for_each_table(
+		root, "community_sets", [&saved](const toml::table &set_table) {
+			SavedSet set{};
+			set.id = set_table["id"].value_or(std::string{});
+			set.progress.complete =
+				set_table["completed"].value_or(false);
+			set.progress.claimed =
+				set_table["claimed"].value_or(false);
+			config::TomlUtils::for_each_table(
+				set_table, "requirements",
+				[&set](const toml::table &requirement_table) {
+					domain::community::RequirementProgress
+						requirement{};
+					requirement.current =
+						requirement_table["current"]
+							.value_or(std::int32_t{
+								0 });
+					requirement.complete =
+						requirement_table["completed"]
+							.value_or(false);
+					set.progress.requirements.push_back(
+						requirement);
+				});
+			saved.community_sets.push_back(set);
 		});
 }
 

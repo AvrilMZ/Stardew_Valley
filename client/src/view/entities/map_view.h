@@ -26,6 +26,9 @@ class MapView {
 	const DecorationCatalog &decorations;
 	std::vector<Drawable> ground;
 	std::vector<Drawable> elements;
+	// Furniture placed by the players, apart from the elements because its
+	// tile is the bottom of the sprite and not the top.
+	std::vector<Drawable> placed;
 	int width_tiles;
 	int height_tiles;
 
@@ -51,6 +54,7 @@ class MapView {
 	int height_px() const;
 
 	const std::vector<Drawable> &get_elements() const;
+	const std::vector<Drawable> &get_decorations() const;
 
 	void draw_ground(const Camera &camera);
 };

@@ -29,7 +29,11 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 void WorldLayer::set_map(const MapState &map)
 {
 	map_view.set_map(map);
-	z_renderer.set_statics(map_view.get_elements());
+	// Decorations are sorted by depth with the rest of the map.
+	std::vector<Drawable> statics = map_view.get_elements();
+	const std::vector<Drawable> &decorations = map_view.get_decorations();
+	statics.insert(statics.end(), decorations.begin(), decorations.end());
+	z_renderer.set_statics(statics);
 	camera.set_map_size(map_view.width_px(), map_view.height_px());
 }
 
@@ -73,6 +77,18 @@ WorldLayer::entity_at(const SDL2pp::Point &world) const
 	return tile_of(SDL2pp::Point(dst.x + dst.w / 2, dst.y + dst.h - 1));
 }
 
+// Its hitbox is exactly its tile, unlike its sprite that grows upwards.
+std::optional<math::Coordinate>
+WorldLayer::decoration_at(const SDL2pp::Point &world) const
+{
+	std::optional<Drawable> top = top_at(map_view.get_decorations(), world);
+	if (!top.has_value() || !top.value().hitbox.has_value()) {
+		return std::nullopt;
+	}
+	const SDL2pp::Rect &tile = top.value().hitbox.value();
+	return tile_of(SDL2pp::Point(tile.x, tile.y));
+}
+
 std::optional<math::Coordinate>
 WorldLayer::element_at(const SDL2pp::Point &world) const
 {
@@ -92,6 +108,11 @@ math::Coordinate WorldLayer::tile_at(int screen_x, int screen_y) const
 	std::optional<math::Coordinate> entity = entity_at(world);
 	if (entity.has_value()) {
 		return entity.value();
+	}
+
+	std::optional<math::Coordinate> decoration = decoration_at(world);
+	if (decoration.has_value()) {
+		return decoration.value();
 	}
 
 	std::optional<math::Coordinate> element = element_at(world);
@@ -114,6 +135,13 @@ bool WorldLayer::is_other_player_at(int screen_x, int screen_y) const
 	SDL2pp::Point world =
 		camera.to_world(SDL2pp::Point(screen_x, screen_y));
 	return top_at(other_players, world).has_value();
+}
+
+bool WorldLayer::is_decoration_at(int screen_x, int screen_y) const
+{
+	SDL2pp::Point world =
+		camera.to_world(SDL2pp::Point(screen_x, screen_y));
+	return decoration_at(world).has_value();
 }
 
 std::optional<int>

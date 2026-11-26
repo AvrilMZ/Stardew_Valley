@@ -30,13 +30,14 @@ void MapView::add_decoration(const MapElementTile &element)
 	Drawable drawable(sprite, dst);
 	drawable.hitbox = SDL2pp::Rect(tile_x, tile_y, Tiles::PX_PER_TILE,
 				       Tiles::PX_PER_TILE);
-	elements.push_back(drawable);
+	placed.push_back(drawable);
 }
 
 void MapView::set_map(const MapState &map)
 {
 	ground.clear();
 	elements.clear();
+	placed.clear();
 	width_tiles = static_cast<int>(map.get_width());
 	height_tiles = static_cast<int>(map.get_height());
 
@@ -114,6 +115,11 @@ int MapView::height_px() const
 const std::vector<Drawable> &MapView::get_elements() const
 {
 	return elements;
+}
+
+const std::vector<Drawable> &MapView::get_decorations() const
+{
+	return placed;
 }
 
 void MapView::draw_ground(const Camera &camera)

@@ -10,10 +10,11 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const MineralCatalog &minerals,
 		       const EnemyCatalog &enemies,
 		       const AnimalCatalog &animals, const MapCatalog &maps,
+		       const DecorationCatalog &decorations,
 		       const DungeonCatalog &dungeon)
 	: canvas(canvas)
 	, z_renderer(canvas)
-	, map_view(canvas, maps)
+	, map_view(canvas, maps, decorations)
 	, camera(config.width, config.height,
 		 Tiles::tile_to_px(SEARCH_MARGIN_TILES))
 	, player_view(farmers)

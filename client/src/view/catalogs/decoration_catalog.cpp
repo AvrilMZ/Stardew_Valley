@@ -5,7 +5,7 @@ namespace Decorations = SpriteSizes::Decorations;
 DecorationCatalog::DecorationCatalog(SpriteFactory &factory)
 	: factory(factory)
 	, DECORATIONS({
-		  { "chest", { Sheets::CHEST, Decorations::CHEST } },
+		  { "chest", { Sheets::CRAFTABLES, Decorations::CHEST } },
 		  { "chair", { Sheets::FURNITURE, Decorations::CHAIR } },
 		  { "lamp", { Sheets::FURNITURE, Decorations::LAMP } },
 	  })

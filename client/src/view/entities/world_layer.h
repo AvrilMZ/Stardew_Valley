@@ -18,6 +18,7 @@
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/window_config.h"
 #include "client/src/view/catalogs/crop_catalog.h"
+#include "client/src/view/catalogs/decoration_catalog.h"
 #include "client/src/view/catalogs/dungeon_catalog.h"
 #include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/catalogs/farmer_catalog.h"
@@ -74,6 +75,7 @@ class WorldLayer {
 		   const FarmerCatalog &farmers, const CropCatalog &crops,
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
 		   const AnimalCatalog &animals, const MapCatalog &maps,
+		   const DecorationCatalog &decorations,
 		   const DungeonCatalog &dungeon);
 
 	void set_map(const MapState &map);

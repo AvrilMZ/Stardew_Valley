@@ -40,6 +40,7 @@ class WorldView {
 	EnemyCatalog enemy_catalog;
 	AnimalCatalog animal_catalog;
 	MapCatalog map_catalog;
+	DecorationCatalog decoration_catalog;
 	DungeonCatalog dungeon_catalog;
 
 	WorldLayer world;

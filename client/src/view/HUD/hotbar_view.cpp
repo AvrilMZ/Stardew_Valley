@@ -1,5 +1,6 @@
 #include "hotbar_view.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 
@@ -62,10 +63,14 @@ SDL2pp::Rect HotbarView::slot_rect(std::size_t index) const
 			    bar.y + HudStyle::BORDER_PX, SLOT_PX, SLOT_PX);
 }
 
-SDL2pp::Rect HotbarView::icon_rect(const SDL2pp::Rect &cell) const
+SDL2pp::Rect HotbarView::icon_rect(const SDL2pp::Rect &cell,
+				   const Sprite &icon) const
 {
-	return SDL2pp::Rect(cell.x + (cell.w - ICON_PX) / 2,
-			    cell.y + (cell.h - ICON_PX) / 2, ICON_PX, ICON_PX);
+	int longest = std::max(icon.src.w, icon.src.h);
+	int w = ICON_PX * icon.src.w / longest;
+	int h = ICON_PX * icon.src.h / longest;
+	return SDL2pp::Rect(cell.x + (cell.w - w) / 2,
+			    cell.y + (cell.h - h) / 2, w, h);
 }
 
 SDL2pp::Rect HotbarView::selection_rect(const SDL2pp::Rect &cell) const
@@ -91,7 +96,7 @@ void HotbarView::draw_icon(const std::string &item_id, const SDL2pp::Rect &cell)
 	}
 
 	Sprite icon = catalog.icon(item_id);
-	canvas.draw(Drawable(icon, icon_rect(cell)));
+	canvas.draw(Drawable(icon, icon_rect(cell, icon)));
 }
 
 void HotbarView::draw_quality(const InventorySlot &slot,

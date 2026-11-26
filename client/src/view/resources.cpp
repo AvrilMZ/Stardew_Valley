@@ -5,14 +5,14 @@
 std::vector<std::string> Resources::loose_sheets() const
 {
 	return {
-		Sheets::FARMER,	   Sheets::HAIRSTYLES,	  Sheets::SHIRTS,
-		Sheets::PANTS,	   Sheets::HATS,	  Sheets::ACCESSORIES,
-		Sheets::TOOLS,	   Sheets::WEAPONS,	  Sheets::HUD_PANELS,
-		Sheets::HUD_SLOTS, Sheets::QUALITY_STARS, Sheets::GROUND,
-		Sheets::CROPS,	   Sheets::ITEMS,	  Sheets::ORE,
-		Sheets::CHAT,	   Sheets::EMOTES,	  Sheets::COW,
-		Sheets::CHICKEN,   Sheets::EGG,		  Sheets::MILK,
-		Sheets::CHEST,
+		Sheets::FARMER,	    Sheets::HAIRSTYLES,	   Sheets::SHIRTS,
+		Sheets::PANTS,	    Sheets::HATS,	   Sheets::ACCESSORIES,
+		Sheets::TOOLS,	    Sheets::WEAPONS,	   Sheets::HUD_PANELS,
+		Sheets::HUD_SLOTS,  Sheets::QUALITY_STARS, Sheets::GROUND,
+		Sheets::CROPS,	    Sheets::ITEMS,	   Sheets::ORE,
+		Sheets::CHAT,	    Sheets::EMOTES,	   Sheets::COW,
+		Sheets::CHICKEN,    Sheets::EGG,	   Sheets::MILK,
+		Sheets::CRAFTABLES,
 	};
 }
 

@@ -18,9 +18,11 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, enemy_catalog(sprite_factory)
 	, animal_catalog(sprite_factory)
 	, map_catalog(sprite_factory)
+	, decoration_catalog(sprite_factory)
 	, dungeon_catalog(sprite_factory)
 	, world(canvas, config, farmer_catalog, crop_catalog, mineral_catalog,
-		enemy_catalog, animal_catalog, map_catalog, dungeon_catalog)
+		enemy_catalog, animal_catalog, map_catalog, decoration_catalog,
+		dungeon_catalog)
 	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog,
 	      enemy_catalog)
 {

@@ -15,7 +15,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 
@@ -44,20 +44,20 @@ struct MiningResult {
  * Los minerales se generan en tiles marcados como `mineral_zone` por el
  * editor y se renuevan al comenzar un nuevo día.
  * Minar requiere tener el pico seleccionado y cliquea un tile dentro del
- * radio de acción del jugador.
+ * radio de interacción del jugador.
  */
 class MiningService final {
     public:
 	MiningService(player::PlayerManager &players,
 		      const item::ItemRegistry &items,
 		      domain::world::World &world,
-		      const domain::config::GameConfig *config = nullptr);
+		      const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Ejecuta la acción de minar sobre la coordenada cliqueada.
 	 *
 	 * Verifica que el jugador tenga el pico equipado, que la coordenada
-	 * esté dentro de su mapa y del radio de acción, y que exista una
+	 * esté dentro de su mapa y del radio de interacción, y que exista una
 	 * piedra con mineral. Cada golpe descuenta golpes restantes; al
 	 * romperse la piedra se intenta entregar el material.
 	 *
@@ -103,18 +103,44 @@ class MiningService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	domain::config::GameConfig::Mining mining_;
+	double interaction_radius_{ 2.5 };
 	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 
+	/**
+	 * @brief Obtiene el objeto seleccionado por el jugador.
+	 *
+	 * @param player Jugador cuyo inventario se consulta.
+	 * @return Objeto seleccionado o nullptr.
+	 */
 	[[nodiscard]] const domain::item::Item *
 	selected_item(const domain::player::Player &player) const noexcept;
 
+	/**
+	 * @brief Comprueba si un objeto es un pico.
+	 *
+	 * @param item Objeto a comprobar.
+	 * @return true si es un pico.
+	 */
 	[[nodiscard]] static bool
 	is_pickaxe(const domain::item::Item *item) noexcept;
 
+	/**
+	 * @brief Busca la configuración de un mineral.
+	 *
+	 * @param id Identificador del mineral.
+	 * @return Estadísticas del mineral o nullptr.
+	 */
 	[[nodiscard]] const domain::config::GameConfig::MineralStats *
 	mineral_stats(const core::ItemId &id) const noexcept;
 
+	/**
+	 * @brief Resuelve el tile cliqueado dentro del radio del jugador.
+	 *
+	 * @param player Jugador que mina.
+	 * @param clicked Coordenada del clic.
+	 * @return Posición válida en el mapa o std::nullopt.
+	 */
 	[[nodiscard]] std::optional<domain::world::MapPosition>
 	resolve_target(const domain::player::Player &player,
 		       const math::Coordinate &clicked) const;
@@ -168,7 +194,43 @@ class MiningService final {
 	[[nodiscard]] std::vector<MineralOption>
 	options_for(const domain::world::Map &map) const;
 
+	/**
+	 * @brief Genera nodos de mineral en un mapa.
+	 *
+	 * @param map Mapa donde se generan los nodos.
+	 */
 	void spawn_in_map(domain::world::Map &map) const;
+
+	/**
+	 * @brief Reúne tiles de mineral libres de jugadores cercanos.
+	 *
+	 * @param map Mapa que se inspecciona.
+	 * @return Coordenadas disponibles para colocar nodos.
+	 */
+	[[nodiscard]] std::vector<math::Coordinate>
+	spawn_candidates(const domain::world::Map &map) const;
+
+	/**
+	 * @brief Calcula cuántos nodos se generan según la densidad configurada.
+	 *
+	 * @param candidate_count Cantidad de tiles disponibles.
+	 * @return Número de nodos a colocar.
+	 */
+	[[nodiscard]] std::size_t
+	nodes_to_spawn(std::size_t candidate_count) const noexcept;
+
+	/**
+	 * @brief Coloca los nodos elegidos en los tiles disponibles.
+	 *
+	 * @param map Mapa donde se colocan.
+	 * @param candidates Tiles disponibles ya mezclados.
+	 * @param options Minerales que pueden aparecer.
+	 * @param count Cantidad de nodos a generar.
+	 */
+	void place_minerals(domain::world::Map &map,
+			    const std::vector<math::Coordinate> &candidates,
+			    const std::vector<MineralOption> &options,
+			    std::size_t count) const;
 };
 } // namespace application::mining
 

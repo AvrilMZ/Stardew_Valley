@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 
+#include "client/src/view/SDL/canvas.h"
 #include <SDL2pp/SDL2pp.hh>
 
 struct TextOutline {
@@ -14,7 +15,7 @@ struct TextOutline {
 // A piece of text drawn on screen.
 class TextLabel {
     private:
-	SDL2pp::Renderer &renderer;
+	Canvas &canvas;
 	SDL2pp::Font &font;
 	SDL2pp::Color color;
 	std::optional<TextOutline> outline;
@@ -23,18 +24,21 @@ class TextLabel {
 	std::string text;
 	std::optional<SDL2pp::Texture> texture;
 
+	void clear_textures();
+	void render_textures();
 	void render_outline();
+	void draw_texture(SDL2pp::Texture &tex, int x, int y);
+	void draw_outline(int x, int y);
 
 	TextLabel(const TextLabel &) = delete;
 	TextLabel &operator=(const TextLabel &) = delete;
 
     public:
-	TextLabel(SDL2pp::Renderer &sdl_renderer, SDL2pp::Font &text_font,
+	TextLabel(Canvas &canvas, SDL2pp::Font &text_font,
 		  const SDL2pp::Color &text_color,
 		  std::optional<TextOutline> text_outline = std::nullopt);
 
 	void set_text(const std::string &new_text);
-	// Size on screen of the current text (0 if there is no text).
 	int width() const;
 	int height() const;
 

@@ -2,6 +2,7 @@
 #define SERVER_H
 
 #include "server/application/farming/crop_registry.h"
+#include "server/application/animal/animal_registry.h"
 #include "server/application/item/item_registry.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/lobby/users_monitor.h"
@@ -14,6 +15,7 @@ class Server {
 	domain::config::GameData game_data;
 	application::item::ItemRegistry items;
 	application::farming::CropRegistry crops;
+	application::animal::AnimalRegistry animals;
 	infrastructure::game::MatchesMonitor matches_monitor;
 	infrastructure::lobby::UsersMonitor users_monitor;
 	infrastructure::net::Acceptor acceptor;

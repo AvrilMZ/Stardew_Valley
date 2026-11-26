@@ -14,12 +14,32 @@ class Placeable : public capabilities::ILocatable {
 	Placeable(core::PlaceableId id, core::ItemId type,
 		  world::MapPosition position);
 
+	/**
+	 * @brief Devuelve el identificador único de la instancia colocable.
+	 *
+	 * @return Id de la instancia.
+	 */
 	[[nodiscard]] core::PlaceableId get_id() const noexcept;
 
+	/**
+	 * @brief Devuelve el identificador de tipo del objeto.
+	 *
+	 * @return Id del tipo de ítem asociado.
+	 */
 	[[nodiscard]] core::ItemId get_type() const noexcept;
 
+	/**
+	 * @brief Devuelve la posición actual del objeto en el mundo.
+	 *
+	 * @return Copia de la posición almacenada.
+	 */
 	[[nodiscard]] world::MapPosition get_position() const noexcept override;
 
+	/**
+	 * @brief Actualiza la posición del objeto en el mundo.
+	 *
+	 * @param position Nueva posición a asignar.
+	 */
 	void set_position(world::MapPosition position) override;
 
 	Placeable(const Placeable &) = delete;

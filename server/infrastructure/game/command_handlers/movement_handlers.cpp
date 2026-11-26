@@ -12,23 +12,9 @@
 
 namespace infrastructure::game
 {
-core::Direction MovementHandlers::to_domain_direction(const Direction direction)
-{
-	switch (direction) {
-	case UP:
-		return core::Direction::North;
-	case DOWN:
-		return core::Direction::South;
-	case LEFT:
-		return core::Direction::West;
-	case RIGHT:
-		return core::Direction::East;
-	}
-	return core::Direction::South;
-}
-
-void MovementHandlers::handle_start_movement(application::player::PlayerManager &players,
-			   const application::ClientRequest &request)
+void MovementHandlers::handle_start_movement(
+	application::player::PlayerManager &players,
+	const application::ClientRequest &request)
 {
 	const Protocol::Client::Message::Move *move =
 		dynamic_cast<const Protocol::Client::Message::Move *>(
@@ -39,16 +25,17 @@ void MovementHandlers::handle_start_movement(application::player::PlayerManager 
 
 	application::command::StartMovementCommand command(
 		players, request.player_id,
-		to_domain_direction(move->get_direction()));
+		core::DirectionUtils::to_domain_direction(
+			move->get_direction()));
 	command.execute();
 }
 
-void MovementHandlers::handle_stop_movement(application::player::PlayerManager &players,
-			  const application::ClientRequest &request)
+void MovementHandlers::handle_stop_movement(
+	application::player::PlayerManager &players,
+	const application::ClientRequest &request)
 {
 	if (dynamic_cast<const Protocol::Client::Message::StopMove *>(
-		    request.msg.get()) == nullptr)
-	{
+		    request.msg.get()) == nullptr) {
 		return;
 	}
 

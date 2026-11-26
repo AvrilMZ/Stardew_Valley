@@ -12,6 +12,11 @@ bool PlayersState::has_local() const
 	return players.find(local_id) != players.end();
 }
 
+bool PlayersState::is_local(uint16_t id) const
+{
+	return has_local() && id == local_id;
+}
+
 const Customization::Character *PlayersState::get_character(uint16_t id) const
 {
 	auto it = characters.find(id);
@@ -45,7 +50,8 @@ const Customization::Character *PlayersState::get_local_character() const
 	return get_character(local_id);
 }
 
-void PlayersState::update(uint16_t id, int x, int y, Direction dir, bool moving)
+void PlayersState::update(uint16_t id, int x, int y, common::Direction dir,
+			  bool moving)
 {
 	auto it = players.try_emplace(id, x, y).first;
 	it->second.update(x, y, dir, moving);

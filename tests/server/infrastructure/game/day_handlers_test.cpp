@@ -12,21 +12,24 @@
 #include "server/domain/decoration/bed.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "server/infrastructure/game/command_handler.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::day::DayService;
 using application::time::TimeEvents;
 using application::time::TimeService;
+using domain::config::GameConfig;
 using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::Map;
 using domain::world::MapPosition;
+using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
 using Protocol::Client::Message::DayOK;
@@ -44,15 +47,7 @@ double rate_for_day(const double real_minutes)
 
 std::unique_ptr<Map> make_farm()
 {
-	auto map = std::make_unique<Map>(FARM, "Farm", 8, 8);
-	for (int y = 0; y < 8; ++y) {
-		for (int x = 0; x < 8; ++x) {
-			Tile tile{};
-			tile.properties.walkable = true;
-			map->set_tile(math::Coordinate{ x, y }, tile);
-		}
-	}
-	return map;
+	return tests::walkable_map(FARM, "Farm", 8, 8, MapType::Farm);
 }
 
 void add_bed(Map &map, const core::PlayerId owner)
@@ -68,10 +63,15 @@ MapPosition bed_tile()
 {
 	return MapPosition{ FARM, math::Coordinate{ 1, 1 } };
 }
+
+MapPosition far_tile()
+{
+	return MapPosition{ FARM, math::Coordinate{ 5, 5 } };
+}
 } // namespace
 
-// Comprueba que el mensaje de confirmación de día despierte/registre a quien ya estaba durmiendo.
-TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
+// Comprueba que el mensaje de confirmación de día acueste al jugador y cierre el día.
+TEST(DayHandlersTest, DayOkMessagePutsTheConfirmingPlayerToSleep)
 {
 	World world;
 	auto map = make_farm();
@@ -80,26 +80,22 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &first = players.add(core::PlayerId{ 1 },
-				  tests::make_character("First"));
-	auto &second = players.add(core::PlayerId{ 2 },
-				   tests::make_character("Second"));
+	auto &first = players.add(core::PlayerId{ 1 }, "First");
+	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(bed_tile());
 	second.set_position(bed_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::DayHandlers::register_handlers(handler, day);
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
 
-	// El segundo jugador ya está durmiendo, pero todavía no confirmó.
-	auto *second_bed = world.find_bed(core::PlayerId{ 2 });
-	ASSERT_NE(second_bed, nullptr);
-	second_bed->sleep(second);
+	// El segundo jugador todavía no se acostó: su confirmación lo acuesta.
 	EXPECT_TRUE(day.is_waiting_for_day());
 
 	handler.handle(application::ClientRequest{
@@ -116,8 +112,8 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	EXPECT_EQ(second.get_energy(), 100);
 }
 
-// Comprueba que confirmar el cierre del día antes de dormir no cambie el estado del jugador.
-TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
+// Comprueba que confirmar el cierre del día lejos de la cama no acueste al jugador.
+TEST(DayHandlersTest, DayOkAwayFromBedIsIgnored)
 {
 	World world;
 	auto map = make_farm();
@@ -125,13 +121,13 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 	world.add_map(std::move(map));
 
 	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 },
-				   tests::make_character("Player"));
-	player.set_position(bed_tile());
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	DayService day{ time, events, players, world };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
 	infrastructure::game::CommandHandler handler;
 	infrastructure::game::DayHandlers::register_handlers(handler, day);
 

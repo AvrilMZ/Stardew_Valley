@@ -9,7 +9,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "client/src/model/world_state.h"
 #include "client/src/model/chat_state.h"
+#include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "text_label.h"
 
@@ -17,37 +19,43 @@
 // written. Anchored to the bottom-left corner of the screen.
 class ChatView {
     private:
-	SDL2pp::Renderer &renderer;
+	Canvas &canvas;
 	const HudCatalog &hud;
 	int screen_height;
 
-	SDL2pp::Font font;
+	SDL2pp::Font &font;
 	std::vector<std::unique_ptr<TextLabel> > lines;
 	TextLabel input_label;
+	std::size_t shown_rows = 0;
+	bool open = false;
 
 	SDL2pp::Rect input_rect() const;
 	SDL2pp::Rect history_rect(std::size_t count) const;
-	void draw_history(const std::deque<ChatMessage> &messages);
-	void draw_input(const std::string &text);
+
 	std::string format(const ChatMessage &message) const;
-	std::vector<std::string> split_message(const std::string &text) const;
-
-	/**
-	 * @brief Parses a row of a message considering the width of the chat.
-	 */
-	std::vector<std::string> split_by_width(const std::string &row) const;
-
 	bool fits(const std::string &text) const;
+
+	std::vector<std::string> split_by_width(const std::string &row) const;
+	std::vector<std::string> split_message(const std::string &text) const;
+	std::vector<std::string>
+	last_rows(const std::deque<ChatMessage> &messages) const;
+	int row_y(const SDL2pp::Rect &box, std::size_t index) const;
+
+	void update_rows(const std::deque<ChatMessage> &messages);
+	void update_input(const std::string &text);
+
+	void draw_rows(const SDL2pp::Rect &box);
+	void draw_history();
+	void draw_input();
 
 	ChatView(const ChatView &) = delete;
 	ChatView &operator=(const ChatView &) = delete;
 
     public:
-	ChatView(SDL2pp::Renderer &renderer, const HudCatalog &hud,
-		 int screen_h);
+	ChatView(Canvas &canvas, SDL2pp::Font &font, const HudCatalog &hud);
 
-	void set_screen_size(int screen_w, int screen_h);
-	void draw(const ChatState &chat);
+	void update(const WorldState &state, const SDL2pp::Point &screen);
+	void draw();
 
 	~ChatView() = default;
 };

@@ -2,6 +2,7 @@
 #define MAP_TILE_DTO_H
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "common/socket.h"
@@ -18,6 +19,7 @@ struct MapTile {
 	uint32_t sprite_y;
 	uint32_t sprite_width;
 	uint32_t sprite_height;
+	std::string item_id;
 
 	void serialize(std::vector<uint8_t> &buffer) const
 	{
@@ -30,6 +32,8 @@ struct MapTile {
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_y);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_width);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, sprite_height);
+		Protocol::Helpers::add_string_with_sz_to_buffer(buffer,
+								item_id);
 	}
 
 	static MapTile deserialize(Socket &skt)
@@ -42,8 +46,14 @@ struct MapTile {
 		uint32_t sprite_y = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_width = Protocol::Helpers::recv_uint32(skt);
 		uint32_t sprite_height = Protocol::Helpers::recv_uint32(skt);
-		return MapTile{ coordinate, asset_id,	   sprite_x,
-				sprite_y,   sprite_width, sprite_height };
+		std::string item_id = Protocol::Helpers::recv_str_with_len(skt);
+		return MapTile{ .coordinate = coordinate,
+				.asset_id = asset_id,
+				.sprite_x = sprite_x,
+				.sprite_y = sprite_y,
+				.sprite_width = sprite_width,
+				.sprite_height = sprite_height,
+				.item_id = item_id };
 	}
 
 	bool operator==(const MapTile &) const = default;

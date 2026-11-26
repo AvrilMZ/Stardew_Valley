@@ -8,7 +8,9 @@
 #include "client/src/model/map_state.h"
 #include "client/src/view/render/camera.h"
 #include "client/src/view/render/drawable.h"
-#include "client/src/view/SDL/sprite_factory.h"
+#include "client/src/view/SDL/canvas.h"
+#include "client/src/view/catalogs/decoration_catalog.h"
+#include "client/src/view/catalogs/map_catalog.h"
 #include "common/map_sheet.h"
 
 // Draws the world map.
@@ -17,23 +19,34 @@
 class MapView {
     private:
 	using MapTile = Protocol::Server::Message::DTO::MapTile;
+	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 
-	SDL2pp::Renderer &renderer;
-	SpriteFactory &factory;
+	Canvas &canvas;
+	const MapCatalog &catalog;
+	const DecorationCatalog &decorations;
 	std::vector<Drawable> ground;
 	std::vector<Drawable> elements;
+	// Furniture placed by the players, apart from the elements because its
+	// tile is the bottom of the sprite and not the top.
+	std::vector<Drawable> placed;
 	int width_tiles;
 	int height_tiles;
 
 	void add_layer(const MapState &map, const std::vector<MapTile> &layer,
-		       std::vector<Drawable> &out);
-	Drawable to_drawable(MapSheet sheet, const MapTile &tile);
+		       std::vector<Drawable> &out, bool single_tile);
+	Drawable to_drawable(MapSheet sheet, const MapTile &tile,
+			     bool single_tile) const;
+	Drawable to_drawable(MapSheet sheet,
+			     const MapElementTile &element) const;
+	// Furniture placed by the players: the server only sends its item.
+	void add_decoration(const MapElementTile &element);
 
 	MapView(const MapView &) = delete;
 	MapView &operator=(const MapView &) = delete;
 
     public:
-	MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites);
+	MapView(Canvas &canvas, const MapCatalog &catalog,
+		const DecorationCatalog &decorations);
 
 	void set_map(const MapState &map);
 
@@ -41,6 +54,7 @@ class MapView {
 	int height_px() const;
 
 	const std::vector<Drawable> &get_elements() const;
+	const std::vector<Drawable> &get_decorations() const;
 
 	void draw_ground(const Camera &camera);
 };

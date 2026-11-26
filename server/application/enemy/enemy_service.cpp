@@ -5,6 +5,7 @@
 #include "enemy_service.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <string_view>
@@ -17,75 +18,79 @@
 #include "behaviors/vampire_behavior.h"
 #include "common/config.h"
 
-namespace application::enemy
-{
 namespace
+{
+constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
+	core::Direction::North, core::Direction::South, core::Direction::East,
+	core::Direction::West
+};
+
+} // namespace
+
+namespace application::enemy
 {
 constexpr std::size_t MAX_STEPS_PER_UPDATE = 256;
 
-[[nodiscard]] domain::config::GameConfig::EnemyStats
-stats_or(const domain::config::GameConfig &config, const std::string_view &kind)
-{
-	const auto found = config.enemies.find(std::string{ kind });
-	if (found == config.enemies.end()) {
-		return domain::config::GameConfig::EnemyStats{};
-	}
-	return found->second;
-}
-} // namespace
+constexpr std::string_view SKELETON_ID = "skeleton";
+constexpr std::string_view ORC_ID = "orc";
+constexpr std::string_view VAMPIRE_FEMALE_ID = "vampire_female";
+constexpr std::string_view VAMPIRE_MALE_ID = "vampire_male";
+constexpr std::string_view SKULL_ID = "skull";
 
 EnemyService::EnemyService(player::PlayerManager &players,
 			   domain::world::World &world,
-			   const domain::config::GameConfig *config)
+			   const domain::config::GameConfig &config)
 	: players_(players)
+	, nearest_player_service_(players_)
 	, world_(world)
-	, ai_(config != nullptr ? config->enemy_ai :
-				  domain::config::GameConfig::EnemyAI{})
+	, ai_(config.enemy_ai)
 	, rng_(std::random_device{}())
+	, spawner_(players_, world_, ai_, behaviors_, behavior_by_kind_,
+		   enemies_, rng_, next_id_, next_group_id_)
 {
-	domain::config::GameConfig defaults;
-	const domain::config::GameConfig &values = config != nullptr ? *config :
-								       defaults;
-
-	auto add_behavior = [this](std::unique_ptr<IEnemyBehavior> behavior) {
-		const IEnemyBehavior *raw = behavior.get();
-		behavior_by_kind_[raw->kind()] = raw;
-		behaviors_.push_back(std::move(behavior));
-	};
+	const auto &skeleton = config.enemies.at(std::string{ SKELETON_ID });
+	const auto &orc = config.enemies.at(std::string{ ORC_ID });
+	const auto &female =
+		config.enemies.at(std::string{ VAMPIRE_FEMALE_ID });
+	const auto &male = config.enemies.at(std::string{ VAMPIRE_MALE_ID });
 
 	add_behavior(std::make_unique<SkeletonBehavior>(
-		stats_or(values, "skeleton")));
-	add_behavior(std::make_unique<OrcBehavior>(stats_or(values, "orc")));
+		skeleton, std::string{ SKELETON_ID }));
+	add_behavior(std::make_unique<OrcBehavior>(orc, std::string{ ORC_ID }));
 
-	// La pareja de vampiros necesita ambas configuraciones para aparecer.
-	const auto female = values.enemies.find("vampire_female");
-	const auto male = values.enemies.find("vampire_male");
-	const bool vampires_configured = female != values.enemies.end() &&
-					 male != values.enemies.end();
-	const bool vampires_enabled = vampires_configured &&
-				      std::max(female->second.spawn_weight,
-					       male->second.spawn_weight) > 0;
+	const bool vampires_enabled =
+		std::max(female.spawn_weight, male.spawn_weight) > 0;
 	const std::int32_t vampire_level =
-		vampires_configured ? std::max(female->second.min_cavern_level,
-					       male->second.min_cavern_level) :
-				      0;
-	const std::int32_t female_weight =
-		vampires_configured ? female->second.spawn_weight : 0;
+		std::max(female.min_cavern_level, male.min_cavern_level);
 
 	add_behavior(std::make_unique<VampireBehavior>(
-		EnemyKind::VampireFemale, stats_or(values, "vampire_female"),
-		EnemyKind::VampireMale, values.frenzy, true,
+		EnemyKind::VampireFemale, female, EnemyKind::VampireMale,
+		config.frenzy, true,
 		VampireSpawnConfig{
 			.spawnable = vampires_enabled,
-			.spawn_weight = female_weight,
+			.spawn_weight = female.spawn_weight,
 			.min_cavern_level = vampire_level,
-		}));
+		},
+		std::string{ VAMPIRE_FEMALE_ID }));
 	add_behavior(std::make_unique<VampireBehavior>(
-		EnemyKind::VampireMale, stats_or(values, "vampire_male"),
-		EnemyKind::VampireFemale, values.frenzy, false,
-		VampireSpawnConfig{}));
+		EnemyKind::VampireMale, male, EnemyKind::VampireFemale,
+		config.frenzy, false, VampireSpawnConfig{},
+		std::string{ VAMPIRE_MALE_ID }));
 
-	add_behavior(std::make_unique<SkullBehavior>(values.skull));
+	add_behavior(std::make_unique<SkullBehavior>(config.skull,
+						     std::string{ SKULL_ID }));
+}
+
+std::string_view EnemyService::enemy_type(const EnemyKind kind) const noexcept
+{
+	return behavior_for(kind).config_id();
+}
+
+void EnemyService::add_behavior(std::unique_ptr<IEnemyBehavior> behavior)
+{
+	const IEnemyBehavior *raw = behavior.get();
+	behavior_by_kind_[raw->kind()] = raw;
+	behaviors_.push_back(std::move(behavior));
 }
 
 void EnemyService::advance_day()
@@ -98,10 +103,7 @@ void EnemyService::spawn_enemies()
 	enemies_.clear();
 	move_accumulators_.clear();
 	wounded_players_.clear();
-
-	for (domain::world::Map *map : world_.all_maps()) {
-		spawn_in_map(*map);
-	}
+	spawner_.spawn_enemies();
 }
 
 void EnemyService::update(const std::chrono::duration<double> dt)
@@ -113,26 +115,20 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 	update_wounded_players();
 
-	// cppcheck-suppress unassignedVariable
 	for (auto &[id, enemy] : enemies_) {
-		enemy.set_hurt_remaining(
-			std::max(0.0, enemy.get_hurt_remaining() - seconds));
-		if (!enemy.is_alive()) {
-			if (enemy.get_revive_remaining() <= 0.0) {
-				continue;
-			}
-
-			enemy.set_revive_remaining(
-				enemy.get_revive_remaining() - seconds);
-			if (enemy.get_revive_remaining() <= 0.0) {
-				enemy.revive();
-			}
+		const domain::enemy::Enemy::TickResult tick =
+			enemy.tick(seconds);
+		if (tick == domain::enemy::Enemy::TickResult::Revived) {
+			// Descarto el avance pendiente para que no se mueva de
+			// golpe al revivir.
+			move_accumulators_[id] = 0.0;
+		}
+		if (tick != domain::enemy::Enemy::TickResult::Active) {
 			continue;
 		}
 
-		domain::world::Map *map =
-			world_.find_map(enemy.get_position().map_id);
-		if (map == nullptr || enemy.get_speed_multiplier() <= 0.0) {
+		if (world_.find_map(enemy.get_position().map_id) == nullptr ||
+		    enemy.get_speed_multiplier() <= 0.0) {
 			enemy.set_moving(false);
 			continue;
 		}
@@ -147,7 +143,7 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 
 		std::size_t steps = 0;
 		while (accumulator >= 1.0 && steps < MAX_STEPS_PER_UPDATE) {
-			if (!move_enemy(enemy, *map)) {
+			if (!move_enemy(enemy)) {
 				accumulator = 0.0;
 				enemy.set_moving(false);
 				break;
@@ -167,71 +163,76 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 		return result;
 	}
 
-	Enemy &enemy = found->second;
-	const IEnemyBehavior *behavior = behavior_for(enemy.get_kind());
-	const bool killable = behavior != nullptr ? behavior->can_be_killed() :
-						    enemy.can_be_killed();
-	if (!killable) {
+	domain::enemy::Enemy &enemy = found->second;
+	const IEnemyBehavior &behavior = behavior_for(enemy.get_kind());
+	if (!behavior.can_be_killed()) {
 		// La calavera recibe el impacto, pero no puede ser derrotada.
 		result.hit = true;
 		return result;
 	}
 
-	const std::int32_t health_before = enemy.get_health();
-	if (!enemy.apply_damage(amount)) {
+	const std::int32_t applied = enemy.take_damage(amount);
+	if (applied == 0) {
 		return result;
 	}
 
 	result.hit = true;
-	result.damage_dealt =
-		std::max<std::int32_t>(0, health_before - enemy.get_health());
+	result.damage_dealt = applied;
 	if (enemy.is_alive()) {
 		return result;
 	}
 
 	result.target_died = true;
 
-	if (behavior == nullptr) {
-		enemy.die(0.0);
-		return result;
-	}
-
 	const domain::enemy::DeathResolution outcome =
-		behavior->death_effect(rng_);
+		behavior.death_effect(rng_);
 	result.gold_reward = outcome.gold_reward;
 	enemy.die(outcome.revive_seconds);
 
 	if (outcome.request_blood_effect) {
-		// Si ya hay un jugador gravemente herido cerca, la sangre cae
-		// en ese momento y el vampiro queda a la espera de revivir.
-		for (const domain::player::Player *player : players_.all()) {
-			if (player == nullptr ||
-			    player->get_position().map_id !=
-				    enemy.get_position().map_id ||
-			    !is_gravely_wounded(*player) ||
-			    enemy.get_position().coordinate.distance_to(
-				    player->get_position().coordinate) >
-				    ai_.blood_radius) {
-				continue;
-			}
-			trigger_blood(player->get_position());
-		}
+		apply_blood_effect(enemy);
 	}
-
 	if (outcome.frenzy_partner && enemy.get_partner_id().has_value()) {
-		const auto partner = enemies_.find(*enemy.get_partner_id());
-		if (partner != enemies_.end() && partner->second.is_alive() &&
-		    !partner->second.is_frenzied()) {
-			partner->second.set_frenzied(true);
-			if (const IEnemyBehavior *partner_behavior =
-				    behavior_for(partner->second.get_kind());
-			    partner_behavior != nullptr) {
-				partner_behavior->apply_frenzy(partner->second);
-			}
-		}
+		frenzy_partner(enemy);
 	}
 
 	return result;
+}
+
+void EnemyService::apply_blood_effect(const domain::enemy::Enemy &enemy)
+{
+	// Si ya hay un jugador gravemente herido cerca, la sangre cae en ese
+	// momento y el vampiro queda a la espera de revivir.
+	for (const domain::player::Player *player : players_.all()) {
+		if (player->get_position().map_id !=
+			    enemy.get_position().map_id ||
+		    !is_gravely_wounded(*player) ||
+		    enemy.get_position().coordinate.distance_to(
+			    player->get_position().coordinate) >
+			    ai_.blood_radius) {
+			continue;
+		}
+		trigger_blood(player->get_position());
+	}
+}
+
+void EnemyService::frenzy_partner(const domain::enemy::Enemy &enemy)
+{
+	const auto partner = enemies_.find(*enemy.get_partner_id());
+	if (partner != enemies_.end() && partner->second.is_alive() &&
+	    !partner->second.is_frenzied()) {
+		behavior_for(partner->second.get_kind())
+			.apply_frenzy(partner->second);
+	}
+}
+
+void EnemyService::start_attack(const core::EnemyId id)
+{
+	const auto found = enemies_.find(id);
+	if (found == enemies_.end()) {
+		return;
+	}
+	found->second.start_attack();
 }
 
 void EnemyService::notify_player_gravely_wounded(const core::PlayerId player_id)
@@ -254,7 +255,7 @@ EnemyService::find(const core::EnemyId id) const noexcept
 
 std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 {
-	std::vector<const Enemy *> result;
+	std::vector<const domain::enemy::Enemy *> result;
 	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		// cppcheck-suppress useStlAlgorithm
@@ -266,7 +267,7 @@ std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 std::vector<const domain::enemy::Enemy *>
 EnemyService::in_map(const core::MapId map_id) const
 {
-	std::vector<const Enemy *> result;
+	std::vector<const domain::enemy::Enemy *> result;
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map_id) {
 			result.push_back(&entry.second);
@@ -280,283 +281,158 @@ std::size_t EnemyService::count() const noexcept
 	return enemies_.size();
 }
 
-const IEnemyBehavior *
-EnemyService::behavior_for(const EnemyKind kind) const noexcept
+const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 {
-	const auto found = behavior_by_kind_.find(kind);
-	return found == behavior_by_kind_.end() ? nullptr : found->second;
+	return *behavior_by_kind_.at(kind);
 }
 
-bool EnemyService::has_enemy_kind(const domain::world::Map &map,
-				  const EnemyKind kind) const noexcept
-{
-	for (const auto &entry : enemies_) {
-		if (entry.second.get_position().map_id == map.get_id() &&
-		    // cppcheck-suppress useStlAlgorithm
-		    entry.second.get_kind() == kind) {
-			return true;
-		}
-	}
-	return false;
-}
-
-std::vector<const IEnemyBehavior *>
-EnemyService::group_options(const domain::world::Map &map) const
-{
-	std::vector<const IEnemyBehavior *> options;
-	const int level = map.get_cavern_level();
-
-	for (const auto &behavior : behaviors_) {
-		if (behavior == nullptr || !behavior->is_group_leader() ||
-		    behavior->spawn_weight() <= 0) {
-			continue;
-		}
-
-		if (!behavior->can_spawn(
-			    level, has_enemy_kind(map, behavior->kind()))) {
-			continue;
-		}
-
-		options.push_back(behavior.get());
-	}
-
-	return options;
-}
-
-domain::enemy::Enemy
-EnemyService::make_enemy(const EnemyKind kind,
-			 const domain::world::MapPosition position)
-{
-	Enemy enemy;
-	enemy.set_id(++next_id_);
-	enemy.set_kind(kind);
-	enemy.set_position(position);
-
-	const IEnemyBehavior *behavior = behavior_for(kind);
-	if (behavior == nullptr) {
-		enemy.set_max_health(1);
-		enemy.set_health(1);
-		enemy.set_damage(0);
-		return enemy;
-	}
-
-	behavior->configure(enemy, rng_);
-	return enemy;
-}
-
-const IEnemyBehavior *
-EnemyService::select_group(const std::vector<const IEnemyBehavior *> &options)
-{
-	std::vector<double> weights;
-	weights.reserve(options.size());
-	for (const IEnemyBehavior *behavior : options) {
-		// cppcheck-suppress useStlAlgorithm
-		weights.push_back(
-			behavior != nullptr ?
-				static_cast<double>(std::max<std::int32_t>(
-					0, behavior->spawn_weight())) :
-				0.0);
-	}
-
-	std::discrete_distribution<std::size_t> distribution(weights.begin(),
-							     weights.end());
-	return options[distribution(rng_)];
-}
-
-void EnemyService::sort_by_distance(std::vector<math::Coordinate> &candidates)
-{
-	const auto initial_position = candidates.front();
-	std::ranges::sort(candidates, [&initial_position](const auto &left,
-							  const auto &right) {
-		return left.distance_to(initial_position) <
-		       right.distance_to(initial_position);
-	});
-}
-
-void EnemyService::spawn_group(const domain::world::Map &map,
-			       const IEnemyBehavior &behavior,
-			       const std::vector<math::Coordinate> &candidates)
-{
-	const auto members = behavior.group_members(rng_);
-	if (members.empty() || candidates.empty()) {
-		return;
-	}
-
-	if (members.size() > candidates.size() &&
-	    behavior.requires_full_group()) {
-		// Algunos grupos, como la pareja de vampiros, no pueden
-		// aparecer incompletos.
-		return;
-	}
-
-	const std::size_t count = std::min(members.size(), candidates.size());
-	std::vector<Enemy> group;
-	group.reserve(count);
-	for (std::size_t i = 0; i < count; ++i) {
-		group.push_back(make_enemy(members[i],
-					   { map.get_id(), candidates[i] }));
-	}
-
-	// Todos los integrantes comparten un id de grupo
-	// Sirve para "matar 4 orcos del mismo grupo" del centro comunitario.
-	if (!group.empty()) {
-		for (Enemy &enemy : group) {
-			enemy.set_group_id(++next_group_id_);
-		}
-	}
-
-	behavior.link_group(group);
-	for (Enemy &enemy : group) {
-		enemies_.insert_or_assign(enemy.get_id(), std::move(enemy));
-	}
-}
-
-void EnemyService::spawn_in_map(const domain::world::Map &map)
-{
-	if (map.get_type() != domain::world::MapType::Cavern) {
-		return;
-	}
-
-	for (std::uint32_t group = 0; group < ai_.groups_per_zone; ++group) {
-		// Los grupos son validos en este contexto
-		const auto options = group_options(map);
-		if (options.empty()) {
-			return;
-		}
-
-		// Comportamiento que determina el tipo de enemigo
-		const IEnemyBehavior *behavior = select_group(options);
-		if (behavior == nullptr) {
-			continue;
-		}
-
-		// Posiciones donde pueden spawnear
-		auto candidates = available_tiles(map);
-		if (candidates.empty()) {
-			return;
-		}
-
-		sort_by_distance(candidates);
-		spawn_group(map, *behavior, candidates);
-	}
-}
-
-std::vector<math::Coordinate>
-EnemyService::available_tiles(const domain::world::Map &map) const
-{
-	std::vector<math::Coordinate> result;
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile != nullptr && tile->properties.spawn_zone &&
-			    map.is_walkable(coordinate) &&
-			    !is_occupied(coordinate, map)) {
-				result.push_back(coordinate);
-			}
-		}
-	}
-	return result;
-}
-
-bool EnemyService::is_occupied(const math::Coordinate &coordinate,
-			       const domain::world::Map &map) const
-{
-	for (const domain::player::Player *player : players_.all()) {
-		if (player != nullptr &&
-		    player->get_position().map_id == map.get_id() &&
-		    // cppcheck-suppress useStlAlgorithm
-		    player->get_position().coordinate == coordinate) {
-			return true;
-		}
-	}
-
-	for (const auto &entry : enemies_) {
-		if (entry.second.get_position().map_id == map.get_id() &&
-		    // cppcheck-suppress useStlAlgorithm
-		    entry.second.get_position().coordinate == coordinate) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
-bool EnemyService::move_enemy(Enemy &enemy, const domain::world::Map &map) const
+bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 {
 	const math::Coordinate units = enemy.get_units();
-	const bool at_tile_start = units.x % UNITS_PER_TILE == 0 &&
-				   units.y % UNITS_PER_TILE == 0;
+	const bool at_tile_start = is_at_tile_start(units);
+	const math::Coordinate current = enemy.get_position().coordinate;
+	const auto *target = nearest_player_service_.find_nearest(
+		enemy.get_position(), units, ai_.aggro_radius);
 
-	if (at_tile_start) {
-		const auto current = enemy.get_position().coordinate;
-		if (const auto *target = nearest_player(enemy)) {
-			const auto &player = target->get_position().coordinate;
-			const int dx = player.x - current.x;
-			const int dy = player.y - current.y;
-
-			if (dx == 0 && dy == 0) {
-				return false;
-			}
-
-			// Recorta primero el eje cartesiano más lejano al jugador.
-			if (std::abs(dx) >= std::abs(dy)) {
-				enemy.set_direction(
-					dx > 0 ? core::Direction::East :
-						 core::Direction::West);
-			} else {
-				enemy.set_direction(
-					dy > 0 ? core::Direction::South :
-						 core::Direction::North);
-			}
-		} else {
-			// Avanzo en cualquiera de las 4 posiciones.
-			enemy.set_direction(
-				static_cast<core::Direction>(rng_() % 4));
-		}
+	// Si ya tiene alcance, deja de avanzar para atacar.
+	if (is_in_attack_range(enemy, target)) {
+		return false;
 	}
 
-	const auto offset = core::DirectionUtils::offset(enemy.get_direction());
+	if (at_tile_start &&
+	    !pick_direction_at_tile_start(enemy, units, current, target)) {
+		// Ninguna dirección transitable
+		return false;
+	}
+
+	// Avance de un paso en la dirección actual.
+	if (try_step(enemy, units, enemy.get_direction())) {
+		return true;
+	}
+
+	// Un obstáculo dinámico puede bloquear a mitad de tile: se retrocede
+	// al inicio del tile para reelegir dirección en el próximo tick.
+	if (!at_tile_start && try_reverse_to_tile_start(enemy, units)) {
+		return true;
+	}
+
+	return false;
+}
+
+bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
+{
+	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
+}
+
+bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
+			    const math::Coordinate &units,
+			    const core::Direction direction) const
+{
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
 	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
-	if (next.x < 0 || next.y < 0) {
+	return world_.can_occupy(enemy, next);
+}
+
+bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
+				      const domain::player::Player *target) const
+{
+	// Sin objetivo, o sin daño, el enemigo no tiene motivo para detenerse.
+	if (target == nullptr || enemy.get_damage() <= 0) {
 		return false;
 	}
 
-	const math::Coordinate next_tile{ next.x / UNITS_PER_TILE,
-					  next.y / UNITS_PER_TILE };
+	const double distance_tiles =
+		enemy.get_units().distance_to(target->get_units()) /
+		static_cast<double>(UNITS_PER_TILE);
+	return distance_tiles <= ai_.attack_radius;
+}
 
-	if (!map.in_bounds(next_tile)) {
-		return false;
+bool EnemyService::pick_direction_at_tile_start(
+	domain::enemy::Enemy &enemy, const math::Coordinate &units,
+	const math::Coordinate &current,
+	const domain::player::Player *target) const
+{
+	std::array<core::Direction, 4> candidates{};
+	std::size_t candidate_count = 0;
+
+	if (target != nullptr) {
+		candidates = build_chase_candidates(
+			current, target->get_position().coordinate);
+		candidate_count = candidates.size();
+	} else {
+		// Sin jugador cerca avanzo una posicion aleatoria
+		candidates[candidate_count++] =
+			ALL_DIRECTIONS[rng_() % ALL_DIRECTIONS.size()];
 	}
 
-	enemy.set_units(next);
+	// Primera candidata transitable gana.
+	for (std::size_t i = 0; i < candidate_count; ++i) {
+		if (!can_step(enemy, units, candidates[i])) {
+			continue;
+		}
+		enemy.set_direction(candidates[i]);
+		return true;
+	}
+	return false;
+}
+
+std::array<core::Direction, 4>
+EnemyService::build_chase_candidates(const math::Coordinate &current,
+				     const math::Coordinate &player) const
+{
+	const int dx = player.x - current.x;
+	const int dy = player.y - current.y;
+
+	// Direcciones "hacia" y "lejos" del jugador en cada eje.
+	const core::Direction towards_x = dx > 0 ? core::Direction::East :
+						   core::Direction::West;
+	const core::Direction towards_y = dy > 0 ? core::Direction::South :
+						   core::Direction::North;
+	const core::Direction away_x = dx > 0 ? core::Direction::West :
+						core::Direction::East;
+	const core::Direction away_y = dy > 0 ? core::Direction::North :
+						core::Direction::South;
+
+	// Avanzo el eje más lejano al jugador.
+	// Si el camino está bloqueado, las direcciones 'away_' permiten rodear.
+	if (std::abs(dx) >= std::abs(dy)) {
+		return { towards_x, towards_y, away_x, away_y };
+	}
+	return { towards_y, towards_x, away_y, away_x };
+}
+
+bool EnemyService::try_step(domain::enemy::Enemy &enemy,
+			    const math::Coordinate &units,
+			    const core::Direction direction) const
+{
+	if (!can_step(enemy, units, direction)) {
+		return false;
+	}
+	const math::Coordinate offset = core::DirectionUtils::offset(direction);
+	enemy.set_units(
+		math::Coordinate{ units.x + offset.x, units.y + offset.y });
 	return true;
 }
 
-const domain::player::Player *
-EnemyService::nearest_player(const Enemy &enemy) const
+bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
+					     const math::Coordinate &units) const
 {
-	const domain::player::Player *nearest = nullptr;
-	double best_distance = ai_.aggro_radius;
+	const core::Direction reverse =
+		core::DirectionUtils::opposite(enemy.get_direction());
+	const math::Coordinate offset = core::DirectionUtils::offset(reverse);
+	const math::Coordinate next{ units.x + offset.x, units.y + offset.y };
 
-	for (const domain::player::Player *player : players_.all()) {
-		if (player == nullptr || !player->can_act() ||
-		    player->get_position().map_id !=
-			    enemy.get_position().map_id) {
-			continue;
-		}
-
-		const double distance =
-			enemy.get_position().coordinate.distance_to(
-				player->get_position().coordinate);
-		if (distance <= best_distance) {
-			best_distance = distance;
-			nearest = player;
-		}
+	// El retroceso debe caer en una coordenada no negativa y transitable.
+	if (next.x < 0 || next.y < 0) {
+		return false;
+	}
+	if (!world_.can_occupy(enemy, next)) {
+		return false;
 	}
 
-	return nearest;
+	enemy.set_direction(reverse);
+	enemy.set_units(next);
+	return true;
 }
 
 void EnemyService::update_wounded_players()
@@ -590,10 +466,11 @@ bool EnemyService::is_gravely_wounded(
 void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 {
 	for (auto &entry : enemies_) {
-		Enemy &enemy = entry.second;
-		if (enemy.is_alive() || !enemy.is_vampire() ||
+		domain::enemy::Enemy &enemy = entry.second;
+		if (enemy.is_alive() ||
+		    !behavior_for(enemy.get_kind()).revived_by_blood() ||
 		    enemy.get_position().map_id != position.map_id ||
-		    enemy.get_revive_remaining() > 0.0) {
+		    enemy.is_revive_pending()) {
 			continue;
 		}
 
@@ -602,11 +479,7 @@ void EnemyService::trigger_blood(const domain::world::MapPosition &position)
 			continue;
 		}
 
-		if (ai_.blood_revive_seconds <= 0.0) {
-			enemy.revive();
-		} else {
-			enemy.set_revive_remaining(ai_.blood_revive_seconds);
-		}
+		enemy.revive_after(ai_.blood_revive_seconds);
 	}
 }
 } // namespace application::enemy

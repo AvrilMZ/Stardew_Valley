@@ -8,8 +8,8 @@ version = 1
 
 
 starting_items = ["pickaxe", "watering_can", "shovel", "sword",
-                  "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed",
-                  "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed", "strawberry_seed"]
+                  "potato_seed", "potato_seed", "potato_seed", "potato_seed", "potato_seed",
+                  "potato_seed", "potato_seed", "potato_seed", "potato_seed", "potato_seed"]
 
 
 # ─── Items ──────────────────────────────────────────────────
@@ -150,6 +150,18 @@ name = "Chest"
 category = "decoration"
 
 [[items]]
+id = "chair"
+name = "Chair"
+category = "decoration"
+maxStack = 1
+
+[[items]]
+id = "lamp"
+name = "Lamp"
+category = "decoration"
+maxStack = 1
+
+[[items]]
 id = "bed"
 name = "Bed"
 category = "decoration"
@@ -197,7 +209,6 @@ growthDays = 4
 wateringsPerDay = 2
 regrowDays = 2
 regrowYield = 1
-notes = "Yields an extra harvest every 2 days without replanting."
 
 [[crops]]
 id = "green_onion"
@@ -205,7 +216,6 @@ seedId = "green_onion_seed"
 productId = "green_onion"
 growthDays = 2
 wateringsPerDay = 3
-notes = "Must be replanted after harvest."
 
 [[crops]]
 id = "potato"
@@ -224,22 +234,23 @@ wateringsPerDay = 1
 
 
 # ─── Animals ───────────────────────────────────────────────
-# max_per_farm y production_days viven en config/game.toml.
+# Los parámetros de divague se tunean en config/game.toml.
 
 [[animals]]
 id = "cow"
 name = "Cow"
 productId = "milk"
-requiresInteraction = true
-interactionName = "Milk"
-notes = "Notify the player when ready to be milked."
+accumulatesProducts = false
+maxPerFarm = 5
+productionDays = 2
 
 [[animals]]
 id = "chicken"
 name = "Chicken"
 productId = "egg"
-requiresInteraction = false
-notes = "Produces eggs automatically every day."
+accumulatesProducts = true
+maxPerFarm = 10
+productionDays = 1
 
 
 # ─── Enemies ───────────────────────────────────────────────
@@ -287,7 +298,6 @@ name = "Skull"
 combatType = "ranged"
 difficulty = "invincible"
 spawnPattern = "single_per_room"
-notes = "Cannot be killed; the player must flee."
 projectiles = [
     { id = "flame_blue", name = "Blue Flame", damageKind = "basic" },
     { id = "flame_green", name = "Green Flame", damageKind = "double_damage_half_speed" },
@@ -316,7 +326,7 @@ location = "wall"
 id = "marnie"
 name = "Marnie"
 role = "rancher"
-buys = []
+buys = ["cow", "chicken"]
 sells = ["cow", "chicken"]
 
 [[vendors]]
@@ -338,7 +348,7 @@ id = "robin"
 name = "Robin"
 role = "carpenter"
 buys = []
-sells = ["chest"]
+sells = ["chest", "chair", "lamp"]
 catalogRotation = "daily"
 
 
@@ -354,25 +364,25 @@ name = "Crops Set"
 kind = "item"
 itemId = "strawberry"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "green_onion"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "potato"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [[community_sets.requirements]]
 kind = "item"
 itemId = "pumpkin"
 quantity = 3
-minQuality = "excellent"
+minQuality = "amazing"
 
 [community_sets.reward]
 kind = "seeds"

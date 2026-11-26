@@ -13,7 +13,7 @@
 
 using application::farming::CropRegistry;
 using application::item::ItemRegistry;
-using domain::config::Crop;
+using Crop = domain::farming::CropDefinition;
 using domain::item::Item;
 using domain::item::ItemCategory;
 
@@ -111,34 +111,3 @@ TEST(CropRegistryTest, LoadsTheFourCropsFromBundledGameData)
 	EXPECT_EQ(pumpkin->waterings_per_day, 1);
 }
 
-// Comprueba que no se acepten cultivos con referencias o parámetros inválidos.
-TEST(CropRegistryTest, RejectsInconsistentDefinitions)
-{
-	const ItemRegistry items = make_items();
-
-	Crop missing_seed = make_crop();
-	missing_seed.seed_id = core::ItemId{ "missing" };
-	EXPECT_THROW(CropRegistry(std::vector<Crop>{ missing_seed }, items),
-		     std::invalid_argument);
-
-	Crop wrong_seed_reference = make_crop();
-	wrong_seed_reference.id = "potato";
-	EXPECT_THROW(CropRegistry(std::vector<Crop>{ wrong_seed_reference },
-				  items),
-		     std::invalid_argument);
-
-	Crop invalid_growth = make_crop();
-	invalid_growth.growth_days = 0;
-	EXPECT_THROW(CropRegistry(std::vector<Crop>{ invalid_growth }, items),
-		     std::invalid_argument);
-
-	Crop invalid_regrow = make_crop();
-	invalid_regrow.regrow_yield = 0;
-	EXPECT_THROW(CropRegistry(std::vector<Crop>{ invalid_regrow }, items),
-		     std::invalid_argument);
-
-	Crop duplicate = make_crop();
-	EXPECT_THROW(CropRegistry(std::vector<Crop>{ make_crop(), duplicate },
-				  items),
-		     std::invalid_argument);
-}

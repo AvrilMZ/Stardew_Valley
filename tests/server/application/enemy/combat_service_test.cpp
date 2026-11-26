@@ -19,8 +19,8 @@
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -54,7 +54,10 @@ constexpr int MAP_SIZE = 20;
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
 	config.skull.spawn_weight = 0;
 	config.enemy_ai.move_speed_tiles_per_second = 1.0;
 	config.enemy_ai.aggro_radius = 6.0;
@@ -157,12 +160,11 @@ class CombatFixture {
 		: config(std::move(config))
 		, world(4.0)
 		, items(make_items())
-		, enemies(players, world, &this->config)
-		, combat(players, items, world, enemies, &this->config)
+		, enemies(players, world, this->config)
+		, combat(players, items, world, enemies, this->config)
 	{
 		world.add_map(make_cavern());
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}
@@ -207,7 +209,7 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 {
 	GameConfig config = make_config();
 	config.player.weapon_damage = 7;
-	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -232,7 +234,7 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 TEST(CombatServiceTest, RequiresSelectedSwordToAttack)
 {
 	GameConfig config = make_config();
-	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -256,7 +258,7 @@ TEST(CombatServiceTest, PlayerAttackRespectsRadius)
 {
 	GameConfig config = make_config();
 	config.combat.player_attack_radius = 1.0;
-	config.enemies.emplace("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -282,7 +284,7 @@ TEST(CombatServiceTest, KillingEnemyAwardsGold)
 {
 	GameConfig config = make_config();
 	config.player.weapon_damage = 50;
-	config.enemies.emplace("orc",
+	config.enemies.insert_or_assign("orc",
 			       stats(10, 3, 100, 1, 1, 1, 0.0, 1.0, 25));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
@@ -314,7 +316,7 @@ TEST(CombatServiceTest, EnemyAttackUsesConfiguredDamageAndCooldown)
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
-	config.enemies.emplace("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -347,7 +349,7 @@ TEST(CombatServiceTest, EnemyAttackCanKillPlayer)
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
-	config.enemies.emplace("skeleton", stats(100, 10, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(100, 10, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -376,7 +378,7 @@ TEST(CombatServiceTest, EnemyAttackRespectsRadius)
 {
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
-	config.enemies.emplace("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -393,7 +395,7 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 {
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
-	config.enemies.emplace("skeleton", stats(10, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton", stats(10, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();

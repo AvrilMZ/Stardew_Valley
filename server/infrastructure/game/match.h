@@ -10,6 +10,8 @@
 #include "server/application/player/player_initializer.h"
 #include "server/application/player/player_manager.h"
 #include "server/infrastructure/game/game_loop.h"
+#include "server/infrastructure/config/world_entry.h"
+#include "server/application/animal/animal_registry.h"
 #include "server/infrastructure/game/match_info.h"
 #include "server/infrastructure/game/match_member.h"
 #include "server/infrastructure/network/clients_monitor.h"
@@ -25,30 +27,56 @@ class Match {
 	MatchInfo info;
 	std::unordered_map<std::string, MatchMember> members;
 	// todos los jugadores
-	infrastructure::net::ClientsMonitor clients_monitor;
+	net::ClientsMonitor clients_monitor;
 	// jugadores conectados
 	domain::world::World world;
 	application::player::PlayerInitializer initializer;
 	application::player::PlayerManager players;
-	infrastructure::game::GameLoop loop;
+	GameLoop loop;
 	bool started = false;
 
-	void setup_world(const domain::config::GameConfig &config);
+	/**
+	 * @brief Lee el TOML del mundo elegido y arma el mundo de la partida.
+	 *
+	 * @throws toml::parse_error si el archivo del mundo es inválido.
+	 */
+	void setup_world(const config::WorldEntry &world_entry);
+
+	/**
+	 * @brief Agrega un jugador restaurado desde persistencia al listado de miembros
+	 * y al gameloop.
+	 * 
+	 * Sólo se llama al restaurar una partida guardada, antes de aceptar conexiones,
+	 * por lo que no requiere mutex.
+	 */
+	void restore_player(const persistence::SavedPlayer &player);
 
     public:
-	Match(const MatchInfo &info, const domain::config::GameConfig &config,
+	Match(const MatchInfo &info, const config::WorldEntry &world_entry,
+	      std::uint32_t initial_day,
+	      const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items,
-	      const application::farming::CropRegistry &crops);
+	      const application::farming::CropRegistry &crops,
+	      const application::animal::AnimalRegistry &animals);
 	~Match();
 
 	void start();
 
 	const MatchInfo &get_info() const;
 
-	infrastructure::net::ClientsMonitor &get_clients_monitor();
+	net::ClientsMonitor &get_clients_monitor();
 
 	Queue<application::ClientRequest> &get_requests_queue();
+
+	/**
+	 * @brief Restaura una partida guardada: sus jugadores (miembros y
+	 * gameloop) y el estado del mundo.
+	 *
+	 * Sólo se llama al restaurar una partida guardada, antes de aceptar
+	 * conexiones, por lo que no requiere mutex.
+	 */
+	void restore(const persistence::SavedMatch &saved);
 
 	// Funciones llamadas sólo con mutex por el monitor de partidas
 	void set_multiplayer_mode();

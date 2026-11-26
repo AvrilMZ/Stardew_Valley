@@ -11,6 +11,7 @@
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/client/message/message.h"
 #include "common/protocol/server/message/dto/match_summary_dto.h"
+#include "common/protocol/server/message/dto/world_summary_dto.h"
 #include "server/infrastructure/game/match_handle.h"
 #include "server/infrastructure/game/matches_monitor.h"
 #include "server/infrastructure/lobby/users_monitor.h"
@@ -23,6 +24,7 @@ class LobbyHandler {
     private:
 	using MatchHandle = infrastructure::game::MatchHandle;
 	using MatchSummary = Protocol::Server::Message::DTO::MatchSummary;
+	using WorldSummary = Protocol::Server::Message::DTO::WorldSummary;
 	using ClientMsg = Protocol::Client::Message::MessageBase;
 	using Opcode = Protocol::Client::Message::Opcode;
 
@@ -37,7 +39,8 @@ class LobbyHandler {
 	MatchHandle handle_login(const ClientMsg &msg);
 	MatchHandle handle_create(const ClientMsg &msg);
 	MatchHandle handle_join(const ClientMsg &msg);
-	MatchHandle handle_list(const ClientMsg &msg);
+	MatchHandle handle_list_matches();
+	MatchHandle handle_list_worlds();
 	MatchHandle handle_resume(const ClientMsg &msg);
 
 	/**
@@ -52,14 +55,18 @@ class LobbyHandler {
 	void login(const std::string &username);
 
 	/**
-	 * @brief Crea una partida con el nombre recibido y une al cliente.
-	 * Pushea a la queue del cliente un mensaje JoinMatchResult indicando
-	 * la creación exitosa de la partida.
-	 *
+	 * @brief Crea una partida con el nombre y mundo recibidos y une al
+	 * cliente. Pushea a la queue del cliente un mensaje JoinMatchResult
+	 * indicando el resultado de la acción:
+	 * - JoinMatchStatus::OK si fue posible.
+	 * - JoinMatchStatus::WORLD_NOT_FOUND si el mundo no existe.
+	 * 
 	 * @return Devuelve los recursos necesarios para comunicarse con la
-     * partida creada.
+     * partida creada. Si la acción no pudo efectuarse, los recursos se
+	 * devuelven en nullptr.
 	 */
 	MatchHandle create(const std::string &match_name,
+			   const std::string &world_name,
 			   const Customization::Character &character);
 
 	/**
@@ -93,6 +100,15 @@ class LobbyHandler {
 	 * internamente el ID al elegir la partida y querer retomar.
 	 */
 	void list_matches();
+
+	/**
+	 * @brief Envía al cliente un mensaje ListWorlds con un resumen de
+	 * los mundos disponibles para elegir al crear una partida.
+	 * - Nombre del mundo
+	 * - Cantidad máxima de jugadores admitidos de acuerdo a la cantidad
+	 *   de cabañas disponibles en el mundo.
+	 */
+	void list_worlds();
 
 	/**
 	 * @brief  Une al cliente a la partida seleccionada para retomar.

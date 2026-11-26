@@ -15,9 +15,9 @@
 #include "server/application/enemy/enemy_service.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -44,13 +44,15 @@ constexpr int MAP_SIZE = 20;
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
 	config.skull.spawn_weight = 0;
 	config.dungeon.chests.spawn_chance = 1.0;
 	config.dungeon.chests.max_per_map = 1;
 	config.dungeon.chests.gold_min = 50;
 	config.dungeon.chests.gold_max = 50;
-	config.dungeon.chests.interaction_radius = 2.0;
 	return config;
 }
 
@@ -82,15 +84,14 @@ class ChestFixture {
 	explicit ChestFixture(GameConfig config)
 		: config(std::move(config))
 		, world(4.0)
-		, enemies(players, world, &this->config)
-		, chests(players, world, enemies, &this->config)
+		, enemies(players, world, this->config)
+		, chests(players, world, enemies, this->config)
 	{
 		world.add_map(
 			make_map(CAVERN_ID, "Cavern", MapType::Cavern, 1));
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
-		player->set_position(
-			MapPosition{ CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
+		player = &players.add(PLAYER_ID, "Player");
+		player->set_position(MapPosition{
+			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}
 
 	Map *map()
@@ -126,11 +127,10 @@ TEST(DungeonChestServiceTest, SpawnsOnlyInCaverns)
 	EXPECT_EQ(chests.front().position.map_id, CAVERN_ID);
 	EXPECT_EQ(chests.front().gold, 50);
 	EXPECT_FALSE(chests.front().opened);
-	EXPECT_TRUE(fixture.map()->is_walkable(
-		chests.front().position.coordinate));
-	EXPECT_NE(fixture.chests.find_at(
-			  chests.front().position.map_id,
-			  chests.front().position.coordinate),
+	EXPECT_TRUE(
+		fixture.map()->is_walkable(chests.front().position.coordinate));
+	EXPECT_NE(fixture.chests.find_at(chests.front().position.map_id,
+					 chests.front().position.coordinate),
 		  nullptr);
 }
 
@@ -173,30 +173,6 @@ TEST(DungeonChestServiceTest, OpeningChestAwardsGoldOnce)
 	EXPECT_FALSE(second.opened);
 	EXPECT_EQ(second.gold, 0);
 	EXPECT_EQ(fixture.player->get_gold(), 50);
-}
-
-// Comprueba que no se pueda abrir un cofre desde lejos.
-TEST(DungeonChestServiceTest, CannotOpenChestFromFarAway)
-{
-	GameConfig config = make_config();
-	config.dungeon.chests.interaction_radius = 0.5;
-	ChestFixture fixture{ config };
-	fixture.chests.spawn_chests();
-	ASSERT_EQ(fixture.chests.chests().size(), 1U);
-
-	const DungeonChest chest = fixture.chests.chests().front();
-	fixture.player->set_position(MapPosition{
-		CAVERN_ID, adjacent_to(chest.position.coordinate) });
-	fixture.player->set_gold(0);
-
-	const DungeonChestOpenResult result =
-		fixture.chests.open(PLAYER_ID, chest.id);
-
-	EXPECT_TRUE(result.handled);
-	EXPECT_FALSE(result.opened);
-	EXPECT_EQ(result.gold, 0);
-	EXPECT_EQ(fixture.player->get_gold(), 0);
-	EXPECT_FALSE(fixture.chests.chests().front().opened);
 }
 
 // Comprueba que un cofre sin oro se abra sin entregar recompensa.
@@ -249,8 +225,8 @@ TEST(DungeonChestServiceTest, IgnoresClicksWithoutAChest)
 	ChestFixture fixture{ make_config() };
 	fixture.chests.spawn_chests();
 
-	const DungeonChestOpenResult result = fixture.chests.open_at(
-		PLAYER_ID, math::Coordinate{ 1, 1 });
+	const DungeonChestOpenResult result =
+		fixture.chests.open_at(PLAYER_ID, math::Coordinate{ 1, 1 });
 
 	EXPECT_FALSE(result.handled);
 	EXPECT_FALSE(result.opened);

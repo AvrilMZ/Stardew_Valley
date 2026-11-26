@@ -10,9 +10,14 @@
 #include "net/client_receiver.h"
 #include "net/lobby_handler.h"
 #include "controller/handler/smessage_handler.h"
+#include "sound/sound_manager.h"
 
 #include "model/world_state.h"
+#include "view/SDL/game_window.h"
 #include "view/SDL/window_config.h"
+
+class WorldView;
+class GameController;
 
 class Client {
     private:
@@ -32,7 +37,13 @@ class Client {
 	LobbyHandler lobby_handler;
 	WindowConfig config;
 	WorldState world_state;
+	GameWindow window;
+	SoundManager sounds;
 	SmessageHandler smessage_handler;
+
+	void start_threads();
+	void update_state_from_server(WorldView &world_view);
+	void game_loop(WorldView &world_view, GameController &controller);
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;

@@ -26,6 +26,7 @@ class PlayersState {
 
 	void set_local(uint16_t id);
 	bool has_local() const;
+	bool is_local(uint16_t id) const;
 
 	/**
 	 * @brief Busca el personaje asociado al id del jugador.
@@ -42,7 +43,8 @@ class PlayersState {
 
 	const Customization::Character *get_local_character() const;
 
-	void update(uint16_t id, int x, int y, Direction dir, bool moving);
+	void update(uint16_t id, int x, int y, common::Direction dir,
+		    bool moving);
 	void remove_missing(const std::vector<uint16_t> &present);
 
 	void start_local_tool_use(ToolAction action);

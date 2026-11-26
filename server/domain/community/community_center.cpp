@@ -43,6 +43,29 @@ CommunityCenter::CommunityCenter(std::vector<CommunitySet> sets)
 	}
 }
 
+void CommunityCenter::restore(const std::string_view &set_id,
+			      const SetProgress &progress) noexcept
+{
+	std::optional<std::size_t> set_idx = index_of(set_id);
+	if (!set_idx.has_value()) {
+		return;
+	}
+	SetState &state = states_[set_idx.value()];
+	state.complete = progress.complete;
+	state.claimed = progress.claimed;
+
+	// Usamos el mismo contador para acceder a la lista de requisitos
+	// persistidos y de dominio.
+	const std::size_t count = std::min(progress.requirements.size(),
+					   state.requirements.size());
+	for (std::size_t i = 0; i < count; i++) {
+		state.requirements[i].current =
+			progress.requirements[i].current;
+		state.requirements[i].complete =
+			progress.requirements[i].complete;
+	}
+}
+
 const std::vector<CommunitySet> &CommunityCenter::sets() const noexcept
 {
 	return sets_;
@@ -165,7 +188,8 @@ void CommunityCenter::force_complete(const std::size_t set_index) noexcept
 		if (i >= sets_[set_index].requirements.size()) {
 			break;
 		}
-		state.requirements[i].current = sets_[set_index].requirements[i].target();
+		state.requirements[i].current =
+			sets_[set_index].requirements[i].target();
 		state.requirements[i].complete = true;
 	}
 	state.complete = true;

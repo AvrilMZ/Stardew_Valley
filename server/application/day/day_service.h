@@ -13,6 +13,7 @@
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
 #include "server/core/types.h"
+#include "server/domain/config/game_config.h"
 #include "server/domain/world/world.h"
 
 namespace application::day
@@ -23,9 +24,9 @@ namespace application::day
  * Hay tres formas de terminar el día:
  * - Al llegar a las 2:00 el final es forzado: el reloj no se pausa y los
  *   jugadores que no estén durmiendo se desmayan.
- * - Si un jugador se acuesta antes, comienza una espera de confirmaciones.
- *   El reloj sigue avanzando y el día termina cuando todos los jugadores
- *   conectados están durmiendo o confirmaron que están listos.
+ * - Cada jugador confirma desde su cama que quiere dormir; al hacerlo se
+ *   acuesta y queda listo. El reloj sigue avanzando y el día termina
+ *   cuando todos los jugadores conectados están durmiendo.
  * - Si todos los jugadores están durmiendo o inconscientes (por falta de
  *   energía o vida) antes de las 2:00, el día termina anticipadamente.
  *
@@ -37,7 +38,8 @@ class DayService {
 	using DayEndHandler = std::function<void()>;
 
 	DayService(time::TimeService &time, time::TimeEvents &events,
-		   player::PlayerManager &players, domain::world::World &world);
+		   player::PlayerManager &players, domain::world::World &world,
+		   const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Revisa si el día debe terminar por un fin forzado o porque
@@ -46,13 +48,12 @@ class DayService {
 	void update();
 
 	/**
-	 * @brief Registra la confirmación explícita de un jugador para
-	 * comenzar el día siguiente.
+	 * @brief Indica si el jugador puede dormir ahora: está consciente y
+	 * cerca de su propia cama.
 	 *
-	 * Acostarse ya deja al jugador listo; este método permite confirmar
-	 * explícitamente a un jugador que está durmiendo.
+	 * @return `true` si `sleep()` podría acostarlo.
 	 */
-	void request_day_ok(core::PlayerId id);
+	[[nodiscard]] bool can_sleep(core::PlayerId id) const;
 
 	/**
 	 * @brief Pone al jugador en su cama, lo marca como listo e inicia la
@@ -83,7 +84,7 @@ class DayService {
 	 * @brief Fuerza el cierre del día actual y avanza al siguiente.
 	 *
 	 * Pensado para cheats de servidor: procesa el fin de día sin desmayar a
-	 * los jugadores y avanza el reloj al comienzo del día siguiente.
+	 * los jugadores (vida y energia al maximo).
 	 */
 	void skip_to_next_day();
 
@@ -97,8 +98,11 @@ class DayService {
 	 * o no. Finalmente, reinicia el estado de espera.
 	 *
 	 * @param forced Indica si el cierre del día es forzado.
+	 * @param all_rested Indica si todos los jugadores deben despertar con
+	 * vida y energía completas, hayan dormido o no. Lo usa el cheat de
+	 * avance de día para no penalizar a quienes no estaban durmiendo.
 	 */
-	void process_day_end(bool forced);
+	void process_day_end(bool forced, bool all_rested = false);
 
 	/**
 	 * @brief Finaliza anticipadamente el día.
@@ -133,6 +137,7 @@ class DayService {
 	time::TimeService &time_;
 	player::PlayerManager &players_;
 	domain::world::World &world_;
+	double interaction_radius_{ 2.5 };
 	std::vector<DayEndHandler> day_end_handlers_;
 	std::unordered_set<core::PlayerId> ready_players_;
 	bool waiting_{ false };

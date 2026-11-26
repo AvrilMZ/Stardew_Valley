@@ -69,3 +69,23 @@ const ChatState &WorldState::chat() const
 {
 	return chat_state;
 }
+
+CommunityState &WorldState::community()
+{
+	return community_state;
+}
+
+const CommunityState &WorldState::community() const
+{
+	return community_state;
+}
+
+DialogState &WorldState::dialogs()
+{
+	return dialog_state;
+}
+
+const DialogState &WorldState::dialogs() const
+{
+	return dialog_state;
+}

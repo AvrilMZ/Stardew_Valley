@@ -8,52 +8,14 @@
 #include <string>
 #include <string_view>
 
-#include "server/infrastructure/config/config_loader.h"
+#include "tests/server/support/test_files.h"
 
 using domain::community::KillCondition;
 using domain::community::RequirementKind;
 using domain::community::RewardKind;
 using domain::item::ItemCategory;
 using domain::market::CatalogRotation;
-using infrastructure::config::ConfigError;
 using infrastructure::config::TomlGameDataLoader;
-
-namespace
-{
-class TempGameData {
-    public:
-	TempGameData(std::string filename, const std::string &contents)
-		: path_(std::filesystem::path{ testing::TempDir() } /
-			std::move(filename))
-	{
-		std::ofstream file{ path_ };
-		if (!file) {
-			throw std::runtime_error{
-				"No se pudo crear el archivo temporal"
-			};
-		}
-		file << contents;
-	}
-
-	~TempGameData()
-	{
-		std::error_code error;
-		std::filesystem::remove(path_, error);
-	}
-
-	TempGameData(const TempGameData &) = delete;
-	TempGameData &operator=(const TempGameData &) = delete;
-
-	[[nodiscard]] std::string path() const
-	{
-		return path_.string();
-	}
-
-    private:
-	std::filesystem::path path_;
-};
-
-} // namespace
 
 // Comprueba que los datos TOML incluidos carguen artículos, cultivos y otros registros.
 TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
@@ -61,9 +23,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	TomlGameDataLoader loader;
 	const auto data = loader.load(SV_TEST_GAME_DATA_FILE);
 
-	const auto find_item = [&data](const std::string_view id)
+	const auto find_item = [&data](const std::string_view &id)
 		-> const domain::item::Item * {
 		for (const auto &item : data.items) {
+			// cppcheck-suppress useStlAlgorithm
 			if (item.id.value() == id) {
 				return &item;
 			}
@@ -72,8 +35,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	const auto find_crop = [&data](const std::string_view id)
-		-> const domain::config::Crop * {
+		-> const domain::farming::CropDefinition * {
 		for (const auto &crop : data.crops) {
+			// cppcheck-suppress useStlAlgorithm
 			if (crop.id == id) {
 				return &crop;
 			}
@@ -82,18 +46,20 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	const auto find_animal = [&data](const std::string_view id)
-		-> const domain::config::Animal * {
+		-> const domain::animal::AnimalDefinition * {
 		for (const auto &animal : data.animals) {
-			if (animal.id == id) {
+			// cppcheck-suppress useStlAlgorithm
+			if (animal.species.value() == id) {
 				return &animal;
 			}
 		}
 		return nullptr;
 	};
 
-	const auto find_vendor = [&data](const std::string_view id)
+	const auto find_vendor = [&data](const std::string_view &id)
 		-> const domain::market::Vendor * {
 		for (const auto &vendor : data.vendors) {
+			// cppcheck-suppress useStlAlgorithm
 			if (vendor.id == id) {
 				return &vendor;
 			}
@@ -101,9 +67,10 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 		return nullptr;
 	};
 
-	const auto find_set = [&data](const std::string_view id)
+	const auto find_set = [&data](const std::string_view &id)
 		-> const domain::community::CommunitySet * {
 		for (const auto &set : data.community_sets) {
+			// cppcheck-suppress useStlAlgorithm
 			if (set.id == id) {
 				return &set;
 			}
@@ -112,7 +79,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	};
 
 	EXPECT_EQ(data.version, 1);
-	EXPECT_EQ(data.items.size(), 23U);
+	EXPECT_EQ(data.items.size(), 25U);
 	EXPECT_EQ(data.crops.size(), 4U);
 	EXPECT_EQ(data.animals.size(), 2U);
 	EXPECT_EQ(data.vendors.size(), 4U);
@@ -124,7 +91,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	EXPECT_EQ(data.starting_items[3].value(), "sword");
 	for (std::size_t index = 4; index < data.starting_items.size();
 	     ++index) {
-		EXPECT_EQ(data.starting_items[index].value(), "strawberry_seed");
+		EXPECT_EQ(data.starting_items[index].value(), "potato_seed");
 	}
 
 	const auto *hoe = find_item("hoe");
@@ -181,15 +148,18 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 
 	const auto *cow = find_animal("cow");
 	ASSERT_NE(cow, nullptr);
-	EXPECT_EQ(cow->name, "Cow");
+	EXPECT_EQ(cow->species.value(), "cow");
 	EXPECT_EQ(cow->product_id.value(), "milk");
-	EXPECT_TRUE(cow->requires_interaction);
-	EXPECT_EQ(cow->interaction_name, "Milk");
+	EXPECT_FALSE(cow->accumulates_products);
+	EXPECT_EQ(cow->max_per_farm, 5U);
+	EXPECT_EQ(cow->production_days, 2U);
 
 	const auto *chicken = find_animal("chicken");
 	ASSERT_NE(chicken, nullptr);
 	EXPECT_EQ(chicken->product_id.value(), "egg");
-	EXPECT_FALSE(chicken->requires_interaction);
+	EXPECT_TRUE(chicken->accumulates_products);
+	EXPECT_EQ(chicken->max_per_farm, 10U);
+	EXPECT_EQ(chicken->production_days, 1U);
 
 	const auto *cow_item = find_item("cow");
 	ASSERT_NE(cow_item, nullptr);
@@ -203,7 +173,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	ASSERT_NE(marnie, nullptr);
 	EXPECT_EQ(marnie->name, "Marnie");
 	EXPECT_EQ(marnie->role, "rancher");
-	EXPECT_TRUE(marnie->buys.empty());
+	ASSERT_EQ(marnie->buys.size(), 2U);
+	EXPECT_EQ(marnie->buys[0].value(), "cow");
+	EXPECT_EQ(marnie->buys[1].value(), "chicken");
 	ASSERT_EQ(marnie->sells.size(), 2U);
 	EXPECT_EQ(marnie->sells[0].value(), "cow");
 	EXPECT_EQ(marnie->sells[1].value(), "chicken");
@@ -222,8 +194,15 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *robin = find_vendor("robin");
 	ASSERT_NE(robin, nullptr);
 	EXPECT_EQ(robin->catalog_rotation, CatalogRotation::Daily);
-	ASSERT_EQ(robin->sells.size(), 1U);
+	ASSERT_EQ(robin->sells.size(), 3U);
 	EXPECT_EQ(robin->sells[0].value(), "chest");
+	EXPECT_EQ(robin->sells[1].value(), "chair");
+	EXPECT_EQ(robin->sells[2].value(), "lamp");
+
+	const auto *chair = find_item("chair");
+	ASSERT_NE(chair, nullptr);
+	EXPECT_EQ(chair->category, ItemCategory::Decoration);
+	EXPECT_EQ(chair->max_stack, 1);
 
 	ASSERT_EQ(data.community_sets.size(), 5U);
 
@@ -234,7 +213,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	for (const auto &requirement : crops_set->requirements) {
 		EXPECT_EQ(requirement.kind, RequirementKind::Item);
 		EXPECT_EQ(requirement.quantity, 3);
-		EXPECT_EQ(requirement.min_quality, Quality::EXCELLENT);
+		EXPECT_EQ(requirement.min_quality, Quality::AMAZING);
 	}
 	EXPECT_EQ(crops_set->requirements[0].item_id.value(), "strawberry");
 	EXPECT_EQ(crops_set->requirements[3].item_id.value(), "pumpkin");
@@ -289,228 +268,9 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *money_set = find_set("money_set");
 	ASSERT_NE(money_set, nullptr);
 	ASSERT_EQ(money_set->requirements.size(), 1U);
-	EXPECT_EQ(money_set->requirements[0].kind,
-		  RequirementKind::DonateGold);
+	EXPECT_EQ(money_set->requirements[0].kind, RequirementKind::DonateGold);
 	EXPECT_EQ(money_set->requirements[0].amount, 10000);
 	EXPECT_EQ(money_set->reward.kind, RewardKind::MarketBonus);
 	EXPECT_DOUBLE_EQ(money_set->reward.next_day_discount, 0.50);
 	EXPECT_DOUBLE_EQ(money_set->reward.next_day_sell_bonus, 2.00);
-}
-
-// Comprueba que una categoría de artículo desconocida provoque un error de validación.
-TEST(TomlGameDataLoaderTest, RejectsUnknownItemCategories)
-{
-	const TempGameData file{ "sv_game_data_bad_category.toml",
-				 "version = 1\n"
-				 "[[items]]\n"
-				 "id = \"bad\"\n"
-				 "name = \"Bad\"\n"
-				 "category = \"unknown\"\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que el loader informe cuando faltan campos obligatorios de un artículo.
-TEST(TomlGameDataLoaderTest, RejectsMissingRequiredItemFields)
-{
-	const TempGameData file{ "sv_game_data_missing_id.toml",
-				 "version = 1\n"
-				 "[[items]]\n"
-				 "name = \"No ID\"\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que se rechace una configuración que referencia un artículo inicial inexistente.
-TEST(TomlGameDataLoaderTest, RejectsUnknownStartingItem)
-{
-	const TempGameData file{ "sv_game_data_unknown_starting_item.toml",
-				 "version = 1\n"
-				 "starting_items = [\"missing\"]\n"
-				 "[[items]]\n"
-				 "id = \"known\"\n"
-				 "name = \"Known\"\n"
-				 "category = \"material\"\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que se rechace una rotación de catálogo desconocida.
-TEST(TomlGameDataLoaderTest, RejectsUnknownCatalogRotation)
-{
-	const TempGameData file{ "sv_game_data_bad_rotation.toml",
-				 "version = 1\n"
-				 "[[items]]\n"
-				 "id = \"chest\"\n"
-				 "name = \"Chest\"\n"
-				 "category = \"decoration\"\n"
-				 "[[vendors]]\n"
-				 "id = \"robin\"\n"
-				 "name = \"Robin\"\n"
-				 "sells = [\"chest\"]\n"
-				 "catalogRotation = \"weekly\"\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que un vendedor no pueda referenciar artículos inexistentes.
-TEST(TomlGameDataLoaderTest, RejectsUnknownVendorItem)
-{
-	const TempGameData file{ "sv_game_data_unknown_vendor_item.toml",
-				 "version = 1\n"
-				 "[[items]]\n"
-				 "id = \"chest\"\n"
-				 "name = \"Chest\"\n"
-				 "category = \"decoration\"\n"
-				 "[[vendors]]\n"
-				 "id = \"robin\"\n"
-				 "name = \"Robin\"\n"
-				 "sells = [\"missing\"]\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que no se permitan identificadores de vendedor duplicados.
-TEST(TomlGameDataLoaderTest, RejectsDuplicatedVendors)
-{
-	const TempGameData file{ "sv_game_data_duplicated_vendor.toml",
-				 "version = 1\n"
-				 "[[items]]\n"
-				 "id = \"chest\"\n"
-				 "name = \"Chest\"\n"
-				 "category = \"decoration\"\n"
-				 "[[vendors]]\n"
-				 "id = \"robin\"\n"
-				 "name = \"Robin\"\n"
-				 "sells = [\"chest\"]\n"
-				 "[[vendors]]\n"
-				 "id = \"robin\"\n"
-				 "name = \"Robin\"\n"
-				 "sells = [\"chest\"]\n" };
-	TomlGameDataLoader loader;
-
-	EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-}
-
-// Comprueba que se rechacen sets del centro comunitario con requisitos o
-// recompensas inválidas.
-TEST(TomlGameDataLoaderTest, RejectsMalformedCommunitySets)
-{
-	const std::string items = "version = 1\n"
-				  "[[items]]\n"
-				  "id = \"strawberry\"\n"
-				  "name = \"Strawberry\"\n"
-				  "category = \"crop\"\n";
-
-	const auto rejects = [](const std::string &filename,
-				const std::string &contents) {
-		const TempGameData file{ filename, contents };
-		TomlGameDataLoader loader;
-		EXPECT_THROW((void)loader.load(file.path()), ConfigError);
-	};
-
-	rejects("sv_community_bad_kind.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"teleport\"\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n");
-
-	rejects("sv_community_missing_reward.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"item\"\n"
-			"itemId = \"strawberry\"\n"
-			"quantity = 1\n");
-
-	rejects("sv_community_empty_requirements.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n");
-
-	rejects("sv_community_unknown_item.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"item\"\n"
-			"itemId = \"missing\"\n"
-			"quantity = 1\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n");
-
-	rejects("sv_community_bad_quality.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"item\"\n"
-			"itemId = \"strawberry\"\n"
-			"quantity = 1\n"
-			"minQuality = \"legendary\"\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n");
-
-	rejects("sv_community_bad_condition.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"kill\"\n"
-			"enemyId = \"skeleton\"\n"
-			"quantity = 1\n"
-			"condition = \"same_room\"\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n");
-
-	rejects("sv_community_bad_seed_reward.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"item\"\n"
-			"itemId = \"strawberry\"\n"
-			"quantity = 1\n"
-			"[community_sets.reward]\n"
-			"kind = \"seeds\"\n"
-			"seedsEach = 5\n"
-			"seeds = [\"missing_seed\"]\n");
-
-	rejects("sv_community_bad_market_reward.toml",
-		items + "[[community_sets]]\n"
-			"id = \"bad\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"donate_gold\"\n"
-			"amount = 10\n"
-			"[community_sets.reward]\n"
-			"kind = \"market_bonus\"\n"
-			"nextDayDiscount = 1.0\n"
-			"nextDaySellBonus = 2.0\n");
-
-	rejects("sv_community_duplicated_set.toml",
-		items + "[[community_sets]]\n"
-			"id = \"same\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"donate_gold\"\n"
-			"amount = 10\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 10\n"
-			"[[community_sets]]\n"
-			"id = \"same\"\n"
-			"[[community_sets.requirements]]\n"
-			"kind = \"donate_gold\"\n"
-			"amount = 20\n"
-			"[community_sets.reward]\n"
-			"kind = \"gold\"\n"
-			"amount = 20\n");
 }

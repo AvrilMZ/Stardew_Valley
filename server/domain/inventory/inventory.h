@@ -21,12 +21,49 @@ class Inventory {
     public:
 	explicit Inventory(std::size_t capacity = HOTBAR_SLOTS);
 
+	/**
+	 * @brief Devuelve la cantidad de slots del inventario.
+	 *
+	 * @return Capacidad actual (tamaño del vector de slots).
+	 */
 	[[nodiscard]] std::size_t capacity() const noexcept;
 
+	/**
+	 * @brief Accede a un slot en modo lectura.
+	 *
+	 * @pre `slot < capacity()`.
+	 * @throws std::out_of_range Si el índice está fuera de rango.
+	 * @param slot Índice del slot a consultar.
+	 * @return Referencia constante al slot solicitado.
+	 */
 	[[nodiscard]] const InventorySlot &at(std::size_t slot) const;
+
+	/**
+	 * @brief Accede a un slot en modo lectura.
+	 *
+	 * @pre `slot < capacity()`.
+	 * @throws std::out_of_range Si el índice está fuera de rango.
+	 * @param slot Índice del slot a consultar.
+	 * @return Referencia mutable al slot solicitado.
+	 */
 	[[nodiscard]] InventorySlot &at(std::size_t slot);
 
+	/**
+	 * @brief Indica si todos los slots están ocupados.
+	 *
+	 * @return true si ningún slot está vacío.
+	 */
 	[[nodiscard]] bool is_full() const noexcept;
+
+	/**
+	 * @brief Cuenta cuántas unidades de un ítem hay en total.
+	 *
+	 * Suma `quantity` de todos los slots con `id` coincidente,
+	 * saturado al máximo representable en `std::uint16_t`.
+	 *
+	 * @param id Identificador del ítem a contar.
+	 * @return Cantidad total del ítem en el inventario.
+	 */
 	[[nodiscard]] std::uint16_t
 	count(const core::ItemId &id) const noexcept;
 
@@ -104,6 +141,9 @@ class Inventory {
 	[[nodiscard]] std::optional<std::size_t>
 	find_slot(const core::ItemId &id, Quality quality) const;
 
+	/**
+	 * @brief Vacía todos los slots y marca el inventario como modificado.
+	 */
 	void clear() noexcept;
 
 	Inventory(const Inventory &) = delete;
@@ -113,7 +153,27 @@ class Inventory {
 	std::vector<InventorySlot> slots_;
 	bool changed_{ true };
 
+	/**
+	 * @brief Verifica que un índice esté dentro del rango de slots.
+	 *
+	 * @param slot Índice a comprobar.
+	 * @return true si `slot < capacity()`.
+	 */
 	[[nodiscard]] bool valid_slot(std::size_t slot) const noexcept;
+
+	/**
+	 * @brief Ejecuta el movimiento/swap entre dos slots ya validados.
+	 *
+	 * Reglas:
+	 *  - Origen vacío: no-op, devuelve false.
+	 *  - Destino vacío: traslada el stack completo.
+	 *  - Mismo id y calidad: fusiona hasta el límite del destino.
+	 *  - Distinto id o calidad: intercambia.
+	 *
+	 * @param source Slot origen.
+	 * @param destination Slot destino.
+	 * @return true si hubo modificación real.
+	 */
 	[[nodiscard]] bool move_slot(InventorySlot &source,
 				     InventorySlot &destination);
 };

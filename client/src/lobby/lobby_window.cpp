@@ -1,5 +1,6 @@
 #include "lobby_window.h"
 
+#include <QComboBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -13,9 +14,11 @@
 #include <QDialogButtonBox>
 #include <QMessageBox>
 #include <QTimer>
+#include <functional>
 #include <string>
 #include <unordered_map>
-#include <exception>
+#include <utility>
+#include <vector>
 
 #define VOLUMEN 0.25
 
@@ -24,6 +27,8 @@ namespace
 
 using LoginStatus = LobbyHandler::LoginStatus;
 using JoinMatchStatus = LobbyHandler::JoinMatchStatus;
+using MatchesAndWorlds = std::pair<std::vector<LobbyHandler::MatchSummary>,
+				   std::vector<LobbyHandler::WorldSummary> >;
 
 const std::unordered_map<LoginStatus, const char *> LOGIN_ERRORS = {
 	{ LoginStatus::INVALID_USERNAME, "El nombre de usuario no es válido." },
@@ -40,6 +45,7 @@ QString login_error_text(const LoginStatus status)
 }
 
 const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
+	{ JoinMatchStatus::WORLD_NOT_FOUND, "No existe ese mundo." },
 	{ JoinMatchStatus::MATCH_NOT_FOUND,
 	  "No existe una partida con ese código." },
 	{ JoinMatchStatus::MATCH_FULL, "La partida está llena." },
@@ -80,11 +86,7 @@ LobbyWindow::LobbyWindow(LobbyHandler &handler)
 	screens->addWidget(mainScreen);
 	setCentralWidget(screens);
 	showMainScreen();
-	if (!askUsername()) {
-		QTimer::singleShot(0, this, &QWidget::close);
-		return;
-	}
-	lobbyMusic->play();
+	askUsername();
 }
 
 bool LobbyWindow::entered_match() const
@@ -111,13 +113,7 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 	screen->setAttribute(Qt::WA_StyledBackground, true);
 }
 
-void LobbyWindow::stylizeButton(QPushButton *button)
-{
-	button->setFixedSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-	Style::stylizeButton(button);
-}
-
-bool LobbyWindow::askUsername()
+void LobbyWindow::askUsername()
 {
 	QDialog dialog(this);
 	dialog.setWindowTitle("Bienvenido a Stardew Valley");
@@ -139,25 +135,31 @@ bool LobbyWindow::askUsername()
 	Style::stylizeDialog(dialog);
 	while (true) {
 		if (dialog.exec() != QDialog::Accepted) {
-			return false;
+			// Se cierra cuando vuelva el event loop: este método
+			// también se llama desde el constructor.
+			QTimer::singleShot(0, this, &QWidget::close);
+			return;
 		}
-		// Validación directa del lobby
 		username = usernameInput->text().trimmed();
-		if (username.isEmpty()) {
-			QMessageBox::warning(
-				&dialog, "Nombre inválido",
-				"Debes ingresar un nombre de usuario.");
-			continue;
+		if (!username.isEmpty()) {
+			break;
 		}
-		// Validaciones del server
-		const LoginStatus status =
-			handler.login(username.toStdString());
-		if (status == LoginStatus::OK) {
-			return true;
-		}
-		QMessageBox::warning(&dialog, "No se pudo ingresar",
-				     login_error_text(status));
+		QMessageBox::warning(&dialog, "Nombre inválido",
+				     "Debes ingresar un nombre de usuario.");
 	}
+	runRequest<LoginStatus>(
+		[&lobby = handler, name = username.toStdString()]() {
+			return lobby.login(name);
+		},
+		[this](const LoginStatus &status) {
+			if (status == LoginStatus::OK) {
+				lobbyMusic->play();
+				return;
+			}
+			QMessageBox::warning(this, "No se pudo ingresar",
+					     login_error_text(status));
+			askUsername();
+		});
 }
 
 void LobbyWindow::cancelPendingAction()
@@ -165,6 +167,15 @@ void LobbyWindow::cancelPendingAction()
 	pendingAction = PendingAction::NONE;
 	pendingMatchCode.clear();
 	pendingMatchName.clear();
+	pendingWorldName.clear();
+}
+
+void LobbyWindow::enterMatch()
+{
+	entered = true;
+	stopLobbyMusic();
+	close();
+	QApplication::quit();
 }
 
 void LobbyWindow::finishCustomization(
@@ -181,100 +192,48 @@ void LobbyWindow::finishCustomization(
 	const Customization::Character character = {
 		characterName.trimmed().toStdString(), selectedAppearance
 	};
-	JoinMatchStatus status;
+	// El pedido corre en otro hilo: se capturan copias de los datos y
+	// solo el handler por referencia.
+	std::function<JoinMatchStatus()> request;
 	if (pendingAction == PendingAction::CREATE) {
-		status = handler.create(pendingMatchName.toStdString(),
-					character);
+		request = [&lobby = handler,
+			   name = pendingMatchName.toStdString(),
+			   world = pendingWorldName.toStdString(),
+			   character]() {
+			return lobby.create(name, world, character);
+		};
 	} else if (pendingAction == PendingAction::JOIN) {
-		status =
-			handler.join(pendingMatchCode.toStdString(), character);
+		request = [&lobby = handler,
+			   code = pendingMatchCode.toStdString(),
+			   character]() { return lobby.join(code, character); };
 	} else {
 		return;
 	}
-	if (status != JoinMatchStatus::OK) {
-		QMessageBox::warning(this, "No se pudo ingresar a la partida",
-				     join_error_text(status));
-		return;
-	}
-	pendingAction = PendingAction::NONE;
-	entered = true;
-	stopLobbyMusic();
-	close();
-	QApplication::quit();
+	runRequest<JoinMatchStatus>(
+		request, [this](const JoinMatchStatus &status) {
+			if (status != JoinMatchStatus::OK) {
+				QMessageBox::warning(
+					this,
+					"No se pudo ingresar a la partida",
+					join_error_text(status));
+				return;
+			}
+			pendingAction = PendingAction::NONE;
+			enterMatch();
+		});
 }
 
-void LobbyWindow::createGame()
+void LobbyWindow::createGame(const QString &name, const QString &world)
 {
-	QDialog dialog(this);
-	dialog.setWindowTitle("Crear partida");
-	dialog.setFixedSize(350, 180);
-
-	QLabel *label = new QLabel("Ingresá el nombre de tu partida:");
-	QLineEdit *nameInput = new QLineEdit();
-	nameInput->setPlaceholderText("Nombre de la partida:");
-
-	QDialogButtonBox *buttons = new QDialogButtonBox(
-		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-	QVBoxLayout *layout = new QVBoxLayout(&dialog);
-	layout->addWidget(label);
-	layout->addWidget(nameInput);
-	layout->addWidget(buttons);
-
-	connect(buttons, &QDialogButtonBox::accepted, &dialog,
-		&QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog,
-		&QDialog::reject);
-	Style::stylizeDialog(dialog);
-
-	if (dialog.exec() != QDialog::Accepted) {
-		return;
-	}
-	pendingMatchName = nameInput->text().trimmed();
-	if (pendingMatchName.isEmpty()) {
-		QMessageBox::warning(
-			this, "Nombre inválido",
-			"Se debe ingresar un nombre para la partida.");
-		return;
-	}
+	pendingMatchName = name;
+	pendingWorldName = world;
 	pendingAction = PendingAction::CREATE;
 	openCustomize();
 }
 
-void LobbyWindow::joinGame()
+void LobbyWindow::joinGame(const QString &code)
 {
-	QDialog dialog(this);
-	dialog.setWindowTitle("Unirse a una partida");
-	dialog.setFixedSize(350, 180);
-
-	QLabel *label = new QLabel("Ingresá el código de invitación:");
-	QLineEdit *codeInput = new QLineEdit();
-	codeInput->setPlaceholderText("Código multiplayer");
-
-	QDialogButtonBox *buttons = new QDialogButtonBox(
-		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-
-	QVBoxLayout *layout = new QVBoxLayout(&dialog);
-	layout->addWidget(label);
-	layout->addWidget(codeInput);
-	layout->addWidget(buttons);
-
-	connect(buttons, &QDialogButtonBox::accepted, &dialog,
-		&QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog,
-		&QDialog::reject);
-
-	Style::stylizeDialog(dialog);
-
-	if (dialog.exec() != QDialog::Accepted) {
-		return;
-	}
-	pendingMatchCode = codeInput->text().trimmed();
-	if (pendingMatchCode.isEmpty()) {
-		QMessageBox::warning(
-			this, "Código inválido",
-			"Se debe ingresar un código de invitación");
-		return;
-	}
+	pendingMatchCode = code;
 	pendingAction = PendingAction::JOIN;
 	openCustomize();
 }
@@ -285,17 +244,19 @@ void LobbyWindow::resumeGame(int gameIndex)
 	    gameIndex >= static_cast<int>(availableMatches.size())) {
 		return;
 	}
-	const std::string matchId = availableMatches[gameIndex].id;
-	const JoinMatchStatus status = handler.resume(matchId);
-	if (status != JoinMatchStatus::OK) {
-		QMessageBox::warning(this, "No se pudo retomar la partida",
-				     join_error_text(status));
-		return;
-	}
-	entered = true;
-	stopLobbyMusic();
-	close();
-	QApplication::quit();
+	runRequest<JoinMatchStatus>(
+		[&lobby = handler, matchId = availableMatches[gameIndex].id]() {
+			return lobby.resume(matchId);
+		},
+		[this](const JoinMatchStatus &status) {
+			if (status != JoinMatchStatus::OK) {
+				QMessageBox::warning(
+					this, "No se pudo retomar la partida",
+					join_error_text(status));
+				return;
+			}
+			enterMatch();
+		});
 }
 
 void LobbyWindow::openGames()
@@ -303,6 +264,7 @@ void LobbyWindow::openGames()
 	if (!games) {
 		games = new GamesWindow();
 		screens->addWidget(games);
+		Style::addBackground(games, IMG::BACKGROUND, "gamesWindow");
 		connect(games, &GamesWindow::backRequested, this,
 			&LobbyWindow::showMainScreen);
 		connect(games, &GamesWindow::createGameRequested, this,
@@ -312,14 +274,19 @@ void LobbyWindow::openGames()
 		connect(games, &GamesWindow::resumeGameRequested, this,
 			&LobbyWindow::resumeGame);
 	}
-	try {
-		availableMatches = handler.list();
-		games->setMatches(availableMatches);
-	} catch (const std::exception &) {
-		QMessageBox::warning(this, "Error",
-				     "No se pudieron cargar las partidas");
-	}
+	// Se muestra la pantalla enseguida; las listas se completan cuando
+	// responde el servidor.
 	screens->setCurrentWidget(games);
+	runRequest<MatchesAndWorlds>(
+		[&lobby = handler]() {
+			return MatchesAndWorlds{ lobby.list_matches(),
+						 lobby.list_worlds() };
+		},
+		[this](const MatchesAndWorlds &lists) {
+			availableMatches = lists.first;
+			games->setMatches(availableMatches);
+			games->setWorlds(lists.second);
+		});
 }
 
 void LobbyWindow::openCustomize()
@@ -327,8 +294,7 @@ void LobbyWindow::openCustomize()
 	if (!customize) {
 		customize = new CustomizeWindow();
 		screens->addWidget(customize);
-		addBackground(customize, ":/img/fondo_lobby.png",
-			      "customizeWindow");
+		addBackground(customize, IMG::BACKGROUND, "customizeWindow");
 		connect(customize, &CustomizeWindow::backRequested, this,
 			[this]() {
 				cancelPendingAction();
@@ -345,8 +311,7 @@ void LobbyWindow::openSettings()
 	if (!settings) {
 		settings = new SettingsWindow(audioOutput->volume(), this);
 		screens->addWidget(settings);
-		addBackground(settings, ":/img/fondo_lobby.png",
-			      "settingsWindow");
+		addBackground(settings, IMG::BACKGROUND, "settingsWindow");
 		connect(settings, &SettingsWindow::backRequested, this,
 			&LobbyWindow::showMainScreen);
 		connect(settings, &SettingsWindow::volumeChanged, audioOutput,
@@ -364,16 +329,19 @@ void LobbyWindow::showMainScreen()
 void LobbyWindow::setupMainScreen()
 {
 	mainScreen = new QWidget();
-	addBackground(mainScreen, ":/img/Stardew-Valley-Fondo-Lobby.png",
-		      "mainScreen");
+	addBackground(mainScreen, IMG::LOBBY_BACKGROUND, "mainScreen");
 
-	playButton = new QPushButton("Jugar");
-	settingsButton = new QPushButton("Configuración");
-	exitButton = new QPushButton("Salir");
-
-	stylizeButton(playButton);
-	stylizeButton(settingsButton);
-	stylizeButton(exitButton);
+	const QSize buttonSize(135, 125);
+	const QRect buttonRect(1, 0, 133, 125);
+	playButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+					       buttonRect, buttonSize, false,
+					       "PLAY");
+	settingsButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+						   buttonRect, buttonSize,
+						   false, "CONF");
+	exitButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+					       buttonRect, buttonSize, false,
+					       "EXIT");
 
 	QWidget *buttonContainer = new QWidget(mainScreen);
 	QHBoxLayout *layout = new QHBoxLayout(buttonContainer);

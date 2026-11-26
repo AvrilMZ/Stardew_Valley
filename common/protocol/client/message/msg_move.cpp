@@ -9,7 +9,7 @@
 namespace Protocol::Client::Message
 {
 
-Move::Move(Direction direction)
+Move::Move(common::Direction direction)
 	: MessageBase(Opcode::MOVE)
 	, direction(direction)
 {
@@ -24,12 +24,12 @@ std::vector<uint8_t> Move::serialize() const
 
 std::unique_ptr<Move> Move::deserialize(Socket &skt)
 {
-	Direction direction =
-		static_cast<Direction>(Protocol::Helpers::recv_uint8(skt));
+	common::Direction direction = static_cast<common::Direction>(
+		Protocol::Helpers::recv_uint8(skt));
 	return std::make_unique<Move>(direction);
 }
 
-Direction Move::get_direction() const
+common::Direction Move::get_direction() const
 {
 	return direction;
 }

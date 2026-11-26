@@ -1,10 +1,14 @@
 #ifndef __WORLD_STATE_H__
 #define __WORLD_STATE_H__
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "chat_state.h"
+#include "community_state.h"
+#include "dialog_state.h"
 #include "inventory.h"
 #include "map_state.h"
 #include "players_state.h"
@@ -24,6 +28,8 @@ class WorldState {
 	Inventory local_inventory;
 	PlayerStats local_stats{};
 	ChatState chat_state;
+	CommunityState community_state;
+	DialogState dialog_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -51,6 +57,12 @@ class WorldState {
 
 	ChatState &chat();
 	const ChatState &chat() const;
+
+	CommunityState &community();
+	const CommunityState &community() const;
+
+	DialogState &dialogs();
+	const DialogState &dialogs() const;
 
 	~WorldState() = default;
 };

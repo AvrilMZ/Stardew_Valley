@@ -6,6 +6,7 @@
 
 namespace Crops = SpriteSizes::Crops;
 namespace Ground = SpriteSizes::Ground;
+namespace Emotes = SpriteSizes::Emotes;
 
 CropCatalog::CropCatalog(SpriteFactory &factory)
 	: factory(factory)
@@ -32,4 +33,9 @@ Sprite CropCatalog::crop(const std::string &crop_id, uint8_t stage) const
 	SDL2pp::Rect src(frames.origin.x + frame * Crops::FRAME_W,
 			 frames.origin.y, Crops::FRAME_W, Crops::FRAME_H);
 	return factory.from_rect(Sheets::CROPS, src);
+}
+
+Sprite CropCatalog::water_drop(int frame) const
+{
+	return factory.tile(Sheets::EMOTES, frame, Emotes::WATER_ROW);
 }

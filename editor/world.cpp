@@ -3,15 +3,18 @@
 #include <vector>
 #include <utility>
 #include <stdexcept>
+#include <optional>
+#include <algorithm>
+#include <iterator>
 
 World::World(const std::string &name)
 	: name(name)
 	, farm(MAP_WIDTH, MAP_HEIGHT, MapType::Farm)
 	, town(MAP_WIDTH, MAP_HEIGHT, MapType::Town)
-	, homeInterior(HOME_INTERIOR_WIDTH, HOME_INTERIOR_HEIGTH,
+	, homeInterior(HOME_INTERIOR_WIDTH, HOME_INTERIOR_HEIGHT,
 		       MapType::HomeInterior)
-	, cavernTemplate(MAP_WIDTH, MAP_HEIGHT, MapType::Cavern)
 {
+	generateCavernLevels();
 }
 
 void World::swap(World &other) noexcept
@@ -22,23 +25,65 @@ void World::swap(World &other) noexcept
 	swap(town, other.town);
 	swap(homeInterior, other.homeInterior);
 	swap(homeInteriors, other.homeInteriors);
-	swap(cavernTemplate, other.cavernTemplate);
 	swap(cavernLevels, other.cavernLevels);
 }
+namespace
+{
+/*
+* Busca el tile vecino que sea caminable
+*/
+std::optional<std::pair<int, int> > walkableNeighbor(const Map &map, int x,
+						     int y)
+{
+	const int dx[] = { 1, -1, 0, 0 };
+	const int dy[] = { 0, 0, 1, -1 };
+	for (int i = 0; i < 4; ++i) {
+		const int nx = x + dx[i];
+		const int ny = y + dy[i];
+		if (nx < 0 || nx >= map.getWidth() || ny < 0 ||
+		    ny >= map.getHeight()) {
+			continue;
+		}
+		if (map.isSpawnable(nx, ny)) {
+			return std::make_pair(nx, ny);
+		}
+	}
+	return std::nullopt;
+}
+
+/*
+* Guarda los portales de tipo granja
+*/
+void keepFarmMarkers(Map &map)
+{
+	std::vector<MapPortal> keep;
+	std::copy_if(map.getPortals().begin(), map.getPortals().end(),
+		     std::back_inserter(keep), [](const MapPortal &p) {
+			     return p.type == PortalType::FARM;
+		     });
+	map.clearPortals();
+	for (const MapPortal &p : keep) {
+		map.addPortal(p);
+	}
+}
+} // namespace
 
 void World::configureFarmTownPortals()
 {
-	int height = farm.getHeight();
+	int farmH = farm.getHeight();
+	int townH = town.getHeight();
 	int x_right_limit = farm.getWidth() - 1;
-	int start = (height) / 3;
-	int end = (2 * height) / 3;
-	for (int y = start; y < end; y++) {
-		farm.addPortal(
-			{ x_right_limit, y, MapType::Town, -1, -1, 1, y });
+	int start_farm = (farmH) / 3;
+	int end_farm = (2 * farmH) / 3;
+	for (int y = start_farm; y < end_farm; y++) {
+		farm.addPortal({ x_right_limit, y, MapType::Town, -1, -1, 1,
+				 std::min(y, townH - 1) });
 	}
-	for (int y = start; y < end; y++) {
-		town.addPortal(
-			{ 0, y, MapType::Farm, -1, -1, x_right_limit - 1, y });
+	int start_town = (townH) / 3;
+	int end_town = (2 * townH) / 3;
+	for (int y = start_town; y < end_town; y++) {
+		town.addPortal({ 0, y, MapType::Farm, -1, -1, x_right_limit - 1,
+				 std::min(y, farmH - 1) });
 	}
 }
 
@@ -50,17 +95,49 @@ void World::configureCabinPortals()
 		if (entity.type != EntityType::Cabin) {
 			continue;
 		}
-		const int cabinWidth = (entity.tile.spriteWidth + 15) / 16;
-		const int cabinHeight = (entity.tile.spriteHeight + 15) / 16;
+		const int cabinWidth =
+			(entity.tile.spriteWidth + TILE_SIZE - 1) / TILE_SIZE;
+		const int cabinHeight =
+			(entity.tile.spriteHeight + TILE_SIZE - 1) / TILE_SIZE;
 		int doorX = entity.x + cabinWidth / 2;
 		int doorY = entity.y + cabinHeight;
-		Map &interior = homeInteriors[cabinIndex];
+		if (doorY >= farm.getHeight()) {
+			throw std::runtime_error(
+				"La puerta de la cabaña queda fuera del mapa");
+		}
+		Map &interior = getHomeInterior(cabinIndex);
+		std::vector<MapPortal> doors;
+		std::copy_if(interior.getPortals().begin(),
+			     interior.getPortals().end(),
+			     std::back_inserter(doors),
+			     [](const MapPortal &portal) {
+				     return portal.type == PortalType::FARM;
+			     });
+		if (doors.empty()) {
+			throw std::runtime_error(
+				"No existen puertas dentro de la cabaña");
+		}
+		for (MapPortal door : doors) {
+			door.destinationMap = MapType::Farm;
+			door.destinationLevel = -1;
+			door.destinationCabin = -1;
+			door.destinationX = doorX;
+			door.destinationY = doorY;
+			interior.addPortal(door);
+		}
+		std::optional<std::pair<int, int> > spawn;
+		for (const MapPortal &door : doors) {
+			spawn = walkableNeighbor(interior, door.x, door.y);
+			if (spawn) {
+				break;
+			}
+		}
+		if (!spawn) {
+			throw std::runtime_error(
+				"No se encontró una posición caminable junto a la puerta");
+		}
 		farm.addPortal({ doorX, doorY, MapType::HomeInterior, -1,
-				 cabinIndex, interior.getWidth() / 2,
-				 interior.getHeight() - 2 });
-		interior.addPortal({ interior.getWidth() / 2,
-				     interior.getHeight() - 1, MapType::Farm,
-				     -1, -1, doorX, doorY });
+				 cabinIndex, spawn->first, spawn->second });
 		cabinIndex++;
 	}
 }
@@ -68,31 +145,79 @@ void World::configureCabinPortals()
 void World::configureFarmCavernPortals()
 {
 	int middleY = (farm.getHeight() - 1) / 2;
-	farm.addPortal({ 0, middleY, MapType::Cavern, 1, -1, 1, middleY });
-	const int doorTop = middleY - 2;
-	for (int y = doorTop; y <= middleY; ++y) {
-		cavernLevels[0].addPortal(
-			{ 0, y, MapType::Farm, -1, -1, 1, middleY });
-		cavernLevels[getCountCavernLevels() - 1].addPortal(
-			{ cavernLevels.back().getWidth() - 1, y, MapType::Farm,
-			  -1, -1, 0, middleY });
+	for (Map &level : cavernLevels) {
+		std::vector<MapPortal> doors;
+		std::copy_if(level.getPortals().begin(),
+			     level.getPortals().end(),
+			     std::back_inserter(doors), [](const auto &p) {
+				     return p.type == PortalType::FARM;
+			     });
+		for (MapPortal door : doors) {
+			door.destinationMap = MapType::Farm;
+			door.destinationLevel = -1;
+			door.destinationCabin = -1;
+			door.destinationX = 1;
+			door.destinationY = middleY;
+			level.addPortal(door);
+		}
 	}
+	const Map &first = cavernLevels[0];
+	for (const MapPortal &p : first.getPortals()) {
+		if (p.type != PortalType::FARM) {
+			continue;
+		}
+		auto spawn = walkableNeighbor(first, p.x, p.y);
+		if (spawn) {
+			farm.addPortal({ 0, middleY, MapType::Cavern, 1, -1,
+					 spawn->first, spawn->second });
+			return;
+		}
+	}
+	throw std::runtime_error(
+		"El nivel 1 no tiene una puerta con un tile caminable al lado");
+}
+
+std::pair<std::optional<MapPortal>, std::optional<MapPortal> >
+World::getCavernPortals(int level) const
+{
+	std::optional<MapPortal> hatch, stairs;
+	for (const MapPortal &portal : cavernLevels[level].getPortals()) {
+		if (portal.type == PortalType::NEXT_LEVEL) {
+			hatch = portal;
+		}
+		if (portal.type == PortalType::PREVIOUS_LEVEL) {
+			stairs = portal;
+		}
+	}
+	return { hatch, stairs };
 }
 
 void World::configureCavernsLevelsPortals()
 {
-	int middleY = (MAP_HEIGHT - 1) / 2;
-	const int doorTop = middleY - 2;
-	for (int i = 0; i < getCountCavernLevels() - 1; i++) {
+	for (int i = 0; i < getCountCavernLevels() - 1; ++i) {
 		Map &current = cavernLevels[i];
 		Map &next = cavernLevels[i + 1];
-		for (int y = doorTop; y <= middleY; ++y) {
-			current.addPortal({ current.getWidth() - 1, y,
-					    MapType::Cavern, i + 2, -1, 0,
-					    middleY });
-			next.addPortal({ 0, y, MapType::Cavern, i + 1, -1,
-					 current.getWidth() - 2, middleY });
+		auto currentHatch = getCavernPortals(i).first;
+		auto nextStairs = getCavernPortals(i + 1).second;
+		if (!currentHatch || !nextStairs) {
+			throw std::runtime_error(
+				"Nivel " + std::to_string(i) +
+				" sin escotilla o el siguiente sin escalera");
 		}
+		auto downSpawn =
+			walkableNeighbor(next, nextStairs->x, nextStairs->y);
+		auto upSpawn = walkableNeighbor(current, currentHatch->x,
+						currentHatch->y);
+		if (!downSpawn || !upSpawn) {
+			continue;
+		}
+		current.addPortal({ currentHatch->x, currentHatch->y,
+				    MapType::Cavern, i + 2, -1,
+				    downSpawn->first, downSpawn->second,
+				    currentHatch->type });
+		next.addPortal({ nextStairs->x, nextStairs->y, MapType::Cavern,
+				 i + 1, -1, upSpawn->first, upSpawn->second,
+				 nextStairs->type });
 	}
 }
 
@@ -111,40 +236,60 @@ void World::configureCavernSpawnZones(int level)
 			      spawnWidth, spawnHeight });
 }
 
-void World::configurePortals()
+void World::configureSpawnFlags()
 {
-	farm.clearPortals();
-	town.clearPortals();
-	for (Map &interior : homeInteriors) {
-		interior.clearPortals();
-	}
 	for (Map &level : cavernLevels) {
-		level.clearPortals();
+		level.applySpawnZones();
 	}
-	configureCabinPortals();
-	configureFarmTownPortals();
-	configureFarmCavernPortals();
-	configureCavernsLevelsPortals();
 }
 
 void World::generateHomeInteriors()
 {
 	int cabinCount = farm.getCabinCount();
-	while (static_cast<int>(homeInteriors.size()) < cabinCount) {
-		homeInteriors.push_back(homeInterior);
-	}
-	while (static_cast<int>(homeInteriors.size()) > cabinCount) {
-		homeInteriors.pop_back();
-	}
+	homeInteriors.resize(cabinCount, homeInterior);
+	std::fill(homeInteriors.begin(), homeInteriors.end(), homeInterior);
 }
 
 void World::generateCavernLevels()
 {
-	cavernLevels.clear();
-	for (int i = 1; i <= 10; ++i) {
-		cavernLevels.push_back(cavernTemplate);
-		configureCavernSpawnZones(i);
+	while (cavernLevels.size() < 10) {
+		int level = static_cast<int>(cavernLevels.size()) + 1;
+		cavernLevels.emplace_back(MAP_WIDTH, MAP_HEIGHT,
+					  MapType::Cavern);
+		configureCavernSpawnZones(level);
 	}
+}
+
+void World::configurePortals()
+{
+	generateHomeInteriors();
+	farm.clearPortals();
+	town.clearPortals();
+	for (Map &interior : homeInteriors) {
+		keepFarmMarkers(interior);
+	}
+	for (Map &level : cavernLevels) {
+		std::vector<MapPortal> keep;
+		std::copy_if(level.getPortals().begin(),
+			     level.getPortals().end(), std::back_inserter(keep),
+			     [](const MapPortal &p) {
+				     return p.type != PortalType::NONE;
+			     });
+		level.clearPortals();
+		for (const MapPortal &p : keep) {
+			level.addPortal(p);
+		}
+	}
+	configureCabinPortals();
+	configureFarmTownPortals();
+	configureFarmCavernPortals();
+	configureCavernsLevelsPortals();
+	configureSpawnFlags();
+}
+
+void World::setName(const std::string &newName)
+{
+	name = newName;
 }
 
 const std::string &World::getName() const
@@ -165,11 +310,6 @@ Map &World::getTown()
 Map &World::getHomeInteriorTemplate()
 {
 	return homeInterior;
-}
-
-Map &World::getCavernTemplate()
-{
-	return cavernTemplate;
 }
 
 Map &World::getCavernLevel(int level)
@@ -209,4 +349,100 @@ bool World::hasAllNPCs() const
 	       town.isNPCInMap(NPCName::Clint) &&
 	       town.isNPCInMap(NPCName::Pierre) &&
 	       town.isNPCInMap(NPCName::Robin);
+}
+
+bool World::validate(std::string &error) const
+{
+	if (!hasAllNPCs()) {
+		error = "Faltan NPCs en el pueblo (Marnie, Clint, Pierre y Robin).";
+		return false;
+	}
+	if (farm.getCabinCount() < 1) {
+		error = "La granja necesita al menos una cabaña.";
+		return false;
+	}
+	for (const MapEntity &entity : farm.getEntities()) {
+		if (entity.type != EntityType::Cabin) {
+			continue;
+		}
+		const int cabinHeight =
+			(entity.tile.spriteHeight + TILE_SIZE - 1) / TILE_SIZE;
+		if (entity.y + cabinHeight >= farm.getHeight()) {
+			error = "Hay una cabaña muy pegada al borde inferior de la granja";
+			return false;
+		}
+	}
+	const auto &doorMarkers = homeInterior.getPortals();
+	if (std::none_of(doorMarkers.begin(), doorMarkers.end(),
+			 [](const MapPortal &p) {
+				 return p.type == PortalType::FARM;
+			 })) {
+		error = "El interior de la cabaña necesita al menos una puerta de salida.";
+		return false;
+	}
+	const int count = getCountCavernLevels();
+	for (int i = 0; i < count; ++i) {
+		const Map &level = cavernLevels[i];
+		const std::string levelName = "nivel " + std::to_string(i + 1);
+		int hatches = 0;
+		int stairs = 0;
+		int doors = 0;
+		for (const MapPortal &p : level.getPortals()) {
+			if (p.type == PortalType::NEXT_LEVEL) {
+				hatches++;
+			}
+			if (p.type == PortalType::PREVIOUS_LEVEL) {
+				stairs++;
+			}
+			if (p.type == PortalType::FARM) {
+				doors++;
+			}
+		}
+		const int expectedHatches = (i < count - 1) ? 1 : 0;
+		const int expectedStairs = (i > 0) ? 1 : 0;
+		if (hatches != expectedHatches) {
+			error = "El " + levelName + " debe tener " +
+				std::to_string(expectedHatches) +
+				" escotilla(s) y tiene " +
+				std::to_string(hatches) + ".";
+			return false;
+		}
+		if (stairs != expectedStairs) {
+			error = "El " + levelName + " debe tener " +
+				std::to_string(expectedStairs) +
+				" escalera(s) y tiene " +
+				std::to_string(stairs) + ".";
+			return false;
+		}
+		bool hasMinerals = false;
+		bool hasMonsters = false;
+		for (const SpawnZone &zone : level.getSpawnZones()) {
+			hasMinerals |= (zone.spawnType == SpawnType::MINERALS);
+			hasMonsters |= (zone.spawnType == SpawnType::MONSTERS);
+		}
+		if (!hasMinerals || !hasMonsters) {
+			error = "El " + levelName +
+				" necesita al menos una zona de minerales y una de monstruos.";
+			return false;
+		}
+		if (doors < 1) {
+			error = "El " + levelName +
+				" necesita al menos una puerta de salida a la granja.";
+			return false;
+		}
+		constexpr int MIN_SPAWN_TILES = 5;
+		if (level.countSpawnableTiles(SpawnType::MINERALS) <
+		    MIN_SPAWN_TILES) {
+			error = "En el " + levelName +
+				" la zona de minerales casi no tiene piso caminable libre.";
+			return false;
+		}
+		if (level.countSpawnableTiles(SpawnType::MONSTERS) <
+		    MIN_SPAWN_TILES) {
+			error = "En el " + levelName +
+				" la zona de monstruos casi no tiene piso caminable libre.";
+			return false;
+		}
+	}
+	return true;
 }

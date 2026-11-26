@@ -7,16 +7,16 @@
 #include <optional>
 #include <utility>
 
-const float INTERACTION_RADIUS = 3.5f; // TODO: mover constante al toml
-
 namespace application::day
 {
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
 		       player::PlayerManager &players,
-		       domain::world::World &world)
+		       domain::world::World &world,
+		       const domain::config::GameConfig &config)
 	: time_(time)
 	, players_(players)
 	, world_(world)
+	, interaction_radius_(config.player.interaction_radius)
 {
 	events.on_day_ending(
 		[this](const time::DayEnding &) { process_day_end(true); });
@@ -38,22 +38,7 @@ void DayService::update()
 	}
 }
 
-void DayService::request_day_ok(const core::PlayerId id)
-{
-	if (!waiting_) {
-		return;
-	}
-
-	auto *player = players_.find(id);
-	if (player == nullptr || !player->is_sleeping()) {
-		return;
-	}
-
-	ready_players_.insert(id);
-	update();
-}
-
-bool DayService::sleep(const core::PlayerId id)
+bool DayService::can_sleep(const core::PlayerId id) const
 {
 	auto *player = players_.find(id);
 	if (player == nullptr || player->is_unconscious()) {
@@ -69,17 +54,22 @@ bool DayService::sleep(const core::PlayerId id)
 	const auto bed_position = bed->get_position();
 
 	// Verifico que el jugador esté cerca de su cama para dormir
-	if (position.map_id != bed_position.map_id ||
-	    position.coordinate.distance_to(bed_position.coordinate) >
-		    INTERACTION_RADIUS) {
+	return position.map_id == bed_position.map_id &&
+	       position.coordinate.distance_to(bed_position.coordinate) <=
+		       interaction_radius_;
+}
+
+bool DayService::sleep(const core::PlayerId id)
+{
+	if (!can_sleep(id)) {
 		return false;
 	}
 
+	auto *player = players_.find(id);
+	auto *bed = world_.find_bed(id);
 	bed->sleep(*player);
 
-	if (!waiting_) {
-		waiting_ = true;
-	}
+	waiting_ = true;
 
 	// Si es el único conectado update() termina el día inmediatamente.
 	ready_players_.insert(id);
@@ -100,11 +90,11 @@ bool DayService::is_waiting_for_day() const noexcept
 
 void DayService::skip_to_next_day()
 {
-	process_day_end(false);
+	process_day_end(false, true);
 	time_.sleep_until_next_day();
 }
 
-void DayService::process_day_end(const bool forced)
+void DayService::process_day_end(const bool forced, const bool all_rested)
 {
 	if (forced) {
 		// Quien no estaba durmiendo esperando a los demás se desmaya.
@@ -121,8 +111,9 @@ void DayService::process_day_end(const bool forced)
 	}
 
 	for (auto *player : players_.all()) {
-		// Me fijo si el jugador llegó a dormir
-		const bool rested = player->is_sleeping();
+		// Me fijo si el jugador llegó a dormir. El cheat de avance de
+		// día trata a todos como descansados para no dejarlos a medias.
+		const bool rested = all_rested || player->is_sleeping();
 
 		// Todos los jugadores reaparecen en su cama o, si no
 		// tienen una, en un lugar libre de la cabaña.

@@ -13,6 +13,8 @@ bool InventorySlot::empty() const noexcept
 
 item::ItemStack InventorySlot::as_stack() const noexcept
 {
-	return item::ItemStack{ .id = id, .quantity = quantity, .quality = quality };
+	return item::ItemStack{ .id = id,
+				.quantity = quantity,
+				.quality = quality };
 }
 } // namespace domain::inventory

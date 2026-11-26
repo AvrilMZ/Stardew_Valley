@@ -104,8 +104,8 @@ if(SV_CLIENT OR SV_EDITOR)
     set(CMAKE_AUTOMOC ON)
     set(CMAKE_AUTORCC ON)
 
-    find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets Multimedia MultimediaWidgets REQUIRED)
-    find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Multimedia MultimediaWidgets REQUIRED)
+    find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets Multimedia MultimediaWidgets Concurrent REQUIRED)
+    find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Multimedia MultimediaWidgets Concurrent REQUIRED)
 endif()
 
 # tomlplusplus
@@ -131,15 +131,18 @@ if(SV_SERVER OR SV_TESTS)
             server/infrastructure/config/config_loader.cpp
             server/infrastructure/config/game_data_loader.cpp
             server/infrastructure/config/world_loader.cpp
+            server/infrastructure/config/world_list_loader.cpp
 
         PUBLIC
-            server/application/config/i_config_loader.h
             server/domain/config/game_config.h
             server/domain/config/game_data.h
             server/domain/market/vendor.h
             server/infrastructure/config/config_loader.h
             server/infrastructure/config/game_data_loader.h
             server/infrastructure/config/world_loader.h
+            server/infrastructure/config/world_entry.h
+            server/infrastructure/config/world_list_loader.h
+            server/infrastructure/config/toml_utils.h
     )
 
     target_include_directories(sv_config PUBLIC .)
@@ -166,6 +169,7 @@ if(SV_CLIENT)
         Qt${QT_VERSION_MAJOR}::Widgets
         Qt${QT_VERSION_MAJOR}::Multimedia
         Qt${QT_VERSION_MAJOR}::MultimediaWidgets
+        Qt${QT_VERSION_MAJOR}::Concurrent
     )
 
     set_target_properties(sv_client PROPERTIES

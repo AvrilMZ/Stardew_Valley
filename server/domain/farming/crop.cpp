@@ -19,7 +19,7 @@ constexpr double LUCK_WEIGHT = 0.3;
 constexpr double READY_DELAY_PENALTY = 0.25;
 constexpr std::uint8_t MAX_STAGE = 4;
 
-Crop::Crop(config::Crop definition)
+Crop::Crop(CropDefinition definition)
 	: definition_(std::move(definition))
 	, growth_target_(definition_.growth_days)
 {
@@ -45,7 +45,21 @@ Crop::Crop(config::Crop definition)
 	}
 }
 
-const config::Crop &Crop::get_definition() const noexcept
+Crop::Crop(CropDefinition definition, const CropState &state)
+	: Crop(std::move(definition))
+{
+	growth_days_done_ = state.growth_days_done;
+	cycle_days_ = state.cycle_days;
+	watered_days_ = state.watered_days;
+	days_ready_ = state.days_ready;
+	regrowing_ = state.regrowing;
+	harvested_ = state.harvested;
+	if (regrowing_) {
+		growth_target_ = definition_.regrow_days;
+	}
+}
+
+const CropDefinition &Crop::get_definition() const noexcept
 {
 	return definition_;
 }
@@ -198,8 +212,8 @@ Crop::preview_harvest(const double luck) const noexcept
 
 	result.quantity = 1;
 	if (regrowing_) {
-		result.quantity = static_cast<std::uint16_t>(
-			definition_.regrow_yield);
+		result.quantity =
+			static_cast<std::uint16_t>(definition_.regrow_yield);
 	}
 
 	return result;

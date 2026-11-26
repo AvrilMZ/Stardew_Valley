@@ -32,3 +32,18 @@ Sprite EnemyCatalog::frame(EnemyKind kind, EnemyPose pose, int index) const
 				 Tiles::strip_frame(index, look.cell_w,
 						    look.frame));
 }
+
+bool EnemyCatalog::has_head(EnemyKind kind) const
+{
+	return Enemies::HEADS.find(kind) != Enemies::HEADS.end() &&
+	       has_pose(kind, EnemyPose::IDLE);
+}
+
+Sprite EnemyCatalog::head(EnemyKind kind) const
+{
+	const Enemies::Strip &idle =
+		Enemies::LOOKS.at(kind).strips.at(EnemyPose::IDLE);
+	const SpriteSizes::SheetRect &rect = Enemies::HEADS.at(kind);
+	return factory.from_rect(idle.sheet,
+				 SDL2pp::Rect(rect.x, rect.y, rect.w, rect.h));
+}

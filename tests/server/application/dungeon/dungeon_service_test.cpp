@@ -20,9 +20,9 @@
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
-#include "server/domain/world/map.h"
+#include "../../../../server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
@@ -51,8 +51,11 @@ const core::ItemId COAL{ "coal" };
 GameConfig make_config()
 {
 	GameConfig config;
-	config.enemies.clear();
-	config.enemies.emplace("skeleton", GameConfig::EnemyStats{
+	for (auto &[kind, enemy_stats] : config.enemies) {
+		(void)kind;
+		enemy_stats.spawn_weight = 0;
+	}
+	config.enemies.insert_or_assign("skeleton", GameConfig::EnemyStats{
 						   .health = 10,
 						   .damage = 1,
 						   .speed_multiplier = 1.0,
@@ -74,7 +77,6 @@ GameConfig make_config()
 	config.dungeon.chests.max_per_map = 1;
 	config.dungeon.chests.gold_min = 30;
 	config.dungeon.chests.gold_max = 30;
-	config.dungeon.chests.interaction_radius = 2.0;
 	return config;
 }
 
@@ -128,9 +130,9 @@ class DungeonFixture {
 		: config(std::move(config))
 		, world(4.0)
 		, items(make_items())
-		, mining(players, items, world, &this->config)
-		, enemies(players, world, &this->config)
-		, chests(players, world, enemies, &this->config)
+		, mining(players, items, world, this->config)
+		, enemies(players, world, this->config)
+		, chests(players, world, enemies, this->config)
 		, dungeon(mining, enemies, chests)
 	{
 		world.add_map(make_cavern());
@@ -150,8 +152,7 @@ class DungeonFixture {
 			}
 		}
 
-		player = &players.add(PLAYER_ID,
-				      tests::make_character("Player"));
+		player = &players.add(PLAYER_ID, "Player");
 		player->set_position(MapPosition{
 			CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	}

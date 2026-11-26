@@ -42,6 +42,8 @@ void Bed::sleep(player::Player &player)
 	}
 
 	player.sleep();
+
+	// El jugador siempre reaparece en el lugar donde esta la cama
 	player.set_position(
 		world::MapPosition{ get_position().map_id, spawn_position_ });
 }

@@ -81,7 +81,7 @@ std::vector<TileCell> generateCells(const TileMetadata &metadata,
 void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 			     TileLayer layer, const SpriteRegion &region,
 			     const Collision &collision, EntityType entityType,
-			     NPCName npc)
+			     NPCName npc, PortalType portalType)
 {
 	const QPixmap &tileset = assetsManager.getPixMap(asset);
 	Tile tile;
@@ -104,6 +104,7 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 	option.category = metadata.category;
 	option.entityType = entityType;
 	option.npc = npc;
+	option.portalType = portalType;
 	option.cells = Cells::generateCells(metadata, region, collision);
 	tiles.push_back(std::move(option));
 }
@@ -162,34 +163,22 @@ void SpriteSheet::preloadNPCs()
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Marnie);
-	createTile(
-		{
-			"Clint",
-			town,
-			TileCategory::NPC,
-			TileProperties{ false, false, false, true },
-		},
-		AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
-		{ 0, 0, NPC_WIDTH, NPC_HEIGHT },
-
-		Collision{ CollisionType::BASE, true }, EntityType::Generic,
-		NPCName::Clint);
+	createTile({ "Clint", town, TileCategory::NPC,
+		     TileProperties{ false, false, false, true } },
+		   AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
+		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
+		   NPCName::Clint);
 	createTile({ "Pierre", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Pierre, TileLayer::NPC,
 		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
-
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Pierre);
 	createTile({ "Robin", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
 		   AssetPaths::Market::NPCs::Robin, TileLayer::NPC,
-		   {
-			   0,
-			   0,
-			   NPC_WIDTH,
-			   NPC_HEIGHT,
-		   },
+		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Robin);
 }
@@ -236,11 +225,14 @@ void SpriteSheet::preloadFarm()
 	createTile({ "Árbol", farm, TileCategory::Structure,
 		     TileProperties{ true, false, false, false } },
 		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
-		   { CollisionType::BASE, true, 2, 1, 0, 5 });
-	createTile({ "Raíz del árbol", farm, TileCategory::Structure },
+		   { CollisionType::BASE, true, 2, 1, 1, 5 });
+	createTile({ "Raíz del árbol",
+		     farm,
+		     TileCategory::Structure,
+		     { true, false, false, false } },
 		   asset_trees, TileLayer::Entity,
 		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
-		   { CollisionType::BASE, true });
+		   { CollisionType::BASE, true, 1, 1 });
 
 	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
 	int num_cabin = 1;
@@ -301,6 +293,34 @@ void SpriteSheet::preloadHomeInterior()
 		   { 176, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
+	createTile({ "Borde superior", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground, { 64, 0, 14, 14 },
+		   { CollisionType::CELL, true });
+
+	createTile({ "Borde inferior", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 144, 168, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+
+	createTile({ "Entrada derecha", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 96, 172, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Entrada izquierda", interior, TileCategory::FloorAndWall,
+		     TileProperties{ true, false, false, false } },
+		   asset_farmHouse, TileLayer::Overlay,
+		   { 112, 172, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+
+	createTile({ "Fondo negro", interior, TileCategory::FloorAndWall,
+		     TileProperties{ false, false, false, false } },
+		   asset_farmHouse, TileLayer::Ground,
+		   { 0, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+
 	int num_wall = 1;
 	for (int y = 0; y < 432 && num_wall < WALLS_LIMIT; y += WALL_HEIGHT) {
 		for (int x = 0; x < 256 && num_wall < WALLS_LIMIT;
@@ -317,62 +337,15 @@ void SpriteSheet::preloadHomeInterior()
 	QString asset_furniture =
 		AssetPaths::Farm::Environment::TilesetsFurniture;
 
-	createTile({ "Silla de madera de roble", interior,
-		     TileCategory::Object },
+	createTile({ "Ventana", interior, TileCategory::Object },
 		   asset_furniture, TileLayer::Entity,
-		   { 0, 0, TILE_SIZE, DOUBLE_SIZE },
-		   { CollisionType::BASE, true });
-
-	createTile({ "Sillón marrón", interior, TileCategory::Object },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 256, TRIPLE_SIZE, DOUBLE_SIZE },
-		   { CollisionType::BASE, true, 3, 1 });
-
-	createTile({ "Mesa de madera", interior, TileCategory::Object },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 568, DOUBLE_SIZE, 40 },
-		   { CollisionType::BASE, true, 2, 1 });
+		   { 514, 504, TILE_SIZE, DOUBLE_SIZE });
 
 	createTile({ "Cama", interior, TileCategory::Object,
 		     TileProperties{ false, false, false, true } },
 		   asset_furniture, TileLayer::Entity,
 		   { 0, 1032, DOUBLE_SIZE, BED_HEIGHT },
 		   { CollisionType::TOP, true, 2, 2 }, EntityType::Bed);
-
-	int num_door = 1;
-	int y_door = 376;
-	for (int x = 522; x < 714; x += DOUBLE_SIZE) {
-		createTile({ QString("Puerta %1").arg(num_door), interior,
-			     TileCategory::Object },
-			   asset_furniture, TileLayer::Entity,
-			   { x, y_door, TILE_SIZE, DOUBLE_SIZE });
-		num_door++;
-	}
-
-	createTile({ "Vidriero", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 0, 640, TRIPLE_SIZE, TRIPLE_SIZE },
-		   { CollisionType::BASE, true, 3, 1 });
-
-	createTile({ "Biblioteca", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 80, 640, DOUBLE_SIZE, TRIPLE_SIZE },
-		   { CollisionType::BASE, true, 2, 1 });
-
-	createTile({ "Lámpara", interior, TileCategory::Decoration },
-		   asset_furniture, TileLayer::Entity,
-		   { 64, 728, TILE_SIZE, 40 }, { CollisionType::BASE, true });
-
-	int num_plant = 1;
-	int y_plant = 688;
-	for (int x = 0; x < 240; x += TILE_SIZE) {
-		createTile({ QString("Planta %1").arg(num_plant), interior,
-			     TileCategory::Decoration },
-			   asset_furniture, TileLayer::Entity,
-			   { x, y_plant, TILE_SIZE, DOUBLE_SIZE },
-			   { CollisionType::BASE, true, 2, 1 });
-		num_plant++;
-	}
 }
 
 void SpriteSheet::preloadTown()
@@ -388,10 +361,13 @@ void SpriteSheet::preloadTown()
 	createTile({ "Tienda de Clint", town, TileCategory::Structure },
 		   asset_town_structures, TileLayer::Entity,
 		   { 400, 0, 78, 128 }, { CollisionType::FULL, true, 5, 8 });
-	createTile({ "Centro de la ciudad", town, TileCategory::Structure },
+	createTile({ "Centro de la ciudad",
+		     town,
+		     TileCategory::Structure,
+		     { true, false, false, false } },
 		   asset_town_structures, TileLayer::Entity,
 		   { 192, 640, 192, 160 },
-		   { CollisionType::FULL, true, 12, 10 },
+		   { CollisionType::BASE, true, 12, 8, 0, 2 },
 		   EntityType::CommunityCenter);
 }
 
@@ -482,36 +458,54 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Ground,
 		   { 128, 16, TILE_SIZE, TILE_SIZE });
 
+	createTile({ "Escotilla", cavern, TileCategory::EntranceAndExit,
+		     TileProperties{ true, false, false, true } },
+		   asset_cavern, TileLayer::Entity,
+		   { 128, 48, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::NEXT_LEVEL);
+
+	createTile({ "Escalera", cavern, TileCategory::EntranceAndExit,
+		     TileProperties{ true, false, false, true } },
+		   asset_cavern, TileLayer::Entity,
+		   { 144, 48, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::PREVIOUS_LEVEL);
+
 	createTile({ "Puerta izquierda frente", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 96, 96, TILE_SIZE, TILE_SIZE });
+		   { 96, 96, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta derecha frente", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 96, TILE_SIZE, TILE_SIZE });
+		   { 112, 96, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta izquierda desde arriba 1", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 64, TILE_SIZE, TILE_SIZE });
+		   { 112, 64, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Puerta izquierda desde arriba 2", cavern,
+		     TileCategory::EntranceAndExit },
+		   asset_cavern, TileLayer::Overlay,
+		   { 112, 80, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
+	createTile({ "Puerta derecha desde arriba 1", cavern,
+		     TileCategory::EntranceAndExit },
+		   asset_cavern, TileLayer::Overlay,
+		   { 128, 64, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 	createTile({ "Puerta derecha desde arriba 2", cavern,
 		     TileCategory::EntranceAndExit },
 		   asset_cavern, TileLayer::Overlay,
-		   { 112, 80, TILE_SIZE, TILE_SIZE });
-	createTile({ "Puerta izquierda desde arriba 1", cavern,
-		     TileCategory::EntranceAndExit },
-		   asset_cavern, TileLayer::Overlay,
-		   { 128, 64, TILE_SIZE, TILE_SIZE });
-	createTile({ "Puerta derecha desde arriba 2", cavern,
-		     TileCategory::EntranceAndExit },
-		   asset_cavern, TileLayer::Overlay,
-		   { 128, 80, TILE_SIZE, TILE_SIZE });
+		   { 128, 80, TILE_SIZE, TILE_SIZE }, {}, EntityType::Generic,
+		   NPCName::NONE, PortalType::FARM);
 
 	createTile({ "Cofre", cavern, TileCategory::Object,
 		     TileProperties{ false, false, false, true } },
 		   asset_cavern, TileLayer::Entity,
 		   { 64, 128, TILE_SIZE, TILE_SIZE },
-		   { CollisionType::CELL, true });
+		   { CollisionType::CELL, true }, EntityType::DungeonChest);
 	createTile({ "Rocas 1", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Entity,
@@ -527,16 +521,16 @@ void SpriteSheet::preloadCavernLevel()
 		   asset_cavern, TileLayer::Entity,
 		   { 16, 144, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Telaraña", cavern, TileCategory::Decoration,
+	createTile({ "Telaraña", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 64, 96, TILE_SIZE, TILE_SIZE });
 
-	createTile({ "Calabera decorativa", cavern, TileCategory::Decoration,
+	createTile({ "Calabera decorativa", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 112, 112, TILE_SIZE, TILE_SIZE });
-	createTile({ "Huesos", cavern, TileCategory::Decoration,
+	createTile({ "Huesos", cavern, TileCategory::Object,
 		     TileProperties{ true, false, false, false } },
 		   asset_cavern, TileLayer::Overlay,
 		   { 128, 96, TILE_SIZE, TILE_SIZE });

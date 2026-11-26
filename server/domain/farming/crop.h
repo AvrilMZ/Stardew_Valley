@@ -6,10 +6,11 @@
 #define STARDEW_VALLEY_CROP_H
 
 #include "common/quality.h"
-#include "server/domain/config/game_data.h"
+#include "server/core/types.h"
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace domain::farming
 {
@@ -50,6 +51,34 @@ struct HarvestResult {
 			       const HarvestResult &) = default;
 };
 
+struct CropDefinition {
+	std::string id;
+	core::ItemId seed_id{};
+	core::ItemId product_id{};
+	std::int32_t growth_days{ 0 };
+	std::int32_t waterings_per_day{ 0 };
+	std::int32_t regrow_days{ 0 };
+	std::int32_t regrow_yield{ 0 };
+	bool tolerates_skipped_watering{ false };
+	std::string notes;
+};
+
+/**
+ * @brief Estado de un cultivo que cambia durante el juego.
+ *
+ * Se usa para restaurar un cultivo guardado: la definición sale de
+ * la configuración; y estos valores, del archivo de la partida.
+ */
+
+struct CropState {
+	std::int32_t growth_days_done{ 0 };
+	std::int32_t cycle_days{ 0 };
+	std::int32_t watered_days{ 0 };
+	std::int32_t days_ready{ 0 };
+	bool regrowing{ false };
+	bool harvested{ false };
+};
+
 /**
  * @brief Representa una instancia de un cultivo dentro del mundo.
  *
@@ -64,9 +93,18 @@ struct HarvestResult {
  */
 class Crop {
     public:
-	explicit Crop(config::Crop definition);
+	explicit Crop(CropDefinition definition);
 
-	[[nodiscard]] const config::Crop &get_definition() const noexcept;
+	/**
+	 * @brief Crea un cultivo con un estado guardado.
+	 *
+	 * Se usa al cargar una partida: la definición sale de la configuración;
+	 * y el estado, del archivo de la partida. Los riegos del día arrancan
+	 * en cero porque se guarda al terminar el día.
+	 */
+	Crop(CropDefinition definition, const CropState &state);
+
+	[[nodiscard]] const CropDefinition &get_definition() const noexcept;
 	[[nodiscard]] const core::ItemId &get_product_id() const noexcept;
 	[[nodiscard]] std::int32_t get_waterings_today() const noexcept;
 	[[nodiscard]] std::int32_t get_waterings_per_day() const noexcept;
@@ -196,7 +234,7 @@ class Crop {
 	harvest(double luck) noexcept;
 
     private:
-	config::Crop definition_;
+	CropDefinition definition_;
 	std::int32_t growth_days_done_{ 0 };
 	std::int32_t growth_target_{ 0 };
 	std::int32_t waterings_today_{ 0 };

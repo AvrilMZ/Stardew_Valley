@@ -17,11 +17,15 @@ namespace Protocol::Server::Message::DTO
 struct EnemyState {
 	uint32_t id;
 	math::Coordinate coordinate;
-	Direction direction;
+	common::Direction direction;
+	uint32_t health;
+	uint32_t max_health;
 	EnemyKind kind;
 	FlameType flame;
 	bool alive;
+	bool moving;
 	bool hurt; // true mientras dura la animación de recibir daño
+	bool attacking; // true mientras dura la animación de atacar al jugador
 
 	void serialize(std::vector<uint8_t> &buffer) const
 	{
@@ -31,10 +35,14 @@ struct EnemyState {
 		Protocol::Helpers::add_uint32_to_buffer(buffer, x);
 		Protocol::Helpers::add_uint32_to_buffer(buffer, y);
 		buffer.push_back(static_cast<uint8_t>(direction));
+		Protocol::Helpers::add_uint32_to_buffer(buffer, health);
+		Protocol::Helpers::add_uint32_to_buffer(buffer, max_health);
 		buffer.push_back(static_cast<uint8_t>(kind));
 		buffer.push_back(static_cast<uint8_t>(flame));
 		buffer.push_back(static_cast<uint8_t>(alive));
+		buffer.push_back(static_cast<uint8_t>(moving));
 		buffer.push_back(static_cast<uint8_t>(hurt));
+		buffer.push_back(static_cast<uint8_t>(attacking));
 	}
 
 	static EnemyState deserialize(Socket &skt)
@@ -43,17 +51,25 @@ struct EnemyState {
 		uint32_t x = Protocol::Helpers::recv_uint32(skt);
 		uint32_t y = Protocol::Helpers::recv_uint32(skt);
 		uint8_t direction = Protocol::Helpers::recv_uint8(skt);
+		uint32_t health = Protocol::Helpers::recv_uint32(skt);
+		uint32_t max_health = Protocol::Helpers::recv_uint32(skt);
 		uint8_t kind = Protocol::Helpers::recv_uint8(skt);
 		uint8_t flame = Protocol::Helpers::recv_uint8(skt);
 		uint8_t alive = Protocol::Helpers::recv_uint8(skt);
+		uint8_t moving = Protocol::Helpers::recv_uint8(skt);
 		uint8_t hurt = Protocol::Helpers::recv_uint8(skt);
+		uint8_t attacking = Protocol::Helpers::recv_uint8(skt);
 		return EnemyState{ id,
 				   math::Coordinate(x, y),
-				   static_cast<Direction>(direction),
+				   static_cast<common::Direction>(direction),
+				   health,
+				   max_health,
 				   static_cast<EnemyKind>(kind),
 				   static_cast<FlameType>(flame),
 				   static_cast<bool>(alive),
-				   static_cast<bool>(hurt) };
+				   static_cast<bool>(moving),
+				   static_cast<bool>(hurt),
+				   static_cast<bool>(attacking) };
 	}
 
 	bool operator==(const EnemyState &) const = default;

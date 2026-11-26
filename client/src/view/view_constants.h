@@ -11,6 +11,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/community_kill_condition.h"
+#include "common/direction.h"
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
@@ -22,6 +24,8 @@
 //  - Tiles: size of a tile and scale of the whole game.
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
+//  - ModalText: texts of the dialogs shown over the game.
+//  - CommunityText: texts of the community center panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -40,16 +44,38 @@ inline const std::string CURSORS = "hud/cursors.png";
 inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
+inline const std::string CHECK = "hud/check.png";
 inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
 inline const std::string ITEMS = "Farm/crops/various_items.png";
 inline const std::string ORE = "Caverns/Mining/ore.png";
-inline const std::string EGG = "Farm/Animals/egg.png";
-inline const std::string MILK = "Farm/Animals/milk.png";
-inline const std::string CHICKEN = "Farm/Animals/Chicken_Red.png";
-inline const std::string COW = "Farm/Animals/Female_Cow_Brown.png";
-inline const std::string CHEST = "Misc/chest.png";
+inline const std::string EGG = "Farm/animals/egg.png";
+inline const std::string MILK = "Farm/animals/milk.png";
+inline const std::string CHICKEN = "Farm/animals/chicken-brown.png";
+inline const std::string COW = "Farm/animals/calf-white.png";
+inline const std::string CRAFTABLES = "Farm/Environment/chest.png";
+inline const std::string FURNITURE = "Farm/Environment/Tilesets_Furniture.png";
 inline const std::string CHAT = "hud/chat_box.png";
+inline const std::string EMOTES = "Misc/misc-emotes.png";
+// Dungeon traps and chests: one file per frame.
+inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
+inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
+inline const std::vector<std::string> FLAMES_DOWN = {
+	"Caverns/Traps/flamethrower_1_1.png",
+	"Caverns/Traps/flamethrower_1_2.png",
+};
+inline const std::vector<std::string> FLAMES_SIDE = {
+	"Caverns/Traps/flamethrower_2_1.png",
+	"Caverns/Traps/flamethrower_2_2.png",
+};
+inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
+// Spinning gold coin: one file per frame.
+inline const std::vector<std::string> COINS = {
+	"Misc/coin/coin_1.png",
+	"Misc/coin/coin_2.png",
+	"Misc/coin/coin_3.png",
+	"Misc/coin/coin_4.png",
+};
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
@@ -57,7 +83,7 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::WALLS_AND_FLOORS,
 	  "Farm/Environment/Tilesets-WallsAndFloors.png" },
 	{ MapSheet::FENCE, "Farm/Environment/Fence.png" },
-	{ MapSheet::FURNITURE, "Farm/Environment/Tilesets_Furniture.png" },
+	{ MapSheet::FURNITURE, FURNITURE },
 	{ MapSheet::TREES, "Farm/Environment/Environment-Trees.png" },
 	{ MapSheet::CABINS, "Farm/Environment/Tilesets_Cabins.png" },
 	{ MapSheet::TOWN_BUILDINGS,
@@ -68,6 +94,7 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::NPC_ROBIN, "Market/NPCs/NPC_Robin.png" },
 	{ MapSheet::GRASS, "Farm/Environment/Environment-Grass.png" },
 	{ MapSheet::DUNGEON, "Caverns/Environment/Dungeon_Tileset.png" },
+	{ MapSheet::FARMHOUSE, "Farm/Environment/Tilesets_Farmhouse.png" }
 };
 } // namespace Sheets
 
@@ -218,6 +245,16 @@ inline const std::map<EnemyKind, Look> LOOKS = {
 	{ EnemyKind::VampireMale, vampire("vampire_male") },
 	{ EnemyKind::VampireFemale, vampire("vampire_female") },
 	{ EnemyKind::Skull, skull() },
+};
+
+// 16x16 square around the head of each enemy, in its idle sheet (first
+// frame). Used as an icon, where the whole body would look too small.
+inline const std::map<EnemyKind, SheetRect> HEADS = {
+	{ EnemyKind::Skeleton, { 5, 10, 16, 16 } },
+	{ EnemyKind::Orc, { 41, 38, 16, 16 } },
+	{ EnemyKind::VampireMale, { 5, 9, 16, 16 } },
+	{ EnemyKind::VampireFemale, { 5, 9, 16, 16 } },
+	{ EnemyKind::Skull, { 0, 0, 16, 16 } },
 };
 
 inline constexpr SheetRect FLAME{ 0, 0, 51, 55 };
@@ -372,9 +409,19 @@ inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
 inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
 inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
 inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
-inline constexpr SheetRect COW{ 3, 10, 22, 22 };
-inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
+// Furniture: the same sprite that is drawn on the map.
+inline constexpr SheetRect CHEST{ 0, 1221, 16, 27 };
+inline constexpr SheetRect CHAIR{ 0, 0, 16, 32 };
+inline constexpr SheetRect LAMP{ 496, 876, 16, 36 };
 } // namespace ItemIcons
+
+// Furniture as it is drawn on the map, standing on its tile.
+namespace Decorations
+{
+inline constexpr SheetRect CHEST = ItemIcons::CHEST;
+inline constexpr SheetRect CHAIR = ItemIcons::CHAIR;
+inline constexpr SheetRect LAMP = ItemIcons::LAMP;
+} // namespace Decorations
 
 namespace OreRocks
 {
@@ -390,6 +437,10 @@ inline constexpr int CELL_PX = 16;
 inline constexpr int HOTSPOT_PX = 0; // tip of the arrow: top-left corner
 inline constexpr SheetCell DEFAULT{ 0, 0 };
 inline constexpr SheetCell HARVEST{ 6, 0 };
+// Grabbing glove: over something the player can interact with.
+inline constexpr SheetCell HAND{ 2, 0 };
+// Gift box: over another player while holding something that can be given.
+inline constexpr SheetCell GIFT{ 3, 0 };
 } // namespace Cursor
 
 namespace Hud
@@ -398,6 +449,8 @@ inline constexpr SheetRect PANEL{ 384, 373, 18, 18 };
 // Corner of the 9-slice: a third of the box.
 inline constexpr int PANEL_CORNER_PX = 6;
 inline constexpr int PANEL_BORDER_PX = 5;
+// Small buttons use the same panel, drawn at a smaller scale.
+inline constexpr int SMALL_PANEL_SCALE = 2;
 
 inline constexpr int SLOT_PX = 64;
 inline constexpr SheetRect SLOT{ 128, 128, SLOT_PX, SLOT_PX };
@@ -406,8 +459,10 @@ inline constexpr SheetRect SELECTED_SLOT{ 0, 896, SLOT_PX, SLOT_PX };
 inline constexpr int SELECTED_SLOT_CORNER_PX = 4;
 
 inline constexpr SheetRect CLOCK{ 333, 431, 71, 43 };
-inline constexpr SheetRect CLOCK_DATE_BAND{ 27, 4, 40, 11 };
-inline constexpr SheetRect CLOCK_TIME_BAND{ 27, 28, 40, 11 };
+// The text is centered as a whole line of the font, which has empty room
+// above the letters: the bands are 1 pixel higher than the boxes they fill.
+inline constexpr SheetRect CLOCK_DATE_BAND{ 27, 3, 40, 11 };
+inline constexpr SheetRect CLOCK_TIME_BAND{ 27, 26, 40, 11 };
 inline constexpr SheetRect CLOCK_HAND{ 324, 477, 7, 19 };
 inline constexpr SheetPoint CLOCK_HAND_ORIGIN{ 3, 17 };
 inline constexpr SheetPoint CLOCK_HAND_PIVOT{ 22, 22 };
@@ -422,6 +477,12 @@ inline constexpr SheetRect MONEY_DIGIT{ 286, 502, 5, 8 };
 inline constexpr SheetRect ENERGY_BAR{ 256, 408, 12, 56 };
 inline constexpr SheetRect HEALTH_BAR{ 268, 408, 12, 56 };
 inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
+
+inline constexpr int BUTTON_PX = 64;
+inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
+inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Green tick: a whole file.
+inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
 
 namespace Chat
@@ -458,17 +519,115 @@ inline const std::map<std::string, CropFrames> FRAMES = {
 	{ "pumpkin", { { 0, 288 }, { 0, 2, 3, 5, 6 } } },
 };
 } // namespace Crops
+
+namespace Emotes
+{
+inline constexpr int CELL_PX = 16;
+// The bubble with a water drop, shown over crops that need water.
+inline constexpr int WATER_ROW = 7;
+inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 150;
+} // namespace Emotes
+
+// Dungeon traps and chests. Each frame is a whole file.
+namespace Dungeon
+{
+inline constexpr SheetRect SPIKES{ 0, 0, 16, 16 };
+// The flames come out of the wall and cover the tile next to it: one sheet
+// goes down, the other one to the right.
+inline constexpr SheetRect FLAME_DOWN{ 0, 0, 16, 32 };
+inline constexpr SheetRect FLAME_SIDE{ 0, 0, 32, 16 };
+inline constexpr SheetRect OPEN_CHEST{ 0, 0, 16, 16 };
+// How the flame is drawn for each direction: which sheet, whether it is
+// mirrored, and where it starts, in tiles from the wall.
+struct FlameLook {
+	bool side;
+	bool flip;
+	bool flip_vertical;
+	SheetPoint offset_tiles;
+};
+inline const std::map<common::Direction, FlameLook> FLAME_LOOKS = {
+	{ common::Direction::DOWN, { false, false, false, { 0, 0 } } },
+	{ common::Direction::UP, { false, false, true, { 0, -1 } } },
+	{ common::Direction::RIGHT, { true, false, false, { 0, 0 } } },
+	{ common::Direction::LEFT, { true, true, false, { -1, 0 } } },
+};
+// Index in Sheets::FLAMES_DOWN / FLAMES_SIDE of each frame of the flame.
+inline const std::vector<int> FLAME_FRAMES = { 0, 1 };
+inline constexpr uint32_t FLAME_STEP_MS = 120;
+} // namespace Dungeon
+
+// Gold coin shown when the player gets gold. Each frame is a whole file.
+namespace Coin
+{
+inline constexpr SheetRect FRAME{ 0, 0, 16, 16 };
+// Index in Sheets::COINS of each frame of the spin.
+inline const std::vector<int> FRAMES = { 0, 1, 2, 3 };
+inline constexpr uint32_t STEP_MS = 100;
+} // namespace Coin
+
+// Farm animals. Every row of a sheet faces one way and its columns are the
+// walking frames.
+namespace Animals
+{
+struct Facing {
+	int row;
+	bool flip;
+};
+
+struct Look {
+	std::string sheet;
+	int cell_px;
+	std::map<common::Direction, Facing> facings;
+};
+
+inline const std::vector<int> WALK_FRAMES = { 0, 1, 2, 3 };
+// Column shown while the animal stands still.
+inline constexpr int STANDING_FRAME = 0;
+inline constexpr uint32_t STEP_MS = 150;
+
+inline const std::map<std::string, Look> LOOKS = {
+	{ "cow",
+	  { Sheets::COW,
+	    32,
+	    { { common::Direction::UP, { 2, false } },
+	      { common::Direction::DOWN, { 0, false } },
+	      { common::Direction::LEFT, { 1, true } },
+	      { common::Direction::RIGHT, { 1, false } } } } },
+	{ "chicken",
+	  { Sheets::CHICKEN,
+	    16,
+	    { { common::Direction::UP, { 1, false } },
+	      { common::Direction::DOWN, { 6, false } },
+	      { common::Direction::LEFT, { 3, false } },
+	      { common::Direction::RIGHT, { 1, false } } } } },
+};
+} // namespace Animals
+
+namespace Floors
+{
+inline constexpr SheetRect GRASS{ 0, 304, 16, 16 };
+inline constexpr SheetRect SAND{ 0, 528, 32, 32 };
+inline constexpr SheetRect STONE{ 160, 784, 32, 32 };
+inline constexpr SheetRect DIRT{ 128, 496, 32, 32 };
+inline constexpr SheetRect WOOD{ 64, 496, 32, 32 };
+} // namespace Floors
 } // namespace SpriteSizes
 
 namespace HudStyle
 {
-inline const std::string FONT = "fonts/Press_Start_2P/PressStart2P-Regular.ttf";
+// Pixel font: crisp only at multiples of 16 px. At 48, each pixel of the font
+// is as big as a pixel of the HUD sprites (Tiles::SCALE).
+inline const std::string FONT = "fonts/m5x7/m5x7.ttf";
 inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
-inline constexpr int FONT_PX = 16;
+inline constexpr int FONT_PX = 48;
 inline constexpr int CHAT_FONT_PX = 28;
 inline constexpr int QUALITY_STAR_PX = 8;
 
-inline const std::string DAY_LABEL = "Day";
+// Day 1 of every season is a Monday, like in the original game.
+inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
+						     "Thu.", "Fri.", "Sat.",
+						     "Sun." };
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
@@ -478,11 +637,49 @@ inline const SDL2pp::Color ENERGY(90, 180, 60);
 inline const SDL2pp::Color QUANTITY_TEXT(255, 250, 235);
 inline const SDL2pp::Color QUANTITY_OUTLINE(40, 16, 6);
 inline constexpr int QUANTITY_OUTLINE_PX = 2;
-inline constexpr int QUANTITY_FONT_PX = 14;
+inline constexpr int QUANTITY_FONT_PX = 32;
+
+inline const SDL2pp::Color GOLD_GAIN(255, 214, 70);
+// Items of the community center that were not donated yet.
+inline const SDL2pp::Color MISSING_ITEM(90, 90, 90);
 
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
 } // namespace HudStyle
+
+namespace ModalText
+{
+inline const std::string GIFT_TITLE = "Gift";
+// Goes between the name of the sender and the item.
+inline const std::string GIFT_BODY = " wants to give you ";
+inline const std::string GAME_COMPLETED_TITLE = "Congratulations!";
+inline const std::string GAME_COMPLETED_BODY =
+	"You completed the community center!";
+inline const std::string SLEEP_TITLE = "Go to sleep?";
+inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
+} // namespace ModalText
+
+namespace CommunityText
+{
+inline const std::string TITLE = "Community Center";
+// Shown until the server sends the sets, when the player visits the center.
+inline const std::string NO_DATA =
+	"Visit the community center to see the bundles";
+// Nothing is shown: the grey icons already say what is missing. A set that
+// is ready shows the claim button instead.
+inline const std::string IN_PROGRESS = "";
+inline const std::string CLAIMED = "Claimed";
+inline const std::string CLAIM = "Claim";
+// Shown next to the progress of the combat requirements. Short, so the line
+// still fits with the claim button.
+inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
+	{ CommunityKillCondition::None, "" },
+	{ CommunityKillCondition::ConsecutiveRooms, "in a row" },
+	{ CommunityKillCondition::SamePair, "pair" },
+	{ CommunityKillCondition::SameGroup, "group" },
+	{ CommunityKillCondition::NoDamageInRoom, "no hit" },
+};
+} // namespace CommunityText
 
 namespace WorldStyle
 {
@@ -543,6 +740,63 @@ inline const std::string EMPTY_INPUT = "|";
 // How long a message stays on screen while the chat is closed.
 inline constexpr std::chrono::milliseconds MESSAGE_VISIBLE{ 5000 };
 } // namespace Chat
+
+namespace Modal
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int LINE_GAP_PX = 8;
+inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_GAP_PX = 24;
+} // namespace Modal
+
+namespace Community
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Between the title and the first set.
+inline constexpr int TITLE_GAP_PX = 16;
+// Between one set and the next one.
+inline constexpr int ROW_GAP_PX = 12;
+// Between the name of a set and its state.
+inline constexpr int COLUMN_GAP_PX = 48;
+// The panel doesn't get narrower than this (it fits in a 960 px window), so
+// it keeps its size when a claim button shows up or goes away.
+inline constexpr int MIN_CONTENT_WIDTH_PX = 876;
+// Each item a set asks for: a slot with the icon, and the progress next to
+// it. Smaller than the hotbar, so the five sets fit in the window.
+inline constexpr int CELL_PX = 48;
+inline constexpr int ICON_PX = 2 * Tiles::TILE_PX;
+// Between the name of the set and its items.
+inline constexpr int ITEMS_GAP_PX = 6;
+// Between a slot and its progress.
+inline constexpr int PROGRESS_GAP_PX = 6;
+// Between one item and the next one.
+inline constexpr int ITEM_GAP_PX = 24;
+// Quality asked (bottom left) and tick when done (top right), in the corners
+// of the slot. Twice the size of their sprites.
+inline constexpr int STAR_PX = 2 * HudStyle::QUALITY_STAR_PX;
+inline constexpr int CHECK_W_PX = 2 * SpriteSizes::Hud::CHECK.w;
+inline constexpr int CHECK_H_PX = 2 * SpriteSizes::Hud::CHECK.h;
+inline constexpr int MARK_MARGIN_PX = 2;
+// Claim button: at the end of the line of items, as tall as the slots.
+// Space between the button and the last item, and between its border and
+// the text.
+inline constexpr int CLAIM_GAP_PX = 24;
+inline constexpr int BUTTON_PAD_X_PX = 20;
+} // namespace Community
+
+// "+N" with a coin that rises over the player when they get gold.
+namespace GoldPopup
+{
+inline constexpr int COIN_PX = SpriteSizes::Coin::FRAME.w * Tiles::SCALE;
+// Between the coin and the number.
+inline constexpr int GAP_PX = 2;
+// Between the head of the player and the popup when it appears.
+inline constexpr int HEAD_GAP_PX = 4;
+inline constexpr int RISE_PX = 48;
+inline constexpr uint64_t DURATION_MS = 1200;
+} // namespace GoldPopup
 
 } // namespace Layout
 

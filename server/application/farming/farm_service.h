@@ -58,9 +58,23 @@ class FarmService final {
     public:
 	FarmService(player::PlayerManager &players,
 		    const item::ItemRegistry &items,
-		    domain::world::World &world,
-		    const CropRegistry *crops = nullptr,
-		    const domain::config::GameConfig *config = nullptr);
+		    domain::world::World &world, const CropRegistry *crops,
+		    const domain::config::GameConfig &config);
+
+	/**
+	 * @brief Marca como labrado un tile de una partida guardada.
+	 */
+	void restore_tilled(core::MapId map_id, math::Coordinate position);
+
+	/**
+	 * @brief Planta un cultivo persistido en disco con su estado.
+	 *
+	 * Busca la definición del cultivo por su id. Si el mapa o el cultivo
+	 * ya no existen, no hace nada.
+	 */
+	void restore_crop(core::MapId map_id, math::Coordinate position,
+			  const std::string &crop_id,
+			  const domain::farming::CropState &state);
 
 	/**
 	 * @brief Intenta labrar la casilla cliqueada por el jugador.
@@ -178,9 +192,10 @@ class FarmService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	const CropRegistry *crops_{ nullptr };
-	domain::config::PriceTable crop_prices_;
+	domain::config::GameConfig::PriceTable crop_prices_;
 	std::unordered_map<std::string, double> quality_multipliers_;
 	int action_energy_cost_{ 5 };
+	double interaction_radius_{ 2.5 };
 	mutable std::mt19937 rng_;
 
 	/**
@@ -295,7 +310,7 @@ class FarmService final {
 	 */
 	[[nodiscard]] bool
 	plant_at(domain::player::Player &player, const FarmTile &tile,
-		 const domain::config::Crop &definition) const;
+		 const domain::farming::CropDefinition &definition) const;
 
 	/**
 	 * @brief Valida que la casilla cliqueada sea alcanzable por el jugador.

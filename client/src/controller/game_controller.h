@@ -9,7 +9,11 @@
 #include "client/src/controller/input/hotbar_controller.h"
 #include "client/src/controller/input/movement_controller.h"
 #include "client/src/controller/input/click_controller.h"
+#include "client/src/controller/input/community_controller.h"
+#include "client/src/controller/input/dialog_controller.h"
 #include "client/src/model/chat_state.h"
+#include "client/src/model/community_state.h"
+#include "client/src/model/dialog_state.h"
 #include "client/src/model/inventory.h"
 #include "client/src/model/players_state.h"
 #include "client/src/net/client_protocol.h"
@@ -19,10 +23,17 @@ class GameController {
     private:
 	using ClientMsg = ClientProtocol::ClientMsg;
 
+	// First: while a dialog is shown, it takes every input.
+	DialogController dialog;
 	ChatController chat;
+	// After the chat, so C can be typed and the chat used with it open.
+	CommunityController community;
 	MovementController movement;
 	HotbarController hotbar;
 	ClickController click;
+
+	// False if the event closes the game.
+	bool handle_event(const SDL_Event &event);
 
 	GameController(const GameController &) = delete;
 	GameController &operator=(const GameController &) = delete;
@@ -30,9 +41,12 @@ class GameController {
     public:
 	GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
 		       const Inventory &inventory, const WorldView &world_view,
-		       ChatState &chat_state, PlayersState &players);
+		       ChatState &chat_state, PlayersState &players,
+		       DialogState &dialogs, CommunityState &community_state,
+		       SoundManager &sounds);
 
-	bool handle_event(const SDL_Event &event);
+	// Handles every pending SDL event. False once the player closes the game.
+	bool process_events();
 
 	~GameController() = default;
 };

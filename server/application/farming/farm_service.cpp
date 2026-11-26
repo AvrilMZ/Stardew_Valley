@@ -9,7 +9,8 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "server/domain/world/map.h"
+#include "../../domain/world/map/map.h"
+#include "server/domain/world/interaction_target.h"
 #include "server/domain/world/map_position.h"
 
 namespace application::farming
@@ -18,24 +19,20 @@ constexpr std::string_view SHOVEL_TOOL_KIND = "shovel";
 constexpr std::string_view HOE_TOOL_KIND = "hoe";
 constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
-// TODO: Unificar con INTERACTION_RADIUS
-constexpr double MAX_FARM_ACTION_DISTANCE = 1.5;
-
 FarmService::FarmService(player::PlayerManager &players,
 			 const item::ItemRegistry &items,
 			 domain::world::World &world, const CropRegistry *crops,
-			 const domain::config::GameConfig *config)
+			 const domain::config::GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
 	, crops_(crops)
+	, crop_prices_(config.prices.crops)
+	, quality_multipliers_(config.quality_multipliers)
+	, action_energy_cost_(config.player.action_energy_cost)
+	, interaction_radius_(config.player.interaction_radius)
 	, rng_(std::random_device{}())
 {
-	if (config != nullptr) {
-		crop_prices_ = config->prices.crops;
-		quality_multipliers_ = config->quality_multipliers;
-		action_energy_cost_ = config->player.action_energy_cost;
-	}
 }
 
 std::optional<FarmService::FarmTile>
@@ -226,7 +223,7 @@ ToolUseResult FarmService::use_seed(domain::player::Player &player,
 		return result;
 	}
 
-	const domain::config::Crop *definition =
+	const domain::farming::CropDefinition *definition =
 		crops_->find_by_seed(selected->id);
 	if (definition == nullptr) {
 		result.success = false;
@@ -337,8 +334,7 @@ std::vector<WateringNotice> FarmService::advance_day() const
 void FarmService::apply_pricing(
 	domain::farming::HarvestResult &result) const noexcept
 {
-	const domain::config::PriceTable::const_iterator price =
-		crop_prices_.find(result.product_id.value());
+	const auto price = crop_prices_.find(result.product_id.value());
 	if (price == crop_prices_.end()) {
 		return;
 	}
@@ -373,8 +369,9 @@ bool FarmService::is_tool(const domain::item::Item *item,
 	       item->tool_kind.has_value() && *item->tool_kind == tool_kind;
 }
 
-bool FarmService::plant_at(domain::player::Player &player, const FarmTile &tile,
-			   const domain::config::Crop &definition) const
+bool FarmService::plant_at(
+	domain::player::Player &player, const FarmTile &tile,
+	const domain::farming::CropDefinition &definition) const
 {
 	domain::farming::Crop crop{ definition };
 	if (!tile.map.plant(tile.coordinate, std::move(crop))) {
@@ -389,18 +386,34 @@ std::optional<domain::world::MapPosition>
 FarmService::resolve_target(const domain::player::Player &player,
 			    const math::Coordinate &clicked) const
 {
-	const domain::world::MapPosition &position = player.get_position();
-	domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr || !map->in_bounds(clicked)) {
-		return std::nullopt;
-	}
+	return domain::world::InteractionTargetResolver::resolve(
+		player, world_, clicked, interaction_radius_);
+}
 
-	if (position.coordinate.distance_to(clicked) >
-	    MAX_FARM_ACTION_DISTANCE) {
-		return std::nullopt;
+void FarmService::restore_tilled(const core::MapId map_id,
+				 const math::Coordinate position)
+{
+	domain::world::Map *map = world_.find_map(map_id);
+	if (map == nullptr) {
+		return;
 	}
+	(void)map->till(position);
+}
 
-	return domain::world::MapPosition{ .map_id = position.map_id,
-					   .coordinate = clicked };
+void FarmService::restore_crop(const core::MapId map_id,
+			       const math::Coordinate position,
+			       const std::string &crop_id,
+			       const domain::farming::CropState &state)
+{
+	domain::world::Map *map = world_.find_map(map_id);
+	if (map == nullptr || crops_ == nullptr) {
+		return;
+	}
+	const domain::farming::CropDefinition *definition =
+		crops_->find_by_id(crop_id);
+	if (definition == nullptr) {
+		return;
+	}
+	(void)map->plant(position, domain::farming::Crop{ *definition, state });
 }
 } // namespace application::farming

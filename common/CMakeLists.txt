@@ -4,6 +4,7 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_gift_response.cpp
         protocol/client/message/msg_market_buy.cpp
         protocol/client/message/msg_market_sell.cpp
         protocol/client/message/msg_move_item.cpp
@@ -16,9 +17,15 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_resume_match.cpp
         protocol/client/message/cheats/msg_cheat_amount.cpp
         protocol/client/message/cheats/msg_cheat_complete_bundle.cpp
+        protocol/client/message/community/msg_donate_item.cpp
+        protocol/client/message/community/msg_donate_gold.cpp
+        protocol/client/message/community/msg_claim_set.cpp
         protocol/server/message/message.cpp
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
+        protocol/server/message/msg_community_status_update.cpp
+        protocol/server/message/msg_dungeon_chests.cpp
+        protocol/server/message/msg_gift_offer.cpp
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
@@ -27,6 +34,7 @@ target_sources(sv_common
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
+        protocol/server/message/lobby/msg_list_worlds.cpp
         protocol/server/message/lobby/msg_login_result.cpp
         liberror.cpp
         resolver.cpp
@@ -51,6 +59,7 @@ target_sources(sv_common
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
         protocol/client/message/msg_day_ok.h
+        protocol/client/message/msg_gift_response.h
         protocol/client/message/msg_market_buy.h
         protocol/client/message/msg_market_sell.h
         protocol/client/message/msg_market_stock.h
@@ -65,10 +74,20 @@ target_sources(sv_common
         protocol/client/message/lobby/msg_login.h
         protocol/client/message/lobby/msg_resume_match.h
         protocol/client/message/lobby/msg_list_matches.h
+        protocol/client/message/lobby/msg_list_worlds.h
         protocol/server/message/lobby/msg_login_result.h
+        protocol/client/message/cheats/msg_cheat_amount.h
+        protocol/client/message/cheats/msg_cheat_complete_bundle.h
+        protocol/client/message/community/msg_donate_item.h
+        protocol/client/message/community/msg_donate_gold.h
+        protocol/client/message/community/msg_claim_set.h
         protocol/server/message/message.h
         protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
+        protocol/server/message/msg_community_status_update.h
+        protocol/server/message/msg_dungeon_chests.cpp
+        protocol/server/message/msg_game_completed.h
+        protocol/server/message/msg_gift_offer.h
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h
@@ -78,6 +97,7 @@ target_sources(sv_common
         protocol/server/message/lobby/join_match_status.h
         protocol/server/message/lobby/msg_join_match_result.h
         protocol/server/message/lobby/msg_list_matches.h
+        protocol/server/message/lobby/msg_list_worlds.h
         liberror.h
         queue.h
         resolver.h

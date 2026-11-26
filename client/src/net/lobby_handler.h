@@ -8,6 +8,7 @@
 #include "client/src/net/client_protocol.h"
 #include "common/customization/character.h"
 #include "common/protocol/server/message/dto/match_summary_dto.h"
+#include "common/protocol/server/message/dto/world_summary_dto.h"
 #include "common/protocol/server/message/lobby/join_match_status.h"
 #include "common/protocol/server/message/lobby/login_status.h"
 
@@ -22,6 +23,7 @@ class LobbyHandler {
 	using JoinMatchStatus =
 		Protocol::Server::Message::Lobby::JoinMatchStatus;
 	using MatchSummary = Protocol::Server::Message::DTO::MatchSummary;
+	using WorldSummary = Protocol::Server::Message::DTO::WorldSummary;
 
     private:
 	using ServerMsg = ClientProtocol::ServerMsg;
@@ -41,12 +43,15 @@ class LobbyHandler {
 	LoginStatus login(const std::string &username);
 
 	JoinMatchStatus create(const std::string &match_name,
+			       const std::string &world_name,
 			       const Customization::Character &character);
 
 	JoinMatchStatus join(const std::string &code,
 			     const Customization::Character &character);
 
-	std::vector<MatchSummary> list();
+	std::vector<MatchSummary> list_matches();
+
+	std::vector<WorldSummary> list_worlds();
 
 	JoinMatchStatus resume(const std::string &match_id);
 

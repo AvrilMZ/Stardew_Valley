@@ -1,5 +1,5 @@
-#include "server/domain/world/map.h"
-#include "server/domain/world/tile.h"
+#include "../../../../server/domain/world/map/map.h"
+#include "../../../../server/domain/world/map/tile.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/bed.h"
 #include "tests/server/support/test_character.h"
@@ -217,6 +217,7 @@ TEST(WorldMovementTest, StopsWhenNextTileIsNotWalkable)
 	EXPECT_FALSE(player->get_movement().is_moving);
 }
 
+// Comprueba que la energía baja reduzca la velocidad de movimiento a la mitad.
 TEST(WorldMovementTest, MovesAtHalfSpeedWhenEnergyIsAtTenPercent)
 {
 	domain::world::World world{ 4.0 };

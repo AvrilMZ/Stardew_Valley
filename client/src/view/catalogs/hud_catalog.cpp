@@ -22,6 +22,12 @@ NineSlice HudCatalog::panel() const
 			 Hud::PANEL_CORNER_PX);
 }
 
+NineSlice HudCatalog::small_panel() const
+{
+	return NineSlice(cut(Sheets::HUD_PANELS, Hud::PANEL),
+			 Hud::PANEL_CORNER_PX, Hud::SMALL_PANEL_SCALE);
+}
+
 Sprite HudCatalog::slot() const
 {
 	return cut(Sheets::HUD_SLOTS, Hud::SLOT);
@@ -75,6 +81,26 @@ Sprite HudCatalog::health_bar() const
 Sprite HudCatalog::energy_bar() const
 {
 	return cut(Sheets::HUD_PANELS, Hud::ENERGY_BAR);
+}
+
+Sprite HudCatalog::ok_button() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::OK_BUTTON);
+}
+
+Sprite HudCatalog::cancel_button() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::CANCEL_BUTTON);
+}
+
+Sprite HudCatalog::coin(int frame) const
+{
+	return cut(Sheets::COINS.at(frame), SpriteSizes::Coin::FRAME);
+}
+
+Sprite HudCatalog::check() const
+{
+	return cut(Sheets::CHECK, Hud::CHECK);
 }
 
 NineSlice HudCatalog::chat_history_box() const

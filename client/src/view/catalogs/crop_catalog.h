@@ -21,6 +21,7 @@ class CropCatalog {
 	Sprite soil(bool watered) const;
 	bool has_crop(const std::string &crop_id) const;
 	Sprite crop(const std::string &crop_id, uint8_t stage) const;
+	Sprite water_drop(int frame) const;
 
 	~CropCatalog() = default;
 };

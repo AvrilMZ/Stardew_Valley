@@ -16,6 +16,9 @@ target_sources(sv_client
         src/model/entities/player.cpp
         src/model/actions/tool_action.cpp
 
+        src/sound/sound_manager.cpp
+        src/sound/sound_resources.cpp
+
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
         src/view/SDL/sprite_factory.cpp
@@ -90,6 +93,10 @@ target_sources(sv_client
 	PUBLIC
         src/client.h
         src/asset_paths.h
+
+        src/sound/sound_manager.h
+        src/sound/sound_resources.h
+        src/sound/sound_constants.h
 
         src/model/world_state.h
         src/model/players_state.h

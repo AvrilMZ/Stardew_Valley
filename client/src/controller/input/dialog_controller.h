@@ -10,6 +10,7 @@
 #include "common/queue.h"
 #include "client/src/model/dialog_state.h"
 #include "client/src/net/client_protocol.h"
+#include "client/src/sound/sound_manager.h"
 #include "client/src/view/world_view.h"
 
 // Answers the active dialog with its buttons (or Enter / Esc). While a dialog
@@ -23,6 +24,7 @@ class DialogController {
 	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 	const WorldView &world_view;
 	DialogState &dialogs;
+	SoundManager &sounds;
 	// Every input the dialog takes: keys, clicks and the mouse wheel.
 	const std::map<Uint32, EventHandler> EVENT_HANDLERS;
 	const std::map<SDL_Scancode, DialogAnswer> KEY_ANSWERS;
@@ -43,7 +45,8 @@ class DialogController {
 
     public:
 	DialogController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
-			 const WorldView &world_view, DialogState &dialogs);
+			 const WorldView &world_view, DialogState &dialogs,
+			 SoundManager &sounds);
 
 	// True if the event was taken by the dialog.
 	bool handle_event(const SDL_Event &event);

@@ -2,6 +2,8 @@
 
 #include <optional>
 
+#include "client/src/sound/sound_constants.h"
+#include "client/src/sound/sound_manager.h"
 #include "common/protocol/client/message/msg_day_ok.h"
 #include "common/protocol/client/message/msg_gift_response.h"
 
@@ -10,10 +12,11 @@ using Protocol::Client::Message::GiftResponse;
 
 DialogController::DialogController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
-	const WorldView &world_view, DialogState &dialogs)
+	const WorldView &world_view, DialogState &dialogs, SoundManager &sounds)
 	: command_queue(command_queue)
 	, world_view(world_view)
 	, dialogs(dialogs)
+	, sounds(sounds)
 	, EVENT_HANDLERS({
 		  { SDL_KEYDOWN,
 		    [this](const SDL_Event &e) { handle_key(e); } },
@@ -47,6 +50,9 @@ void DialogController::answer_gift(DialogAnswer answer)
 	bool accepted = answer == DialogAnswer::ACCEPT;
 	uint32_t offer_id = dialogs.get_gift().value().offer_id;
 	command_queue.push(std::make_shared<GiftResponse>(offer_id, accepted));
+	if (accepted) {
+		sounds.play_next("gift", SoundEvents::GIFT);
+	}
 	dialogs.close_gift();
 }
 

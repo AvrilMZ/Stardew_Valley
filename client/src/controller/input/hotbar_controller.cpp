@@ -4,14 +4,17 @@
 #include <cstdint>
 #include <memory>
 
+#include "client/src/sound/sound_constants.h"
+#include "client/src/sound/sound_manager.h"
 #include "common/protocol/client/message/msg_select_slot.h"
 
 using Protocol::Client::Message::SelectSlot;
 
 HotbarController::HotbarController(Queue<std::shared_ptr<ClientMsg> > &commands,
-				   const Inventory &inv)
+				   const Inventory &inv, SoundManager &sounds)
 	: command_queue(commands)
 	, inventory(inv)
+	, sounds(sounds)
 {
 }
 
@@ -59,4 +62,5 @@ void HotbarController::request(std::size_t slot)
 
 	command_queue.push(
 		std::make_shared<SelectSlot>(static_cast<uint8_t>(slot)));
+	sounds.play_next("tool_swap", SoundEvents::TOOL_SWAP);
 }

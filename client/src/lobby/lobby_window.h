@@ -93,9 +93,15 @@ class LobbyWindow : public QMainWindow {
 			std::function<void(const T &)> onDone);
 
 	/*
-	* Obtiene el nombre de usuario
+	* Pide el nombre de usuario y hace el login. Si el servidor lo rechaza,
+	* lo vuelve a pedir. Si se cancela el diálogo, cierra el lobby.
 	*/
-	bool askUsername();
+	void askUsername();
+
+	/*
+	* Marca que se entró a la partida y cierra el lobby
+	*/
+	void enterMatch();
 
 	/*
 	* Termina la customización

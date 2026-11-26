@@ -14,9 +14,11 @@
 #include <QDialogButtonBox>
 #include <QMessageBox>
 #include <QTimer>
+#include <functional>
 #include <string>
 #include <unordered_map>
-#include <exception>
+#include <utility>
+#include <vector>
 
 #define VOLUMEN 0.25
 
@@ -25,6 +27,8 @@ namespace
 
 using LoginStatus = LobbyHandler::LoginStatus;
 using JoinMatchStatus = LobbyHandler::JoinMatchStatus;
+using MatchesAndWorlds = std::pair<std::vector<LobbyHandler::MatchSummary>,
+				   std::vector<LobbyHandler::WorldSummary> >;
 
 const std::unordered_map<LoginStatus, const char *> LOGIN_ERRORS = {
 	{ LoginStatus::INVALID_USERNAME, "El nombre de usuario no es válido." },
@@ -82,11 +86,7 @@ LobbyWindow::LobbyWindow(LobbyHandler &handler)
 	screens->addWidget(mainScreen);
 	setCentralWidget(screens);
 	showMainScreen();
-	if (!askUsername()) {
-		QTimer::singleShot(0, this, &QWidget::close);
-		return;
-	}
-	lobbyMusic->play();
+	askUsername();
 }
 
 bool LobbyWindow::entered_match() const
@@ -113,7 +113,7 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 	screen->setAttribute(Qt::WA_StyledBackground, true);
 }
 
-bool LobbyWindow::askUsername()
+void LobbyWindow::askUsername()
 {
 	QDialog dialog(this);
 	dialog.setWindowTitle("Bienvenido a Stardew Valley");
@@ -135,23 +135,31 @@ bool LobbyWindow::askUsername()
 	Style::stylizeDialog(dialog);
 	while (true) {
 		if (dialog.exec() != QDialog::Accepted) {
-			return false;
+			// Se cierra cuando vuelva el event loop: este método
+			// también se llama desde el constructor.
+			QTimer::singleShot(0, this, &QWidget::close);
+			return;
 		}
 		username = usernameInput->text().trimmed();
-		if (username.isEmpty()) {
-			QMessageBox::warning(
-				&dialog, "Nombre inválido",
-				"Debes ingresar un nombre de usuario.");
-			continue;
+		if (!username.isEmpty()) {
+			break;
 		}
-		const LoginStatus status =
-			handler.login(username.toStdString());
-		if (status == LoginStatus::OK) {
-			return true;
-		}
-		QMessageBox::warning(&dialog, "No se pudo ingresar",
-				     login_error_text(status));
+		QMessageBox::warning(&dialog, "Nombre inválido",
+				     "Debes ingresar un nombre de usuario.");
 	}
+	runRequest<LoginStatus>(
+		[&lobby = handler, name = username.toStdString()]() {
+			return lobby.login(name);
+		},
+		[this](const LoginStatus &status) {
+			if (status == LoginStatus::OK) {
+				lobbyMusic->play();
+				return;
+			}
+			QMessageBox::warning(this, "No se pudo ingresar",
+					     login_error_text(status));
+			askUsername();
+		});
 }
 
 void LobbyWindow::cancelPendingAction()
@@ -160,6 +168,14 @@ void LobbyWindow::cancelPendingAction()
 	pendingMatchCode.clear();
 	pendingMatchName.clear();
 	pendingWorldName.clear();
+}
+
+void LobbyWindow::enterMatch()
+{
+	entered = true;
+	stopLobbyMusic();
+	close();
+	QApplication::quit();
 }
 
 void LobbyWindow::finishCustomization(
@@ -176,27 +192,35 @@ void LobbyWindow::finishCustomization(
 	const Customization::Character character = {
 		characterName.trimmed().toStdString(), selectedAppearance
 	};
-	JoinMatchStatus status;
+	// El pedido corre en otro hilo: se capturan copias de los datos y
+	// solo el handler por referencia.
+	std::function<JoinMatchStatus()> request;
 	if (pendingAction == PendingAction::CREATE) {
-		status = handler.create(pendingMatchName.toStdString(),
-					pendingWorldName.toStdString(),
-					character);
+		request = [&lobby = handler,
+			   name = pendingMatchName.toStdString(),
+			   world = pendingWorldName.toStdString(),
+			   character]() {
+			return lobby.create(name, world, character);
+		};
 	} else if (pendingAction == PendingAction::JOIN) {
-		status =
-			handler.join(pendingMatchCode.toStdString(), character);
+		request = [&lobby = handler,
+			   code = pendingMatchCode.toStdString(),
+			   character]() { return lobby.join(code, character); };
 	} else {
 		return;
 	}
-	if (status != JoinMatchStatus::OK) {
-		QMessageBox::warning(this, "No se pudo ingresar a la partida",
-				     join_error_text(status));
-		return;
-	}
-	pendingAction = PendingAction::NONE;
-	entered = true;
-	stopLobbyMusic();
-	close();
-	QApplication::quit();
+	runRequest<JoinMatchStatus>(
+		request, [this](const JoinMatchStatus &status) {
+			if (status != JoinMatchStatus::OK) {
+				QMessageBox::warning(
+					this,
+					"No se pudo ingresar a la partida",
+					join_error_text(status));
+				return;
+			}
+			pendingAction = PendingAction::NONE;
+			enterMatch();
+		});
 }
 
 void LobbyWindow::createGame(const QString &name, const QString &world)
@@ -220,17 +244,19 @@ void LobbyWindow::resumeGame(int gameIndex)
 	    gameIndex >= static_cast<int>(availableMatches.size())) {
 		return;
 	}
-	const std::string matchId = availableMatches[gameIndex].id;
-	const JoinMatchStatus status = handler.resume(matchId);
-	if (status != JoinMatchStatus::OK) {
-		QMessageBox::warning(this, "No se pudo retomar la partida",
-				     join_error_text(status));
-		return;
-	}
-	entered = true;
-	stopLobbyMusic();
-	close();
-	QApplication::quit();
+	runRequest<JoinMatchStatus>(
+		[&lobby = handler, matchId = availableMatches[gameIndex].id]() {
+			return lobby.resume(matchId);
+		},
+		[this](const JoinMatchStatus &status) {
+			if (status != JoinMatchStatus::OK) {
+				QMessageBox::warning(
+					this, "No se pudo retomar la partida",
+					join_error_text(status));
+				return;
+			}
+			enterMatch();
+		});
 }
 
 void LobbyWindow::openGames()
@@ -248,15 +274,19 @@ void LobbyWindow::openGames()
 		connect(games, &GamesWindow::resumeGameRequested, this,
 			&LobbyWindow::resumeGame);
 	}
-	try {
-		availableMatches = handler.list_matches();
-		games->setMatches(availableMatches);
-		games->setWorlds(handler.list_worlds());
-	} catch (const std::exception &) {
-		QMessageBox::warning(this, "Error",
-				     "No se pudieron cargar las partidas");
-	}
+	// Se muestra la pantalla enseguida; las listas se completan cuando
+	// responde el servidor.
 	screens->setCurrentWidget(games);
+	runRequest<MatchesAndWorlds>(
+		[&lobby = handler]() {
+			return MatchesAndWorlds{ lobby.list_matches(),
+						 lobby.list_worlds() };
+		},
+		[this](const MatchesAndWorlds &lists) {
+			availableMatches = lists.first;
+			games->setMatches(availableMatches);
+			games->setWorlds(lists.second);
+		});
 }
 
 void LobbyWindow::openCustomize()

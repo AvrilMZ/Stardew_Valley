@@ -30,6 +30,8 @@ class DialogController {
 	const std::map<DialogKind, AnswerHandler> ANSWER_HANDLERS;
 
 	void answer_gift(DialogAnswer answer);
+	// Any answer closes it: there is only an OK button.
+	void answer_game_completed(DialogAnswer answer);
 	void answer(DialogAnswer answer);
 
 	void handle_click(const SDL_Event &event);

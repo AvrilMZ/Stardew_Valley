@@ -612,6 +612,9 @@ namespace ModalText
 inline const std::string GIFT_TITLE = "Gift";
 // Goes between the name of the sender and the item.
 inline const std::string GIFT_BODY = " wants to give you ";
+inline const std::string GAME_COMPLETED_TITLE = "Congratulations!";
+inline const std::string GAME_COMPLETED_BODY =
+	"You completed the community center!";
 } // namespace ModalText
 
 namespace WorldStyle

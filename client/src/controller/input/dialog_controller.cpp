@@ -30,6 +30,10 @@ DialogController::DialogController(
 	, ANSWER_HANDLERS({
 		  { DialogKind::GIFT_OFFER,
 		    [this](DialogAnswer answer) { answer_gift(answer); } },
+		  { DialogKind::GAME_COMPLETED,
+		    [this](DialogAnswer answer) {
+			    answer_game_completed(answer);
+		    } },
 	  })
 {
 }
@@ -40,6 +44,11 @@ void DialogController::answer_gift(DialogAnswer answer)
 	uint32_t offer_id = dialogs.get_gift().value().offer_id;
 	command_queue.push(std::make_shared<GiftResponse>(offer_id, accepted));
 	dialogs.close_gift();
+}
+
+void DialogController::answer_game_completed(DialogAnswer)
+{
+	dialogs.close_game_completed();
 }
 
 void DialogController::answer(DialogAnswer answer)

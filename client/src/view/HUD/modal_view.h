@@ -33,6 +33,7 @@ class ModalView {
 
 	std::string formatted(const std::string &item_id) const;
 	void show_gift(const PendingGift &gift);
+	void show_game_completed();
 
 	// Width of the row of buttons: OK, and cancel if the dialog has it.
 	int buttons_width() const;

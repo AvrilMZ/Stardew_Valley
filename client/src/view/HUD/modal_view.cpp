@@ -23,6 +23,8 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 		    [this](const DialogState &dialogs) {
 			    show_gift(dialogs.get_gift().value());
 		    } },
+		  { DialogKind::GAME_COMPLETED,
+		    [this](const DialogState &) { show_game_completed(); } },
 	  })
 {
 }
@@ -40,6 +42,13 @@ void ModalView::show_gift(const PendingGift &gift)
 	body.set_text(gift.sender + ModalText::GIFT_BODY +
 		      formatted(gift.item));
 	has_cancel = true;
+}
+
+void ModalView::show_game_completed()
+{
+	title.set_text(ModalText::GAME_COMPLETED_TITLE);
+	body.set_text(ModalText::GAME_COMPLETED_BODY);
+	has_cancel = false;
 }
 
 int ModalView::buttons_width() const

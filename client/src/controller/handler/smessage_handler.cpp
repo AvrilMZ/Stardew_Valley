@@ -1,6 +1,5 @@
 #include "smessage_handler.h"
 
-#include <iostream>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
@@ -169,8 +168,7 @@ void SmessageHandler::handle_gift_cancelled()
 
 void SmessageHandler::handle_game_completed()
 {
-	world_state.set_game_completed();
-	std::cout << "You won the game!" << std::endl;
+	world_state.dialogs().complete_game();
 }
 
 void SmessageHandler::handle()

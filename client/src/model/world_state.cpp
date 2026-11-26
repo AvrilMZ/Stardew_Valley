@@ -1,15 +1,5 @@
 #include "world_state.h"
 
-bool WorldState::is_game_completed() const
-{
-	return game_completed;
-}
-
-void WorldState::set_game_completed()
-{
-	game_completed = true;
-}
-
 const std::string &WorldState::get_multiplayer_code() const
 {
 	return multiplayer_code;

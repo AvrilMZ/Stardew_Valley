@@ -88,7 +88,7 @@ std::string target_id_of(const domain::community::Requirement &requirement)
 namespace infrastructure::game
 {
 
-std::shared_ptr<Protocol::Server::Message::CommunityStatus>
+std::shared_ptr<Protocol::Server::Message::CommunityStatusUpdate>
 CommunityCenterHandlers::status_message(
 	const application::community::CommunityCenterService &community)
 {
@@ -125,7 +125,7 @@ CommunityCenterHandlers::status_message(
 		set.requirements = requirements;
 		sets.push_back(set);
 	}
-	return std::make_shared<Protocol::Server::Message::CommunityStatus>(
+	return std::make_shared<Protocol::Server::Message::CommunityStatusUpdate>(
 		sets);
 }
 
@@ -148,7 +148,7 @@ void CommunityCenterHandlers::handle_donate_gold(
 
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
-		text << "You donated ...";
+		text << "You donated " << result.amount << " gold.";
 	} else {
 		text << action_status_text(result.status);
 	}
@@ -184,7 +184,10 @@ void CommunityCenterHandlers::handle_donate_item(
 
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
-		text << "You donated ...";
+		text << "You donated " << result.amount << " "
+		     << donate->get_item_id() << " with "
+		     << QualityUtils::quality_name(donate->get_quality())
+		     << " quality.";
 	} else {
 		text << action_status_text(result.status);
 	}

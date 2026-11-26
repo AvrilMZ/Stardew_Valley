@@ -40,7 +40,11 @@ SDL2pp::Chunk &SoundManager::get(const std::string &sound)
 
 void SoundManager::play(const std::string &sound, int loops)
 {
-	mixer.PlayChannel(-1, get(sound), loops);
+	try {
+		mixer.PlayChannel(-1, get(sound), loops);
+	} catch (const SDL2pp::Exception &) {
+		// Every channel is busy: skip this sound instead of crashing.
+	}
 }
 
 void SoundManager::play_next(const std::string &event,

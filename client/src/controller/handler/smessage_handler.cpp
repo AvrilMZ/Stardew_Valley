@@ -148,6 +148,7 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 
 	const std::vector<TilledTile> old_tilled =
 		world_state.map().get_tilled_tiles();
+	const std::vector<TrapState> old_traps = world_state.map().get_traps();
 	const bool had_local = world_state.players().has_local();
 	int old_x = 0;
 	int old_y = 0;
@@ -173,7 +174,8 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.players().remove_missing(present);
 
 	if (!first && !new_map) {
-		play_snapshot_sounds(old_tilled, had_local, old_x, old_y);
+		play_snapshot_sounds(old_tilled, old_traps, had_local, old_x,
+				     old_y);
 	}
 }
 
@@ -240,7 +242,7 @@ void SmessageHandler::handle_gift_cancelled()
 void SmessageHandler::handle_game_completed()
 {
 	world_state.set_game_completed();
-	sounds.play_next("achievement", SoundEvents::ACHIEVEMENT);
+	sounds.play_next("stardrop", SoundEvents::STARDROP);
 	std::cout << "You won the game!" << std::endl;
 }
 
@@ -258,10 +260,12 @@ void SmessageHandler::play_stats_sounds(const Stats &before)
 }
 
 void SmessageHandler::play_snapshot_sounds(
-	const std::vector<TilledTile> &old_tilled, const bool had_local,
+	const std::vector<TilledTile> &old_tilled,
+	const std::vector<TrapState> &old_traps, const bool had_local,
 	const int old_x, const int old_y)
 {
 	play_crop_sounds(old_tilled);
+	play_trap_sounds(old_traps);
 	play_step_sounds(had_local, old_x, old_y);
 }
 
@@ -279,6 +283,26 @@ void SmessageHandler::play_crop_sounds(const std::vector<TilledTile> &old_tilled
 		}
 		if (was_tilled && !had_crop && !tile.crop_id.empty()) {
 			sounds.play_next("harvest", SoundEvents::HARVEST);
+		}
+	}
+}
+
+void SmessageHandler::play_trap_sounds(const std::vector<TrapState> &old_traps)
+{
+	for (const TrapState &trap : world_state.map().get_traps()) {
+		if (trap.type != TrapType::WallFlamethrower || !trap.active) {
+			continue;
+		}
+		bool was_off = false;
+		for (const TrapState &previous : old_traps) {
+			if (previous.coordinate == trap.coordinate &&
+			    previous.type == trap.type) {
+				was_off = !previous.active;
+				break;
+			}
+		}
+		if (was_off) {
+			sounds.play_next("fireball", SoundEvents::FIREBALL);
 		}
 	}
 }

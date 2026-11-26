@@ -23,6 +23,7 @@ class SmessageHandler {
 	using Handler = std::function<void(const ServerMsg &)>;
 	using Stats = Protocol::Server::Message::DTO::Stats;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
+	using TrapState = Protocol::Server::Message::DTO::TrapState;
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 	using CommunitySet = Protocol::Server::Message::DTO::CommunitySet;
@@ -57,9 +58,12 @@ class SmessageHandler {
 	void play_stats_sounds(const Stats &before);
 	// Splits the snapshot into its two independent sound events.
 	void play_snapshot_sounds(const std::vector<TilledTile> &old_tilled,
+				  const std::vector<TrapState> &old_traps,
 				  bool had_local, int old_x, int old_y);
 	// A crop is planted when a tilled tile gains a crop id.
 	void play_crop_sounds(const std::vector<TilledTile> &old_tilled);
+	// A flamethrower trap makes noise when it turns on.
+	void play_trap_sounds(const std::vector<TrapState> &old_traps);
 	// A step is a change of tile of the local player.
 	void play_step_sounds(bool had_local, int old_x, int old_y);
 	void

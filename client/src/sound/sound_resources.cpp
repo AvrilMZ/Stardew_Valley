@@ -4,6 +4,7 @@
 
 // MIX_MAX_VOLUME: Volume of a chunk
 constexpr int STEP_VOLUME = MIX_MAX_VOLUME / 2;
+constexpr int FIREBALL_VOLUME = MIX_MAX_VOLUME / 2;
 
 std::vector<std::string> SoundResources::character_sheets() const
 {
@@ -16,7 +17,7 @@ std::vector<std::string> SoundResources::character_sheets() const
 
 std::vector<std::string> SoundResources::action_sheets() const
 {
-	return { SoundSheets::ACHIEVEMENT,    SoundSheets::BIG_DESELECT,
+	return { SoundSheets::FIREBALL,	      SoundSheets::BIG_DESELECT,
 		 SoundSheets::BIG_SELECT,     SoundSheets::COIN,
 		 SoundSheets::DEATH,	      SoundSheets::DIALOGUE_CHARACTER,
 		 SoundSheets::GIVE_GIFT,      SoundSheets::GLUG,
@@ -25,8 +26,9 @@ std::vector<std::string> SoundResources::action_sheets() const
 		 SoundSheets::HIT_ENEMY,      SoundSheets::HOE_HIT,
 		 SoundSheets::OPEN_CHEST,     SoundSheets::PURCHASE_CLICK,
 		 SoundSheets::QUEST_COMPLETE, SoundSheets::SANDY_STEP,
-		 SoundSheets::SELL,	      SoundSheets::STONE_STEP,
-		 SoundSheets::TOOL_SWAP,      SoundSheets::WOODY_STEP };
+		 SoundSheets::SELL,	      SoundSheets::STARDROP,
+		 SoundSheets::STONE_STEP,     SoundSheets::TOOL_SWAP,
+		 SoundSheets::WOODY_STEP };
 }
 
 std::vector<std::string> SoundResources::ambience_sheets() const
@@ -52,6 +54,7 @@ void SoundResources::init(SoundManager &sounds) const
 	for (const std::string &step : steps) {
 		sounds.set_volume(step, STEP_VOLUME);
 	}
+	sounds.set_volume(SoundSheets::FIREBALL, FIREBALL_VOLUME);
 
 	for (const std::string &sheet : ambience_sheets()) {
 		sounds.load_music(sheet);

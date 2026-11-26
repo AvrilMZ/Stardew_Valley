@@ -14,6 +14,8 @@ GameWindow::GameWindow(const WindowConfig &config)
 	, textures(renderer)
 	, canvas(renderer)
 {
+	// MIX_DEFAULT_CHANNELS = 8: need more so they don't fill up
+	mixer.AllocateChannels(32);
 }
 
 void GameWindow::show()

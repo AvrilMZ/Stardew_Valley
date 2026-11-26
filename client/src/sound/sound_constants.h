@@ -7,7 +7,9 @@
 namespace SoundSheets
 {
 // Actions: clicks, farming and other game feedback.
-inline const std::string ACHIEVEMENT = "sounds/actions/achievement.wav";
+inline const std::string FIREBALL = "sounds/actions/fireball.wav";
+inline const std::string STARDROP =
+	"sounds/actions/stardrop.wav"; // Win de game
 inline const std::string BIG_DESELECT =
 	"sounds/actions/bigDeSelect.wav"; // TODO: Para cerrar la pestana de config in-game
 inline const std::string BIG_SELECT =
@@ -56,9 +58,8 @@ inline const std::string SKELETON_STEP = "sounds/characters/skeletonStep.wav";
 // events with several samples don't always sound identical.
 namespace SoundEvents
 {
-inline const std::vector<std::string> ACHIEVEMENT = {
-	SoundSheets::ACHIEVEMENT,
-};
+inline const std::vector<std::string> FIREBALL = { SoundSheets::FIREBALL };
+inline const std::vector<std::string> STARDROP = { SoundSheets::STARDROP };
 inline const std::vector<std::string> COIN = { SoundSheets::COIN };
 inline const std::vector<std::string> DEATH = { SoundSheets::DEATH };
 inline const std::vector<std::string> DIALOGUE = {

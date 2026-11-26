@@ -9,7 +9,14 @@
 #include <QAudioOutput>
 #include <QDialog>
 #include <QString>
+#include <QFutureWatcher>
+#include <QMessageBox>
+#include <QtConcurrent/QtConcurrentRun>
+#include <exception>
+#include <functional>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "customize_window.h"
@@ -75,9 +82,26 @@ class LobbyWindow : public QMainWindow {
 	void stopLobbyMusic();
 
 	/*
-	* Obtiene el nombre de usuario
+	* Ejecuta `request` (un pedido al servidor) en otro hilo para que la
+	* ventana no se congele mientras espera la respuesta. Mientras tanto el
+	* lobby queda deshabilitado, así hay un solo pedido en vuelo a la vez.
+	* Cuando llega la respuesta llama a `onDone` en el hilo de Qt. Si falla
+	* la conexión muestra un error y no llama a `onDone`.
 	*/
-	bool askUsername();
+	template <typename T>
+	void runRequest(std::function<T()> request,
+			std::function<void(const T &)> onDone);
+
+	/*
+	* Pide el nombre de usuario y hace el login. Si el servidor lo rechaza,
+	* lo vuelve a pedir. Si se cancela el diálogo, cierra el lobby.
+	*/
+	void askUsername();
+
+	/*
+	* Marca que se entró a la partida y cierra el lobby
+	*/
+	void enterMatch();
 
 	/*
 	* Termina la customización
@@ -141,5 +165,34 @@ class LobbyWindow : public QMainWindow {
 	*/
 	std::string getUsername() const;
 };
+
+// Al ser un template, la definición tiene que estar en el header.
+template <typename T>
+void LobbyWindow::runRequest(std::function<T()> request,
+			     std::function<void(const T &)> onDone)
+{
+	screens->setEnabled(false);
+	QFutureWatcher<T> *watcher = new QFutureWatcher<T>(this);
+	// Se conecta antes de setFuture para no perder la señal si el pedido
+	// termina enseguida.
+	connect(watcher, &QFutureWatcher<T>::finished, this,
+		[this, watcher, onDone]() {
+			screens->setEnabled(true);
+			watcher->deleteLater();
+			std::optional<T> result;
+			try {
+				// Relanza acá la excepción que haya tirado el
+				// pedido en el otro hilo.
+				result = watcher->result();
+			} catch (const std::exception &) {
+				QMessageBox::warning(
+					this, "Error de conexión",
+					"No se pudo comunicar con el servidor.");
+				return;
+			}
+			onDone(result.value());
+		});
+	watcher->setFuture(QtConcurrent::run(std::move(request)));
+}
 
 #endif // __LOBBY_WINDOW_H__

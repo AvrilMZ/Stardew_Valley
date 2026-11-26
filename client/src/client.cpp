@@ -8,6 +8,8 @@
 #include "common/constant_rate_loop.h"
 #include "common/protocol/server/opcode.h"
 #include "controller/game_controller.h"
+#include "controller/handler/smessage_handler.h"
+#include "sound/sound_resources.h"
 #include "view/world_view.h"
 #include "view/resources.h"
 #include "view/SDL/game_window.h"
@@ -20,7 +22,9 @@ Client::Client(const char *hostname, const char *servname)
 	, sender(protocol, commands)
 	, receiver(protocol, server_messages)
 	, lobby_handler(protocol)
-	, smessage_handler(server_messages, world_state)
+	, window(config)
+	, sounds(window.get_mixer())
+	, smessage_handler(server_messages, world_state, sounds)
 {
 }
 
@@ -56,13 +60,17 @@ void Client::run()
 {
 	start_threads();
 
-	GameWindow window(config);
+	window.show();
 	Resources resources;
 	resources.init(window.get_textures(), window.get_fonts());
+
+	SoundResources sound_resources;
+	sound_resources.init(sounds);
+
 	WorldView world_view(window, config);
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players(),
-				  world_state.dialogs());
+				  world_state.dialogs(), sounds);
 
 	game_loop(world_view, controller);
 }

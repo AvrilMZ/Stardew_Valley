@@ -38,7 +38,7 @@ class GameController {
 	GameController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
 		       const Inventory &inventory, const WorldView &world_view,
 		       ChatState &chat_state, PlayersState &players,
-		       DialogState &dialogs);
+		       DialogState &dialogs, SoundManager &sounds);
 
 	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();

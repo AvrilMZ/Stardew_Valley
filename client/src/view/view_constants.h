@@ -574,6 +574,15 @@ inline const std::map<std::string, Look> LOOKS = {
 	      { common::Direction::RIGHT, { 1, false } } } } },
 };
 } // namespace Animals
+
+namespace Floors
+{
+inline constexpr SheetRect GRASS{ 0, 304, 16, 16 };
+inline constexpr SheetRect SAND{ 0, 528, 32, 32 };
+inline constexpr SheetRect STONE{ 160, 784, 32, 32 };
+inline constexpr SheetRect DIRT{ 128, 496, 32, 32 };
+inline constexpr SheetRect WOOD{ 64, 496, 32, 32 };
+} // namespace Floors
 } // namespace SpriteSizes
 
 namespace HudStyle

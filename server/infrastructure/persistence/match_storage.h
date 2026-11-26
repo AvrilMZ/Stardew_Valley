@@ -19,6 +19,7 @@
 #include "server/domain/player/player.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/decoration/chest.h"
+#include "server/domain/animal/animal.h"
 
 namespace infrastructure::persistence
 {
@@ -171,6 +172,20 @@ class MatchStorage {
 			       const domain::world::World &world) const;
 
 	/**
+	 * @brief Agrega a `root` la lista `animals` con los animales de la
+	 * granja.
+	 *
+	 * De cada animal se guarda su especie y sus contadores de producción.
+	 * La posición no se guarda: al cargar, cada animal aparece en un lugar
+	 * libre de la granja.
+	 *
+	 * Se utiliza table.is_inline(true) para que cada animal ocupe una línea.
+	 */
+	void
+	write_animals(toml::table &root,
+		      const std::vector<domain::animal::Animal> &animals) const;
+
+	/**
 	 * @brief Lee de `root` la sección [match] y completa los datos generales
 	 * de la partida en `saved`.
 	 */
@@ -265,7 +280,8 @@ class MatchStorage {
 	save(const core::MatchId &match_id, const std::string &match_name,
 	     const std::string &world_name, std::uint32_t day,
 	     const std::unordered_map<core::PlayerId, std::string> &usernames,
-	     domain::world::World &world);
+	     domain::world::World &world,
+	     const std::vector<domain::animal::Animal> &animals);
 
 	/**
 	 * @brief Carga todas las partidas persistidas en `saves_dir`.

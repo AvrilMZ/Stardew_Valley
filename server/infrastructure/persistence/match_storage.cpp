@@ -19,7 +19,8 @@ void MatchStorage::save(
 	const core::MatchId &match_id, const std::string &match_name,
 	const std::string &world_name, std::uint32_t day,
 	const std::unordered_map<core::PlayerId, std::string> &usernames,
-	domain::world::World &world)
+	domain::world::World &world,
+	const std::vector<domain::animal::Animal> &animals)
 {
 	std::filesystem::create_directories(saves_dir);
 	toml::table root;
@@ -27,6 +28,7 @@ void MatchStorage::save(
 	write_players(root, usernames, world);
 	write_tiles(root, world);
 	write_decorations(root, world);
+	write_animals(root, animals);
 
 	const std::string final_path =
 		saves_dir + "/" + match_id.value() + ".toml";
@@ -229,6 +231,24 @@ void MatchStorage::write_decorations(toml::table &root,
 		}
 	}
 	root.insert("decorations", decorations);
+}
+
+void MatchStorage::write_animals(
+	toml::table &root,
+	const std::vector<domain::animal::Animal> &animals_to_save) const
+{
+	toml::array animals;
+	for (const auto &animal : animals_to_save) {
+		toml::table animal_table{
+			{ "species", animal.get_species().value() },
+			{ "days_since_production",
+			  animal.get_days_since_production() },
+			{ "pending_products", animal.pending_products() },
+		};
+		animal_table.is_inline(true);
+		animals.push_back(animal_table);
+	}
+	root.insert("animals", animals);
 }
 
 void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const

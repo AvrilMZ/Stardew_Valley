@@ -88,7 +88,7 @@ std::string target_id_of(const domain::community::Requirement &requirement)
 namespace infrastructure::game
 {
 
-std::shared_ptr<Protocol::Server::Message::CommunityStatus>
+std::shared_ptr<Protocol::Server::Message::CommunityStatusUpdate>
 CommunityCenterHandlers::status_message(
 	const application::community::CommunityCenterService &community)
 {
@@ -125,7 +125,7 @@ CommunityCenterHandlers::status_message(
 		set.requirements = requirements;
 		sets.push_back(set);
 	}
-	return std::make_shared<Protocol::Server::Message::CommunityStatus>(
+	return std::make_shared<Protocol::Server::Message::CommunityStatusUpdate>(
 		sets);
 }
 

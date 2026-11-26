@@ -4,41 +4,171 @@
 #include <QFrame>
 #include <QLabel>
 #include <QListWidget>
+#include <QHash>
+#include <QIcon>
+#include <QImage>
+#include <QPixmap>
+#include <QPainter>
+#include <QFontDatabase>
+#include <QHBoxLayout>
+#include <QSpinBox>
+#include <QObject>
 
 namespace Style
 {
-void stylizeTitle(QLabel *title)
+namespace
 {
-	title->setAlignment(Qt::AlignCenter);
-	// clang-format off
-    title->setStyleSheet(
-        "font-size: 28px;"
-        "font-weight: bold;"
-        "color: #FFF4D6;");
-	// clang-format on
+const int CLEAR_FACTOR = 120;
+
+/*
+* Carga el font
+*/
+void loadFonts()
+{
+	QFontDatabase::addApplicationFont(":/fonts/Stay-With-Me.otf");
 }
 
-void stylizeButton(QPushButton *button)
+/*
+* Carga el asset una sola vez.
+*/
+const QPixmap &loadTileset(const QString &asset)
 {
+	static QHash<QString, QPixmap> cache;
+	auto it = cache.find(asset);
+	if (it == cache.end()) {
+		it = cache.insert(asset, QPixmap(asset));
+	}
+	return it.value();
+}
+
+/*
+* Devuelve el font configurado
+*/
+QFont spriteFont(int pixelSize)
+{
+	QFont font("Stay With Me");
+	font.setPixelSize(pixelSize);
+	font.setBold(true);
+	font.setStyleStrategy(QFont::NoAntialias);
+	return font;
+}
+
+/*
+* Ajusta el font
+*/
+QFont fitFont(const QString &text, const QSize &area, int maxPixelSize)
+{
+	QFont font = spriteFont(maxPixelSize);
+	while (font.pixelSize() > 6) {
+		const QFontMetrics fm(font);
+		if (fm.horizontalAdvance(text) <= area.width() &&
+		    fm.height() <= area.height()) {
+			break;
+		}
+		font.setPixelSize(font.pixelSize() - 1);
+	}
+	return font;
+}
+
+/*
+* Aclara u oscurece el sprite, este filtro se utiliza para 
+* cuando el botón, que viene de un sprite, se aprieta.
+*/
+QImage tinted(const QImage &src, int factor)
+{
+	QImage img = src.convertToFormat(QImage::Format_ARGB32);
+	for (int y = 0; y < img.height(); ++y) {
+		QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+		for (int x = 0; x < img.width(); ++x) {
+			const QColor c = QColor::fromRgba(line[x]);
+			if (c.alpha() == 0) {
+				continue;
+			}
+			QColor out = c.lighter(factor);
+			out.setAlpha(c.alpha());
+			line[x] = out.rgba();
+		}
+	}
+	return img;
+}
+
+/*
+* Se agrega el text al sprite que viene sin texto
+*/
+QPixmap withText(const QPixmap &bg, const QString &text, const QFont &font,
+		 const QColor &color)
+{
+	QPixmap out = bg;
+	QPainter p(&out);
+	p.setRenderHint(QPainter::TextAntialiasing, false);
+	p.setFont(font);
+	p.setPen(color);
+	p.drawText(out.rect(), Qt::AlignCenter, text);
+	return out;
+}
+} // namespace
+
+void addBackground(QWidget *widget, const QString &img,
+		   const QString &nameWidget)
+{
+	widget->setObjectName(nameWidget);
 	// clang-format off
-    button->setStyleSheet(R"(
-        QPushButton {
-            background-color: #8B5A2B;
-            color: #FFF4D6;
-            border: 3px solid #D6A65C;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-        }
-        QPushButton:hover {
-            background-color: #A8733D;
-            border: 3px solid #FFE09A;
-        }
-        QPushButton:pressed {
-            background-color: #65401F;
-        }
-    )");
+	widget->setStyleSheet(QString(R"(
+		QWidget#%1 {
+			border-image: url(%2) 0 0 0 0 stretch stretch;
+		}
+	)").arg(nameWidget, img));
 	// clang-format on
+	widget->setAttribute(Qt::WA_StyledBackground, true);
+}
+
+QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
+				const QSize &targetSize, bool mirror,
+				const QString &text, Qt::AspectRatioMode mode)
+{
+	const QPixmap &tileset = loadTileset(asset);
+	QImage base = tileset.copy(rect).toImage();
+	if (mirror) {
+		base = base.mirrored(true, false);
+	}
+
+	auto scaled = [&](const QImage &img) {
+		return QPixmap::fromImage(img).scaled(targetSize, mode,
+						      Qt::FastTransformation);
+	};
+	QPixmap normal = scaled(base);
+	QPixmap hover = scaled(tinted(base, CLEAR_FACTOR));
+	if (!text.isEmpty()) {
+		loadFonts();
+		const QSize spriteSize = normal.size();
+		const int marginX = spriteSize.width() / 6;
+		const int marginY = spriteSize.height() / 6;
+		const QSize textArea(spriteSize.width() - 2 * marginX,
+				     spriteSize.height() - 2 * marginY);
+		const QFont font =
+			fitFont(text, textArea, spriteSize.height() / 2);
+		const QColor color("#E2526B");
+		normal = withText(normal, text, font, color);
+		hover = withText(hover, text, font, color);
+	}
+	QIcon icon;
+	icon.addPixmap(normal, QIcon::Normal);
+	icon.addPixmap(hover, QIcon::Active);
+	QPushButton *button = new QPushButton;
+	button->setIcon(icon);
+	button->setIconSize(targetSize);
+	button->setFixedSize(targetSize);
+	button->setFlat(true);
+	button->setCursor(Qt::PointingHandCursor);
+	// clang-format off
+	button->setStyleSheet(R"(
+		QPushButton {
+			border: none;
+			background: transparent;
+		}
+	)");
+		// clang-format on
+		return button;
 }
 
 void stylizeDialog(QDialog &dialog)
@@ -166,43 +296,108 @@ void stylizePortrait(QLabel *portrait)
 	// clang-format on
 }
 
-void stylizeCharacterPreview(QLabel *characterPreview)
+void stylizeGamesList(QListWidget *gamesList, const QString &img)
 {
-	characterPreview->setAlignment(Qt::AlignCenter);
-	characterPreview->setFixedSize(250, 350);
-	characterPreview->setScaledContents(false);
+	gamesList->setObjectName("gamesList");
 	// clang-format off
-    characterPreview->setStyleSheet(
-        "background-color: #EBDDBD;"
-        "color: #65401F;"
-        "border: 3px solid #D6A65C;"
-        "border-radius: 10px;"
-        "font-size: 18px;");
+	gamesList->setStyleSheet(QString(R"(
+		QListWidget#gamesList {
+			border-image: url(%1) 0 0 0 0 stretch stretch;
+			padding: 24px;
+			outline: none;
+		}
+		QListWidget#gamesList::item {
+			background: transparent;
+			border: none;
+		}
+		QListWidget#gamesList::item:selected {
+			background: transparent;
+		}
+	)").arg(img));
 	// clang-format on
 }
 
-void stylizeGamesList(QListWidget *gamesList)
+QWidget *createArrowSelector(QSpinBox *spinBox)
 {
+	spinBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+	spinBox->setReadOnly(true);
+	spinBox->setAlignment(Qt::AlignCenter);
+	spinBox->setWrapping(true);
+	spinBox->setMinimumWidth(150);
+	spinBox->setFocusPolicy(Qt::NoFocus);
 	// clang-format off
-	gamesList->setStyleSheet(R"(
-		QListWidget {
-			background-color: #EBDDBD;
-			border: 2px solid #A8733D;
-			border-radius: 8px;
-			padding: 8px;
-			outline: none;
-		}
-
-		QListWidget::item {
-			border: none;
-			background: transparent;
-		}
-
-		QListWidget::item:selected {
-			background-color: #D6A65C;
-			border-radius: 8px;
+	spinBox->setStyleSheet(R"(
+		QSpinBox {
+			background-color: #FFF4D6;
+			color: #65401F;
+			border: 2px solid #D6A65C;
+			border-radius: 6px;
+			padding: 4px;
+			font-size: 14px;
+			font-weight: bold;
+			selection-background-color: transparent;
+			selection-color: #65401F;
 		}
 	)");
+		// clang-format on
+		const QRect arrowRect(0, 0, 44, 40);
+	const QSize arrowSize(36, 33);
+	QPushButton *left = Style::createSpriteButton(
+		IMG::LEFT_ARROW, arrowRect, arrowSize, false);
+	QPushButton *right = Style::createSpriteButton(
+		IMG::RIGHT_ARROW, arrowRect, arrowSize, false);
+	QObject::connect(left, &QPushButton::clicked, spinBox,
+			 &QSpinBox::stepDown);
+	QObject::connect(right, &QPushButton::clicked, spinBox,
+			 &QSpinBox::stepUp);
+	QWidget *row = new QWidget;
+	QHBoxLayout *layout = new QHBoxLayout(row);
+	layout->setContentsMargins(0, 0, 0, 0);
+	layout->setSpacing(6);
+	layout->addWidget(left);
+	layout->addWidget(spinBox);
+	layout->addWidget(right);
+	return row;
+}
+
+QString stylizeSlider(const QString &gradient)
+{
+    // clang-format off
+	return QString(R"(
+		QSlider::groove:horizontal {
+			background: %1;
+			height: 10px;
+			border: 2px solid #65401F;
+			border-radius: 5px;
+		}
+		QSlider::handle:horizontal {
+			background: #FFF4D6;
+			border: 2px solid #65401F;
+			width: 10px;
+			margin: -5px 0;
+			border-radius: 6px;
+		}
+	)").arg(gradient);
+    // clang-format on
+}
+
+QString nameInputStyle(bool error)
+{
+	// clang-format off
+	return QString(R"(
+		QLineEdit {
+			background-color: #FFF4D6;
+			color: #65401F;
+			border: 2px solid %1;
+			border-radius: 6px;
+			padding: 6px;
+			font-size: 14px;
+			font-weight: bold;
+		}
+		QLineEdit:focus {
+			border: 2px solid %2;
+		}
+	)").arg(error ? "#992c20" : "#D6A65C", error ? "#992c20" : "#8B5A2B");
 	// clang-format on
 }
 

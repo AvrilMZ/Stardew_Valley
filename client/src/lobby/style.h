@@ -7,14 +7,27 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QComboBox>
-#include <QSlider>
+#include <QString>
+#include <QRect>
+#include <QWidget>
+#include <QSpinBox>
+#include "img_paths.h"
 
 namespace Style
 {
 /*
-* Estiliza el título
+* Agrego un fondo al widget
 */
-void stylizeTitle(QLabel *title);
+void addBackground(QWidget *widget, const QString &img,
+		   const QString &nameWidget);
+
+/*
+* Crea un botón en base a un sprite
+*/
+QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
+				const QSize &targetSize, bool mirror = false,
+				const QString &text = QString(),
+				Qt::AspectRatioMode mode = Qt::KeepAspectRatio);
 
 /*
 * Estiliza un botón
@@ -42,25 +55,24 @@ void stylizeFrame(QFrame *card);
 void stylizePortrait(QLabel *portrait);
 
 /*
-* Estiliza la vista previa del personaje
+* Crea el conjunto de botones para las diferentes opciones
 */
-void stylizeCharacterPreview(QLabel *characterPreview);
+QWidget *createArrowSelector(QSpinBox *spinBox);
 
 /*
 * Estiliza el listado de partidas
 */
-void stylizeGamesList(QListWidget *gamesList);
+void stylizeGamesList(QListWidget *gamesList, const QString &img);
 
 /*
-* Estiliza la barra de volumen
+* Estiliza el slider de colores
 */
-void stylizeVolumeSlider(QSlider *slider);
+QString stylizeSlider(const QString &gradient);
 
 /*
-* Estiliza el texto del volumen
+* Estiliza el nombre que se inserta en la pantalla de customización
 */
-void stylizeVolumeText(QLabel *vol);
-
+QString nameInputStyle(bool error);
 }
 
 #endif

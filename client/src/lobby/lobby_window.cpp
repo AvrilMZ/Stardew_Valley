@@ -113,12 +113,6 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 	screen->setAttribute(Qt::WA_StyledBackground, true);
 }
 
-void LobbyWindow::stylizeButton(QPushButton *button)
-{
-	button->setFixedSize(BUTTON_WIDTH, BUTTON_HEIGHT);
-	Style::stylizeButton(button);
-}
-
 bool LobbyWindow::askUsername()
 {
 	QDialog dialog(this);
@@ -205,99 +199,17 @@ void LobbyWindow::finishCustomization(
 	QApplication::quit();
 }
 
-void LobbyWindow::createGame()
+void LobbyWindow::createGame(const QString &name, const QString &world)
 {
-	QDialog dialog(this);
-	dialog.setWindowTitle("Crear partida");
-	dialog.setFixedSize(350, 180);
-
-	QLabel *label = new QLabel("Ingresá el nombre de tu partida:");
-	QLineEdit *nameInput = new QLineEdit();
-	nameInput->setPlaceholderText("Nombre de la partida:");
-
-	QLabel *worldLabel = new QLabel("Elegí el mundo:");
-	QComboBox *worldInput = new QComboBox();
-	try {
-		for (const auto &world : handler.list_worlds()) {
-			const QString name = QString::fromStdString(world.name);
-			worldInput->addItem(
-				name + " — hasta " +
-					QString::number(world.max_players) +
-					" jugadores",
-				name);
-		}
-	} catch (const std::exception &) {
-		QMessageBox::warning(this, "Error",
-				     "No se pudieron cargar los mundos.");
-		return;
-	}
-
-	QDialogButtonBox *buttons = new QDialogButtonBox(
-		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-	QVBoxLayout *layout = new QVBoxLayout(&dialog);
-	layout->addWidget(label);
-	layout->addWidget(nameInput);
-	layout->addWidget(worldLabel);
-	layout->addWidget(worldInput);
-	layout->addWidget(buttons);
-
-	connect(buttons, &QDialogButtonBox::accepted, &dialog,
-		&QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog,
-		&QDialog::reject);
-	Style::stylizeComboBox(worldInput);
-	Style::stylizeDialog(dialog);
-
-	if (dialog.exec() != QDialog::Accepted) {
-		return;
-	}
-	pendingMatchName = nameInput->text().trimmed();
-	if (pendingMatchName.isEmpty()) {
-		QMessageBox::warning(
-			this, "Nombre inválido",
-			"Se debe ingresar un nombre para la partida.");
-		return;
-	}
-	pendingWorldName = worldInput->currentData().toString();
+	pendingMatchName = name;
+	pendingWorldName = world;
 	pendingAction = PendingAction::CREATE;
 	openCustomize();
 }
 
-void LobbyWindow::joinGame()
+void LobbyWindow::joinGame(const QString &code)
 {
-	QDialog dialog(this);
-	dialog.setWindowTitle("Unirse a una partida");
-	dialog.setFixedSize(350, 180);
-
-	QLabel *label = new QLabel("Ingresá el código de invitación:");
-	QLineEdit *codeInput = new QLineEdit();
-	codeInput->setPlaceholderText("Código multiplayer");
-
-	QDialogButtonBox *buttons = new QDialogButtonBox(
-		QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-
-	QVBoxLayout *layout = new QVBoxLayout(&dialog);
-	layout->addWidget(label);
-	layout->addWidget(codeInput);
-	layout->addWidget(buttons);
-
-	connect(buttons, &QDialogButtonBox::accepted, &dialog,
-		&QDialog::accept);
-	connect(buttons, &QDialogButtonBox::rejected, &dialog,
-		&QDialog::reject);
-
-	Style::stylizeDialog(dialog);
-
-	if (dialog.exec() != QDialog::Accepted) {
-		return;
-	}
-	pendingMatchCode = codeInput->text().trimmed();
-	if (pendingMatchCode.isEmpty()) {
-		QMessageBox::warning(
-			this, "Código inválido",
-			"Se debe ingresar un código de invitación");
-		return;
-	}
+	pendingMatchCode = code;
 	pendingAction = PendingAction::JOIN;
 	openCustomize();
 }
@@ -326,6 +238,7 @@ void LobbyWindow::openGames()
 	if (!games) {
 		games = new GamesWindow();
 		screens->addWidget(games);
+		Style::addBackground(games, IMG::BACKGROUND, "gamesWindow");
 		connect(games, &GamesWindow::backRequested, this,
 			&LobbyWindow::showMainScreen);
 		connect(games, &GamesWindow::createGameRequested, this,
@@ -338,6 +251,7 @@ void LobbyWindow::openGames()
 	try {
 		availableMatches = handler.list_matches();
 		games->setMatches(availableMatches);
+		games->setWorlds(handler.list_worlds());
 	} catch (const std::exception &) {
 		QMessageBox::warning(this, "Error",
 				     "No se pudieron cargar las partidas");
@@ -350,8 +264,7 @@ void LobbyWindow::openCustomize()
 	if (!customize) {
 		customize = new CustomizeWindow();
 		screens->addWidget(customize);
-		addBackground(customize, ":/img/fondo_lobby.png",
-			      "customizeWindow");
+		addBackground(customize, IMG::BACKGROUND, "customizeWindow");
 		connect(customize, &CustomizeWindow::backRequested, this,
 			[this]() {
 				cancelPendingAction();
@@ -368,8 +281,7 @@ void LobbyWindow::openSettings()
 	if (!settings) {
 		settings = new SettingsWindow(audioOutput->volume(), this);
 		screens->addWidget(settings);
-		addBackground(settings, ":/img/fondo_lobby.png",
-			      "settingsWindow");
+		addBackground(settings, IMG::BACKGROUND, "settingsWindow");
 		connect(settings, &SettingsWindow::backRequested, this,
 			&LobbyWindow::showMainScreen);
 		connect(settings, &SettingsWindow::volumeChanged, audioOutput,
@@ -387,16 +299,19 @@ void LobbyWindow::showMainScreen()
 void LobbyWindow::setupMainScreen()
 {
 	mainScreen = new QWidget();
-	addBackground(mainScreen, ":/img/Stardew-Valley-Fondo-Lobby.png",
-		      "mainScreen");
+	addBackground(mainScreen, IMG::LOBBY_BACKGROUND, "mainScreen");
 
-	playButton = new QPushButton("Jugar");
-	settingsButton = new QPushButton("Configuración");
-	exitButton = new QPushButton("Salir");
-
-	stylizeButton(playButton);
-	stylizeButton(settingsButton);
-	stylizeButton(exitButton);
+	const QSize buttonSize(135, 125);
+	const QRect buttonRect(1, 0, 133, 125);
+	playButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+					       buttonRect, buttonSize, false,
+					       "PLAY");
+	settingsButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+						   buttonRect, buttonSize,
+						   false, "CONF");
+	exitButton = Style::createSpriteButton(IMG::BUTTON_WITHOUT_TEXT,
+					       buttonRect, buttonSize, false,
+					       "EXIT");
 
 	QWidget *buttonContainer = new QWidget(mainScreen);
 	QHBoxLayout *layout = new QHBoxLayout(buttonContainer);

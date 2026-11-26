@@ -2,6 +2,14 @@
     <qresource prefix="/">
         <file>img/Stardew-Valley-Fondo-Lobby.png</file>
         <file>img/fondo_lobby.png</file>
+        <file>img/Fondo-Character-Preview.png</file>
+        <file>img/tileset-lobby.png</file>
+        <file>img/Character_Backgrounds.png</file>
+        <file>img/flecha_hacia_izquierda.png</file>
+        <file>img/flecha_hacia_derecha.png</file>
+        <file>img/listado_fondo.png</file>
+        <file>img/listado_item.png</file>
+        <file>img/button_without_text.png</file>
         <file>img/Character/StardewValley_Character_Accessories.png</file>
         <file>img/Character/StardewValley_Character_Farmer_Base.png</file>
         <file>img/Character/StardewValley_Character_Hairstyles.png</file>
@@ -9,5 +17,7 @@
         <file>img/Character/StardewValley_Character_Pants.png</file>
         <file>img/Character/StardewValley_Character_Shirts.png</file>
         <file>sound/free_sound_786273__sergequadrado__menu-music.mp3</file>
+        <file>fonts/PixelifySans-Bold.ttf</file>
+        <file>fonts/Stay-With-Me.otf</file>
     </qresource>
 </RCC>

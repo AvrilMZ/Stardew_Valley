@@ -14,12 +14,13 @@
 #include "common/customization/appearance.h"
 #include "common/customization/character.h"
 #include "server/core/types.h"
-#include "server/domain/farming/crop.h"
-#include "server/domain/world/world.h"
-#include "server/domain/player/player.h"
-#include "server/domain/inventory/inventory.h"
-#include "server/domain/decoration/chest.h"
 #include "server/domain/animal/animal.h"
+#include "server/domain/community/community_center.h"
+#include "server/domain/decoration/chest.h"
+#include "server/domain/farming/crop.h"
+#include "server/domain/inventory/inventory.h"
+#include "server/domain/player/player.h"
+#include "server/domain/world/world.h"
 
 namespace infrastructure::persistence
 {
@@ -196,6 +197,20 @@ class MatchStorage {
 		      const std::vector<domain::animal::Animal> &animals) const;
 
 	/**
+	 * @brief Agrega a `root` la lista `community_sets` con el progreso de
+	 * cada set del centro comunitario.
+	 *
+	 * De cada set se guarda su id, si está completo y si ya se cobró la
+	 * recompensa; de cada requisito, su progreso y si está completo.
+	 * Lo fijo (nombres, objetivos) se vuelve a leer de la config.
+	 *
+	 * Se utiliza table.is_inline(true) para que cada set ocupe una línea.
+	 */
+	void write_community(
+		toml::table &root,
+		const std::vector<domain::community::SetStatus> &sets) const;
+
+	/**
 	 * @brief Lee de `root` la sección [match] y completa los datos generales
 	 * de la partida en `saved`.
 	 */
@@ -297,8 +312,8 @@ class MatchStorage {
 	     const std::string &world_name, std::uint32_t day,
 	     const std::unordered_map<core::PlayerId, std::string> &usernames,
 	     domain::world::World &world,
-	     const std::vector<domain::animal::Animal> &animals);
-
+	     const std::vector<domain::animal::Animal> &animals,
+	     const std::vector<domain::community::SetStatus> &sets);
 	/**
 	 * @brief Carga todas las partidas persistidas en `saves_dir`.
 	 *

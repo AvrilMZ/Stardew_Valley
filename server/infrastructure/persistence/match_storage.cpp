@@ -20,7 +20,8 @@ void MatchStorage::save(
 	const std::string &world_name, std::uint32_t day,
 	const std::unordered_map<core::PlayerId, std::string> &usernames,
 	domain::world::World &world,
-	const std::vector<domain::animal::Animal> &animals)
+	const std::vector<domain::animal::Animal> &animals,
+	const std::vector<domain::community::SetStatus> &sets)
 {
 	std::filesystem::create_directories(saves_dir);
 	toml::table root;
@@ -29,6 +30,7 @@ void MatchStorage::save(
 	write_tiles(root, world);
 	write_decorations(root, world);
 	write_animals(root, animals);
+	write_community(root, sets);
 
 	const std::string final_path =
 		saves_dir + "/" + match_id.value() + ".toml";
@@ -250,6 +252,35 @@ void MatchStorage::write_animals(
 		animals.push_back(animal_table);
 	}
 	root.insert("animals", animals);
+}
+
+void MatchStorage::write_community(
+	toml::table &root,
+	const std::vector<domain::community::SetStatus> &sets) const
+{
+	toml::array community_sets;
+	for (const auto &set : sets) {
+		if (set.definition == nullptr) {
+			continue;
+		}
+		toml::table set_table{
+			{ "id", set.definition->id },
+			{ "completed", set.complete },
+			{ "claimed", set.claimed },
+		};
+		toml::array requirements;
+		for (const auto &sv_req : set.requirements) {
+			toml::table requirement{
+				{ "current", sv_req.current },
+				{ "completed", sv_req.complete },
+			};
+			requirements.push_back(requirement);
+		}
+		set_table.insert("requirements", requirements);
+		set_table.is_inline(true);
+		community_sets.push_back(set_table);
+	}
+	root.insert("community_sets", community_sets);
 }
 
 void MatchStorage::read_match(const toml::table &root, SavedMatch &saved) const

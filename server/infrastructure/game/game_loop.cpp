@@ -208,7 +208,8 @@ GameLoop::GameLoop(
 		try {
 			storage_.save(match_id_, match_name_, match_world_,
 				      event.new_day, usernames_, world_,
-				      animal_service_.animals());
+				      animal_service_.animals(),
+				      community_center_service_.statuses());
 		} catch (const persistence::SaveError &e) {
 			std::cerr << e.what() << std::endl;
 		}
@@ -222,6 +223,7 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		process_requests();
 		// Un cofre recogido o un jugador que se aleja cierra su popup.
+		// cppcheck-suppress unassignedVariable
 		for (const auto &[player_id, chest_id] :
 		     common_chest_service_.prune_stale()) {
 			(void)player_id;

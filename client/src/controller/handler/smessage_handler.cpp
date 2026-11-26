@@ -15,6 +15,7 @@
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/msg_community_status_update.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 
 using Protocol::Server::Message::Welcome;
@@ -53,6 +54,10 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		{ Opcode::COMMUNITY_STATUS_UPDATE,
 		  [this](const ServerMsg &m) {
 			  handle_community_status_update(m);
+		  } },
+		{ Opcode::COMMUNITY_STATUS_OPEN,
+		  [this](const ServerMsg &) {
+			  handle_community_status_open();
 		  } },
 		{ Opcode::DUNGEON_CHESTS,
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
@@ -154,6 +159,11 @@ void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
 	const auto &community_msg =
 		static_cast<const CommunityStatusUpdate &>(msg);
 	world_state.community().update_sets(community_msg.get_sets());
+}
+
+void SmessageHandler::handle_community_status_open()
+{
+	world_state.community().open();
 }
 
 void SmessageHandler::handle_gift_offer(const ServerMsg &msg)

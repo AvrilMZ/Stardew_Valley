@@ -13,6 +13,7 @@
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_community_status_update.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
@@ -38,6 +39,7 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatusUpdate;
+using Protocol::Server::Message::CommunityStatusOpen;
 using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
@@ -67,6 +69,8 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::CHARACTERS, Characters::deserialize },
 		  { ServOpcode::COMMUNITY_STATUS_UPDATE,
 		    CommunityStatusUpdate::deserialize },
+		  { ServOpcode::COMMUNITY_STATUS_OPEN,
+		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
 		  // ...

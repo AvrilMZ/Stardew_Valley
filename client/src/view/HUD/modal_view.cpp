@@ -16,6 +16,7 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 	, title(canvas, title_font, HudStyle::TEXT)
 	, body(canvas, text_font, HudStyle::TEXT)
 	, kind(DialogKind::NONE)
+	, has_cancel(false)
 	, screen(0, 0)
 {
 }
@@ -32,10 +33,14 @@ void ModalView::show_gift(const PendingGift &gift)
 	title.set_text(ModalText::GIFT_TITLE);
 	body.set_text(gift.sender + ModalText::GIFT_BODY +
 		      formatted(gift.item));
+	has_cancel = true;
 }
 
 int ModalView::buttons_width() const
 {
+	if (!has_cancel) {
+		return BUTTON_PX;
+	}
 	return 2 * BUTTON_PX + BUTTON_GAP_PX;
 }
 
@@ -85,7 +90,9 @@ int ModalView::draw_centered(TextLabel &label, const SDL2pp::Rect &panel, int y)
 void ModalView::draw_buttons(const SDL2pp::Rect &panel)
 {
 	canvas.draw(Drawable(hud.ok_button(), ok_rect(panel)));
-	canvas.draw(Drawable(hud.cancel_button(), cancel_rect(panel)));
+	if (has_cancel) {
+		canvas.draw(Drawable(hud.cancel_button(), cancel_rect(panel)));
+	}
 }
 
 void ModalView::update(const WorldState &state,
@@ -108,7 +115,7 @@ std::optional<DialogAnswer> ModalView::answer_at(int x, int y) const
 	if (ok_rect(panel).Contains(point)) {
 		return DialogAnswer::ACCEPT;
 	}
-	if (cancel_rect(panel).Contains(point)) {
+	if (has_cancel && cancel_rect(panel).Contains(point)) {
 		return DialogAnswer::CANCEL;
 	}
 	return std::nullopt;

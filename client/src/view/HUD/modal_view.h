@@ -21,12 +21,14 @@ class ModalView {
 	TextLabel title;
 	TextLabel body;
 	DialogKind kind;
+	// Whether the dialog shown has a cancel button, next to the OK one.
+	bool has_cancel;
 	SDL2pp::Point screen;
 
 	std::string formatted(const std::string &item_id) const;
 	void show_gift(const PendingGift &gift);
 
-	// Width of the row with both buttons.
+	// Width of the row of buttons: OK, and cancel if the dialog has it.
 	int buttons_width() const;
 	int content_width() const;
 	int content_height() const;

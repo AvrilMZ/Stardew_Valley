@@ -229,7 +229,7 @@ void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
 	const auto &community_msg =
 		static_cast<const CommunityStatusUpdate &>(msg);
 	const std::vector<CommunitySet> old_sets =
-		world_state.get_community_sets();
+		world_state.community().get_sets();
 	const bool first = !got_community;
 	got_community = true;
 
@@ -309,7 +309,8 @@ void SmessageHandler::play_crop_sounds(const std::vector<TilledTile> &old_tilled
 
 std::string SmessageHandler::animal_species_to_play()
 {
-	const std::vector<AnimalState> &animals = world_state.map().get_animals();
+	const std::vector<AnimalState> &animals =
+		world_state.map().get_animals();
 	// Alternate species so chickens are not hidden behind the cows.
 	const bool want_cow = next_animal_is_cow;
 	next_animal_is_cow = !next_animal_is_cow;
@@ -381,18 +382,20 @@ void SmessageHandler::play_enemy_sounds(
 		bool was_alive = false;
 		bool was_hurt = false;
 		bool was_moving = false;
-		if (!previous_enemy_flags(old_enemies, enemy, was_alive, was_hurt,
-					  was_moving)) {
+		if (!previous_enemy_flags(old_enemies, enemy, was_alive,
+					  was_hurt, was_moving)) {
 			continue;
 		}
 		if (was_alive && !enemy.alive) {
 			play_enemy_death(enemy);
 		} else if (!was_hurt && enemy.hurt &&
 			   enemy.kind == EnemyKind::Skeleton) {
-			sounds.play_next("skeleton_hit", SoundEvents::SKELETON_HIT);
+			sounds.play_next("skeleton_hit",
+					 SoundEvents::SKELETON_HIT);
 		} else if (!was_moving && enemy.moving &&
 			   enemy.kind == EnemyKind::Skeleton) {
-			sounds.play_next("skeleton_step", SoundEvents::SKELETON_STEP);
+			sounds.play_next("skeleton_step",
+					 SoundEvents::SKELETON_STEP);
 		}
 	}
 }
@@ -484,7 +487,7 @@ void SmessageHandler::play_chest_sounds(
 void SmessageHandler::play_community_sounds(
 	const std::vector<CommunitySet> &old_sets)
 {
-	for (const CommunitySet &set : world_state.get_community_sets()) {
+	for (const CommunitySet &set : world_state.community().get_sets()) {
 		bool was_incomplete = false;
 		for (const CommunitySet &previous : old_sets) {
 			if (previous.id == set.id) {

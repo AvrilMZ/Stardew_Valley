@@ -130,7 +130,7 @@ QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
 	const QPixmap &tileset = loadTileset(asset);
 	QImage base = tileset.copy(rect).toImage();
 	if (mirror) {
-		base = base.flipped(Qt::Horizontal);
+		base = base.mirrored(true, false);
 	}
 
 	auto scaled = [&](const QImage &img) {

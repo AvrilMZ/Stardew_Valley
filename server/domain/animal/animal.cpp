@@ -21,6 +21,13 @@ Animal::Animal(AnimalDefinition definition,
 	}
 }
 
+Animal::Animal(AnimalDefinition definition, const AnimalState &state)
+	: Animal(std::move(definition))
+{
+	days_since_production_ = state.days_since_production;
+	pending_products_ = state.pending_products;
+}
+
 const AnimalDefinition &Animal::get_definition() const noexcept
 {
 	return definition_;

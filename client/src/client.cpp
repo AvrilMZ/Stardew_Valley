@@ -70,7 +70,8 @@ void Client::run()
 	WorldView world_view(window, config);
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players(),
-				  world_state.dialogs(), sounds);
+				  world_state.dialogs(),
+				  world_state.community(), sounds);
 
 	game_loop(world_view, controller);
 }

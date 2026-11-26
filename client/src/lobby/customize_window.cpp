@@ -33,12 +33,7 @@ void CustomizeWindow::setupWindow()
 {
 	QLabel *title = new QLabel("Personalizar personaje");
 	title->setAlignment(Qt::AlignCenter);
-	// clang-format off
-    title->setStyleSheet(
-        "font-size: 26px;"
-        "font-weight: bold;"
-        "color: #FFF4D6;");
-	// clang-format on
+	Style::stylizeTitle(title);
 
 	const QPixmap original(IMG::BACKGROUND_CHARACTER_PREVIEW);
 	previewBackground =

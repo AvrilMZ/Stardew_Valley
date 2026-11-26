@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace domain::farming
 {
@@ -63,6 +64,22 @@ struct CropDefinition {
 };
 
 /**
+ * @brief Estado de un cultivo que cambia durante el juego.
+ *
+ * Se usa para restaurar un cultivo guardado: la definición sale de
+ * la configuración; y estos valores, del archivo de la partida.
+ */
+
+struct CropState {
+	std::int32_t growth_days_done{ 0 };
+	std::int32_t cycle_days{ 0 };
+	std::int32_t watered_days{ 0 };
+	std::int32_t days_ready{ 0 };
+	bool regrowing{ false };
+	bool harvested{ false };
+};
+
+/**
  * @brief Representa una instancia de un cultivo dentro del mundo.
  *
  * Lógica de crecimiento:
@@ -77,6 +94,15 @@ struct CropDefinition {
 class Crop {
     public:
 	explicit Crop(CropDefinition definition);
+
+	/**
+	 * @brief Crea un cultivo con un estado guardado.
+	 *
+	 * Se usa al cargar una partida: la definición sale de la configuración;
+	 * y el estado, del archivo de la partida. Los riegos del día arrancan
+	 * en cero porque se guarda al terminar el día.
+	 */
+	Crop(CropDefinition definition, const CropState &state);
 
 	[[nodiscard]] const CropDefinition &get_definition() const noexcept;
 	[[nodiscard]] const core::ItemId &get_product_id() const noexcept;

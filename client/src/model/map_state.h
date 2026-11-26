@@ -89,6 +89,8 @@ class MapState {
 	std::optional<TilledTile> tilled_at(const math::Coordinate &tile) const;
 	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);
 
+	bool has_bed_at(const math::Coordinate &tile) const;
+
 	const std::vector<EnemyState> &get_enemies() const;
 	void update_enemies(const std::vector<EnemyState> &new_enemies);
 

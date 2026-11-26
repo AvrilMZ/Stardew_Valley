@@ -4,7 +4,6 @@
 #include <chrono>
 #include <cstdint>
 #include <random>
-#include <unordered_map>
 #include <vector>
 
 #include "server/application/animal/animal_registry.h"
@@ -71,6 +70,16 @@ class AnimalService final {
 		      domain::world::World &world,
 		      const item::ItemRegistry &items,
 		      const AnimalRegistry &registry);
+
+	/**
+	 * @brief Agrega a la granja un animal guardado, con sus días desde que
+	 * produjo y sus productos sin juntar.
+	 *
+	 * Se ubica en un tile libre de la granja, igual que al comprarlo. Si la
+	 * especie no existe o no hay lugar, no se agrega.
+	 */
+	void restore(const core::AnimalId &species,
+		     const domain::animal::AnimalState &state);
 
 	/**
 	 * @brief Agrega animales a la granja respetando el tope configurado.

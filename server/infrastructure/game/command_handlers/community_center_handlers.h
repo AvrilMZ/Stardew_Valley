@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_community_status_update.h"
 #include "server/application/player/player_manager.h"
 #include "server/application/community/community_center_service.h"
 #include "server/infrastructure/game/command_handler.h"
@@ -29,7 +29,7 @@ class CommunityCenterHandlers final {
 	 * @brief Arma el mensaje con el estado de todos los sets del centro
 	 * comunitario, para el pop-up del cliente.
 	 */
-	static std::shared_ptr<Protocol::Server::Message::CommunityStatus>
+	static std::shared_ptr<Protocol::Server::Message::CommunityStatusUpdate>
 	status_message(const application::community::CommunityCenterService
 			       &community);
 

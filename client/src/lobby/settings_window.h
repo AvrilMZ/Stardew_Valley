@@ -5,6 +5,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QCheckBox>
+#include "style.h"
 
 class SettingsWindow : public QWidget {
 	Q_OBJECT
@@ -17,11 +18,6 @@ class SettingsWindow : public QWidget {
     * Inicia la pantalla de configuración
     */
 	void setupWindow();
-
-	/*
-    * Estiliza el botón
-    */
-	void stylizeButton(QPushButton *button);
 
     public:
 	/*

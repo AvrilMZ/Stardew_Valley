@@ -53,6 +53,7 @@ enum class CommunityActionStatus : std::uint8_t {
 struct CommunityActionResult {
 	CommunityActionStatus status{ CommunityActionStatus::InvalidAmount };
 	std::int32_t amount{ 0 };
+	std::string set_name{};
 	bool set_completed{ false };
 	bool game_completed{ false };
 };
@@ -74,6 +75,13 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 			       const item::ItemRegistry &items,
 			       std::vector<domain::community::CommunitySet> sets,
 			       const domain::config::GameConfig &config);
+
+	/**
+	 * @brief Restaura el progreso de un set del centro comunitario desde
+	 * una partida guardada.
+	 */
+	void restore(const std::string_view &set_id,
+		     const domain::community::SetProgress &progress) noexcept;
 
 	/**
 	 * @brief Deposita unidades de un ítem en un requisito de tipo ítem.

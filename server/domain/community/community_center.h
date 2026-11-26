@@ -58,6 +58,28 @@ struct SetStatus {
 };
 
 /**
+ * @brief Progreso de un requisito que cambia durante el juego.
+ *
+ * Permite restaurar un requisito al cargar una partida guardada.
+ */
+struct RequirementProgress {
+	std::int32_t current{ 0 };
+	bool complete{ false };
+};
+
+/**
+ * @brief Progreso de un set que cambia durante el juego: si está completo,
+ * si ya se cobró la recompensa y el progreso de cada requisito.
+ *
+ * Permite restaurar un set al cargar una partida guardada.
+ */
+struct SetProgress {
+	bool complete{ false };
+	bool claimed{ false };
+	std::vector<RequirementProgress> requirements;
+};
+
+/**
  * @brief Estado compartido de todos los sets del centro comunitario.
  *
  * El estado es único por partida y compartido por todos los jugadores:
@@ -68,6 +90,20 @@ struct SetStatus {
 class CommunityCenter {
     public:
 	explicit CommunityCenter(std::vector<CommunitySet> sets);
+
+	/**
+	 * @brief Restaura el progreso de un set desde una partida guardada.
+	 *
+	 * Busca el set por su id y le copia si está completo, si ya se cobró la
+	 * recompensa y el progreso de cada requisito.
+	 * 
+	 * Las recompensas no se vuelven a aplicar.
+	 *
+	 * Si el id no existe, no hace nada. Si la cantidad de requisitos no
+	 * coincide con la config, se restauran solo los que existen en ambos.
+	 */
+	void restore(const std::string_view &set_id,
+		     const SetProgress &progress) noexcept;
 
 	/**
 	 * @brief Obtiene las definiciones originales de los sets.

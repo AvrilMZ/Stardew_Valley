@@ -1,6 +1,7 @@
 #include <memory>
-#include <utility>
+#include <string>
 #include <optional>
+#include <utility>
 
 #include "common/queue.h"
 #include "server_receiver.h"
@@ -25,16 +26,18 @@ void ServerReceiver::run()
 		wait_for_match();
 
 		match.requests->push(application::ClientRequest{
-			application::ClientRequest::Type::Connected,
-			match.player_id, match.character, nullptr });
+			.type = application::ClientRequest::Type::Connected,
+			.player_id = match.player_id,
+			.character = match.character,
+			.username = match.username });
 
 		while (should_keep_running()) {
 			std::unique_ptr<ClientMsg> msg =
 				protocol.recv_message();
 			match.requests->push(application::ClientRequest{
-				application::ClientRequest::Type::Message,
-				match.player_id, std::nullopt,
-				std::move(msg) });
+				.type = application::ClientRequest::Type::Message,
+				.player_id = match.player_id,
+				.msg = std::move(msg) });
 		}
 	} catch (...) {
 	}
@@ -44,8 +47,9 @@ void ServerReceiver::run()
 	if (match.requests != nullptr) {
 		try {
 			match.requests->push(application::ClientRequest{
-				application::ClientRequest::Type::Disconnected,
-				match.player_id, std::nullopt, nullptr });
+				.type = application::ClientRequest::Type::
+					Disconnected,
+				.player_id = match.player_id });
 		} catch (const ClosedQueue &) {
 		} // El server se cerró
 		match.clients_monitor->remove_client_queue(match.player_id);

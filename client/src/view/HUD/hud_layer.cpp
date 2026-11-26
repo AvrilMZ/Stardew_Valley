@@ -3,7 +3,7 @@
 #include "client/src/view/view_constants.h"
 
 HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
-		   const HudCatalog &hud)
+		   const HudCatalog &hud, const EnemyCatalog &enemies)
 	: hotbar(canvas, fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX),
 		 items, hud)
 	, clock(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
@@ -13,6 +13,9 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	       hud)
 	, gold_popup(canvas,
 		     fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
+	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
+		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud,
+		    items, enemies)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
@@ -28,6 +31,7 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	vitals.update(state, screen);
 	chat.update(state, screen);
 	gold_popup.update(state, it);
+	community.update(state, screen);
 	modal.update(state, screen);
 }
 
@@ -46,6 +50,11 @@ std::optional<DialogAnswer> HudLayer::answer_at(int x, int y) const
 	return modal.answer_at(x, y);
 }
 
+std::optional<std::string> HudLayer::claim_at(int x, int y) const
+{
+	return community.claim_at(x, y);
+}
+
 void HudLayer::draw()
 {
 	hotbar.draw();
@@ -54,5 +63,6 @@ void HudLayer::draw()
 	vitals.draw();
 	chat.draw();
 	gold_popup.draw();
+	community.draw();
 	modal.draw();
 }

@@ -20,6 +20,10 @@ class EnemyCatalog {
 	int frames(EnemyKind kind, EnemyPose pose) const;
 	Sprite frame(EnemyKind kind, EnemyPose pose, int index) const;
 
+	bool has_head(EnemyKind kind) const;
+	// The head of the enemy standing still, for icons.
+	Sprite head(EnemyKind kind) const;
+
 	~EnemyCatalog() = default;
 };
 

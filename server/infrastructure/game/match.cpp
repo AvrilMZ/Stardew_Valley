@@ -1,6 +1,8 @@
-#include <memory>
-
 #include "match.h"
+
+#include <algorithm>
+#include <memory>
+#include <vector>
 
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_initializer.h"
@@ -17,6 +19,7 @@ namespace infrastructure::game
 
 Match::Match(const MatchInfo &info,
 	     const infrastructure::config::WorldEntry &world_entry,
+	     std::uint32_t initial_day,
 	     const domain::config::GameConfig &config,
 	     const domain::config::GameData &game_data,
 	     const application::item::ItemRegistry &items,
@@ -35,8 +38,9 @@ Match::Match(const MatchInfo &info,
 			      .energy = config.player.initial_energy,
 			      .max_energy = config.player.max_energy })
 	, players(world, initializer)
-	, loop(info.id, clients_monitor, world, players, items, crops, animals,
-	       game_data.community_sets, game_data.vendors,
+	, loop(config.game.saves_dir, info.id, info.name, info.world.name,
+	       clients_monitor, world, initial_day, players, items, crops,
+	       animals, game_data.community_sets, game_data.vendors,
 	       config.time.game_minutes_per_real_second(),
 	       config.game.tick_rate, config.player.action_energy_cost, config)
 {
@@ -46,8 +50,8 @@ Match::Match(const MatchInfo &info,
 void Match::setup_world(const config::WorldEntry &world_entry)
 {
 	config::TomlWorldLoader loader;
-	// El archivo ya se leyó al arrancar el server: solo se arma el mundo
-	loader.load(world, world_entry.root);
+	// Leo el TOML cuando se crea la partida elegida.
+	loader.load(world, world_entry.path);
 	loop.spawn_initial_dungeon();
 }
 
@@ -65,6 +69,31 @@ net::ClientsMonitor &Match::get_clients_monitor()
 {
 	return clients_monitor;
 }
+
+void Match::restore_player(const persistence::SavedPlayer &player)
+{
+	members[player.username] = MatchMember{ player.id, player.character };
+	loop.restore_player(player);
+}
+
+void Match::restore(const persistence::SavedMatch &saved)
+{
+	// Se restauran en orden de id (el orden en que entraron), porque cada
+	// jugador nuevo recibe la primera cabaña libre: así cada uno vuelve a
+	// la suya.
+	std::vector<persistence::SavedPlayer> players = saved.players;
+	std::sort(players.begin(), players.end(),
+		  [](const persistence::SavedPlayer &a,
+		     const persistence::SavedPlayer &b) {
+			  return a.id.value() < b.id.value();
+		  });
+	for (const persistence::SavedPlayer &player : players) {
+		restore_player(player);
+	}
+	loop.restore_world(saved);
+}
+
+// Functions called with mutex
 
 void Match::set_multiplayer_mode()
 {

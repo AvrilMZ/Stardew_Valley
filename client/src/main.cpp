@@ -5,6 +5,7 @@
 
 #include <QApplication>
 #include "lobby/lobby_window.h"
+#include "lobby/loading_window.h"
 
 #define ARGC_CLIENT 3
 #define HOSTNAME_INDEX 1
@@ -29,6 +30,9 @@ int main(int argc, char *argv[])
 		if (!lobby.entered_match()) {
 			return 0;
 		}
+		LoadingWindow loading(lobby.size());
+		loading.show();
+		loading.close();
 		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;

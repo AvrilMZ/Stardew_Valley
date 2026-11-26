@@ -88,7 +88,7 @@ std::string target_id_of(const domain::community::Requirement &requirement)
 namespace infrastructure::game
 {
 
-std::shared_ptr<Protocol::Server::Message::CommunityStatus>
+std::shared_ptr<Protocol::Server::Message::CommunityStatusUpdate>
 CommunityCenterHandlers::status_message(
 	const application::community::CommunityCenterService &community)
 {
@@ -125,7 +125,7 @@ CommunityCenterHandlers::status_message(
 		set.requirements = requirements;
 		sets.push_back(set);
 	}
-	return std::make_shared<Protocol::Server::Message::CommunityStatus>(
+	return std::make_shared<Protocol::Server::Message::CommunityStatusUpdate>(
 		sets);
 }
 
@@ -149,15 +149,19 @@ void CommunityCenterHandlers::handle_donate_gold(
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
 		text << "You donated " << result.amount << " gold.";
-		if (result.set_completed) {
-			text << "\nA set is complete! Use /claim to get the reward.";
-		}
 	} else {
 		text << action_status_text(result.status);
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>("Community Center",
 						     text.str()));
+
+	if (result.set_completed) {
+		monitor.broadcast(std::make_shared<ChatUpdate>(
+			"Community Center",
+			result.set_name +
+				" is complete! Claim the reward at the community center."));
+	}
 }
 
 void CommunityCenterHandlers::handle_donate_item(
@@ -184,15 +188,19 @@ void CommunityCenterHandlers::handle_donate_item(
 		     << donate->get_item_id() << " with "
 		     << QualityUtils::quality_name(donate->get_quality())
 		     << " quality.";
-		if (result.set_completed) {
-			text << "\nA set is complete! Use /claim to get the reward.";
-		}
 	} else {
 		text << action_status_text(result.status);
 	}
 	monitor.send_to(request.player_id,
 			std::make_shared<ChatUpdate>("Community Center",
 						     text.str()));
+
+	if (result.set_completed) {
+		monitor.broadcast(std::make_shared<ChatUpdate>(
+			"Community Center",
+			result.set_name +
+				" is complete! Claim the reward at the community center."));
+	}
 }
 
 void CommunityCenterHandlers::handle_claim_set(
@@ -215,7 +223,7 @@ void CommunityCenterHandlers::handle_claim_set(
 
 	std::ostringstream text;
 	if (result.status == CommunityActionStatus::Ok) {
-		text << "You claimed the " << claim->get_set_id() << " reward!";
+		text << "You claimed the " << result.set_name << " reward!";
 		monitor.send_to(request.player_id,
 				std::make_shared<ChatUpdate>("Community Center",
 							     text.str()));
@@ -223,9 +231,9 @@ void CommunityCenterHandlers::handle_claim_set(
 		const auto *player = players.find(request.player_id);
 		if (player) {
 			text << player->get_name() << " claimed the "
-			     << claim->get_set_id() << " reward!";
+			     << result.set_name << " reward!";
 		} else {
-			text << "The " << claim->get_set_id()
+			text << "The " << result.set_name
 			     << " reward was claimed!";
 		}
 		monitor.broadcast_except(

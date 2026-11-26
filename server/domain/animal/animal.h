@@ -36,10 +36,29 @@ struct MilkYield {
 	std::uint32_t quantity{ 0 };
 };
 
+/**
+ * @brief Estado de producción de un animal que cambia durante el
+ * juego: los días desde que produjo y los productos por recolectar.
+ *
+ * Permite reconstruir un animal al cargar una partida guardada.
+ */
+struct AnimalState {
+	std::uint32_t days_since_production{ 0 };
+	std::uint32_t pending_products{ 0 };
+};
+
 class Animal : public world::MovableEntity {
     public:
 	Animal(AnimalDefinition definition,
 	       std::optional<world::MapPosition> position = std::nullopt);
+
+	/**
+	 * @brief Crea un animal con un estado de producción ya avanzado, para
+	 * restaurarlo desde una partida guardada.
+	 *
+	 * La posición no se recibe: se asigna después, al ubicarlo en la granja.
+	 */
+	Animal(AnimalDefinition definition, const AnimalState &state);
 
 	/**
 	 * @brief Devuelve la definición completa de la especie del animal.

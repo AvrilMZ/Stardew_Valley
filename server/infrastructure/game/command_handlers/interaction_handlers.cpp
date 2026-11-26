@@ -64,6 +64,12 @@ void InteractionHandlers::handle_interact(
 		}
 	}
 
+	if (services.common_chests != nullptr &&
+	    try_use_common_chest(*services.common_chests, services.monitor,
+				 request.player_id, clicked)) {
+		return;
+	}
+
 	if (services.farm != nullptr) {
 		if (try_harvest(*services.farm, request.player_id, clicked)) {
 			return;
@@ -72,7 +78,7 @@ void InteractionHandlers::handle_interact(
 
 	if (services.animals != nullptr) {
 		try_milk(services.world, *services.animals, services.monitor,
-			 request.player_id, player->get_position());
+			 request.player_id, player->get_position(), clicked);
 	}
 }
 
@@ -82,6 +88,28 @@ bool InteractionHandlers::try_open_chest(
 	const math::Coordinate &clicked_coordinate)
 {
 	return chests.open_at(player_id, clicked_coordinate).handled;
+}
+
+bool InteractionHandlers::try_use_common_chest(
+	application::chest::CommonChestService &chests,
+	net::ClientsMonitor &monitor, const core::PlayerId player_id,
+	const math::Coordinate &clicked_coordinate)
+{
+	const application::chest::ChestInteractionResult result =
+		chests.toggle(player_id, clicked_coordinate);
+	if (result.opened) {
+		const domain::decoration::Chest *chest =
+			chests.chest(result.placeable_id);
+		if (chest != nullptr) {
+			ContainerHandlers::notify_open(monitor, player_id,
+						       chest->get_id(),
+						       chest->get_inventory());
+		}
+	} else if (result.closed) {
+		ContainerHandlers::notify_close(monitor, player_id,
+						result.placeable_id);
+	}
+	return result.handled;
 }
 
 bool InteractionHandlers::try_harvest(
@@ -97,7 +125,8 @@ void InteractionHandlers::try_milk(
 	domain::world::World &world,
 	application::animal::AnimalService &animals,
 	net::ClientsMonitor &monitor, const core::PlayerId player_id,
-	const domain::world::MapPosition &player_position)
+	const domain::world::MapPosition &player_position,
+	const math::Coordinate &clicked_coordinate)
 {
 	const domain::world::Map *map = world.find_map(player_position.map_id);
 	domain::player::Player *player = world.find_player(player_id);
@@ -105,8 +134,17 @@ void InteractionHandlers::try_milk(
 		return;
 	}
 
-	const application::animal::MilkResult milked =
-		animals.milk_ready(*player);
+	// El clic debe caer sobre el animal y el jugador debe estar al alcance.
+	const domain::world::MapPosition target{
+		.map_id = player_position.map_id,
+		.coordinate = clicked_coordinate
+	};
+	if (!is_near(player_position, target)) {
+		return;
+	}
+
+	const application::animal::MilkResult milked = animals.milk_at(
+		player_position.map_id, clicked_coordinate, *player);
 	if (milked.pending_ready > 0) {
 		monitor.send_to(
 			player_id,
@@ -144,9 +182,9 @@ bool InteractionHandlers::try_sleep(
 	}
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
+	// El cliente envía el tile de la entidad clickeada, no hace falta radio.
 	if (bed_position.map_id != player_position.map_id ||
-	    clicked_coordinate.distance_to(bed_position.coordinate) >
-		    interaction_radius_) {
+	    clicked_coordinate != bed_position.coordinate) {
 		return false;
 	}
 
@@ -172,9 +210,7 @@ bool InteractionHandlers::try_talk_to_merchant(
 		}
 
 		if (vendor_position->map_id != player_position.map_id ||
-		    clicked_coordinate.distance_to(
-			    vendor_position->coordinate) >
-			    interaction_radius_) {
+		    clicked_coordinate != vendor_position->coordinate) {
 			continue;
 		}
 
@@ -220,18 +256,13 @@ bool InteractionHandlers::try_use_community_center(
 			continue;
 		}
 
-		const bool clicked_on_element =
-			element.position.distance_to(clicked_coordinate) <=
-			interaction_radius_;
-		if (!clicked_on_element) {
+		if (element.position != clicked_coordinate) {
 			continue;
 		}
 
-		const domain::world::MapPosition target{
-			.map_id = player_position.map_id,
-			.coordinate = element.position,
-		};
-		if (is_near(player_position, target)) {
+		// El alcance se mide desde cualquier tile de la hitbox.
+		if (element.distance_to(player_position.coordinate) <=
+		    interaction_radius_) {
 			monitor.send_to(
 				player_id,
 				std::make_shared<
@@ -272,9 +303,7 @@ bool InteractionHandlers::try_gift(
 		if (target->get_position().map_id != player_position.map_id) {
 			continue;
 		}
-		if (clicked_coordinate.distance_to(
-			    target->get_position().coordinate) >
-		    interaction_radius_) {
+		if (clicked_coordinate != target->get_position().coordinate) {
 			continue;
 		}
 		if (!is_near(player_position, target->get_position())) {

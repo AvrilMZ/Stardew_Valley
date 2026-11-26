@@ -483,6 +483,55 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 	EXPECT_TRUE(fixture.service->all_claimed());
 }
 
+// Comprueba que el cheat de completar un set entregue su recompensa y lo marque
+// como reclamado, sin permitir cobrarla dos veces.
+TEST(CommunityCenterServiceTest, ForceCompleteGrantsRewardOnceAndClaimsSet)
+{
+	CommunityFixture fixture{ {
+		item_set("crops", 1, 500),
+		item_set("other", 1, 300),
+	} };
+	fixture.first->set_gold(100);
+	fixture.second->set_gold(100);
+
+	fixture.service->force_complete("crops");
+
+	EXPECT_TRUE(fixture.service->center().set_complete(0));
+	EXPECT_TRUE(fixture.service->center().set_claimed(0));
+	EXPECT_FALSE(fixture.service->center().set_complete(1));
+	EXPECT_FALSE(fixture.service->center().set_claimed(1));
+	EXPECT_EQ(fixture.first->get_gold(), 600);
+	EXPECT_EQ(fixture.second->get_gold(), 600);
+
+	fixture.service->force_complete("crops");
+	fixture.service->force_complete("unknown");
+	EXPECT_EQ(fixture.first->get_gold(), 600);
+	EXPECT_EQ(fixture.second->get_gold(), 600);
+}
+
+// Comprueba que el cheat global entregue todas las recompensas y avise una
+// sola vez de la finalización de la partida.
+TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce)
+{
+	CommunityFixture fixture{ {
+		item_set("crops", 1, 500),
+		item_set("other", 1, 300),
+	} };
+	int completions = 0;
+	fixture.service->set_completion_handler(
+		[&completions]() { ++completions; });
+	fixture.first->set_gold(100);
+	fixture.second->set_gold(100);
+
+	fixture.service->force_complete_all();
+
+	EXPECT_TRUE(fixture.service->all_complete());
+	EXPECT_TRUE(fixture.service->all_claimed());
+	EXPECT_EQ(fixture.first->get_gold(), 900);
+	EXPECT_EQ(fixture.second->get_gold(), 900);
+	EXPECT_EQ(completions, 1);
+}
+
 // Comprueba que las muertes de enemigos notificadas al servicio avancen los
 // requisitos de combate.
 TEST(CommunityCenterServiceTest, RecordsCombatKills)

@@ -306,6 +306,13 @@ class Map {
 	void add_cell(const MapCell &cell);
 
 	/**
+	 * @brief Deshace la ocupación física añadida por una decoración.
+	 *
+	 * @param cell Celda que se había registrado con `add_cell`.
+	 */
+	void remove_cell(const MapCell &cell) noexcept;
+
+	/**
 	 * @brief Indica si una coordenada está ocupada por una celda física.
 	 */
 	[[nodiscard]] bool is_blocked(math::Coordinate c) const noexcept;

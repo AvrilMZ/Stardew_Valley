@@ -97,6 +97,8 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
 		  { ClientOpcode::GIFT_RESPONSE, GiftResponse::deserialize },
+		  // { ClientOpcode::CLOSE_CONTAINER, CloseContainer::deserialize },
+		  // { ClientOpcode::MOVE_CONTAINER_ITEM, MoveContainerItem::deserialize },
 		  // Community center
 		  { ClientOpcode::CLAIM_SET, ClaimSet::deserialize },
 		  { ClientOpcode::DONATE_GOLD, DonateGold::deserialize },

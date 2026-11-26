@@ -123,7 +123,10 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(spikes.cooldown_ms, 1000U);
 
 	EXPECT_DOUBLE_EQ(config.quality_multipliers.at("perfect"), 8.0);
-	EXPECT_EQ(config.animals.at("cow").max_per_farm, 5U);
+	const auto cow = config.animals.at("cow");
+	EXPECT_DOUBLE_EQ(cow.move_speed_tiles_per_second, 1.0);
+	EXPECT_DOUBLE_EQ(cow.pause_min_seconds, 1.0);
+	EXPECT_DOUBLE_EQ(cow.pause_max_seconds, 3.0);
 	EXPECT_EQ(config.market.robin_catalog_size, 7U);
 	EXPECT_EQ(config.community_center.money_reward_donation, 10000);
 }

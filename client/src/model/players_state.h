@@ -26,6 +26,7 @@ class PlayersState {
 
 	void set_local(uint16_t id);
 	bool has_local() const;
+	bool is_local(uint16_t id) const;
 
 	/**
 	 * @brief Busca el personaje asociado al id del jugador.

@@ -5,9 +5,9 @@
 
 using Tiles::tile_to_px;
 
-MapView::MapView(SDL2pp::Renderer &sdl_renderer, SpriteFactory &sprites)
-	: renderer(sdl_renderer)
-	, factory(sprites)
+MapView::MapView(Canvas &canvas, const MapCatalog &catalog)
+	: canvas(canvas)
+	, catalog(catalog)
 	, width_tiles(0)
 	, height_tiles(0)
 {
@@ -22,7 +22,13 @@ void MapView::set_map(const MapState &map)
 
 	add_layer(map, map.get_tiles(), ground, true);
 	add_layer(map, map.get_overlays(), ground, true);
-	add_layer(map, map.get_elements(), elements, false);
+	for (const MapElementTile &element : map.get_elements()) {
+		MapSheet sheet = map.sheet_of(element.tile);
+		if (!catalog.has_sheet(sheet)) {
+			continue;
+		}
+		elements.push_back(to_drawable(sheet, element));
+	}
 }
 
 void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
@@ -30,31 +36,42 @@ void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
 {
 	for (const MapTile &tile : layer) {
 		MapSheet sheet = map.sheet_of(tile);
-		if (sheet == MapSheet::NONE)
+		if (!catalog.has_sheet(sheet)) {
 			continue;
+		}
 		out.push_back(to_drawable(sheet, tile, single_tile));
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile,
-			      bool single_tile)
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile, bool single_tile) const
 {
-	int w = static_cast<int>(tile.sprite_width);
-	int h = static_cast<int>(tile.sprite_height);
+  MapTile t = tile;
 	if (single_tile) {
-		w = std::min(w, Tiles::TILE_PX);
-		h = std::min(h, Tiles::TILE_PX);
+		t.sprite_width = std::min<int>(t.sprite_width, Tiles::TILE_PX);
+		t.sprite_height = std::min<int>(t.sprite_height, Tiles::TILE_PX);
 	}
-	SDL2pp::Rect src(static_cast<int>(tile.sprite_x),
-			 static_cast<int>(tile.sprite_y), w, h);
-	Sprite sprite = factory.from_rect(Sheets::MAP.at(sheet), src);
+	Sprite sprite = catalog.tile(sheet, tile);
 	SDL2pp::Rect dst = Tiles::place_at(sprite,
 					   tile_to_px(tile.coordinate.x),
 					   tile_to_px(tile.coordinate.y));
-	Drawable drawable{ sprite, dst };
-	if (!single_tile && sheet == MapSheet::WALLS_AND_FLOORS) {
+  if (!single_tile && sheet == MapSheet::WALLS_AND_FLOORS) {
 		drawable.sort_y = dst.y;
 	}
+	return Drawable(sprite, dst);
+}
+
+Drawable MapView::to_drawable(MapSheet sheet,
+			      const MapElementTile &element) const
+{
+	Drawable drawable = to_drawable(sheet, element.tile, false);
+	drawable.hitbox = SDL2pp::Rect(
+		tile_to_px(element.tile.coordinate.x +
+			   static_cast<int>(element.footprint_offset_x)),
+		tile_to_px(element.tile.coordinate.y +
+			   static_cast<int>(element.footprint_offset_y)),
+		static_cast<int>(element.footprint_width) * Tiles::PX_PER_TILE,
+		static_cast<int>(element.footprint_height) *
+			Tiles::PX_PER_TILE);
 	return drawable;
 }
 
@@ -76,9 +93,7 @@ const std::vector<Drawable> &MapView::get_elements() const
 void MapView::draw_ground(const Camera &camera)
 {
 	for (const Drawable &tile : ground) {
-		if (!camera.is_visible(tile.dst))
-			continue;
-		renderer.Copy(tile.sprite.texture.get(), tile.sprite.src,
-			      camera.to_screen(tile.dst));
+		if (camera.is_visible(tile))
+			canvas.draw(camera.project(tile));
 	}
 }

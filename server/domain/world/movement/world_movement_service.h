@@ -13,6 +13,8 @@
 
 namespace domain::world
 {
+class World;
+
 /**
  * @brief Actualiza el movimiento efectivo de los jugadores del mundo.
  *
@@ -20,7 +22,8 @@ namespace domain::world
  */
 class WorldMovementService final {
     public:
-	explicit WorldMovementService(double move_speed_tiles_per_second);
+	WorldMovementService(double move_speed_tiles_per_second,
+			     const World &world);
 
 	/**
 	 * @brief Actualiza el movimiento de todos los jugadores conectados.
@@ -54,19 +57,7 @@ class WorldMovementService final {
     private:
 	std::unordered_map<core::PlayerId, double> accumulators_;
 	double seconds_per_tile_;
-
-	/**
-	 * @brief Comprueba si el área que ocupa una entidad es transitable.
-	 *
-	 * @param map_id Mapa donde se realizará la comprobación.
-	 * @param units Posición exacta en unidades.
-	 * @param maps Colección de mapas disponibles.
-	 * @return true si todos los tiles tocados por el área son transitables.
-	 */
-	[[nodiscard]] bool is_area_walkable(
-		core::MapId map_id, const math::Coordinate &units,
-		const std::unordered_map<core::MapId, std::unique_ptr<Map> >
-			&maps) const noexcept;
+	const World &world_;
 
 	/**
 	 * @brief Avanza un jugador un frame: acumula desplazamiento y consume
@@ -88,15 +79,10 @@ class WorldMovementService final {
 	 *
 	 * @param player Jugador a mover.
 	 * @param offset Desplazamiento en unidades.
-	 * @param map_id Mapa actual del jugador.
-	 * @param maps Mapas cargados.
 	 * @return true si se movió.
 	 */
-	bool try_move_one_unit(
-		player::Player &player, const math::Coordinate &offset,
-		core::MapId map_id,
-		const std::unordered_map<core::MapId, std::unique_ptr<Map> >
-			&maps) const;
+	bool try_move_one_unit(player::Player &player,
+			       const math::Coordinate &offset) const;
 
 	/**
 	 * @brief Teletransporta al jugador si su tile es un portal con destino válido.

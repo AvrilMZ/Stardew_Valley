@@ -29,6 +29,8 @@
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/decoration/decoration_service.h"
+#include "../../application/decoration/common_chest_service.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
 #include "server/application/dungeon/trap_service.h"
@@ -68,6 +70,7 @@ class GameLoop : public Thread {
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::decoration::DecorationService decoration_service_;
+	application::chest::CommonChestService common_chest_service_;
 	application::farming::FarmService farm_service_;
 	application::animal::AnimalService animal_service_;
 	application::mining::MiningService mining_service_;
@@ -82,6 +85,7 @@ class GameLoop : public Thread {
 	application::time::TimeService time_service_;
 	application::day::DayService day_service_;
 	InteractionHandlers interaction_handlers_;
+	ContainerHandlers container_handlers_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
@@ -94,6 +98,12 @@ class GameLoop : public Thread {
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
 	 */
 	void process_requests();
+
+	/**
+	 * @brief Carga en el mundo las entidades móviles vigentes para las
+	 * colisiones dinámicas de este tick.
+	 */
+	void refresh_collisions() const;
 
 	/**
 	 * @brief Observa la sala de cada jugador para el requisito de
@@ -152,7 +162,7 @@ class GameLoop : public Thread {
 	 * Dado que el mapa es estático y los componentes visuales cambiantes se envían
 	 * por snapshot, este mensaje se envía sólo al detectar la conexión.
 	 */
-	void send_map_to_new_player(Player &player);
+	void send_map_to_new_player(const Player &player);
 
 	/**
 	 * @brief Envía el layout del mapa a los jugadores que cambiaron de mapa.

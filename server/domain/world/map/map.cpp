@@ -404,6 +404,18 @@ void Map::add_cell(const MapCell &cell)
 	}
 }
 
+void Map::remove_cell(const MapCell &cell) noexcept
+{
+	if (!in_bounds(cell.position) || cell.properties.walkable) {
+		return;
+	}
+
+	const std::size_t i = index(cell.position);
+	if (blocked_cells_[i] > 0) {
+		--blocked_cells_[i];
+	}
+}
+
 bool Map::is_blocked(const math::Coordinate c) const noexcept
 {
 	if (!in_bounds(c)) {

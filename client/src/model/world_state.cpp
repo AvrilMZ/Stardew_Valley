@@ -80,21 +80,6 @@ void WorldState::update_community_sets(const std::vector<CommunitySet> &new_sets
 	community_sets = new_sets;
 }
 
-const std::optional<PendingGift> &WorldState::get_pending_gift() const
-{
-	return pending_gift;
-}
-
-void WorldState::set_pending_gift(const PendingGift &gift)
-{
-	pending_gift = gift;
-}
-
-void WorldState::clear_pending_gift()
-{
-	pending_gift.reset();
-}
-
 ChatState &WorldState::chat()
 {
 	return chat_state;
@@ -103,4 +88,14 @@ ChatState &WorldState::chat()
 const ChatState &WorldState::chat() const
 {
 	return chat_state;
+}
+
+DialogState &WorldState::dialogs()
+{
+	return dialog_state;
+}
+
+const DialogState &WorldState::dialogs() const
+{
+	return dialog_state;
 }

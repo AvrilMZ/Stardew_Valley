@@ -32,15 +32,20 @@ math::Coordinate MovableEntity::get_units() const noexcept
 	return units_;
 }
 
+math::Coordinate MovableEntity::tile_of(const math::Coordinate units) noexcept
+{
+	// El tile es el que la entidad ocupa en su mayor parte, aunque esté
+	// detenida entre dos tiles.
+	return math::Coordinate{
+		(units.x + UNITS_PER_TILE / 2) / UNITS_PER_TILE,
+		(units.y + UNITS_PER_TILE / 2) / UNITS_PER_TILE
+	};
+}
+
 void MovableEntity::set_units(const math::Coordinate units) noexcept
 {
 	units_ = units;
-	// El tile es el que la entidad ocupa en su mayor parte, aunque esté
-	// detenida entre dos tiles.
-	position_.coordinate = math::Coordinate{
-		(units_.x + UNITS_PER_TILE / 2) / UNITS_PER_TILE,
-		(units_.y + UNITS_PER_TILE / 2) / UNITS_PER_TILE
-	};
+	position_.coordinate = tile_of(units_);
 }
 
 const MovementState &MovableEntity::get_movement() const noexcept

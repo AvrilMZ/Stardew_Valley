@@ -1,5 +1,7 @@
 #include "map_state.h"
 
+#include "client/src/view/view_constants.h"
+
 MapState::MapState()
 	: width(0)
 	, height(0)
@@ -40,12 +42,83 @@ void MapState::known_change()
 	changed = false;
 }
 
+bool MapState::is_dungeon() const
+{
+	for (const MapTile &tile : tiles) {
+		if (sheet_of(tile) == MapSheet::DUNGEON) {
+			return true;
+		}
+	}
+
+	for (const MapTile &tile : overlays) {
+		if (sheet_of(tile) == MapSheet::DUNGEON) {
+			return true;
+		}
+	}
+
+	for (const MapElementTile &element : elements) {
+		if (sheet_of(element.tile) == MapSheet::DUNGEON) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 MapSheet MapState::sheet_of(const MapTile &tile) const
 {
 	if (tile.asset_id > static_cast<uint32_t>(MapSheet::LAST)) {
 		return MapSheet::NONE;
 	}
 	return static_cast<MapSheet>(tile.asset_id);
+}
+
+MapState::Terrain MapState::material_of(const MapTile &tile) const
+{
+	const MapSheet sheet = sheet_of(tile);
+	if (sheet == MapSheet::GRASS) {
+		return Terrain::GRASS;
+	}
+	if (sheet == MapSheet::TILESETS &&
+	    tile.sprite_x == SpriteSizes::Floors::GRASS.x &&
+	    tile.sprite_y == SpriteSizes::Floors::GRASS.y) {
+		return Terrain::GRASS;
+	}
+	if (sheet != MapSheet::WALLS_AND_FLOORS) {
+		return Terrain::NONE;
+	}
+	if (tile.sprite_x == SpriteSizes::Floors::SAND.x &&
+	    tile.sprite_y == SpriteSizes::Floors::SAND.y) {
+		return Terrain::SAND;
+	}
+	if (tile.sprite_x == SpriteSizes::Floors::STONE.x &&
+	    tile.sprite_y == SpriteSizes::Floors::STONE.y) {
+		return Terrain::STONE;
+	}
+	if (tile.sprite_x == SpriteSizes::Floors::WOOD.x &&
+	    tile.sprite_y == SpriteSizes::Floors::WOOD.y) {
+		return Terrain::WOOD;
+	}
+	if (tile.sprite_x == SpriteSizes::Floors::DIRT.x &&
+	    tile.sprite_y == SpriteSizes::Floors::DIRT.y) {
+		return Terrain::DIRT;
+	}
+	return Terrain::NONE;
+}
+
+MapState::Terrain MapState::terrain_at(const math::Coordinate &coordinate) const
+{
+	for (const MapTile &tile : overlays) {
+		if (tile.coordinate == coordinate) {
+			return material_of(tile);
+		}
+	}
+	for (const MapTile &tile : tiles) {
+		if (tile.coordinate == coordinate) {
+			return material_of(tile);
+		}
+	}
+	return Terrain::NONE;
 }
 
 const std::vector<MapState::MapTile> &MapState::get_tiles() const

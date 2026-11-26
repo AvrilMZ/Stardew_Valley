@@ -6,13 +6,13 @@ GameController::GameController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
 	const Inventory &inventory, const WorldView &world_view,
 	ChatState &chat_state, PlayersState &players, DialogState &dialogs,
-	CommunityState &community_state)
-	: dialog(command_queue, world_view, dialogs)
+	CommunityState &community_state, SoundManager &sounds)
+	: dialog(command_queue, world_view, dialogs, sounds)
 	, chat(command_queue, chat_state)
 	, community(command_queue, world_view, community_state)
 	, movement(command_queue)
-	, hotbar(command_queue, inventory)
-	, click(command_queue, world_view, inventory, players)
+	, hotbar(command_queue, inventory, sounds)
+	, click(command_queue, world_view, inventory, players, sounds)
 {
 }
 

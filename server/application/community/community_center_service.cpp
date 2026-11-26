@@ -100,6 +100,9 @@ CommunityActionResult CommunityCenterService::deposit_item(
 	result.status = CommunityActionStatus::Ok;
 	result.amount = accepted;
 	result.set_completed = center_.set_complete(*set_index);
+	if (result.set_completed) {
+		result.set_name = center_.sets()[*set_index].name;
+	}
 	return result;
 }
 
@@ -148,6 +151,9 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 	result.status = CommunityActionStatus::Ok;
 	result.amount = accepted;
 	result.set_completed = center_.set_complete(*set_index);
+	if (result.set_completed) {
+		result.set_name = center_.sets()[*set_index].name;
+	}
 	return result;
 }
 
@@ -250,6 +256,7 @@ CommunityCenterService::verify(const core::PlayerId player_id,
 	CommunityActionResult result;
 	result.status = CommunityActionStatus::Ok;
 	result.set_completed = true;
+	result.set_name = set.name;
 	result.game_completed = center_.all_claimed();
 	if (result.game_completed) {
 		notify_completion();

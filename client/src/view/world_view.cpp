@@ -21,7 +21,8 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, dungeon_catalog(sprite_factory)
 	, world(canvas, config, farmer_catalog, crop_catalog, mineral_catalog,
 		enemy_catalog, animal_catalog, map_catalog, dungeon_catalog)
-	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog)
+	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog,
+	      enemy_catalog)
 {
 }
 
@@ -39,6 +40,11 @@ std::optional<DialogAnswer> WorldView::answer_at(int screen_x,
 						 int screen_y) const
 {
 	return hud.answer_at(screen_x, screen_y);
+}
+
+std::optional<std::string> WorldView::claim_at(int screen_x, int screen_y) const
+{
+	return hud.claim_at(screen_x, screen_y);
 }
 
 // The hotbar moves to the top while the player is behind it.

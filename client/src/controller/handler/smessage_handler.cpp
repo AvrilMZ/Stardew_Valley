@@ -1,6 +1,5 @@
 #include "smessage_handler.h"
 
-#include <iostream>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
@@ -151,7 +150,7 @@ void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 void SmessageHandler::handle_community_status(const ServerMsg &msg)
 {
 	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
-	world_state.update_community_sets(community_msg.get_sets());
+	world_state.community().update_sets(community_msg.get_sets());
 }
 
 void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
@@ -169,8 +168,7 @@ void SmessageHandler::handle_gift_cancelled()
 
 void SmessageHandler::handle_game_completed()
 {
-	world_state.set_game_completed();
-	std::cout << "You won the game!" << std::endl;
+	world_state.dialogs().complete_game();
 }
 
 void SmessageHandler::handle()

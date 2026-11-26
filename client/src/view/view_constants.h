@@ -11,6 +11,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/community_kill_condition.h"
 #include "common/direction.h"
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
@@ -24,6 +25,7 @@
 //  - SpriteSizes: where each sprite is inside its sheet.
 //  - HudStyle: font, colors and frame of the HUD.
 //  - ModalText: texts of the dialogs shown over the game.
+//  - CommunityText: texts of the community center panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -42,6 +44,7 @@ inline const std::string CURSORS = "hud/cursors.png";
 inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
+inline const std::string CHECK = "hud/check.png";
 inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
 inline const std::string CROPS = "Farm/crops/crops.png";
 inline const std::string ITEMS = "Farm/crops/various_items.png";
@@ -243,6 +246,16 @@ inline const std::map<EnemyKind, Look> LOOKS = {
 	{ EnemyKind::Skull, skull() },
 };
 
+// 16x16 square around the head of each enemy, in its idle sheet (first
+// frame). Used as an icon, where the whole body would look too small.
+inline const std::map<EnemyKind, SheetRect> HEADS = {
+	{ EnemyKind::Skeleton, { 5, 10, 16, 16 } },
+	{ EnemyKind::Orc, { 41, 38, 16, 16 } },
+	{ EnemyKind::VampireMale, { 5, 9, 16, 16 } },
+	{ EnemyKind::VampireFemale, { 5, 9, 16, 16 } },
+	{ EnemyKind::Skull, { 0, 0, 16, 16 } },
+};
+
 inline constexpr SheetRect FLAME{ 0, 0, 51, 55 };
 inline const std::map<FlameType, std::string> FLAMES = {
 	{ FlameType::Blue, DIR + "skull/fire/flame_blue.png" },
@@ -424,6 +437,8 @@ inline constexpr SheetRect PANEL{ 384, 373, 18, 18 };
 // Corner of the 9-slice: a third of the box.
 inline constexpr int PANEL_CORNER_PX = 6;
 inline constexpr int PANEL_BORDER_PX = 5;
+// Small buttons use the same panel, drawn at a smaller scale.
+inline constexpr int SMALL_PANEL_SCALE = 2;
 
 inline constexpr int SLOT_PX = 64;
 inline constexpr SheetRect SLOT{ 128, 128, SLOT_PX, SLOT_PX };
@@ -454,6 +469,8 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 inline constexpr int BUTTON_PX = 64;
 inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
 inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Green tick: a whole file.
+inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
 
 namespace Chat
@@ -602,6 +619,8 @@ inline constexpr int QUANTITY_OUTLINE_PX = 2;
 inline constexpr int QUANTITY_FONT_PX = 32;
 
 inline const SDL2pp::Color GOLD_GAIN(255, 214, 70);
+// Items of the community center that were not donated yet.
+inline const SDL2pp::Color MISSING_ITEM(90, 90, 90);
 
 inline constexpr int BORDER_PX =
 	SpriteSizes::Hud::PANEL_BORDER_PX * Tiles::SCALE;
@@ -612,7 +631,34 @@ namespace ModalText
 inline const std::string GIFT_TITLE = "Gift";
 // Goes between the name of the sender and the item.
 inline const std::string GIFT_BODY = " wants to give you ";
+inline const std::string GAME_COMPLETED_TITLE = "Congratulations!";
+inline const std::string GAME_COMPLETED_BODY =
+	"You completed the community center!";
+inline const std::string SLEEP_TITLE = "Go to sleep?";
+inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
 } // namespace ModalText
+
+namespace CommunityText
+{
+inline const std::string TITLE = "Community Center";
+// Shown until the server sends the sets, when the player visits the center.
+inline const std::string NO_DATA =
+	"Visit the community center to see the bundles";
+// Nothing is shown: the grey icons already say what is missing. A set that
+// is ready shows the claim button instead.
+inline const std::string IN_PROGRESS = "";
+inline const std::string CLAIMED = "Claimed";
+inline const std::string CLAIM = "Claim";
+// Shown next to the progress of the combat requirements. Short, so the line
+// still fits with the claim button.
+inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
+	{ CommunityKillCondition::None, "" },
+	{ CommunityKillCondition::ConsecutiveRooms, "in a row" },
+	{ CommunityKillCondition::SamePair, "pair" },
+	{ CommunityKillCondition::SameGroup, "group" },
+	{ CommunityKillCondition::NoDamageInRoom, "no hit" },
+};
+} // namespace CommunityText
 
 namespace WorldStyle
 {
@@ -682,6 +728,42 @@ inline constexpr int LINE_GAP_PX = 8;
 inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
+
+namespace Community
+{
+// Space between the edge of the panel and the text: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Between the title and the first set.
+inline constexpr int TITLE_GAP_PX = 16;
+// Between one set and the next one.
+inline constexpr int ROW_GAP_PX = 12;
+// Between the name of a set and its state.
+inline constexpr int COLUMN_GAP_PX = 48;
+// The panel doesn't get narrower than this (it fits in a 960 px window), so
+// it keeps its size when a claim button shows up or goes away.
+inline constexpr int MIN_CONTENT_WIDTH_PX = 876;
+// Each item a set asks for: a slot with the icon, and the progress next to
+// it. Smaller than the hotbar, so the five sets fit in the window.
+inline constexpr int CELL_PX = 48;
+inline constexpr int ICON_PX = 2 * Tiles::TILE_PX;
+// Between the name of the set and its items.
+inline constexpr int ITEMS_GAP_PX = 6;
+// Between a slot and its progress.
+inline constexpr int PROGRESS_GAP_PX = 6;
+// Between one item and the next one.
+inline constexpr int ITEM_GAP_PX = 24;
+// Quality asked (bottom left) and tick when done (top right), in the corners
+// of the slot. Twice the size of their sprites.
+inline constexpr int STAR_PX = 2 * HudStyle::QUALITY_STAR_PX;
+inline constexpr int CHECK_W_PX = 2 * SpriteSizes::Hud::CHECK.w;
+inline constexpr int CHECK_H_PX = 2 * SpriteSizes::Hud::CHECK.h;
+inline constexpr int MARK_MARGIN_PX = 2;
+// Claim button: at the end of the line of items, as tall as the slots.
+// Space between the button and the last item, and between its border and
+// the text.
+inline constexpr int CLAIM_GAP_PX = 24;
+inline constexpr int BUTTON_PAD_X_PX = 20;
+} // namespace Community
 
 // "+N" with a coin that rises over the player when they get gold.
 namespace GoldPopup

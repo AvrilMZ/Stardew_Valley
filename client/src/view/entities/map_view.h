@@ -9,6 +9,7 @@
 #include "client/src/view/render/camera.h"
 #include "client/src/view/render/drawable.h"
 #include "client/src/view/SDL/canvas.h"
+#include "client/src/view/catalogs/decoration_catalog.h"
 #include "client/src/view/catalogs/map_catalog.h"
 #include "common/map_sheet.h"
 
@@ -22,6 +23,7 @@ class MapView {
 
 	Canvas &canvas;
 	const MapCatalog &catalog;
+	const DecorationCatalog &decorations;
 	std::vector<Drawable> ground;
 	std::vector<Drawable> elements;
 	int width_tiles;
@@ -33,12 +35,15 @@ class MapView {
 			     bool single_tile) const;
 	Drawable to_drawable(MapSheet sheet,
 			     const MapElementTile &element) const;
+	// Furniture placed by the players: the server only sends its item.
+	void add_decoration(const MapElementTile &element);
 
 	MapView(const MapView &) = delete;
 	MapView &operator=(const MapView &) = delete;
 
     public:
-	MapView(Canvas &canvas, const MapCatalog &catalog);
+	MapView(Canvas &canvas, const MapCatalog &catalog,
+		const DecorationCatalog &decorations);
 
 	void set_map(const MapState &map);
 

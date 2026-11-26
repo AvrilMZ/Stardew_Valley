@@ -34,6 +34,7 @@ target_sources(sv_client
         src/view/catalogs/enemy_catalog.cpp
         src/view/catalogs/animal_catalog.cpp
         src/view/catalogs/map_catalog.cpp
+        src/view/catalogs/decoration_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/chat/parser.cpp
@@ -135,6 +136,7 @@ target_sources(sv_client
         src/view/catalogs/enemy_catalog.h
         src/view/catalogs/animal_catalog.h
         src/view/catalogs/map_catalog.h
+        src/view/catalogs/decoration_catalog.h
 
         src/controller/game_controller.h
         src/controller/chat/parser.h

@@ -5,7 +5,6 @@
 
 #include <QApplication>
 #include <QSize>
-#include <QTimer>
 #include "lobby/lobby_window.h"
 #include "lobby/loading_window.h"
 
@@ -35,20 +34,9 @@ int main(int argc, char *argv[])
 		const QSize lobby_size = lobby.size();
 		LoadingWindow loading(lobby_size);
         loading.show();
-
-		std::exception_ptr error;
-		QTimer::singleShot(0, &app, [&]() {
-			try {
-				client.run([&loading]() { loading.close(); });
-			} catch (...) {
-				error = std::current_exception();
-			}
-			QApplication::quit();
-		});
-		app.exec();
-		if (error) {
-			std::rethrow_exception(error);
-		}
+		client.prepare();
+		loading.close();
+		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;
 		return 1;

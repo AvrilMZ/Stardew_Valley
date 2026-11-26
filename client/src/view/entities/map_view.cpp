@@ -43,21 +43,23 @@ void MapView::add_layer(const MapState &map, const std::vector<MapTile> &layer,
 	}
 }
 
-Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile, bool single_tile) const
+Drawable MapView::to_drawable(MapSheet sheet, const MapTile &tile,
+			      bool single_tile) const
 {
-  MapTile t = tile;
+	MapTile t = tile;
 	if (single_tile) {
 		t.sprite_width = std::min<int>(t.sprite_width, Tiles::TILE_PX);
-		t.sprite_height = std::min<int>(t.sprite_height, Tiles::TILE_PX);
+		t.sprite_height =
+			std::min<int>(t.sprite_height, Tiles::TILE_PX);
 	}
-	Sprite sprite = catalog.tile(sheet, tile);
-	SDL2pp::Rect dst = Tiles::place_at(sprite,
-					   tile_to_px(tile.coordinate.x),
-					   tile_to_px(tile.coordinate.y));
-  if (!single_tile && sheet == MapSheet::WALLS_AND_FLOORS) {
+	Sprite sprite = catalog.tile(sheet, t);
+	SDL2pp::Rect dst = Tiles::place_at(sprite, tile_to_px(t.coordinate.x),
+					   tile_to_px(t.coordinate.y));
+	Drawable drawable(sprite, dst);
+	if (!single_tile && sheet == MapSheet::WALLS_AND_FLOORS) {
 		drawable.sort_y = dst.y;
 	}
-	return Drawable(sprite, dst);
+	return drawable;
 }
 
 Drawable MapView::to_drawable(MapSheet sheet,

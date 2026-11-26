@@ -29,7 +29,8 @@ class MapView {
 
 	void add_layer(const MapState &map, const std::vector<MapTile> &layer,
 		       std::vector<Drawable> &out, bool single_tile);
-	Drawable to_drawable(MapSheet sheet, const MapTile &tile, bool single_tile) const;
+	Drawable to_drawable(MapSheet sheet, const MapTile &tile,
+			     bool single_tile) const;
 	Drawable to_drawable(MapSheet sheet,
 			     const MapElementTile &element) const;
 

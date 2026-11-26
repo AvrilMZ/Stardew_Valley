@@ -5,9 +5,11 @@
 GameController::GameController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
 	const Inventory &inventory, const WorldView &world_view,
-	ChatState &chat_state, PlayersState &players, DialogState &dialogs)
+	ChatState &chat_state, PlayersState &players, DialogState &dialogs,
+	CommunityState &community_state)
 	: dialog(command_queue, world_view, dialogs)
 	, chat(command_queue, chat_state)
+	, community(command_queue, world_view, community_state)
 	, movement(command_queue)
 	, hotbar(command_queue, inventory)
 	, click(command_queue, world_view, inventory, players)
@@ -26,6 +28,10 @@ bool GameController::handle_event(const SDL_Event &event)
 	if (chat.handle_event(event)) {
 		if (chat.is_open())
 			movement.clear();
+		return true;
+	}
+	if (community.handle_event(event)) {
+		movement.clear();
 		return true;
 	}
 	if (movement.handle_event(event))

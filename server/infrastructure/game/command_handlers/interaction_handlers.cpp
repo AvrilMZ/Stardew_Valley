@@ -3,12 +3,15 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_gift_cancelled.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
 #include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -268,10 +271,14 @@ bool InteractionHandlers::try_use_community_center(
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Community Center",
-					community.status_text()));
+					"Welcome to the Community Center!"));
 			monitor.send_to(player_id,
 					CommunityCenterHandlers::status_message(
 						community));
+			monitor.send_to(
+				player_id,
+				std::make_shared<Protocol::Server::Message::
+							 CommunityStatusOpen>());
 		}
 		return true;
 	}

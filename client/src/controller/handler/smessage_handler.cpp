@@ -1,6 +1,5 @@
 #include "smessage_handler.h"
 
-#include <iostream>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
@@ -15,7 +14,8 @@
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
-#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_community_status_update.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 
 using Protocol::Server::Message::Welcome;
@@ -27,7 +27,7 @@ using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
-using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
@@ -51,8 +51,14 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_multiplayer_code(m); } },
 		{ Opcode::CHAT,
 		  [this](const ServerMsg &m) { handle_chat_update(m); } },
-		{ Opcode::COMMUNITY_STATUS,
-		  [this](const ServerMsg &m) { handle_community_status(m); } },
+		{ Opcode::COMMUNITY_STATUS_UPDATE,
+		  [this](const ServerMsg &m) {
+			  handle_community_status_update(m);
+		  } },
+		{ Opcode::COMMUNITY_STATUS_OPEN,
+		  [this](const ServerMsg &) {
+			  handle_community_status_open();
+		  } },
 		{ Opcode::DUNGEON_CHESTS,
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
 		{ Opcode::GIFT_OFFER,
@@ -148,10 +154,16 @@ void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 	world_state.set_multiplayer_code(code_msg.get_code());
 }
 
-void SmessageHandler::handle_community_status(const ServerMsg &msg)
+void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
 {
-	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
-	world_state.update_community_sets(community_msg.get_sets());
+	const auto &community_msg =
+		static_cast<const CommunityStatusUpdate &>(msg);
+	world_state.community().update_sets(community_msg.get_sets());
+}
+
+void SmessageHandler::handle_community_status_open()
+{
+	world_state.community().open();
 }
 
 void SmessageHandler::handle_gift_offer(const ServerMsg &msg)
@@ -169,8 +181,7 @@ void SmessageHandler::handle_gift_cancelled()
 
 void SmessageHandler::handle_game_completed()
 {
-	world_state.set_game_completed();
-	std::cout << "You won the game!" << std::endl;
+	world_state.dialogs().complete_game();
 }
 
 void SmessageHandler::handle()

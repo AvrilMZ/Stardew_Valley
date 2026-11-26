@@ -27,20 +27,35 @@ DialogController::DialogController(
 		  { SDL_SCANCODE_KP_ENTER, DialogAnswer::ACCEPT },
 		  { SDL_SCANCODE_ESCAPE, DialogAnswer::CANCEL },
 	  })
+	, ANSWER_HANDLERS({
+		  { DialogKind::GIFT_OFFER,
+		    [this](DialogAnswer answer) { answer_gift(answer); } },
+		  { DialogKind::GAME_COMPLETED,
+		    [this](DialogAnswer answer) {
+			    answer_game_completed(answer);
+		    } },
+	  })
 {
 }
 
-void DialogController::answer_gift(bool accepted)
+void DialogController::answer_gift(DialogAnswer answer)
 {
+	bool accepted = answer == DialogAnswer::ACCEPT;
 	uint32_t offer_id = dialogs.get_gift().value().offer_id;
 	command_queue.push(std::make_shared<GiftResponse>(offer_id, accepted));
 	dialogs.close_gift();
 }
 
+void DialogController::answer_game_completed(DialogAnswer)
+{
+	dialogs.close_game_completed();
+}
+
 void DialogController::answer(DialogAnswer answer)
 {
-	if (dialogs.active() == DialogKind::GIFT_OFFER) {
-		answer_gift(answer == DialogAnswer::ACCEPT);
+	auto it = ANSWER_HANDLERS.find(dialogs.active());
+	if (it != ANSWER_HANDLERS.end()) {
+		it->second(answer);
 	}
 }
 

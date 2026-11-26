@@ -8,10 +8,12 @@ namespace Panel = Layout::Community;
 
 CommunityView::CommunityView(Canvas &canvas, SDL2pp::Font &title_font,
 			     SDL2pp::Font &text_font, const HudCatalog &hud,
-			     const ItemCatalog &items)
+			     const ItemCatalog &items,
+			     const EnemyCatalog &enemies)
 	: canvas(canvas)
 	, hud(hud)
 	, items(items)
+	, enemies(enemies)
 	, text_font(text_font)
 	, title(canvas, title_font, HudStyle::TEXT)
 	, no_data(canvas, text_font, HudStyle::TEXT)
@@ -22,6 +24,21 @@ CommunityView::CommunityView(Canvas &canvas, SDL2pp::Font &title_font,
 	, first_progress()
 	, shown(false)
 	, screen(0, 0)
+	, ENEMY_KINDS({
+		  { "skeleton", EnemyKind::Skeleton },
+		  { "orc", EnemyKind::Orc },
+		  { "vampire_female", EnemyKind::VampireFemale },
+		  { "vampire_male", EnemyKind::VampireMale },
+		  { "skull", EnemyKind::Skull },
+	  })
+	, ICON_SOURCES({
+		  { CommunityRequirementKind::Item,
+		    [this](const Requirement &r) { return item_icon(r); } },
+		  { CommunityRequirementKind::KillEnemy,
+		    [this](const Requirement &r) { return enemy_icon(r); } },
+		  { CommunityRequirementKind::SurviveEnemy,
+		    [this](const Requirement &r) { return enemy_icon(r); } },
+	  })
 {
 	title.set_text(CommunityText::TITLE);
 	no_data.set_text(CommunityText::NO_DATA);
@@ -38,15 +55,42 @@ const std::string &CommunityView::state_text(const CommunitySet &set) const
 	return CommunityText::IN_PROGRESS;
 }
 
-bool CommunityView::is_item(const Requirement &requirement) const
+bool CommunityView::has_cell(const Requirement &requirement) const
 {
-	return requirement.kind == CommunityRequirementKind::Item;
+	return ICON_SOURCES.find(requirement.kind) != ICON_SOURCES.end();
 }
 
 std::string CommunityView::progress_text(const Requirement &requirement) const
 {
-	return std::to_string(requirement.current) + "/" +
-	       std::to_string(requirement.target);
+	std::string text = std::to_string(requirement.current) + "/" +
+			   std::to_string(requirement.target);
+	const std::string &condition =
+		CommunityText::CONDITIONS.at(requirement.condition);
+	if (!condition.empty()) {
+		text += " " + condition;
+	}
+	return text;
+}
+
+std::optional<Sprite>
+CommunityView::item_icon(const Requirement &requirement) const
+{
+	if (!items.has_icon(requirement.target_id)) {
+		return std::nullopt;
+	}
+	return items.icon(requirement.target_id);
+}
+
+// The first frame of the enemy standing still.
+std::optional<Sprite>
+CommunityView::enemy_icon(const Requirement &requirement) const
+{
+	auto it = ENEMY_KINDS.find(requirement.target_id);
+	if (it == ENEMY_KINDS.end() ||
+	    !enemies.has_pose(it->second, EnemyPose::IDLE)) {
+		return std::nullopt;
+	}
+	return enemies.frame(it->second, EnemyPose::IDLE, 0);
 }
 
 void CommunityView::add_labels(std::vector<std::unique_ptr<TextLabel> > &labels,
@@ -65,7 +109,7 @@ void CommunityView::update_progress()
 	for (const CommunitySet &set : sets) {
 		first_progress.push_back(next);
 		for (const Requirement &requirement : set.requirements) {
-			if (!is_item(requirement)) {
+			if (!has_cell(requirement)) {
 				continue;
 			}
 			add_labels(progress, next + 1);
@@ -87,13 +131,13 @@ void CommunityView::update_sets(const std::vector<CommunitySet> &new_sets)
 	update_progress();
 }
 
-std::size_t CommunityView::item_count(std::size_t set) const
+std::size_t CommunityView::cell_count(std::size_t set) const
 {
 	const std::vector<Requirement> &requirements = sets[set].requirements;
 	return static_cast<std::size_t>(
 		std::count_if(requirements.begin(), requirements.end(),
 			      [this](const Requirement &requirement) {
-				      return is_item(requirement);
+				      return has_cell(requirement);
 			      }));
 }
 
@@ -105,7 +149,7 @@ int CommunityView::row_height() const
 // The line with the name and state, and the items below if it has any.
 int CommunityView::set_height(std::size_t set) const
 {
-	if (item_count(set) == 0) {
+	if (cell_count(set) == 0) {
 		return row_height();
 	}
 	return row_height() + Panel::ITEMS_GAP_PX + Panel::CELL_PX;
@@ -113,7 +157,7 @@ int CommunityView::set_height(std::size_t set) const
 
 int CommunityView::items_width(std::size_t set) const
 {
-	std::size_t count = item_count(set);
+	std::size_t count = cell_count(set);
 	int width = 0;
 	for (std::size_t i = 0; i < count; ++i) {
 		const TextLabel &label = *progress[first_progress[set] + i];
@@ -165,16 +209,25 @@ SDL2pp::Rect CommunityView::panel_rect() const
 	return SDL2pp::Rect((screen.x - w) / 2, (screen.y - h) / 2, w, h);
 }
 
+SDL2pp::Rect CommunityView::icon_rect(const Sprite &icon,
+				      const SDL2pp::Rect &cell) const
+{
+	int longest = std::max(icon.src.w, icon.src.h);
+	int w = icon.src.w * Panel::ICON_PX / longest;
+	int h = icon.src.h * Panel::ICON_PX / longest;
+	return SDL2pp::Rect(cell.x + (cell.w - w) / 2,
+			    cell.y + (cell.h - h) / 2, w, h);
+}
+
 void CommunityView::draw_icon(const Requirement &requirement,
 			      const SDL2pp::Rect &cell)
 {
-	if (!items.has_icon(requirement.target_id)) {
+	std::optional<Sprite> sprite =
+		ICON_SOURCES.at(requirement.kind)(requirement);
+	if (!sprite.has_value()) {
 		return;
 	}
-	int margin = (Panel::CELL_PX - Panel::ICON_PX) / 2;
-	SDL2pp::Rect rect(cell.x + margin, cell.y + margin, Panel::ICON_PX,
-			  Panel::ICON_PX);
-	Drawable icon(items.icon(requirement.target_id), rect);
+	Drawable icon(sprite.value(), icon_rect(sprite.value(), cell));
 	if (!requirement.completed) {
 		icon.tint = HudStyle::MISSING_ITEM;
 	}
@@ -220,7 +273,7 @@ void CommunityView::draw_items(std::size_t set, const SDL2pp::Rect &panel,
 	int x = panel.x + Panel::PADDING_PX;
 	std::size_t next = first_progress[set];
 	for (const Requirement &requirement : sets[set].requirements) {
-		if (!is_item(requirement)) {
+		if (!has_cell(requirement)) {
 			continue;
 		}
 		x = draw_item(requirement, *progress[next], x, y);
@@ -233,7 +286,7 @@ int CommunityView::draw_set(std::size_t set, const SDL2pp::Rect &panel, int y)
 	TextLabel &state = *states[set];
 	names[set]->draw(panel.x + Panel::PADDING_PX, y);
 	state.draw(panel.x + panel.w - Panel::PADDING_PX - state.width(), y);
-	if (item_count(set) > 0) {
+	if (cell_count(set) > 0) {
 		draw_items(set, panel, y + row_height() + Panel::ITEMS_GAP_PX);
 	}
 	return y + set_height(set) + Panel::ROW_GAP_PX;

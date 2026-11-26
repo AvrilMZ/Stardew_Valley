@@ -3,7 +3,7 @@
 #include "client/src/view/view_constants.h"
 
 HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
-		   const HudCatalog &hud)
+		   const HudCatalog &hud, const EnemyCatalog &enemies)
 	: hotbar(canvas, fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX),
 		 items, hud)
 	, clock(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
@@ -15,7 +15,7 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 		     fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud,
-		    items)
+		    items, enemies)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {

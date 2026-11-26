@@ -17,6 +17,7 @@
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/font_manager.h"
+#include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 #include "client/src/view/catalogs/item_catalog.h"
 
@@ -39,7 +40,7 @@ class HudLayer {
 
     public:
 	HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
-		 const HudCatalog &hud);
+		 const HudCatalog &hud, const EnemyCatalog &enemies);
 
 	void update(const WorldState &state, const SDL2pp::Point &screen,
 		    uint64_t it);

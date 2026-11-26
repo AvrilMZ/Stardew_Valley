@@ -11,6 +11,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "common/community_kill_condition.h"
 #include "common/direction.h"
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
@@ -632,6 +633,14 @@ inline const std::string NO_DATA =
 inline const std::string IN_PROGRESS = "In progress";
 inline const std::string READY = "Ready to claim";
 inline const std::string CLAIMED = "Claimed";
+// Shown next to the progress of the combat requirements.
+inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
+	{ CommunityKillCondition::None, "" },
+	{ CommunityKillCondition::ConsecutiveRooms, "in a row" },
+	{ CommunityKillCondition::SamePair, "same pair" },
+	{ CommunityKillCondition::SameGroup, "same group" },
+	{ CommunityKillCondition::NoDamageInRoom, "no damage" },
+};
 } // namespace CommunityText
 
 namespace WorldStyle

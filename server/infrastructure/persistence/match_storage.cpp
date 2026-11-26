@@ -74,6 +74,7 @@ SavedMatch MatchStorage::load_file(const std::string &path) const
 	read_players(root, saved);
 	read_tiles(root, saved);
 	read_decorations(root, saved);
+	read_animals(root, saved);
 	return saved;
 }
 
@@ -403,6 +404,25 @@ void MatchStorage::read_decorations(const toml::table &root,
 			decoration.position = math::Coordinate(x, y);
 			decoration.inventory = read_inventory(decoration_table);
 			saved.decorations.push_back(decoration);
+		});
+}
+
+void MatchStorage::read_animals(const toml::table &root,
+				SavedMatch &saved) const
+{
+	config::TomlUtils::for_each_table(
+		root, "animals", [&saved](const toml::table &animal_table) {
+			SavedAnimal animal{};
+			animal.species = core::AnimalId{
+				animal_table["species"].value_or(std::string{})
+			};
+			animal.state.days_since_production =
+				animal_table["days_since_production"].value_or(
+					std::uint32_t{ 0 });
+			animal.state.pending_products =
+				animal_table["pending_products"].value_or(
+					std::uint32_t{ 0 });
+			saved.animals.push_back(animal);
 		});
 }
 

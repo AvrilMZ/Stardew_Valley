@@ -76,6 +76,15 @@ struct SavedDecoration {
 	std::vector<SavedSlot> inventory;
 };
 
+/**
+ * @brief Animal guardado: su especie, para buscar la definición
+ * en el AnimalRegistry, y sus contadores de producción.
+ */
+struct SavedAnimal {
+	core::AnimalId species;
+	domain::animal::AnimalState state;
+};
+
 struct SavedMatch {
 	core::MatchId id;
 	std::string name;
@@ -84,6 +93,7 @@ struct SavedMatch {
 	std::vector<SavedPlayer> players;
 	std::vector<SavedTile> tiles;
 	std::vector<SavedDecoration> decorations;
+	std::vector<SavedAnimal> animals;
 };
 
 class MatchStorage {
@@ -250,6 +260,12 @@ class MatchStorage {
 	 * contenido con read_inventory.
 	 */
 	void read_decorations(const toml::table &root, SavedMatch &saved) const;
+
+	/**
+	 * @brief Lee de `root` la lista `animals` y completa los animales de la
+	 * granja en `saved`.
+	 */
+	void read_animals(const toml::table &root, SavedMatch &saved) const;
 
 	/**
 	 * @brief Lee un archivo de guardado y construye la partida persistida

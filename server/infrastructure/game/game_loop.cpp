@@ -323,10 +323,19 @@ void GameLoop::restore_decorations(
 	}
 }
 
+void GameLoop::restore_animals(
+	const std::vector<persistence::SavedAnimal> &animals)
+{
+	for (const persistence::SavedAnimal &animal : animals) {
+		animal_service_.restore(animal.species, animal.state);
+	}
+}
+
 void GameLoop::restore_world(const persistence::SavedMatch &saved)
 {
 	restore_tiles(saved.tiles);
 	restore_decorations(saved.decorations);
+	restore_animals(saved.animals);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()

@@ -296,6 +296,12 @@ class GameLoop : public Thread {
 		const std::vector<persistence::SavedDecoration> &decorations);
 
 	/**
+	 * @brief Vuelve a agregar a la granja los animales guardados.
+	 */
+	void
+	restore_animals(const std::vector<persistence::SavedAnimal> &animals);
+
+	/**
 	 * @brief Restaura el estado del mundo de una partida guardada.
 	 */
 	void restore_world(const persistence::SavedMatch &saved);

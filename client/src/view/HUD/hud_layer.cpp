@@ -14,7 +14,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	, gold_popup(canvas,
 		     fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
-		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
+		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud,
+		    items)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {

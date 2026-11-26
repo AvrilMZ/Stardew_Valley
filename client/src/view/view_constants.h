@@ -704,9 +704,20 @@ namespace Community
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
 // Between the title and the first set.
 inline constexpr int TITLE_GAP_PX = 16;
-inline constexpr int ROW_GAP_PX = 8;
+// Between one set and the next one.
+inline constexpr int ROW_GAP_PX = 12;
 // Between the name of a set and its state.
 inline constexpr int COLUMN_GAP_PX = 48;
+// Each item a set asks for: a slot with the icon, and the progress next to
+// it. Smaller than the hotbar, so the five sets fit in the window.
+inline constexpr int CELL_PX = 48;
+inline constexpr int ICON_PX = 2 * Tiles::TILE_PX;
+// Between the name of the set and its items.
+inline constexpr int ITEMS_GAP_PX = 6;
+// Between a slot and its progress.
+inline constexpr int PROGRESS_GAP_PX = 6;
+// Between one item and the next one.
+inline constexpr int ITEM_GAP_PX = 24;
 } // namespace Community
 
 // "+N" with a coin that rises over the player when they get gold.

@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "common/protocol/client/message/cheats/msg_cheat_complete_bundle.h"
-#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_community_status_update.h"
 #include "common/protocol/server/message/msg_game_completed.h"
 #include "server/application/client_request.h"
 #include "server/application/community/community_center_service.h"
@@ -31,7 +31,7 @@ using domain::config::GameConfig;
 using infrastructure::game::CheatsHandlers;
 using infrastructure::net::ClientsMonitor;
 using Protocol::Client::Message::Cheats::CompleteBundle;
-using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::GameCompleted;
 
 using ServerMsg = ClientsMonitor::ServerMsg;
@@ -61,12 +61,11 @@ class CheatsHandlersTest : public ::testing::Test {
 	tests::FakePlayerManager players;
 	ItemRegistry items;
 	GameConfig config;
-	CommunityCenterService community{
-		players, items,
-		std::vector<CommunitySet>{ make_set("crops", 500),
-					   make_set("animals", 300) },
-		config
-	};
+	CommunityCenterService community{ players, items,
+					  std::vector<CommunitySet>{
+						  make_set("crops", 500),
+						  make_set("animals", 300) },
+					  config };
 	ClientsMonitor monitor;
 	MsgQueue first_messages;
 	MsgQueue second_messages;
@@ -85,7 +84,7 @@ class CheatsHandlersTest : public ::testing::Test {
 		for (MsgQueue *queue : { &first_messages, &second_messages }) {
 			std::shared_ptr<ServerMsg> message;
 			ASSERT_TRUE(queue->try_pop(message));
-			ASSERT_NE(dynamic_cast<const CommunityStatus *>(
+			ASSERT_NE(dynamic_cast<const CommunityStatusUpdate *>(
 					  message.get()),
 				  nullptr);
 		}
@@ -115,7 +114,8 @@ TEST_F(CheatsHandlersTest, CompleteAllBundlesBroadcastsStatusAndCompletionOnce)
 	ClientRequest request;
 	request.player_id = PLAYER;
 
-	CheatsHandlers::handle_complete_all_bundles(request, community, monitor);
+	CheatsHandlers::handle_complete_all_bundles(request, community,
+						    monitor);
 
 	expect_status_broadcast();
 	for (MsgQueue *queue : { &first_messages, &second_messages }) {
@@ -127,7 +127,8 @@ TEST_F(CheatsHandlersTest, CompleteAllBundlesBroadcastsStatusAndCompletionOnce)
 	}
 
 	// Repetir el cheat sólo refresca el estado: no reavisa la finalización.
-	CheatsHandlers::handle_complete_all_bundles(request, community, monitor);
+	CheatsHandlers::handle_complete_all_bundles(request, community,
+						    monitor);
 
 	expect_status_broadcast();
 	std::shared_ptr<ServerMsg> message;

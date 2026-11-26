@@ -63,10 +63,6 @@ void CommunityController::handle_click(const SDL_Event &event)
 bool CommunityController::handle_event(const SDL_Event &event)
 {
 	if (!community.is_open()) {
-		if (is_open_key(event)) {
-			community.open();
-			return true;
-		}
 		return false;
 	}
 	auto it = EVENT_HANDLERS.find(event.type);

@@ -1,4 +1,4 @@
-#include "msg_community_status.h"
+#include "msg_community_status_update.h"
 
 #include <cstdint>
 #include <memory>
@@ -9,13 +9,14 @@
 namespace Protocol::Server::Message
 {
 
-CommunityStatus::CommunityStatus(const std::vector<DTO::CommunitySet> &sets)
-	: MessageBase(Opcode::COMMUNITY_STATUS)
+CommunityStatusUpdate::CommunityStatusUpdate(
+	const std::vector<DTO::CommunitySet> &sets)
+	: MessageBase(Opcode::COMMUNITY_STATUS_UPDATE)
 	, sets(sets)
 {
 }
 
-std::vector<uint8_t> CommunityStatus::serialize() const
+std::vector<uint8_t> CommunityStatusUpdate::serialize() const
 {
 	std::vector<uint8_t> buffer = MessageBase::serialize();
 	buffer.push_back(static_cast<uint8_t>(sets.size()));
@@ -25,17 +26,18 @@ std::vector<uint8_t> CommunityStatus::serialize() const
 	return buffer;
 }
 
-std::unique_ptr<CommunityStatus> CommunityStatus::deserialize(Socket &skt)
+std::unique_ptr<CommunityStatusUpdate>
+CommunityStatusUpdate::deserialize(Socket &skt)
 {
 	uint8_t sets_sz = Protocol::Helpers::recv_uint8(skt);
 	std::vector<DTO::CommunitySet> sets;
 	for (uint8_t i = 0; i < sets_sz; i++) {
 		sets.push_back(DTO::CommunitySet::deserialize(skt));
 	}
-	return std::make_unique<CommunityStatus>(sets);
+	return std::make_unique<CommunityStatusUpdate>(sets);
 }
 
-const std::vector<DTO::CommunitySet> &CommunityStatus::get_sets() const
+const std::vector<DTO::CommunitySet> &CommunityStatusUpdate::get_sets() const
 {
 	return sets;
 }

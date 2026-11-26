@@ -53,7 +53,8 @@ inline const std::string EGG = "Farm/animals/egg.png";
 inline const std::string MILK = "Farm/animals/milk.png";
 inline const std::string CHICKEN = "Farm/animals/chicken-brown.png";
 inline const std::string COW = "Farm/animals/calf-white.png";
-inline const std::string CHEST = "Misc/chest.png";
+inline const std::string CRAFTABLES = "Farm/Environment/chest.png";
+inline const std::string FURNITURE = "Farm/Environment/Tilesets_Furniture.png";
 inline const std::string CHAT = "hud/chat_box.png";
 inline const std::string EMOTES = "Misc/misc-emotes.png";
 // Dungeon traps and chests: one file per frame.
@@ -82,7 +83,7 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::WALLS_AND_FLOORS,
 	  "Farm/Environment/Tilesets-WallsAndFloors.png" },
 	{ MapSheet::FENCE, "Farm/Environment/Fence.png" },
-	{ MapSheet::FURNITURE, "Farm/Environment/Tilesets_Furniture.png" },
+	{ MapSheet::FURNITURE, FURNITURE },
 	{ MapSheet::TREES, "Farm/Environment/Environment-Trees.png" },
 	{ MapSheet::CABINS, "Farm/Environment/Tilesets_Cabins.png" },
 	{ MapSheet::TOWN_BUILDINGS,
@@ -408,8 +409,19 @@ inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
 inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
 inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
 inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
-inline constexpr SheetRect CHEST{ 8, 1, 15, 15 };
+// Furniture: the same sprite that is drawn on the map.
+inline constexpr SheetRect CHEST{ 0, 1221, 16, 27 };
+inline constexpr SheetRect CHAIR{ 0, 0, 16, 32 };
+inline constexpr SheetRect LAMP{ 496, 876, 16, 36 };
 } // namespace ItemIcons
+
+// Furniture as it is drawn on the map, standing on its tile.
+namespace Decorations
+{
+inline constexpr SheetRect CHEST = ItemIcons::CHEST;
+inline constexpr SheetRect CHAIR = ItemIcons::CHAIR;
+inline constexpr SheetRect LAMP = ItemIcons::LAMP;
+} // namespace Decorations
 
 namespace OreRocks
 {

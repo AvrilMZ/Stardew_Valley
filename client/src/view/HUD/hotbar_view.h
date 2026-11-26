@@ -31,7 +31,10 @@ class HotbarView {
 	int bar_height() const;
 	SDL2pp::Rect bar_rect() const;
 	SDL2pp::Rect slot_rect(std::size_t index) const;
-	SDL2pp::Rect icon_rect(const SDL2pp::Rect &cell) const;
+	// Fits the icon in the cell keeping its proportions, so a tall one
+	// (like a lamp) is not squashed.
+	SDL2pp::Rect icon_rect(const SDL2pp::Rect &cell,
+			       const Sprite &icon) const;
 	SDL2pp::Rect selection_rect(const SDL2pp::Rect &cell) const;
 
 	void update_quantities();

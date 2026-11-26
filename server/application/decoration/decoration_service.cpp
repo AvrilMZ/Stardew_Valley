@@ -30,6 +30,34 @@ DecorationService::DecorationService(player::PlayerManager &players,
 {
 }
 
+domain::inventory::Inventory *
+DecorationService::restore(const core::MapId map_id,
+			   const math::Coordinate &position,
+			   const core::ItemId &type)
+{
+	domain::world::Map *map = world_.find_map(map_id);
+	if (map == nullptr) {
+		return nullptr;
+	}
+	std::unique_ptr<domain::decoration::Placeable> placeable =
+		make_placeable(world_.next_placeable_id(), type,
+			       domain::world::MapPosition{ .map_id = map_id,
+							   .coordinate =
+								   position });
+
+	// Se guarda el puntero al cofre antes de mover el placeable al mapa.
+	auto *chest =
+		dynamic_cast<domain::decoration::Chest *>(placeable.get());
+	if (!map->add_placeable(std::move(placeable))) {
+		return nullptr;
+	}
+	map->add_cell(decoration_cell(position));
+	if (chest == nullptr) {
+		return nullptr;
+	}
+	return &chest->get_inventory();
+}
+
 PlacementResult
 DecorationService::place_selected(const core::PlayerId player_id,
 				  const math::Coordinate &target)

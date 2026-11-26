@@ -35,10 +35,25 @@ class Match {
 	GameLoop loop;
 	bool started = false;
 
+	/**
+	 * @brief Lee el TOML del mundo elegido y arma el mundo de la partida.
+	 *
+	 * @throws toml::parse_error si el archivo del mundo es inválido.
+	 */
 	void setup_world(const config::WorldEntry &world_entry);
+
+	/**
+	 * @brief Agrega un jugador restaurado desde persistencia al listado de miembros
+	 * y al gameloop.
+	 * 
+	 * Sólo se llama al restaurar una partida guardada, antes de aceptar conexiones,
+	 * por lo que no requiere mutex.
+	 */
+	void restore_player(const persistence::SavedPlayer &player);
 
     public:
 	Match(const MatchInfo &info, const config::WorldEntry &world_entry,
+	      std::uint32_t initial_day,
 	      const domain::config::GameConfig &config,
 	      const domain::config::GameData &game_data,
 	      const application::item::ItemRegistry &items,
@@ -53,6 +68,15 @@ class Match {
 	net::ClientsMonitor &get_clients_monitor();
 
 	Queue<application::ClientRequest> &get_requests_queue();
+
+	/**
+	 * @brief Restaura una partida guardada: sus jugadores (miembros y
+	 * gameloop) y el estado del mundo.
+	 *
+	 * Sólo se llama al restaurar una partida guardada, antes de aceptar
+	 * conexiones, por lo que no requiere mutex.
+	 */
+	void restore(const persistence::SavedMatch &saved);
 
 	// Funciones llamadas sólo con mutex por el monitor de partidas
 	void set_multiplayer_mode();

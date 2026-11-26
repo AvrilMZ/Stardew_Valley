@@ -27,6 +27,7 @@
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
+#include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/animal/animal.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
@@ -88,9 +89,10 @@ MapElementTile to_map_element_tile(const domain::world::MapElement &element)
 namespace infrastructure::game
 {
 GameLoop::GameLoop(
-	const core::MatchId &match_id, net::ClientsMonitor &monitor,
-	domain::world::World &world,
-	application::player::PlayerManager &players,
+	const std::string &saves_dir, const core::MatchId &match_id,
+	const std::string &match_name, const std::string &match_world,
+	net::ClientsMonitor &monitor, domain::world::World &world,
+	std::uint32_t initial_day, application::player::PlayerManager &players,
 	const application::item::ItemRegistry &items,
 	const application::farming::CropRegistry &crops,
 	const application::animal::AnimalRegistry &animals,
@@ -98,7 +100,10 @@ GameLoop::GameLoop(
 	const std::vector<domain::market::Vendor> &vendors,
 	const double game_minutes_per_real_second, const uint32_t tick_rate,
 	const int action_energy_cost, const domain::config::GameConfig &config)
-	: match_id_(match_id)
+	: storage_(saves_dir)
+	, match_id_(match_id)
+	, match_name_(match_name)
+	, match_world_(match_world)
 	, monitor(monitor)
 	, match_requests()
 	, loop_(tick_rate)
@@ -121,7 +126,8 @@ GameLoop::GameLoop(
 	, trap_service_(players_, world_, config)
 	, market_service_(players_, items, config, vendors, &world_)
 	, time_events_()
-	, time_service_(domain::time::GameClock{ domain::time::GameTime{},
+	, time_service_(domain::time::GameClock{ domain::time::GameTime{
+							 initial_day },
 						 game_minutes_per_real_second },
 			time_events_)
 	, day_service_(time_service_, time_events_, players_, world_, config)
@@ -197,6 +203,16 @@ GameLoop::GameLoop(
 					Protocol::Server::Message::ChatUpdate>(
 					"Farm", text.str()));
 		}
+
+		// Se guarda el estado con el que arranca el día siguiente
+		try {
+			storage_.save(match_id_, match_name_, match_world_,
+				      event.new_day, usernames_, world_,
+				      animal_service_.animals(),
+				      community_center_service_.statuses());
+		} catch (const persistence::SaveError &e) {
+			std::cerr << e.what() << std::endl;
+		}
 	});
 }
 
@@ -207,6 +223,7 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		process_requests();
 		// Un cofre recogido o un jugador que se aleja cierra su popup.
+		// cppcheck-suppress unassignedVariable
 		for (const auto &[player_id, chest_id] :
 		     common_chest_service_.prune_stale()) {
 			(void)player_id;
@@ -254,6 +271,81 @@ void GameLoop::run()
 		send_changed_stats();
 		send_changed_dungeon_chests();
 	}
+}
+
+void GameLoop::restore_player(const persistence::SavedPlayer &saved)
+{
+	// No hay forma de crear un jugador desconectado: add() lo crea
+	// (asignándole cabaña, cama y spawn) y remove() lo pasa a
+	// desconectados hasta que retome la partida.
+	usernames_[saved.id] = saved.username;
+	Player &player = players_.add(saved.id, saved.character);
+	player.set_gold(saved.gold);
+	player.set_vitals(saved.vitals);
+	domain::inventory::Inventory &inventory = player.get_inventory();
+	restore_inventory(inventory, saved.inventory);
+	players_.remove(saved.id);
+}
+
+void GameLoop::restore_tiles(const std::vector<persistence::SavedTile> &tiles)
+{
+	for (const persistence::SavedTile &tile : tiles) {
+		farm_service_.restore_tilled(tile.map, tile.position);
+		if (tile.crop.has_value()) {
+			farm_service_.restore_crop(tile.map, tile.position,
+						   tile.crop->id,
+						   tile.crop->state);
+		}
+	}
+}
+
+void GameLoop::restore_inventory(
+	domain::inventory::Inventory &inventory,
+	const std::vector<persistence::SavedSlot> &slots)
+{
+	inventory.clear();
+	for (const persistence::SavedSlot &slot : slots) {
+		if (slot.slot < inventory.capacity()) {
+			inventory.at(slot.slot) = slot.content;
+		}
+	}
+}
+
+void GameLoop::restore_decorations(
+	const std::vector<persistence::SavedDecoration> &decorations)
+{
+	for (const persistence::SavedDecoration &decoration : decorations) {
+		domain::inventory::Inventory *inventory =
+			decoration_service_.restore(decoration.map,
+						    decoration.position,
+						    decoration.type);
+		if (inventory != nullptr) {
+			restore_inventory(*inventory, decoration.inventory);
+		}
+	}
+}
+
+void GameLoop::restore_animals(
+	const std::vector<persistence::SavedAnimal> &animals)
+{
+	for (const persistence::SavedAnimal &animal : animals) {
+		animal_service_.restore(animal.species, animal.state);
+	}
+}
+
+void GameLoop::restore_community(const std::vector<persistence::SavedSet> &sets)
+{
+	for (const persistence::SavedSet &set : sets) {
+		community_center_service_.restore(set.id, set.progress);
+	}
+}
+
+void GameLoop::restore_world(const persistence::SavedMatch &saved)
+{
+	restore_tiles(saved.tiles);
+	restore_decorations(saved.decorations);
+	restore_animals(saved.animals);
+	restore_community(saved.community_sets);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()
@@ -309,6 +401,7 @@ void GameLoop::process_requests()
 			Player &player = players_.add(
 				core::PlayerId{ request.player_id },
 				request.character.value());
+			usernames_[request.player_id] = request.username;
 			monitor.send_to(player.get_id(),
 					std::make_shared<Welcome>(
 						player.get_id().value()));

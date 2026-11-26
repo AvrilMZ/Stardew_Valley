@@ -45,6 +45,20 @@ Crop::Crop(CropDefinition definition)
 	}
 }
 
+Crop::Crop(CropDefinition definition, const CropState &state)
+	: Crop(std::move(definition))
+{
+	growth_days_done_ = state.growth_days_done;
+	cycle_days_ = state.cycle_days;
+	watered_days_ = state.watered_days;
+	days_ready_ = state.days_ready;
+	regrowing_ = state.regrowing;
+	harvested_ = state.harvested;
+	if (regrowing_) {
+		growth_target_ = definition_.regrow_days;
+	}
+}
+
 const CropDefinition &Crop::get_definition() const noexcept
 {
 	return definition_;
@@ -198,8 +212,8 @@ Crop::preview_harvest(const double luck) const noexcept
 
 	result.quantity = 1;
 	if (regrowing_) {
-		result.quantity = static_cast<std::uint16_t>(
-			definition_.regrow_yield);
+		result.quantity =
+			static_cast<std::uint16_t>(definition_.regrow_yield);
 	}
 
 	return result;

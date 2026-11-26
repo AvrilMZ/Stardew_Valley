@@ -83,7 +83,7 @@ void WorldView::update_cursor(const WorldState &state)
 		cursor.set(CursorType::GIFT);
 		return;
 	}
-	if (world.is_ready_animal_at(x, y)) {
+	if (world.is_ready_animal_at(x, y) || world.is_decoration_at(x, y)) {
 		cursor.set(CursorType::HAND);
 		return;
 	}

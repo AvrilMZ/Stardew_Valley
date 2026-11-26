@@ -25,6 +25,8 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 		    } },
 		  { DialogKind::GAME_COMPLETED,
 		    [this](const DialogState &) { show_game_completed(); } },
+		  { DialogKind::SLEEP_CONFIRM,
+		    [this](const DialogState &) { show_sleep_confirm(); } },
 	  })
 {
 }
@@ -49,6 +51,13 @@ void ModalView::show_game_completed()
 	title.set_text(ModalText::GAME_COMPLETED_TITLE);
 	body.set_text(ModalText::GAME_COMPLETED_BODY);
 	has_cancel = false;
+}
+
+void ModalView::show_sleep_confirm()
+{
+	title.set_text(ModalText::SLEEP_TITLE);
+	body.set_text(ModalText::SLEEP_BODY);
+	has_cancel = true;
 }
 
 int ModalView::buttons_width() const

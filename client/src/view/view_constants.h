@@ -634,6 +634,8 @@ inline const std::string GIFT_BODY = " wants to give you ";
 inline const std::string GAME_COMPLETED_TITLE = "Congratulations!";
 inline const std::string GAME_COMPLETED_BODY =
 	"You completed the community center!";
+inline const std::string SLEEP_TITLE = "Go to sleep?";
+inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
 } // namespace ModalText
 
 namespace CommunityText

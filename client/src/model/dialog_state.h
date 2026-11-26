@@ -5,10 +5,8 @@
 #include <optional>
 #include <string>
 
-// Message box shown. Blocks the input.
 enum class DialogKind { NONE, GAME_COMPLETED, GIFT_OFFER };
 
-// Button of a dialog clicked by the local player.
 enum class DialogAnswer { ACCEPT, CANCEL };
 
 // Gift offer that the local player has to accept or reject.
@@ -22,8 +20,6 @@ struct PendingGift {
 class DialogState {
     private:
 	std::optional<PendingGift> gift;
-	// The community center was completed and the player didn't close the
-	// message yet.
 	bool game_completed;
 
 	DialogState(const DialogState &) = delete;
@@ -32,7 +28,6 @@ class DialogState {
     public:
 	DialogState();
 
-	// The game completed message goes before a gift offer.
 	DialogKind active() const;
 
 	void complete_game();

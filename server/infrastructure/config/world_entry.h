@@ -4,20 +4,16 @@
 #include <cstdint>
 #include <string>
 
-#include <toml++/toml.hpp>
-
 namespace infrastructure::config
 {
-
 /**
- * @brief Un mundo creado con el editor, leído una sola vez al arrancar
- * el server.
+ * @brief Metadata de un mundo exportado por el editor, disponible apenas
+ * arranca el servidor. El TOML completo se lee recién al crear una partida.
  */
 struct WorldEntry {
 	std::string name; // [world] name
 	uint32_t max_players; // [world] max_players (cantidad de cabañas)
-	std::string path; // archivo, solo para mensajes de error
-	toml::table root; // el archivo ya leído
+	std::string path; // archivo .toml del mundo
 };
 
 } // namespace infrastructure::config

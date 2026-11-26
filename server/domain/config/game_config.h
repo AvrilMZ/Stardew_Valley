@@ -61,6 +61,11 @@ struct GameConfig {
 		std::uint32_t tick_rate{ 30 };
 
 		std::string maps_dir{ "maps" };
+
+		/**
+		 * @brief Carpeta con las partidas guardadas.
+		 */
+		std::string saves_dir{ "saves" };
 	} game;
 
 	using PriceTable = std::unordered_map<std::string, ProductPrice>;

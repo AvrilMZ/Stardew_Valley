@@ -12,7 +12,7 @@ std::vector<std::string> Resources::loose_sheets() const
 		Sheets::GROUND,	   Sheets::CROPS,	  Sheets::ITEMS,
 		Sheets::ORE,	   Sheets::CHAT,	  Sheets::EMOTES,
 		Sheets::COW,	   Sheets::CHICKEN,	  Sheets::EGG,
-		Sheets::MILK,
+		Sheets::MILK,	   Sheets::CHEST,
 	};
 }
 

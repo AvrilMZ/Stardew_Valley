@@ -236,18 +236,25 @@ void TomlWorldLoader::add_entities(const toml::table &table,
 				.type = type,
 				.position = get_coordinate(entity),
 				.tile = parse_tile(entity),
-				.footprint = math::Coordinate{
-					TomlUtils::get_int(entity,
-							   "footprint_width", 1),
-					TomlUtils::get_int(entity,
-							   "footprint_height", 1)
-				},
-				.footprint_offset = math::Coordinate{
-					TomlUtils::get_int(
-						entity, "footprint_offset_x", 0),
-					TomlUtils::get_int(
-						entity, "footprint_offset_y", 0)
-				},
+				.footprint =
+					math::Coordinate{
+						TomlUtils::get_int(
+							entity,
+							"footprint_width", 1),
+						TomlUtils::get_int(
+							entity,
+							"footprint_height",
+							1) },
+				.footprint_offset =
+					math::Coordinate{
+						TomlUtils::get_int(
+							entity,
+							"footprint_offset_x",
+							0),
+						TomlUtils::get_int(
+							entity,
+							"footprint_offset_y",
+							0) },
 			};
 
 			if (type == domain::world::MapElementType::Npc) {
@@ -512,5 +519,11 @@ void TomlWorldLoader::load(domain::world::World &world,
 	for (std::unique_ptr<domain::world::Map> &map : maps) {
 		world.add_map(std::move(map));
 	}
+}
+
+void TomlWorldLoader::load(domain::world::World &world,
+			   const std::string &path) const
+{
+	load(world, toml::parse_file(path));
 }
 } // namespace infrastructure::config

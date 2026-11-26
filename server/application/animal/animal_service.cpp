@@ -37,6 +37,24 @@ AnimalService::AnimalService(player::PlayerManager &players,
 {
 }
 
+void AnimalService::restore(const core::AnimalId &species,
+			    const domain::animal::AnimalState &state)
+{
+	const domain::animal::AnimalDefinition *definition =
+		registry_.find(species);
+	if (definition == nullptr) {
+		return;
+	}
+	std::vector<FarmSpawnCandidate> spawn_points =
+		collect_farm_spawn_candidates();
+	if (spawn_points.empty()) {
+		return;
+	}
+	domain::animal::Animal animal{ *definition, state };
+	assign_random_position(animal, spawn_points);
+	animals_.push_back(std::move(animal));
+}
+
 AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 				     const std::uint16_t quantity)
 {

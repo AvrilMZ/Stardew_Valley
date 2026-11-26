@@ -77,6 +77,13 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 			       const domain::config::GameConfig &config);
 
 	/**
+	 * @brief Restaura el progreso de un set del centro comunitario desde
+	 * una partida guardada.
+	 */
+	void restore(const std::string_view &set_id,
+		     const domain::community::SetProgress &progress) noexcept;
+
+	/**
 	 * @brief Deposita unidades de un ítem en un requisito de tipo ítem.
 	 *
 	 * @param player_id Jugador que realiza el depósito.

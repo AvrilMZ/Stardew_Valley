@@ -31,6 +31,13 @@ CommunityCenterService::CommunityCenterService(
 {
 }
 
+void CommunityCenterService::restore(
+	const std::string_view &set_id,
+	const domain::community::SetProgress &progress) noexcept
+{
+	center_.restore(set_id, progress);
+}
+
 core::ItemId CommunityCenterService::animal_item_id(
 	const core::AnimalId &animal_id) const noexcept
 {

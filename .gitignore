@@ -83,3 +83,4 @@ tags.*
 
 # Player persistence data
 /data/
+saves/

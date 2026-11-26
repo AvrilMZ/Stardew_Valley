@@ -94,6 +94,16 @@ void MapState::update_tilled_tiles(const std::vector<TilledTile> &new_tiles)
 	tilled_tiles = new_tiles;
 }
 
+bool MapState::has_bed_at(const math::Coordinate &tile) const
+{
+	// cppcheck-suppress useStlAlgorithm
+	for (const MapElementTile &elem : elements) {
+		if (elem.tile.coordinate == tile && elem.tile.item_id == "bed")
+			return true;
+	}
+	return false;
+}
+
 const std::vector<MapState::EnemyState> &MapState::get_enemies() const
 {
 	return enemies;

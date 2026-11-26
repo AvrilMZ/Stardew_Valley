@@ -2,17 +2,26 @@
 
 DialogState::DialogState()
 	: gift(std::nullopt)
+	, bed(std::nullopt)
 	, game_completed(false)
+	, OPEN_CHECKS({
+		  { DialogKind::GAME_COMPLETED,
+		    [this]() { return game_completed; } },
+		  { DialogKind::GIFT_OFFER,
+		    [this]() { return gift.has_value(); } },
+		  { DialogKind::SLEEP_CONFIRM,
+		    [this]() { return bed.has_value(); } },
+	  })
 {
 }
 
 DialogKind DialogState::active() const
 {
-	if (game_completed) {
-		return DialogKind::GAME_COMPLETED;
-	}
-	if (gift.has_value()) {
-		return DialogKind::GIFT_OFFER;
+	for (const auto &[kind, is_open] : OPEN_CHECKS) {
+		// cppcheck-suppress useStlAlgorithm
+		if (is_open()) {
+			return kind;
+		}
 	}
 	return DialogKind::NONE;
 }
@@ -40,4 +49,19 @@ void DialogState::offer_gift(const PendingGift &offer)
 void DialogState::close_gift()
 {
 	gift.reset();
+}
+
+const std::optional<math::Coordinate> &DialogState::get_bed() const
+{
+	return bed;
+}
+
+void DialogState::ask_sleep(const math::Coordinate &bed_tile)
+{
+	bed = bed_tile;
+}
+
+void DialogState::close_sleep()
+{
+	bed.reset();
 }

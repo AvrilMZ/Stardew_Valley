@@ -3,6 +3,8 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_tile_action.h"
@@ -268,7 +270,7 @@ bool InteractionHandlers::try_use_community_center(
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Community Center",
-					community.status_text()));
+					"Welcome to the Community Center!"));
 			monitor.send_to(player_id,
 					CommunityCenterHandlers::status_message(
 						community));

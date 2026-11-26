@@ -53,6 +53,7 @@ enum class CommunityActionStatus : std::uint8_t {
 struct CommunityActionResult {
 	CommunityActionStatus status{ CommunityActionStatus::InvalidAmount };
 	std::int32_t amount{ 0 };
+	std::string set_name{};
 	bool set_completed{ false };
 	bool game_completed{ false };
 };

@@ -9,6 +9,7 @@ target_sources(sv_client
         src/model/players_state.cpp
         src/model/map_state.cpp
         src/model/chat_state.cpp
+        src/model/community_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -91,6 +92,7 @@ target_sources(sv_client
         src/model/players_state.h
         src/model/map_state.h
         src/model/chat_state.h
+        src/model/community_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h

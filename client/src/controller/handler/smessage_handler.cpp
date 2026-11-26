@@ -150,7 +150,7 @@ void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 void SmessageHandler::handle_community_status(const ServerMsg &msg)
 {
 	const auto &community_msg = static_cast<const CommunityStatus &>(msg);
-	world_state.update_community_sets(community_msg.get_sets());
+	world_state.community().update_sets(community_msg.get_sets());
 }
 
 void SmessageHandler::handle_gift_offer(const ServerMsg &msg)

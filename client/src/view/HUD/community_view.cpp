@@ -38,6 +38,8 @@ CommunityView::CommunityView(Canvas &canvas, SDL2pp::Font &title_font,
 		    [this](const Requirement &r) { return enemy_icon(r); } },
 		  { CommunityRequirementKind::SurviveEnemy,
 		    [this](const Requirement &r) { return enemy_icon(r); } },
+		  { CommunityRequirementKind::DonateGold,
+		    [this](const Requirement &) { return gold_icon(); } },
 	  })
 {
 	title.set_text(CommunityText::TITLE);
@@ -91,6 +93,12 @@ CommunityView::enemy_icon(const Requirement &requirement) const
 		return std::nullopt;
 	}
 	return enemies.frame(it->second, EnemyPose::IDLE, 0);
+}
+
+// The first frame of the spinning coin.
+std::optional<Sprite> CommunityView::gold_icon() const
+{
+	return hud.coin(0);
 }
 
 void CommunityView::add_labels(std::vector<std::unique_ptr<TextLabel> > &labels,

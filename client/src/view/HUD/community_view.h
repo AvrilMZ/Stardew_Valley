@@ -51,12 +51,13 @@ class CommunityView {
 	const std::map<CommunityRequirementKind, IconSource> ICON_SOURCES;
 
 	const std::string &state_text(const CommunitySet &set) const;
-	// Items and enemies are shown in a slot. Gold, not yet.
+	// Items, enemies and gold are shown in a slot.
 	bool has_cell(const Requirement &requirement) const;
 	// The progress, and the condition of the combat requirements.
 	std::string progress_text(const Requirement &requirement) const;
 	std::optional<Sprite> item_icon(const Requirement &requirement) const;
 	std::optional<Sprite> enemy_icon(const Requirement &requirement) const;
+	std::optional<Sprite> gold_icon() const;
 	void add_labels(std::vector<std::unique_ptr<TextLabel> > &labels,
 			std::size_t count);
 	void update_progress();

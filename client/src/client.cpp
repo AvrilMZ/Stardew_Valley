@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <cstdint>
-#include <stdexcept>
 
 #include "client/src/net/client_protocol.h"
 #include "common/config.h"
@@ -53,29 +52,19 @@ void Client::game_loop(WorldView &world_view, GameController &controller)
 	}
 }
 
-void Client::prepare()
-{
-	start_threads();
-	window = std::make_unique<GameWindow>(config);
-	resources = std::make_unique<Resources>();
-	resources->init(window->get_textures(), window->get_fonts());
-	world_view = std::make_unique<WorldView>(*window, config);
-	controller = std::make_unique<GameController>(
-		commands, world_state.inventory(), *world_view,
-		world_state.chat(), world_state.players(),
-		world_state.dialogs());
-	update_state_from_server(*world_view);
-	world_view->update(world_state, 0);
-	world_view->render();
-}
-
 void Client::run()
 {
-	if (!world_view || !controller) {
-		throw std::logic_error(
-			"Debe llamarse a prepare() antes que run()");
-	}
-	game_loop(*world_view, *controller);
+	start_threads();
+
+	GameWindow window(config);
+	Resources resources;
+	resources.init(window.get_textures(), window.get_fonts());
+	WorldView world_view(window, config);
+	GameController controller(commands, world_state.inventory(), world_view,
+				  world_state.chat(), world_state.players(),
+				  world_state.dialogs());
+
+	game_loop(world_view, controller);
 }
 
 LobbyHandler &Client::get_lobby_handler()

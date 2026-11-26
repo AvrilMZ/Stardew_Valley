@@ -4,7 +4,6 @@
 #include "client.h"
 
 #include <QApplication>
-#include <QSize>
 #include "lobby/lobby_window.h"
 #include "lobby/loading_window.h"
 
@@ -31,10 +30,8 @@ int main(int argc, char *argv[])
 		if (!lobby.entered_match()) {
 			return 0;
 		}
-		const QSize lobby_size = lobby.size();
-		LoadingWindow loading(lobby_size);
-        loading.show();
-		client.prepare();
+		LoadingWindow loading(lobby.size());
+		loading.show();
 		loading.close();
 		client.run();
 	} catch (const std::exception &e) {

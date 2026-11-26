@@ -87,19 +87,22 @@ class InteractionHandlers final {
 		     const domain::world::MapPosition &target_position);
 
 	/**
-	 * @brief Procesa un clic sobre la cama del jugador.
+	 * @brief Procesa un clic sobre la cama del jugador: si puede dormir,
+	 * le pide que confirme.
 	 *
-	 * @param day_service Servicio que marca al jugador listo.
+	 * @param day_service Servicio que indica si el jugador puede dormir.
 	 * @param world Mundo que contiene su cama.
 	 * @param player_id Jugador que interactúa.
 	 * @param player_position Posición actual del jugador.
 	 * @param clicked_coordinate Coordenada cliqueada.
+	 * @param monitor Monitor que envía el pedido de confirmación.
 	 * @return true si el clic fue sobre la cama, aunque el jugador esté lejos.
 	 */
 	bool try_sleep(application::day::DayService &day_service,
 		       domain::world::World &world, core::PlayerId player_id,
 		       const domain::world::MapPosition &player_position,
-		       const math::Coordinate &clicked_coordinate);
+		       const math::Coordinate &clicked_coordinate,
+		       net::ClientsMonitor &monitor);
 
 	/**
 	 * @brief Inicia una conversación con el comerciante cliqueado.
@@ -157,10 +160,11 @@ class InteractionHandlers final {
 	 * @param clicked_coordinate Coordenada del cofre.
 	 * @return true si el clic correspondió a un cofre colocado.
 	 */
-	bool try_use_common_chest(application::chest::CommonChestService &chests,
-				  net::ClientsMonitor &monitor,
-				  core::PlayerId player_id,
-				  const math::Coordinate &clicked_coordinate);
+	bool
+	try_use_common_chest(application::chest::CommonChestService &chests,
+			     net::ClientsMonitor &monitor,
+			     core::PlayerId player_id,
+			     const math::Coordinate &clicked_coordinate);
 
 	/**
 	 * @brief Intenta cosechar en la coordenada cliqueada.

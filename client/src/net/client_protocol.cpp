@@ -21,6 +21,7 @@
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
@@ -41,6 +42,7 @@ using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::CommunityStatusOpen;
 using Protocol::Server::Message::DungeonChests;
+using Protocol::Server::Message::SleepConfirm;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
 using Protocol::Server::Message::Lobby::ListWorlds;
@@ -73,6 +75,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
+		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },
 		  // ...
 	  })
 {

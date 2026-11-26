@@ -34,6 +34,7 @@ class SmessageHandler {
 	void handle_dungeon_chests(const ServerMsg &msg);
 	void handle_gift_offer(const ServerMsg &msg);
 	void handle_gift_cancelled();
+	void handle_sleep_confirm();
 	void handle_game_completed();
 
 	SmessageHandler(const SmessageHandler &) = delete;

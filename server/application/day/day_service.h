@@ -24,9 +24,9 @@ namespace application::day
  * Hay tres formas de terminar el día:
  * - Al llegar a las 2:00 el final es forzado: el reloj no se pausa y los
  *   jugadores que no estén durmiendo se desmayan.
- * - Si un jugador se acuesta antes, comienza una espera de confirmaciones.
- *   El reloj sigue avanzando y el día termina cuando todos los jugadores
- *   conectados están durmiendo o confirmaron que están listos.
+ * - Cada jugador confirma desde su cama que quiere dormir; al hacerlo se
+ *   acuesta y queda listo. El reloj sigue avanzando y el día termina
+ *   cuando todos los jugadores conectados están durmiendo.
  * - Si todos los jugadores están durmiendo o inconscientes (por falta de
  *   energía o vida) antes de las 2:00, el día termina anticipadamente.
  *
@@ -48,13 +48,12 @@ class DayService {
 	void update();
 
 	/**
-	 * @brief Registra la confirmación explícita de un jugador para
-	 * comenzar el día siguiente.
+	 * @brief Indica si el jugador puede dormir ahora: está consciente y
+	 * cerca de su propia cama.
 	 *
-	 * Acostarse ya deja al jugador listo; este método permite confirmar
-	 * explícitamente a un jugador que está durmiendo.
+	 * @return `true` si `sleep()` podría acostarlo.
 	 */
-	void request_day_ok(core::PlayerId id);
+	[[nodiscard]] bool can_sleep(core::PlayerId id) const;
 
 	/**
 	 * @brief Pone al jugador en su cama, lo marca como listo e inicia la

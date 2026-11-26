@@ -15,6 +15,8 @@ class GameWindow {
 	SDL2pp::SDL sdl;
 	SDL2pp::SDLImage image;
 	SDL2pp::SDLTTF ttf;
+	SDL2pp::SDLMixer sdlmixer;
+	SDL2pp::Mixer mixer;
 	SDL2pp::Window window;
 	SDL2pp::Renderer renderer;
 
@@ -31,10 +33,13 @@ class GameWindow {
 	explicit GameWindow(const WindowConfig &config);
 
 	void set_fullscreen(bool on);
+	// Shown when the match starts, not while the lobby is open.
+	void show();
 
 	Canvas &get_canvas();
 	TextureManager &get_textures();
 	FontManager &get_fonts();
+	SDL2pp::Mixer &get_mixer();
 
 	~GameWindow() = default;
 };

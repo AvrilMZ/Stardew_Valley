@@ -23,12 +23,14 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/fake_player_manager.h"
 #include "tests/server/support/test_character.h"
+#include "tests/server/support/test_worlds.h"
 
 using application::animal::AnimalRegistry;
 using application::animal::AnimalService;
 using application::item::ItemRegistry;
 using application::market::MarketService;
 using application::market::TradeStatus;
+using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
 using domain::market::CatalogRotation;
@@ -102,6 +104,18 @@ domain::config::GameConfig make_config()
 	config.prices.animal_products["egg"] = { 3, 1 };
 	config.prices.animal_products["milk"] = { 6, 3 };
 	config.prices.seeds["strawberry_seed"] = { 15, 7 };
+	config.animals["cow"] = GameConfig::AnimalStats{ .max_per_farm = 5,
+							.production_days = 2,
+							.move_speed_tiles_per_second = 1.0,
+							.pause_min_seconds = 1.0,
+							.pause_max_seconds = 3.0 };
+	config.animals["chicken"] = GameConfig::AnimalStats{
+		.max_per_farm = 10,
+		.production_days = 1,
+		.move_speed_tiles_per_second = 1.0,
+		.pause_min_seconds = 1.0,
+		.pause_max_seconds = 3.0,
+	};
 	config.prices.decorations["chest"] = { 100, 50 };
 	for (int index = 0; index < 10; ++index) {
 		config.prices.decorations["decor_" + std::to_string(index)] = {
@@ -225,6 +239,9 @@ struct AnimalMarketFixture : MarketFixture {
 
 	AnimalMarketFixture()
 	{
+		// El servicio sólo puede ubicar animales si existe un mapa de granja.
+		world.add_map(tests::walkable_map(core::MapId{ 2 }, "Farm", 8,
+						  8, MapType::Farm));
 		market->set_animal_service(&animals);
 	}
 };

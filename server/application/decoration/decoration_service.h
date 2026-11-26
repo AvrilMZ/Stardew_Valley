@@ -7,6 +7,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <vector>
 
 #include "common/math/coordinate.h"
 #include "server/application/item/item_registry.h"
@@ -14,6 +16,12 @@
 #include "server/core/types.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
+
+namespace domain::decoration
+{
+class Chest;
+class Placeable;
+} // namespace domain::decoration
 
 namespace application::decoration
 {
@@ -60,7 +68,52 @@ struct PlacementResult {
 };
 
 /**
- * @brief Coloca decoraciones compradas desde el slot seleccionado del jugador.
+ * @brief Estado de una solicitud de recogida.
+ */
+enum class PickupStatus : std::uint8_t {
+	Ok,
+	PlayerNotFound,
+	NoPlaceable,
+	InvalidMap,
+	OutOfBounds,
+	NotEmptySlot,
+	NoSpace,
+	RegistrationFailed,
+};
+
+/**
+ * @brief Resultado de recoger un objeto decorativo colocado.
+ *
+ * Al recoger un cofre, los items que guardaba pasan al inventario del
+ * jugador. Si no caben, la operación falla completa y el cofre sigue en su
+ * lugar, de modo que no se pierde nada.
+ */
+struct PickupResult {
+	PickupStatus status{ PickupStatus::Ok };
+	bool picked_up{ false };
+	core::PlaceableId placeable_id{};
+	core::ItemId item_id{};
+	domain::world::MapPosition position{};
+
+	/**
+	 * @brief Indica si la recogida terminó correctamente.
+	 */
+	[[nodiscard]] bool ok() const noexcept
+	{
+		return picked_up;
+	}
+
+	/**
+	 * @brief Permite usar el resultado como condición booleana.
+	 */
+	explicit operator bool() const noexcept
+	{
+		return picked_up;
+	}
+};
+
+/**
+ * @brief Coloca y recoge decoraciones compradas por el jugador.
  */
 class DecorationService final {
     public:
@@ -98,6 +151,19 @@ class DecorationService final {
 					    std::size_t slot,
 					    const math::Coordinate &target);
 
+	/**
+	 * @brief Recoge el objeto decorativo situado en el tile indicado.
+	 *
+	 * Requiere el slot seleccionado vacío. El objeto vuelve al inventario
+	 * y la celda deja de estar bloqueada.
+	 *
+	 * @param player_id Jugador que recoge el objeto.
+	 * @param target Coordenada del objeto colocado.
+	 * @return Resultado con el objeto recogido o el motivo del fallo.
+	 */
+	[[nodiscard]] PickupResult pick_up(core::PlayerId player_id,
+					   const math::Coordinate &target);
+
 	DecorationService(const DecorationService &) = delete;
 	DecorationService &operator=(const DecorationService &) = delete;
 
@@ -105,6 +171,43 @@ class DecorationService final {
 	player::PlayerManager &players_;
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
+
+	/** @brief Indica si el tipo de mapa permite colocar decoraciones. */
+	[[nodiscard]] static bool
+	is_decoration_map(domain::world::MapType type) noexcept;
+
+	/** @brief Máximo de apilado de un item, con fallback del catálogo. */
+	[[nodiscard]] static std::uint16_t
+	stack_limit(const domain::item::Item *definition) noexcept;
+
+	/**
+	 * @brief Crea el objeto concreto que corresponde al item decorativo.
+	 *
+	 * El cofre se crea como `Chest` (Placeable + IContainer); el resto sigue
+	 * siendo un `Placeable` sin comportamiento.
+	 */
+	[[nodiscard]] static std::unique_ptr<domain::decoration::Placeable>
+	make_placeable(core::PlaceableId id, const core::ItemId &item_id,
+		       const domain::world::MapPosition &position);
+
+	/** @brief Celda de colisión que aporta una decoración al colocarla. */
+	[[nodiscard]] static domain::world::MapCell
+	decoration_cell(const math::Coordinate &position) noexcept;
+
+	/** @brief Copia los slots del inventario para poder revertir cambios. */
+	[[nodiscard]] static std::vector<domain::inventory::InventorySlot>
+	take_snapshot(const domain::inventory::Inventory &inventory);
+
+	/** @brief Restaura un inventario desde una copia previa. */
+	static void
+	restore_snapshot(domain::inventory::Inventory &inventory,
+			 const std::vector<domain::inventory::InventorySlot> &snapshot,
+			 bool was_changed) noexcept;
+
+	/** @brief Vuelca los stacks del cofre al inventario del jugador. */
+	[[nodiscard]] static bool
+	add_chest_contents(domain::inventory::Inventory &inventory,
+			   const domain::decoration::Chest &chest);
 
 	/**
 	 * @brief Crea un resultado de fallo con el estado indicado.
@@ -137,10 +240,47 @@ class DecorationService final {
 	 * @param position Posición completa del mueble.
 	 * @return Resultado de la colocación.
 	 */
-	PlacementResult commit_placement(domain::player::Player &player,
-					 domain::world::Map &map, std::size_t slot,
-					 core::ItemId item_id,
-					 const domain::world::MapPosition &position) const;
+	PlacementResult
+	commit_placement(domain::player::Player &player,
+			 domain::world::Map &map, std::size_t slot,
+			 core::ItemId item_id,
+			 const domain::world::MapPosition &position) const;
+
+	/** @brief Arma un resultado de fallo de recogida. */
+	[[nodiscard]] static PickupResult
+	pickup_failure(PickupStatus status) noexcept;
+
+	/**
+	 * @brief Valida la recogida y resuelve el mapa y el objeto a recoger.
+	 *
+	 * @param map Mapa resuelto (sólo si devuelve `Ok`).
+	 * @param placed Objeto resuelto (sólo si devuelve `Ok`).
+	 */
+	[[nodiscard]] PickupStatus
+	validate_pickup(const domain::player::Player &player,
+			const math::Coordinate &target,
+			domain::world::Map *&map,
+			const domain::decoration::Placeable *&placed) const noexcept;
+
+	/**
+	 * @brief Prepara el inventario del jugador para la recogida.
+	 *
+	 * Mueve el contenido del cofre y el propio objeto al inventario. Si
+	 * algo no cabe, restaura el estado anterior y devuelve `false`.
+	 */
+	[[nodiscard]] bool
+	stage_pickup_items(domain::inventory::Inventory &inventory,
+			   const core::ItemId &item_id,
+			   const domain::decoration::Placeable &placed) const;
+
+	/**
+	 * @brief Quita el objeto del mapa, libera su celda y completa el resultado.
+	 */
+	[[nodiscard]] bool
+	commit_pickup(domain::world::Map &map,
+		      const domain::decoration::Placeable &placed,
+		      const math::Coordinate &target,
+		      PickupResult &result) const noexcept;
 };
 } // namespace application::decoration
 

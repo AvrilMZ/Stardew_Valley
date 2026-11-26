@@ -7,11 +7,12 @@
 
 #include "camera.h"
 #include "drawable.h"
+#include "client/src/view/SDL/canvas.h"
 
 // Painter's algorithm: draws elements from back to front.
 class ZRenderer {
     private:
-	SDL2pp::Renderer &renderer;
+	Canvas &canvas;
 	std::vector<Drawable> statics;
 
 	void draw(const Drawable &item, const Camera &camera);
@@ -22,7 +23,7 @@ class ZRenderer {
 			    std::size_t next, const Camera &camera);
 
     public:
-	explicit ZRenderer(SDL2pp::Renderer &sdl_renderer);
+	explicit ZRenderer(Canvas &canvas);
 
 	// Elements from the map, sorted only once and drawn first.
 	void set_statics(std::vector<Drawable> items);

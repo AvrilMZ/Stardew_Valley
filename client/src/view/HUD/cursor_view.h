@@ -8,7 +8,7 @@
 #include "client/src/view/SDL/system_cursor.h"
 #include "client/src/view/view_constants.h"
 
-enum class CursorType { DEFAULT, HARVEST };
+enum class CursorType { DEFAULT, HARVEST, HAND, GIFT };
 
 // Mouse cursors cut from a sheet.
 class CursorView {

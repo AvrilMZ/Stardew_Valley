@@ -50,6 +50,11 @@ std::optional<DialogAnswer> HudLayer::answer_at(int x, int y) const
 	return modal.answer_at(x, y);
 }
 
+std::optional<std::string> HudLayer::claim_at(int x, int y) const
+{
+	return community.claim_at(x, y);
+}
+
 void HudLayer::draw()
 {
 	hotbar.draw();

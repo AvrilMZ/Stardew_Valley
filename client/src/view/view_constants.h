@@ -437,6 +437,8 @@ inline constexpr SheetRect PANEL{ 384, 373, 18, 18 };
 // Corner of the 9-slice: a third of the box.
 inline constexpr int PANEL_CORNER_PX = 6;
 inline constexpr int PANEL_BORDER_PX = 5;
+// Small buttons use the same panel, drawn at a smaller scale.
+inline constexpr int SMALL_PANEL_SCALE = 2;
 
 inline constexpr int SLOT_PX = 64;
 inline constexpr SheetRect SLOT{ 128, 128, SLOT_PX, SLOT_PX };
@@ -640,16 +642,19 @@ inline const std::string TITLE = "Community Center";
 // Shown until the server sends the sets, when the player visits the center.
 inline const std::string NO_DATA =
 	"Visit the community center to see the bundles";
-inline const std::string IN_PROGRESS = "In progress";
-inline const std::string READY = "Ready to claim";
+// Nothing is shown: the grey icons already say what is missing. A set that
+// is ready shows the claim button instead.
+inline const std::string IN_PROGRESS = "";
 inline const std::string CLAIMED = "Claimed";
-// Shown next to the progress of the combat requirements.
+inline const std::string CLAIM = "Claim";
+// Shown next to the progress of the combat requirements. Short, so the line
+// still fits with the claim button.
 inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
 	{ CommunityKillCondition::None, "" },
 	{ CommunityKillCondition::ConsecutiveRooms, "in a row" },
-	{ CommunityKillCondition::SamePair, "same pair" },
-	{ CommunityKillCondition::SameGroup, "same group" },
-	{ CommunityKillCondition::NoDamageInRoom, "no damage" },
+	{ CommunityKillCondition::SamePair, "pair" },
+	{ CommunityKillCondition::SameGroup, "group" },
+	{ CommunityKillCondition::NoDamageInRoom, "no hit" },
 };
 } // namespace CommunityText
 
@@ -732,6 +737,9 @@ inline constexpr int TITLE_GAP_PX = 16;
 inline constexpr int ROW_GAP_PX = 12;
 // Between the name of a set and its state.
 inline constexpr int COLUMN_GAP_PX = 48;
+// The panel doesn't get narrower than this (it fits in a 960 px window), so
+// it keeps its size when a claim button shows up or goes away.
+inline constexpr int MIN_CONTENT_WIDTH_PX = 876;
 // Each item a set asks for: a slot with the icon, and the progress next to
 // it. Smaller than the hotbar, so the five sets fit in the window.
 inline constexpr int CELL_PX = 48;
@@ -748,6 +756,11 @@ inline constexpr int STAR_PX = 2 * HudStyle::QUALITY_STAR_PX;
 inline constexpr int CHECK_W_PX = 2 * SpriteSizes::Hud::CHECK.w;
 inline constexpr int CHECK_H_PX = 2 * SpriteSizes::Hud::CHECK.h;
 inline constexpr int MARK_MARGIN_PX = 2;
+// Claim button: at the end of the line of items, as tall as the slots.
+// Space between the button and the last item, and between its border and
+// the text.
+inline constexpr int CLAIM_GAP_PX = 24;
+inline constexpr int BUTTON_PAD_X_PX = 20;
 } // namespace Community
 
 // "+N" with a coin that rises over the player when they get gold.

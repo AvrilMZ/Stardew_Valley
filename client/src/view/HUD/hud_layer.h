@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -51,6 +52,8 @@ class HudLayer {
 	void place_gold_popup(const SDL2pp::Point &player_head_on_screen);
 	// The button of the dialog at a point of the screen, if any.
 	std::optional<DialogAnswer> answer_at(int x, int y) const;
+	// Set whose claim button is at a point of the screen, if any.
+	std::optional<std::string> claim_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

@@ -17,6 +17,7 @@ CommunityView::CommunityView(Canvas &canvas, SDL2pp::Font &title_font,
 	, text_font(text_font)
 	, title(canvas, title_font, HudStyle::TEXT)
 	, no_data(canvas, text_font, HudStyle::TEXT)
+	, claim_label(canvas, text_font, HudStyle::TEXT)
 	, sets()
 	, names()
 	, states()
@@ -44,15 +45,18 @@ CommunityView::CommunityView(Canvas &canvas, SDL2pp::Font &title_font,
 {
 	title.set_text(CommunityText::TITLE);
 	no_data.set_text(CommunityText::NO_DATA);
+	claim_label.set_text(CommunityText::CLAIM);
+}
+
+bool CommunityView::can_claim(const CommunitySet &set) const
+{
+	return set.completed && !set.claimed;
 }
 
 const std::string &CommunityView::state_text(const CommunitySet &set) const
 {
 	if (set.claimed) {
 		return CommunityText::CLAIMED;
-	}
-	if (set.completed) {
-		return CommunityText::READY;
 	}
 	return CommunityText::IN_PROGRESS;
 }
@@ -156,7 +160,7 @@ int CommunityView::row_height() const
 // The line with the name and state, and the items below if it has any.
 int CommunityView::set_height(std::size_t set) const
 {
-	if (cell_count(set) == 0) {
+	if (cell_count(set) == 0 && !can_claim(sets[set])) {
 		return row_height();
 	}
 	return row_height() + Panel::ITEMS_GAP_PX + Panel::CELL_PX;
@@ -177,6 +181,11 @@ int CommunityView::items_width(std::size_t set) const
 	return width;
 }
 
+int CommunityView::claim_width() const
+{
+	return claim_label.width() + 2 * Panel::BUTTON_PAD_X_PX;
+}
+
 int CommunityView::sets_width() const
 {
 	int name_w = 0;
@@ -185,7 +194,11 @@ int CommunityView::sets_width() const
 	for (std::size_t i = 0; i < sets.size(); ++i) {
 		name_w = std::max(name_w, names[i]->width());
 		state_w = std::max(state_w, states[i]->width());
-		items_w = std::max(items_w, items_width(i));
+		int line_w = items_width(i);
+		if (can_claim(sets[i])) {
+			line_w += Panel::CLAIM_GAP_PX + claim_width();
+		}
+		items_w = std::max(items_w, line_w);
 	}
 	return std::max(name_w + Panel::COLUMN_GAP_PX + state_w, items_w);
 }
@@ -193,7 +206,7 @@ int CommunityView::sets_width() const
 int CommunityView::content_width() const
 {
 	int body_w = sets.empty() ? no_data.width() : sets_width();
-	return std::max(title.width(), body_w);
+	return std::max({ title.width(), body_w, Panel::MIN_CONTENT_WIDTH_PX });
 }
 
 // The title and the sets (or the text that says there are none).
@@ -214,6 +227,23 @@ SDL2pp::Rect CommunityView::panel_rect() const
 	int w = content_width() + 2 * Panel::PADDING_PX;
 	int h = content_height() + 2 * Panel::PADDING_PX;
 	return SDL2pp::Rect((screen.x - w) / 2, (screen.y - h) / 2, w, h);
+}
+
+int CommunityView::set_y(std::size_t set, const SDL2pp::Rect &panel) const
+{
+	int y = panel.y + Panel::PADDING_PX + title.height() +
+		Panel::TITLE_GAP_PX;
+	for (std::size_t i = 0; i < set; ++i) {
+		y += set_height(i) + Panel::ROW_GAP_PX;
+	}
+	return y;
+}
+
+SDL2pp::Rect CommunityView::claim_rect(const SDL2pp::Rect &panel, int y) const
+{
+	int w = claim_width();
+	return SDL2pp::Rect(panel.x + panel.w - Panel::PADDING_PX - w, y, w,
+			    Panel::CELL_PX);
 }
 
 SDL2pp::Rect CommunityView::icon_rect(const Sprite &icon,
@@ -288,13 +318,26 @@ void CommunityView::draw_items(std::size_t set, const SDL2pp::Rect &panel,
 	}
 }
 
+void CommunityView::draw_claim(const SDL2pp::Rect &panel, int y)
+{
+	SDL2pp::Rect button = claim_rect(panel, y);
+	hud.small_panel().draw(canvas, button);
+	claim_label.draw(button.x + (button.w - claim_label.width()) / 2,
+			 button.y + (button.h - claim_label.height()) / 2);
+}
+
 int CommunityView::draw_set(std::size_t set, const SDL2pp::Rect &panel, int y)
 {
 	TextLabel &state = *states[set];
 	names[set]->draw(panel.x + Panel::PADDING_PX, y);
 	state.draw(panel.x + panel.w - Panel::PADDING_PX - state.width(), y);
+
+	int items_y = y + row_height() + Panel::ITEMS_GAP_PX;
 	if (cell_count(set) > 0) {
-		draw_items(set, panel, y + row_height() + Panel::ITEMS_GAP_PX);
+		draw_items(set, panel, items_y);
+	}
+	if (can_claim(sets[set])) {
+		draw_claim(panel, items_y);
 	}
 	return y + set_height(set) + Panel::ROW_GAP_PX;
 }
@@ -307,6 +350,24 @@ void CommunityView::update(const WorldState &state,
 	if (shown) {
 		update_sets(state.community().get_sets());
 	}
+}
+
+std::optional<std::string> CommunityView::claim_at(int x, int y) const
+{
+	if (!shown) {
+		return std::nullopt;
+	}
+	SDL2pp::Rect panel = panel_rect();
+	SDL2pp::Point point(x, y);
+	for (std::size_t i = 0; i < sets.size(); ++i) {
+		if (can_claim(sets[i]) &&
+		    claim_rect(panel, set_y(i, panel) + row_height() +
+					      Panel::ITEMS_GAP_PX)
+			    .Contains(point)) {
+			return sets[i].id;
+		}
+	}
+	return std::nullopt;
 }
 
 void CommunityView::draw()

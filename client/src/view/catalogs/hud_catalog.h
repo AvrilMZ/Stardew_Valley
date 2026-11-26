@@ -25,6 +25,8 @@ class HudCatalog {
 	explicit HudCatalog(SpriteFactory &factory);
 
 	NineSlice panel() const;
+	// The same panel with a thinner border, for small buttons.
+	NineSlice small_panel() const;
 	Sprite slot() const;
 	NineSlice selected_slot() const;
 	bool has_quality_star(Quality quality) const;

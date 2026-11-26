@@ -22,6 +22,12 @@ NineSlice HudCatalog::panel() const
 			 Hud::PANEL_CORNER_PX);
 }
 
+NineSlice HudCatalog::small_panel() const
+{
+	return NineSlice(cut(Sheets::HUD_PANELS, Hud::PANEL),
+			 Hud::PANEL_CORNER_PX, Hud::SMALL_PANEL_SCALE);
+}
+
 Sprite HudCatalog::slot() const
 {
 	return cut(Sheets::HUD_SLOTS, Hud::SLOT);

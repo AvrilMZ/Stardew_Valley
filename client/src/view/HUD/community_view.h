@@ -36,6 +36,7 @@ class CommunityView {
 	TextLabel title;
 	// Shown instead of the sets while the server didn't send them.
 	TextLabel no_data;
+	TextLabel claim_label;
 	std::vector<CommunitySet> sets;
 	// One label for each set and one for each item asked.
 	std::vector<std::unique_ptr<TextLabel> > names;
@@ -50,6 +51,8 @@ class CommunityView {
 	// Where the icon of each kind of requirement comes from.
 	const std::map<CommunityRequirementKind, IconSource> ICON_SOURCES;
 
+	// Completed, but the reward was not given yet.
+	bool can_claim(const CommunitySet &set) const;
 	const std::string &state_text(const CommunitySet &set) const;
 	// Items, enemies and gold are shown in a slot.
 	bool has_cell(const Requirement &requirement) const;
@@ -67,10 +70,15 @@ class CommunityView {
 	int row_height() const;
 	int set_height(std::size_t set) const;
 	int items_width(std::size_t set) const;
+	int claim_width() const;
 	int sets_width() const;
 	int content_width() const;
 	int content_height() const;
 	SDL2pp::Rect panel_rect() const;
+	// Top of a set, on screen.
+	int set_y(std::size_t set, const SDL2pp::Rect &panel) const;
+	// At the end of the line of items that starts at height y.
+	SDL2pp::Rect claim_rect(const SDL2pp::Rect &panel, int y) const;
 
 	// Fits the icon in the middle of the slot, without stretching it.
 	SDL2pp::Rect icon_rect(const Sprite &icon,
@@ -86,6 +94,7 @@ class CommunityView {
 	int draw_item(const Requirement &requirement, TextLabel &label, int x,
 		      int y);
 	void draw_items(std::size_t set, const SDL2pp::Rect &panel, int y);
+	void draw_claim(const SDL2pp::Rect &panel, int y);
 	// Returns the y of the next set.
 	int draw_set(std::size_t set, const SDL2pp::Rect &panel, int y);
 
@@ -98,6 +107,9 @@ class CommunityView {
 		      const ItemCatalog &items, const EnemyCatalog &enemies);
 
 	void update(const WorldState &state, const SDL2pp::Point &screen_size);
+
+	// Id of the set whose claim button is at a point of the screen, if any.
+	std::optional<std::string> claim_at(int x, int y) const;
 	void draw();
 
 	~CommunityView() = default;

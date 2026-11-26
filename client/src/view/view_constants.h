@@ -246,6 +246,16 @@ inline const std::map<EnemyKind, Look> LOOKS = {
 	{ EnemyKind::Skull, skull() },
 };
 
+// 16x16 square around the head of each enemy, in its idle sheet (first
+// frame). Used as an icon, where the whole body would look too small.
+inline const std::map<EnemyKind, SheetRect> HEADS = {
+	{ EnemyKind::Skeleton, { 5, 10, 16, 16 } },
+	{ EnemyKind::Orc, { 41, 38, 16, 16 } },
+	{ EnemyKind::VampireMale, { 5, 9, 16, 16 } },
+	{ EnemyKind::VampireFemale, { 5, 9, 16, 16 } },
+	{ EnemyKind::Skull, { 0, 0, 16, 16 } },
+};
+
 inline constexpr SheetRect FLAME{ 0, 0, 51, 55 };
 inline const std::map<FlameType, std::string> FLAMES = {
 	{ FlameType::Blue, DIR + "skull/fire/flame_blue.png" },

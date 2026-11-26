@@ -83,16 +83,15 @@ CommunityView::item_icon(const Requirement &requirement) const
 	return items.icon(requirement.target_id);
 }
 
-// The first frame of the enemy standing still.
+// The head of the enemy, so it can be told apart in a small slot.
 std::optional<Sprite>
 CommunityView::enemy_icon(const Requirement &requirement) const
 {
 	auto it = ENEMY_KINDS.find(requirement.target_id);
-	if (it == ENEMY_KINDS.end() ||
-	    !enemies.has_pose(it->second, EnemyPose::IDLE)) {
+	if (it == ENEMY_KINDS.end() || !enemies.has_head(it->second)) {
 		return std::nullopt;
 	}
-	return enemies.frame(it->second, EnemyPose::IDLE, 0);
+	return enemies.head(it->second);
 }
 
 // The first frame of the spinning coin.

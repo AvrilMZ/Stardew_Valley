@@ -9,7 +9,6 @@
 #include "sprite.h"
 
 // Creates sprites: cuts a part of a sheet loaded by the TextureManager.
-
 class SpriteFactory {
     private:
 	TextureManager &texture_manager;

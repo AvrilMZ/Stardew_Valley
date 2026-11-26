@@ -12,6 +12,11 @@ bool PlayersState::has_local() const
 	return players.find(local_id) != players.end();
 }
 
+bool PlayersState::is_local(uint16_t id) const
+{
+	return has_local() && id == local_id;
+}
+
 const Customization::Character *PlayersState::get_character(uint16_t id) const
 {
 	auto it = characters.find(id);

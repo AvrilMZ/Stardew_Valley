@@ -13,7 +13,7 @@ namespace Protocol::Server::Message
 MapLayout::MapLayout(uint32_t width, uint32_t height,
 		     const std::vector<DTO::MapTile> &tiles,
 		     const std::vector<DTO::MapTile> &overlays,
-		     const std::vector<DTO::MapTile> &elements)
+		     const std::vector<DTO::MapElementTile> &elements)
 	: MessageBase(Opcode::MAP)
 	, width(width)
 	, height(height)
@@ -70,9 +70,9 @@ std::unique_ptr<MapLayout> MapLayout::deserialize(Socket &skt)
 	}
 	// Elements
 	uint32_t elements_sz = Protocol::Helpers::recv_uint32(skt);
-	std::vector<DTO::MapTile> elements;
+	std::vector<DTO::MapElementTile> elements;
 	for (uint32_t i = 0; i < elements_sz; i++) {
-		elements.push_back(DTO::MapTile::deserialize(skt));
+		elements.push_back(DTO::MapElementTile::deserialize(skt));
 	}
 	return std::make_unique<MapLayout>(width, height, tiles, overlays,
 					   elements);
@@ -98,7 +98,7 @@ const std::vector<DTO::MapTile> &MapLayout::get_overlays() const
 	return overlays;
 }
 
-const std::vector<DTO::MapTile> &MapLayout::get_elements() const
+const std::vector<DTO::MapElementTile> &MapLayout::get_elements() const
 {
 	return elements;
 }

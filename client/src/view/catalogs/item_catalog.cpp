@@ -31,7 +31,6 @@ ItemCatalog::ItemCatalog(SpriteFactory &factory)
 		  { "egg", { Sheets::EGG, ItemIcons::EGG } },
 		  { "milk", { Sheets::MILK, ItemIcons::MILK } },
 		  { "chicken", { Sheets::CHICKEN, ItemIcons::CHICKEN } },
-		  { "cow", { Sheets::COW, ItemIcons::COW } },
 		  { "chest", { Sheets::CHEST, ItemIcons::CHEST } },
 	  })
 {

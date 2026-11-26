@@ -1,15 +1,16 @@
 #include "world_movement_service.h"
 
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
 #include "common/config.h"
+#include "server/domain/world/world.h"
 
 namespace domain::world
 {
 WorldMovementService::WorldMovementService(
-	const double move_speed_tiles_per_second)
+	const double move_speed_tiles_per_second, const World &world)
+	: world_(world)
 {
 	if (!std::isfinite(move_speed_tiles_per_second) ||
 	    move_speed_tiles_per_second <= 0.0) {
@@ -17,19 +18,6 @@ WorldMovementService::WorldMovementService(
 			"La velocidad de movimiento debe ser mayor que cero");
 	}
 	seconds_per_tile_ = 1.0 / move_speed_tiles_per_second;
-}
-
-bool WorldMovementService::is_area_walkable(
-	const core::MapId map_id, const math::Coordinate &units,
-	const std::unordered_map<core::MapId, std::unique_ptr<Map> > &maps)
-	const noexcept
-{
-	const auto found = maps.find(map_id);
-	if (found == maps.end()) {
-		return false;
-	}
-
-	return found->second->is_area_walkable(units);
 }
 
 void WorldMovementService::reset(const core::PlayerId player_id)
@@ -80,14 +68,13 @@ void WorldMovementService::advance_player(
 
 	const math::Coordinate offset =
 		core::DirectionUtils::offset(movement.direction);
-	const core::MapId map_id = player.get_position().map_id;
 
 	// Cada iteración consume exactamente 1 unidad (de tile).
 	while (accumulator >= 1.0) {
 		const math::Coordinate previous_tile =
 			player.get_position().coordinate;
 
-		if (!try_move_one_unit(player, offset, map_id, maps)) {
+		if (!try_move_one_unit(player, offset)) {
 			// Bloqueado: se detiene y se descarta lo acumulado.
 			player.set_moving(false);
 			accumulator = 0.0;
@@ -111,15 +98,13 @@ void WorldMovementService::advance_player(
 }
 
 bool WorldMovementService::try_move_one_unit(
-	player::Player &player, const math::Coordinate &offset,
-	const core::MapId map_id,
-	const std::unordered_map<core::MapId, std::unique_ptr<Map> > &maps) const
+	player::Player &player, const math::Coordinate &offset) const
 {
 	math::Coordinate next = player.get_units();
 	next.x += offset.x;
 	next.y += offset.y;
 
-	if (!is_area_walkable(map_id, next, maps)) {
+	if (!world_.can_occupy(player, next)) {
 		return false;
 	}
 

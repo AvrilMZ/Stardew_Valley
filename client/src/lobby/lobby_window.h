@@ -17,6 +17,7 @@
 #include "games_window.h"
 #include "client/src/net/lobby_handler.h"
 #include "common/customization/character.h"
+#include "img_paths.h"
 
 #define LOBBY_WIDTH 900
 #define LOBBY_HEIGHT 600
@@ -62,11 +63,6 @@ class LobbyWindow : public QMainWindow {
     */
 	void addBackground(QWidget *screen, const QString &img,
 			   const QString &nameScreen);
-
-	/*
-    * Estiliza el botón pasado por parámetro
-    */
-	void stylizeButton(QPushButton *button);
 
 	/*
     * Se inicializa la pantalla principal
@@ -117,12 +113,12 @@ class LobbyWindow : public QMainWindow {
 	/*
 	* Se crea ua partida
 	*/
-	void createGame();
+	void createGame(const QString &name, const QString &world);
 
 	/*
 	* Se une a una partida existente
 	*/
-	void joinGame();
+	void joinGame(const QString &code);
 
 	/*
 	* Retoma una partida a la cual se unió anteriormente
@@ -144,11 +140,6 @@ class LobbyWindow : public QMainWindow {
 	* Devuelve el nombre de usuario
 	*/
 	std::string getUsername() const;
-
-	/*
-	* Devuelve la apariencia del jugador
-	*/
-	Customization::Appearance getAppearance() const;
 };
 
 #endif // __LOBBY_WINDOW_H__

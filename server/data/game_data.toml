@@ -234,7 +234,7 @@ wateringsPerDay = 1
 
 
 # ─── Animals ───────────────────────────────────────────────
-# max_per_farm y production_days viven en config/game.toml.
+# Los parámetros de divague se tunean en config/game.toml.
 
 [[animals]]
 id = "cow"

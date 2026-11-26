@@ -4,18 +4,16 @@
 #include "world.h"
 
 #include <algorithm>
-#include <cmath>
 #include <iterator>
 
 #include "common/config.h"
-#include <stdexcept>
 #include <utility>
 
 namespace domain::world
 {
 World::World(const double move_speed_tiles_per_second)
 	: spawn_service_(maps_, map_order_)
-	, movement_service_(move_speed_tiles_per_second)
+	, movement_service_(move_speed_tiles_per_second, *this)
 {
 }
 
@@ -220,6 +218,41 @@ std::optional<MapPosition>
 World::get_respawn_position(const core::PlayerId id) const noexcept
 {
 	return spawn_service_.find_spawn(id);
+}
+
+void World::set_collision_entities(
+	std::vector<const MovableEntity *> entities) noexcept
+{
+	collisions_.set_entities(std::move(entities));
+}
+
+bool World::is_occupied(const MovableEntity &entity,
+			const math::Coordinate &units) const noexcept
+{
+	const core::MapId map_id = entity.get_position().map_id;
+	const Map *map = find_map(map_id);
+	if (map != nullptr) {
+		// En un portal no se aplica la colisión entre entidades dinamicas.
+		// Se mira el área que ocupa la entidad para poder entrar al portal.
+		const int first_x = units.x / UNITS_PER_TILE;
+		const int first_y = units.y / UNITS_PER_TILE;
+		for (int y = first_y; y <= first_y + 1; ++y) {
+			for (int x = first_x; x <= first_x + 1; ++x) {
+				if (map->portal_at({ x, y }).has_value()) {
+					return false;
+				}
+			}
+		}
+	}
+	return collisions_.is_occupied(entity, map_id, units);
+}
+
+bool World::can_occupy(const MovableEntity &entity,
+		       const math::Coordinate &units) const noexcept
+{
+	const Map *map = find_map(entity.get_position().map_id);
+	return map != nullptr && map->is_area_walkable(units) &&
+	       !is_occupied(entity, units);
 }
 
 void World::update(const std::chrono::duration<double> dt)

@@ -10,6 +10,7 @@
 #include "common/protocol/server/message/dto/animal_state_dto.h"
 #include "common/protocol/server/message/dto/dungeon_chest_state_dto.h"
 #include "common/protocol/server/message/dto/enemy_state_dto.h"
+#include "common/protocol/server/message/dto/map_element_tile.h"
 #include "common/protocol/server/message/dto/map_tile_dto.h"
 #include "common/protocol/server/message/dto/mineral_tile_dto.h"
 #include "common/protocol/server/message/dto/tilled_tile_dto.h"
@@ -19,6 +20,7 @@
 class MapState {
     private:
 	using MapTile = Protocol::Server::Message::DTO::MapTile;
+	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
 	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
 	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
 	using TrapState = Protocol::Server::Message::DTO::TrapState;
@@ -33,7 +35,7 @@ class MapState {
 
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
-	std::vector<MapTile> elements;
+	std::vector<MapElementTile> elements;
 	std::vector<MineralTile> mineral_tiles;
 	std::vector<TilledTile> tilled_tiles;
 	std::vector<EnemyState> enemies;
@@ -50,7 +52,7 @@ class MapState {
 	void update(uint32_t new_width, uint32_t new_height,
 		    const std::vector<MapTile> &new_tiles,
 		    const std::vector<MapTile> &new_overlays,
-		    const std::vector<MapTile> &new_elements);
+		    const std::vector<MapElementTile> &new_elements);
 
 	uint32_t get_width() const;
 
@@ -67,7 +69,7 @@ class MapState {
 
 	const std::vector<MapTile> &get_overlays() const;
 
-	const std::vector<MapTile> &get_elements() const;
+	const std::vector<MapElementTile> &get_elements() const;
 
 	const std::vector<MineralTile> &get_mineral_tiles() const;
 	void update_mineral_tiles(const std::vector<MineralTile> &new_tiles);

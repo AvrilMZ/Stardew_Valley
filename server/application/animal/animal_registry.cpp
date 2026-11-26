@@ -11,13 +11,19 @@ namespace application::animal
 {
 AnimalRegistry::AnimalRegistry(
 	std::vector<domain::animal::AnimalDefinition> animals,
-	const item::ItemRegistry &, const domain::config::GameConfig &)
+	const item::ItemRegistry &, const domain::config::GameConfig &config)
 {
 	animals_.reserve(animals.size());
 
 	for (domain::animal::AnimalDefinition &animal : animals) {
 		const core::AnimalId species = animal.species;
 		const core::ItemId item_id{ species.value() };
+
+		const auto &stats = config.animals.at(species.value());
+		animal.move_speed_tiles_per_second =
+			stats.move_speed_tiles_per_second;
+		animal.pause_min_seconds = stats.pause_min_seconds;
+		animal.pause_max_seconds = stats.pause_max_seconds;
 
 		index_by_species_.emplace(species, animals_.size());
 		index_by_item_.emplace(item_id, animals_.size());

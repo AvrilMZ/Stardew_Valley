@@ -44,7 +44,7 @@ struct MiningResult {
  * Los minerales se generan en tiles marcados como `mineral_zone` por el
  * editor y se renuevan al comenzar un nuevo día.
  * Minar requiere tener el pico seleccionado y cliquea un tile dentro del
- * radio de acción del jugador.
+ * radio de interacción del jugador.
  */
 class MiningService final {
     public:
@@ -57,7 +57,7 @@ class MiningService final {
 	 * @brief Ejecuta la acción de minar sobre la coordenada cliqueada.
 	 *
 	 * Verifica que el jugador tenga el pico equipado, que la coordenada
-	 * esté dentro de su mapa y del radio de acción, y que exista una
+	 * esté dentro de su mapa y del radio de interacción, y que exista una
 	 * piedra con mineral. Cada golpe descuenta golpes restantes; al
 	 * romperse la piedra se intenta entregar el material.
 	 *
@@ -103,6 +103,7 @@ class MiningService final {
 	const item::ItemRegistry &items_;
 	domain::world::World &world_;
 	domain::config::GameConfig::Mining mining_;
+	double interaction_radius_{ 2.5 };
 	int action_energy_cost_{ 5 };
 	mutable std::mt19937 rng_;
 

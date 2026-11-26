@@ -1,0 +1,56 @@
+#ifndef __HUD_LAYER_H__
+#define __HUD_LAYER_H__
+
+#include <cstdint>
+#include <optional>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "chat_view.h"
+#include "clock_view.h"
+#include "gold_popup_view.h"
+#include "gold_view.h"
+#include "hotbar_view.h"
+#include "modal_view.h"
+#include "vitals_view.h"
+#include "client/src/model/world_state.h"
+#include "client/src/view/SDL/canvas.h"
+#include "client/src/view/SDL/font_manager.h"
+#include "client/src/view/catalogs/hud_catalog.h"
+#include "client/src/view/catalogs/item_catalog.h"
+
+// Everything drawn over the world, in screen coordinates. Each widget is
+// updated with the state and then drawn, in the order they are listed.
+class HudLayer {
+    private:
+	HotbarView hotbar;
+	ClockView clock;
+	GoldView gold;
+	VitalsView vitals;
+	ChatView chat;
+	GoldPopupView gold_popup;
+	// Last: drawn over every other widget.
+	ModalView modal;
+
+	HudLayer(const HudLayer &) = delete;
+	HudLayer &operator=(const HudLayer &) = delete;
+
+    public:
+	HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
+		 const HudCatalog &hud);
+
+	void update(const WorldState &state, const SDL2pp::Point &screen,
+		    uint64_t it);
+	// Moves the hotbar to the top while the player is behind it. Goes after
+	// update, which sets the size of the screen.
+	void place_hotbar(int player_feet_on_screen);
+	// Puts the gold popup over the head of the local player.
+	void place_gold_popup(const SDL2pp::Point &player_head_on_screen);
+	// The button of the dialog at a point of the screen, if any.
+	std::optional<DialogAnswer> answer_at(int x, int y) const;
+	void draw();
+
+	~HudLayer() = default;
+};
+
+#endif // __HUD_LAYER_H__

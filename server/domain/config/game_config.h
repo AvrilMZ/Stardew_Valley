@@ -82,7 +82,6 @@ struct GameConfig {
 	};
 
 	struct Mining {
-		double action_radius{ 2.5 };
 		double spawn_density{ 0.08 };
 		std::uint32_t max_nodes_per_zone{ 8 };
 

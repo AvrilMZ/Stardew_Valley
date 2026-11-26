@@ -230,18 +230,18 @@ cells = [
 { x = 9, y = 21 }
 ]
 entities = [
-{ asset_id = 6, sprite_height = 112, sprite_width = 80, sprite_x = 80, type = 'Cabin', walkable = true, x = 5, y = 5 },
+{ asset_id = 6, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 5, footprint_width = 5, sprite_height = 112, sprite_width = 80, sprite_x = 80, type = 'Cabin', walkable = true, x = 5, y = 5 },
 { asset_id = 5, sprite_height = 18, sprite_width = 18, sprite_x = 32, sprite_y = 110, type = 'Generic', walkable = true, x = 2, y = 11 },
 { asset_id = 5, sprite_height = 18, sprite_width = 18, sprite_x = 32, sprite_y = 110, type = 'Generic', walkable = true, x = 12, y = 6 },
 { asset_id = 5, sprite_height = 18, sprite_width = 18, sprite_x = 32, sprite_y = 110, type = 'Generic', walkable = true, x = 3, y = 23 },
-{ asset_id = 5, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 1, y = 6 },
-{ asset_id = 5, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 11, y = 1 },
-{ asset_id = 5, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 2, y = 18 },
-{ asset_id = 6, sprite_height = 112, sprite_width = 80, sprite_x = 80, sprite_y = 560, type = 'Cabin', walkable = true, x = 22, y = 5 },
+{ asset_id = 5, footprint_height = 1, footprint_offset_x = 1, footprint_offset_y = 5, footprint_width = 2, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 1, y = 6 },
+{ asset_id = 5, footprint_height = 1, footprint_offset_x = 1, footprint_offset_y = 5, footprint_width = 2, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 11, y = 1 },
+{ asset_id = 5, footprint_height = 1, footprint_offset_x = 1, footprint_offset_y = 5, footprint_width = 2, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 2, y = 18 },
+{ asset_id = 6, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 5, footprint_width = 5, sprite_height = 112, sprite_width = 80, sprite_x = 80, sprite_y = 560, type = 'Cabin', walkable = true, x = 22, y = 5 },
 { asset_id = 5, sprite_height = 18, sprite_width = 18, sprite_x = 32, sprite_y = 110, type = 'Generic', walkable = true, x = 29, y = 8 },
-{ asset_id = 5, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 28, y = 3 },
-{ asset_id = 6, sprite_height = 112, sprite_width = 80, sprite_x = 160, sprite_y = 112, type = 'Cabin', walkable = true, x = 15, y = 5 },
-{ asset_id = 6, sprite_height = 112, sprite_width = 80, sprite_x = 160, sprite_y = 448, type = 'Cabin', walkable = true, x = 5, y = 15 }
+{ asset_id = 5, footprint_height = 1, footprint_offset_x = 1, footprint_offset_y = 5, footprint_width = 2, sprite_height = 96, sprite_width = 48, type = 'Generic', walkable = true, x = 28, y = 3 },
+{ asset_id = 6, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 5, footprint_width = 5, sprite_height = 112, sprite_width = 80, sprite_x = 160, sprite_y = 112, type = 'Cabin', walkable = true, x = 15, y = 5 },
+{ asset_id = 6, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 5, footprint_width = 5, sprite_height = 112, sprite_width = 80, sprite_x = 160, sprite_y = 448, type = 'Cabin', walkable = true, x = 5, y = 15 }
 ]
 height = 30
 npcs = []
@@ -1635,9 +1635,9 @@ cells = [
 { interactable = true, x = 12, y = 21 }
 ]
 entities = [
-{ asset_id = 7, sprite_height = 128, sprite_width = 160, sprite_x = 80, sprite_y = 192, type = 'Generic', x = 6, y = 0 },
-{ asset_id = 7, sprite_height = 128, sprite_width = 78, sprite_x = 400, type = 'Generic', x = 23, y = 3 },
-{ asset_id = 7, sprite_height = 160, sprite_width = 192, sprite_x = 192, sprite_y = 640, type = 'CommunityCenter', walkable = true, x = 13, y = 12 }
+{ asset_id = 7, footprint_height = 8, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 10, sprite_height = 128, sprite_width = 160, sprite_x = 80, sprite_y = 192, type = 'Generic', x = 6, y = 0 },
+{ asset_id = 7, footprint_height = 8, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 5, sprite_height = 128, sprite_width = 78, sprite_x = 400, type = 'Generic', x = 23, y = 3 },
+{ asset_id = 7, footprint_height = 8, footprint_offset_x = 0, footprint_offset_y = 2, footprint_width = 12, sprite_height = 160, sprite_width = 192, sprite_x = 192, sprite_y = 640, type = 'CommunityCenter', walkable = true, x = 13, y = 12 }
 ]
 height = 30
 npcs = [
@@ -15712,7 +15712,7 @@ cells = [
 { x = 17, y = 7 }
 ]
 entities = [
-{ asset_id = 4, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
+{ asset_id = 4, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 2, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 6, y = 6 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 17, y = 6 }
 ]
@@ -16339,7 +16339,7 @@ cells = [
 { x = 17, y = 7 }
 ]
 entities = [
-{ asset_id = 4, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
+{ asset_id = 4, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 2, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 6, y = 6 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 17, y = 6 }
 ]
@@ -16966,7 +16966,7 @@ cells = [
 { x = 17, y = 7 }
 ]
 entities = [
-{ asset_id = 4, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
+{ asset_id = 4, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 2, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 6, y = 6 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 17, y = 6 }
 ]
@@ -17593,7 +17593,7 @@ cells = [
 { x = 17, y = 7 }
 ]
 entities = [
-{ asset_id = 4, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
+{ asset_id = 4, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 2, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 14, y = 8 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 6, y = 6 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 17, y = 6 }
 ]

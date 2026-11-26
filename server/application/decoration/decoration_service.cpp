@@ -6,7 +6,9 @@
 
 #include <memory>
 #include <utility>
+#include <vector>
 
+#include "server/domain/decoration/chest.h"
 #include "server/domain/decoration/placeable.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/inventory/inventory_slot.h"
@@ -17,14 +19,7 @@
 
 namespace application::decoration
 {
-namespace
-{
-bool is_decoration_map(const domain::world::MapType type) noexcept
-{
-	return type == domain::world::MapType::Farm ||
-	       type == domain::world::MapType::HomeInterior;
-}
-} // namespace
+const core::ItemId CHEST_ITEM_ID{ "chest" };
 
 DecorationService::DecorationService(player::PlayerManager &players,
 				     const item::ItemRegistry &items,
@@ -87,7 +82,7 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 	}
 
 	const domain::world::MapPosition position{ .map_id = map->get_id(),
-						    .coordinate = target };
+						   .coordinate = target };
 	return commit_placement(*player, *map, slot,
 				player->get_inventory().at(slot).id, position);
 }
@@ -118,8 +113,7 @@ PlacementResult DecorationService::commit_placement(
 	const domain::world::MapPosition &position) const
 {
 	const core::PlaceableId placeable_id = world_.next_placeable_id();
-	auto placeable = std::make_unique<domain::decoration::Placeable>(
-		placeable_id, item_id, position);
+	auto placeable = make_placeable(placeable_id, item_id, position);
 	if (!map.add_placeable(std::move(placeable))) {
 		return failure(PlacementStatus::RegistrationFailed);
 	}
@@ -127,13 +121,11 @@ PlacementResult DecorationService::commit_placement(
 	// El item sólo se consume después de que el objeto quedó registrado.
 	if (player.get_inventory().remove(slot, 1) != 1) {
 		(void)map.remove_placeable(placeable_id);
+		map.remove_cell(decoration_cell(position.coordinate));
 		return failure(PlacementStatus::InventoryUpdateFailed);
 	}
 
-	map.add_cell(domain::world::MapCell{
-		.position = position.coordinate,
-		.properties = TileProperties{ .walkable = false },
-	});
+	map.add_cell(decoration_cell(position.coordinate));
 
 	PlacementResult result;
 	result.status = PlacementStatus::Ok;
@@ -150,5 +142,191 @@ DecorationService::failure(const PlacementStatus status) noexcept
 	PlacementResult result;
 	result.status = status;
 	return result;
+}
+
+PickupResult
+DecorationService::pickup_failure(const PickupStatus status) noexcept
+{
+	PickupResult result;
+	result.status = status;
+	return result;
+}
+
+PickupStatus DecorationService::validate_pickup(
+	const domain::player::Player &player, const math::Coordinate &target,
+	domain::world::Map *&map,
+	const domain::decoration::Placeable *&placed) const noexcept
+{
+	map = nullptr;
+	placed = nullptr;
+
+	// Se recoge con el slot seleccionado vacío.
+	if (player.get_selected_item() != nullptr) {
+		return PickupStatus::NotEmptySlot;
+	}
+
+	map = world_.find_map(player.get_position().map_id);
+	if (map == nullptr || !is_decoration_map(map->get_type())) {
+		return PickupStatus::InvalidMap;
+	}
+	if (!map->in_bounds(target)) {
+		return PickupStatus::OutOfBounds;
+	}
+
+	placed = map->placeable_at(target);
+	if (placed == nullptr) {
+		return PickupStatus::NoPlaceable;
+	}
+	return PickupStatus::Ok;
+}
+
+bool DecorationService::stage_pickup_items(
+	domain::inventory::Inventory &inventory, const core::ItemId &item_id,
+	const domain::decoration::Placeable &placed) const
+{
+	const auto *chest =
+		dynamic_cast<const domain::decoration::Chest *>(&placed);
+	const std::vector<domain::inventory::InventorySlot> snapshot =
+		take_snapshot(inventory);
+	const bool was_changed = inventory.has_changed();
+
+	// Se prueba la operación completa y se revierte si algo no cabe: ni el
+	// objeto ni su contenido se pierden.
+	bool fits = chest == nullptr || add_chest_contents(inventory, *chest);
+	if (fits) {
+		const domain::item::Item *definition = items_.find(item_id);
+		fits = inventory.add({ .id = item_id, .quantity = 1 },
+				     stack_limit(definition)) == 0;
+	}
+	if (!fits) {
+		restore_snapshot(inventory, snapshot, was_changed);
+	}
+	return fits;
+}
+
+bool DecorationService::commit_pickup(
+	domain::world::Map &map, const domain::decoration::Placeable &placed,
+	const math::Coordinate &target, PickupResult &result) const noexcept
+{
+	if (!map.remove_placeable(placed.get_id())) {
+		return false;
+	}
+	map.remove_cell(decoration_cell(target));
+
+	result.status = PickupStatus::Ok;
+	result.picked_up = true;
+	result.placeable_id = placed.get_id();
+	result.item_id = placed.get_type();
+	result.position = domain::world::MapPosition{
+		.map_id = map.get_id(),
+		.coordinate = target,
+	};
+	return true;
+}
+
+PickupResult DecorationService::pick_up(const core::PlayerId player_id,
+					const math::Coordinate &target)
+{
+	domain::player::Player *player = players_.find(player_id);
+	if (player == nullptr) {
+		return pickup_failure(PickupStatus::PlayerNotFound);
+	}
+
+	domain::world::Map *map = nullptr;
+	const domain::decoration::Placeable *placed = nullptr;
+	const PickupStatus status =
+		validate_pickup(*player, target, map, placed);
+	if (status != PickupStatus::Ok) {
+		return pickup_failure(status);
+	}
+
+	if (!stage_pickup_items(player->get_inventory(), placed->get_type(),
+				*placed)) {
+		return pickup_failure(PickupStatus::NoSpace);
+	}
+
+	PickupResult result;
+	if (!commit_pickup(*map, *placed, target, result)) {
+		return pickup_failure(PickupStatus::RegistrationFailed);
+	}
+	return result;
+}
+
+bool DecorationService::is_decoration_map(
+	const domain::world::MapType type) noexcept
+{
+	return type == domain::world::MapType::Farm ||
+	       type == domain::world::MapType::HomeInterior;
+}
+
+std::uint16_t
+DecorationService::stack_limit(const domain::item::Item *definition) noexcept
+{
+	if (definition != nullptr) {
+		return definition->max_stack;
+	}
+	return domain::item::MAX_STACK_SIZE;
+}
+
+std::unique_ptr<domain::decoration::Placeable>
+DecorationService::make_placeable(const core::PlaceableId id,
+				  const core::ItemId &item_id,
+				  const domain::world::MapPosition &position)
+{
+	if (item_id == CHEST_ITEM_ID) {
+		return std::make_unique<domain::decoration::Chest>(id,
+								   position);
+	}
+	return std::make_unique<domain::decoration::Placeable>(id, item_id,
+							       position);
+}
+
+domain::world::MapCell
+DecorationService::decoration_cell(const math::Coordinate &position) noexcept
+{
+	return domain::world::MapCell{
+		.position = position,
+		.properties = TileProperties{ .walkable = false },
+	};
+}
+
+std::vector<domain::inventory::InventorySlot>
+DecorationService::take_snapshot(const domain::inventory::Inventory &inventory)
+{
+	std::vector<domain::inventory::InventorySlot> snapshot;
+	snapshot.reserve(inventory.capacity());
+	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
+		snapshot.push_back(inventory.at(slot));
+	}
+	return snapshot;
+}
+
+void DecorationService::restore_snapshot(
+	domain::inventory::Inventory &inventory,
+	const std::vector<domain::inventory::InventorySlot> &snapshot,
+	const bool was_changed) noexcept
+{
+	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
+		inventory.at(slot) = snapshot[slot];
+	}
+	inventory.set_changed(was_changed);
+}
+
+bool DecorationService::add_chest_contents(
+	domain::inventory::Inventory &inventory,
+	const domain::decoration::Chest &chest)
+{
+	const auto &contents = chest.get_inventory();
+	for (std::size_t slot = 0; slot < contents.capacity(); ++slot) {
+		const domain::inventory::InventorySlot &source =
+			contents.at(slot);
+		if (source.empty()) {
+			continue;
+		}
+		if (inventory.add(source.as_stack(), source.max_stack) != 0) {
+			return false;
+		}
+	}
+	return true;
 }
 } // namespace application::decoration

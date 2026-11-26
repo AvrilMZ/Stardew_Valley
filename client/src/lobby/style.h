@@ -7,38 +7,72 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QComboBox>
+#include <QString>
+#include <QRect>
+#include <QWidget>
+#include <QSpinBox>
+#include "img_paths.h"
 
 namespace Style
 {
 /*
-    * Estiliza un botón
-    */
+* Agrego un fondo al widget
+*/
+void addBackground(QWidget *widget, const QString &img,
+		   const QString &nameWidget);
+
+/*
+* Crea un botón en base a un sprite
+*/
+QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
+				const QSize &targetSize, bool mirror = false,
+				const QString &text = QString(),
+				Qt::AspectRatioMode mode = Qt::KeepAspectRatio);
+
+/*
+* Estiliza un botón
+*/
 void stylizeButton(QPushButton *button);
 
 /*
-    * Estiliza la ventana de solicitud de información
-    */
+* Estiliza la ventana de solicitud de información
+*/
 void stylizeDialog(QDialog &dialog);
 
 /*
-    * Estiliza la lista desplegable
-    */
+* Estiliza la lista desplegable
+*/
 void stylizeComboBox(QComboBox *comboBox);
 
 /*
-    * Estiliza la carta de una partida
-    */
+* Estiliza la carta de una partida
+*/
 void stylizeFrame(QFrame *card);
 
 /*
-    * Estiliza la imagen del personaje de una partida
-    */
+* Estiliza la imagen del personaje de una partida
+*/
 void stylizePortrait(QLabel *portrait);
 
 /*
-    * Estiliza el listado de partidas
-    */
-void stylizeGamesList(QListWidget *gamesList);
+* Crea el conjunto de botones para las diferentes opciones
+*/
+QWidget *createArrowSelector(QSpinBox *spinBox);
+
+/*
+* Estiliza el listado de partidas
+*/
+void stylizeGamesList(QListWidget *gamesList, const QString &img);
+
+/*
+* Estiliza el slider de colores
+*/
+QString stylizeSlider(const QString &gradient);
+
+/*
+* Estiliza el nombre que se inserta en la pantalla de customización
+*/
+QString nameInputStyle(bool error);
 }
 
 #endif

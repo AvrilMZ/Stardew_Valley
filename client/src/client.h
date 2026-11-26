@@ -14,6 +14,9 @@
 #include "model/world_state.h"
 #include "view/SDL/window_config.h"
 
+class WorldView;
+class GameController;
+
 class Client {
     private:
 	using ClientMsg = ClientProtocol::ClientMsg;
@@ -33,6 +36,10 @@ class Client {
 	WindowConfig config;
 	WorldState world_state;
 	SmessageHandler smessage_handler;
+
+	void start_threads();
+	void update_state_from_server(WorldView &world_view);
+	void game_loop(WorldView &world_view, GameController &controller);
 
 	Client(const Client &) = delete;
 	Client &operator=(const Client &) = delete;

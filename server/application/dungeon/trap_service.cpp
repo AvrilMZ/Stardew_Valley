@@ -69,8 +69,7 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 	const double floor_chance =
 		trap_stats(config_, TrapType::FloorSpikes).spawn_chance;
 	const double wall_chance =
-		trap_stats(config_, TrapType::WallFlamethrower)
-			.spawn_chance;
+		trap_stats(config_, TrapType::WallFlamethrower).spawn_chance;
 
 	std::uniform_real_distribution<double> probability(0.0, 1.0);
 
@@ -95,19 +94,46 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 		if (element.type == domain::world::MapElementType::Wall &&
 		    map.in_bounds(element.position) &&
 		    find_at(map.get_id(), element.position) == nullptr) {
+			// Una pared que no da a ningún piso no lleva lanzallamas.
+			const std::optional<core::Direction> direction =
+				flame_direction(map, element.position);
+			if (!direction.has_value()) {
+				continue;
+			}
 			if (wall_chance <= 0.0 ||
 			    probability(rng_) >= wall_chance) {
 				continue;
 			}
 			add_trap(map, element.position,
-				 TrapType::WallFlamethrower);
+				 TrapType::WallFlamethrower, direction.value());
 		}
 	}
 }
 
+std::optional<core::Direction>
+TrapService::flame_direction(const domain::world::Map &map,
+			     const math::Coordinate &wall) const
+{
+	// Primero hacia abajo: es el caso de las paredes de arriba del cuarto.
+	constexpr core::Direction directions[] = { core::Direction::South,
+						   core::Direction::North,
+						   core::Direction::East,
+						   core::Direction::West };
+	for (const core::Direction direction : directions) {
+		const math::Coordinate offset =
+			core::DirectionUtils::offset(direction);
+		const math::Coordinate neighbor{ wall.x + offset.x,
+						 wall.y + offset.y };
+		if (map.is_walkable(neighbor)) {
+			return direction;
+		}
+	}
+	return std::nullopt;
+}
+
 void TrapService::add_trap(const domain::world::Map &map,
 			   const math::Coordinate &coordinate,
-			   const TrapType type)
+			   const TrapType type, const core::Direction direction)
 {
 	const domain::config::GameConfig::TrapStats &stats =
 		trap_stats(config_, type);
@@ -117,6 +143,7 @@ void TrapService::add_trap(const domain::world::Map &map,
 	++next_id_;
 	trap.type = type;
 	trap.position = { map.get_id(), coordinate };
+	trap.direction = direction;
 	trap.damage = stats.damage;
 	trap.activation_seconds =
 		static_cast<double>(stats.activation_ms) / 1000.0;

@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <random>
 #include <vector>
 
@@ -32,6 +33,7 @@ struct Trap {
 	core::TrapId id{};
 	TrapType type{ TrapType::FloorSpikes };
 	domain::world::MapPosition position{};
+	core::Direction direction{ core::Direction::South };
 	std::int32_t damage{ 0 };
 	double activation_seconds{ 0.0 };
 	double cooldown_seconds{ 0.0 };
@@ -135,14 +137,30 @@ class TrapService final {
 	void spawn_in_map(const domain::world::Map &map);
 
 	/**
+	 * @brief Busca hacia dónde saldría la llama de un lanzallamas.
+	 *
+	 * La llama sale hacia el primer vecino caminable de la pared.
+	 *
+	 * @param map Mapa de la pared.
+	 * @param wall Coordenada de la pared.
+	 * @return Dirección del vecino caminable, o std::nullopt si la pared no
+	 * da a ningún piso.
+	 */
+	[[nodiscard]] std::optional<core::Direction>
+	flame_direction(const domain::world::Map &map,
+			const math::Coordinate &wall) const;
+
+	/**
 	 * @brief Añade una trampa en una coordenada concreta.
 	 *
 	 * @param map Mapa donde se coloca.
 	 * @param coordinate Coordenada de la trampa.
 	 * @param type Tipo de trampa.
+	 * @param direction Hacia dónde sale la llama (sólo lanzallamas).
 	 */
 	void add_trap(const domain::world::Map &map,
-		      const math::Coordinate &coordinate, TrapType type);
+		      const math::Coordinate &coordinate, TrapType type,
+		      core::Direction direction = core::Direction::South);
 };
 } // namespace application::dungeon
 

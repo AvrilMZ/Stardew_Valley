@@ -26,26 +26,39 @@ int NineSlice::screen_corner(int dst_size) const
 	return std::min(corner_px * scale, dst_size / 2);
 }
 
-void NineSlice::draw(SDL2pp::Renderer &renderer, const SDL2pp::Rect &dst) const
+NineSlice::Grid NineSlice::sheet_grid() const
 {
 	const SDL2pp::Rect &src = frame.src;
+	return Grid{ cuts(src.x, src.w, corner_px),
+		     cuts(src.y, src.h, corner_px) };
+}
 
-	std::array<int, 4> src_x = cuts(src.x, src.w, corner_px);
-	std::array<int, 4> src_y = cuts(src.y, src.h, corner_px);
-	std::array<int, 4> dst_x = cuts(dst.x, dst.w, screen_corner(dst.w));
-	std::array<int, 4> dst_y = cuts(dst.y, dst.h, screen_corner(dst.h));
+NineSlice::Grid NineSlice::screen_grid(const SDL2pp::Rect &dst) const
+{
+	return Grid{ cuts(dst.x, dst.w, screen_corner(dst.w)),
+		     cuts(dst.y, dst.h, screen_corner(dst.h)) };
+}
 
-	for (int row = 0; row < 3; ++row) {
-		for (int col = 0; col < 3; ++col) {
-			SDL2pp::Rect from(src_x[col], src_y[row],
-					  src_x[col + 1] - src_x[col],
-					  src_y[row + 1] - src_y[row]);
-			SDL2pp::Rect to(dst_x[col], dst_y[row],
-					dst_x[col + 1] - dst_x[col],
-					dst_y[row + 1] - dst_y[row]);
-			if (to.w <= 0 || to.h <= 0)
+SDL2pp::Rect NineSlice::part(const Grid &grid, int col, int row) const
+{
+	return SDL2pp::Rect(grid.x[col], grid.y[row],
+			    grid.x[col + 1] - grid.x[col],
+			    grid.y[row + 1] - grid.y[row]);
+}
+
+void NineSlice::draw(Canvas &canvas, const SDL2pp::Rect &dst) const
+{
+	Grid sheet = sheet_grid();
+	Grid screen = screen_grid(dst);
+
+	for (int row = 0; row < parts; ++row) {
+		for (int col = 0; col < parts; ++col) {
+			SDL2pp::Rect to = part(screen, col, row);
+			if (to.w <= 0 || to.h <= 0) {
 				continue;
-			renderer.Copy(frame.texture.get(), from, to);
+			}
+			Sprite piece{ frame.texture, part(sheet, col, row) };
+			canvas.draw(Drawable(piece, to));
 		}
 	}
 }

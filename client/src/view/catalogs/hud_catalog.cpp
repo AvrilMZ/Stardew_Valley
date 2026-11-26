@@ -77,6 +77,21 @@ Sprite HudCatalog::energy_bar() const
 	return cut(Sheets::HUD_PANELS, Hud::ENERGY_BAR);
 }
 
+Sprite HudCatalog::ok_button() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::OK_BUTTON);
+}
+
+Sprite HudCatalog::cancel_button() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::CANCEL_BUTTON);
+}
+
+Sprite HudCatalog::coin(int frame) const
+{
+	return cut(Sheets::COINS.at(frame), SpriteSizes::Coin::FRAME);
+}
+
 NineSlice HudCatalog::chat_history_box() const
 {
 	return NineSlice(cut(Sheets::CHAT, SpriteSizes::Chat::HISTORY_BOX),

@@ -70,10 +70,10 @@ struct CommunityActionResult {
  */
 class CommunityCenterService final : public enemy::ICombatEventListener {
     public:
-	CommunityCenterService(
-		player::PlayerManager &players, const item::ItemRegistry &items,
-		std::vector<domain::community::CommunitySet> sets,
-		const domain::config::GameConfig &config);
+	CommunityCenterService(player::PlayerManager &players,
+			       const item::ItemRegistry &items,
+			       std::vector<domain::community::CommunitySet> sets,
+			       const domain::config::GameConfig &config);
 
 	/**
 	 * @brief Deposita unidades de un ítem en un requisito de tipo ítem.
@@ -198,14 +198,16 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	[[nodiscard]] bool all_claimed() const noexcept;
 
 	/**
-	 * @brief Fuerza la completitud de un set existente.
+	 * @brief Completa y reclama un set existente, entregando su recompensa.
+	 *
+	 * Si el set ya estaba reclamado no vuelve a entregar la recompensa.
 	 *
 	 * @param set_id Identificador del set.
 	 */
 	void force_complete(const std::string_view &set_id);
 
 	/**
-	 * @brief Fuerza la completitud de todos los sets.
+	 * @brief Completa y reclama todos los sets, entregando cada recompensa.
 	 */
 	void force_complete_all();
 
@@ -282,10 +284,11 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 * @param error Estado de error si no se puede donar.
 	 * @return Índice del set, o std::nullopt con el error correspondiente.
 	 */
-	[[nodiscard]] std::optional<std::size_t> resolve_deposit_requirement(
-		std::string_view set_id, std::size_t requirement_index,
-		domain::community::RequirementKind kind,
-		CommunityActionStatus &error) const;
+	[[nodiscard]] std::optional<std::size_t>
+	resolve_deposit_requirement(std::string_view set_id,
+				    std::size_t requirement_index,
+				    domain::community::RequirementKind kind,
+				    CommunityActionStatus &error) const;
 
 	/**
 	 * @brief Cuenta ítems que coinciden con el requisito y la calidad.
@@ -322,13 +325,24 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	void apply_reward(const domain::community::Reward &reward);
 
 	/**
+	 * @brief Completa y reclama un set por índice, entregando su recompensa.
+	 *
+	 * No hace nada si el set ya estaba reclamado, para no cobrar dos veces.
+	 * Avisa del fin de la partida al reclamar el último set pendiente.
+	 *
+	 * @param set_index Índice del set a completar.
+	 */
+	void force_complete_set(std::size_t set_index);
+
+	/**
 	 * @brief Entrega animales a la granja compartida.
 	 *
 	 * @param player Jugador que recibe el oro si hay excedente.
 	 * @param reward Recompensa con las especies y cantidades.
 	 */
-	void grant_animals_via_service(domain::player::Player &player,
-				       const domain::community::Reward &reward) const;
+	void grant_animals_via_service(
+		domain::player::Player &player,
+		const domain::community::Reward &reward) const;
 
 	/**
 	 * @brief Entrega animales como objetos cuando no hay servicio de animales.
@@ -336,8 +350,9 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 * @param player Jugador que recibe los animales.
 	 * @param reward Recompensa con las especies y cantidades.
 	 */
-	void grant_animals_as_items(domain::player::Player &player,
-				    const domain::community::Reward &reward) const;
+	void
+	grant_animals_as_items(domain::player::Player &player,
+			       const domain::community::Reward &reward) const;
 
 	/**
 	 * @brief Agrega las semillas de una recompensa al inventario.

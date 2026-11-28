@@ -558,28 +558,6 @@ Map::get_spawn_position(const core::PlayerId id) const noexcept
 	return bed->get_spawn_position();
 }
 
-std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
-{
-	if (tiles_.empty()) {
-		return std::nullopt;
-	}
-
-	const math::Coordinate center{ width_ / 2, height_ / 2 };
-	if (is_walkable(center)) {
-		return center;
-	}
-
-	for (int y = 0; y < height_; ++y) {
-		for (int x = 0; x < width_; ++x) {
-			const math::Coordinate coordinate{ x, y };
-			if (is_walkable(coordinate)) {
-				return coordinate;
-			}
-		}
-	}
-	return std::nullopt;
-}
-
 std::size_t Map::index(const math::Coordinate c) const noexcept
 {
 	return static_cast<std::size_t>(c.y) * width_ + c.x;

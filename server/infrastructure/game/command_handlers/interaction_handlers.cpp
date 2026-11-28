@@ -187,9 +187,25 @@ bool InteractionHandlers::try_sleep(
 	}
 
 	const domain::world::MapPosition &bed_position = bed->get_position();
-	// El cliente envía el tile de la entidad clickeada, no hace falta radio.
+	bool clicked_bed = clicked_coordinate == bed_position.coordinate;
+	const domain::world::Map *map = world.find_map(bed_position.map_id);
+	if (map != nullptr) {
+		for (const domain::world::MapElement &element :
+		     map->get_elements()) {
+			if (element.type == domain::world::MapElementType::Bed &&
+			    element.position == bed_position.coordinate &&
+			    element.distance_to(clicked_coordinate) == 0.0f) {
+				clicked_bed = true;
+				break;
+			}
+		}
+	}
+
+	// Caso de que el jugador este tapando la cama.
+	const bool clicked_player =
+		clicked_coordinate == player_position.coordinate;
 	if (bed_position.map_id != player_position.map_id ||
-	    clicked_coordinate != bed_position.coordinate) {
+	    (!clicked_bed && !clicked_player)) {
 		return false;
 	}
 

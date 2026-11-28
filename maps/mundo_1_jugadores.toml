@@ -10880,7 +10880,7 @@ cells = [
 { x = 16, y = 5 }
 ]
 entities = [
-{ asset_id = 4, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 12, y = 6 },
+{ asset_id = 4, footprint_height = 2, footprint_offset_x = 0, footprint_offset_y = 0, footprint_width = 2, interactable = true, sprite_height = 56, sprite_width = 32, sprite_y = 1032, type = 'Bed', x = 12, y = 6 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 5, y = 4 },
 { asset_id = 4, sprite_height = 32, sprite_x = 514, sprite_y = 504, type = 'Generic', x = 16, y = 4 }
 ]

@@ -468,17 +468,6 @@ class Map {
 	std::optional<math::Coordinate>
 	get_spawn_position(core::PlayerId id) const noexcept;
 
-	/**
-	 * @brief Busca una posición de aparición predeterminada transitable.
-	 *
-	 * Prefiere el centro del mapa; si no es transitable, busca desde la
-	 * esquina superior izquierda por filas.
-	 *
-	 * @return La primera posición válida encontrada o std::nullopt.
-	 */
-	[[nodiscard]] std::optional<math::Coordinate>
-	find_default_spawn() const noexcept;
-
 	Map(const Map &) = delete;
 	Map &operator=(const Map &) = delete;
 

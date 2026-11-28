@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "server/domain/world/map/tile_units.h"
+#include "../../domain/world/map/position_search.h"
 
 namespace application::enemy
 {
@@ -89,17 +90,6 @@ const IEnemyBehavior *EnemySpawnService::select_group(
 	return options[distribution(rng_)];
 }
 
-void EnemySpawnService::sort_by_distance(
-	std::vector<math::Coordinate> &candidates)
-{
-	const auto initial_position = candidates.front();
-	std::ranges::sort(candidates, [&initial_position](const auto &left,
-							  const auto &right) {
-		return left.distance_to(initial_position) <
-		       right.distance_to(initial_position);
-	});
-}
-
 void EnemySpawnService::spawn_group(
 	const domain::world::Map &map, const IEnemyBehavior &behavior,
 	const std::vector<math::Coordinate> &candidates)
@@ -145,32 +135,24 @@ void EnemySpawnService::spawn_in_map(const domain::world::Map &map)
 		if (behavior == nullptr) {
 			continue;
 		}
-		auto candidates = available_tiles(map);
+
+		std::vector<math::Coordinate> candidates;
+		for (const math::Coordinate &candidate :
+		     domain::world::PositionSearch::find_free_tiles(map)) {
+			const domain::world::Tile *tile =
+				map.tile_at(candidate);
+			if (tile == nullptr || !tile->properties.spawn_zone ||
+			    is_occupied(candidate, map)) {
+				continue;
+			}
+			candidates.push_back(candidate);
+		}
 		if (candidates.empty()) {
 			return;
 		}
-		sort_by_distance(candidates);
+		
 		spawn_group(map, *behavior, candidates);
 	}
-}
-
-std::vector<math::Coordinate>
-EnemySpawnService::available_tiles(const domain::world::Map &map) const
-{
-	std::vector<math::Coordinate> result;
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile != nullptr && tile->properties.spawn_zone &&
-			    map.is_walkable(coordinate) &&
-			    !is_occupied(coordinate, map)) {
-				result.push_back(coordinate);
-			}
-		}
-	}
-	return result;
 }
 
 bool EnemySpawnService::is_occupied(const math::Coordinate &coordinate,

@@ -14,6 +14,8 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_community_status_update.h"
 #include "common/protocol/server/message/msg_community_status_open.h"
+#include "common/protocol/server/message/msg_container_open.h"
+#include "common/protocol/server/message/msg_container_close.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
@@ -41,6 +43,8 @@ using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::CommunityStatusOpen;
+using Protocol::Server::Message::ContainerClose;
+using Protocol::Server::Message::ContainerOpen;
 using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::SleepConfirm;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
@@ -75,6 +79,8 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
+		  { ServOpcode::CONTAINER_OPEN, ContainerOpen::deserialize },
+		  { ServOpcode::CONTAINER_CLOSE, ContainerClose::deserialize },
 		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },
 		  // ...
 	  })

@@ -28,6 +28,8 @@ enum class Opcode : uint8_t {
 	GIFT_OFFER = 0x1C,
 	GIFT_CANCELLED = 0X1D,
 	SLEEP_CONFIRM = 0x1E,
+	CONTAINER_OPEN = 0x1F,
+	CONTAINER_CLOSE = 0x20,
 	// ...
 };
 

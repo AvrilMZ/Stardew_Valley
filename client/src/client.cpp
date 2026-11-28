@@ -56,6 +56,11 @@ void Client::game_loop(WorldView &world_view, GameController &controller)
 	}
 }
 
+bool Client::lost_connection() const
+{
+	return started && !receiver.is_alive();
+}
+
 void Client::run()
 {
 	start_threads();
@@ -74,6 +79,9 @@ void Client::run()
 				  world_state.community(), sounds);
 
 	game_loop(world_view, controller);
+	if (lost_connection()) {
+		window.hide();
+	}
 }
 
 LobbyHandler &Client::get_lobby_handler()

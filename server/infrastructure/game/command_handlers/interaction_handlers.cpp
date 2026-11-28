@@ -106,12 +106,10 @@ bool InteractionHandlers::try_use_common_chest(
 			chests.chest(result.placeable_id);
 		if (chest != nullptr) {
 			ContainerHandlers::notify_open(monitor, player_id,
-						       chest->get_id(),
 						       chest->get_inventory());
 		}
 	} else if (result.closed) {
-		ContainerHandlers::notify_close(monitor, player_id,
-						result.placeable_id);
+		ContainerHandlers::notify_close(monitor, player_id);
 	}
 	return result.handled;
 }

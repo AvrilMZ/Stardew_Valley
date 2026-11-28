@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "client/src/view/HUD/nine_slice.h"
+#include "client/src/view/HUD/widgets/nine_slice.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
 #include "client/src/view/view_constants.h"

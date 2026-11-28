@@ -10,6 +10,7 @@ target_sources(sv_client
         src/model/map_state.cpp
         src/model/chat_state.cpp
         src/model/community_state.cpp
+        src/model/menu_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -65,18 +66,18 @@ target_sources(sv_client
         src/view/world_view.cpp
         src/view/resources.cpp
 
-        src/view/HUD/chat_view.cpp
-        src/view/HUD/clock_view.cpp
-        src/view/HUD/cursor_view.cpp
-        src/view/HUD/gold_view.cpp
-        src/view/HUD/gold_popup_view.cpp
-        src/view/HUD/hotbar_view.cpp
+        src/view/HUD/overlay/chat_view.cpp
+        src/view/HUD/overlay/clock_view.cpp
+        src/view/HUD/overlay/cursor_view.cpp
+        src/view/HUD/overlay/gold_view.cpp
+        src/view/HUD/overlay/gold_popup_view.cpp
+        src/view/HUD/overlay/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
-        src/view/HUD/modal_view.cpp
-        src/view/HUD/community_view.cpp
-        src/view/HUD/nine_slice.cpp
-        src/view/HUD/text_label.cpp
-        src/view/HUD/vitals_view.cpp
+        src/view/HUD/panels/modal_view.cpp
+        src/view/HUD/panels/community_view.cpp
+        src/view/HUD/widgets/nine_slice.cpp
+        src/view/HUD/widgets/text_label.cpp
+        src/view/HUD/overlay/vitals_view.cpp
         src/view/render/camera.cpp
         src/view/render/z_renderer.cpp
         src/view/render/drawable.cpp
@@ -104,6 +105,7 @@ target_sources(sv_client
         src/model/map_state.h
         src/model/chat_state.h
         src/model/community_state.h
+        src/model/menu_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h
@@ -160,18 +162,18 @@ target_sources(sv_client
         src/net/client_receiver.h
         src/net/lobby_handler.h
 
-        src/view/HUD/chat_view.h
-        src/view/HUD/clock_view.h
-        src/view/HUD/cursor_view.h
-        src/view/HUD/gold_view.h
-        src/view/HUD/gold_popup_view.h
-        src/view/HUD/hotbar_view.h
+        src/view/HUD/overlay/chat_view.h
+        src/view/HUD/overlay/clock_view.h
+        src/view/HUD/overlay/cursor_view.h
+        src/view/HUD/overlay/gold_view.h
+        src/view/HUD/overlay/gold_popup_view.h
+        src/view/HUD/overlay/hotbar_view.h
         src/view/HUD/hud_layer.h
-        src/view/HUD/modal_view.h
-        src/view/HUD/community_view.h
-        src/view/HUD/nine_slice.h
-        src/view/HUD/text_label.h
-        src/view/HUD/vitals_view.h
+        src/view/HUD/panels/modal_view.h
+        src/view/HUD/panels/community_view.h
+        src/view/HUD/widgets/nine_slice.h
+        src/view/HUD/widgets/text_label.h
+        src/view/HUD/overlay/vitals_view.h
         src/view/render/camera.h
         src/view/render/z_renderer.h
         src/view/render/drawable.h

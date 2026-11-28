@@ -7,14 +7,14 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "chat_view.h"
-#include "clock_view.h"
-#include "community_view.h"
-#include "gold_popup_view.h"
-#include "gold_view.h"
-#include "hotbar_view.h"
-#include "modal_view.h"
-#include "vitals_view.h"
+#include "client/src/view/HUD/overlay/chat_view.h"
+#include "client/src/view/HUD/overlay/clock_view.h"
+#include "client/src/view/HUD/panels/community_view.h"
+#include "client/src/view/HUD/overlay/gold_popup_view.h"
+#include "client/src/view/HUD/overlay/gold_view.h"
+#include "client/src/view/HUD/overlay/hotbar_view.h"
+#include "client/src/view/HUD/panels/modal_view.h"
+#include "client/src/view/HUD/overlay/vitals_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/font_manager.h"

@@ -6,7 +6,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "text_label.h"
+#include "client/src/view/HUD/widgets/text_label.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/animation/animation.h"

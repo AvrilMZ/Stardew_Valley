@@ -20,7 +20,7 @@
 #include "catalogs/animal_catalog.h"
 #include "catalogs/map_catalog.h"
 
-#include "HUD/cursor_view.h"
+#include "HUD/overlay/cursor_view.h"
 #include "HUD/hud_layer.h"
 #include "entities/world_layer.h"
 

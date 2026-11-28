@@ -33,6 +33,16 @@ class MapView : public QWidget {
 	*/
 	void configureSelectedPortal(int x, int y);
 
+	/*
+	* Modo borrado: elimina lo seleccionado
+	*/
+	void eraseAt(int x, int y);
+
+	/*
+	* Modo pintado: pinta lo seleccionado
+	*/
+	void paintAt(int x, int y);
+
     protected:
 	/*
     * Dibujamos el mapa en pantalla

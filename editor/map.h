@@ -29,7 +29,7 @@ class Map {
 	void shiftContent(int dx, int dy);
 
 	/*
-	* 
+	* Elimina el contenido del mapa recortado
 	*/
 	void dropOutOfBounds();
 
@@ -178,6 +178,12 @@ class Map {
 	* Vemos si hay un portal en esa posición
 	*/
 	bool hasPortalAt(int x, int y) const;
+
+	/*
+	* Indica si se puede colocar la entidad sin superar el máximo de
+	* entidades apiladas en alguna de las celdas que ocupa
+	*/
+	bool canPlaceEntity(int x, int y, const Tile &tile) const;
 
 	/*
 	* Eliminamos la entidad que ocupa la posición

@@ -6,6 +6,7 @@
 namespace
 {
 constexpr int EDITOR_TILE_SIZE = 16;
+constexpr int MAX_STACKED_ENTITIES = 3;
 
 int cell_count(const int pixels)
 {
@@ -315,6 +316,26 @@ void Map::addEntity(int x, int y, Tile tile, EntityType type)
 	}
 	tile.layer = TileLayer::Entity;
 	entities.push_back({ tile, x, y, type });
+}
+
+bool Map::canPlaceEntity(int x, int y, const Tile &tile) const
+{
+	validPos(x, y);
+	const int w = cell_count(tile.spriteWidth);
+	const int h = cell_count(tile.spriteHeight);
+	for (int cy = y; cy < std::min(y + h, height); ++cy) {
+		for (int cx = x; cx < std::min(x + w, width); ++cx) {
+			const int stacked =
+				std::count_if(entities.begin(), entities.end(),
+					      [cx, cy](const MapEntity &e) {
+						      return covers(e, cx, cy);
+					      });
+			if (stacked >= MAX_STACKED_ENTITIES) {
+				return false;
+			}
+		}
+	}
+	return true;
 }
 
 bool Map::removeEntity(int x, int y)

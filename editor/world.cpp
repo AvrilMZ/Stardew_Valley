@@ -209,7 +209,9 @@ void World::configureCavernsLevelsPortals()
 		auto upSpawn = walkableNeighbor(current, currentHatch->x,
 						currentHatch->y);
 		if (!downSpawn || !upSpawn) {
-			continue;
+			throw std::runtime_error(
+				"No hay piso libre junto a la escotilla o la escalera del nivel " +
+				std::to_string(i + 1));
 		}
 		current.addPortal({ currentHatch->x, currentHatch->y,
 				    MapType::Cavern, i + 2, -1,
@@ -315,7 +317,7 @@ Map &World::getHomeInteriorTemplate()
 Map &World::getCavernLevel(int level)
 {
 	if (level < 1 || level > 10) {
-		throw std::out_of_range("No existe ese nivel de caverna");
+		throw std::out_of_range("No existe ese nivel de caverna.");
 	}
 	return cavernLevels[level - 1];
 }
@@ -334,7 +336,7 @@ Map &World::getHomeInterior(int cabinIndex)
 {
 	if (cabinIndex < 0 ||
 	    cabinIndex >= static_cast<int>(homeInteriors.size())) {
-		throw std::out_of_range("No existe ese interior de cabaña");
+		throw std::out_of_range("No existe ese interior de cabaña.");
 	}
 	return homeInteriors[cabinIndex];
 }
@@ -354,7 +356,7 @@ bool World::hasAllNPCs() const
 bool World::validate(std::string &error) const
 {
 	if (!hasAllNPCs()) {
-		error = "Faltan NPCs en el pueblo (Marnie, Clint, Pierre y Robin).";
+		error = "Faltan NPCs en el pueblo.";
 		return false;
 	}
 	if (farm.getCabinCount() < 1) {
@@ -368,9 +370,57 @@ bool World::validate(std::string &error) const
 		const int cabinHeight =
 			(entity.tile.spriteHeight + TILE_SIZE - 1) / TILE_SIZE;
 		if (entity.y + cabinHeight >= farm.getHeight()) {
-			error = "Hay una cabaña muy pegada al borde inferior de la granja";
+			error = "Hay una cabaña muy pegada al borde inferior de la granja.";
 			return false;
 		}
+	}
+	const auto &townEntities = town.getEntities();
+	if (std::count_if(townEntities.begin(), townEntities.end(),
+			  [](const MapEntity &e) {
+				  return e.type == EntityType::CommunityCenter;
+			  }) != 1) {
+		error = "El pueblo debe tener exactamente un Centro Comunitario.";
+		return false;
+	}
+	const int farmH = farm.getHeight();
+	const int townH = town.getHeight();
+	for (int y = farmH / 3; y < (2 * farmH) / 3; ++y) {
+		if (!town.isSpawnable(1, std::min(y, townH - 1))) {
+			error = "Al cruzar de la granja al pueblo se aparece en un tile bloqueado o vacío."
+				"Revisá la primera columna del pueblo.";
+			return false;
+		}
+	}
+	for (int y = townH / 3; y < (2 * townH) / 3; ++y) {
+		if (!farm.isSpawnable(farm.getWidth() - 2,
+				      std::min(y, farmH - 1))) {
+			error = "Al cruzar del pueblo a la granja se aparece en un tile bloqueado o vacío."
+				"Revisá la última columna de la granja.";
+			return false;
+		}
+	}
+	if (!farm.isSpawnable(1, (farmH - 1) / 2)) {
+		error = "Al salir de la caverna se aparece en un tile bloqueado o vacío.";
+		return false;
+	}
+	const auto &interiorEntities = homeInterior.getEntities();
+	if (std::none_of(interiorEntities.begin(), interiorEntities.end(),
+			 [](const MapEntity &e) {
+				 return e.type == EntityType::Bed;
+			 })) {
+		error = "El interior de la cabaña necesita una cama.";
+		return false;
+	}
+	bool doorOk = false;
+	for (const MapPortal &p : homeInterior.getPortals()) {
+		if (p.type == PortalType::FARM &&
+		    walkableNeighbor(homeInterior, p.x, p.y)) {
+			doorOk = true;
+		}
+	}
+	if (!doorOk) {
+		error = "Ninguna puerta del interior tiene piso libre al lado.";
+		return false;
 	}
 	const auto &doorMarkers = homeInterior.getPortals();
 	if (std::none_of(doorMarkers.begin(), doorMarkers.end(),
@@ -384,6 +434,27 @@ bool World::validate(std::string &error) const
 	for (int i = 0; i < count; ++i) {
 		const Map &level = cavernLevels[i];
 		const std::string levelName = "nivel " + std::to_string(i + 1);
+		const auto &levelEntities = level.getEntities();
+		if (std::none_of(levelEntities.begin(), levelEntities.end(),
+				 [](const MapEntity &e) {
+					 return e.type ==
+						EntityType::DungeonChest;
+				 })) {
+			error = "El " + levelName +
+				" necesita al menos un cofre.";
+			return false;
+		}
+		for (const MapPortal &p : level.getPortals()) {
+			const bool isLink =
+				p.type == PortalType::NEXT_LEVEL ||
+				p.type == PortalType::PREVIOUS_LEVEL ||
+				(i == 0 && p.type == PortalType::FARM);
+			if (isLink && !walkableNeighbor(level, p.x, p.y)) {
+				error = "En el " + levelName +
+					"hay una escotilla, escalera o puerta sin piso libre al lado.";
+				return false;
+			}
+		}
 		int hatches = 0;
 		int stairs = 0;
 		int doors = 0;

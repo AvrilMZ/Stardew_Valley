@@ -152,6 +152,19 @@ void SpriteSheet::preloadTerrain(MapType type)
 		     TileProperties{ true, true, false, false } },
 		   asset_grass, TileLayer::Overlay,
 		   { 30, 0, TILE_SIZE, TILE_SIZE });
+
+	QString asset_trees = AssetPaths::Farm::Environment::Trees;
+	createTile({ "Árbol", type, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
+		   { CollisionType::BASE, true, 1, 1, 1, 5 });
+	createTile({ "Raíz del árbol",
+		     type,
+		     TileCategory::Structure,
+		     { true, false, false, false } },
+		   asset_trees, TileLayer::Entity,
+		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
+		   { CollisionType::BASE, true, 1, 1 });
 }
 
 void SpriteSheet::preloadNPCs()
@@ -220,19 +233,6 @@ void SpriteSheet::preloadFarm()
 		   asset_fence, TileLayer::Overlay,
 		   { 16, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
-
-	QString asset_trees = AssetPaths::Farm::Environment::Trees;
-	createTile({ "Árbol", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false } },
-		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
-		   { CollisionType::BASE, true, 2, 1, 1, 5 });
-	createTile({ "Raíz del árbol",
-		     farm,
-		     TileCategory::Structure,
-		     { true, false, false, false } },
-		   asset_trees, TileLayer::Entity,
-		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
-		   { CollisionType::BASE, true, 1, 1 });
 
 	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
 	int num_cabin = 1;

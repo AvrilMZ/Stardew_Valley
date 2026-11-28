@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <cmath>
+#include <QMessageBox>
 
 MapView::MapView(Map *map, SpriteSheet &sheet)
 	: map(map)
@@ -38,6 +39,46 @@ void MapView::configureSelectedPortal(int x, int y)
 	map->addPortal(portal);
 }
 
+void MapView::eraseAt(int tileX, int tileY)
+{
+	map->removePortal(tileX, tileY);
+	if (map->removeEntity(tileX, tileY) || map->removeNPC(tileX, tileY) ||
+	    map->removeWall(tileX, tileY)) {
+		return;
+	}
+	if (map->hasOverlayAt(tileX, tileY)) {
+		map->removeOverlay(tileX, tileY);
+		return;
+	}
+	map->removeTile(tileX, tileY);
+}
+
+void MapView::paintAt(int tileX, int tileY)
+{
+	switch (selectedTile.layer) {
+	case TileLayer::Ground:
+		map->setTile(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Overlay:
+		map->setOverlay(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Wall:
+		map->addWall(tileX, tileY, selectedTile);
+		break;
+	case TileLayer::Entity:
+		if (!map->canPlaceEntity(tileX, tileY, selectedTile)) {
+			throw std::runtime_error(
+				"Hay demasiados objetos apilados en esa zona");
+		}
+		map->addEntity(tileX, tileY, selectedTile, selectedEntityType);
+		break;
+	case TileLayer::NPC:
+		map->addNPC(tileX, tileY, selectedTile, selectedNPC);
+		break;
+	}
+	configureSelectedPortal(tileX, tileY);
+}
+
 void MapView::mousePressEvent(QMouseEvent *event)
 {
 	if (event->button() != Qt::LeftButton) {
@@ -51,46 +92,16 @@ void MapView::mousePressEvent(QMouseEvent *event)
 	    tileY >= map->getHeight()) {
 		return;
 	}
-	if (eraseMode) {
-		map->removePortal(tileX, tileY);
-		if (map->removeEntity(tileX, tileY)) {
-			refresh();
-			return;
+	try {
+		if (eraseMode) {
+			eraseAt(tileX, tileY);
+		} else {
+			paintAt(tileX, tileY);
 		}
-		if (map->removeNPC(tileX, tileY)) {
-			refresh();
-			return;
-		}
-		if (map->removeWall(tileX, tileY)) {
-			refresh();
-			return;
-		}
-		if (map->hasOverlayAt(tileX, tileY)) {
-			map->removeOverlay(tileX, tileY);
-			refresh();
-			return;
-		}
-		map->removeTile(tileX, tileY);
-		refresh();
-		return;
+	} catch (const std::exception &error) {
+		QMessageBox::warning(this, "No se pudo realizar la acción",
+				     QString::fromUtf8(error.what()));
 	}
-	switch (selectedTile.layer) {
-	case TileLayer::Ground:
-		map->setTile(tileX, tileY, selectedTile);
-		break;
-	case TileLayer::Overlay:
-		map->setOverlay(tileX, tileY, selectedTile);
-		break;
-	case TileLayer::Wall:
-		map->addWall(tileX, tileY, selectedTile);
-		break;
-	case TileLayer::Entity:
-		map->addEntity(tileX, tileY, selectedTile, selectedEntityType);
-		break;
-	case TileLayer::NPC:
-		map->addNPC(tileX, tileY, selectedTile, selectedNPC);
-	}
-	configureSelectedPortal(tileX, tileY);
 	refresh();
 }
 

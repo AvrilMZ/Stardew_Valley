@@ -136,6 +136,7 @@ void EditorWindow::toolsBar()
 	QAction *accionSalir = herramientas->addAction("Salir");
 	QAction *accionAbrir = herramientas->addAction("Abrir mapa");
 	QAction *accionGuardar = herramientas->addAction("Guardar mapa");
+	QAction *accionValidar = herramientas->addAction("Verificar mapa");
 	herramientas->addSeparator();
 
 	connect(accionSalir, &QAction::triggered, this, &QWidget::close);
@@ -143,6 +144,17 @@ void EditorWindow::toolsBar()
 		&EditorWindow::openWorld);
 	connect(accionGuardar, &QAction::triggered, this,
 		&EditorWindow::saveWorld);
+	connect(accionValidar, &QAction::triggered, this, [this]() {
+		std::string error;
+		if (world.validate(error)) {
+			QMessageBox::information(
+				this, "Mapa válido",
+				"El mapa cumple todos los requisitos.");
+		} else {
+			QMessageBox::warning(this, "Mapa inválido",
+					     QString::fromStdString(error));
+		}
+	});
 
 	QAction *select = herramientas->addAction("Seleccionar");
 	eraseAction = herramientas->addAction("Borrar");

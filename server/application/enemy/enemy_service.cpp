@@ -117,6 +117,13 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 	update_wounded_players();
 
 	for (auto &[id, enemy] : enemies_) {
+		// Si el jugador esta en la posicion de respawn se pospone el
+		// temporizador hasta que el área esté libre.
+		if (!enemy.is_alive() && enemy.is_revive_pending() &&
+		    is_revive_tile_occupied(enemy)) {
+			continue;
+		}
+
 		const domain::enemy::Enemy::TickResult tick =
 			enemy.tick(seconds);
 		if (tick == domain::enemy::Enemy::TickResult::Revived) {
@@ -410,8 +417,8 @@ bool EnemyService::try_step(domain::enemy::Enemy &enemy,
 	return true;
 }
 
-bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
-					     const math::Coordinate &units) const
+bool EnemyService::try_reverse_to_tile_start(
+	domain::enemy::Enemy &enemy, const math::Coordinate &units) const
 {
 	const core::Direction reverse =
 		core::DirectionUtils::opposite(enemy.get_direction());
@@ -429,6 +436,24 @@ bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
 	enemy.set_direction(reverse);
 	enemy.set_units(next);
 	return true;
+}
+
+bool EnemyService::is_revive_tile_occupied(
+	const domain::enemy::Enemy &enemy) const noexcept
+{
+	const domain::world::MapPosition position = enemy.get_position();
+	const math::Coordinate enemy_units = enemy.get_units();
+	for (const domain::player::Player *player : players_.all()) {
+		if (player == nullptr ||
+		    player->get_position().map_id != position.map_id) {
+			continue;
+		}
+		if (domain::world::TileUnits::overlaps(player->get_units(),
+						       enemy_units)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 void EnemyService::update_wounded_players()

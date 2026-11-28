@@ -186,6 +186,16 @@ class EnemyService final {
 	void update_wounded_players();
 
 	/**
+	 * @brief Comprueba si un jugador ocupa el área donde revive un enemigo.
+	 *
+	 * @param enemy Enemigo muerto con una reaparición pendiente.
+	 * @return true si algún jugador del mismo mapa solapa su área; false si
+	 * el tile está libre.
+	 */
+	[[nodiscard]] bool is_revive_tile_occupied(
+		const domain::enemy::Enemy &enemy) const noexcept;
+
+	/**
 	 * @brief Activa el efecto de sangre en una posición del mundo.
 	 *
 	 * @param position Posición que provoca el efecto.

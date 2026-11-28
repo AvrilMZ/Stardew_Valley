@@ -17,6 +17,7 @@
 #include "behaviors/skull_behavior.h"
 #include "behaviors/vampire_behavior.h"
 #include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
 
 namespace
 {
@@ -289,7 +290,7 @@ const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 {
 	const math::Coordinate units = enemy.get_units();
-	const bool at_tile_start = is_at_tile_start(units);
+	const bool at_tile_start = domain::world::TileUnits::at_start(units);
 	const math::Coordinate current = enemy.get_position().coordinate;
 	const auto *target = nearest_player_service_.find_nearest(
 		enemy.get_position(), units, ai_.aggro_radius);
@@ -317,11 +318,6 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 	}
 
 	return false;
-}
-
-bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
-{
-	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
 }
 
 bool EnemyService::can_step(const domain::enemy::Enemy &enemy,

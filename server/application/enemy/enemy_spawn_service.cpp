@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "server/domain/world/map/tile_units.h"
+
 namespace application::enemy
 {
 EnemySpawnService::EnemySpawnService(
@@ -177,13 +179,15 @@ bool EnemySpawnService::is_occupied(const math::Coordinate &coordinate,
 	for (const domain::player::Player *player : players_.all()) {
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
-		    player->get_position().coordinate == coordinate) {
+		    domain::world::TileUnits::covers(player->get_units(),
+						     coordinate)) {
 			return true;
 		}
 	}
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map.get_id() &&
-		    entry.second.get_position().coordinate == coordinate) {
+		    domain::world::TileUnits::covers(entry.second.get_units(),
+						     coordinate)) {
 			return true;
 		}
 	}

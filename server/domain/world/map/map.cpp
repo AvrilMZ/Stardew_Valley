@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "common/config.h"
+#include "tile_units.h"
 
 namespace domain::world
 {
@@ -99,13 +100,11 @@ bool Map::is_area_walkable(const math::Coordinate units) const noexcept
 		return false;
 	}
 
-	const int first_x = units.x / UNITS_PER_TILE;
-	const int first_y = units.y / UNITS_PER_TILE;
-	const int last_x = (units.x + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
-	const int last_y = (units.y + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+	const math::Coordinate first = TileUnits::first(units);
+	const math::Coordinate last = TileUnits::last(units);
 
-	for (int y = first_y; y <= last_y; ++y) {
-		for (int x = first_x; x <= last_x; ++x) {
+	for (int y = first.y; y <= last.y; ++y) {
+		for (int x = first.x; x <= last.x; ++x) {
 			if (!is_walkable(math::Coordinate{ x, y })) {
 				return false;
 			}
@@ -388,16 +387,16 @@ void Map::add_cell(const MapCell &cell)
 
 	Tile &tile = tiles_[index(cell.position)];
 	const TileProperties &properties = cell.properties;
-	tile.properties.tillable =
-		tile.properties.tillable && properties.tillable;
-	tile.properties.plantable =
-		tile.properties.plantable && properties.plantable;
-	tile.properties.interactable =
-		tile.properties.interactable || properties.interactable;
-	tile.properties.spawn_zone =
-		tile.properties.spawn_zone || properties.spawn_zone;
-	tile.properties.mineral_zone =
-		tile.properties.mineral_zone || properties.mineral_zone;
+	tile.properties.tillable = tile.properties.tillable &&
+				   properties.tillable;
+	tile.properties.plantable = tile.properties.plantable &&
+				    properties.plantable;
+	tile.properties.interactable = tile.properties.interactable ||
+				       properties.interactable;
+	tile.properties.spawn_zone = tile.properties.spawn_zone ||
+				     properties.spawn_zone;
+	tile.properties.mineral_zone = tile.properties.mineral_zone ||
+				       properties.mineral_zone;
 
 	if (!properties.walkable) {
 		++blocked_cells_[index(cell.position)];
@@ -473,8 +472,7 @@ bool Map::can_place_placeable(const math::Coordinate c) const noexcept
 const decoration::Placeable *
 Map::placeable_at(const math::Coordinate c) const noexcept
 {
-	for (const decoration::Placeable *placeable :
-	     placeables_.get_all()) {
+	for (const decoration::Placeable *placeable : placeables_.get_all()) {
 		if (placeable->get_position().coordinate == c) {
 			return placeable;
 		}
@@ -484,10 +482,8 @@ Map::placeable_at(const math::Coordinate c) const noexcept
 
 bool Map::has_element_at(const math::Coordinate c) const noexcept
 {
-	return std::ranges::any_of(
-		elements_, [c](const MapElement &element) {
-			return element.position == c;
-		});
+	return std::ranges::find(elements_, c, &MapElement::position) !=
+	       elements_.end();
 }
 
 std::uint64_t Map::get_layout_revision() const noexcept

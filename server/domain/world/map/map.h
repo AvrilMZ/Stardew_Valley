@@ -366,8 +366,7 @@ class Map {
 	/**
 	 * @brief Indica si hay un elemento lógico del editor en la coordenada.
 	 */
-	[[nodiscard]] bool
-	has_element_at(math::Coordinate c) const noexcept;
+	[[nodiscard]] bool has_element_at(math::Coordinate c) const noexcept;
 
 	/**
 	 * @brief Obtiene la versión del layout del mapa.

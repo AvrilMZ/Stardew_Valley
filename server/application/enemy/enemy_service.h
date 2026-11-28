@@ -207,14 +207,6 @@ class EnemyService final {
 	void frenzy_partner(const domain::enemy::Enemy &enemy);
 
 	/**
-	 * @brief Indica si las unidades están exactamente en el borde de un tile.
-	 *
-	 * @param units Coordenada en unidades.
-	 * @return true si ambas componentes son múltiplos de UNITS_PER_TILE.
-	 */
-	bool is_at_tile_start(const math::Coordinate &units) const;
-
-	/**
 	 * @brief Indica si el enemigo puede atacar al objetivo desde su posición actual.
 	 *
 	 * @param enemy Enemigo que evalúa el ataque.

@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -166,22 +167,26 @@ bool AnimalService::is_position_occupied(
 	}
 
 	for (const domain::player::Player *player : players_.all()) {
-		if (player != nullptr && player->get_position() == position) {
+		if (player != nullptr &&
+		    player->get_position().map_id == position.map_id &&
+		    domain::world::TileUnits::covers(player->get_units(),
+						     position.coordinate)) {
 			return true;
 		}
 	}
 
 	for (const domain::animal::Animal &animal : animals_) {
-		if (animal.get_position() == position) {
+		if (animal.get_position().map_id == position.map_id &&
+		    domain::world::TileUnits::covers(animal.get_units(),
+						     position.coordinate)) {
 			return true;
 		}
 	}
 
 	// Enemigos y cualquier otra entidad registrada por el game loop.
 	const domain::world::MovableEntity probe{ position };
-	const math::Coordinate units{ position.coordinate.x * UNITS_PER_TILE,
-				      position.coordinate.y * UNITS_PER_TILE };
-	return world_->is_occupied(probe, units);
+	return world_->is_occupied(
+		probe, domain::world::TileUnits::origin(position.coordinate));
 }
 
 void AnimalService::assign_random_position(

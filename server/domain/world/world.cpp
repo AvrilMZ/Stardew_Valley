@@ -7,6 +7,7 @@
 #include <iterator>
 
 #include "common/config.h"
+#include "map/tile_units.h"
 #include <utility>
 
 namespace domain::world
@@ -234,10 +235,10 @@ bool World::is_occupied(const MovableEntity &entity,
 	if (map != nullptr) {
 		// En un portal no se aplica la colisión entre entidades dinamicas.
 		// Se mira el área que ocupa la entidad para poder entrar al portal.
-		const int first_x = units.x / UNITS_PER_TILE;
-		const int first_y = units.y / UNITS_PER_TILE;
-		for (int y = first_y; y <= first_y + 1; ++y) {
-			for (int x = first_x; x <= first_x + 1; ++x) {
+		const math::Coordinate first = TileUnits::first(units);
+		const math::Coordinate last = TileUnits::last(units);
+		for (int y = first.y; y <= last.y; ++y) {
+			for (int x = first.x; x <= last.x; ++x) {
 				if (map->portal_at({ x, y }).has_value()) {
 					return false;
 				}

@@ -145,9 +145,10 @@ TEST(CommonChestServiceTest, ToggleSwitchesToAnotherChest)
 	Fixture fixture;
 	const core::PlaceableId first = fixture.place_chest({ 1, 1 });
 	ASSERT_TRUE(fixture.service.toggle(PLAYER_ID, { 1, 1 }).opened);
-	const core::PlaceableId second = fixture.place_chest({ 2, 2 });
+	// El jugador aparece en {2, 2}: usar otra tile para no bloquearlo.
+	const core::PlaceableId second = fixture.place_chest({ 3, 3 });
 
-	const auto result = fixture.service.toggle(PLAYER_ID, { 2, 2 });
+	const auto result = fixture.service.toggle(PLAYER_ID, { 3, 3 });
 
 	EXPECT_TRUE(result.opened);
 	EXPECT_NE(first, second);

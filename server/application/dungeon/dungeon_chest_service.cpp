@@ -7,11 +7,14 @@
 #include <algorithm>
 #include <utility>
 
+#include "../../domain/world/map/tile_units.h"
+
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/player/player.h"
 
 namespace application::dungeon
 {
+using domain::world::TileUnits;
 DungeonChestService::DungeonChestService(
 	player::PlayerManager &players, domain::world::World &world,
 	enemy::EnemyService &enemies, const domain::config::GameConfig &config)
@@ -247,7 +250,7 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm
-		    player->get_position().coordinate == coordinate) {
+		    TileUnits::covers(player->get_units(), coordinate)) {
 			return true;
 		}
 	}
@@ -256,7 +259,7 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 		if (enemy != nullptr &&
 		    enemy->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm
-		    enemy->get_position().coordinate == coordinate) {
+		    TileUnits::covers(enemy->get_units(), coordinate)) {
 			return true;
 		}
 	}

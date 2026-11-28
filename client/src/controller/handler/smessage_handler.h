@@ -58,6 +58,8 @@ class SmessageHandler {
 	void handle_community_status_update(const ServerMsg &msg);
 	void handle_community_status_open();
 	void handle_dungeon_chests(const ServerMsg &msg);
+	void handle_container_open(const ServerMsg &msg);
+	void handle_container_close();
 	void handle_gift_offer(const ServerMsg &msg);
 	void handle_gift_cancelled();
 	void handle_sleep_confirm();

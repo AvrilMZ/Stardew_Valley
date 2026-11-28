@@ -223,12 +223,8 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		process_requests();
 		// Un cofre recogido o un jugador que se aleja cierra su popup.
-		// cppcheck-suppress unassignedVariable
-		for (const auto &[player_id, chest_id] :
-		     common_chest_service_.prune_stale()) {
-			(void)player_id;
-			(void)chest_id;
-			// ContainerHandlers::notify_close(monitor, player_id, chest_id);
+		for (const auto &entry : common_chest_service_.prune_stale()) {
+			ContainerHandlers::notify_close(monitor, entry.first);
 		}
 		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();

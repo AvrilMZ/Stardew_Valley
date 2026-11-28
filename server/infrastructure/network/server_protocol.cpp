@@ -13,6 +13,8 @@
 #include "common/protocol/client/message/msg_move_stop.h"
 #include "common/protocol/client/message/msg_chat_private.h"
 #include "common/protocol/client/message/msg_chat_public.h"
+#include "common/protocol/client/message/msg_container_close.h"
+#include "common/protocol/client/message/msg_container_move_item.h"
 #include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_market_buy.h"
 #include "common/protocol/client/message/msg_market_sell.h"
@@ -38,6 +40,9 @@ using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
 using Protocol::Client::Message::ChatPrivate;
+using Protocol::Client::Message::ChatPublic;
+using Protocol::Client::Message::ContainerClose;
+using Protocol::Client::Message::ContainerMoveItem;
 using Protocol::Client::Message::ChatPublic;
 using Protocol::Client::Message::MoveItem;
 using Protocol::Client::Message::RequestMultiplayerCode;
@@ -97,8 +102,10 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		  { ClientOpcode::SELL, Sell::deserialize },
 		  { ClientOpcode::STOCK, Stock::deserialize },
 		  { ClientOpcode::GIFT_RESPONSE, GiftResponse::deserialize },
-		  // { ClientOpcode::CLOSE_CONTAINER, CloseContainer::deserialize },
-		  // { ClientOpcode::MOVE_CONTAINER_ITEM, MoveContainerItem::deserialize },
+		  { ClientOpcode::CONTAINER_CLOSE,
+		    ContainerClose::deserialize },
+		  { ClientOpcode::CONTAINER_MOVE_ITEM,
+		    ContainerMoveItem::deserialize },
 		  // Community center
 		  { ClientOpcode::CLAIM_SET, ClaimSet::deserialize },
 		  { ClientOpcode::DONATE_GOLD, DonateGold::deserialize },

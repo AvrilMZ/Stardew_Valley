@@ -16,15 +16,15 @@
 #define SERVNAME_INDEX 2
 
 const QString LOST_CONNECTION_TITLE = "Connection lost";
-const QString LOST_CONNECTION_TEXT =
-	"The connection to the server was closed.\nThe game will now exit.";
+const QString LOST_CONNECTION_TEXT = "The connection to the server was closed.";
 
 void show_lost_connection()
 {
 	QMessageBox box(QMessageBox::Warning, LOST_CONNECTION_TITLE,
 			LOST_CONNECTION_TEXT);
 	Style::stylizeDialog(box);
-	box.exec();
+	box.show();
+	QApplication::exec();
 }
 
 int main(int argc, char *argv[])

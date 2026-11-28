@@ -89,3 +89,13 @@ const DialogState &WorldState::dialogs() const
 {
 	return dialog_state;
 }
+
+MenuState &WorldState::menu()
+{
+	return menu_state;
+}
+
+const MenuState &WorldState::menu() const
+{
+	return menu_state;
+}

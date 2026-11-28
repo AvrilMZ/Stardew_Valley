@@ -17,6 +17,7 @@
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
 #include "client/src/model/actions/tool_action.h"
+#include "client/src/model/menu_state.h"
 #include "client/src/view/animation/enemy_pose.h"
 
 // Every constant of the view, grouped by namespace:
@@ -26,6 +27,7 @@
 //  - HudStyle: font, colors and frame of the HUD.
 //  - ModalText: texts of the dialogs shown over the game.
 //  - CommunityText: texts of the community center panel.
+//  - MenuText: texts of the pause menu.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -681,6 +683,17 @@ inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
 };
 } // namespace CommunityText
 
+namespace MenuText
+{
+inline const std::string TITLE = "Menu";
+// Text of each button.
+inline const std::map<MenuOption, std::string> OPTIONS = {
+	{ MenuOption::SETTINGS, "Settings" },
+	{ MenuOption::MULTIPLAYER_CODE, "Multiplayer code" },
+	{ MenuOption::EXIT, "Exit game" },
+};
+} // namespace MenuText
+
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -797,6 +810,17 @@ inline constexpr int HEAD_GAP_PX = 4;
 inline constexpr int RISE_PX = 48;
 inline constexpr uint64_t DURATION_MS = 1200;
 } // namespace GoldPopup
+
+// Pause menu: a title over a column of buttons, centered on the screen.
+namespace Menu
+{
+// Space between the edge of the panel and its content: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int BUTTON_W_PX = 420;
+inline constexpr int BUTTON_H_PX = 72;
+// Between the title and the first button, and between buttons.
+inline constexpr int GAP_PX = 16;
+} // namespace Menu
 
 } // namespace Layout
 

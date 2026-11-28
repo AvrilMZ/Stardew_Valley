@@ -11,6 +11,7 @@
 #include "dialog_state.h"
 #include "inventory.h"
 #include "map_state.h"
+#include "menu_state.h"
 #include "players_state.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
@@ -21,7 +22,7 @@ class WorldState {
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
-	std::string multiplayer_code; // "" si el código aún no se solicitó
+	std::string multiplayer_code;
 	PlayersState match_players;
 	MapState current_map;
 	GameTime game_time{};
@@ -30,6 +31,7 @@ class WorldState {
 	ChatState chat_state;
 	CommunityState community_state;
 	DialogState dialog_state;
+	MenuState menu_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -63,6 +65,9 @@ class WorldState {
 
 	DialogState &dialogs();
 	const DialogState &dialogs() const;
+
+	MenuState &menu();
+	const MenuState &menu() const;
 
 	~WorldState() = default;
 };

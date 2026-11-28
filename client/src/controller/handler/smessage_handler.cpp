@@ -23,6 +23,7 @@
 #include "common/protocol/server/message/msg_community_status_update.h"
 #include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
+#include "common/protocol/server/message/msg_container_open.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
@@ -35,6 +36,7 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
+using Protocol::Server::Message::ContainerOpen;
 
 // Snapshots arrive faster than the player can take two steps.
 constexpr auto STEP_GAP = std::chrono::milliseconds(300);
@@ -73,6 +75,10 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  } },
 		{ Opcode::DUNGEON_CHESTS,
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
+		{ Opcode::CONTAINER_OPEN,
+		  [this](const ServerMsg &m) { handle_container_open(m); } },
+		{ Opcode::CONTAINER_CLOSE,
+		  [this](const ServerMsg &) { handle_container_close(); } },
 		{ Opcode::GIFT_OFFER,
 		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
 		{ Opcode::GIFT_CANCELLED,
@@ -239,6 +245,21 @@ void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
 	if (!first) {
 		play_community_sounds(old_sets);
 	}
+}
+
+void SmessageHandler::handle_container_open(const ServerMsg &msg)
+{
+	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
+
+	const auto &container = static_cast<const ContainerOpen &>(msg);
+	const std::vector<ItemSlot> &slots = container.get_inventory();
+	(void)slots;
+	// guardar los slots del cofre
+}
+
+void SmessageHandler::handle_container_close()
+{
+	// cerrar el popup
 }
 
 void SmessageHandler::handle_community_status_open()

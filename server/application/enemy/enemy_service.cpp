@@ -276,6 +276,7 @@ std::vector<const domain::enemy::Enemy *>
 EnemyService::in_map(const core::MapId map_id) const
 {
 	std::vector<const domain::enemy::Enemy *> result;
+	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map_id) {
 			result.push_back(&entry.second);

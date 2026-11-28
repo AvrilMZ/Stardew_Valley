@@ -413,6 +413,7 @@ std::vector<const domain::animal::Animal *>
 AnimalService::in_map(const core::MapId map_id) const
 {
 	std::vector<const domain::animal::Animal *> all_animals;
+	all_animals.reserve(animals_.size());
 	for (const domain::animal::Animal &animal : animals_) {
 		if (animal.get_position().map_id == map_id) {
 			all_animals.push_back(&animal);

@@ -20,6 +20,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace domain::world
@@ -479,13 +480,21 @@ class Map {
 	MapType type_;
 	int cavern_level_;
 	std::vector<Tile> tiles_;
-	std::vector<std::optional<Tile> > overlays_;
+	std::unordered_map<std::size_t, farming::Crop> crops_;
+	std::unordered_map<std::size_t, mining::MineralNode> minerals_;
+	std::unordered_map<std::size_t, Tile> overlays_;
 	std::vector<MapElement>
 		elements_; // Todos los elementos del mapa para luego pasarle al cliente
 	std::vector<std::uint16_t> blocked_cells_;
 	std::vector<SpawnZone> spawn_zones_;
 	PlaceableRegistry placeables_;
 	std::uint64_t layout_revision_{ 0 };
+
+	/**
+	 * @brief Convierte un índice lineal en coordenada.
+	 */
+	[[nodiscard]] math::Coordinate
+	coordinate_at(std::size_t index) const noexcept;
 
 	/**
 	 * @brief Convierte una coordenada válida en su índice lineal del arreglo.

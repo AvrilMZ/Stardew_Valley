@@ -6,12 +6,9 @@
 #define STARDEW_VALLEY_TILE_H
 #include "common/map_sheet.h"
 #include "common/math/coordinate.h"
-#include "server/domain/farming/crop.h"
-#include "server/domain/mining/mineral_node.h"
 #include "common/tile_properties.h"
 
 #include <cstdint>
-#include <optional>
 
 namespace domain::world
 {
@@ -32,16 +29,6 @@ struct Tile {
 	 * cultivarse aunque su tipo sea plantable.
 	 */
 	bool tilled{ false };
-
-	/**
-	 * @brief Cultivo vivo plantado en el tile, si existe.
-	 */
-	std::optional<farming::Crop> crop{};
-
-	/**
-	 * @brief Piedra con mineral incrustado, si existe.
-	 */
-	std::optional<mining::MineralNode> mineral{};
 
 	/**
 	 * @brief Recorte del sprite dentro de la hoja indicada por `asset_id`.

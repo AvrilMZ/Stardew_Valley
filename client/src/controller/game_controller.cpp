@@ -11,7 +11,7 @@ GameController::GameController(
 	: dialog(command_queue, world_view, dialogs, sounds)
 	, chat(command_queue, chat_state)
 	, community(command_queue, world_view, community_state)
-	, menu(world_view, menu_state)
+	, menu(command_queue, world_view, menu_state)
 	, movement(command_queue)
 	, hotbar(command_queue, inventory, sounds)
 	, click(command_queue, world_view, inventory, players, sounds)

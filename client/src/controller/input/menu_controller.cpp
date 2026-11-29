@@ -2,9 +2,15 @@
 
 #include <optional>
 
-MenuController::MenuController(const WorldView &world_view,
+#include "common/protocol/client/message/msg_request_multiplayer_code.h"
+
+using Protocol::Client::Message::RequestMultiplayerCode;
+
+MenuController::MenuController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
+			       const WorldView &world_view,
 			       MenuState &menu_state)
-	: world_view(world_view)
+	: command_queue(command_queue)
+	, world_view(world_view)
 	, menu(menu_state)
 	, quit_requested(false)
 	, EVENT_HANDLERS({
@@ -22,10 +28,22 @@ MenuController::MenuController(const WorldView &world_view,
 	  })
 	, OPTION_ACTIONS({
 		  { MenuOption::SETTINGS, []() {} },
-		  { MenuOption::MULTIPLAYER_CODE, []() {} },
-		  { MenuOption::EXIT, [this]() { quit_requested = true; } },
+		  { MenuOption::MULTIPLAYER_CODE,
+		    [this]() { request_multiplayer_code(); } },
+		  { MenuOption::EXIT, [this]() { request_quit(); } },
 	  })
 {
+}
+
+void MenuController::request_multiplayer_code()
+{
+	command_queue.push(std::make_shared<RequestMultiplayerCode>());
+	menu.close();
+}
+
+void MenuController::request_quit()
+{
+	quit_requested = true;
 }
 
 bool MenuController::is_escape(const SDL_Event &event) const

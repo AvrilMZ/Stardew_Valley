@@ -3,19 +3,24 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 
 #include <SDL2/SDL.h>
 
+#include "common/queue.h"
 #include "client/src/model/menu_state.h"
+#include "client/src/net/client_protocol.h"
 #include "client/src/view/world_view.h"
 
 // Opens the pause menu with Esc and runs the option whose button is clicked.
 class MenuController {
     private:
+	using ClientMsg = ClientProtocol::ClientMsg;
 	using EventHandler = std::function<void(const SDL_Event &)>;
 	using KeyAction = std::function<void()>;
 	using OptionAction = std::function<void()>;
 
+	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 	const WorldView &world_view;
 	MenuState &menu;
 	// when the player picks exit: the game loop ends.
@@ -26,6 +31,9 @@ class MenuController {
 	const std::map<SDL_Scancode, KeyAction> KEY_ACTIONS;
 	const std::map<MenuOption, OptionAction> OPTION_ACTIONS;
 
+	// Asks the server for the code; it comes back as a message.
+	void request_multiplayer_code();
+	void request_quit();
 	bool is_escape(const SDL_Event &event) const;
 	void handle_key(const SDL_Event &event);
 	void handle_click(const SDL_Event &event);
@@ -34,7 +42,8 @@ class MenuController {
 	MenuController &operator=(const MenuController &) = delete;
 
     public:
-	MenuController(const WorldView &world_view, MenuState &menu_state);
+	MenuController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
+		       const WorldView &world_view, MenuState &menu_state);
 
 	bool handle_event(const SDL_Event &event);
 	bool open_on_escape(const SDL_Event &event);

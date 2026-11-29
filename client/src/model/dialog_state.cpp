@@ -11,6 +11,8 @@ DialogState::DialogState()
 		    [this]() { return gift.has_value(); } },
 		  { DialogKind::SLEEP_CONFIRM,
 		    [this]() { return bed.has_value(); } },
+		  { DialogKind::MULTIPLAYER_CODE,
+		    [this]() { return multiplayer_code.has_value(); } },
 	  })
 {
 }
@@ -64,4 +66,19 @@ void DialogState::ask_sleep(const math::Coordinate &bed_tile)
 void DialogState::close_sleep()
 {
 	bed.reset();
+}
+
+const std::optional<std::string> &DialogState::get_multiplayer_code() const
+{
+	return multiplayer_code;
+}
+
+void DialogState::show_multiplayer_code(const std::string &code)
+{
+	multiplayer_code = code;
+}
+
+void DialogState::close_multiplayer_code()
+{
+	multiplayer_code.reset();
 }

@@ -74,6 +74,7 @@ target_sources(sv_client
         src/view/HUD/overlay/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
         src/view/HUD/panels/modal_view.cpp
+        src/view/HUD/panels/menu_view.cpp
         src/view/HUD/panels/community_view.cpp
         src/view/HUD/widgets/nine_slice.cpp
         src/view/HUD/widgets/text_label.cpp
@@ -170,6 +171,7 @@ target_sources(sv_client
         src/view/HUD/overlay/hotbar_view.h
         src/view/HUD/hud_layer.h
         src/view/HUD/panels/modal_view.h
+        src/view/HUD/panels/menu_view.h
         src/view/HUD/panels/community_view.h
         src/view/HUD/widgets/nine_slice.h
         src/view/HUD/widgets/text_label.h

@@ -42,12 +42,10 @@ class ModalView {
 	int content_height() const;
 	SDL2pp::Rect panel_rect() const;
 
-	// Top of the row of buttons, below the body.
 	int buttons_y(const SDL2pp::Rect &panel) const;
 	SDL2pp::Rect ok_rect(const SDL2pp::Rect &panel) const;
 	SDL2pp::Rect cancel_rect(const SDL2pp::Rect &panel) const;
 
-	// Draws the label centered on the panel at height y.
 	int draw_centered(TextLabel &label, const SDL2pp::Rect &panel, int y);
 	void draw_buttons(const SDL2pp::Rect &panel);
 

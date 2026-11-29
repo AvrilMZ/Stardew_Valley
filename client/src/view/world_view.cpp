@@ -49,6 +49,11 @@ std::optional<std::string> WorldView::claim_at(int screen_x, int screen_y) const
 	return hud.claim_at(screen_x, screen_y);
 }
 
+std::optional<MenuOption> WorldView::option_at(int screen_x, int screen_y) const
+{
+	return hud.option_at(screen_x, screen_y);
+}
+
 // The hotbar moves to the top while the player is behind it.
 void WorldView::place_hotbar(const WorldState &state)
 {

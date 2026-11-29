@@ -816,6 +816,8 @@ namespace Menu
 {
 // Space between the edge of the panel and its content: the border plus a gap.
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// One button per MenuOption.
+inline constexpr std::size_t BUTTON_COUNT = 3;
 inline constexpr int BUTTON_W_PX = 420;
 inline constexpr int BUTTON_H_PX = 72;
 // Between the title and the first button, and between buttons.

@@ -10,6 +10,7 @@
 #include "client/src/view/HUD/overlay/chat_view.h"
 #include "client/src/view/HUD/overlay/clock_view.h"
 #include "client/src/view/HUD/panels/community_view.h"
+#include "client/src/view/HUD/panels/menu_view.h"
 #include "client/src/view/HUD/overlay/gold_popup_view.h"
 #include "client/src/view/HUD/overlay/gold_view.h"
 #include "client/src/view/HUD/overlay/hotbar_view.h"
@@ -33,7 +34,8 @@ class HudLayer {
 	ChatView chat;
 	GoldPopupView gold_popup;
 	CommunityView community;
-	// Last: drawn over every other widget.
+	MenuView menu;
+	// Last: drawn over every other widget, the menu included.
 	ModalView modal;
 
 	HudLayer(const HudLayer &) = delete;
@@ -54,6 +56,8 @@ class HudLayer {
 	std::optional<DialogAnswer> answer_at(int x, int y) const;
 	// Set whose claim button is at a point of the screen, if any.
 	std::optional<std::string> claim_at(int x, int y) const;
+	// The button of the menu at a point of the screen, if any.
+	std::optional<MenuOption> option_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

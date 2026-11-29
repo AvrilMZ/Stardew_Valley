@@ -408,7 +408,7 @@ void Map::addSpawnZone(const SpawnZone &zone)
 	spawnZones.push_back(zone);
 }
 
-bool Map::isSpawnable(int x, int y) const
+bool Map::isSpawnable(int x, int y, bool ignorePortals) const
 {
 	validPos(x, y);
 	const Tile &tile = tiles[y][x];
@@ -418,7 +418,7 @@ bool Map::isSpawnable(int x, int y) const
 	if (hasOverlay[y][x] && !overlays[y][x].properties.walkable) {
 		return false;
 	}
-	if (hasPortalAt(x, y)) {
+	if (!ignorePortals && hasPortalAt(x, y)) {
 		return false;
 	}
 	if (!std::none_of(walls.begin(), walls.end(),

@@ -167,7 +167,7 @@ class Map {
 	* es caminable y no está tapado por una pared, entidad, 
 	* portal u overlay bloqueante
 	*/
-	bool isSpawnable(int x, int y) const;
+	bool isSpawnable(int x, int y, bool ignorePortals=false) const;
 
 	/*
 	* Eliminamos el portal de una posición

@@ -66,6 +66,171 @@ void keepFarmMarkers(Map &map)
 		map.addPortal(p);
 	}
 }
+
+/*
+* Cuenta el tipo de entidad de un mapa
+*/
+int countEntities(const Map &map, EntityType type)
+{
+	const auto &entities = map.getEntities();
+	return static_cast<int>(std::count_if(
+		entities.begin(), entities.end(),
+		[type](const MapEntity &e) { return e.type == type; }));
+}
+
+using Error = std::optional<std::string>;
+
+/*
+* Verifica el mapa de la granja
+*/
+Error checkFarm(const Map &farm)
+{
+	if (farm.getCabinCount() < 1) {
+		return "La granja necesita al menos una cabaña.";
+	}
+	if (countEntities(farm, EntityType::Cowshed) < 1) {
+		return "La granja necesita al menos un establo.";
+	}
+	if (countEntities(farm, EntityType::Henhouse) < 1) {
+		return "La granja necesita al menos un gallinero.";
+	}
+	for (const MapEntity &entity : farm.getEntities()) {
+		if (entity.type != EntityType::Cabin) {
+			continue;
+		}
+		const int cabinHeight =
+			(entity.tile.spriteHeight + TILE_SIZE - 1) / TILE_SIZE;
+		if (entity.y + cabinHeight >= farm.getHeight()) {
+			return "Hay una cabaña muy pegada al borde inferior de la granja.";
+		}
+	}
+	return std::nullopt;
+}
+
+/*
+* Verifica el mapa del pueblo.
+*/
+Error checkTown(const Map &town, bool hasAllNPCs)
+{
+	if (!hasAllNPCs) {
+		return "Faltan NPCs en el pueblo.";
+	}
+	if (countEntities(town, EntityType::CommunityCenter) != 1) {
+		return "El pueblo debe tener exactamente un Centro Comunitario.";
+	}
+	return std::nullopt;
+}
+
+/*
+* Verifica que al cruzar un portal automático se aparezca en un 
+* tile libre, se ignoran los portales porque se regeneran al 
+* guardarse el mundo.
+*/
+Error checkCrossings(const Map &farm, const Map &town)
+{
+	const int farmH = farm.getHeight();
+	const int townH = town.getHeight();
+	for (int y = farmH / 3; y < (2 * farmH) / 3; y++) {
+		if (!town.isSpawnable(1, std::min(y, townH - 1), true)) {
+			return "Al cruzar de la granja al pueblo se aparece en un tile "
+			       "bloqueado o vacío. Revisá la primera columna del pueblo.";
+		}
+	}
+	for (int y = townH / 3; y < (2 * townH) / 3; y++) {
+		if (!farm.isSpawnable(farm.getWidth() - 2,
+				      std::min(y, farmH - 1), true)) {
+			return "Al cruzar del pueblo a la granja se aparece en un tile "
+			       "bloqueado o vacío. Revisá la última columna de la granja.";
+		}
+	}
+	if (!farm.isSpawnable(1, (farmH - 1) / 2, true)) {
+		return "Al salir de la caverna se aparece en un tile bloqueado o vacío.";
+	}
+	return std::nullopt;
+}
+
+/*
+* Verifica el interior de la cabaña.
+*/
+Error checkInterior(const Map &interior)
+{
+	if (countEntities(interior, EntityType::Bed) < 1) {
+		return "El interior de la cabaña necesita una cama.";
+	}
+	bool hasDoor = false;
+	bool doorHasSpace = false;
+	for (const MapPortal &p : interior.getPortals()) {
+		if (p.type != PortalType::FARM) {
+			continue;
+		}
+		hasDoor = true;
+		doorHasSpace |= walkableNeighbor(interior, p.x, p.y).has_value();
+	}
+	if (!hasDoor) {
+		return "El interior de la cabaña necesita al menos una puerta de salida.";
+	}
+	if (!doorHasSpace) {
+		return "Ninguna puerta del interior tiene piso libre al lado.";
+	}
+	return std::nullopt;
+}
+
+/*
+* Verifica el mapa del nivel de lka caverna dado 
+*/
+Error checkCavernLevel(const Map &level, int index, int count)
+{
+	const std::string levelName = "El nivel " + std::to_string(index + 1);
+	constexpr int MIN_SPAWN_TILES = 5;
+	if (countEntities(level, EntityType::DungeonChest) < 1) {
+		return levelName + " necesita al menos un cofre.";
+	}
+	int hatches = 0;
+	int stairs = 0;
+	int doors = 0;
+	for (const MapPortal &p : level.getPortals()) {
+		hatches += (p.type == PortalType::NEXT_LEVEL);
+		stairs += (p.type == PortalType::PREVIOUS_LEVEL);
+		doors += (p.type == PortalType::FARM);
+		const bool isLink = p.type == PortalType::NEXT_LEVEL ||
+				    p.type == PortalType::PREVIOUS_LEVEL ||
+				    (index == 0 && p.type == PortalType::FARM);
+		if (isLink && !walkableNeighbor(level, p.x, p.y)) {
+			return levelName + " tiene una escotilla, escalera o puerta "
+				      "sin piso libre al lado.";
+		}
+	}
+	const int expectedHatches = (index < count - 1) ? 1 : 0;
+	const int expectedStairs = (index > 0) ? 1 : 0;
+	if (hatches != expectedHatches) {
+		return levelName + " debe tener " + std::to_string(expectedHatches) +
+		       " escotilla(s) y tiene " + std::to_string(hatches) + ".";
+	}
+	if (stairs != expectedStairs) {
+		return levelName + " debe tener " + std::to_string(expectedStairs) +
+		       " escalera(s) y tiene " + std::to_string(stairs) + ".";
+	}
+	if (doors < 1) {
+		return levelName + " necesita al menos una puerta de salida a la granja.";
+	}
+	bool hasMinerals = false;
+	bool hasMonsters = false;
+	for (const SpawnZone &zone : level.getSpawnZones()) {
+		hasMinerals |= (zone.spawnType == SpawnType::MINERALS);
+		hasMonsters |= (zone.spawnType == SpawnType::MONSTERS);
+	}
+	if (!hasMinerals || !hasMonsters) {
+		return "El " + levelName + " necesita al menos una zona de minerales y una de monstruos.";
+	}
+	if (level.countSpawnableTiles(SpawnType::MINERALS) < MIN_SPAWN_TILES) {
+		return "En " + levelName + " la zona de minerales casi no tiene piso caminable libre.";
+	}
+	if (level.countSpawnableTiles(SpawnType::MONSTERS) < MIN_SPAWN_TILES) {
+		return "En " + levelName + " la zona de monstruos casi no tiene piso caminable libre.";
+	}
+	return std::nullopt;
+}
+
 } // namespace
 
 void World::configureFarmTownPortals()
@@ -355,165 +520,23 @@ bool World::hasAllNPCs() const
 
 bool World::validate(std::string &error) const
 {
-	if (!hasAllNPCs()) {
-		error = "Faltan NPCs en el pueblo.";
-		return false;
+	Error result = checkTown(town, hasAllNPCs());
+	if (!result) {
+		result = checkFarm(farm);
 	}
-	if (farm.getCabinCount() < 1) {
-		error = "La granja necesita al menos una cabaña.";
-		return false;
+	if (!result) {
+		result = checkCrossings(farm, town);
 	}
-	for (const MapEntity &entity : farm.getEntities()) {
-		if (entity.type != EntityType::Cabin) {
-			continue;
-		}
-		const int cabinHeight =
-			(entity.tile.spriteHeight + TILE_SIZE - 1) / TILE_SIZE;
-		if (entity.y + cabinHeight >= farm.getHeight()) {
-			error = "Hay una cabaña muy pegada al borde inferior de la granja.";
-			return false;
-		}
-	}
-	const auto &townEntities = town.getEntities();
-	if (std::count_if(townEntities.begin(), townEntities.end(),
-			  [](const MapEntity &e) {
-				  return e.type == EntityType::CommunityCenter;
-			  }) != 1) {
-		error = "El pueblo debe tener exactamente un Centro Comunitario.";
-		return false;
-	}
-	const int farmH = farm.getHeight();
-	const int townH = town.getHeight();
-	for (int y = farmH / 3; y < (2 * farmH) / 3; ++y) {
-		if (!town.isSpawnable(1, std::min(y, townH - 1))) {
-			error = "Al cruzar de la granja al pueblo se aparece en un tile bloqueado o vacío."
-				"Revisá la primera columna del pueblo.";
-			return false;
-		}
-	}
-	for (int y = townH / 3; y < (2 * townH) / 3; ++y) {
-		if (!farm.isSpawnable(farm.getWidth() - 2,
-				      std::min(y, farmH - 1))) {
-			error = "Al cruzar del pueblo a la granja se aparece en un tile bloqueado o vacío."
-				"Revisá la última columna de la granja.";
-			return false;
-		}
-	}
-	if (!farm.isSpawnable(1, (farmH - 1) / 2)) {
-		error = "Al salir de la caverna se aparece en un tile bloqueado o vacío.";
-		return false;
-	}
-	const auto &interiorEntities = homeInterior.getEntities();
-	if (std::none_of(interiorEntities.begin(), interiorEntities.end(),
-			 [](const MapEntity &e) {
-				 return e.type == EntityType::Bed;
-			 })) {
-		error = "El interior de la cabaña necesita una cama.";
-		return false;
-	}
-	bool doorOk = false;
-	for (const MapPortal &p : homeInterior.getPortals()) {
-		if (p.type == PortalType::FARM &&
-		    walkableNeighbor(homeInterior, p.x, p.y)) {
-			doorOk = true;
-		}
-	}
-	if (!doorOk) {
-		error = "Ninguna puerta del interior tiene piso libre al lado.";
-		return false;
-	}
-	const auto &doorMarkers = homeInterior.getPortals();
-	if (std::none_of(doorMarkers.begin(), doorMarkers.end(),
-			 [](const MapPortal &p) {
-				 return p.type == PortalType::FARM;
-			 })) {
-		error = "El interior de la cabaña necesita al menos una puerta de salida.";
-		return false;
+	if (!result) {
+		result = checkInterior(homeInterior);
 	}
 	const int count = getCountCavernLevels();
-	for (int i = 0; i < count; ++i) {
-		const Map &level = cavernLevels[i];
-		const std::string levelName = "nivel " + std::to_string(i + 1);
-		const auto &levelEntities = level.getEntities();
-		if (std::none_of(levelEntities.begin(), levelEntities.end(),
-				 [](const MapEntity &e) {
-					 return e.type ==
-						EntityType::DungeonChest;
-				 })) {
-			error = "El " + levelName +
-				" necesita al menos un cofre.";
-			return false;
-		}
-		for (const MapPortal &p : level.getPortals()) {
-			const bool isLink =
-				p.type == PortalType::NEXT_LEVEL ||
-				p.type == PortalType::PREVIOUS_LEVEL ||
-				(i == 0 && p.type == PortalType::FARM);
-			if (isLink && !walkableNeighbor(level, p.x, p.y)) {
-				error = "En el " + levelName +
-					"hay una escotilla, escalera o puerta sin piso libre al lado.";
-				return false;
-			}
-		}
-		int hatches = 0;
-		int stairs = 0;
-		int doors = 0;
-		for (const MapPortal &p : level.getPortals()) {
-			if (p.type == PortalType::NEXT_LEVEL) {
-				hatches++;
-			}
-			if (p.type == PortalType::PREVIOUS_LEVEL) {
-				stairs++;
-			}
-			if (p.type == PortalType::FARM) {
-				doors++;
-			}
-		}
-		const int expectedHatches = (i < count - 1) ? 1 : 0;
-		const int expectedStairs = (i > 0) ? 1 : 0;
-		if (hatches != expectedHatches) {
-			error = "El " + levelName + " debe tener " +
-				std::to_string(expectedHatches) +
-				" escotilla(s) y tiene " +
-				std::to_string(hatches) + ".";
-			return false;
-		}
-		if (stairs != expectedStairs) {
-			error = "El " + levelName + " debe tener " +
-				std::to_string(expectedStairs) +
-				" escalera(s) y tiene " +
-				std::to_string(stairs) + ".";
-			return false;
-		}
-		bool hasMinerals = false;
-		bool hasMonsters = false;
-		for (const SpawnZone &zone : level.getSpawnZones()) {
-			hasMinerals |= (zone.spawnType == SpawnType::MINERALS);
-			hasMonsters |= (zone.spawnType == SpawnType::MONSTERS);
-		}
-		if (!hasMinerals || !hasMonsters) {
-			error = "El " + levelName +
-				" necesita al menos una zona de minerales y una de monstruos.";
-			return false;
-		}
-		if (doors < 1) {
-			error = "El " + levelName +
-				" necesita al menos una puerta de salida a la granja.";
-			return false;
-		}
-		constexpr int MIN_SPAWN_TILES = 5;
-		if (level.countSpawnableTiles(SpawnType::MINERALS) <
-		    MIN_SPAWN_TILES) {
-			error = "En el " + levelName +
-				" la zona de minerales casi no tiene piso caminable libre.";
-			return false;
-		}
-		if (level.countSpawnableTiles(SpawnType::MONSTERS) <
-		    MIN_SPAWN_TILES) {
-			error = "En el " + levelName +
-				" la zona de monstruos casi no tiene piso caminable libre.";
-			return false;
-		}
+	for (int i = 0; i < count && !result; i++) {
+		result = checkCavernLevel(cavernLevels[i], i, count);
+	}
+	if (result) {
+		error = *result;
+		return false;
 	}
 	return true;
 }

@@ -238,31 +238,31 @@ void SpriteSheet::preloadFarm()
 		AssetPaths::Farm::Environment::TilesetsFarmBuildings;
 
 	createTile({ "Establo 1", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false, true } },
+		     TileProperties{ true, false, false, false } },
 		   asset_farm_buildings, TileLayer::Entity, { 0, 0, 96, 107 },
 		   { CollisionType::BASE, true, 6, 3, 0, 3 },
 		   EntityType::Cowshed);
 	createTile({ "Establo 2", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false, true } },
+		     TileProperties{ true, false, false, false } },
 		   asset_farm_buildings, TileLayer::Entity,
-		   { 128, 0, 112, 104 },
+		   { 128, 0, 116, 104 },
 		   { CollisionType::BASE, true, 7, 4, 0, 3 },
 		   EntityType::Cowshed);
 	createTile({ "Establo 3", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false, true } },
-		   asset_farm_buildings, TileLayer::Entity, { 256, 0, 96, 107 },
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity, { 256, 0, 118, 112 },
 		   { CollisionType::BASE, true, 7, 4, 0, 3 },
 		   EntityType::Cowshed);
 
 	createTile({ "Gallinero 1", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false, true } },
+		     TileProperties{ true, false, false, false } },
 		   asset_farm_buildings, TileLayer::Entity, { 0, 124, 96, 112 },
 		   { CollisionType::BASE, true, 6, 4, 0, 3 },
 		   EntityType::Henhouse);
 	createTile({ "Gallinero 2", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false, true } },
+		     TileProperties{ true, false, false, false } },
 		   asset_farm_buildings, TileLayer::Entity,
-		   { 128, 124, 96, 112 },
+		   { 128, 124, 112, 112 },
 		   { CollisionType::BASE, true, 6, 4, 0, 3 },
 		   EntityType::Henhouse);
 

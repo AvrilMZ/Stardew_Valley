@@ -36,7 +36,8 @@ int assetIdFromPath(const QString &path)
 		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
 		{ "Environment-Grass.png", MapSheet::GRASS },
 		{ "Dungeon_Tileset.png", MapSheet::DUNGEON },
-		{ "Tilesets_Farmhouse.png", MapSheet::FARMHOUSE }
+		{ "Tilesets_Farmhouse.png", MapSheet::FARMHOUSE },
+		{ "Tilesets-Farm-Buildings.png", MapSheet::FARMBUILDINGS }
 	};
 
 	const std::string value = path.toStdString();
@@ -73,7 +74,9 @@ QString assetPathFromId(int id)
 		{ MapSheet::NPC_ROBIN, AssetPaths::Market::NPCs::Robin },
 		{ MapSheet::GRASS, AssetPaths::Farm::Environment::Grass },
 		{ MapSheet::DUNGEON,
-		  AssetPaths::Cavern::Environment::DungeonTileset }
+		  AssetPaths::Cavern::Environment::DungeonTileset },
+		{ MapSheet::FARMBUILDINGS,
+		  AssetPaths::Farm::Environment::TilesetsFarmBuildings }
 	};
 	const auto found = files.find(static_cast<MapSheet>(id));
 	if (found == files.end()) {
@@ -97,6 +100,10 @@ std::string entityTypeToString(EntityType type)
 		return "CommunityCenter";
 	case EntityType::DungeonChest:
 		return "DungeonChest";
+	case EntityType::Cowshed:
+		return "Cowshed";
+	case EntityType::Henhouse:
+		return "Henhouse";
 	default:
 		throw std::runtime_error("Tipo de entidad inválido");
 	}
@@ -118,6 +125,12 @@ EntityType stringToEntityType(const std::string &value)
 	}
 	if (value == "DungeonChest") {
 		return EntityType::DungeonChest;
+	}
+	if (value == "Cowshed") {
+		return EntityType::Cowshed;
+	}
+	if (value == "Henhouse") {
+		return EntityType::Henhouse;
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
 }

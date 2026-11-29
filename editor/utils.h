@@ -15,7 +15,15 @@
 
 enum class MapType { Farm, HomeInterior, Town, Cavern };
 
-enum class EntityType { Generic, Cabin, Bed, CommunityCenter, DungeonChest };
+enum class EntityType {
+	Generic,
+	Cabin,
+	Bed,
+	CommunityCenter,
+	DungeonChest,
+	Cowshed,
+	Henhouse
+};
 
 enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };
 

@@ -24,6 +24,8 @@ enum class MapElementType : std::uint8_t {
 	CommunityCenter,
 	Portal,
 	DungeonChest,
+	Cowshed,
+	Henhouse
 };
 
 /**
@@ -114,6 +116,10 @@ struct MapElement {
 			return "Portal";
 		case MapElementType::DungeonChest:
 			return "DungeonChest";
+		case MapElementType::Cowshed:
+			return "Cowshed";
+		case MapElementType::Henhouse:
+			return "Henhouse";
 		}
 		return "Generic";
 	}

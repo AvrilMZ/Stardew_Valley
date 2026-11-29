@@ -62,6 +62,8 @@ target_sources(sv_server
         domain/player/player.cpp
         domain/time/game_clock.cpp
         domain/world/map/map.cpp
+        domain/world/map/tile_units.cpp
+        domain/world/map/position_search.cpp
         domain/world/interaction_target.cpp
         domain/world/world_spawn_service.cpp
         domain/world/movement/world_movement_service.cpp
@@ -181,6 +183,8 @@ target_sources(sv_server
         domain/world/interaction_target.h
         domain/world/map/spawn_zone.h
         domain/world/map/tile.h
+        domain/world/map/tile_units.h
+        domain/world/map/position_search.h
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h

@@ -186,6 +186,16 @@ class EnemyService final {
 	void update_wounded_players();
 
 	/**
+	 * @brief Comprueba si un jugador ocupa el área donde revive un enemigo.
+	 *
+	 * @param enemy Enemigo muerto con una reaparición pendiente.
+	 * @return true si algún jugador del mismo mapa solapa su área; false si
+	 * el tile está libre.
+	 */
+	[[nodiscard]] bool is_revive_tile_occupied(
+		const domain::enemy::Enemy &enemy) const noexcept;
+
+	/**
 	 * @brief Activa el efecto de sangre en una posición del mundo.
 	 *
 	 * @param position Posición que provoca el efecto.
@@ -205,14 +215,6 @@ class EnemyService final {
 	 * @param enemy Enemigo muerto cuya pareja puede entrar en frenesí.
 	 */
 	void frenzy_partner(const domain::enemy::Enemy &enemy);
-
-	/**
-	 * @brief Indica si las unidades están exactamente en el borde de un tile.
-	 *
-	 * @param units Coordenada en unidades.
-	 * @return true si ambas componentes son múltiplos de UNITS_PER_TILE.
-	 */
-	bool is_at_tile_start(const math::Coordinate &units) const;
 
 	/**
 	 * @brief Indica si el enemigo puede atacar al objetivo desde su posición actual.

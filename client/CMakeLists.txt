@@ -1,7 +1,7 @@
 # add_subdirectory(connection)
 
 target_sources(sv_client
-	PRIVATE
+        PRIVATE
         src/main.cpp
         src/client.cpp
 
@@ -91,7 +91,7 @@ target_sources(sv_client
         src/lobby/character/character_options.cpp
         src/lobby/character/character_render.cpp
 
-	PUBLIC
+        PUBLIC
         src/client.h
         src/asset_paths.h
 
@@ -192,7 +192,11 @@ target_link_libraries(sv_client
         Qt${QT_VERSION_MAJOR}::Widgets
         tomlplusplus::tomlplusplus)
 
-target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
-if(SV_USER_MODE)
+# El instalador define SV_ASSETS_INSTALL_DIR para apuntar a share/stardew_valley/assets.
+if (SV_USER_MODE)
     target_compile_definitions(sv_client PRIVATE USER_MODE)
-endif()
+elseif (SV_ASSETS_INSTALL_DIR)
+    target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${SV_ASSETS_INSTALL_DIR}")
+else ()
+    target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
+endif ()

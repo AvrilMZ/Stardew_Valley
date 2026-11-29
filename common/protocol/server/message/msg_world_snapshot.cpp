@@ -1,5 +1,7 @@
 #include "common/protocol/server/message/msg_world_snapshot.h"
 
+#include <utility>
+
 #include "common/protocol/protocol_helpers.h"
 #include "common/protocol/server/opcode.h"
 
@@ -7,20 +9,20 @@ namespace Protocol::Server::Message
 {
 
 WorldSnapshot::WorldSnapshot(const DTO::GameTime &game_time,
-			     const std::vector<DTO::PlayerState> &players,
-			     const std::vector<DTO::EnemyState> &enemies,
-			     const std::vector<DTO::AnimalState> &animals,
-			     const std::vector<DTO::TilledTile> &tilled_tiles,
-			     const std::vector<DTO::MineralTile> &mineral_tiles,
-			     const std::vector<DTO::TrapState> &traps)
+			     std::vector<DTO::PlayerState> players,
+			     std::vector<DTO::EnemyState> enemies,
+			     std::vector<DTO::AnimalState> animals,
+			     std::vector<DTO::TilledTile> tilled_tiles,
+			     std::vector<DTO::MineralTile> mineral_tiles,
+			     std::vector<DTO::TrapState> traps)
 	: MessageBase(Opcode::WORLD_SNAPSHOT)
 	, game_time(game_time)
-	, match_players(players)
-	, enemies(enemies)
-	, animals(animals)
-	, tilled_tiles(tilled_tiles)
-	, mineral_tiles(mineral_tiles)
-	, traps(traps)
+	, match_players(std::move(players))
+	, enemies(std::move(enemies))
+	, animals(std::move(animals))
+	, tilled_tiles(std::move(tilled_tiles))
+	, mineral_tiles(std::move(mineral_tiles))
+	, traps(std::move(traps))
 {
 }
 

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "common/protocol/protocol_helpers.h"
@@ -11,15 +12,15 @@ namespace Protocol::Server::Message
 {
 
 MapLayout::MapLayout(uint32_t width, uint32_t height,
-		     const std::vector<DTO::MapTile> &tiles,
-		     const std::vector<DTO::MapTile> &overlays,
-		     const std::vector<DTO::MapElementTile> &elements)
+		     std::vector<DTO::MapTile> tiles,
+		     std::vector<DTO::MapTile> overlays,
+		     std::vector<DTO::MapElementTile> elements)
 	: MessageBase(Opcode::MAP)
 	, width(width)
 	, height(height)
-	, tiles(tiles)
-	, overlays(overlays)
-	, elements(elements)
+	, tiles(std::move(tiles))
+	, overlays(std::move(overlays))
+	, elements(std::move(elements))
 {
 }
 

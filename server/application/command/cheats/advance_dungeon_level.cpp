@@ -1,6 +1,7 @@
 #include "advance_dungeon_level.h"
 
 #include "server/domain/world/world.h"
+#include "server/domain/world/map/position_search.h"
 
 namespace application::command
 {
@@ -30,7 +31,8 @@ void AdvanceDungeonLevelCommand::execute()
 		}
 		if (candidate->get_cavern_level() == current_level + 1) {
 			const std::optional<math::Coordinate> spawn =
-				candidate->find_default_spawn();
+				domain::world::PositionSearch::find_default(
+					*candidate);
 			if (spawn) {
 				player->set_position(domain::world::MapPosition{
 					.map_id = candidate->get_id(),

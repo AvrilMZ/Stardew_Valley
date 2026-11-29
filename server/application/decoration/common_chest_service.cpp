@@ -149,18 +149,12 @@ CommonChestService::toggle(const core::PlayerId player_id,
 	return result;
 }
 
-ChestInteractionResult
-CommonChestService::close(const core::PlayerId player_id,
-			  const core::PlaceableId expected)
+ChestInteractionResult CommonChestService::close(const core::PlayerId player_id)
 {
 	const auto it = open_by_player_.find(player_id);
 	if (it == open_by_player_.end()) {
 		return failure(ChestInteractionStatus::NoOpenChest, false,
 			       core::PlaceableId{});
-	}
-	if (expected.value() != 0 && it->second != expected) {
-		return failure(ChestInteractionStatus::NoOpenChest, true,
-			       it->second);
 	}
 
 	const core::PlaceableId chest_id = it->second;

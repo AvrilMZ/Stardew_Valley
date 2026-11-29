@@ -78,6 +78,10 @@ void Match::restore_player(const persistence::SavedPlayer &player)
 
 void Match::restore(const persistence::SavedMatch &saved)
 {
+	// Primero se restaura el mundo por si se necesita recalcular
+	// la posicion del jugador.
+	loop.restore_world(saved);
+
 	// Se restauran en orden de id (el orden en que entraron), porque cada
 	// jugador nuevo recibe la primera cabaña libre: así cada uno vuelve a
 	// la suya.
@@ -90,7 +94,6 @@ void Match::restore(const persistence::SavedMatch &saved)
 	for (const persistence::SavedPlayer &player : players) {
 		restore_player(player);
 	}
-	loop.restore_world(saved);
 }
 
 // Functions called with mutex

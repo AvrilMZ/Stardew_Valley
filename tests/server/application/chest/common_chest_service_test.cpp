@@ -73,11 +73,11 @@ struct Fixture {
 	Fixture()
 	{
 		world.add_map(make_map());
-		player = &players.add(PLAYER_ID, tests::make_character("Player"));
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
 	}
 
-	void give(const core::ItemId &item_id,
-		  const std::uint16_t quantity = 1)
+	void give(const core::ItemId &item_id, const std::uint16_t quantity = 1)
 	{
 		const domain::item::Item *definition = items.find(item_id);
 		ASSERT_NE(definition, nullptr);
@@ -90,7 +90,8 @@ struct Fixture {
 	core::PlaceableId place_chest(const math::Coordinate &coordinate)
 	{
 		give(CHEST);
-		const auto result = decoration.place_selected(PLAYER_ID, coordinate);
+		const auto result =
+			decoration.place_selected(PLAYER_ID, coordinate);
 		EXPECT_TRUE(result.placed);
 		return result.placeable_id;
 	}
@@ -145,30 +146,38 @@ TEST(CommonChestServiceTest, ToggleSwitchesToAnotherChest)
 	Fixture fixture;
 	const core::PlaceableId first = fixture.place_chest({ 1, 1 });
 	ASSERT_TRUE(fixture.service.toggle(PLAYER_ID, { 1, 1 }).opened);
-	const core::PlaceableId second = fixture.place_chest({ 2, 2 });
+	// El jugador aparece en {2, 2}: usar otra tile para no bloquearlo.
+	const core::PlaceableId second = fixture.place_chest({ 3, 3 });
 
-	const auto result = fixture.service.toggle(PLAYER_ID, { 2, 2 });
+	const auto result = fixture.service.toggle(PLAYER_ID, { 3, 3 });
 
 	EXPECT_TRUE(result.opened);
 	EXPECT_NE(first, second);
 	EXPECT_EQ(*fixture.service.open_chest(PLAYER_ID), second);
 }
 
-// Cerrar con un id distinto no toca el popup abierto.
-TEST(CommonChestServiceTest, CloseHonoursTheExpectedChest)
+// Cerrar cierra el cofre que el jugador tenía abierto.
+TEST(CommonChestServiceTest, CloseClosesTheOpenChest)
 {
 	Fixture fixture;
-	const core::PlaceableId chest_id = fixture.place_chest({ 1, 1 });
+	fixture.place_chest({ 1, 1 });
 	ASSERT_TRUE(fixture.service.toggle(PLAYER_ID, { 1, 1 }).opened);
 
-	const auto wrong = fixture.service.close(
-		PLAYER_ID, core::PlaceableId{ chest_id.value() + 1 });
-	EXPECT_FALSE(wrong.closed);
-	EXPECT_EQ(*fixture.service.open_chest(PLAYER_ID), chest_id);
+	const auto result = fixture.service.close(PLAYER_ID);
 
-	const auto right = fixture.service.close(PLAYER_ID, chest_id);
-	EXPECT_TRUE(right.closed);
+	EXPECT_TRUE(result.closed);
 	EXPECT_FALSE(fixture.service.open_chest(PLAYER_ID).has_value());
+}
+
+// Cerrar sin un cofre abierto no hace nada.
+TEST(CommonChestServiceTest, CloseWithoutAnOpenChestDoesNothing)
+{
+	Fixture fixture;
+
+	const auto result = fixture.service.close(PLAYER_ID);
+
+	EXPECT_FALSE(result.closed);
+	EXPECT_EQ(result.status, ChestInteractionStatus::NoOpenChest);
 }
 
 // Clic del popup: jugador -> cofre, primero el stack completo y luego parcial.
@@ -202,18 +211,19 @@ TEST(CommonChestServiceTest, MovesItemsFromChestToPlayer)
 	const core::PlaceableId chest_id = fixture.place_chest({ 1, 1 });
 	ASSERT_TRUE(fixture.service.toggle(PLAYER_ID, { 1, 1 }).opened);
 	ASSERT_NE(fixture.chest_at(chest_id), nullptr);
-	ASSERT_EQ(fixture.chest_at(chest_id)->get_inventory().add({ ORE, 5 }, 5),
+	ASSERT_EQ(fixture.chest_at(chest_id)->get_inventory().add({ ORE, 5 },
+								  5),
 		  0);
 
-	const auto part = fixture.service.move(PLAYER_ID, ChestSide::Container, 0,
-					       ChestSide::Player, 0, 2);
+	const auto part = fixture.service.move(PLAYER_ID, ChestSide::Container,
+					       0, ChestSide::Player, 0, 2);
 	EXPECT_TRUE(part.handled);
 	EXPECT_EQ(part.moved, 2);
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 2);
 	EXPECT_EQ(fixture.chest_at(chest_id)->get_inventory().count(ORE), 3);
 
-	const auto all = fixture.service.move(PLAYER_ID, ChestSide::Container, 0,
-					      ChestSide::Player, 0, 0);
+	const auto all = fixture.service.move(PLAYER_ID, ChestSide::Container,
+					      0, ChestSide::Player, 0, 0);
 	EXPECT_TRUE(all.handled);
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 5);
 	EXPECT_EQ(fixture.chest_at(chest_id)->get_inventory().count(ORE), 0);
@@ -226,8 +236,8 @@ TEST(CommonChestServiceTest, IgnoresMovesWhenNoChestIsOpen)
 	fixture.place_chest({ 1, 1 });
 	fixture.give(ORE, 3);
 
-	const auto result = fixture.service.move(PLAYER_ID, ChestSide::Player, 0,
-						 ChestSide::Container, 0, 0);
+	const auto result = fixture.service.move(PLAYER_ID, ChestSide::Player,
+						 0, ChestSide::Container, 0, 0);
 
 	EXPECT_FALSE(result.handled);
 	EXPECT_EQ(result.status, ChestInteractionStatus::NoOpenChest);
@@ -242,8 +252,8 @@ TEST(CommonChestServiceTest, RejectsOutOfRangeSlots)
 	ASSERT_TRUE(fixture.service.toggle(PLAYER_ID, { 1, 1 }).opened);
 	fixture.give(ORE, 3);
 
-	const auto result = fixture.service.move(PLAYER_ID, ChestSide::Player, 0,
-						 ChestSide::Container, 30, 0);
+	const auto result = fixture.service.move(
+		PLAYER_ID, ChestSide::Player, 0, ChestSide::Container, 30, 0);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_EQ(result.status, ChestInteractionStatus::InvalidSlot);

@@ -398,6 +398,31 @@ TEST(TomlWorldLoaderTest, ThrowsOnInvalidFile)
 	EXPECT_THROW(loader.load(world, file.path()), toml::parse_error);
 }
 
+// El footprint de las camas exportado por el editor debe sobrevivir al TOML:
+// sin él el servidor usa una caja de 1x1 y el hitbox no coincide con el sprite.
+TEST(TomlWorldLoaderTest, BundledBedsKeepTheirFootprint)
+{
+	World world;
+	TomlWorldLoader loader;
+
+	ASSERT_NO_THROW(loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
+
+	int beds = 0;
+	for (const Map *map : world.all_maps()) {
+		for (const auto &element : map->get_elements()) {
+			if (element.type != MapElementType::Bed) {
+				continue;
+			}
+			++beds;
+			EXPECT_EQ(element.footprint,
+				  (math::Coordinate{ 2, 2 }));
+			EXPECT_EQ(element.footprint_offset,
+				  (math::Coordinate{ 0, 0 }));
+		}
+	}
+	EXPECT_GT(beds, 0);
+}
+
 // Comprueba que el mapa TOML exportado desde el editor cargue tiles, elementos y asignaciones.
 TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 {

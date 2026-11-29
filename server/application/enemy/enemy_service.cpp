@@ -17,6 +17,7 @@
 #include "behaviors/skull_behavior.h"
 #include "behaviors/vampire_behavior.h"
 #include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
 
 namespace
 {
@@ -116,6 +117,13 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 	update_wounded_players();
 
 	for (auto &[id, enemy] : enemies_) {
+		// Si el jugador esta en la posicion de respawn se pospone el
+		// temporizador hasta que el área esté libre.
+		if (!enemy.is_alive() && enemy.is_revive_pending() &&
+		    is_revive_tile_occupied(enemy)) {
+			continue;
+		}
+
 		const domain::enemy::Enemy::TickResult tick =
 			enemy.tick(seconds);
 		if (tick == domain::enemy::Enemy::TickResult::Revived) {
@@ -268,6 +276,7 @@ std::vector<const domain::enemy::Enemy *>
 EnemyService::in_map(const core::MapId map_id) const
 {
 	std::vector<const domain::enemy::Enemy *> result;
+	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map_id) {
 			result.push_back(&entry.second);
@@ -289,7 +298,7 @@ const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 {
 	const math::Coordinate units = enemy.get_units();
-	const bool at_tile_start = is_at_tile_start(units);
+	const bool at_tile_start = domain::world::TileUnits::at_start(units);
 	const math::Coordinate current = enemy.get_position().coordinate;
 	const auto *target = nearest_player_service_.find_nearest(
 		enemy.get_position(), units, ai_.aggro_radius);
@@ -317,11 +326,6 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 	}
 
 	return false;
-}
-
-bool EnemyService::is_at_tile_start(const math::Coordinate &units) const
-{
-	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
 }
 
 bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
@@ -414,8 +418,8 @@ bool EnemyService::try_step(domain::enemy::Enemy &enemy,
 	return true;
 }
 
-bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
-					     const math::Coordinate &units) const
+bool EnemyService::try_reverse_to_tile_start(
+	domain::enemy::Enemy &enemy, const math::Coordinate &units) const
 {
 	const core::Direction reverse =
 		core::DirectionUtils::opposite(enemy.get_direction());
@@ -433,6 +437,24 @@ bool EnemyService::try_reverse_to_tile_start(domain::enemy::Enemy &enemy,
 	enemy.set_direction(reverse);
 	enemy.set_units(next);
 	return true;
+}
+
+bool EnemyService::is_revive_tile_occupied(
+	const domain::enemy::Enemy &enemy) const noexcept
+{
+	const domain::world::MapPosition position = enemy.get_position();
+	const math::Coordinate enemy_units = enemy.get_units();
+	for (const domain::player::Player *player : players_.all()) {
+		if (player == nullptr ||
+		    player->get_position().map_id != position.map_id) {
+			continue;
+		}
+		if (domain::world::TileUnits::overlaps(player->get_units(),
+						       enemy_units)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 void EnemyService::update_wounded_players()

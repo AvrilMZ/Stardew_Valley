@@ -6,6 +6,7 @@
 #include "server/domain/time/game_time.h"
 #include "../../../../server/domain/world/map/map.h"
 #include "../../../../server/domain/world/map/tile.h"
+#include "../../../../server/domain/world/map/tile_units.h"
 #include "server/domain/world/world.h"
 
 #include <gtest/gtest.h>
@@ -242,6 +243,41 @@ TEST(DayServiceTest, SinglePlayerSleepingEndsTheDayImmediately)
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 }
 
+// Una lámpara (o cualquier mueble) en el tile de spawn de la cama no debe
+// dejar al jugador parado encima de ella al dormir.
+TEST(DayServiceTest, SleepingAvoidsABlockedBedSpawn)
+{
+	World world;
+	auto map = make_farm();
+	add_bed(*map, core::PlayerId{ 1 });
+	map->add_cell(domain::world::MapCell{
+		.position = spawn_tile().coordinate,
+		.properties = TileProperties{ .walkable = false },
+	});
+	world.add_map(std::move(map));
+
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	player.set_position(bed_tile());
+
+	TimeEvents events;
+	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
+
+	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
+
+	EXPECT_NE(player.get_position(), spawn_tile());
+	EXPECT_LE(player.get_position().coordinate.distance_to(
+			  bed_tile().coordinate),
+		  2.0);
+	const Map *farm = world.find_map(FARM);
+	ASSERT_NE(farm, nullptr);
+	EXPECT_TRUE(farm->is_walkable(player.get_position().coordinate));
+	EXPECT_TRUE(farm->is_area_walkable(domain::world::TileUnits::origin(
+		player.get_position().coordinate)));
+}
+
 // Comprueba que el cierre forzado deje inconscientes a quienes están
 // despiertos y conserve el descanso de quienes duermen.
 TEST(DayServiceTest, ForcedEndCollapsesAwakePlayersButKeepsSleepersRested)
@@ -338,6 +374,36 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_FALSE(player.is_sleeping());
 	EXPECT_EQ(player.get_position(), far_tile());
+}
+
+// Desde el lado opuesto de una cama ancha se puede dormir: la distancia se
+// mide desde el footprint, no desde el tile de origen de la cama.
+TEST(DayServiceTest, SleepingFromTheFarSideOfTheBedWorks)
+{
+	World world;
+	auto map = make_farm();
+	add_bed(*map, core::PlayerId{ 1 });
+
+	domain::world::MapElement bed_element;
+	bed_element.type = domain::world::MapElementType::Bed;
+	bed_element.position = bed_tile().coordinate;
+	bed_element.footprint = math::Coordinate{ 2, 2 };
+	map->add_element(std::move(bed_element));
+
+	world.add_map(std::move(map));
+
+	tests::FakePlayerManager players;
+	auto &player = players.add(core::PlayerId{ 1 }, "Player");
+	// Más lejos del tile de origen (3.16 tiles), pero a 2 tiles del área.
+	player.set_position({ FARM, math::Coordinate{ 4, 2 } });
+
+	TimeEvents events;
+	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
+	const GameConfig config;
+	DayService day{ time, events, players, world, config };
+
+	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
+	EXPECT_EQ(player.get_position(), spawn_tile());
 }
 
 // Comprueba que el respawn use el interior de la cabaña cuando el jugador no tiene cama.

@@ -11,10 +11,12 @@ void TileRegistry::add(const core::VisualTileId id,
 	props_[id] = properties;
 }
 
-const TileProperties* TileRegistry::find(const core::VisualTileId id) const noexcept
+const TileProperties *
+TileRegistry::find(const core::VisualTileId id) const noexcept
 {
-	const std::unordered_map<core::VisualTileId, TileProperties>::const_iterator
-		it = props_.find(id);
+	const std::unordered_map<core::VisualTileId,
+				 TileProperties>::const_iterator it =
+		props_.find(id);
 	if (it != props_.end()) {
 		return &it->second;
 	}

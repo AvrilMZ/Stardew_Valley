@@ -1,3 +1,6 @@
+#ifndef STARDEW_VALLEY_WORLD_STATE_BUILDER_H
+#define STARDEW_VALLEY_WORLD_STATE_BUILDER_H
+
 #include <vector>
 
 #include "common/protocol/server/message/dto/animal_state_dto.h"
@@ -75,3 +78,5 @@ class WorldStateBuilder {
 };
 
 } // namespace infrastructure::game
+
+#endif // STARDEW_VALLEY_WORLD_STATE_BUILDER_H

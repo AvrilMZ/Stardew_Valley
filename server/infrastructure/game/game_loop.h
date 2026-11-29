@@ -44,6 +44,7 @@
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/persistence/match_restorer.h"
+#include "server/infrastructure/game/state/map_layout_builder.h"
 #include "server/infrastructure/game/state/world_state_builder.h"
 
 namespace infrastructure::game
@@ -86,6 +87,7 @@ class GameLoop : public Thread {
 	ContainerHandlers container_handlers_;
 	persistence::MatchRestorer restorer_;
 	WorldStateBuilder state_builder_;
+	MapLayoutBuilder map_builder_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.

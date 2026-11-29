@@ -81,6 +81,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
+        infrastructure/game/state/map_layout_builder.cpp
         infrastructure/game/state/world_state_builder.cpp
         infrastructure/game/game_loop.cpp
         infrastructure/game/match.cpp
@@ -199,6 +200,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h
+        infrastructure/game/state/map_layout_builder.h
         infrastructure/game/state/world_state_builder.h
         infrastructure/game/game_loop.h
         infrastructure/game/match_handle.h

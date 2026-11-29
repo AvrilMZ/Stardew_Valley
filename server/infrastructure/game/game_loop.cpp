@@ -43,49 +43,6 @@
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::DTO::PlayerState;
 
-namespace
-{
-using Tile = domain::world::Tile;
-using MapTile = Protocol::Server::Message::DTO::MapTile;
-using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
-
-/**
- * @brief Crea un DTO de protocolo MapTile a partir de una Tile del
- * mapa del server.
- *
- * Sólo se envía el ID de la hoja y el recorte del sprite: el servidor no
- * conoce las rutas de las imágenes.
- *
- * @return DTO MapTile
- */
-MapTile to_map_tile(const Tile &tile, const math::Coordinate &coord)
-{
-	return MapTile{ coord,
-			static_cast<uint32_t>(tile.asset_id),
-			static_cast<uint32_t>(tile.sprite_x),
-			static_cast<uint32_t>(tile.sprite_y),
-			static_cast<uint32_t>(tile.sprite_width),
-			static_cast<uint32_t>(tile.sprite_height),
-			std::string{} };
-}
-
-/**
- * @brief Crea el DTO de un elemento, incluyendo su caja física de interacción.
- */
-MapElementTile to_map_element_tile(const domain::world::MapElement &element)
-{
-	const math::Coordinate size = element.footprint_tiles();
-	const math::Coordinate offset = element.footprint_offset;
-	return MapElementTile{
-		.tile = to_map_tile(element.tile, element.position),
-		.footprint_width = static_cast<uint32_t>(size.x),
-		.footprint_height = static_cast<uint32_t>(size.y),
-		.footprint_offset_x = static_cast<uint32_t>(offset.x),
-		.footprint_offset_y = static_cast<uint32_t>(offset.y)
-	};
-}
-} // namespace
-
 namespace infrastructure::game
 {
 GameLoop::GameLoop(
@@ -134,6 +91,7 @@ GameLoop::GameLoop(
 	, restorer_(players_, usernames_, farm_service_, decoration_service_,
 		    animal_service_, community_center_service_)
 	, state_builder_(trap_service_, enemy_service_, animal_service_)
+	, map_builder_(dungeon_chest_service_)
 	, command_handler_()
 {
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
@@ -407,9 +365,6 @@ void GameLoop::observe_community_rooms()
 
 void GameLoop::send_map_to_new_player(const Player &player)
 {
-	using MapLayout = Protocol::Server::Message::MapLayout;
-	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
-
 	const core::MapId map_id = player.get_position().map_id;
 	const domain::world::Map *map = world_.find_map(map_id);
 
@@ -417,72 +372,8 @@ void GameLoop::send_map_to_new_player(const Player &player)
 		return;
 	}
 
-	// Map size
-	uint32_t width = static_cast<uint32_t>(map->get_width());
-	uint32_t height = static_cast<uint32_t>(map->get_height());
-
-	std::vector<MapTile> tiles;
-	std::vector<MapTile> overlays;
-	tiles.reserve(static_cast<std::size_t>(width) *
-		      static_cast<std::size_t>(height));
-
-	// Tiles + Overlays
-	for (uint32_t y = 0; y < height; y++) {
-		for (uint32_t x = 0; x < width; x++) {
-			// Tile
-			math::Coordinate coordinate(x, y);
-			const domain::world::Tile *tile =
-				map->tile_at(coordinate);
-			MapTile map_tile = to_map_tile(*tile, coordinate);
-			tiles.push_back(map_tile);
-			// Overlay
-			const domain::world::Tile *overlay =
-				map->get_overlay_at(coordinate);
-			if (overlay) {
-				MapTile overlay_map_tile =
-					to_map_tile(*overlay, coordinate);
-				overlays.push_back(overlay_map_tile);
-			}
-		}
-	}
-	// Elements
-	std::vector<MapElementTile> elements;
-	elements.reserve(map->get_elements().size() + map->placeable_count());
-	for (const auto &element : map->get_elements()) {
-		// Los portales no tienen representación visual
-		if (element.type == domain::world::MapElementType::Portal) {
-			continue;
-		}
-		elements.push_back(to_map_element_tile(element));
-	}
-	// Decoraciones colocadas después de cargar el mapa.
-	// Envio unicamente el id del item y el cliente resuelve el resto
-	for (const domain::decoration::Placeable *placeable :
-	     map->get_all_placeables()) {
-		const math::Coordinate coordinate =
-			placeable->get_position().coordinate;
-		if (map->has_element_at(coordinate)) {
-			continue;
-		}
-		const core::ItemId item_id = placeable->get_type();
-		if (item_id.value().empty()) {
-			continue;
-		}
-		// Las decoraciones colocadas ocupan un tile (caja 1x1 por defecto).
-		elements.push_back(MapElementTile{
-			.tile = MapTile{ .coordinate = coordinate,
-					 .asset_id = 0U,
-					 .sprite_x = 0U,
-					 .sprite_y = 0U,
-					 .sprite_width = 0U,
-					 .sprite_height = 0U,
-					 .item_id = item_id.value() } });
-	}
 	// Creación y envío de mensaje
-	monitor.send_to(player.get_id(),
-			std::make_shared<MapLayout>(
-				width, height, std::move(tiles),
-				std::move(overlays), std::move(elements)));
+	monitor.send_to(player.get_id(), map_builder_.layout_of(*map));
 	sent_maps_[player.get_id()] = map_id;
 	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
 	send_dungeon_chests(player);
@@ -633,19 +524,8 @@ void GameLoop::send_changed_inventories()
 
 void GameLoop::send_dungeon_chests(const Player &player) const
 {
-	using DungeonChests = Protocol::Server::Message::DungeonChests;
-
-	std::vector<DungeonChestState> chests;
-	const auto map_chests =
-		dungeon_chest_service_.in_map(player.get_position().map_id);
-	chests.reserve(map_chests.size());
-	for (const auto *chest : map_chests) {
-		// cppcheck-suppress useStlAlgorithm
-		chests.push_back(DungeonChestState{ chest->position.coordinate,
-						    chest->opened });
-	}
-	monitor.send_to(player.get_id(),
-			std::make_shared<DungeonChests>(chests));
+	monitor.send_to(player.get_id(), map_builder_.dungeon_chests_of(
+						 player.get_position().map_id));
 }
 
 void GameLoop::send_changed_dungeon_chests()

@@ -1,33 +1,14 @@
 #include "game_loop.h"
 
-#include <algorithm>
+#include <iostream>
 #include <memory>
 #include <sstream>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
-#include "common/config.h"
-#include "common/quality.h"
-#include "common/protocol/server/message/dto/game_time_dto.h"
-#include "common/protocol/server/message/dto/item_slot_dto.h"
-#include "common/protocol/server/message/dto/enemy_state_dto.h"
-#include "common/protocol/server/message/dto/map_element_tile.h"
-#include "common/protocol/server/message/dto/map_tile_dto.h"
-#include "common/protocol/server/message/dto/player_character_dto.h"
-#include "common/protocol/server/message/dto/player_state_dto.h"
-#include "common/protocol/server/message/dto/player_stats_dto.h"
-#include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
-#include "common/protocol/server/message/msg_dungeon_chests.h"
-#include "common/protocol/server/message/msg_map_layout.h"
-#include "common/protocol/server/message/msg_welcome.h"
-#include "common/protocol/server/message/msg_world_snapshot.h"
-#include "common/protocol/server/message/msg_player_inventory.h"
-#include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/client_request.h"
-#include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/animal/animal.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/infrastructure/game/command_handlers/chat_handlers.h"
@@ -39,9 +20,6 @@
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
-
-using Protocol::Server::Message::Welcome;
-using Protocol::Server::Message::DTO::PlayerState;
 
 namespace infrastructure::game
 {
@@ -241,16 +219,6 @@ Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 	return match_requests;
 }
 
-application::time::TimeEvents &GameLoop::get_time_events() noexcept
-{
-	return time_events_;
-}
-
-application::market::MarketService &GameLoop::get_market_service() noexcept
-{
-	return market_service_;
-}
-
 void GameLoop::spawn_initial_dungeon()
 {
 	dungeon_service_.spawn_initial();
@@ -288,33 +256,37 @@ void GameLoop::process_requests()
 	application::ClientRequest request;
 	while (match_requests.try_pop(request)) {
 		switch (request.type) {
-		case application::ClientRequest::Type::Connected: {
-			Player &player = players_.add(
-				core::PlayerId{ request.player_id },
-				request.character.value());
-			usernames_[request.player_id] = request.username;
-			publisher_.on_player_joined(player);
+		case application::ClientRequest::Type::Connected:
+			on_player_connected(request);
 			break;
-		}
-		case application::ClientRequest::Type::Disconnected: {
-			// El nombre se lee antes de sacarlo de la partida.
-			const Player *player = players_.find(request.player_id);
-			const std::string name =
-				player != nullptr ?
-					std::string{ player->get_name() } :
-					"A player";
-			interaction_handlers_.cancel_offers_by(
-				request.player_id, monitor);
-			players_.remove(request.player_id);
-			publisher_.on_player_left(
-				core::PlayerId{ request.player_id }, name);
+		case application::ClientRequest::Type::Disconnected:
+			on_player_disconnected(request);
 			break;
-		}
 		case application::ClientRequest::Type::Message:
 			command_handler_.handle(request);
 			break;
 		}
 	}
+}
+
+void GameLoop::on_player_connected(const application::ClientRequest &request)
+{
+	Player &player = players_.add(core::PlayerId{ request.player_id },
+				      request.character.value());
+	usernames_[request.player_id] = request.username;
+	publisher_.on_player_joined(player);
+}
+
+void GameLoop::on_player_disconnected(const application::ClientRequest &request)
+{
+	// El nombre se lee antes de sacarlo de la partida.
+	const Player *player = players_.find(request.player_id);
+	const std::string name = player != nullptr ?
+					 std::string{ player->get_name() } :
+					 "A player";
+	interaction_handlers_.cancel_offers_by(request.player_id, monitor);
+	players_.remove(request.player_id);
+	publisher_.on_player_left(core::PlayerId{ request.player_id }, name);
 }
 
 void GameLoop::observe_community_rooms()

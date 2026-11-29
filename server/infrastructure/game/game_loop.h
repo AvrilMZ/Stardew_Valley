@@ -91,6 +91,18 @@ class GameLoop : public Thread {
 	void process_requests();
 
 	/**
+	 * @brief Agrega al jugador que se conecta a la partida y le envía el
+	 * estado inicial.
+	 */
+	void on_player_connected(const application::ClientRequest &request);
+
+	/**
+	 * @brief Saca de la partida al jugador que se desconecta, cancela sus
+	 * ofertas de comercio y avisa al resto.
+	 */
+	void on_player_disconnected(const application::ClientRequest &request);
+
+	/**
 	 * @brief Carga en el mundo las entidades móviles vigentes para las
 	 * colisiones dinámicas de este tick.
 	 */
@@ -144,20 +156,6 @@ class GameLoop : public Thread {
 	 * @return Referencia a la cola compartida de solicitudes de clientes.
 	 */
 	Queue<application::ClientRequest> &get_requests_queue();
-
-	/**
-	 * @brief Devuelve los eventos de tiempo para registrar sus handlers.
-	 *
-	 * @return Referencia a los eventos de tiempo propiedad de este bucle.
-	 */
-	application::time::TimeEvents &get_time_events() noexcept;
-
-	/**
-	 * @brief Devuelve el servicio de mercado del bucle.
-	 *
-	 * @return Referencia al servicio que resuelve compras y ventas.
-	 */
-	application::market::MarketService &get_market_service() noexcept;
 
 	/**
 	 * @brief Genera los elementos iniciales de las mazmorras.

@@ -95,7 +95,7 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::GRASS, "Farm/Environment/Environment-Grass.png" },
 	{ MapSheet::DUNGEON, "Caverns/Environment/Dungeon_Tileset.png" },
 	{ MapSheet::FARMHOUSE, "Farm/Environment/Tilesets_Farmhouse.png" },
-	{ MapSheet::FARMBUILDINGS, "Tilesets-Farm-Buildings.png" }
+	{ MapSheet::FARMBUILDINGS, "Farm/Environment/Tilesets-Farm-Buildings.png" }
 };
 } // namespace Sheets
 

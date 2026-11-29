@@ -90,6 +90,7 @@ GameLoop::GameLoop(
 	, day_service_(time_service_, time_events_, players_, world_, config)
 	, restorer_(players_, usernames_, farm_service_, decoration_service_,
 		    animal_service_, community_center_service_)
+	, player_builder_(players_)
 	, state_builder_(trap_service_, enemy_service_, animal_service_)
 	, map_builder_(dungeon_chest_service_)
 	, command_handler_()
@@ -402,19 +403,7 @@ void GameLoop::send_changed_map_layouts()
 
 void GameLoop::send_characters_to_all_players() const
 {
-	using Characters = Protocol::Server::Message::Characters;
-	using PlayerCharacter = Protocol::Server::Message::DTO::PlayerCharacter;
-
-	const std::vector<Player *> all_players = players_.all();
-	std::vector<PlayerCharacter> characters;
-	characters.reserve(all_players.size());
-	for (const Player *player : all_players) {
-		// cppcheck-suppress useStlAlgorithm
-		characters.push_back(PlayerCharacter{
-			player->get_id().value(), player->get_character() });
-	}
-
-	monitor.broadcast(std::make_shared<Characters>(characters));
+	monitor.broadcast(player_builder_.characters());
 }
 
 void GameLoop::send_world_snapshot_to_all_players() const
@@ -491,26 +480,8 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 void GameLoop::send_inventory_update(Player &player)
 {
-	using Inventory = domain::inventory::Inventory;
-	using InventorySlot = domain::inventory::InventorySlot;
-	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
-	using PlayerInventory = Protocol::Server::Message::PlayerInventory;
-
-	Inventory &player_inv = player.get_inventory();
-	std::vector<ItemSlot> inventory;
-	inventory.reserve(player_inv.capacity());
-	for (size_t i = 0; i < player_inv.capacity(); i++) {
-		const InventorySlot &slot = player_inv.at(i);
-		inventory.push_back(ItemSlot{ slot.id.value(), slot.quantity,
-					      slot.quality });
-	}
-
-	player_inv.set_changed(false);
-	monitor.send_to(
-		player.get_id(),
-		std::make_shared<PlayerInventory>(
-			static_cast<uint8_t>(player.get_selected_slot()),
-			inventory));
+	player.get_inventory().set_changed(false);
+	monitor.send_to(player.get_id(), player_builder_.inventory_of(player));
 }
 
 void GameLoop::send_changed_inventories()
@@ -546,19 +517,8 @@ void GameLoop::send_changed_dungeon_chests()
 
 void GameLoop::send_player_stats_update(Player &player)
 {
-	using Stats = Protocol::Server::Message::DTO::Stats;
-	using PlayerStats = Protocol::Server::Message::PlayerStats;
-
-	Stats stats{
-		static_cast<uint32_t>(player.get_gold()),
-		static_cast<uint32_t>(player.get_health()),
-		static_cast<uint32_t>(player.get_max_health()),
-		static_cast<uint32_t>(player.get_energy()),
-		static_cast<uint32_t>(player.get_max_energy()),
-	};
-
 	player.set_stats_changed(false);
-	monitor.send_to(player.get_id(), std::make_shared<PlayerStats>(stats));
+	monitor.send_to(player.get_id(), player_builder_.stats_of(player));
 }
 
 void GameLoop::send_changed_stats()

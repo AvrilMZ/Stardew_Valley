@@ -45,6 +45,7 @@
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/persistence/match_restorer.h"
 #include "server/infrastructure/game/state/map_layout_builder.h"
+#include "server/infrastructure/game/state/player_state_builder.h"
 #include "server/infrastructure/game/state/world_state_builder.h"
 
 namespace infrastructure::game
@@ -86,6 +87,7 @@ class GameLoop : public Thread {
 	InteractionHandlers interaction_handlers_;
 	ContainerHandlers container_handlers_;
 	persistence::MatchRestorer restorer_;
+	PlayerStateBuilder player_builder_;
 	WorldStateBuilder state_builder_;
 	MapLayoutBuilder map_builder_;
 	CommandHandler command_handler_;

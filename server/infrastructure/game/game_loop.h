@@ -14,12 +14,7 @@
 #include "common/queue.h"
 #include "common/thread.h"
 #include "common/constant_rate_loop.h"
-#include "common/protocol/server/message/dto/animal_state_dto.h"
 #include "common/protocol/server/message/dto/dungeon_chest_state_dto.h"
-#include "common/protocol/server/message/dto/enemy_state_dto.h"
-#include "common/protocol/server/message/dto/mineral_tile_dto.h"
-#include "common/protocol/server/message/dto/tilled_tile_dto.h"
-#include "common/protocol/server/message/dto/trap_state_dto.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_data.h"
 #include "server/domain/player/player.h"
@@ -49,17 +44,13 @@
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/persistence/match_restorer.h"
+#include "server/infrastructure/game/state/world_state_builder.h"
 
 namespace infrastructure::game
 {
 class GameLoop : public Thread {
     private:
 	using Player = domain::player::Player;
-	using MineralTile = Protocol::Server::Message::DTO::MineralTile;
-	using TilledTile = Protocol::Server::Message::DTO::TilledTile;
-	using TrapState = Protocol::Server::Message::DTO::TrapState;
-	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
-	using AnimalState = Protocol::Server::Message::DTO::AnimalState;
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 
@@ -94,6 +85,7 @@ class GameLoop : public Thread {
 	InteractionHandlers interaction_handlers_;
 	ContainerHandlers container_handlers_;
 	persistence::MatchRestorer restorer_;
+	WorldStateBuilder state_builder_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
@@ -118,49 +110,6 @@ class GameLoop : public Thread {
 	 * supervivencia del centro comunitario.
 	 */
 	void observe_community_rooms();
-
-	/**
-	 * @brief Obtiene los tiles labrados (con o sin cultivo) del mapa recibido
-	 * y construye, por cada tile, un DTO TilledTile.
-	 * 
-	 * @return Vector de DTOs TilledTile para enviar por snapshot.
-	 */
-	std::vector<TilledTile>
-	tilled_tiles_of(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Obtiene las piedras con mineral del mapa para el snapshot y construye,
-	 * por cada tile, un DTO Mineral Tile.
-	 * 
-	 * @return Vector de DTOs MineralTile para enviar por snapshot.
-	 */
-	std::vector<MineralTile>
-	mineral_tiles_of(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Obtiene las trampas del mapa y construye, por cada una de ellas,
-	 * un DTO TrapState.
-	 * 
-	 * @return Vector de DTOs TrapState para enviar por snapshot.
-	 */
-	std::vector<TrapState> traps_of(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Obtiene los enemigos del mapa y construye, por cada uno de ellos,
-	 * un DTO EnemyState.
-	 * 
-	 * @return Vector de DTOs EnemyState para enviar por snapshot.
-	 */
-	std::vector<EnemyState> enemies_of(const domain::world::Map &map) const;
-
-	/**
-	 * @brief Obtiene los animales del mapa y construye, por cada uno de ellos,
-	 * un DTO AnimalState.
-	 * 
-	 * @return Vector de DTOs AnimalState para enviar por snapshot.
-	 */
-	std::vector<AnimalState>
-	animals_of(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Crea un mensaje MapLayout con toda la información necesaria para el

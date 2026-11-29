@@ -133,6 +133,7 @@ GameLoop::GameLoop(
 	, day_service_(time_service_, time_events_, players_, world_, config)
 	, restorer_(players_, usernames_, farm_service_, decoration_service_,
 		    animal_service_, community_center_service_)
+	, state_builder_(trap_service_, enemy_service_, animal_service_)
 	, command_handler_()
 {
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
@@ -572,11 +573,16 @@ void GameLoop::send_world_snapshot_to_all_players() const
 		}
 
 		// Los DTOs se construyen sólo si hay jugadores a quien enviar el snapshot.
-		std::vector<EnemyState> enemies = enemies_of(*map);
-		std::vector<AnimalState> animals = animals_of(*map);
-		std::vector<TilledTile> tilled_tiles = tilled_tiles_of(*map);
-		std::vector<MineralTile> mineral_tiles = mineral_tiles_of(*map);
-		std::vector<TrapState> traps = traps_of(*map);
+		std::vector<WorldStateBuilder::EnemyState> enemies =
+			state_builder_.enemies_of(*map);
+		std::vector<WorldStateBuilder::AnimalState> animals =
+			state_builder_.animals_of(*map);
+		std::vector<WorldStateBuilder::TilledTile> tilled_tiles =
+			state_builder_.tilled_tiles_of(*map);
+		std::vector<WorldStateBuilder::MineralTile> mineral_tiles =
+			state_builder_.mineral_tiles_of(*map);
+		std::vector<WorldStateBuilder::TrapState> traps =
+			state_builder_.traps_of(*map);
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
@@ -590,97 +596,6 @@ void GameLoop::send_world_snapshot_to_all_players() const
 			monitor.send_to(player_id, snapshot);
 		}
 	}
-}
-
-std::vector<GameLoop::TilledTile>
-GameLoop::tilled_tiles_of(const domain::world::Map &map) const
-{
-	std::vector<GameLoop::TilledTile> tilled_tiles;
-	for (const auto &position : map.tilled_positions()) {
-		const auto *crop = map.crop_at(position);
-
-		if (crop) {
-			// Tile labrada y cultivada
-			tilled_tiles.push_back(
-				TilledTile{ position, crop->get_definition().id,
-					    crop->stage(), crop->needs_water(),
-					    crop->is_watered_today() });
-		} else {
-			// Tile labrada sin cultivo
-			tilled_tiles.push_back(TilledTile{ position });
-		}
-	}
-	return tilled_tiles;
-}
-
-std::vector<GameLoop::MineralTile>
-GameLoop::mineral_tiles_of(const domain::world::Map &map) const
-{
-	std::vector<GameLoop::MineralTile> mineral_tiles;
-	for (const auto &position : map.mineral_positions()) {
-		const auto *mineral = map.mineral_at(position);
-		if (!mineral) {
-			continue;
-		}
-		mineral_tiles.push_back(
-			MineralTile{ position, mineral->mineral_id.value() });
-	}
-	return mineral_tiles;
-}
-
-std::vector<GameLoop::TrapState>
-GameLoop::traps_of(const domain::world::Map &map) const
-{
-	std::vector<GameLoop::TrapState> traps;
-	traps.reserve(trap_service_.count());
-	for (const application::dungeon::Trap &trap :
-	     trap_service_.get_traps()) {
-		if (trap.position.map_id == map.get_id()) {
-			traps.push_back(TrapState{
-				trap.position.coordinate, trap.type,
-				trap.active,
-				core::DirectionUtils::to_protocol_direction(
-					trap.direction) });
-		}
-	}
-	return traps;
-}
-
-std::vector<GameLoop::EnemyState>
-GameLoop::enemies_of(const domain::world::Map &map) const
-{
-	std::vector<GameLoop::EnemyState> enemies;
-	enemies.reserve(enemy_service_.count());
-	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
-		// cppcheck-suppress useStlAlgorithm
-		enemies.push_back(EnemyState{
-			enemy->get_id().value(), enemy->get_units(),
-			core::DirectionUtils::to_protocol_direction(
-				enemy->get_direction()),
-			static_cast<uint32_t>(enemy->get_health()),
-			static_cast<uint32_t>(enemy->get_max_health()),
-			enemy->get_kind(), enemy->get_flame(),
-			enemy->is_alive(), enemy->get_movement().is_moving,
-			enemy->is_hurt(), enemy->is_attacking() });
-	}
-	return enemies;
-}
-
-std::vector<GameLoop::AnimalState>
-GameLoop::animals_of(const domain::world::Map &map) const
-{
-	std::vector<GameLoop::AnimalState> animals;
-	animals.reserve(animal_service_.animals().size());
-	for (const auto *animal : animal_service_.in_map(map.get_id())) {
-		// cppcheck-suppress useStlAlgorithm
-		animals.push_back(AnimalState{
-			animal->get_species().value(), animal->get_units(),
-			core::DirectionUtils::to_protocol_direction(
-				animal->get_direction()),
-			animal->get_movement().is_moving,
-			animal->is_ready_to_milk() });
-	}
-	return animals;
 }
 
 void GameLoop::send_inventory_update(Player &player)

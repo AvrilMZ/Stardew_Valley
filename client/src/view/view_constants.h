@@ -635,6 +635,8 @@ inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
+// Messages that confirm something went well, like a copied code.
+inline const SDL2pp::Color SUCCESS_TEXT(40, 130, 40);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
@@ -662,6 +664,8 @@ inline const std::string GAME_COMPLETED_BODY =
 inline const std::string SLEEP_TITLE = "Go to sleep?";
 inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
 inline const std::string CODE_TITLE = "Invite code: ";
+// Shown below the code once the copy button is clicked.
+inline const std::string CODE_COPIED = "Code copied to clipboard!";
 } // namespace ModalText
 
 namespace CommunityText

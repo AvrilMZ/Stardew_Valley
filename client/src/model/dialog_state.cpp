@@ -3,6 +3,8 @@
 DialogState::DialogState()
 	: gift(std::nullopt)
 	, bed(std::nullopt)
+	, multiplayer_code(std::nullopt)
+	, code_copied(false)
 	, game_completed(false)
 	, OPEN_CHECKS({
 		  { DialogKind::GAME_COMPLETED,
@@ -76,9 +78,21 @@ const std::optional<std::string> &DialogState::get_multiplayer_code() const
 void DialogState::show_multiplayer_code(const std::string &code)
 {
 	multiplayer_code = code;
+	code_copied = false;
 }
 
 void DialogState::close_multiplayer_code()
 {
 	multiplayer_code.reset();
+	code_copied = false;
+}
+
+bool DialogState::is_code_copied() const
+{
+	return code_copied;
+}
+
+void DialogState::mark_code_copied()
+{
+	code_copied = true;
 }

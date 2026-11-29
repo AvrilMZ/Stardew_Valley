@@ -18,7 +18,8 @@ enum class DialogKind {
 	MULTIPLAYER_CODE
 };
 
-enum class DialogAnswer { ACCEPT, CANCEL };
+// COPY: the copy button of the multiplayer code, which doesn't close it.
+enum class DialogAnswer { ACCEPT, CANCEL, COPY };
 
 // Gift offer that the local player has to accept or reject.
 struct PendingGift {
@@ -35,6 +36,8 @@ class DialogState {
 	std::optional<PendingGift> gift;
 	std::optional<math::Coordinate> bed;
 	std::optional<std::string> multiplayer_code;
+	// Whether the shown code was copied, to tell the player.
+	bool code_copied;
 	bool game_completed;
 	// Whether each kind of dialog is open. A std::map goes through its
 	// keys in order, so the kinds are checked by priority.
@@ -62,6 +65,8 @@ class DialogState {
 	const std::optional<std::string> &get_multiplayer_code() const;
 	void show_multiplayer_code(const std::string &code);
 	void close_multiplayer_code();
+	bool is_code_copied() const;
+	void mark_code_copied();
 
 	~DialogState() = default;
 };

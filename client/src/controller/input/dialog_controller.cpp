@@ -74,22 +74,24 @@ void DialogController::answer_game_completed(DialogAnswer)
 	dialogs.close_game_completed();
 }
 
+void DialogController::answer_multiplayer_code(DialogAnswer answer)
+{
+	if (answer == DialogAnswer::COPY) {
+		const std::string &code =
+			dialogs.get_multiplayer_code().value();
+		SDL_SetClipboardText(code.c_str());
+		dialogs.mark_code_copied();
+		return;
+	}
+	dialogs.close_multiplayer_code();
+}
+
 void DialogController::answer(DialogAnswer answer)
 {
 	auto it = ANSWER_HANDLERS.find(dialogs.active());
 	if (it != ANSWER_HANDLERS.end()) {
 		it->second(answer);
 	}
-}
-
-void DialogController::answer_multiplayer_code(DialogAnswer answer)
-{
-	if (answer == DialogAnswer::ACCEPT) {
-		const std::string &code =
-			dialogs.get_multiplayer_code().value();
-		SDL_SetClipboardText(code.c_str());
-	}
-	dialogs.close_multiplayer_code();
 }
 
 void DialogController::handle_click(const SDL_Event &event)

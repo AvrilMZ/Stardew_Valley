@@ -17,6 +17,7 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 	, body(canvas, text_font, HudStyle::TEXT)
 	, kind(DialogKind::NONE)
 	, has_cancel(false)
+	, has_copy(false)
 	, screen(0, 0)
 	, SHOW_HANDLERS({
 		  { DialogKind::GIFT_OFFER,
@@ -27,6 +28,11 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 		    [this](const DialogState &) { show_game_completed(); } },
 		  { DialogKind::SLEEP_CONFIRM,
 		    [this](const DialogState &) { show_sleep_confirm(); } },
+		  { DialogKind::MULTIPLAYER_CODE,
+		    [this](const DialogState &dialogs) {
+			    show_multiplayer_code(
+				    dialogs.get_multiplayer_code().value());
+		    } },
 	  })
 {
 }
@@ -44,6 +50,7 @@ void ModalView::show_gift(const PendingGift &gift)
 	body.set_text(gift.sender + ModalText::GIFT_BODY +
 		      formatted(gift.item));
 	has_cancel = true;
+	has_copy = false;
 }
 
 void ModalView::show_game_completed()
@@ -51,6 +58,7 @@ void ModalView::show_game_completed()
 	title.set_text(ModalText::GAME_COMPLETED_TITLE);
 	body.set_text(ModalText::GAME_COMPLETED_BODY);
 	has_cancel = false;
+	has_copy = false;
 }
 
 void ModalView::show_sleep_confirm()
@@ -58,6 +66,14 @@ void ModalView::show_sleep_confirm()
 	title.set_text(ModalText::SLEEP_TITLE);
 	body.set_text(ModalText::SLEEP_BODY);
 	has_cancel = true;
+	has_copy = false;
+}
+
+void ModalView::show_multiplayer_code(const std::string &code)
+{
+	title.set_text(ModalText::CODE_TITLE + code);
+	has_cancel = false;
+	has_copy = true;
 }
 
 int ModalView::buttons_width() const
@@ -68,15 +84,31 @@ int ModalView::buttons_width() const
 	return 2 * BUTTON_PX + BUTTON_GAP_PX;
 }
 
+int ModalView::body_width() const
+{
+	if (has_copy) {
+		return 0;
+	}
+	return body.width();
+}
+
+int ModalView::body_height() const
+{
+	if (has_copy) {
+		return 0;
+	}
+	return body.height();
+}
+
 int ModalView::content_width() const
 {
-	return std::max({ title.width(), body.width(), buttons_width() });
+	return std::max({ title.width(), body_width(), buttons_width() });
 }
 
 // Two lines and the row of buttons, with a gap between each of them.
 int ModalView::content_height() const
 {
-	return title.height() + body.height() + BUTTON_PX + 2 * LINE_GAP_PX;
+	return title.height() + body_height() + BUTTON_PX + 2 * LINE_GAP_PX;
 }
 
 SDL2pp::Rect ModalView::panel_rect() const
@@ -88,7 +120,7 @@ SDL2pp::Rect ModalView::panel_rect() const
 
 int ModalView::buttons_y(const SDL2pp::Rect &panel) const
 {
-	return panel.y + PADDING_PX + title.height() + body.height() +
+	return panel.y + PADDING_PX + title.height() + body_height() +
 	       2 * LINE_GAP_PX;
 }
 
@@ -113,7 +145,8 @@ int ModalView::draw_centered(TextLabel &label, const SDL2pp::Rect &panel, int y)
 
 void ModalView::draw_buttons(const SDL2pp::Rect &panel)
 {
-	canvas.draw(Drawable(hud.ok_button(), ok_rect(panel)));
+	Sprite b = has_copy ? hud.copy_button() : hud.ok_button();
+	canvas.draw(Drawable(b, ok_rect(panel)));
 	if (has_cancel) {
 		canvas.draw(Drawable(hud.cancel_button(), cancel_rect(panel)));
 	}
@@ -156,6 +189,8 @@ void ModalView::draw()
 
 	int y = panel.y + PADDING_PX;
 	y = draw_centered(title, panel, y);
-	draw_centered(body, panel, y);
+	if (!has_copy) {
+		draw_centered(body, panel, y);
+	}
 	draw_buttons(panel);
 }

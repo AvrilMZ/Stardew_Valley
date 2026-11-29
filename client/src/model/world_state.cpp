@@ -1,15 +1,5 @@
 #include "world_state.h"
 
-const std::string &WorldState::get_multiplayer_code() const
-{
-	return multiplayer_code;
-}
-
-void WorldState::set_multiplayer_code(const std::string &code)
-{
-	multiplayer_code = code;
-}
-
 PlayersState &WorldState::players()
 {
 	return match_players;

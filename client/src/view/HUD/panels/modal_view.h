@@ -25,8 +25,8 @@ class ModalView {
 	TextLabel title;
 	TextLabel body;
 	DialogKind kind;
-	// Whether the dialog shown has a cancel button, next to the OK one.
 	bool has_cancel;
+	bool has_copy;
 	SDL2pp::Point screen;
 	// Sets the texts and buttons of each kind of dialog.
 	const std::map<DialogKind, ShowHandler> SHOW_HANDLERS;
@@ -35,9 +35,12 @@ class ModalView {
 	void show_gift(const PendingGift &gift);
 	void show_game_completed();
 	void show_sleep_confirm();
+	void show_multiplayer_code(const std::string &code);
 
 	// Width of the row of buttons: OK, and cancel if the dialog has it.
 	int buttons_width() const;
+	int body_width() const;
+	int body_height() const;
 	int content_width() const;
 	int content_height() const;
 	SDL2pp::Rect panel_rect() const;

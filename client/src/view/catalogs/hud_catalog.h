@@ -43,6 +43,7 @@ class HudCatalog {
 
 	Sprite ok_button() const;
 	Sprite cancel_button() const;
+	Sprite copy_button() const;
 	// Frame of the spinning coin, as listed in Sheets::COINS.
 	Sprite coin(int frame) const;
 	Sprite check() const;

@@ -3,7 +3,6 @@
 
 #include <cstdint>
 #include <optional>
-#include <string>
 #include <vector>
 
 #include "chat_state.h"
@@ -22,7 +21,6 @@ class WorldState {
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
-	std::string multiplayer_code;
 	PlayersState match_players;
 	MapState current_map;
 	GameTime game_time{};
@@ -38,9 +36,6 @@ class WorldState {
 
     public:
 	WorldState() = default;
-
-	const std::string &get_multiplayer_code() const;
-	void set_multiplayer_code(const std::string &code);
 
 	const GameTime &get_game_time() const;
 	void update_game_time(const GameTime &snapshot_game_time);

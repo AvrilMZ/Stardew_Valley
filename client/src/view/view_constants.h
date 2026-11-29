@@ -483,6 +483,8 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 inline constexpr int BUTTON_PX = 64;
 inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
 inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Same frame as OK with two sheets inside: copies to the clipboard.
+inline constexpr SheetRect COPY_BUTTON{ 274, 284, 16, 16 };
 // Green tick: a whole file.
 inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
@@ -659,6 +661,7 @@ inline const std::string GAME_COMPLETED_BODY =
 	"You completed the community center!";
 inline const std::string SLEEP_TITLE = "Go to sleep?";
 inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
+inline const std::string CODE_TITLE = "Invite code: ";
 } // namespace ModalText
 
 namespace CommunityText
@@ -759,7 +762,7 @@ namespace Modal
 // Space between the edge of the panel and the text: the border plus a gap.
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
 inline constexpr int LINE_GAP_PX = 8;
-inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_PX = 16 * Tiles::SCALE;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
 

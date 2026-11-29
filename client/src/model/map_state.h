@@ -18,6 +18,9 @@
 
 // Stores the last map layout sent by the server.
 class MapState {
+    public:
+	enum class Terrain { NONE, GRASS, DIRT, SAND, STONE, WOOD };
+
     private:
 	using MapTile = Protocol::Server::Message::DTO::MapTile;
 	using MapElementTile = Protocol::Server::Message::DTO::MapElementTile;
@@ -43,6 +46,8 @@ class MapState {
 	std::vector<DungeonChestState> dungeon_chests;
 	std::vector<TrapState> traps;
 
+	Terrain material_of(const MapTile &tile) const;
+
 	MapState(const MapState &) = delete;
 	MapState &operator=(const MapState &) = delete;
 
@@ -61,9 +66,15 @@ class MapState {
 	// True if a new layout arrived.
 	bool has_changed() const;
 
+	// True when the current layout belongs to a dungeon.
+	bool is_dungeon() const;
+
 	void known_change();
 
 	MapSheet sheet_of(const MapTile &tile) const;
+
+	// Floor material under a tile coordinate. Overlays take precedence.
+	Terrain terrain_at(const math::Coordinate &coordinate) const;
 
 	const std::vector<MapTile> &get_tiles() const;
 
@@ -77,6 +88,8 @@ class MapState {
 	const std::vector<TilledTile> &get_tilled_tiles() const;
 	std::optional<TilledTile> tilled_at(const math::Coordinate &tile) const;
 	void update_tilled_tiles(const std::vector<TilledTile> &new_tiles);
+
+	bool has_bed_at(const math::Coordinate &tile) const;
 
 	const std::vector<EnemyState> &get_enemies() const;
 	void update_enemies(const std::vector<EnemyState> &new_enemies);

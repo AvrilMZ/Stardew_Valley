@@ -3,12 +3,16 @@
 #include <memory>
 #include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_gift_cancelled.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
+#include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
@@ -41,7 +45,7 @@ void InteractionHandlers::handle_interact(
 	}
 
 	if (try_sleep(services.day_service, services.world, request.player_id,
-		      player->get_position(), clicked)) {
+		      player->get_position(), clicked, services.monitor)) {
 		return;
 	}
 
@@ -174,7 +178,8 @@ bool InteractionHandlers::try_sleep(
 	application::day::DayService &day_service, domain::world::World &world,
 	const core::PlayerId player_id,
 	const domain::world::MapPosition &player_position,
-	const math::Coordinate &clicked_coordinate)
+	const math::Coordinate &clicked_coordinate,
+	net::ClientsMonitor &monitor)
 {
 	const auto *bed = world.find_bed(player_id);
 	if (bed == nullptr) {
@@ -188,8 +193,11 @@ bool InteractionHandlers::try_sleep(
 		return false;
 	}
 
-	if (is_near(player_position, bed_position)) {
-		(void)day_service.sleep(player_id);
+	if (day_service.can_sleep(player_id)) {
+		monitor.send_to(
+			player_id,
+			std::make_shared<
+				Protocol::Server::Message::SleepConfirm>());
 	}
 
 	return true;
@@ -268,10 +276,14 @@ bool InteractionHandlers::try_use_community_center(
 				std::make_shared<
 					Protocol::Server::Message::ChatUpdate>(
 					"Community Center",
-					community.status_text()));
+					"Welcome to the Community Center!"));
 			monitor.send_to(player_id,
 					CommunityCenterHandlers::status_message(
 						community));
+			monitor.send_to(
+				player_id,
+				std::make_shared<Protocol::Server::Message::
+							 CommunityStatusOpen>());
 		}
 		return true;
 	}

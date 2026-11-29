@@ -38,22 +38,7 @@ void DayService::update()
 	}
 }
 
-void DayService::request_day_ok(const core::PlayerId id)
-{
-	if (!waiting_) {
-		return;
-	}
-
-	auto *player = players_.find(id);
-	if (player == nullptr || !player->is_sleeping()) {
-		return;
-	}
-
-	ready_players_.insert(id);
-	update();
-}
-
-bool DayService::sleep(const core::PlayerId id)
+bool DayService::can_sleep(const core::PlayerId id) const
 {
 	auto *player = players_.find(id);
 	if (player == nullptr || player->is_unconscious()) {
@@ -69,12 +54,19 @@ bool DayService::sleep(const core::PlayerId id)
 	const auto bed_position = bed->get_position();
 
 	// Verifico que el jugador esté cerca de su cama para dormir
-	if (position.map_id != bed_position.map_id ||
-	    position.coordinate.distance_to(bed_position.coordinate) >
-		    interaction_radius_) {
+	return position.map_id == bed_position.map_id &&
+	       position.coordinate.distance_to(bed_position.coordinate) <=
+		       interaction_radius_;
+}
+
+bool DayService::sleep(const core::PlayerId id)
+{
+	if (!can_sleep(id)) {
 		return false;
 	}
 
+	auto *player = players_.find(id);
+	auto *bed = world_.find_bed(id);
 	bed->sleep(*player);
 
 	waiting_ = true;

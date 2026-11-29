@@ -1,6 +1,8 @@
 #ifndef MATCH_HANDLE_H
 #define MATCH_HANDLE_H
 
+#include <string>
+
 #include "common/queue.h"
 #include "common/customization/character.h"
 #include "server/core/types.h"
@@ -17,6 +19,7 @@ namespace infrastructure::game
  * que está registrada su queue para recibir comandos).
  */
 struct MatchHandle {
+	std::string username;
 	core::PlayerId player_id;
 	Customization::Character character;
 	Queue<application::ClientRequest> *requests;

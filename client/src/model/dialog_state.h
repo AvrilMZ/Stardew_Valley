@@ -2,13 +2,16 @@
 #define __DIALOG_STATE_H__
 
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 
-// Message box shown. Blocks the input.
-enum class DialogKind { NONE, GIFT_OFFER };
+#include "common/math/coordinate.h"
 
-// Button of a dialog clicked by the local player.
+// Declared by priority: if several dialogs are open, the first one is shown.
+enum class DialogKind { NONE, GAME_COMPLETED, GIFT_OFFER, SLEEP_CONFIRM };
+
 enum class DialogAnswer { ACCEPT, CANCEL };
 
 // Gift offer that the local player has to accept or reject.
@@ -21,19 +24,33 @@ struct PendingGift {
 // Message boxes waiting for an answer from the local player.
 class DialogState {
     private:
+	using OpenCheck = std::function<bool()>;
+
 	std::optional<PendingGift> gift;
+	std::optional<math::Coordinate> bed;
+	bool game_completed;
+	// Whether each kind of dialog is open. A std::map goes through its
+	// keys in order, so the kinds are checked by priority.
+	const std::map<DialogKind, OpenCheck> OPEN_CHECKS;
 
 	DialogState(const DialogState &) = delete;
 	DialogState &operator=(const DialogState &) = delete;
 
     public:
-	DialogState() = default;
+	DialogState();
 
 	DialogKind active() const;
+
+	void complete_game();
+	void close_game_completed();
 
 	const std::optional<PendingGift> &get_gift() const;
 	void offer_gift(const PendingGift &offer);
 	void close_gift();
+
+	const std::optional<math::Coordinate> &get_bed() const;
+	void ask_sleep(const math::Coordinate &bed_tile);
+	void close_sleep();
 
 	~DialogState() = default;
 };

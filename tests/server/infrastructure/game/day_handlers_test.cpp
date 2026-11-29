@@ -63,10 +63,15 @@ MapPosition bed_tile()
 {
 	return MapPosition{ FARM, math::Coordinate{ 1, 1 } };
 }
+
+MapPosition far_tile()
+{
+	return MapPosition{ FARM, math::Coordinate{ 5, 5 } };
+}
 } // namespace
 
-// Comprueba que el mensaje de confirmación de día despierte/registre a quien ya estaba durmiendo.
-TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
+// Comprueba que el mensaje de confirmación de día acueste al jugador y cierre el día.
+TEST(DayHandlersTest, DayOkMessagePutsTheConfirmingPlayerToSleep)
 {
 	World world;
 	auto map = make_farm();
@@ -90,10 +95,7 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
 
-	// El segundo jugador ya está durmiendo, pero todavía no confirmó.
-	auto *second_bed = world.find_bed(core::PlayerId{ 2 });
-	ASSERT_NE(second_bed, nullptr);
-	second_bed->sleep(second);
+	// El segundo jugador todavía no se acostó: su confirmación lo acuesta.
 	EXPECT_TRUE(day.is_waiting_for_day());
 
 	handler.handle(application::ClientRequest{
@@ -110,8 +112,8 @@ TEST(DayHandlersTest, DayOkMessageConfirmsASleepingPlayer)
 	EXPECT_EQ(second.get_energy(), 100);
 }
 
-// Comprueba que confirmar el cierre del día antes de dormir no cambie el estado del jugador.
-TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
+// Comprueba que confirmar el cierre del día lejos de la cama no acueste al jugador.
+TEST(DayHandlersTest, DayOkAwayFromBedIsIgnored)
 {
 	World world;
 	auto map = make_farm();
@@ -120,7 +122,7 @@ TEST(DayHandlersTest, DayOkBeforeSleepingIsIgnored)
 
 	tests::FakePlayerManager players;
 	auto &player = players.add(core::PlayerId{ 1 }, "Player");
-	player.set_position(bed_tile());
+	player.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };

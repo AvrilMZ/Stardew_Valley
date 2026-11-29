@@ -122,6 +122,20 @@ class DecorationService final {
 			  domain::world::World &world);
 
 	/**
+	 * @brief Vuelve a colocar una decoración guardada al cargar la partida.
+	 *
+	 * Hace lo mismo que colocarla desde el inventario, pero sin consumir
+	 * ningún item: crea el objeto, lo registra en el mapa y marca su tile
+	 * como no caminable.
+	 *
+	 * @return El inventario de la decoración si es un cofre, para que se
+	 * restaure su contenido; nullptr si no es un cofre o si el mapa no existe.
+	 */
+	domain::inventory::Inventory *restore(core::MapId map_id,
+					      const math::Coordinate &position,
+					      const core::ItemId &type);
+
+	/**
 	 * @brief Coloca el item del slot seleccionado del jugador.
 	 */
 	[[nodiscard]] PlacementResult
@@ -199,10 +213,10 @@ class DecorationService final {
 	take_snapshot(const domain::inventory::Inventory &inventory);
 
 	/** @brief Restaura un inventario desde una copia previa. */
-	static void
-	restore_snapshot(domain::inventory::Inventory &inventory,
-			 const std::vector<domain::inventory::InventorySlot> &snapshot,
-			 bool was_changed) noexcept;
+	static void restore_snapshot(
+		domain::inventory::Inventory &inventory,
+		const std::vector<domain::inventory::InventorySlot> &snapshot,
+		bool was_changed) noexcept;
 
 	/** @brief Vuelca los stacks del cofre al inventario del jugador. */
 	[[nodiscard]] static bool
@@ -256,11 +270,10 @@ class DecorationService final {
 	 * @param map Mapa resuelto (sólo si devuelve `Ok`).
 	 * @param placed Objeto resuelto (sólo si devuelve `Ok`).
 	 */
-	[[nodiscard]] PickupStatus
-	validate_pickup(const domain::player::Player &player,
-			const math::Coordinate &target,
-			domain::world::Map *&map,
-			const domain::decoration::Placeable *&placed) const noexcept;
+	[[nodiscard]] PickupStatus validate_pickup(
+		const domain::player::Player &player,
+		const math::Coordinate &target, domain::world::Map *&map,
+		const domain::decoration::Placeable *&placed) const noexcept;
 
 	/**
 	 * @brief Prepara el inventario del jugador para la recogida.

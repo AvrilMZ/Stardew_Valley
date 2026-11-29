@@ -7,6 +7,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -29,7 +30,7 @@
 #include "server/application/community/community_center_service.h"
 #include "server/application/day/day_service.h"
 #include "server/application/decoration/decoration_service.h"
-#include "../../application/decoration/common_chest_service.h"
+#include "server/application/decoration/common_chest_service.h"
 #include "server/infrastructure/game/command_handlers/container_handlers.h"
 #include "server/application/dungeon/dungeon_chest_service.h"
 #include "server/application/dungeon/dungeon_service.h"
@@ -47,6 +48,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
+#include "server/infrastructure/persistence/match_storage.h"
 
 namespace infrastructure::game
 {
@@ -61,12 +63,17 @@ class GameLoop : public Thread {
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 
-	core::MatchId match_id_;
+	persistence::MatchStorage storage_;
+	const core::MatchId match_id_;
+	const std::string match_name_;
+	const std::string match_world_;
 	net::ClientsMonitor &monitor;
 	Queue<application::ClientRequest> match_requests;
 	ConstantRateLoop loop_;
 	std::chrono::duration<double> frame_time_;
 	domain::world::World &world_;
+	// Username de todos los jugadores. Utilizado para persistencia.
+	std::unordered_map<core::PlayerId, std::string> usernames_;
 	application::player::PlayerManager &players_;
 	application::inventory::InventoryService inventory_service_;
 	application::decoration::DecorationService decoration_service_;
@@ -234,8 +241,10 @@ class GameLoop : public Thread {
 	void send_changed_dungeon_chests();
 
     public:
-	GameLoop(const core::MatchId &match_id, net::ClientsMonitor &monitor,
-		 domain::world::World &world,
+	GameLoop(const std::string &saves_dir, const core::MatchId &match_id,
+		 const std::string &match_name, const std::string &match_world,
+		 net::ClientsMonitor &monitor, domain::world::World &world,
+		 std::uint32_t initial_day,
 		 application::player::PlayerManager &players,
 		 const application::item::ItemRegistry &items,
 		 const application::farming::CropRegistry &crops,
@@ -252,6 +261,55 @@ class GameLoop : public Thread {
 	 * siguiendo el ritmo de ticks configurado.
 	 */
 	void run() override;
+
+	/**
+	 * @brief Inicializa un Player a partir de los datos persistidos en disco
+	 * y lo agrega al map `usernames_` y a la lista de desconectados.
+	 * 
+	 * Sólo se llama al restaurar una partida guardada, antes de iniciar el loop,
+	 * por lo que no requiere mutex.
+	 */
+	void restore_player(const persistence::SavedPlayer &saved);
+
+	/**
+	 * @brief Restaura los tiles labrados de una partida guardada y, si
+	 * tienen, sus cultivos.
+	 *
+	 * Debe llamarse antes de iniciar el loop.
+	 */
+	void restore_tiles(const std::vector<persistence::SavedTile> &tiles);
+
+	/**
+	 * @brief Carga en `inventory` los slots guardados, cada uno en su
+	 * posición. Se usa para el inventario de los jugadores y el de los
+	 * cofres.
+	 */
+	void
+	restore_inventory(domain::inventory::Inventory &inventory,
+			  const std::vector<persistence::SavedSlot> &slots);
+
+	/**
+	 * @brief Vuelve a colocar las decoraciones guardadas en sus mapas y, si
+	 * son cofres, restaura su contenido.
+	 */
+	void restore_decorations(
+		const std::vector<persistence::SavedDecoration> &decorations);
+
+	/**
+	 * @brief Vuelve a agregar a la granja los animales guardados.
+	 */
+	void
+	restore_animals(const std::vector<persistence::SavedAnimal> &animals);
+
+	/**
+	 * @brief Restaura el progreso de los sets del centro comunitario.
+	 */
+	void restore_community(const std::vector<persistence::SavedSet> &sets);
+
+	/**
+	 * @brief Restaura el estado del mundo de una partida guardada.
+	 */
+	void restore_world(const persistence::SavedMatch &saved);
 
 	/**
 	 * @brief Devuelve la cola usada para entregar solicitudes al bucle.

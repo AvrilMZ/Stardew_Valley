@@ -32,6 +32,15 @@ class TomlWorldLoader {
 	 */
 	void load(domain::world::World &world, const toml::table &root) const;
 
+	/**
+	 * @brief Lee el archivo TOML del editor y arma el mundo a partir de él.
+	 *
+	 * @param world Mundo destino; se reemplazan todos sus mapas.
+	 * @param path Ruta al archivo .toml del mundo.
+	 * @throws toml::parse_error si el archivo no es un TOML válido.
+	 */
+	void load(domain::world::World &world, const std::string &path) const;
+
 	TomlWorldLoader(const TomlWorldLoader &) = delete;
 	TomlWorldLoader &operator=(const TomlWorldLoader &) = delete;
 

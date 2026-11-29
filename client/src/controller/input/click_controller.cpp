@@ -2,6 +2,8 @@
 
 #include <memory>
 
+#include "client/src/sound/sound_constants.h"
+#include "client/src/sound/sound_manager.h"
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 
@@ -11,17 +13,27 @@ using Protocol::Client::Message::TileAction;
 ClickController::ClickController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
 	const WorldView &world_view, const Inventory &inventory,
-	PlayersState &players)
+	PlayersState &players, SoundManager &sounds)
 	: command_queue(command_queue)
 	, world_view(world_view)
 	, inventory(inventory)
 	, players(players)
+	, sounds(sounds)
 {
 }
 
 void ClickController::use_item(int screen_x, int screen_y)
 {
 	const InventorySlot &slot = inventory.slot(inventory.get_selected());
+	if (slot.item_id == "shovel") {
+		sounds.play_next("hoe_hit", SoundEvents::HOE_HIT);
+	} else if (slot.item_id == "watering_can") {
+		sounds.play_next("glug", SoundEvents::GLUG);
+	} else if (slot.item_id == "pickaxe") {
+		sounds.play_next("hammer", SoundEvents::HAMMER);
+	} else if (slot.item_id == "sword") {
+		sounds.play_next("hit_enemy", SoundEvents::HIT_ENEMY);
+	}
 	ToolAction action = tool_action_of(slot.item_id);
 	if (action != ToolAction::NONE) {
 		players.start_local_tool_use(action);

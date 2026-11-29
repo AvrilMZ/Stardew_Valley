@@ -10,8 +10,10 @@
 #include "net/client_receiver.h"
 #include "net/lobby_handler.h"
 #include "controller/handler/smessage_handler.h"
+#include "sound/sound_manager.h"
 
 #include "model/world_state.h"
+#include "view/SDL/game_window.h"
 #include "view/SDL/window_config.h"
 
 class WorldView;
@@ -35,6 +37,8 @@ class Client {
 	LobbyHandler lobby_handler;
 	WindowConfig config;
 	WorldState world_state;
+	GameWindow window;
+	SoundManager sounds;
 	SmessageHandler smessage_handler;
 
 	void start_threads();

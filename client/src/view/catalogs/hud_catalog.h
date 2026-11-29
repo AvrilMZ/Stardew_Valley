@@ -25,6 +25,8 @@ class HudCatalog {
 	explicit HudCatalog(SpriteFactory &factory);
 
 	NineSlice panel() const;
+	// The same panel with a thinner border, for small buttons.
+	NineSlice small_panel() const;
 	Sprite slot() const;
 	NineSlice selected_slot() const;
 	bool has_quality_star(Quality quality) const;
@@ -43,6 +45,7 @@ class HudCatalog {
 	Sprite cancel_button() const;
 	// Frame of the spinning coin, as listed in Sheets::COINS.
 	Sprite coin(int frame) const;
+	Sprite check() const;
 
 	NineSlice chat_history_box() const;
 	NineSlice chat_input_box() const;

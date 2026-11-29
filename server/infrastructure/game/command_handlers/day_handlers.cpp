@@ -16,7 +16,7 @@ void DayHandlers::handle_day_ok(application::day::DayService &day_service,
 		return;
 	}
 
-	day_service.request_day_ok(request.player_id);
+	(void)day_service.sleep(request.player_id);
 }
 
 void DayHandlers::register_handlers(CommandHandler &handler,

@@ -180,7 +180,7 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	auto &first = players.add(core::PlayerId{ 1 }, "First");
 	auto &second = players.add(core::PlayerId{ 2 }, "Second");
 	first.set_position(bed_tile());
-	second.set_position(bed_tile());
+	second.set_position(far_tile());
 
 	TimeEvents events;
 	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
@@ -190,12 +190,13 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 	ASSERT_TRUE(day.is_waiting_for_day());
 
-	// Todavía no está durmiendo: su OK no cuenta.
-	day.request_day_ok(core::PlayerId{ 2 });
+	// Lejos de su cama no puede acostarse: su confirmación no cuenta.
+	EXPECT_FALSE(day.sleep(core::PlayerId{ 2 }));
 	EXPECT_TRUE(day.is_waiting_for_day());
 
 	// Acostarse también deja al jugador listo. Al ser el último
 	// conectado, el día termina inmediatamente.
+	second.set_position(bed_tile());
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 2 }));
 
 	EXPECT_FALSE(day.is_waiting_for_day());

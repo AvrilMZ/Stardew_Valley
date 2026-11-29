@@ -1,4 +1,5 @@
 #include "style.h"
+#include <QtGlobal>
 #include <QPushButton>
 #include <QDialog>
 #include <QFrame>
@@ -25,7 +26,6 @@ const int CLEAR_FACTOR = 120;
 */
 void loadFonts()
 {
-	//QFontDatabase::addApplicationFont(":/fonts/PixelifySans-Bold.ttf");
 	QFontDatabase::addApplicationFont(":/fonts/Stay-With-Me.otf");
 }
 
@@ -170,6 +170,17 @@ QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
 	)");
 		// clang-format on
 		return button;
+}
+
+void stylizeTitle(QLabel *title)
+{
+	title->setAlignment(Qt::AlignCenter);
+	// clang-format off
+    title->setStyleSheet(
+        "font-size: 26px;"
+        "font-weight: bold;"
+        "color: #FFF4D6;");
+	// clang-format on
 }
 
 void stylizeDialog(QDialog &dialog)
@@ -399,6 +410,43 @@ QString nameInputStyle(bool error)
 			border: 2px solid %2;
 		}
 	)").arg(error ? "#992c20" : "#D6A65C", error ? "#992c20" : "#8B5A2B");
+	// clang-format on
+}
+
+void stylizeVolumeSlider(QSlider *slider)
+{
+	// clang-format off
+    slider->setStyleSheet(R"(
+		QSlider::groove:horizontal {
+			background: #C9B58A;
+			height: 8px;
+			border-radius: 4px;
+		}
+		QSlider::sub-page:horizontal {
+			background: #8B5A2B;
+			border-radius: 4px;
+		}
+		QSlider::handle:horizontal {
+			background: #D6A65C;
+			border: 2px solid #65401F;
+			width: 10px;
+			margin: -5px 0;
+			border-radius: 11px;
+		}
+		QSlider::handle:horizontal:hover {
+			background: #FFE09A;
+		}
+	)");
+	// clang-format on
+}
+
+void stylizeVolumeText(QLabel *vol)
+{
+	// clang-format off
+    vol->setStyleSheet(
+        "font-size: 16px;" 
+        "font-weight: bold;" 
+        "color: #65401F;");
 	// clang-format on
 }
 

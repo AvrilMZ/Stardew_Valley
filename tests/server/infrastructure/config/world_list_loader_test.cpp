@@ -47,7 +47,23 @@ TEST(WorldListLoaderTest, LoadsWorldsAndCapsMaxPlayers)
 	const auto *large = find("Large");
 	ASSERT_NE(large, nullptr);
 	EXPECT_EQ(large->max_players, 4U);
-	EXPECT_TRUE(large->root.contains("world"));
+	EXPECT_EQ(large->path, dir.path() + "/large.toml");
+}
+
+// Comprueba que se lea sólo [world]: el resto del TOML se valida al cargar el mundo.
+TEST(WorldListLoaderTest, ListsWorldWithInvalidTomlOutsideWorldSection)
+{
+	tests::TempTomlDir dir;
+	dir.add_file("map.toml",
+		     "[farm]\nesto no es una tabla TOML válida\n\n"
+			     "[world]\nname = 'Lobby'\nmax_players = 2\n");
+
+	const auto worlds = WorldListLoader{}.load(dir.path(), 4);
+
+	ASSERT_EQ(worlds.size(), 1U);
+	EXPECT_EQ(worlds[0].name, "Lobby");
+	EXPECT_EQ(worlds[0].max_players, 2U);
+	EXPECT_EQ(worlds[0].path, dir.path() + "/map.toml");
 }
 
 // Comprueba que se ignoren archivos no TOML, con sintaxis inválida o sin [world] válido.

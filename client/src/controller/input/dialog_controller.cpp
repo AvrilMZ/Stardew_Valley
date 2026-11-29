@@ -2,16 +2,21 @@
 
 #include <optional>
 
+#include "client/src/sound/sound_constants.h"
+#include "client/src/sound/sound_manager.h"
+#include "common/protocol/client/message/msg_day_ok.h"
 #include "common/protocol/client/message/msg_gift_response.h"
 
+using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::GiftResponse;
 
 DialogController::DialogController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
-	const WorldView &world_view, DialogState &dialogs)
+	const WorldView &world_view, DialogState &dialogs, SoundManager &sounds)
 	: command_queue(command_queue)
 	, world_view(world_view)
 	, dialogs(dialogs)
+	, sounds(sounds)
 	, EVENT_HANDLERS({
 		  { SDL_KEYDOWN,
 		    [this](const SDL_Event &e) { handle_key(e); } },
@@ -27,20 +32,48 @@ DialogController::DialogController(
 		  { SDL_SCANCODE_KP_ENTER, DialogAnswer::ACCEPT },
 		  { SDL_SCANCODE_ESCAPE, DialogAnswer::CANCEL },
 	  })
+	, ANSWER_HANDLERS({
+		  { DialogKind::GIFT_OFFER,
+		    [this](DialogAnswer answer) { answer_gift(answer); } },
+		  { DialogKind::SLEEP_CONFIRM,
+		    [this](DialogAnswer answer) { answer_sleep(answer); } },
+		  { DialogKind::GAME_COMPLETED,
+		    [this](DialogAnswer answer) {
+			    answer_game_completed(answer);
+		    } },
+	  })
 {
 }
 
-void DialogController::answer_gift(bool accepted)
+void DialogController::answer_gift(DialogAnswer answer)
 {
+	bool accepted = answer == DialogAnswer::ACCEPT;
 	uint32_t offer_id = dialogs.get_gift().value().offer_id;
 	command_queue.push(std::make_shared<GiftResponse>(offer_id, accepted));
+	if (accepted) {
+		sounds.play_next("gift", SoundEvents::GIFT);
+	}
 	dialogs.close_gift();
+}
+
+void DialogController::answer_sleep(DialogAnswer answer)
+{
+	if (answer == DialogAnswer::ACCEPT) {
+		command_queue.push(std::make_shared<DayOK>());
+	}
+	dialogs.close_sleep();
+}
+
+void DialogController::answer_game_completed(DialogAnswer)
+{
+	dialogs.close_game_completed();
 }
 
 void DialogController::answer(DialogAnswer answer)
 {
-	if (dialogs.active() == DialogKind::GIFT_OFFER) {
-		answer_gift(answer == DialogAnswer::ACCEPT);
+	auto it = ANSWER_HANDLERS.find(dialogs.active());
+	if (it != ANSWER_HANDLERS.end()) {
+		it->second(answer);
 	}
 }
 

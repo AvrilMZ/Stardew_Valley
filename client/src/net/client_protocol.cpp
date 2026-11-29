@@ -12,7 +12,8 @@
 #include "common/protocol/server/message/message.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_chat_update.h"
-#include "common/protocol/server/message/msg_community_status.h"
+#include "common/protocol/server/message/msg_community_status_update.h"
+#include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
@@ -20,6 +21,7 @@
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
+#include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
@@ -37,8 +39,10 @@ using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
-using Protocol::Server::Message::CommunityStatus;
+using Protocol::Server::Message::CommunityStatusUpdate;
+using Protocol::Server::Message::CommunityStatusOpen;
 using Protocol::Server::Message::DungeonChests;
+using Protocol::Server::Message::SleepConfirm;
 using Protocol::Server::Message::Lobby::JoinMatchResult;
 using Protocol::Server::Message::Lobby::ListMatches;
 using Protocol::Server::Message::Lobby::ListWorlds;
@@ -65,10 +69,13 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::MULTIPLAYER_CODE,
 		    MultiplayerCode::deserialize },
 		  { ServOpcode::CHARACTERS, Characters::deserialize },
-		  { ServOpcode::COMMUNITY_STATUS,
-		    CommunityStatus::deserialize },
+		  { ServOpcode::COMMUNITY_STATUS_UPDATE,
+		    CommunityStatusUpdate::deserialize },
+		  { ServOpcode::COMMUNITY_STATUS_OPEN,
+		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
+		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },
 		  // ...
 	  })
 {

@@ -18,6 +18,7 @@
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/window_config.h"
 #include "client/src/view/catalogs/crop_catalog.h"
+#include "client/src/view/catalogs/decoration_catalog.h"
 #include "client/src/view/catalogs/dungeon_catalog.h"
 #include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/catalogs/farmer_catalog.h"
@@ -62,6 +63,9 @@ class WorldLayer {
 	// The tile of the entity drawn in front at a world point, if any.
 	std::optional<math::Coordinate>
 	entity_at(const SDL2pp::Point &world) const;
+	// The tile of the decoration drawn in front at a world point, if any.
+	std::optional<math::Coordinate>
+	decoration_at(const SDL2pp::Point &world) const;
 	// The tile of the map element drawn in front at a world point, if any.
 	std::optional<math::Coordinate>
 	element_at(const SDL2pp::Point &world) const;
@@ -74,6 +78,7 @@ class WorldLayer {
 		   const FarmerCatalog &farmers, const CropCatalog &crops,
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
 		   const AnimalCatalog &animals, const MapCatalog &maps,
+		   const DecorationCatalog &decorations,
 		   const DungeonCatalog &dungeon);
 
 	void set_map(const MapState &map);
@@ -88,6 +93,8 @@ class WorldLayer {
 	bool is_ready_animal_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over another player.
 	bool is_other_player_at(int screen_x, int screen_y) const;
+	// Whether the mouse is over a decoration placed by a player.
+	bool is_decoration_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
 	// Top of the head of the local player, on screen.
 	std::optional<SDL2pp::Point>

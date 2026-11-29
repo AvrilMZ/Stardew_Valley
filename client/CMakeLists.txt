@@ -9,11 +9,15 @@ target_sources(sv_client
         src/model/players_state.cpp
         src/model/map_state.cpp
         src/model/chat_state.cpp
+        src/model/community_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
         src/model/entities/player.cpp
         src/model/actions/tool_action.cpp
+
+        src/sound/sound_manager.cpp
+        src/sound/sound_resources.cpp
 
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
@@ -33,6 +37,7 @@ target_sources(sv_client
         src/view/catalogs/enemy_catalog.cpp
         src/view/catalogs/animal_catalog.cpp
         src/view/catalogs/map_catalog.cpp
+        src/view/catalogs/decoration_catalog.cpp
 
         src/controller/game_controller.cpp
         src/controller/chat/parser.cpp
@@ -40,6 +45,7 @@ target_sources(sv_client
         src/controller/input/hotbar_controller.cpp
         src/controller/input/click_controller.cpp
         src/controller/input/dialog_controller.cpp
+        src/controller/input/community_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -67,6 +73,7 @@ target_sources(sv_client
         src/view/HUD/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
         src/view/HUD/modal_view.cpp
+        src/view/HUD/community_view.cpp
         src/view/HUD/nine_slice.cpp
         src/view/HUD/text_label.cpp
         src/view/HUD/vitals_view.cpp
@@ -78,6 +85,7 @@ target_sources(sv_client
         src/lobby/customize_window.cpp
         src/lobby/settings_window.cpp
         src/lobby/games_window.cpp
+        src/lobby/loading_window.cpp
         src/lobby/resources.qrc
         src/lobby/style.cpp
         src/lobby/character/character_options.cpp
@@ -87,10 +95,15 @@ target_sources(sv_client
         src/client.h
         src/asset_paths.h
 
+        src/sound/sound_manager.h
+        src/sound/sound_resources.h
+        src/sound/sound_constants.h
+
         src/model/world_state.h
         src/model/players_state.h
         src/model/map_state.h
         src/model/chat_state.h
+        src/model/community_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h
@@ -130,6 +143,7 @@ target_sources(sv_client
         src/view/catalogs/enemy_catalog.h
         src/view/catalogs/animal_catalog.h
         src/view/catalogs/map_catalog.h
+        src/view/catalogs/decoration_catalog.h
 
         src/controller/game_controller.h
         src/controller/chat/parser.h
@@ -137,6 +151,7 @@ target_sources(sv_client
         src/controller/input/hotbar_controller.h
         src/controller/input/click_controller.h
         src/controller/input/dialog_controller.h
+        src/controller/input/community_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 
@@ -153,6 +168,7 @@ target_sources(sv_client
         src/view/HUD/hotbar_view.h
         src/view/HUD/hud_layer.h
         src/view/HUD/modal_view.h
+        src/view/HUD/community_view.h
         src/view/HUD/nine_slice.h
         src/view/HUD/text_label.h
         src/view/HUD/vitals_view.h
@@ -164,6 +180,7 @@ target_sources(sv_client
         src/lobby/customize_window.h
         src/lobby/settings_window.h
         src/lobby/games_window.h
+        src/lobby/loading_window.h
         src/lobby/style.h
         src/lobby/character/character_options.h
         src/lobby/character/character_render.h

@@ -50,13 +50,6 @@ core::MatchId MatchesMonitor::generate_id()
 {
 	std::uint32_t id = match_counter;
 	++match_counter;
-
-	const core::MatchId candidate{ std::to_string(id) };
-	if (!matches.contains(candidate) &&
-	    !saved_matches_.contains(candidate)) {
-		return candidate;
-	}
-
 	return core::MatchId{ std::to_string(id) };
 }
 
@@ -200,6 +193,9 @@ MatchHandle MatchesMonitor::create_and_join(
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		id = generate_id();
+		while (matches.contains(id) || saved_matches_.contains(id)) {
+			id = generate_id();
+		}
 	}
 
 	std::unique_ptr<Match> new_match;

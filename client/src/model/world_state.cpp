@@ -89,3 +89,13 @@ const MenuState &WorldState::menu() const
 {
 	return menu_state;
 }
+
+SettingsState &WorldState::settings()
+{
+	return settings_state;
+}
+
+const SettingsState &WorldState::settings() const
+{
+	return settings_state;
+}

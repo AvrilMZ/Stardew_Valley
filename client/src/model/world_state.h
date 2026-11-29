@@ -11,6 +11,7 @@
 #include "inventory.h"
 #include "map_state.h"
 #include "menu_state.h"
+#include "settings_state.h"
 #include "players_state.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
@@ -30,6 +31,7 @@ class WorldState {
 	CommunityState community_state;
 	DialogState dialog_state;
 	MenuState menu_state;
+	SettingsState settings_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -63,6 +65,9 @@ class WorldState {
 
 	MenuState &menu();
 	const MenuState &menu() const;
+
+	SettingsState &settings();
+	const SettingsState &settings() const;
 
 	~WorldState() = default;
 };

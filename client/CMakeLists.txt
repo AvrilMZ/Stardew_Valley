@@ -11,6 +11,7 @@ target_sources(sv_client
         src/model/chat_state.cpp
         src/model/community_state.cpp
         src/model/menu_state.cpp
+        src/model/settings_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -108,6 +109,7 @@ target_sources(sv_client
         src/model/chat_state.h
         src/model/community_state.h
         src/model/menu_state.h
+        src/model/settings_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h

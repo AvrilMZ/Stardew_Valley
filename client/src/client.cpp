@@ -76,7 +76,8 @@ void Client::run()
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players(),
 				  world_state.dialogs(),
-				  world_state.community(), sounds);
+				  world_state.community(), world_state.menu(),
+				  sounds);
 
 	game_loop(world_view, controller);
 	if (lost_connection()) {

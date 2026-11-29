@@ -47,6 +47,7 @@ target_sources(sv_client
         src/controller/input/click_controller.cpp
         src/controller/input/dialog_controller.cpp
         src/controller/input/community_controller.cpp
+        src/controller/input/menu_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -155,6 +156,7 @@ target_sources(sv_client
         src/controller/input/click_controller.h
         src/controller/input/dialog_controller.h
         src/controller/input/community_controller.h
+        src/controller/input/menu_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 

@@ -47,7 +47,6 @@ void CommunityController::handle_key(const SDL_Event &event)
 	}
 }
 
-// The server answers with the new state, so the panel shows it claimed.
 void CommunityController::handle_click(const SDL_Event &event)
 {
 	if (event.button.button != SDL_BUTTON_LEFT) {

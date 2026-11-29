@@ -11,10 +11,12 @@
 #include "client/src/controller/input/click_controller.h"
 #include "client/src/controller/input/community_controller.h"
 #include "client/src/controller/input/dialog_controller.h"
+#include "client/src/controller/input/menu_controller.h"
 #include "client/src/model/chat_state.h"
 #include "client/src/model/community_state.h"
 #include "client/src/model/dialog_state.h"
 #include "client/src/model/inventory.h"
+#include "client/src/model/menu_state.h"
 #include "client/src/model/players_state.h"
 #include "client/src/net/client_protocol.h"
 
@@ -28,6 +30,9 @@ class GameController {
 	ChatController chat;
 	// After the chat, so C can be typed and the chat used with it open.
 	CommunityController community;
+	// While open it takes every input; when closed, Esc opens it (after the
+	// chat and the community panel, which close with Esc).
+	MenuController menu;
 	MovementController movement;
 	HotbarController hotbar;
 	ClickController click;
@@ -43,7 +48,7 @@ class GameController {
 		       const Inventory &inventory, const WorldView &world_view,
 		       ChatState &chat_state, PlayersState &players,
 		       DialogState &dialogs, CommunityState &community_state,
-		       SoundManager &sounds);
+		       MenuState &menu_state, SoundManager &sounds);
 
 	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();

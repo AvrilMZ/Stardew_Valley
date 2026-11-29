@@ -73,9 +73,10 @@ void keepFarmMarkers(Map &map)
 int countEntities(const Map &map, EntityType type)
 {
 	const auto &entities = map.getEntities();
-	return static_cast<int>(std::count_if(
-		entities.begin(), entities.end(),
-		[type](const MapEntity &e) { return e.type == type; }));
+	return static_cast<int>(std::count_if(entities.begin(), entities.end(),
+					      [type](const MapEntity &e) {
+						      return e.type == type;
+					      }));
 }
 
 using Error = std::optional<std::string>;
@@ -164,7 +165,8 @@ Error checkInterior(const Map &interior)
 			continue;
 		}
 		hasDoor = true;
-		doorHasSpace |= walkableNeighbor(interior, p.x, p.y).has_value();
+		doorHasSpace |=
+			walkableNeighbor(interior, p.x, p.y).has_value();
 	}
 	if (!hasDoor) {
 		return "El interior de la cabaña necesita al menos una puerta de salida.";
@@ -196,22 +198,26 @@ Error checkCavernLevel(const Map &level, int index, int count)
 				    p.type == PortalType::PREVIOUS_LEVEL ||
 				    (index == 0 && p.type == PortalType::FARM);
 		if (isLink && !walkableNeighbor(level, p.x, p.y)) {
-			return levelName + " tiene una escotilla, escalera o puerta "
-				      "sin piso libre al lado.";
+			return levelName +
+			       " tiene una escotilla, escalera o puerta "
+			       "sin piso libre al lado.";
 		}
 	}
 	const int expectedHatches = (index < count - 1) ? 1 : 0;
 	const int expectedStairs = (index > 0) ? 1 : 0;
 	if (hatches != expectedHatches) {
-		return levelName + " debe tener " + std::to_string(expectedHatches) +
+		return levelName + " debe tener " +
+		       std::to_string(expectedHatches) +
 		       " escotilla(s) y tiene " + std::to_string(hatches) + ".";
 	}
 	if (stairs != expectedStairs) {
-		return levelName + " debe tener " + std::to_string(expectedStairs) +
+		return levelName + " debe tener " +
+		       std::to_string(expectedStairs) +
 		       " escalera(s) y tiene " + std::to_string(stairs) + ".";
 	}
 	if (doors < 1) {
-		return levelName + " necesita al menos una puerta de salida a la granja.";
+		return levelName +
+		       " necesita al menos una puerta de salida a la granja.";
 	}
 	bool hasMinerals = false;
 	bool hasMonsters = false;
@@ -220,13 +226,16 @@ Error checkCavernLevel(const Map &level, int index, int count)
 		hasMonsters |= (zone.spawnType == SpawnType::MONSTERS);
 	}
 	if (!hasMinerals || !hasMonsters) {
-		return "El " + levelName + " necesita al menos una zona de minerales y una de monstruos.";
+		return "El " + levelName +
+		       " necesita al menos una zona de minerales y una de monstruos.";
 	}
 	if (level.countSpawnableTiles(SpawnType::MINERALS) < MIN_SPAWN_TILES) {
-		return "En " + levelName + " la zona de minerales casi no tiene piso caminable libre.";
+		return "En " + levelName +
+		       " la zona de minerales casi no tiene piso caminable libre.";
 	}
 	if (level.countSpawnableTiles(SpawnType::MONSTERS) < MIN_SPAWN_TILES) {
-		return "En " + levelName + " la zona de monstruos casi no tiene piso caminable libre.";
+		return "En " + levelName +
+		       " la zona de monstruos casi no tiene piso caminable libre.";
 	}
 	return std::nullopt;
 }

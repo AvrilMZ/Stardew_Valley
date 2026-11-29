@@ -250,7 +250,8 @@ void SpriteSheet::preloadFarm()
 		   EntityType::Cowshed);
 	createTile({ "Establo 3", farm, TileCategory::Structure,
 		     TileProperties{ true, false, false, false } },
-		   asset_farm_buildings, TileLayer::Entity, { 256, 0, 118, 112 },
+		   asset_farm_buildings, TileLayer::Entity,
+		   { 256, 0, 118, 112 },
 		   { CollisionType::BASE, true, 7, 4, 0, 3 },
 		   EntityType::Cowshed);
 

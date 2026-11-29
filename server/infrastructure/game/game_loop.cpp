@@ -131,6 +131,8 @@ GameLoop::GameLoop(
 						 game_minutes_per_real_second },
 			time_events_)
 	, day_service_(time_service_, time_events_, players_, world_, config)
+	, restorer_(players_, usernames_, farm_service_, decoration_service_,
+		    animal_service_, community_center_service_)
 	, command_handler_()
 {
 	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
@@ -271,77 +273,12 @@ void GameLoop::run()
 
 void GameLoop::restore_player(const persistence::SavedPlayer &saved)
 {
-	// No hay forma de crear un jugador desconectado: add() lo crea
-	// (asignándole cabaña, cama y spawn) y remove() lo pasa a
-	// desconectados hasta que retome la partida.
-	usernames_[saved.id] = saved.username;
-	Player &player = players_.add(saved.id, saved.character);
-	player.set_gold(saved.gold);
-	player.set_vitals(saved.vitals);
-	domain::inventory::Inventory &inventory = player.get_inventory();
-	restore_inventory(inventory, saved.inventory);
-	players_.remove(saved.id);
-}
-
-void GameLoop::restore_tiles(const std::vector<persistence::SavedTile> &tiles)
-{
-	for (const persistence::SavedTile &tile : tiles) {
-		farm_service_.restore_tilled(tile.map, tile.position);
-		if (tile.crop.has_value()) {
-			farm_service_.restore_crop(tile.map, tile.position,
-						   tile.crop->id,
-						   tile.crop->state);
-		}
-	}
-}
-
-void GameLoop::restore_inventory(
-	domain::inventory::Inventory &inventory,
-	const std::vector<persistence::SavedSlot> &slots)
-{
-	inventory.clear();
-	for (const persistence::SavedSlot &slot : slots) {
-		if (slot.slot < inventory.capacity()) {
-			inventory.at(slot.slot) = slot.content;
-		}
-	}
-}
-
-void GameLoop::restore_decorations(
-	const std::vector<persistence::SavedDecoration> &decorations)
-{
-	for (const persistence::SavedDecoration &decoration : decorations) {
-		domain::inventory::Inventory *inventory =
-			decoration_service_.restore(decoration.map,
-						    decoration.position,
-						    decoration.type);
-		if (inventory != nullptr) {
-			restore_inventory(*inventory, decoration.inventory);
-		}
-	}
-}
-
-void GameLoop::restore_animals(
-	const std::vector<persistence::SavedAnimal> &animals)
-{
-	for (const persistence::SavedAnimal &animal : animals) {
-		animal_service_.restore(animal.species, animal.state);
-	}
-}
-
-void GameLoop::restore_community(const std::vector<persistence::SavedSet> &sets)
-{
-	for (const persistence::SavedSet &set : sets) {
-		community_center_service_.restore(set.id, set.progress);
-	}
+	restorer_.restore_player(saved);
 }
 
 void GameLoop::restore_world(const persistence::SavedMatch &saved)
 {
-	restore_tiles(saved.tiles);
-	restore_decorations(saved.decorations);
-	restore_animals(saved.animals);
-	restore_community(saved.community_sets);
+	restorer_.restore_world(saved);
 }
 
 Queue<application::ClientRequest> &GameLoop::get_requests_queue()

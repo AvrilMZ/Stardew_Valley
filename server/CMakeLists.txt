@@ -90,6 +90,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.cpp
         infrastructure/network/client_handler/server_sender.cpp
         infrastructure/network/client_handler/server_receiver.cpp
+        infrastructure/persistence/match_restorer.cpp
         infrastructure/persistence/match_storage.cpp
 
         PUBLIC
@@ -206,6 +207,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.h
         infrastructure/network/client_handler/server_sender.h
         infrastructure/network/client_handler/server_receiver.h
+        infrastructure/persistence/match_restorer.h
         infrastructure/persistence/match_storage.h
 )
 

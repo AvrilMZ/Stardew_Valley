@@ -48,7 +48,7 @@
 #include "server/infrastructure/game/command_handler.h"
 #include "server/infrastructure/game/command_handlers/interaction_handlers.h"
 #include "server/infrastructure/network/clients_monitor.h"
-#include "server/infrastructure/persistence/match_storage.h"
+#include "server/infrastructure/persistence/match_restorer.h"
 
 namespace infrastructure::game
 {
@@ -93,6 +93,7 @@ class GameLoop : public Thread {
 	application::day::DayService day_service_;
 	InteractionHandlers interaction_handlers_;
 	ContainerHandlers container_handlers_;
+	persistence::MatchRestorer restorer_;
 	CommandHandler command_handler_;
 	// Relaciona cada jugador con el último mapa cuyo layout recibió.
 	// Permite detectar cambios de mapa producidos por portales o por el reinicio del día.
@@ -270,41 +271,6 @@ class GameLoop : public Thread {
 	 * por lo que no requiere mutex.
 	 */
 	void restore_player(const persistence::SavedPlayer &saved);
-
-	/**
-	 * @brief Restaura los tiles labrados de una partida guardada y, si
-	 * tienen, sus cultivos.
-	 *
-	 * Debe llamarse antes de iniciar el loop.
-	 */
-	void restore_tiles(const std::vector<persistence::SavedTile> &tiles);
-
-	/**
-	 * @brief Carga en `inventory` los slots guardados, cada uno en su
-	 * posición. Se usa para el inventario de los jugadores y el de los
-	 * cofres.
-	 */
-	void
-	restore_inventory(domain::inventory::Inventory &inventory,
-			  const std::vector<persistence::SavedSlot> &slots);
-
-	/**
-	 * @brief Vuelve a colocar las decoraciones guardadas en sus mapas y, si
-	 * son cofres, restaura su contenido.
-	 */
-	void restore_decorations(
-		const std::vector<persistence::SavedDecoration> &decorations);
-
-	/**
-	 * @brief Vuelve a agregar a la granja los animales guardados.
-	 */
-	void
-	restore_animals(const std::vector<persistence::SavedAnimal> &animals);
-
-	/**
-	 * @brief Restaura el progreso de los sets del centro comunitario.
-	 */
-	void restore_community(const std::vector<persistence::SavedSet> &sets);
 
 	/**
 	 * @brief Restaura el estado del mundo de una partida guardada.

@@ -1,8 +1,9 @@
 #ifndef EDITOR_SPRITE_SHEET_H_
 #define EDITOR_SPRITE_SHEET_H_
+
 #include "map.h"
 #include "assets_manager.h"
-#include "asset_path.h"
+#include "common/asset_paths.h"
 #include "utils.h"
 #include <QString>
 #include <map>

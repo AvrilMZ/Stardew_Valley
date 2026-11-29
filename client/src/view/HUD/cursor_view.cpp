@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-#include "client/src/asset_paths.h"
+#include "common/asset_paths.h"
 #include "client/src/view/sprite_layout.h"
 
 namespace Cursor = SpriteSizes::Cursor;

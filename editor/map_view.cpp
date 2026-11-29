@@ -1,13 +1,9 @@
 #include "map_view.h"
-#include "asset_path.h"
 #include <QWidget>
 #include <vector>
 #include <QPainter>
 #include <QPaintEvent>
-#include <QMouseEvent>
-#include <stdexcept>
 #include <algorithm>
-#include <cmath>
 
 MapView::MapView(Map *map, SpriteSheet &sheet)
 	: map(map)

@@ -1,4 +1,5 @@
 #include "world_serializer.h"
+#include "common/asset_paths.h"
 #include "common/map_sheet.h"
 #include "utils.h"
 #include <toml++/toml.hpp>
@@ -23,21 +24,21 @@ int assetIdFromPath(const QString &path)
 {
 	static const std::map<std::string, MapSheet> files = {
 		{ "", MapSheet::NONE },
-		{ "Environment-Stardew-Valley-Tilesets.png",
+		{ "environment-stardew-valley-tilesets.png",
 		  MapSheet::TILESETS },
-		{ "Tilesets-WallsAndFloors.png", MapSheet::WALLS_AND_FLOORS },
-		{ "Fence.png", MapSheet::FENCE },
-		{ "Tilesets_Furniture.png", MapSheet::FURNITURE },
-		{ "Environment-Trees.png", MapSheet::TREES },
-		{ "Tilesets_Cabins.png", MapSheet::CABINS },
-		{ "PelicanTown_Buildings.png", MapSheet::TOWN_BUILDINGS },
-		{ "NPC_Clint.png", MapSheet::NPC_CLINT },
-		{ "NPC_Marnie.png", MapSheet::NPC_MARNIE },
-		{ "NPC_Pierre.png", MapSheet::NPC_PIERRE },
-		{ "NPC_Robin.png", MapSheet::NPC_ROBIN },
-		{ "Environment-Grass.png", MapSheet::GRASS },
-		{ "Dungeon_Tileset.png", MapSheet::DUNGEON },
-		{ "Tilesets_Farmhouse.png", MapSheet::FARMHOUSE }
+		{ "tilesets-wallsandfloors.png", MapSheet::WALLS_AND_FLOORS },
+		{ "fence.png", MapSheet::FENCE },
+		{ "tilesets_furniture.png", MapSheet::FURNITURE },
+		{ "environment-trees.png", MapSheet::TREES },
+		{ "tilesets_cabins.png", MapSheet::CABINS },
+		{ "pelicantown_buildings.png", MapSheet::TOWN_BUILDINGS },
+		{ "npc_clint.png", MapSheet::NPC_CLINT },
+		{ "npc_marnie.png", MapSheet::NPC_MARNIE },
+		{ "npc_pierre.png", MapSheet::NPC_PIERRE },
+		{ "npc_robin.png", MapSheet::NPC_ROBIN },
+		{ "environment-grass.png", MapSheet::GRASS },
+		{ "dungeon_tileset.png", MapSheet::DUNGEON },
+		{ "tilesets_farmhouse.png", MapSheet::FARMHOUSE }
 	};
 
 	const std::string value = path.toStdString();
@@ -55,26 +56,42 @@ QString assetPathFromId(int id)
 	static const std::map<MapSheet, std::string> files = {
 		{ MapSheet::NONE, "" },
 		{ MapSheet::TILESETS,
-		  AssetPaths::Farm::Environment::Enviroment },
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/environment-stardew-valley-tilesets.png") },
 		{ MapSheet::WALLS_AND_FLOORS,
-		  AssetPaths::Farm::Environment::TilesetsFloorAndWalls },
-		{ MapSheet::FENCE, AssetPaths::Farm::Environment::Fence },
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/tilesets-wallsandfloors.png") },
+		{ MapSheet::FENCE,
+		  AssetPaths::getAssetsPath("farm/environment/fence.png") },
 		{ MapSheet::FURNITURE,
-		  AssetPaths::Farm::Environment::TilesetsFurniture },
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/tilesets_furniture.png") },
 		{ MapSheet::FARMHOUSE,
-		  AssetPaths::Farm::Environment::TilesetsFarmhouse },
-		{ MapSheet::TREES, AssetPaths::Farm::Environment::Trees },
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/tilesets_farmhouse.png") },
+		{ MapSheet::TREES,
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/environment-trees.png") },
 		{ MapSheet::CABINS,
-		  AssetPaths::Farm::Environment::TilesetsCabins },
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/tilesets_cabins.png") },
 		{ MapSheet::TOWN_BUILDINGS,
-		  AssetPaths::Market::World::StardewValley::PelicanTownBuildings },
-		{ MapSheet::NPC_CLINT, AssetPaths::Market::NPCs::Clint },
-		{ MapSheet::NPC_MARNIE, AssetPaths::Market::NPCs::Marnie },
-		{ MapSheet::NPC_PIERRE, AssetPaths::Market::NPCs::Pierre },
-		{ MapSheet::NPC_ROBIN, AssetPaths::Market::NPCs::Robin },
-		{ MapSheet::GRASS, AssetPaths::Farm::Environment::Grass },
+		  AssetPaths::getAssetsPath(
+			  "market/world/stardewvalley/pelicantown_buildings.png") },
+		{ MapSheet::NPC_CLINT,
+		  AssetPaths::getAssetsPath("market/npcs/npc_clint.png") },
+		{ MapSheet::NPC_MARNIE,
+		  AssetPaths::getAssetsPath("market/npcs/npc_marnie.png") },
+		{ MapSheet::NPC_PIERRE,
+		  AssetPaths::getAssetsPath("market/npcs/npc_pierre.png") },
+		{ MapSheet::NPC_ROBIN,
+		  AssetPaths::getAssetsPath("market/npcs/npc_robin.png") },
+		{ MapSheet::GRASS,
+		  AssetPaths::getAssetsPath(
+			  "farm/environment/environment-grass.png") },
 		{ MapSheet::DUNGEON,
-		  AssetPaths::Cavern::Environment::DungeonTileset }
+		  AssetPaths::getAssetsPath(
+			  "caverns/environment/dungeon_tileset.png") }
 	};
 	const auto found = files.find(static_cast<MapSheet>(id));
 	if (found == files.end()) {

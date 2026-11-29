@@ -33,6 +33,18 @@ set(SV_ASSETS_INSTALL_DIR "" CACHE PATH "Installed assets directory")
 set(SV_SERVER_CONFIG_PATH "" CACHE STRING "Installed game.toml path")
 set(SV_SERVER_DATA_PATH "" CACHE STRING "Installed game_data.toml path")
 
+# Cliente y editor comparten la misma carpeta de assets y la misma resolución
+# de rutas (common/asset_paths.h).
+function(sv_set_assets_dir target)
+    if (SV_USER_MODE)
+        target_compile_definitions(${target} PRIVATE USER_MODE)
+    elseif (SV_ASSETS_INSTALL_DIR)
+        target_compile_definitions(${target} PRIVATE SV_ASSETS_DIR="${SV_ASSETS_INSTALL_DIR}")
+    else ()
+        target_compile_definitions(${target} PRIVATE SV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
+    endif ()
+endfunction()
+
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
 # Common lib
@@ -177,6 +189,8 @@ if (SV_CLIENT)
             Qt${QT_VERSION_MAJOR}::Concurrent
     )
 
+    sv_set_assets_dir(sv_client)
+
     set_target_properties(sv_client PROPERTIES
             INSTALL_RPATH "$ORIGIN/../lib/stardew_valley"
             BUILD_WITH_INSTALL_RPATH FALSE
@@ -222,6 +236,8 @@ if (SV_EDITOR)
             Qt${QT_VERSION_MAJOR}::Multimedia
             Qt${QT_VERSION_MAJOR}::MultimediaWidgets
     )
+
+    sv_set_assets_dir(sv_editor)
 endif ()
 
 # Tests
@@ -274,7 +290,6 @@ endif ()
 # Instalación
 if (SV_CLIENT)
     install(TARGETS sv_client RUNTIME DESTINATION bin)
-    install(DIRECTORY ${CMAKE_SOURCE_DIR}/client/assets/ DESTINATION share/stardew_valley/assets)
 
     install(TARGETS SDL2 SDL2_image SDL2_mixer SDL2_ttf SDL2pp
             LIBRARY DESTINATION lib/stardew_valley
@@ -292,6 +307,10 @@ endif ()
 
 if (SV_EDITOR)
     install(TARGETS sv_editor RUNTIME DESTINATION bin)
+endif ()
+
+if (SV_CLIENT OR SV_EDITOR)
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION share/stardew_valley/assets)
 endif ()
 
 if (SV_CLIENT OR SV_SERVER)

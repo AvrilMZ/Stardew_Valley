@@ -26,7 +26,7 @@ const int CLEAR_FACTOR = 120;
 */
 void loadFonts()
 {
-	QFontDatabase::addApplicationFont(":/fonts/Stay-With-Me.otf");
+	QFontDatabase::addApplicationFont(":/fonts/stay-with-me.otf");
 }
 
 /*

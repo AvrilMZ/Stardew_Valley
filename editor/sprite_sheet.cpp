@@ -111,9 +111,11 @@ void SpriteSheet::createTile(const TileMetadata &metadata, const QString &asset,
 
 void SpriteSheet::preloadTerrain(MapType type)
 {
-	QString asset_water = AssetPaths::Farm::Environment::Enviroment;
+	QString asset_water = QString::fromStdString(AssetPaths::getAssetsPath(
+		"farm/environment/environment-stardew-valley-tilesets.png"));
 	QString asset_floorAndWalls =
-		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
+		QString::fromStdString(AssetPaths::getAssetsPath(
+			"farm/environment/tilesets-wallsandfloors.png"));
 
 	createTile({ "Hierba", type, TileCategory::Ground,
 		     TileProperties{ true, true, true, false } },
@@ -139,7 +141,8 @@ void SpriteSheet::preloadTerrain(MapType type)
 		   TileLayer::Ground, { 0, 160, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
-	QString asset_grass = AssetPaths::Farm::Environment::Grass;
+	QString asset_grass = QString::fromStdString(AssetPaths::getAssetsPath(
+		"farm/environment/environment-grass.png"));
 	createTile({ "Pasto 1", type, TileCategory::Object,
 		     TileProperties{ true, true, false, false } },
 		   asset_grass, TileLayer::Overlay,
@@ -159,26 +162,30 @@ void SpriteSheet::preloadNPCs()
 	MapType town = MapType::Town;
 	createTile({ "Marnie", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
-		   AssetPaths::Market::NPCs::Marnie, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   QString::fromStdString(AssetPaths::getAssetsPath(
+			   "market/npcs/npc_marnie.png")),
+		   TileLayer::NPC, { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Marnie);
 	createTile({ "Clint", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
-		   AssetPaths::Market::NPCs::Clint, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   QString::fromStdString(AssetPaths::getAssetsPath(
+			   "market/npcs/npc_clint.png")),
+		   TileLayer::NPC, { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Clint);
 	createTile({ "Pierre", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
-		   AssetPaths::Market::NPCs::Pierre, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   QString::fromStdString(AssetPaths::getAssetsPath(
+			   "market/npcs/npc_pierre.png")),
+		   TileLayer::NPC, { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Pierre);
 	createTile({ "Robin", town, TileCategory::NPC,
 		     TileProperties{ false, false, false, true } },
-		   AssetPaths::Market::NPCs::Robin, TileLayer::NPC,
-		   { 0, 0, NPC_WIDTH, NPC_HEIGHT },
+		   QString::fromStdString(AssetPaths::getAssetsPath(
+			   "market/npcs/npc_robin.png")),
+		   TileLayer::NPC, { 0, 0, NPC_WIDTH, NPC_HEIGHT },
 		   Collision{ CollisionType::BASE, true }, EntityType::Generic,
 		   NPCName::Robin);
 }
@@ -187,7 +194,8 @@ void SpriteSheet::preloadFarm()
 {
 	MapType farm = MapType::Farm;
 	preloadTerrain(farm);
-	QString asset_fence = AssetPaths::Farm::Environment::Fence;
+	QString asset_fence = QString::fromStdString(
+		AssetPaths::getAssetsPath("farm/environment/fence.png"));
 	createTile({ "Cerca esquina superior izquierda", farm,
 		     TileCategory::Object },
 		   asset_fence, TileLayer::Overlay,
@@ -221,7 +229,8 @@ void SpriteSheet::preloadFarm()
 		   { 16, 64, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
 
-	QString asset_trees = AssetPaths::Farm::Environment::Trees;
+	QString asset_trees = QString::fromStdString(AssetPaths::getAssetsPath(
+		"farm/environment/environment-trees.png"));
 	createTile({ "Árbol", farm, TileCategory::Structure,
 		     TileProperties{ true, false, false, false } },
 		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
@@ -234,7 +243,8 @@ void SpriteSheet::preloadFarm()
 		   { 32, 110, TILE_SIZE + 2, TILE_SIZE + 2 },
 		   { CollisionType::BASE, true, 1, 1 });
 
-	QString asset_cabins = AssetPaths::Farm::Environment::TilesetsCabins;
+	QString asset_cabins = QString::fromStdString(AssetPaths::getAssetsPath(
+		"farm/environment/tilesets_cabins.png"));
 	int num_cabin = 1;
 	for (int y = 0; y < 784; y += CABIN_HEIGHT) {
 		for (int x = 0; x < 240; x += CABIN_WIDTH) {
@@ -255,7 +265,8 @@ void SpriteSheet::preloadHomeInterior()
 {
 	MapType interior = MapType::HomeInterior;
 	QString asset_floorAndWalls =
-		AssetPaths::Farm::Environment::TilesetsFloorAndWalls;
+		QString::fromStdString(AssetPaths::getAssetsPath(
+			"farm/environment/tilesets-wallsandfloors.png"));
 	createTile({ "Piso de madera", interior, TileCategory::FloorAndWall,
 		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
@@ -277,7 +288,8 @@ void SpriteSheet::preloadHomeInterior()
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 160, 528, DOUBLE_SIZE, DOUBLE_SIZE });
 	QString asset_farmHouse =
-		AssetPaths::Farm::Environment::TilesetsFarmhouse;
+		QString::fromStdString(AssetPaths::getAssetsPath(
+			"farm/environment/tilesets_farmhouse.png"));
 
 	createTile({ "Borde vertical izquierdo", interior,
 		     TileCategory::FloorAndWall,
@@ -335,7 +347,8 @@ void SpriteSheet::preloadHomeInterior()
 	}
 
 	QString asset_furniture =
-		AssetPaths::Farm::Environment::TilesetsFurniture;
+		QString::fromStdString(AssetPaths::getAssetsPath(
+			"farm/environment/tilesets_furniture.png"));
 
 	createTile({ "Ventana", interior, TileCategory::Object },
 		   asset_furniture, TileLayer::Entity,
@@ -354,7 +367,8 @@ void SpriteSheet::preloadTown()
 	preloadTerrain(town);
 	preloadNPCs();
 	QString asset_town_structures =
-		AssetPaths::Market::World::StardewValley::PelicanTownBuildings;
+		QString::fromStdString(AssetPaths::getAssetsPath(
+			"market/world/stardewvalley/pelicantown_buildings.png"));
 	createTile({ "Tienda de Pierre", town, TileCategory::Structure },
 		   asset_town_structures, TileLayer::Entity,
 		   { 80, 192, 160, 128 }, { CollisionType::FULL, true, 10, 8 });
@@ -374,7 +388,8 @@ void SpriteSheet::preloadTown()
 void SpriteSheet::preloadCavernLevel()
 {
 	MapType cavern = MapType::Cavern;
-	QString asset_cavern = AssetPaths::Cavern::Environment::DungeonTileset;
+	QString asset_cavern = QString::fromStdString(AssetPaths::getAssetsPath(
+		"caverns/environment/dungeon_tileset.png"));
 	createTile({ "Pared vertical izquierda 1", cavern,
 		     TileCategory::FloorAndWall },
 		   asset_cavern, TileLayer::Wall,

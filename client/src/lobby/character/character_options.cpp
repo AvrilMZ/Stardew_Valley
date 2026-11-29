@@ -78,12 +78,12 @@ void CharacterOptions::loadOptions(SpriteAsset& asset) {
 void CharacterOptions::loadSprites()
 {
     std::vector<SpriteAsset> spritesAssets = {
-        {FARMER_BASE, ":/img/Character/StardewValley_Character_Farmer_Base.png", {}},
-        {HAIR, ":/img/Character/StardewValley_Character_Hairstyles.png", {}},
-        {SHIRTS, ":/img/Character/StardewValley_Character_Shirts.png", {}},
-        {PANTS, ":/img/Character/StardewValley_Character_Pants.png", {}}, 
-        {HATS, ":/img/Character/StardewValley_Character_Hats.png", {}},
-        {ACCESSORIES, ":/img/Character/StardewValley_Character_Accessories.png", {}}
+        {FARMER_BASE, ":/img/character/stardewvalley_character_farmer_base.png", {}},
+        {HAIR, ":/img/character/stardewvalley_character_hairstyles.png", {}},
+        {SHIRTS, ":/img/character/stardewvalley_character_shirts.png", {}},
+        {PANTS, ":/img/character/stardewvalley_character_pants.png", {}},
+        {HATS, ":/img/character/stardewvalley_character_hats.png", {}},
+        {ACCESSORIES, ":/img/character/stardewvalley_character_accessories.png", {}}
     };
     for (SpriteAsset& sprite : spritesAssets) {
         sprite.pixmap.load(sprite.path);

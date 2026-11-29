@@ -136,25 +136,245 @@ void SpriteSheet::preloadTerrain(MapType type)
 		     TileProperties{ true, false, false, false } },
 		   asset_floorAndWalls, TileLayer::Ground,
 		   { 0, 528, DOUBLE_SIZE, DOUBLE_SIZE });
+	createTile({ "Madera", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 64, 496, DOUBLE_SIZE, DOUBLE_SIZE });
+	createTile({ "Tablones", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 496, DOUBLE_SIZE, DOUBLE_SIZE });
+	createTile({ "Piedra clara", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 160, 496, DOUBLE_SIZE, DOUBLE_SIZE });
+	createTile({ "Suelo amarillo", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 0, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo azul", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 32, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo verde", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo verde 2", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 128, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Ladrillo rojo", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 160, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Piedra gris", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 192, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo azul claro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 224, 528, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo rojo", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 0, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo naranja", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 32, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Tablones 2", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 64, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Ladrillo claro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo azul oscuro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 128, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo negro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 192, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo estrellado", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 224, 576, TILE_SIZE, TILE_SIZE });
+	createTile({ "Cesped", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 608, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo turquesa", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 128, 608, TILE_SIZE, TILE_SIZE });
+	createTile({ "Guijarros", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 624, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo diagonal", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 128, 624, TILE_SIZE, TILE_SIZE });
+	createTile({ "Cesped claro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 32, 624, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo rosa", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 224, 624, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo lila", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 96, 736, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo menta", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 128, 736, TILE_SIZE, TILE_SIZE });
+	createTile({ "Ladrillo claro 2", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 160, 736, TILE_SIZE, TILE_SIZE });
+	createTile({ "Suelo rosa claro", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_floorAndWalls, TileLayer::Ground,
+		   { 224, 736, TILE_SIZE, TILE_SIZE });
 
 	createTile({ "Agua", type, TileCategory::Ground }, asset_water,
 		   TileLayer::Ground, { 0, 160, TILE_SIZE, TILE_SIZE },
 		   { CollisionType::CELL, true });
+	createTile({ "Agua 1", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 16, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 2", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 32, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 3", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 48, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 4", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 64, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 5", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 80, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 6", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 96, 0, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 7", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 80, 64, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 8", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 96, 64, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 9", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 80, 80, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 10", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 96, 80, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Agua 11", type, TileCategory::Ground }, asset_water,
+		   TileLayer::Ground, { 112, 80, TILE_SIZE, TILE_SIZE },
+		   { CollisionType::CELL, true });
+	createTile({ "Arena 2", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 16, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Arena 3", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 32, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Tierra 2", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 48, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Tierra 3", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 64, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Arena 4", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 80, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Arena 5", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 96, 16, TILE_SIZE, TILE_SIZE });
+	createTile({ "Tierra 4", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 16, 32, TILE_SIZE, TILE_SIZE });
+	createTile({ "Tierra 5", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 32, 32, TILE_SIZE, TILE_SIZE });
+	createTile({ "Arena 6", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 48, 32, TILE_SIZE, TILE_SIZE });
+	createTile({ "Arena 7", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 112, 32, TILE_SIZE, TILE_SIZE });
+	createTile({ "Guijarros", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 64, 32, TILE_SIZE, TILE_SIZE });
+	createTile({ "Piedras", type, TileCategory::Ground,
+		     TileProperties{ true, false, false, false } },
+		   asset_water, TileLayer::Ground,
+		   { 80, 48, TILE_SIZE, TILE_SIZE });
 
 	QString asset_grass = QString::fromStdString(AssetPaths::getAssetsPath(
 		"farm/environment/environment-grass.png"));
-	createTile({ "Pasto 1", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 0, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Pasto 2", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 15, 0, TILE_SIZE, TILE_SIZE });
-	createTile({ "Pasto 3", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 30, 0, TILE_SIZE, TILE_SIZE });
+	int num_grass = 1;
+	const std::vector<SpriteRegion> grass_regions = {
+		{ 0, 0, 16, 20 },
+		{ 16, 2, 16, 18 },
+		{ 32, 3, 12, 17 },
+		{ 0, 20, 16, 20 },
+		{ 16, 22, 16, 18 },
+		{ 32, 23, 12, 17 },
+		{ 0, 42, 16, 18 },
+		{ 16, 42, 16, 18 },
+		{ 32, 43, 12, 17 },
+		{ 0, 62, 16, 18 },
+		{ 16, 62, 16, 18 },
+		{ 32, 63, 12, 17 },
+		{ 0, 82, 16, 18 },
+		{ 16, 82, 16, 18 },
+		{ 32, 83, 12, 17 },
+		{ 0, 102, 16, 18 },
+		{ 16, 102, 16, 18 },
+		{ 32, 103, 12, 17 },
+		{ 0, 122, 16, 18 },
+		{ 16, 122, 16, 18 },
+		{ 32, 123, 12, 17 },
+		{ 0, 162, 16, 18 },
+		{ 16, 162, 16, 18 },
+		{ 32, 163, 11, 17 },
+		{ 0, 182, 16, 18 },
+		{ 16, 182, 16, 18 },
+		{ 32, 183, 11, 17 },
+		{ 1, 202, 13, 18 },
+		{ 16, 202, 16, 18 },
+		{ 32, 203, 11, 17 },
+		{ 0, 222, 16, 18 },
+		{ 16, 222, 16, 18 },
+		{ 32, 223, 11, 17 },
+	};
+	for (const SpriteRegion &region : grass_regions) {
+		createTile({ QString("Pasto %1").arg(num_grass), type,
+			     TileCategory::Object,
+			     TileProperties{ true, true, false, false } },
+			   asset_grass, TileLayer::Overlay, region);
+		num_grass++;
+	}
 }
 
 void SpriteSheet::preloadNPCs()
@@ -231,10 +451,59 @@ void SpriteSheet::preloadFarm()
 
 	QString asset_trees = QString::fromStdString(AssetPaths::getAssetsPath(
 		"farm/environment/environment-trees.png"));
-	createTile({ "Árbol", farm, TileCategory::Structure,
-		     TileProperties{ true, false, false, false } },
-		   asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
-		   { CollisionType::BASE, true, 2, 1, 1, 5 });
+	const std::vector<SpriteRegion> tree_regions = {
+		{ 439, 2, 45, 81 },
+		{ 0, 4, 48, 79 },
+		{ 96, 4, 48, 79 },
+		{ 146, 4, 48, 79 },
+		{ 242, 4, 48, 79 },
+		{ 292, 4, 48, 79 },
+		{ 388, 4, 48, 79 },
+		{ 442, 161, 41, 82 },
+		{ 0, 166, 47, 75 },
+		{ 96, 166, 47, 75 },
+		{ 145, 166, 47, 75 },
+		{ 241, 166, 47, 75 },
+		{ 292, 166, 47, 75 },
+		{ 388, 166, 47, 75 },
+		{ 0, 325, 48, 81 },
+		{ 96, 325, 48, 81 },
+		{ 292, 325, 48, 81 },
+		{ 388, 325, 48, 81 },
+		{ 438, 325, 48, 81 },
+		{ 0, 485, 48, 78 },
+		{ 145, 485, 48, 78 },
+		{ 292, 485, 48, 78 },
+		{ 441, 490, 45, 73 },
+		{ 0, 640, 48, 84 },
+		{ 96, 640, 48, 83 },
+		{ 293, 644, 46, 79 },
+		{ 389, 644, 46, 79 },
+		{ 439, 644, 46, 79 },
+		{ 0, 800, 48, 84 },
+		{ 96, 800, 48, 83 },
+		{ 292, 803, 47, 80 },
+		{ 388, 803, 47, 80 },
+		{ 438, 805, 47, 78 },
+		{ 11, 962, 31, 79 },
+		{ 303, 962, 31, 79 },
+		{ 449, 962, 31, 79 },
+		{ 438, 1120, 48, 84 },
+		{ 98, 1125, 44, 77 },
+		{ 146, 1125, 44, 76 },
+		{ 292, 1136, 48, 67 },
+		{ 388, 1136, 48, 67 },
+		{ 1, 1143, 45, 59 },
+	};
+	int num_tree = 1;
+	for (const SpriteRegion &region : tree_regions) {
+		createTile({ QString("Árbol %1").arg(num_tree), farm,
+			     TileCategory::Structure,
+			     TileProperties{ true, false, false, false } },
+			   asset_trees, TileLayer::Entity, region,
+			   { CollisionType::BASE, true, 2, 1, 1, 5 });
+		num_tree++;
+	}
 	createTile({ "Raíz del árbol",
 		     farm,
 		     TileCategory::Structure,

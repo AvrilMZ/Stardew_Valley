@@ -8,6 +8,8 @@
 #include <utility>
 
 #include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
+#include "../../domain/world/map/position_search.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -111,7 +113,6 @@ std::vector<AnimalService::FarmSpawnCandidate>
 AnimalService::collect_farm_spawn_candidates() const
 {
 	std::vector<FarmSpawnCandidate> candidates;
-
 	if (world_ == nullptr) {
 		return candidates;
 	}
@@ -122,28 +123,15 @@ AnimalService::collect_farm_spawn_candidates() const
 			continue;
 		}
 
-		// Guardo tiles transitables, sin portal y sin entidades encima.
-		for (int y = 0; y < map->get_height(); ++y) {
-			for (int x = 0; x < map->get_width(); ++x) {
-				const math::Coordinate coord{ x, y };
-				const domain::world::MapPosition position{
-					.map_id = map->get_id(),
-					.coordinate = coord
-				};
-
-				// Las vacas son más anchas que un tile: se comprueba
-				// el área que ocupa el sprite.
-				const math::Coordinate center{
-					x * UNITS_PER_TILE + UNITS_PER_TILE / 2,
-					y * UNITS_PER_TILE + UNITS_PER_TILE / 2
-				};
-
-				if (map->is_area_walkable(center) &&
-				    !is_position_occupied(position)) {
-					candidates.push_back(
-						{ .map = map, .coord = coord });
-				}
+		for (const math::Coordinate &coord :
+		     domain::world::PositionSearch::find_free_area_tiles(*map)) {
+			const domain::world::MapPosition position{
+				.map_id = map->get_id(), .coordinate = coord
+			};
+			if (is_position_occupied(position)) {
+				continue;
 			}
+			candidates.push_back({ .map = map, .coord = coord });
 		}
 
 		// Uso el primer mapa de granja que tenga casillas libres.
@@ -151,7 +139,6 @@ AnimalService::collect_farm_spawn_candidates() const
 			return candidates;
 		}
 	}
-
 	return candidates;
 }
 
@@ -166,22 +153,26 @@ bool AnimalService::is_position_occupied(
 	}
 
 	for (const domain::player::Player *player : players_.all()) {
-		if (player != nullptr && player->get_position() == position) {
+		if (player != nullptr &&
+		    player->get_position().map_id == position.map_id &&
+		    domain::world::TileUnits::covers(player->get_units(),
+						     position.coordinate)) {
 			return true;
 		}
 	}
 
 	for (const domain::animal::Animal &animal : animals_) {
-		if (animal.get_position() == position) {
+		if (animal.get_position().map_id == position.map_id &&
+		    domain::world::TileUnits::covers(animal.get_units(),
+						     position.coordinate)) {
 			return true;
 		}
 	}
 
 	// Enemigos y cualquier otra entidad registrada por el game loop.
 	const domain::world::MovableEntity probe{ position };
-	const math::Coordinate units{ position.coordinate.x * UNITS_PER_TILE,
-				      position.coordinate.y * UNITS_PER_TILE };
-	return world_->is_occupied(probe, units);
+	return world_->is_occupied(
+		probe, domain::world::TileUnits::origin(position.coordinate));
 }
 
 void AnimalService::assign_random_position(
@@ -422,6 +413,7 @@ std::vector<const domain::animal::Animal *>
 AnimalService::in_map(const core::MapId map_id) const
 {
 	std::vector<const domain::animal::Animal *> all_animals;
+	all_animals.reserve(animals_.size());
 	for (const domain::animal::Animal &animal : animals_) {
 		if (animal.get_position().map_id == map_id) {
 			all_animals.push_back(&animal);

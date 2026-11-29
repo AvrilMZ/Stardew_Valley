@@ -9,6 +9,7 @@
 #include "../../domain/world/map/map.h"
 #include "../../domain/world/map/map_element.h"
 #include "../../domain/world/map/tile.h"
+#include "../../domain/world/map/position_search.h"
 
 namespace application::dungeon
 {
@@ -73,21 +74,16 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 
 	std::uniform_real_distribution<double> probability(0.0, 1.0);
 
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile != nullptr && tile->properties.spawn_zone &&
-			    map.is_walkable(coordinate)) {
-				if (floor_chance <= 0.0 ||
-				    probability(rng_) >= floor_chance) {
-					continue;
-				}
-				add_trap(map, coordinate,
-					 TrapType::FloorSpikes);
-			}
+	for (const math::Coordinate &coordinate :
+	     domain::world::PositionSearch::find_free_tiles(map)) {
+		const domain::world::Tile *tile = map.tile_at(coordinate);
+		if (tile == nullptr || !tile->properties.spawn_zone) {
+			continue;
 		}
+		if (floor_chance <= 0.0 || probability(rng_) >= floor_chance) {
+			continue;
+		}
+		add_trap(map, coordinate, TrapType::FloorSpikes);
 	}
 
 	for (const domain::world::MapElement &element : map.get_elements()) {

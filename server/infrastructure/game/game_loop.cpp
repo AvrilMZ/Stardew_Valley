@@ -304,8 +304,11 @@ void GameLoop::spawn_initial_dungeon()
 
 void GameLoop::refresh_collisions() const
 {
+	const std::vector<Player *> all_players = players_.all();
 	std::vector<const domain::world::MovableEntity *> entities;
-	for (const Player *player : players_.all()) {
+	entities.reserve(all_players.size() + enemy_service_.count() +
+			 animal_service_.animals().size());
+	for (const Player *player : all_players) {
 		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(player);
 	}
@@ -419,6 +422,8 @@ void GameLoop::send_map_to_new_player(const Player &player)
 
 	std::vector<MapTile> tiles;
 	std::vector<MapTile> overlays;
+	tiles.reserve(static_cast<std::size_t>(width) *
+		      static_cast<std::size_t>(height));
 
 	// Tiles + Overlays
 	for (uint32_t y = 0; y < height; y++) {
@@ -441,6 +446,7 @@ void GameLoop::send_map_to_new_player(const Player &player)
 	}
 	// Elements
 	std::vector<MapElementTile> elements;
+	elements.reserve(map->get_elements().size() + map->placeable_count());
 	for (const auto &element : map->get_elements()) {
 		// Los portales no tienen representación visual
 		if (element.type == domain::world::MapElementType::Portal) {
@@ -473,8 +479,9 @@ void GameLoop::send_map_to_new_player(const Player &player)
 	}
 	// Creación y envío de mensaje
 	monitor.send_to(player.get_id(),
-			std::make_shared<MapLayout>(width, height, tiles,
-						    overlays, elements));
+			std::make_shared<MapLayout>(
+				width, height, std::move(tiles),
+				std::move(overlays), std::move(elements)));
 	sent_maps_[player.get_id()] = map_id;
 	sent_map_revisions_[player.get_id()] = map->get_layout_revision();
 	send_dungeon_chests(player);
@@ -506,8 +513,10 @@ void GameLoop::send_characters_to_all_players() const
 	using Characters = Protocol::Server::Message::Characters;
 	using PlayerCharacter = Protocol::Server::Message::DTO::PlayerCharacter;
 
+	const std::vector<Player *> all_players = players_.all();
 	std::vector<PlayerCharacter> characters;
-	for (const Player *player : players_.all()) {
+	characters.reserve(all_players.size());
+	for (const Player *player : all_players) {
 		// cppcheck-suppress useStlAlgorithm
 		characters.push_back(PlayerCharacter{
 			player->get_id().value(), player->get_character() });
@@ -531,11 +540,15 @@ void GameLoop::send_world_snapshot_to_all_players() const
 	// sólo el estado del mapa en el que se encuentran al momento de
 	// enviar el mensaje, ya que no necesitan conocer a otros jugadores
 	// o elementos de otros mapas.
+	const std::vector<domain::player::Player *> all_players =
+		players_.all();
 	for (const auto *map : world_.all_maps()) {
 		// Armado de DTOs PlayerState de los jugadores del mapa actual.
 		std::vector<PlayerState> player_states;
 		std::vector<core::PlayerId> player_ids;
-		for (const domain::player::Player *player : players_.all()) {
+		player_states.reserve(all_players.size());
+		player_ids.reserve(all_players.size());
+		for (const domain::player::Player *player : all_players) {
 			if (player->get_position().map_id != map->get_id()) {
 				// Si el jugador no está en el mapa actual, no se
 				// consideran sus datos ni se le envía este snapshot.
@@ -567,10 +580,11 @@ void GameLoop::send_world_snapshot_to_all_players() const
 
 		// Un único snapshot por mapa, compartido por todos sus jugadores.
 		const std::shared_ptr<WorldSnapshot> snapshot =
-			std::make_shared<WorldSnapshot>(game_time,
-							player_states, enemies,
-							animals, tilled_tiles,
-							mineral_tiles, traps);
+			std::make_shared<WorldSnapshot>(
+				game_time, std::move(player_states),
+				std::move(enemies), std::move(animals),
+				std::move(tilled_tiles),
+				std::move(mineral_tiles), std::move(traps));
 
 		for (const core::PlayerId &player_id : player_ids) {
 			monitor.send_to(player_id, snapshot);
@@ -618,6 +632,7 @@ std::vector<GameLoop::TrapState>
 GameLoop::traps_of(const domain::world::Map &map) const
 {
 	std::vector<GameLoop::TrapState> traps;
+	traps.reserve(trap_service_.count());
 	for (const application::dungeon::Trap &trap :
 	     trap_service_.get_traps()) {
 		if (trap.position.map_id == map.get_id()) {
@@ -635,6 +650,7 @@ std::vector<GameLoop::EnemyState>
 GameLoop::enemies_of(const domain::world::Map &map) const
 {
 	std::vector<GameLoop::EnemyState> enemies;
+	enemies.reserve(enemy_service_.count());
 	for (const auto *enemy : enemy_service_.in_map(map.get_id())) {
 		// cppcheck-suppress useStlAlgorithm
 		enemies.push_back(EnemyState{
@@ -654,6 +670,7 @@ std::vector<GameLoop::AnimalState>
 GameLoop::animals_of(const domain::world::Map &map) const
 {
 	std::vector<GameLoop::AnimalState> animals;
+	animals.reserve(animal_service_.animals().size());
 	for (const auto *animal : animal_service_.in_map(map.get_id())) {
 		// cppcheck-suppress useStlAlgorithm
 		animals.push_back(AnimalState{
@@ -675,6 +692,7 @@ void GameLoop::send_inventory_update(Player &player)
 
 	Inventory &player_inv = player.get_inventory();
 	std::vector<ItemSlot> inventory;
+	inventory.reserve(player_inv.capacity());
 	for (size_t i = 0; i < player_inv.capacity(); i++) {
 		const InventorySlot &slot = player_inv.at(i);
 		inventory.push_back(ItemSlot{ slot.id.value(), slot.quantity,
@@ -703,8 +721,10 @@ void GameLoop::send_dungeon_chests(const Player &player) const
 	using DungeonChests = Protocol::Server::Message::DungeonChests;
 
 	std::vector<DungeonChestState> chests;
-	for (const auto *chest :
-	     dungeon_chest_service_.in_map(player.get_position().map_id)) {
+	const auto map_chests =
+		dungeon_chest_service_.in_map(player.get_position().map_id);
+	chests.reserve(map_chests.size());
+	for (const auto *chest : map_chests) {
 		// cppcheck-suppress useStlAlgorithm
 		chests.push_back(DungeonChestState{ chest->position.coordinate,
 						    chest->opened });

@@ -29,13 +29,15 @@ class WorldSnapshot : public MessageBase {
 	std::vector<DTO::TrapState> traps;
 
     public:
+	// Los vectores se reciben por valor: quien construye el snapshot con
+	// std::move evita copiar todo el estado del mapa cada tick.
 	WorldSnapshot(const DTO::GameTime &game_time,
-		      const std::vector<DTO::PlayerState> &players,
-		      const std::vector<DTO::EnemyState> &enemies,
-		      const std::vector<DTO::AnimalState> &animals,
-		      const std::vector<DTO::TilledTile> &tilled_tiles,
-		      const std::vector<DTO::MineralTile> &mineral_tiles,
-		      const std::vector<DTO::TrapState> &traps);
+		      std::vector<DTO::PlayerState> players,
+		      std::vector<DTO::EnemyState> enemies,
+		      std::vector<DTO::AnimalState> animals,
+		      std::vector<DTO::TilledTile> tilled_tiles,
+		      std::vector<DTO::MineralTile> mineral_tiles,
+		      std::vector<DTO::TrapState> traps);
 
 	std::vector<uint8_t> serialize() const override;
 

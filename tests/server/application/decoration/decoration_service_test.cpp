@@ -5,6 +5,7 @@
 #include <memory>
 #include <vector>
 
+#include "common/config.h"
 #include "server/application/command/use_item_cmd.h"
 #include "server/application/inventory/inventory_service.h"
 #include "server/application/item/item_registry.h"
@@ -367,4 +368,62 @@ TEST(DecorationServiceTest, PicksUpPlainDecorations)
 	const Map *map = fixture.world.find_map(FARM_ID);
 	ASSERT_NE(map, nullptr);
 	EXPECT_TRUE(map->is_walkable({ 1, 1 }));
+}
+
+// El jugador no puede quedar atrapado al bloquearse la tile donde está.
+TEST(DecorationServiceTest, RejectsTileWherePlayerStands)
+{
+	Fixture fixture;
+	fixture.give(CHAIR);
+	fixture.player->set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE, 1 * UNITS_PER_TILE });
+
+	const auto result =
+		fixture.service.place_selected(PLAYER_ID, { 2, 1 });
+
+	EXPECT_FALSE(result.placed);
+	EXPECT_EQ(result.status, PlacementStatus::Occupied);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 1);
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_EQ(map->placeable_count(), 0U);
+	EXPECT_TRUE(map->is_walkable({ 2, 1 }));
+}
+
+// Basta con que el área del jugador toque la tile, aunque su posición
+// mayoritaria ya esté en la siguiente.
+TEST(DecorationServiceTest, RejectsTileTouchedByStraddlingPlayer)
+{
+	Fixture fixture;
+	fixture.give(CHAIR);
+	fixture.player->set_units(math::Coordinate{
+		1 * UNITS_PER_TILE + UNITS_PER_TILE / 2, 1 * UNITS_PER_TILE });
+
+	const auto result =
+		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+
+	EXPECT_FALSE(result.placed);
+	EXPECT_EQ(result.status, PlacementStatus::Occupied);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 1);
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_EQ(map->placeable_count(), 0U);
+}
+
+// Un tile libre sigue aceptando la decoración con el jugador junto a ella.
+TEST(DecorationServiceTest, PlacesDecorationNextToPlayer)
+{
+	Fixture fixture;
+	fixture.give(CHAIR);
+	fixture.player->set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE, 1 * UNITS_PER_TILE });
+
+	const auto result =
+		fixture.service.place_selected(PLAYER_ID, { 4, 1 });
+
+	ASSERT_TRUE(result.placed);
+	const Map *map = fixture.world.find_map(FARM_ID);
+	ASSERT_NE(map, nullptr);
+	EXPECT_NE(map->placeable_at({ 4, 1 }), nullptr);
+	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 0);
 }

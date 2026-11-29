@@ -12,6 +12,8 @@
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "server/domain/world/interaction_target.h"
+#include "../../domain/world/map/position_search.h"
+#include "../../domain/world/map/tile_units.h"
 
 namespace application::mining
 {
@@ -248,7 +250,30 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 		return;
 	}
 
-	std::vector<math::Coordinate> candidates = spawn_candidates(map);
+	std::vector<math::Coordinate> candidates;
+	for (const math::Coordinate &candidate :
+	     domain::world::PositionSearch::find_free_tiles(map)) {
+		const domain::world::Tile *tile = map.tile_at(candidate);
+		if (tile == nullptr || !tile->properties.mineral_zone ||
+		    !map.can_place_mineral(candidate)) {
+			continue;
+		}
+
+		bool blocked_by_player = false;
+		for (const domain::player::Player *player : players_.all()) {
+			if (player != nullptr &&
+			    player->get_position().map_id == map.get_id() &&
+			    domain::world::TileUnits::covers(
+				    player->get_units(), candidate)) {
+				blocked_by_player = true;
+				break;
+			}
+		}
+		if (blocked_by_player) {
+			continue;
+		}
+		candidates.push_back(candidate);
+	}
 	if (candidates.empty()) {
 		return;
 	}
@@ -258,40 +283,6 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 
 	place_minerals(map, candidates, options,
 		       nodes_to_spawn(candidates.size()));
-}
-
-std::vector<math::Coordinate>
-MiningService::spawn_candidates(const domain::world::Map &map) const
-{
-	std::vector<math::Coordinate> occupied;
-	for (const domain::player::Player *player : players_.all()) {
-		if (player != nullptr &&
-		    player->get_position().map_id == map.get_id()) {
-			occupied.push_back(player->get_position().coordinate);
-		}
-	}
-
-	std::vector<math::Coordinate> candidates;
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile == nullptr || !tile->properties.mineral_zone ||
-			    !map.can_place_mineral(coordinate)) {
-				continue;
-			}
-
-			// Evita que aparezcan piedras sobre el tile de un jugador.
-			const bool blocked_by_player =
-				std::ranges::find(occupied, coordinate) !=
-				occupied.end();
-			if (!blocked_by_player) {
-				candidates.push_back(coordinate);
-			}
-		}
-	}
-	return candidates;
 }
 
 std::size_t

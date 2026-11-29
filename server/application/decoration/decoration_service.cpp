@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../domain/world/map/tile_units.h"
 #include "server/domain/decoration/chest.h"
 #include "server/domain/decoration/placeable.h"
 #include "server/domain/inventory/inventory.h"
@@ -19,6 +20,7 @@
 
 namespace application::decoration
 {
+using domain::world::TileUnits;
 const core::ItemId CHEST_ITEM_ID{ "chest" };
 
 DecorationService::DecorationService(player::PlayerManager &players,
@@ -105,7 +107,8 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 	if (!map->in_bounds(target)) {
 		return failure(PlacementStatus::OutOfBounds);
 	}
-	if (!map->can_place_placeable(target)) {
+	if (is_tile_occupied_by_player(map->get_id(), target) ||
+	    !map->can_place_placeable(target)) {
 		return failure(PlacementStatus::Occupied);
 	}
 
@@ -278,6 +281,22 @@ PickupResult DecorationService::pick_up(const core::PlayerId player_id,
 		return pickup_failure(PickupStatus::RegistrationFailed);
 	}
 	return result;
+}
+
+bool DecorationService::is_tile_occupied_by_player(
+	const core::MapId map_id, const math::Coordinate &target) const
+{
+	// La decoración bloquea toda la tile, así que no puede colocarse sobre
+	// un jugador que la esté tocando aunque su tile "mayoritaria" sea otra.
+	const math::Coordinate target_units = TileUnits::origin(target);
+	for (const domain::player::Player *other : players_.all()) {
+		if (other != nullptr &&
+		    other->get_position().map_id == map_id &&
+		    TileUnits::overlaps(other->get_units(), target_units)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 bool DecorationService::is_decoration_map(

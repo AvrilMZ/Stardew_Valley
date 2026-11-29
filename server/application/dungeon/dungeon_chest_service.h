@@ -139,15 +139,6 @@ class DungeonChestService final {
 	bool spawn_fixed_chests(const domain::world::Map &map);
 
 	/**
-	 * @brief Lista los tiles libres donde puede aparecer un cofre.
-	 *
-	 * @param map Mapa que se inspecciona.
-	 * @return Coordenadas disponibles.
-	 */
-	[[nodiscard]] std::vector<math::Coordinate>
-	free_tiles(const domain::world::Map &map) const;
-
-	/**
 	 * @brief Genera cofres aleatorios sobre los tiles indicados.
 	 *
 	 * @param map Mapa donde aparecen.

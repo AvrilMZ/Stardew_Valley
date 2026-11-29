@@ -153,19 +153,16 @@ category = "decoration"
 id = "chair"
 name = "Chair"
 category = "decoration"
-maxStack = 1
 
 [[items]]
 id = "lamp"
 name = "Lamp"
 category = "decoration"
-maxStack = 1
 
 [[items]]
 id = "bed"
 name = "Bed"
 category = "decoration"
-maxStack = 1
 sellable = false
 discardable = false
 

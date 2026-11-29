@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #include "day_service.h"
 
 #include <optional>
@@ -52,11 +48,27 @@ bool DayService::can_sleep(const core::PlayerId id) const
 
 	const auto position = player->get_position();
 	const auto bed_position = bed->get_position();
+	if (position.map_id != bed_position.map_id) {
+		return false;
+	}
 
-	// Verifico que el jugador esté cerca de su cama para dormir
-	return position.map_id == bed_position.map_id &&
-	       position.coordinate.distance_to(bed_position.coordinate) <=
-		       interaction_radius_;
+	// La distancia se mide desde el área de la cama, no desde su tile.
+	float distance =
+		position.coordinate.distance_to(bed_position.coordinate);
+	const domain::world::Map *map = world_.find_map(bed_position.map_id);
+	if (map != nullptr) {
+		for (const domain::world::MapElement &element :
+		     map->get_elements()) {
+			if (element.type ==
+				    domain::world::MapElementType::Bed &&
+			    element.position == bed_position.coordinate) {
+				distance = element.distance_to(
+					position.coordinate);
+				break;
+			}
+		}
+	}
+	return distance <= interaction_radius_;
 }
 
 bool DayService::sleep(const core::PlayerId id)
@@ -68,6 +80,12 @@ bool DayService::sleep(const core::PlayerId id)
 	auto *player = players_.find(id);
 	auto *bed = world_.find_bed(id);
 	bed->sleep(*player);
+
+	// En caso de que haya algo en la posicion de spawn.
+	if (const std::optional<domain::world::MapPosition> respawn =
+		    world_.get_respawn_position(id)) {
+		player->set_position(*respawn);
+	}
 
 	waiting_ = true;
 

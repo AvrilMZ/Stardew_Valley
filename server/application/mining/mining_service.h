@@ -1,7 +1,3 @@
-//
-// Created by avril on 15/11/26.
-//
-
 #ifndef STARDEW_VALLEY_MINING_SERVICE_H
 #define STARDEW_VALLEY_MINING_SERVICE_H
 
@@ -200,15 +196,6 @@ class MiningService final {
 	 * @param map Mapa donde se generan los nodos.
 	 */
 	void spawn_in_map(domain::world::Map &map) const;
-
-	/**
-	 * @brief Reúne tiles de mineral libres de jugadores cercanos.
-	 *
-	 * @param map Mapa que se inspecciona.
-	 * @return Coordenadas disponibles para colocar nodos.
-	 */
-	[[nodiscard]] std::vector<math::Coordinate>
-	spawn_candidates(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Calcula cuántos nodos se generan según la densidad configurada.

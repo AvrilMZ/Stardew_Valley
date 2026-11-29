@@ -24,10 +24,11 @@ class MapLayout : public MessageBase {
 	const std::vector<DTO::MapElementTile> elements;
 
     public:
+	// Por valor para poder mover los vectores al construir el layout.
 	MapLayout(uint32_t width, uint32_t height,
-		  const std::vector<DTO::MapTile> &tiles,
-		  const std::vector<DTO::MapTile> &overlays,
-		  const std::vector<DTO::MapElementTile> &elements);
+		  std::vector<DTO::MapTile> tiles,
+		  std::vector<DTO::MapTile> overlays,
+		  std::vector<DTO::MapElementTile> elements);
 
 	std::vector<uint8_t> serialize() const override;
 

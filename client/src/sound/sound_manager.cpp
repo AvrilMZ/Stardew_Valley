@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "../asset_paths.h"
+#include "common/asset_paths.h"
 
 SoundManager::SoundManager(SDL2pp::Mixer &mixer)
 	: mixer(mixer)

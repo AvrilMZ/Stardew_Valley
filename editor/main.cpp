@@ -1,17 +1,19 @@
-#include <QApplication>
-#include <string>
-#include <iostream>
 #include "editor_window.h"
+#include "editor_style.h"
+
+#include <QApplication>
+#include <iostream>
 
 int main(int argc, char *argv[])
 {
 	try {
 		QApplication app(argc, argv);
+		EditorStyle::apply(app);
 		EditorWindow window;
 		window.show();
 		return app.exec();
-	} catch (std::exception &e) {
-		std::cout << "Error dentro del editor: " << e.what()
+	} catch (const std::exception &error) {
+		std::cout << "Error dentro del editor: " << error.what()
 			  << std::endl;
 		return 1;
 	} catch (...) {

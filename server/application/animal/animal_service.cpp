@@ -37,6 +37,17 @@ AnimalService::AnimalService(player::PlayerManager &players,
 	, rng_(std::random_device{}())
 	, movement_(rng_)
 {
+	// El mundo guarda punteros a los animales para las colisiones. Si el
+	// vector creciera, se realocaría y esos punteros quedarían apuntando
+	// a memoria liberada. Como cada granja tiene un tope fijo por especie,
+	// se reserva ese máximo desde el principio y el vector nunca se muda.
+	std::size_t max_animals = 0;
+	for (const domain::animal::AnimalDefinition &definition :
+	     registry_.all()) {
+		// cppcheck-suppress useStlAlgorithm
+		max_animals += definition.max_per_farm;
+	}
+	animals_.reserve(max_animals);
 }
 
 void AnimalService::restore(const core::AnimalId &species,
@@ -79,7 +90,6 @@ AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 	const std::uint16_t granted =
 		std::min(available, clamp_quantity(spawn_points.size()));
 
-	animals_.reserve(animals_.size() + granted);
 	for (std::uint16_t index = 0; index < granted; ++index) {
 		domain::animal::Animal animal{ *definition };
 		assign_random_position(animal, spawn_points);
@@ -124,7 +134,8 @@ AnimalService::collect_farm_spawn_candidates() const
 		}
 
 		for (const math::Coordinate &coord :
-		     domain::world::PositionSearch::find_free_area_tiles(*map)) {
+		     domain::world::PositionSearch::find_free_area_tiles(
+			     *map)) {
 			const domain::world::MapPosition position{
 				.map_id = map->get_id(), .coordinate = coord
 			};

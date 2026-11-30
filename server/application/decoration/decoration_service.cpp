@@ -239,15 +239,17 @@ bool DecorationService::commit_pickup(
 	domain::world::Map &map, const domain::decoration::Placeable &placed,
 	const math::Coordinate &target, PickupResult &result) const noexcept
 {
-	if (!map.remove_placeable(placed.get_id())) {
+	const core::PlaceableId placeable_id = placed.get_id();
+	const core::ItemId item_id = placed.get_type();
+	if (!map.remove_placeable(placeable_id)) {
 		return false;
 	}
 	map.remove_cell(decoration_cell(target));
 
 	result.status = PickupStatus::Ok;
 	result.picked_up = true;
-	result.placeable_id = placed.get_id();
-	result.item_id = placed.get_type();
+	result.placeable_id = placeable_id;
+	result.item_id = item_id;
 	result.position = domain::world::MapPosition{
 		.map_id = map.get_id(),
 		.coordinate = target,

@@ -81,7 +81,13 @@ target_sources(sv_server
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
+        infrastructure/game/state/map_layout_builder.cpp
+        infrastructure/game/state/player_state_builder.cpp
+        infrastructure/game/state/game_state_publisher.cpp
+        infrastructure/game/state/world_state_builder.cpp
+        infrastructure/game/game_handlers.cpp
         infrastructure/game/game_loop.cpp
+        infrastructure/game/game_services.cpp
         infrastructure/game/match.cpp
         infrastructure/game/matches_monitor.cpp
         infrastructure/lobby/lobby_handler.cpp
@@ -92,6 +98,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.cpp
         infrastructure/network/client_handler/server_sender.cpp
         infrastructure/network/client_handler/server_receiver.cpp
+        infrastructure/persistence/match_restorer.cpp
         infrastructure/persistence/match_storage.cpp
 
         PUBLIC
@@ -197,7 +204,13 @@ target_sources(sv_server
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h
+        infrastructure/game/state/map_layout_builder.h
+        infrastructure/game/state/player_state_builder.h
+        infrastructure/game/state/game_state_publisher.h
+        infrastructure/game/state/world_state_builder.h
+        infrastructure/game/game_handlers.h
         infrastructure/game/game_loop.h
+        infrastructure/game/game_services.h
         infrastructure/game/match_handle.h
         infrastructure/game/match_info.h
         infrastructure/game/match.h
@@ -210,6 +223,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.h
         infrastructure/network/client_handler/server_sender.h
         infrastructure/network/client_handler/server_receiver.h
+        infrastructure/persistence/match_restorer.h
         infrastructure/persistence/match_storage.h
 )
 

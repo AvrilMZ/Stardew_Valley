@@ -8,10 +8,12 @@ using Protocol::Client::Message::RequestMultiplayerCode;
 
 MenuController::MenuController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
 			       const WorldView &world_view,
-			       MenuState &menu_state)
+			       MenuState &menu_state,
+			       SettingsState &settings_state)
 	: command_queue(command_queue)
 	, world_view(world_view)
 	, menu(menu_state)
+	, settings(settings_state)
 	, quit_requested(false)
 	, EVENT_HANDLERS({
 		  { SDL_KEYDOWN,
@@ -27,12 +29,18 @@ MenuController::MenuController(Queue<std::shared_ptr<ClientMsg> > &command_queue
 		  { SDL_SCANCODE_ESCAPE, [this]() { menu.close(); } },
 	  })
 	, OPTION_ACTIONS({
-		  { MenuOption::SETTINGS, []() {} },
+		  { MenuOption::SETTINGS, [this]() { open_settings(); } },
 		  { MenuOption::MULTIPLAYER_CODE,
 		    [this]() { request_multiplayer_code(); } },
 		  { MenuOption::EXIT, [this]() { request_quit(); } },
 	  })
 {
+}
+
+void MenuController::open_settings()
+{
+	menu.close();
+	settings.open();
 }
 
 void MenuController::request_multiplayer_code()

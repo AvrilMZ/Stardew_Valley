@@ -12,12 +12,14 @@
 #include "client/src/controller/input/community_controller.h"
 #include "client/src/controller/input/dialog_controller.h"
 #include "client/src/controller/input/menu_controller.h"
+#include "client/src/controller/input/settings_controller.h"
 #include "client/src/model/chat_state.h"
 #include "client/src/model/community_state.h"
 #include "client/src/model/dialog_state.h"
 #include "client/src/model/inventory.h"
 #include "client/src/model/menu_state.h"
 #include "client/src/model/players_state.h"
+#include "client/src/model/settings_state.h"
 #include "client/src/net/client_protocol.h"
 
 // Receives SDL events and hands it to the input controller
@@ -27,6 +29,9 @@ class GameController {
 
 	// First: while a dialog is shown, it takes every input.
 	DialogController dialog;
+	// While open it takes every input; before the menu, so Esc goes back
+	// to it instead of closing it.
+	SettingsController settings;
 	ChatController chat;
 	// After the chat, so C can be typed and the chat used with it open.
 	CommunityController community;
@@ -48,7 +53,8 @@ class GameController {
 		       const Inventory &inventory, const WorldView &world_view,
 		       ChatState &chat_state, PlayersState &players,
 		       DialogState &dialogs, CommunityState &community_state,
-		       MenuState &menu_state, SoundManager &sounds);
+		       MenuState &menu_state, SettingsState &settings_state,
+		       SoundManager &sounds);
 
 	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();

@@ -49,6 +49,7 @@ target_sources(sv_client
         src/controller/input/dialog_controller.cpp
         src/controller/input/community_controller.cpp
         src/controller/input/menu_controller.cpp
+        src/controller/input/settings_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -77,6 +78,7 @@ target_sources(sv_client
         src/view/HUD/hud_layer.cpp
         src/view/HUD/panels/modal_view.cpp
         src/view/HUD/panels/menu_view.cpp
+        src/view/HUD/panels/settings_view.cpp
         src/view/HUD/panels/community_view.cpp
         src/view/HUD/widgets/nine_slice.cpp
         src/view/HUD/widgets/text_label.cpp
@@ -159,6 +161,7 @@ target_sources(sv_client
         src/controller/input/dialog_controller.h
         src/controller/input/community_controller.h
         src/controller/input/menu_controller.h
+        src/controller/input/settings_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 
@@ -176,6 +179,7 @@ target_sources(sv_client
         src/view/HUD/hud_layer.h
         src/view/HUD/panels/modal_view.h
         src/view/HUD/panels/menu_view.h
+        src/view/HUD/panels/settings_view.h
         src/view/HUD/panels/community_view.h
         src/view/HUD/widgets/nine_slice.h
         src/view/HUD/widgets/text_label.h

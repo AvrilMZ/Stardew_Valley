@@ -9,6 +9,7 @@
 
 #include "common/queue.h"
 #include "client/src/model/menu_state.h"
+#include "client/src/model/settings_state.h"
 #include "client/src/net/client_protocol.h"
 #include "client/src/view/world_view.h"
 
@@ -23,6 +24,7 @@ class MenuController {
 	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 	const WorldView &world_view;
 	MenuState &menu;
+	SettingsState &settings;
 	// when the player picks exit: the game loop ends.
 	bool quit_requested;
 	// Every input the open menu takes: keys, clicks and the mouse wheel.
@@ -31,6 +33,8 @@ class MenuController {
 	const std::map<SDL_Scancode, KeyAction> KEY_ACTIONS;
 	const std::map<MenuOption, OptionAction> OPTION_ACTIONS;
 
+	// Closes the menu and opens the settings in its place.
+	void open_settings();
 	// Asks the server for the code; it comes back as a message.
 	void request_multiplayer_code();
 	void request_quit();
@@ -43,7 +47,8 @@ class MenuController {
 
     public:
 	MenuController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
-		       const WorldView &world_view, MenuState &menu_state);
+		       const WorldView &world_view, MenuState &menu_state,
+		       SettingsState &settings_state);
 
 	bool handle_event(const SDL_Event &event);
 	bool open_on_escape(const SDL_Event &event);

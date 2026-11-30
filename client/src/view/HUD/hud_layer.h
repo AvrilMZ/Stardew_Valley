@@ -15,6 +15,7 @@
 #include "client/src/view/HUD/overlay/gold_view.h"
 #include "client/src/view/HUD/overlay/hotbar_view.h"
 #include "client/src/view/HUD/panels/modal_view.h"
+#include "client/src/view/HUD/panels/settings_view.h"
 #include "client/src/view/HUD/overlay/vitals_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
@@ -35,6 +36,8 @@ class HudLayer {
 	GoldPopupView gold_popup;
 	CommunityView community;
 	MenuView menu;
+	// Opened from the menu, in its place.
+	SettingsView settings;
 	// Last: drawn over every other widget, the menu included.
 	ModalView modal;
 
@@ -58,6 +61,8 @@ class HudLayer {
 	std::optional<std::string> claim_at(int x, int y) const;
 	// The button of the menu at a point of the screen, if any.
 	std::optional<MenuOption> option_at(int x, int y) const;
+	// The button of the settings at a point of the screen, if any.
+	std::optional<SettingsButton> settings_button_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

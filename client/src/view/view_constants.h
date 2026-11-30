@@ -28,6 +28,7 @@
 //  - ModalText: texts of the dialogs shown over the game.
 //  - CommunityText: texts of the community center panel.
 //  - MenuText: texts of the pause menu.
+//  - SettingsText: texts of the settings panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -701,6 +702,18 @@ inline const std::map<MenuOption, std::string> OPTIONS = {
 };
 } // namespace MenuText
 
+namespace SettingsText
+{
+inline const std::string TITLE = "Settings";
+// Name of each volume row.
+inline const std::string MUSIC = "Music";
+inline const std::string EFFECTS = "Sound";
+// Buttons at each side of the value.
+inline const std::string LOWER = "-";
+inline const std::string RAISE = "+";
+inline const std::string PERCENT = "%";
+} // namespace SettingsText
+
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -830,6 +843,25 @@ inline constexpr int BUTTON_H_PX = 72;
 // Between the title and the first button, and between buttons.
 inline constexpr int GAP_PX = 16;
 } // namespace Menu
+
+// Settings: a title over one row per volume, "Music  [-] 80% [+]",
+// and the OK button below, centered on the screen.
+namespace Settings
+{
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Music and Sound.
+inline constexpr std::size_t ROW_COUNT = 2;
+inline constexpr int ROW_H_PX = 72;
+// Space for the name of the row and for "100%".
+inline constexpr int LABEL_W_PX = 200;
+inline constexpr int VALUE_W_PX = 120;
+// The - and + buttons are as big as the OK one.
+inline constexpr int BUTTON_PX = Modal::BUTTON_PX;
+// Between the title, the rows and the OK button.
+inline constexpr int GAP_PX = 16;
+// How much each - and + press changes a volume.
+inline constexpr int STEP_PERCENT = 10;
+} // namespace Settings
 
 } // namespace Layout
 

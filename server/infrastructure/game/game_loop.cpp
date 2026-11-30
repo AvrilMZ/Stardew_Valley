@@ -144,7 +144,6 @@ void GameLoop::on_day_changed(const application::time::DayChanged &event)
 			"Farm", std::to_string(notices.size()) +
 					" crop(s) need watering."));
 	}
-
 	const std::vector<application::animal::AnimalDayNotice> animal_notices =
 		services_.animals.advance_day();
 	for (const application::animal::AnimalDayNotice &notice :
@@ -156,7 +155,6 @@ void GameLoop::on_day_changed(const application::time::DayChanged &event)
 		monitor.broadcast(
 			std::make_shared<ChatUpdate>("Farm", text.str()));
 	}
-
 	// Se guarda el estado con el que arranca el día siguiente
 	try {
 		storage_.save(match_id_, match_name_, match_world_,
@@ -178,14 +176,12 @@ void GameLoop::refresh_collisions() const
 		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(player);
 	}
-
 	for (const domain::enemy::Enemy *enemy : services_.enemies.all()) {
 		if (enemy->is_alive()) {
 			// cppcheck-suppress useStlAlgorithm
 			entities.push_back(enemy);
 		}
 	}
-
 	for (const domain::animal::Animal &animal :
 	     services_.animals.animals()) {
 		// cppcheck-suppress useStlAlgorithm
@@ -210,6 +206,9 @@ void GameLoop::process_requests()
 			handlers_.handle(request);
 			break;
 		}
+		// Un pedido puede agregar o sacar entidades colisionables
+		// (vender animales, recompensas del centro).
+		refresh_collisions();
 	}
 }
 
@@ -239,7 +238,6 @@ void GameLoop::observe_community_rooms()
 		if (player == nullptr) {
 			continue;
 		}
-
 		// Verifico si hay un 'Skull' en ese mapa.
 		const domain::world::MapPosition position =
 			player->get_position();
@@ -254,7 +252,6 @@ void GameLoop::observe_community_rooms()
 				break;
 			}
 		}
-
 		// Actualizo el estado del jugador en la habitacion.
 		services_.community.observe_player_room(
 			player->get_id(), position.map_id, has_skull,

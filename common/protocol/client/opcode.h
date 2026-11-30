@@ -35,6 +35,9 @@ enum class Opcode : uint8_t {
 	DONATE_ITEM = 0x20,
 	DONATE_GOLD = 0x21,
 	CLAIM_SET = 0x22,
+	// Map
+	MAP_OPEN = 0x23,
+	MAP_CLOSE = 0x24,
 	// Cheats
 	CHEAT_HEALTH = 0x50,
 	CHEAT_ENERGY = 0x51,

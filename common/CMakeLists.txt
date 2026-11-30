@@ -31,8 +31,10 @@ target_sources(sv_common
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_inventory.cpp
+        protocol/server/message/msg_player_locations.cpp
         protocol/server/message/msg_player_stats.cpp
         protocol/server/message/msg_welcome.cpp
+        protocol/server/message/msg_world_overview.cpp
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
@@ -95,8 +97,10 @@ target_sources(sv_common
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_inventory.h
+        protocol/server/message/msg_player_locations.h
         protocol/server/message/msg_player_stats.h
         protocol/server/message/msg_welcome.h
+        protocol/server/message/msg_world_overview.h
         protocol/server/message/msg_world_snapshot.h
         protocol/server/message/lobby/join_match_status.h
         protocol/server/message/lobby/msg_join_match_result.h

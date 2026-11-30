@@ -22,10 +22,12 @@
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_locations.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/server/message/msg_world_overview.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
 #include "common/protocol/server/message/lobby/msg_list_worlds.h"
@@ -39,6 +41,8 @@ using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
+using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::PlayerLocations;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatusUpdate;
@@ -81,6 +85,9 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
 		  { ServOpcode::CONTAINER_OPEN, ContainerOpen::deserialize },
 		  { ServOpcode::CONTAINER_CLOSE, ContainerClose::deserialize },
+		  { ServOpcode::WORLD_OVERVIEW, WorldOverview::deserialize },
+		  { ServOpcode::PLAYER_LOCATIONS,
+		    PlayerLocations::deserialize },
 		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },
 		  // ...
 	  })

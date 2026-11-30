@@ -1,9 +1,6 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_CHEST_H
 #define STARDEW_VALLEY_CHEST_H
+
 #include <cstddef>
 #include <cstdint>
 

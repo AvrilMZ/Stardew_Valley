@@ -1,13 +1,8 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #ifndef STARDEW_VALLEY_QUALITY_H
 #define STARDEW_VALLEY_QUALITY_H
 
 #include "common/quality.h"
 
-#include <cstdint>
 #include <string>
 #include <string_view>
 #include <unordered_map>

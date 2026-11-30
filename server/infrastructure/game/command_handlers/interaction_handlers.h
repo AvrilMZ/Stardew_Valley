@@ -1,14 +1,11 @@
 #ifndef STARDEW_VALLEY_INTERACTION_HANDLERS_H
 #define STARDEW_VALLEY_INTERACTION_HANDLERS_H
 
-#include <cstdint>
-
 #include "common/math/coordinate.h"
 #include "server/core/types.h"
 #include "server/domain/world/world.h"
 #include "server/domain/world/map_position.h"
-#include "../../../application/decoration/common_chest_service.h"
-#include "server/infrastructure/game/command_handlers/container_handlers.h"
+#include "server/application/decoration/common_chest_service.h"
 #include "server/application/community/community_center_service.h"
 #include "server/domain/config/game_config.h"
 #include "server/application/day/day_service.h"

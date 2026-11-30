@@ -1,9 +1,6 @@
-//
-// Created by avril on 19/10/26.
-//
-
 #ifndef STARDEW_VALLEY_PLACEABLE_H
 #define STARDEW_VALLEY_PLACEABLE_H
+
 #include "server/core/types.h"
 #include "server/domain/capabilities/i_locatable.h"
 

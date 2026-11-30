@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #include "day_handlers.h"
 
 #include "common/protocol/client/message/msg_day_ok.h"

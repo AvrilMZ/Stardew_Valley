@@ -3,9 +3,8 @@
 #include <algorithm>
 #include <utility>
 
-#include "../../domain/world/map/tile_units.h"
-#include "../../domain/world/map/position_search.h"
-
+#include "server/domain/world/map/tile_units.h"
+#include "server/domain/world/map/position_search.h"
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/player/player.h"
 
@@ -22,11 +21,6 @@ DungeonChestService::DungeonChestService(
 	, interaction_radius_(config.player.interaction_radius)
 	, rng_(std::random_device{}())
 {
-}
-
-void DungeonChestService::advance_day()
-{
-	spawn_chests();
 }
 
 void DungeonChestService::spawn_chests()

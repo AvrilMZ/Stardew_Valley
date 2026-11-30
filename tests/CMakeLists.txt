@@ -19,7 +19,6 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/heal_player.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
-		${CMAKE_SOURCE_DIR}/server/application/community/community_center_status_formatter.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/common_chest_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/decoration_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_registry.cpp

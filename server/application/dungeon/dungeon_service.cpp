@@ -1,7 +1,3 @@
-//
-// Orquestación de los elementos de una mazmorra.
-//
-
 #include "dungeon_service.h"
 
 namespace application::dungeon
@@ -24,8 +20,8 @@ void DungeonService::spawn_initial()
 
 void DungeonService::advance_day()
 {
-	mining_.advance_day();
-	enemies_.advance_day();
-	chests_.advance_day();
+	mining_.spawn_minerals();
+	enemies_.spawn_enemies();
+	chests_.spawn_chests();
 }
 } // namespace application::dungeon

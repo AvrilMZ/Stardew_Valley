@@ -1,13 +1,8 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_INVENTORY_H
 #define STARDEW_VALLEY_INVENTORY_H
 
 #include <cstddef>
 #include <cstdint>
-#include <utility>
 #include <vector>
 
 #include "server/domain/item/item.h"

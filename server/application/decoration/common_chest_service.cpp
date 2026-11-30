@@ -1,7 +1,3 @@
-//
-// Lógica de uso de los cofres que el jugador coloca en el mundo.
-//
-
 #include "common_chest_service.h"
 
 #include "server/domain/inventory/inventory.h"

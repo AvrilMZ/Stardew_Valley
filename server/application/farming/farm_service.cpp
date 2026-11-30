@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "farm_service.h"
 
 #include <utility>
@@ -9,7 +5,7 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/interaction_target.h"
 #include "server/domain/world/map_position.h"
 
@@ -304,13 +300,14 @@ FarmService::harvest(const core::PlayerId player_id,
 
 std::vector<WateringNotice> FarmService::advance_day() const
 {
-	for (domain::world::Map *map : world_.all_maps()) {
+	const auto maps = world_.all_maps();
+	for (domain::world::Map *map : maps) {
 		map->advance_crops();
 	}
 
 	// Notifico sobre los cultivos que necesitan regarse
 	std::vector<WateringNotice> notices;
-	for (domain::world::Map *map : world_.all_maps()) {
+	for (domain::world::Map *map : maps) {
 		for (const math::Coordinate coordinate :
 		     map->crop_positions()) {
 			const domain::farming::Crop *crop =

@@ -1,6 +1,3 @@
-//
-// Created by avril on 12/10/26.
-//
 #include "player.h"
 
 #include <algorithm>

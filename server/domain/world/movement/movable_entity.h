@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/19/26.
-//
-
 #ifndef STARDEW_VALLEY_MOVABLE_ENTITY_H
 #define STARDEW_VALLEY_MOVABLE_ENTITY_H
+
 #include "server/domain/capabilities/i_locatable.h"
 #include "server/domain/world/movement/movement_state.h"
 

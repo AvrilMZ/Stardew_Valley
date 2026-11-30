@@ -1,7 +1,3 @@
-//
-// Minerales incrustados en las piedras de la caverna.
-//
-
 #ifndef STARDEW_VALLEY_MINERAL_NODE_H
 #define STARDEW_VALLEY_MINERAL_NODE_H
 

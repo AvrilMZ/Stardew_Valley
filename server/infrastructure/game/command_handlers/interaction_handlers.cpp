@@ -16,6 +16,7 @@
 #include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 
 namespace infrastructure::game
 {
@@ -188,15 +189,9 @@ bool InteractionHandlers::try_sleep(
 	bool clicked_bed = clicked_coordinate == bed_position.coordinate;
 	const domain::world::Map *map = world.find_map(bed_position.map_id);
 	if (map != nullptr) {
-		for (const domain::world::MapElement &element :
-		     map->get_elements()) {
-			if (element.type == domain::world::MapElementType::Bed &&
-			    element.position == bed_position.coordinate &&
-			    element.distance_to(clicked_coordinate) == 0.0f) {
-				clicked_bed = true;
-				break;
-			}
-		}
+		clicked_bed = clicked_bed ||
+		    map->bed_area_distance(bed_position.coordinate,
+					   clicked_coordinate) == 0.0f;
 	}
 
 	// Caso de que el jugador este tapando la cama.

@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "quality_utils.h"
 
 #include <array>

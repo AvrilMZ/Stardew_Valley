@@ -1,15 +1,6 @@
-//
-// Cofres comunes colocados por el jugador.
-//
-// INTERACT abre/cierra el popup del cofre. Los clics dentro del popup se
-// resuelven con `move()`, que mueve items entre el inventario del jugador y
-// el del cofre usando `InventoryService` (el cofre es un IContainer).
-//
-
 #ifndef STARDEW_VALLEY_COMMON_CHEST_SERVICE_H
 #define STARDEW_VALLEY_COMMON_CHEST_SERVICE_H
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <unordered_map>

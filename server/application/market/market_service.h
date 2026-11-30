@@ -70,13 +70,6 @@ class MarketService final : public community::IMarketBonusReceiver {
 	void set_day(std::uint32_t day) noexcept;
 
 	/**
-	 * @brief Obtiene el día actual del mercado.
-	 *
-	 * @return Día actual normalizado.
-	 */
-	[[nodiscard]] std::uint32_t get_day() const noexcept;
-
-	/**
 	 * @brief Programa la bonificación del mercado para el día siguiente.
 	 *
 	 * @pre discount debe estar en [0, 1) y sell_bonus debe ser positivo.

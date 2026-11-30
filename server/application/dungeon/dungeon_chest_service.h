@@ -1,7 +1,3 @@
-//
-// Cofres abandonados de las cavernas.
-//
-
 #ifndef STARDEW_VALLEY_DUNGEON_CHEST_SERVICE_H
 #define STARDEW_VALLEY_DUNGEON_CHEST_SERVICE_H
 
@@ -14,8 +10,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "../../domain/world/map/map.h"
-#include "server/domain/world/map_position.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/chest.h"
 
@@ -36,8 +31,6 @@ class DungeonChestService final {
 	/**
 	 * @brief Elimina los cofres actuales y genera los del nuevo día.
 	 */
-	void advance_day();
-
 	/**
 	 * @brief Genera cofres abandonados en las cavernas del mundo.
 	 */

@@ -1,7 +1,3 @@
-//
-// Created by avrilmz on 11/19/26.
-//
-
 #include "movable_entity.h"
 
 #include "common/config.h"

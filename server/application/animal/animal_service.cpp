@@ -7,7 +7,6 @@
 #include <string>
 #include <utility>
 
-#include "common/config.h"
 #include "server/domain/world/map/tile_units.h"
 #include "../../domain/world/map/position_search.h"
 #include "common/quality.h"
@@ -214,17 +213,15 @@ std::uint16_t AnimalService::remove(const core::AnimalId &animal_id,
 	}
 
 	std::uint16_t remaining = quantity;
-	const auto new_end =
-		std::ranges::remove_if(animals_, [&animal_id, &remaining](
-							 const auto &animal) {
-			if (remaining == 0 ||
-			    animal.get_species() != animal_id) {
-				return false;
-			}
+	// cppcheck-suppress useStlAlgorithm
+	for (auto animal = animals_.begin(); animal != animals_.end();) {
+		if (remaining > 0 && animal->get_species() == animal_id) {
 			--remaining;
-			return true;
-		}).begin();
-	animals_.erase(new_end, animals_.end());
+			animal = animals_.erase(animal);
+		} else {
+			++animal;
+		}
+	}
 
 	return static_cast<std::uint16_t>(quantity - remaining);
 }
@@ -263,13 +260,7 @@ std::vector<AnimalDayNotice> AnimalService::advance_day()
 	for (domain::animal::Animal &animal : animals_) {
 		(void)animal.advance_day();
 	}
-
-	std::vector<AnimalDayNotice> result = build_day_notices(animals_);
-	std::ranges::sort(result, [](const AnimalDayNotice &left,
-				     const AnimalDayNotice &right) {
-		return left.animal_id.value() < right.animal_id.value();
-	});
-	return result;
+	return build_day_notices(animals_);
 }
 
 std::vector<AnimalDayNotice> AnimalService::build_day_notices(

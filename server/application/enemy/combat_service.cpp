@@ -1,7 +1,3 @@
-//
-// Combate entre jugadores y enemigos.
-//
-
 #include "combat_service.h"
 
 #include <algorithm>
@@ -14,7 +10,7 @@
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy

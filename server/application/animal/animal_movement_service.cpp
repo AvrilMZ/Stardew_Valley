@@ -73,12 +73,6 @@ bool AnimalMovementService::try_pause_at_tile_start(
 	return true;
 }
 
-bool AnimalMovementService::is_at_tile_start(
-	const math::Coordinate &units) noexcept
-{
-	return TileUnits::at_start(units);
-}
-
 bool AnimalMovementService::pick_direction_at_tile_start(
 	domain::animal::Animal &animal, const domain::world::World &world,
 	const math::Coordinate &units)
@@ -170,7 +164,7 @@ void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
 	std::size_t steps = 0;
 	while (accumulator >= 1.0 && steps < MAX_STEPS) {
 		const math::Coordinate units = animal.get_units();
-		const bool at_tile_start = is_at_tile_start(units);
+		const bool at_tile_start = TileUnits::at_start(units);
 
 		if (at_tile_start) {
 			if (try_pause_at_tile_start(animal)) {

@@ -1,7 +1,3 @@
-//
-// Reglas compartidas de alcance para acciones sobre tiles cliqueados.
-//
-
 #include "interaction_target.h"
 
 namespace domain::world

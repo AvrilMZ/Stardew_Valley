@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #include "time_service.h"
 
 #include <utility>
@@ -16,10 +12,6 @@ TimeService::TimeService(domain::time::GameClock clock, TimeEvents &events)
 
 void TimeService::update(std::chrono::duration<double> real_dt)
 {
-	if (paused_) {
-		return;
-	}
-
 	// Guardo el estado anterior para detectar los cambios producidos
 	// al avanzar el reloj.
 	const domain::time::GameTime previous_time = clock_.now();
@@ -50,21 +42,6 @@ void TimeService::sleep_until_next_day()
 	clock_.jump_to_next_day();
 	events_.publish(
 		DayChanged{ .old_day = old_day, .new_day = clock_.now().day });
-}
-
-void TimeService::pause() noexcept
-{
-	paused_ = true;
-}
-
-void TimeService::resume() noexcept
-{
-	paused_ = false;
-}
-
-bool TimeService::is_paused() const noexcept
-{
-	return paused_;
 }
 
 void TimeService::set_speed(const double game_minutes_per_real_second) noexcept

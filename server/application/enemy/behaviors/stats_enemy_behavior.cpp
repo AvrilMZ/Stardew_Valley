@@ -1,7 +1,3 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #include "stats_enemy_behavior.h"
 
 #include <utility>

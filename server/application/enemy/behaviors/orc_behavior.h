@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #ifndef STARDEW_VALLEY_ORC_BEHAVIOR_H
 #define STARDEW_VALLEY_ORC_BEHAVIOR_H
+
 #include "stats_enemy_behavior.h"
 #include "server/domain/enemy/enemy.h"
 

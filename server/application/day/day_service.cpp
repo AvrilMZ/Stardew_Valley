@@ -53,20 +53,12 @@ bool DayService::can_sleep(const core::PlayerId id) const
 	}
 
 	// La distancia se mide desde el área de la cama, no desde su tile.
-	float distance =
-		position.coordinate.distance_to(bed_position.coordinate);
 	const domain::world::Map *map = world_.find_map(bed_position.map_id);
+	float distance = bed_position.coordinate.distance_to(
+		position.coordinate);
 	if (map != nullptr) {
-		for (const domain::world::MapElement &element :
-		     map->get_elements()) {
-			if (element.type ==
-				    domain::world::MapElementType::Bed &&
-			    element.position == bed_position.coordinate) {
-				distance = element.distance_to(
-					position.coordinate);
-				break;
-			}
-		}
+		distance = map->bed_area_distance(
+			bed_position.coordinate, position.coordinate);
 	}
 	return distance <= interaction_radius_;
 }

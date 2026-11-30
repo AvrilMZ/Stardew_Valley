@@ -1,7 +1,3 @@
-//
-// Enemigos que habitan las cavernas.
-//
-
 #include "enemy.h"
 
 #include <algorithm>

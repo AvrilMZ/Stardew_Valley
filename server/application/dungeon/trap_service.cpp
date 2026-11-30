@@ -1,15 +1,13 @@
 #include "server/application/dungeon/trap_service.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
 #include <string>
 
 #include "server/domain/player/player.h"
-#include "../../domain/world/map/map.h"
-#include "../../domain/world/map/map_element.h"
-#include "../../domain/world/map/tile.h"
-#include "../../domain/world/map/position_search.h"
+#include "server/domain/world/map/map.h"
+#include "server/domain/world/map/map_element.h"
+#include "server/domain/world/map/tile.h"
+#include "server/domain/world/map/position_search.h"
 
 namespace application::dungeon
 {
@@ -233,28 +231,26 @@ std::size_t TrapService::count() const noexcept
 
 const Trap *TrapService::find(const core::TrapId id) const noexcept
 {
-	const auto trap =
-		std::ranges::find_if(traps_, [id](const Trap &candidate) {
-			return candidate.id == id;
-		});
-	if (trap == traps_.end()) {
-		return nullptr;
+	// cppcheck-suppress useStlAlgorithm
+	for (const Trap &candidate : traps_) {
+		if (candidate.id == id) {
+			return &candidate;
+		}
 	}
-	return &(*trap);
+	return nullptr;
 }
 
 const Trap *
 TrapService::find_at(const core::MapId map_id,
 		     const math::Coordinate &coordinate) const noexcept
 {
-	const auto trap = std::ranges::find_if(
-		traps_, [map_id, &coordinate](const Trap &candidate) {
-			return candidate.position.map_id == map_id &&
-			       candidate.position.coordinate == coordinate;
-		});
-	if (trap == traps_.end()) {
-		return nullptr;
+	// cppcheck-suppress useStlAlgorithm
+	for (const Trap &candidate : traps_) {
+		if (candidate.position.map_id == map_id &&
+		    candidate.position.coordinate == coordinate) {
+			return &candidate;
+		}
 	}
-	return &(*trap);
+	return nullptr;
 }
 } // namespace application::dungeon

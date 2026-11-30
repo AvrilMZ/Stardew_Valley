@@ -1,9 +1,6 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #ifndef STARDEW_VALLEY_MAP_H
 #define STARDEW_VALLEY_MAP_H
+
 #include "map_element.h"
 #include "spawn_zone.h"
 #include "tile.h"
@@ -322,6 +319,17 @@ class Map {
 	 * @brief Indica si el mapa contiene un tipo de elemento.
 	 */
 	[[nodiscard]] bool has_element_type(MapElementType type) const noexcept;
+
+	/**
+	 * @brief Distancia desde el área de la cama hasta una coordenada.
+	 *
+	 * @param bed_position Posición de la cama.
+	 * @param target Coordenada destino.
+	 * @return Distancia calculada.
+	 */
+	[[nodiscard]] float
+	bed_area_distance(math::Coordinate bed_position,
+			  math::Coordinate target) const noexcept;
 
 	/**
 	 * @brief Obtiene el destino del portal que ocupa una coordenada.

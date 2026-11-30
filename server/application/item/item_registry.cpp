@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "item_registry.h"
 
 #include <stdexcept>

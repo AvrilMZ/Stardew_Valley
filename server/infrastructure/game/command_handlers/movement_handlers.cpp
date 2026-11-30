@@ -1,10 +1,5 @@
-//
-// Created by avril on 23/10/26.
-//
-
 #include "movement_handlers.h"
 
-#include "common/direction.h"
 #include "common/protocol/client/message/msg_move.h"
 #include "common/protocol/client/message/msg_move_stop.h"
 #include "server/application/command/start_movement_cmd.h"

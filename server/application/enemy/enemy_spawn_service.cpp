@@ -3,7 +3,7 @@
 #include <algorithm>
 
 #include "server/domain/world/map/tile_units.h"
-#include "../../domain/world/map/position_search.h"
+#include "server/domain/world/map/position_search.h"
 
 namespace application::enemy
 {

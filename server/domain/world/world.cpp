@@ -205,11 +205,6 @@ decoration::Bed *World::find_bed(const core::PlayerId id) noexcept
 	return spawn_service_.find_bed(id);
 }
 
-const decoration::Bed *World::find_bed(const core::PlayerId id) const noexcept
-{
-	return spawn_service_.find_bed(id);
-}
-
 std::optional<MapPosition>
 World::get_respawn_position(const core::PlayerId id) const noexcept
 {

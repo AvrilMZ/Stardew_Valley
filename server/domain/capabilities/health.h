@@ -1,11 +1,6 @@
-//
-// Vida de una entidad, con sus invariantes en un único lugar.
-//
-
 #ifndef STARDEW_VALLEY_HEALTH_H
 #define STARDEW_VALLEY_HEALTH_H
 
-#include <algorithm>
 #include <cstdint>
 
 namespace domain::capabilities

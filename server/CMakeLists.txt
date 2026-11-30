@@ -17,7 +17,6 @@ target_sources(sv_server
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
-        application/community/community_center_status_formatter.cpp
         application/decoration/common_chest_service.cpp
         application/decoration/decoration_service.cpp
         application/animal/animal_registry.cpp
@@ -120,7 +119,6 @@ target_sources(sv_server
         application/command/move_item_cmd.h
         application/command/use_item_cmd.h
         application/community/community_center_service.h
-        application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
         application/decoration/common_chest_service.h
         application/decoration/decoration_service.h

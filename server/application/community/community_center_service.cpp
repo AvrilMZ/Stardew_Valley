@@ -1,7 +1,3 @@
-//
-// Casos de uso del centro comunitario.
-//
-
 #include "community_center_service.h"
 
 #include <algorithm>
@@ -12,7 +8,6 @@
 
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/application/animal/animal_service.h"
-#include "server/application/community/community_center_status_formatter.h"
 #include "server/domain/item/item.h"
 #include "server/domain/player/player.h"
 #include "common/quality.h"
@@ -288,12 +283,6 @@ std::vector<domain::community::SetStatus>
 CommunityCenterService::statuses() const
 {
 	return center_.statuses();
-}
-
-// TODO: Borrar cuando el cliente tenga la vista implementada
-std::string CommunityCenterService::status_text() const
-{
-	return status_formatter_.format(center_.statuses());
 }
 
 bool CommunityCenterService::all_complete() const noexcept

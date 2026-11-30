@@ -177,7 +177,7 @@ min_cavern_level = 5
 [enemies.skeleton]
 health = 50
 damage = 5
-spawn_weight = 50 # Probabilidad de spawn
+spawn_weight = 30 # Probabilidad de spawn
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -186,7 +186,7 @@ revive_seconds = 8.0
 [enemies.orc]
 health = 100
 damage = 10
-spawn_weight = 30
+spawn_weight = 25
 min_group = 3
 max_group = 6
 min_cavern_level = 1
@@ -197,7 +197,7 @@ gold_reward = 10
 health = 80
 damage = 8
 speed_multiplier = 1.5
-spawn_weight = 15
+spawn_weight = 20
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -206,7 +206,7 @@ min_cavern_level = 1
 health = 120
 damage = 15
 speed_multiplier = 1.0
-spawn_weight = 15
+spawn_weight = 20
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -222,8 +222,8 @@ damage_flame_blue = 5
 damage_flame_green = 10 # el doble
 speed_flame_blue = 1.0
 speed_flame_green = 0.5 # la mitad de rápida
-spawn_weight = 5
-min_cavern_level = 1
+spawn_weight = 15
+min_cavern_level = 111011110
 
 # ─── IA y spawn de enemigos ─────────────────────────────────
 [enemy_ai]
@@ -255,13 +255,13 @@ gold_max = 80
 damage = 8
 activation_ms = 2000
 cooldown_ms = 1000
-spawn_chance = 0.3
+spawn_chance = 0.2
 
 [traps.flamethrower]
 damage = 12
 activation_ms = 1500
 cooldown_ms = 800
-spawn_chance = 0.2
+spawn_chance = 0.1
 
 
 # ─── Calidad ────────────────────────────────────────────────

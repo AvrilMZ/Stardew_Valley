@@ -1,6 +1,3 @@
-//
-// Created by avril on 13/10/26.
-//
 #include "player_manager.h"
 
 #include <stdexcept>

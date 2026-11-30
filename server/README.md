@@ -101,7 +101,7 @@ Composición: `main` carga `GameConfig` y `GameData` con los loaders TOML y cons
 ### Mundo
 
 - `World` posee mapas (`unique_ptr<Map>` por `MapId`) y jugadores (`unique_ptr<Player>` por `PlayerId`), más un acumulador de movimiento por jugador.
-- `Map` posee un `vector<Tile>` plano indexado por `y * width + x`, un mapa de placeables por `PlaceableId` y `bed_of_player`, que asocia cada jugador con su cama. `tile_at` devuelve `nullptr` fuera de rango; `is_walkable` devuelve `false` fuera de rango, así las comprobaciones de movimiento no repiten el chequeo de límites.
+- `Map` posee un `vector<Tile>` plano indexado por `y * width + x` y un mapa de placeables por `PlaceableId`; la asociación entre jugadores y camas vive en `PlaceableRegistry`. `tile_at` devuelve `nullptr` fuera de rango; `is_walkable` devuelve `false` fuera de rango, así las comprobaciones de movimiento no repiten el chequeo de límites.
 - Los interiores nuevos se cargan con `[[home_interiors]]`, en el orden declarado.
 - Resolución de spawn: si el jugador tiene una cama asignada, se usa su posición; si no, se busca el spawn por defecto del interior de su cabaña, luego el de cualquier otro interior y, por último, el de cualquier mapa. `World::add_player` asigna una cama ya cargada desde el editor cuando hay una disponible y devuelve `nullptr` si no hay spawn.
 - `World::update(dt)` avanza el movimiento. Cada jugador acumula segundos reales; cuando el acumulador llega a `seconds_per_tile` (el inverso de los tiles por segundo configurados), intenta moverse un tile en su dirección. Si el destino no es caminable, el movimiento se detiene y el acumulador se reinicia. Así la velocidad no depende del tick y no se atraviesan paredes.
@@ -170,7 +170,6 @@ El acumulador es imprescindible: a 30 ticks por segundo y velocidad media, cada 
 
 `TimeService` envuelve el reloj y una referencia a `TimeEvents`. `update(real_dt)`:
 
-- Si está pausado, no hace nada.
 - Captura `previous` y `current` alrededor de `clock_.advance`.
 - Si cambió el día, publica `DayChanged`.
 - Si cambió la hora, publica `HourChanged` con ambos tiempos.
@@ -192,7 +191,7 @@ El bucle alimenta `real_dt` como `frame_duration * elapsed_frames`, donde `elaps
 
 Hay dos archivos con roles distintos:
 
-- `config/game.toml`: números tuneables (vida, energía, oro, velocidad, tick rate, velocidad del día, precios, stats de enemigos, etc.) y la ruta del mapa en `game.map_path`.
+- `config/game.toml`: números tuneables (vida, energía, oro, velocidad, tick rate, velocidad del día, precios, stats de enemigos, etc.) y el directorio de mapas en `game.maps_dir`.
 - `data/game_data.toml`: qué existe (items, items iniciales, cultivos, animales).
 - `maps/*.toml`: mundos exportados por el editor. `TomlWorldLoader` los valida y carga al crear la partida.
 

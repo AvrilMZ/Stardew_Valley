@@ -1,7 +1,3 @@
-//
-// Instancia de un animal de granja.
-//
-
 #ifndef STARDEW_VALLEY_ANIMAL_H
 #define STARDEW_VALLEY_ANIMAL_H
 

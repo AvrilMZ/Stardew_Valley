@@ -1,13 +1,8 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_PLAYER_H
 #define STARDEW_VALLEY_PLAYER_H
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <string_view>
 
 #include "common/customization/character.h"

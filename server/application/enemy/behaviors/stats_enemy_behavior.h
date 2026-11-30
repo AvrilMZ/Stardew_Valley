@@ -1,7 +1,3 @@
-//
-// Comportamiento de cada clase de enemigo.
-//
-
 #ifndef STARDEW_VALLEY_ENEMY_BEHAVIOR_H
 #define STARDEW_VALLEY_ENEMY_BEHAVIOR_H
 
@@ -11,7 +7,6 @@
 #include <random>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"

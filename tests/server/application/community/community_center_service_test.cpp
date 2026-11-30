@@ -624,35 +624,3 @@ TEST(CommunityCenterServiceTest, RejectsDepositsToCompletedOrClaimedSets)
 		  CommunityActionStatus::AlreadyClaimed);
 }
 
-// Comprueba que el resumen de estado incluya el progreso y los marcadores de
-// completo y reclamado.
-TEST(CommunityCenterServiceTest, BuildsReadableStatusText)
-{
-	CommunityFixture fixture{ { make_set("crops", "Crops",
-					     { item_requirement(STRAWBERRY, 1),
-					       gold_requirement(10) },
-					     gold_reward(0)) } };
-	add_item(*fixture.first, STRAWBERRY, 1);
-	fixture.first->set_gold(10);
-
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 1 })
-			  .status,
-		  CommunityActionStatus::Ok);
-
-	std::string text = fixture.service->status_text();
-	EXPECT_NE(text.find("Community Center"), std::string::npos);
-	EXPECT_NE(text.find("Crops (1/2)"), std::string::npos);
-	EXPECT_NE(text.find("strawberry (base): 1/1 [ok]"), std::string::npos);
-	EXPECT_NE(text.find("gold: 0/10"), std::string::npos);
-
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 1, std::int32_t{ 10 })
-			  .status,
-		  CommunityActionStatus::Ok);
-	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [completed]"), std::string::npos);
-
-	ASSERT_EQ(fixture.service->verify(PLAYER_ONE, "crops").status,
-		  CommunityActionStatus::Ok);
-	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [claimed]"), std::string::npos);
-}

@@ -1,18 +1,13 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #include "skeleton_behavior.h"
 
 namespace application::enemy
 {
-domain::enemy::EnemyKind SkeletonBehavior::kind() const noexcept
+EnemyKind SkeletonBehavior::kind() const noexcept
 {
-	return domain::enemy::EnemyKind::Skeleton;
+	return EnemyKind::Skeleton;
 }
 
-std::vector<domain::enemy::EnemyKind>
-SkeletonBehavior::group_members(std::mt19937 &rng) const
+std::vector<EnemyKind> SkeletonBehavior::group_members(std::mt19937 &rng) const
 {
 	(void)rng;
 	return { kind() };

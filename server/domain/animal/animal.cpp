@@ -1,7 +1,3 @@
-//
-// Instancia de un animal de granja.
-//
-
 #include "animal.h"
 
 #include <algorithm>

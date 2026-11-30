@@ -1,13 +1,8 @@
-//
-// Trampas de las mazmorras (pinches y lanzallamas).
-//
-
 #ifndef STARDEW_VALLEY_DUNGEON_TRAP_SERVICE_H
 #define STARDEW_VALLEY_DUNGEON_TRAP_SERVICE_H
 
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <optional>
 #include <random>
 #include <vector>

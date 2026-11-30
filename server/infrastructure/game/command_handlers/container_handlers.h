@@ -1,11 +1,6 @@
-//
-// Handlers de las acciones del popup del cofre.
-//
-
 #ifndef STARDEW_VALLEY_CONTAINER_HANDLERS_H
 #define STARDEW_VALLEY_CONTAINER_HANDLERS_H
 
-#include <cstddef>
 #include <cstdint>
 
 #include "../../../application/decoration/common_chest_service.h"

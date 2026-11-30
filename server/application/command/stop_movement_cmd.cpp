@@ -1,7 +1,3 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #include "stop_movement_cmd.h"
 
 namespace application::command

@@ -1,11 +1,6 @@
-//
-// Definición de los comerciantes del mercado.
-//
-
 #ifndef STARDEW_VALLEY_VENDOR_H
 #define STARDEW_VALLEY_VENDOR_H
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>

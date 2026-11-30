@@ -1,11 +1,6 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_INVENTORY_SERVICE_H
 #define STARDEW_VALLEY_INVENTORY_SERVICE_H
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 

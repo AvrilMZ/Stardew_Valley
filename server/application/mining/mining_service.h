@@ -1,7 +1,6 @@
 #ifndef STARDEW_VALLEY_MINING_SERVICE_H
 #define STARDEW_VALLEY_MINING_SERVICE_H
 
-#include <cstdint>
 #include <optional>
 #include <random>
 #include <string>
@@ -11,7 +10,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 
@@ -68,8 +67,6 @@ class MiningService final {
 	/**
 	 * @brief Elimina los minerales actuales y genera los del nuevo día.
 	 */
-	void advance_day() const;
-
 	/**
 	 * @brief Genera minerales en todas las zonas válidas del mundo.
 	 *

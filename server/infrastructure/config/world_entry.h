@@ -12,7 +12,7 @@ namespace infrastructure::config
  */
 struct WorldEntry {
 	std::string name; // [world] name
-	uint32_t max_players; // [world] max_players (cantidad de cabañas)
+	uint32_t max_players; // [world] max_players (capacidad declarada)
 	std::string path; // archivo .toml del mundo
 };
 

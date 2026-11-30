@@ -1,7 +1,3 @@
-//
-// Catálogo de animales declarados en el contenido del juego.
-//
-
 #ifndef STARDEW_VALLEY_ANIMAL_REGISTRY_H
 #define STARDEW_VALLEY_ANIMAL_REGISTRY_H
 

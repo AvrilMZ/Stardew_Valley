@@ -1,7 +1,3 @@
-//
-// Definición de los comerciantes del mercado.
-//
-
 #include "vendor.h"
 
 #include <algorithm>

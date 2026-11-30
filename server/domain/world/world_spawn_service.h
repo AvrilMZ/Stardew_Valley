@@ -65,15 +65,6 @@ class WorldSpawnService final {
 	find_bed(core::PlayerId player_id) noexcept;
 
 	/**
-	 * @brief Busca la cama asignada a un jugador sin modificarla.
-	 *
-	 * @param player_id Identificador del jugador.
-	 * @return Puntero constante a la cama o nullptr.
-	 */
-	[[nodiscard]] const decoration::Bed *
-	find_bed(core::PlayerId player_id) const noexcept;
-
-	/**
 	 * @brief Calcula la posición de aparición preferida del jugador.
 	 *
 	 * @param player_id Identificador del jugador.
@@ -93,7 +84,6 @@ class WorldSpawnService final {
 
 	struct Cabin {
 		CabinId id;
-		MapPosition location;
 		std::optional<core::MapId> interior_map_id;
 	};
 
@@ -116,6 +106,48 @@ class WorldSpawnService final {
 	 */
 	[[nodiscard]] std::optional<MapPosition>
 	find_spawn_for(core::PlayerId player_id) const noexcept;
+
+	/**
+	 * @brief Busca la cabaña asignada a un jugador.
+	 *
+	 * @return Cabaña asignada o nullptr.
+	 */
+	[[nodiscard]] const Cabin *
+	find_assigned_cabin(core::PlayerId player_id) const noexcept;
+
+	/**
+	 * @brief Busca una posición libre junto a la cama del jugador.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	find_bed_spawn(core::PlayerId player_id) const noexcept;
+
+	/**
+	 * @brief Busca una posición libre en el interior de su cabaña.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	find_cabin_spawn(core::PlayerId player_id) const noexcept;
+
+	/**
+	 * @brief Posición libre por defecto en un mapa.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	default_spawn(core::MapId map_id) const noexcept;
+
+	/**
+	 * @brief Primera posición libre por defecto entre los mapas indicados.
+	 */
+	[[nodiscard]] std::optional<MapPosition>
+	first_default_spawn(const std::vector<core::MapId> &map_ids) const noexcept;
+
+	/**
+	 * @brief Reconstruye las cabañas a partir de los mapas cargados.
+	 */
+	[[nodiscard]] std::vector<Cabin> build_cabins() const;
+
+	/**
+	 * @brief Descarta asignaciones cuyas cabañas ya no existen.
+	 */
+	void remove_missing_assignments() noexcept;
 };
 } // namespace domain::world
 

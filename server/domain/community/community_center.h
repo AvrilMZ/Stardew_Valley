@@ -1,7 +1,3 @@
-//
-// Estado compartido del centro comunitario.
-//
-
 #ifndef STARDEW_VALLEY_COMMUNITY_CENTER_H
 #define STARDEW_VALLEY_COMMUNITY_CENTER_H
 

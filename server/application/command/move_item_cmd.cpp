@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "move_item_cmd.h"
 
 namespace application::command

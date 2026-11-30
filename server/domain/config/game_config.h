@@ -1,9 +1,6 @@
-//
-// Created by avril on 14/10/26.
-//
-
 #ifndef STARDEW_VALLEY_GAME_CONFIG_H
 #define STARDEW_VALLEY_GAME_CONFIG_H
+
 #include <cstdint>
 #include <string>
 #include <unordered_map>

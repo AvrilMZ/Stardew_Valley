@@ -141,7 +141,6 @@ void CheatsHandlers::register_handlers(
 	application::animal::AnimalService &animals,
 	net::ClientsMonitor &monitor)
 {
-	(void)animals;
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_GOLD,
 		[&players](const application::ClientRequest &request) {

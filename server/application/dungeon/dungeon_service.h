@@ -1,7 +1,3 @@
-//
-// Orquestación de los elementos de una mazmorra.
-//
-
 #ifndef STARDEW_VALLEY_DUNGEON_SERVICE_H
 #define STARDEW_VALLEY_DUNGEON_SERVICE_H
 

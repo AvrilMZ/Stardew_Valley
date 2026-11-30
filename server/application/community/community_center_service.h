@@ -1,7 +1,3 @@
-//
-// Casos de uso del centro comunitario.
-//
-
 #ifndef STARDEW_VALLEY_COMMUNITY_CENTER_SERVICE_H
 #define STARDEW_VALLEY_COMMUNITY_CENTER_SERVICE_H
 
@@ -20,7 +16,6 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_manager.h"
 #include "server/application/animal/animal_service.h"
-#include "server/application/community/community_center_status_formatter.h"
 #include "server/core/types.h"
 #include "server/domain/community/community_center.h"
 #include "server/domain/config/game_config.h"
@@ -185,13 +180,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	statuses() const;
 
 	/**
-	 * @brief Construye un resumen legible del estado de todos los sets.
-	 *
-	 * @return Texto formateado del progreso.
-	 */
-	[[nodiscard]] std::string status_text() const;
-
-	/**
 	 * @brief Indica si todos los sets están completos.
 	 *
 	 * @return true si todos los sets están completos.
@@ -271,7 +259,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 		animal_caps_;
 	domain::config::GameConfig::PriceTable animal_prices_;
 	std::function<void()> completion_handler_;
-	CommunityCenterStatusFormatter status_formatter_;
 
 	/**
 	 * @brief Convierte el identificador de especie al ítem que la representa.

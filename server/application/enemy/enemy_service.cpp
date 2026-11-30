@@ -1,7 +1,3 @@
-//
-// Creación, movimiento y estado interno de los enemigos.
-//
-
 #include "enemy_service.h"
 
 #include <algorithm>
@@ -92,11 +88,6 @@ void EnemyService::add_behavior(std::unique_ptr<IEnemyBehavior> behavior)
 	const IEnemyBehavior *raw = behavior.get();
 	behavior_by_kind_[raw->kind()] = raw;
 	behaviors_.push_back(std::move(behavior));
-}
-
-void EnemyService::advance_day()
-{
-	spawn_enemies();
 }
 
 void EnemyService::spawn_enemies()

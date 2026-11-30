@@ -63,11 +63,6 @@ void MarketService::set_day(const std::uint32_t day) noexcept
 	}
 }
 
-std::uint32_t MarketService::get_day() const noexcept
-{
-	return day_;
-}
-
 void MarketService::apply_next_day_bonus(const double discount,
 					 const double sell_bonus)
 {
@@ -125,14 +120,13 @@ MarketService::vendors() const noexcept
 const domain::market::Vendor *
 MarketService::find_vendor(const std::string_view vendor_id) const noexcept
 {
-	const auto found = std::ranges::find_if(
-		vendors_, [vendor_id](const domain::market::Vendor &vendor) {
-			return vendor.id == vendor_id;
-		});
-	if (found == vendors_.end()) {
-		return nullptr;
+	// cppcheck-suppress useStlAlgorithm
+	for (const domain::market::Vendor &vendor : vendors_) {
+		if (vendor.id == vendor_id) {
+			return &vendor;
+		}
 	}
-	return &(*found);
+	return nullptr;
 }
 
 std::vector<StockEntry>

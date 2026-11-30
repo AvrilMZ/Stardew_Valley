@@ -1,9 +1,6 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #ifndef STARDEW_VALLEY_STOP_MOVEMENT_COMMAND_H
 #define STARDEW_VALLEY_STOP_MOVEMENT_COMMAND_H
+
 #include "i_command.h"
 #include "server/application/player/player_manager.h"
 

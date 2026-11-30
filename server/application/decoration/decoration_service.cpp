@@ -1,14 +1,10 @@
-//
-// Lógica de colocación de muebles y objetos decorativos.
-//
-
 #include "decoration_service.h"
 
 #include <memory>
 #include <utility>
 #include <vector>
 
-#include "../../domain/world/map/tile_units.h"
+#include "server/domain/world/map/tile_units.h"
 #include "server/domain/decoration/chest.h"
 #include "server/domain/decoration/placeable.h"
 #include "server/domain/inventory/inventory.h"

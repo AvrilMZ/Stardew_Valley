@@ -395,7 +395,7 @@ TEST(MiningServiceTest, RefreshesMineralsOnANewDay)
 	}
 	ASSERT_TRUE(map->mineral_positions().empty());
 
-	fixture.service.advance_day();
+	fixture.service.spawn_minerals();
 
 	EXPECT_EQ(map->mineral_positions().size(), initial);
 }

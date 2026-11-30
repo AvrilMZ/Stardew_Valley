@@ -1,8 +1,6 @@
-//
-// Created by avrilmz on 11/24/26.
-//
-
 #include "health.h"
+
+#include <algorithm>
 
 namespace domain::capabilities
 {

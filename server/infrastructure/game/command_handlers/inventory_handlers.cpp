@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "inventory_handlers.h"
 
 #include <memory>

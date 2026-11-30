@@ -73,7 +73,6 @@ void GameLoop::run()
 		     services_.common_chests.prune_stale()) {
 			ContainerHandlers::notify_close(monitor, entry.first);
 		}
-		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 		const std::chrono::duration<double> delta =
 			frame_time_ * static_cast<double>(elapsed_frames);

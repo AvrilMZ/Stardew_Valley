@@ -9,7 +9,6 @@
 #include "server/core/types.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/map/map.h"
-#include "server/domain/world/map_position.h"
 
 namespace domain::world
 {

@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #ifndef STARDEW_VALLEY_CROP_REGISTRY_H
 #define STARDEW_VALLEY_CROP_REGISTRY_H
 

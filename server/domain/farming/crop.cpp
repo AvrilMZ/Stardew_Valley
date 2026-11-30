@@ -1,13 +1,8 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "crop.h"
 
 #include "server/domain/farming/quality_utils.h"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <utility>
 

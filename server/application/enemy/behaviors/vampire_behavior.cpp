@@ -1,7 +1,3 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #include "vampire_behavior.h"
 
 #include <utility>
@@ -9,11 +5,12 @@
 namespace application::enemy
 {
 VampireBehavior::VampireBehavior(
-	const EnemyKind kind, domain::config::GameConfig::EnemyStats stats,
+	const EnemyKind kind,
+	const domain::config::GameConfig::EnemyStats &stats,
 	const EnemyKind partner_kind,
 	const domain::config::GameConfig::Frenzy &frenzy, const bool leader,
 	const VampireSpawnConfig spawn, std::string config_id)
-	: StatsEnemyBehavior(std::move(stats), std::move(config_id))
+	: StatsEnemyBehavior(stats, std::move(config_id))
 	, kind_(kind)
 	, partner_kind_(partner_kind)
 	, frenzy_(frenzy)

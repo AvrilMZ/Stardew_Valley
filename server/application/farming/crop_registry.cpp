@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "crop_registry.h"
 
 #include <string>

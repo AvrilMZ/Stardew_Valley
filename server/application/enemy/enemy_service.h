@@ -1,7 +1,3 @@
-//
-// Creación, movimiento y estado interno de los enemigos.
-//
-
 #ifndef STARDEW_VALLEY_ENEMY_SERVICE_H
 #define STARDEW_VALLEY_ENEMY_SERVICE_H
 
@@ -40,11 +36,6 @@ class EnemyService final {
 	EnemyService(player::PlayerManager &players,
 		     domain::world::World &world,
 		     const domain::config::GameConfig &config);
-
-	/**
-	 * @brief Inicia un día nuevo y genera nuevamente los enemigos.
-	 */
-	void advance_day();
 
 	/**
 	 * @brief Elimina los enemigos actuales y genera nuevos en zonas de aparición.

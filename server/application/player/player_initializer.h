@@ -1,11 +1,6 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_PLAYER_INITIALIZER_H
 #define STARDEW_VALLEY_PLAYER_INITIALIZER_H
 
-#include <cstdint>
 #include <random>
 #include <vector>
 

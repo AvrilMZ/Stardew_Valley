@@ -1,7 +1,3 @@
-//
-// Created by avril on 15/11/26.
-//
-
 #include "mining_service.h"
 
 #include <algorithm>
@@ -12,8 +8,8 @@
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
 #include "server/domain/world/interaction_target.h"
-#include "../../domain/world/map/position_search.h"
-#include "../../domain/world/map/tile_units.h"
+#include "server/domain/world/map/position_search.h"
+#include "server/domain/world/map/tile_units.h"
 
 namespace application::mining
 {
@@ -165,11 +161,6 @@ double MiningService::roll() const
 {
 	std::uniform_real_distribution<double> probability(0.0, 1.0);
 	return probability(rng_);
-}
-
-void MiningService::advance_day() const
-{
-	spawn_minerals();
 }
 
 void MiningService::spawn_minerals() const

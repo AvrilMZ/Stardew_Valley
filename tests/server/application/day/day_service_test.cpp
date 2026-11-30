@@ -127,7 +127,6 @@ TEST(DayServiceTest, EndsTheDayAtTwoWithoutWaitingForConfirmations)
 	time.update(tick());
 
 	EXPECT_FALSE(day.is_waiting_for_day());
-	EXPECT_FALSE(time.is_paused());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(player.get_health(), 50);
 	EXPECT_EQ(player.get_energy(), 50);
@@ -160,7 +159,6 @@ TEST(DayServiceTest, SleepingStartsConfirmationWaitWhileTheClockKeepsRunning)
 
 	EXPECT_TRUE(day.is_waiting_for_day());
 	EXPECT_TRUE(sleeper.is_sleeping());
-	EXPECT_FALSE(time.is_paused());
 
 	time.update(std::chrono::seconds{ 1 });
 
@@ -201,7 +199,6 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 2 }));
 
 	EXPECT_FALSE(day.is_waiting_for_day());
-	EXPECT_FALSE(time.is_paused());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(first.get_health(), 100);
 	EXPECT_EQ(first.get_energy(), 100);

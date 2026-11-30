@@ -1,7 +1,3 @@
-//
-// Implementación de la búsqueda centralizada de posiciones.
-//
-
 #include "position_search.h"
 
 #include <algorithm>

@@ -17,6 +17,7 @@
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
@@ -25,6 +26,8 @@
 #include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_container_open.h"
+#include "common/protocol/server/message/msg_player_locations.h"
+#include "common/protocol/server/message/msg_world_overview.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
@@ -33,8 +36,11 @@ using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::PlayerLocations;
+using Protocol::Server::Message::WorldOverview;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::ContainerOpen;
@@ -58,6 +64,12 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_map_layout(m); } },
 		{ Opcode::WORLD_SNAPSHOT,
 		  [this](const ServerMsg &m) { handle_world_snapshot(m); } },
+		{ Opcode::WORLD_OVERVIEW,
+		  [this](const ServerMsg &m) { handle_world_overview(m); } },
+		{ Opcode::PLAYER_LOCATIONS,
+		  [this](const ServerMsg &m) { handle_player_locations(m); } },
+		{ Opcode::PLAYER_ACTION,
+		  [this](const ServerMsg &m) { handle_player_action(m); } },
 		{ Opcode::PLAYER_INVENTORY,
 		  [this](const ServerMsg &m) { handle_player_inventory(m); } },
 		{ Opcode::PLAYER_STATS,
@@ -197,6 +209,31 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	if (!first && !new_map) {
 		play_snapshot_sounds(old_tilled, old_enemies, old_traps,
 				     had_local, old_x, old_y);
+	}
+}
+
+void SmessageHandler::handle_world_overview(const ServerMsg &msg)
+{
+	const auto &overview = static_cast<const WorldOverview &>(msg);
+	// Guardar overview.get_maps() y overview.get_points()
+	(void)overview;
+}
+
+void SmessageHandler::handle_player_locations(const ServerMsg &msg)
+{
+	const auto &locations = static_cast<const PlayerLocations &>(msg);
+	// Guardar locations.get_locations() (posiciones en units que
+	// se actualizan en cada tick mientras el mapa está abierto).
+	(void)locations;
+}
+
+void SmessageHandler::handle_player_action(const ServerMsg &msg)
+{
+	const auto &player_action = static_cast<const PlayerAction &>(msg);
+	ToolAction action = tool_action_of(player_action.get_item_id());
+	if (action != ToolAction::NONE) {
+		world_state.players().start_tool_use(
+			player_action.get_player_id(), action);
 	}
 }
 

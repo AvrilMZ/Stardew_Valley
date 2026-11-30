@@ -78,6 +78,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/day_handlers.cpp
         infrastructure/game/command_handlers/interaction_handlers.cpp
         infrastructure/game/command_handlers/inventory_handlers.cpp
+        infrastructure/game/command_handlers/map_handlers.cpp
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
@@ -201,6 +202,7 @@ target_sources(sv_server
         infrastructure/game/command_handlers/day_handlers.h
         infrastructure/game/command_handlers/interaction_handlers.h
         infrastructure/game/command_handlers/inventory_handlers.h
+        infrastructure/game/command_handlers/map_handlers.h
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h

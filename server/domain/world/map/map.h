@@ -8,6 +8,7 @@
 #include "spawn_zone.h"
 #include "tile.h"
 #include "common/math/coordinate.h"
+#include "common/map/map_type.h"
 #include "server/core/types.h"
 #include "server/domain/decoration/placeable_registry.h"
 #include "server/domain/decoration/bed.h"
@@ -25,7 +26,7 @@
 
 namespace domain::world
 {
-enum class MapType : std::uint8_t { Farm, HomeInterior, Town, Cavern };
+using MapType = ::MapType;
 
 class Map {
     public:

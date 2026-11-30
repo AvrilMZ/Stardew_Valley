@@ -11,6 +11,7 @@
 #include "server/application/farming/farm_service.h"
 #include "server/application/mining/mining_service.h"
 #include "server/application/enemy/combat_service.h"
+#include "server/application/player/player_manager.h"
 #include "server/infrastructure/network/clients_monitor.h"
 
 namespace infrastructure::game
@@ -25,7 +26,8 @@ class InventoryHandlers final {
 		application::farming::FarmService *farm = nullptr,
 		const application::mining::MiningService *mining = nullptr,
 		application::enemy::CombatService *combat = nullptr,
-		application::decoration::DecorationService *decoration = nullptr);
+		application::decoration::DecorationService *decoration = nullptr,
+		application::player::PlayerManager *players = nullptr);
 
 	InventoryHandlers(const InventoryHandlers &) = delete;
 	InventoryHandlers &operator=(const InventoryHandlers &) = delete;
@@ -47,6 +49,15 @@ class InventoryHandlers final {
 			const application::mining::MiningService *mining,
 			application::enemy::CombatService *combat,
 			application::decoration::DecorationService *decoration);
+
+	/**
+	 * @brief Avisa a los demás jugadores del mapa qué ítem usó el jugador,
+	 * para que vean la animación de la herramienta.
+	 */
+	static void
+	notify_item_use(const application::ClientRequest &request,
+			net::ClientsMonitor &monitor,
+			application::player::PlayerManager *players);
 };
 } // namespace infrastructure::game
 

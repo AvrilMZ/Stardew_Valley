@@ -246,6 +246,16 @@ class Player : public world::MovableEntity,
 	 */
 	void set_stats_changed(bool new_stats_changed) noexcept;
 
+	/**
+	 * @brief Indica si el jugador está viendo el mapa general.
+	 */
+	[[nodiscard]] bool is_map_open() const noexcept;
+
+	/**
+	 * @brief Actualiza el flag que indica si el mapa general está abierto.
+	 */
+	void set_map_open(bool map_open) noexcept;
+
 	Player(const Player &) = delete;
 	Player &operator=(const Player &) = delete;
 
@@ -261,6 +271,7 @@ class Player : public world::MovableEntity,
 	inventory::Inventory inventory_{ inventory::HOTBAR_SLOTS };
 	std::size_t selected_slot_{ 0 };
 	bool stats_changed_{ true };
+	bool map_open_{ false };
 
 	/**
 	 * @brief Comprueba si la energía está en el umbral bajo.

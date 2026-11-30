@@ -12,16 +12,18 @@
 namespace domain::world
 {
 class TileRegistry {
-public:
+    public:
 	TileRegistry() = default;
 
 	void add(core::VisualTileId id, TileProperties properties);
-	[[nodiscard]] const TileProperties* find(core::VisualTileId id) const noexcept;
+
+	[[nodiscard]] const TileProperties *
+	find(core::VisualTileId id) const noexcept;
 
 	TileRegistry(const TileRegistry &) = delete;
 	TileRegistry &operator=(const TileRegistry &) = delete;
 
-private:
+    private:
 	std::unordered_map<core::VisualTileId, TileProperties> props_;
 };
 } // namespace domain::world

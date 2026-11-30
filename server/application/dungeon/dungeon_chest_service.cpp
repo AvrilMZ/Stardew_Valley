@@ -1,17 +1,17 @@
-//
-// Cofres abandonados de las cavernas.
-//
-
 #include "dungeon_chest_service.h"
 
 #include <algorithm>
 #include <utility>
+
+#include "../../domain/world/map/tile_units.h"
+#include "../../domain/world/map/position_search.h"
 
 #include "server/domain/enemy/enemy.h"
 #include "server/domain/player/player.h"
 
 namespace application::dungeon
 {
+using domain::world::TileUnits;
 DungeonChestService::DungeonChestService(
 	player::PlayerManager &players, domain::world::World &world,
 	enemy::EnemyService &enemies, const domain::config::GameConfig &config)
@@ -46,7 +46,14 @@ void DungeonChestService::spawn_chests()
 			continue;
 		}
 
-		std::vector<math::Coordinate> candidates = free_tiles(*map);
+		std::vector<math::Coordinate> candidates;
+		for (const math::Coordinate &candidate :
+		     domain::world::PositionSearch::find_free_tiles(*map)) {
+			if (is_occupied(*map, candidate)) {
+				continue;
+			}
+			candidates.push_back(candidate);
+		}
 		if (candidates.empty()) {
 			continue;
 		}
@@ -68,26 +75,6 @@ bool DungeonChestService::spawn_fixed_chests(const domain::world::Map &map)
 		add_chest(map, element.position);
 	}
 	return has_fixed_chests;
-}
-
-std::vector<math::Coordinate>
-DungeonChestService::free_tiles(const domain::world::Map &map) const
-{
-	std::vector<math::Coordinate> candidates;
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			if (!map.is_walkable(coordinate) ||
-			    map.is_blocked(coordinate) ||
-			    map.portal_at(coordinate).has_value() ||
-			    map.mineral_at(coordinate) != nullptr ||
-			    is_occupied(map, coordinate)) {
-				continue;
-			}
-			candidates.push_back(coordinate);
-		}
-	}
-	return candidates;
 }
 
 void DungeonChestService::spawn_random_chests(
@@ -247,7 +234,7 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm
-		    player->get_position().coordinate == coordinate) {
+		    TileUnits::covers(player->get_units(), coordinate)) {
 			return true;
 		}
 	}
@@ -256,7 +243,7 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 		if (enemy != nullptr &&
 		    enemy->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm
-		    enemy->get_position().coordinate == coordinate) {
+		    TileUnits::covers(enemy->get_units(), coordinate)) {
 			return true;
 		}
 	}

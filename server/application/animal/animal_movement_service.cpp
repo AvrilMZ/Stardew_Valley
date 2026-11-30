@@ -4,9 +4,11 @@
 #include <array>
 
 #include "common/config.h"
+#include "../../domain/world/map/tile_units.h"
 
 namespace application::animal
 {
+using domain::world::TileUnits;
 namespace
 {
 constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
@@ -74,7 +76,7 @@ bool AnimalMovementService::try_pause_at_tile_start(
 bool AnimalMovementService::is_at_tile_start(
 	const math::Coordinate &units) noexcept
 {
-	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
+	return TileUnits::at_start(units);
 }
 
 bool AnimalMovementService::pick_direction_at_tile_start(

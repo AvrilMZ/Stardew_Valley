@@ -10,6 +10,7 @@
 #include "common/protocol/client/message/msg_gift_response.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "server/application/animal/animal_registry.h"
@@ -24,6 +25,7 @@
 #include "server/application/time/time_events.h"
 #include "server/application/time/time_service.h"
 #include "server/domain/config/game_config.h"
+#include "server/domain/decoration/bed.h"
 #include "server/domain/decoration/chest.h"
 #include "server/domain/time/game_clock.h"
 #include "server/domain/time/game_time.h"
@@ -150,6 +152,65 @@ class InteractionHandlersTest : public ::testing::Test {
 			std::make_shared<GiftResponse>(offer_id, accepted) });
 	}
 };
+
+// El clic sobre la propia tile también sirve para dormir: con el jugador
+// junto a la cama, el cliente puede resolver el clic a la entidad móvil.
+TEST_F(InteractionHandlersTest, SleepConfirmAcceptsClickOnPlayerTile)
+{
+	domain::world::Map *town = world.find_map(TOWN);
+	ASSERT_NE(town, nullptr);
+	const core::PlaceableId bed_id{ 99 };
+	ASSERT_TRUE(town->add_placeable(std::make_unique<domain::decoration::Bed>(
+		bed_id, core::ItemId{ "bed" },
+		domain::world::MapPosition{ TOWN, math::Coordinate{ 3, 1 } },
+		math::Coordinate{ 4, 1 })));
+	ASSERT_TRUE(town->assign_bed(GIVER, bed_id));
+	players.find(GIVER)->set_position({ TOWN, { 4, 1 } });
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 4, 1 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(giver_messages.try_pop(message));
+	EXPECT_NE(dynamic_cast<const Protocol::Server::Message::SleepConfirm *>(
+			  message.get()),
+		  nullptr);
+}
+
+// El hitbox de la cama (footprint exportado por el editor) también acepta
+// clics en sus otros tiles, no sólo en el tile de origen.
+TEST_F(InteractionHandlersTest, SleepConfirmAcceptsClickOnBedFootprint)
+{
+	domain::world::Map *town = world.find_map(TOWN);
+	ASSERT_NE(town, nullptr);
+	const core::PlaceableId bed_id{ 100 };
+	ASSERT_TRUE(town->add_placeable(std::make_unique<domain::decoration::Bed>(
+		bed_id, core::ItemId{ "bed" },
+		domain::world::MapPosition{ TOWN, math::Coordinate{ 3, 1 } },
+		math::Coordinate{ 4, 1 })));
+	ASSERT_TRUE(town->assign_bed(GIVER, bed_id));
+
+	domain::world::MapElement bed_element;
+	bed_element.type = domain::world::MapElementType::Bed;
+	bed_element.position = math::Coordinate{ 3, 1 };
+	bed_element.footprint = math::Coordinate{ 2, 2 };
+	town->add_element(std::move(bed_element));
+
+	players.find(GIVER)->set_position({ TOWN, { 5, 1 } });
+
+	handler.handle(ClientRequest{
+		ClientRequest::Type::Message, GIVER, std::nullopt,
+		std::make_shared<TileAction>(Opcode::INTERACT,
+					     math::Coordinate{ 4, 1 }) });
+
+	std::shared_ptr<ServerMsg> message;
+	ASSERT_TRUE(giver_messages.try_pop(message));
+	EXPECT_NE(dynamic_cast<const Protocol::Server::Message::SleepConfirm *>(
+			  message.get()),
+		  nullptr);
+}
 
 // Comprueba que un clic sobre otro jugador envíe una oferta de regalo al destinatario.
 TEST_F(InteractionHandlersTest, OffersGiftToNearbyPlayer)

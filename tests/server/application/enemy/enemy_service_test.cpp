@@ -461,6 +461,55 @@ TEST(EnemyServiceTest, SkeletonRevivesAfterItsDelay)
 	EXPECT_EQ(revived->get_health(), revived->get_max_health());
 }
 
+// Un esqueleto no revive encima de un jugador parado en su tile.
+TEST(EnemyServiceTest, SkeletonWaitsWhilePlayerStandsOnItsTile)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
+	fixture.service.spawn_enemies();
+
+	const Enemy *spawned = fixture.enemies().front();
+	const core::EnemyId id = spawned->get_id();
+	const math::Coordinate corpse_units = spawned->get_units();
+	ASSERT_TRUE(fixture.service.damage_enemy(id, 999).target_died);
+
+	fixture.player->set_units(corpse_units);
+	fixture.service.update(std::chrono::duration<double>{ 6.0 });
+	ASSERT_NE(fixture.service.find(id), nullptr);
+	EXPECT_FALSE(fixture.service.find(id)->is_alive());
+
+	fixture.player->set_position(domain::world::MapPosition{
+		CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
+	fixture.service.update(std::chrono::duration<double>{ 5.0 });
+	ASSERT_NE(fixture.service.find(id), nullptr);
+	EXPECT_TRUE(fixture.service.find(id)->is_alive());
+}
+
+// Basta con que el área del jugador toque la tile del cadáver: aunque su
+// posición mayoritaria ya sea la siguiente, la reaparición se pospone.
+TEST(EnemyServiceTest, SkeletonWaitsForPlayerStraddlingItsTile)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("skeleton", stats(10, 1, 100, 1, 1, 1, 5.0));
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
+	fixture.service.spawn_enemies();
+
+	const Enemy *spawned = fixture.enemies().front();
+	const core::EnemyId id = spawned->get_id();
+	const math::Coordinate corpse_units = spawned->get_units();
+	ASSERT_TRUE(fixture.service.damage_enemy(id, 999).target_died);
+
+	fixture.player->set_units(math::Coordinate{
+		corpse_units.x + UNITS_PER_TILE / 2, corpse_units.y });
+	fixture.service.update(std::chrono::duration<double>{ 6.0 });
+
+	ASSERT_NE(fixture.service.find(id), nullptr);
+	EXPECT_FALSE(fixture.service.find(id)->is_alive());
+}
+
 // Comprueba que al morir un vampiro su pareja entre en frenesí.
 TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 {
@@ -513,6 +562,10 @@ TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
 	// La sangre de un jugador herido cerca alcanza a la vampira muerta.
 	fixture.player->set_position(female->get_position());
 	fixture.service.notify_player_gravely_wounded(PLAYER_ID);
+	// La sangre ya programó el revive: el jugador se aparta para no
+	// ocupar la tile donde debe reaparecer.
+	fixture.player->set_position(domain::world::MapPosition{
+		CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
 	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
@@ -538,6 +591,10 @@ TEST(EnemyServiceTest, AlreadyWoundedPlayerCanReviveADeadVampire)
 	fixture.player->take_damage(90);
 
 	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
+	// El efecto de sangre ya programó el revive; el jugador se aparta para
+	// dejar libre la tile de la vampira.
+	fixture.player->set_position(domain::world::MapPosition{
+		CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
 	fixture.service.update(std::chrono::duration<double>{ 5.5 });
 
 	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());

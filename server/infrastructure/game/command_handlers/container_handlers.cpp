@@ -1,103 +1,117 @@
 #include "container_handlers.h"
 
+#include <memory>
+#include <optional>
+#include <vector>
+
 #include "server/domain/inventory/inventory.h"
+#include "common/protocol/server/message/msg_container_open.h"
+#include "common/protocol/server/message/msg_container_close.h"
+#include "common/protocol/client/message/msg_container_close.h"
+#include "common/protocol/client/message/msg_container_move_item.h"
+#include "common/protocol/server/message/dto/item_slot_dto.h"
+
+namespace
+{
+using Protocol::Client::Message::ContainerMoveItem;
+
+application::chest::ChestSide
+to_server_side(ContainerMoveItem::Side protocol_side)
+{
+	if (protocol_side == ContainerMoveItem::Side::INVENTORY) {
+		return application::chest::ChestSide::Player;
+	} else {
+		return application::chest::ChestSide::Container;
+	}
+}
+} // namespace
 
 namespace infrastructure::game
 {
-void ContainerHandlers::notify_open(const net::ClientsMonitor &monitor,
+void ContainerHandlers::notify_open(net::ClientsMonitor &monitor,
 				    const core::PlayerId player_id,
-				    const core::PlaceableId chest_id,
 				    const domain::inventory::Inventory &contents)
 {
-	(void)monitor;
-	(void)player_id;
-	(void)chest_id;
-	(void)contents;
-
-	// std::vector<DTO::ContainerSlot> slots;
-	// slots.reserve(contents.capacity());
-	// for (std::size_t i = 0; i < contents.capacity(); ++i) {
-	//     const auto &slot = contents.at(i);
-	//     slots.push_back({ slot.id.value(), slot.quantity, slot.quality });
-	// }
-	// monitor.send_to(
-	//     player_id,
-	//     std::make_shared<Protocol::Server::Message::ContainerOpen>(
-	//         chest_id.value(), slots));
+	std::vector<Protocol::Server::Message::DTO::ItemSlot> slots;
+	slots.reserve(contents.capacity());
+	for (std::size_t i = 0; i < contents.capacity(); ++i) {
+		const auto &slot = contents.at(i);
+		slots.push_back(
+			{ slot.id.value(), slot.quantity, slot.quality });
+	}
+	monitor.send_to(
+		player_id,
+		std::make_shared<Protocol::Server::Message::ContainerOpen>(
+			slots));
 }
 
-void ContainerHandlers::notify_close(const net::ClientsMonitor &monitor,
-				     const core::PlayerId player_id,
-				     const core::PlaceableId chest_id)
+void ContainerHandlers::notify_close(net::ClientsMonitor &monitor,
+				     const core::PlayerId player_id)
 {
-	(void)monitor;
-	(void)player_id;
-	(void)chest_id;
-
-	// monitor.send_to(
-	//     player_id,
-	//     std::make_shared<Protocol::Server::Message::ContainerClose>(
-	//         chest_id.value()));
+	monitor.send_to(
+		player_id,
+		std::make_shared<Protocol::Server::Message::ContainerClose>());
 }
 
 void ContainerHandlers::register_handlers(
-	const CommandHandler &handler,
-	const application::chest::CommonChestService &chests,
-	const net::ClientsMonitor &monitor)
+	CommandHandler &handler, application::chest::CommonChestService &chests,
+	net::ClientsMonitor &monitor)
 {
-	(void)handler;
-	(void)chests;
-	(void)monitor;
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::CONTAINER_CLOSE,
+		[this, &chests,
+		 &monitor](const application::ClientRequest &request) {
+			const auto *msg = dynamic_cast<
+				const Protocol::Client::Message::ContainerClose
+					*>(request.msg.get());
+			if (msg != nullptr) {
+				handle_close(request.player_id, chests,
+					     monitor);
+			}
+		});
 
-	// handler.register_handler(
-	//     Protocol::Client::Message::Opcode::CLOSE_CONTAINER,
-	//     [&chests, &monitor](const application::ClientRequest &request) {
-	//         const auto *msg = dynamic_cast<const CloseContainer *>(
-	//             request.msg.get());
-	//         if (msg != nullptr) {
-	//             handle_close(request.player_id, msg->get_chest_id(), chests,
-	//                          monitor);
-	//         }
-	//     });
-	//
-	// handler.register_handler(
-	//     Protocol::Client::Message::Opcode::MOVE_CONTAINER_ITEM,
-	//     [&chests, &monitor](const application::ClientRequest &request) {
-	//         const auto *msg = dynamic_cast<const MoveContainerItem *>(
-	//             request.msg.get());
-	//         if (msg != nullptr) {
-	//             handle_move(request.player_id, msg->get_from_side(),
-	//                         msg->get_from_slot(), msg->get_to_side(),
-	//                         msg->get_to_slot(), msg->get_quantity(), chests,
-	//                         monitor);
-	//         }
-	//     });
+	handler.register_handler(
+		Protocol::Client::Message::Opcode::CONTAINER_MOVE_ITEM,
+		[this, &chests,
+		 &monitor](const application::ClientRequest &request) {
+			const auto *msg =
+				dynamic_cast<const Protocol::Client::Message::
+						     ContainerMoveItem *>(
+					request.msg.get());
+			if (msg != nullptr) {
+				handle_move(request.player_id,
+					    to_server_side(msg->from_side()),
+					    msg->from_slot(),
+					    to_server_side(msg->to_side()),
+					    msg->to_slot(), msg->quantity(),
+					    chests, monitor);
+			}
+		});
 }
 
 void ContainerHandlers::handle_close(
-	const core::PlayerId player_id, const core::PlaceableId chest_id,
+	const core::PlayerId player_id,
 	application::chest::CommonChestService &chests,
-	const net::ClientsMonitor &monitor)
+	net::ClientsMonitor &monitor)
 {
 	const application::chest::ChestInteractionResult result =
-		chests.close(player_id, chest_id);
+		chests.close(player_id);
 	if (result.closed) {
-		notify_close(monitor, player_id, result.placeable_id);
+		notify_close(monitor, player_id);
 	}
 }
 
 void ContainerHandlers::handle_move(
-	const core::PlayerId player_id, const std::uint8_t from_side,
-	const std::uint8_t from_slot, const std::uint8_t to_side,
-	const std::uint8_t to_slot, const std::uint8_t quantity,
+	const core::PlayerId player_id,
+	const application::chest::ChestSide from_side,
+	const std::uint8_t from_slot,
+	const application::chest::ChestSide to_side, const std::uint8_t to_slot,
+	const std::uint8_t quantity,
 	application::chest::CommonChestService &chests,
-	const net::ClientsMonitor &monitor)
+	net::ClientsMonitor &monitor)
 {
 	const application::chest::ChestInteractionResult result = chests.move(
-		player_id,
-		static_cast<application::chest::ChestSide>(from_side),
-		from_slot, static_cast<application::chest::ChestSide>(to_side),
-		to_slot, quantity);
+		player_id, from_side, from_slot, to_side, to_slot, quantity);
 	if (!result.handled) {
 		return;
 	}
@@ -109,8 +123,7 @@ void ContainerHandlers::handle_move(
 	if (open_id.has_value()) {
 		const domain::decoration::Chest *chest = chests.chest(*open_id);
 		if (chest != nullptr) {
-			notify_open(monitor, player_id, chest->get_id(),
-				    chest->get_inventory());
+			notify_open(monitor, player_id, chest->get_inventory());
 		}
 	}
 }

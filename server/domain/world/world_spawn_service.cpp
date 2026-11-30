@@ -1,7 +1,11 @@
 #include "world_spawn_service.h"
 
 #include <algorithm>
+#include <optional>
 #include <ranges>
+
+#include "server/domain/world/map/tile_units.h"
+#include "map/position_search.h"
 
 namespace domain::world
 {
@@ -208,10 +212,21 @@ WorldSpawnService::find_spawn_for(const core::PlayerId player_id) const noexcept
 		}
 		if (const std::optional<math::Coordinate> coordinate =
 			    it->second->get_spawn_position(player_id)) {
-			return MapPosition{
-				.map_id = map_id,
-				.coordinate = *coordinate,
-			};
+			// La cama puede tener al lado un mueble que bloquee su tile
+			// entonces busca otra posicion libre cerca de la cama.
+			if (it->second->is_area_walkable(
+				    TileUnits::origin(*coordinate))) {
+				return MapPosition{
+					.map_id = map_id,
+					.coordinate = *coordinate,
+				};
+			}
+			if (const std::optional<math::Coordinate> nearby =
+				    PositionSearch::find_free_near(
+					    *it->second, *coordinate)) {
+				return MapPosition{ .map_id = map_id,
+						    .coordinate = *nearby };
+			}
 		}
 	}
 
@@ -227,7 +242,7 @@ WorldSpawnService::find_spawn_for(const core::PlayerId player_id) const noexcept
 			const auto home = maps_.find(*cabin->interior_map_id);
 			if (home != maps_.end()) {
 				if (const std::optional<math::Coordinate> coordinate =
-					    home->second->find_default_spawn()) {
+					    PositionSearch::find_default(*home->second)) {
 					return MapPosition{
 						.map_id =
 							*cabin->interior_map_id,
@@ -243,7 +258,7 @@ WorldSpawnService::find_spawn_for(const core::PlayerId player_id) const noexcept
 		const auto home = maps_.find(home_id);
 		if (home != maps_.end()) {
 			if (const std::optional<math::Coordinate> coordinate =
-				    home->second->find_default_spawn()) {
+				    PositionSearch::find_default(*home->second)) {
 				return MapPosition{
 					.map_id = home_id,
 					.coordinate = *coordinate,
@@ -259,7 +274,7 @@ WorldSpawnService::find_spawn_for(const core::PlayerId player_id) const noexcept
 			continue;
 		}
 		if (const std::optional<math::Coordinate> coordinate =
-			    it->second->find_default_spawn()) {
+			    PositionSearch::find_default(*it->second)) {
 			return MapPosition{
 				.map_id = map_id,
 				.coordinate = *coordinate,

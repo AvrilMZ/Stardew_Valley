@@ -85,11 +85,8 @@ class CommonChestService final {
 	 * @brief Cierra el popup del jugador, si coincide con el cofre esperado.
 	 *
 	 * @param player_id Jugador que tenia el popup abierto.
-	 * @param expected Id esperado (0 para cerrar cualquiera).
 	 */
-	[[nodiscard]] ChestInteractionResult
-	close(core::PlayerId player_id,
-	      core::PlaceableId expected = core::PlaceableId{});
+	[[nodiscard]] ChestInteractionResult close(core::PlayerId player_id);
 
 	/**
 	 * @brief Mueve un stack entre los slots del popup.

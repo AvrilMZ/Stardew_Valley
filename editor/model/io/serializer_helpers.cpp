@@ -357,20 +357,6 @@ std::vector<Cell> SerializerHelpers::expand_cells(const Tile &tile, int x, int y
 	std::vector<Cell> result;
 	const TileOption *option = sheet.find_tile(tile);
 	if (!option) {
-		std::cerr << "\n========== SPRITE NO ENCONTRADO ==========\n";
-		std::cerr << "Posicion del tile en el mapa:\n";
-		std::cerr << "X: " << x << "\n";
-		std::cerr << "Y: " << y << "\n";
-
-		std::cerr << "Asset path: "
-				<< tile.asset_path.toStdString() << "\n";
-
-		std::cerr << "Sprite X: " << tile.sprite_x << "\n";
-		std::cerr << "Sprite Y: " << tile.sprite_y << "\n";
-		std::cerr << "Sprite Width: " << tile.sprite_width << "\n";
-		std::cerr << "Sprite Height: " << tile.sprite_height << "\n";
-
-		std::cerr << "==========================================\n";
 		throw std::runtime_error(
 			"No se encontró la definición del sprite");
 	}

@@ -66,15 +66,6 @@ class World {
 	[[nodiscard]] std::size_t map_count() const noexcept;
 
 	/**
-	 * @brief Obtiene la cantidad máxima de jugadores del mundo.
-	 *
-	 * Está definida por la cantidad de cabañas de la granja.
-	 *
-	 * @return Cantidad de cabañas o cero si el mundo no tiene granja.
-	 */
-	[[nodiscard]] int max_players() const noexcept;
-
-	/**
 	 * @brief Genera un identificador de objeto colocable único en el mundo.
 	 */
 	[[nodiscard]] core::PlaceableId next_placeable_id() noexcept;

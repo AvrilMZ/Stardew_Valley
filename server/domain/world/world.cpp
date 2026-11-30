@@ -75,11 +75,6 @@ std::size_t World::map_count() const noexcept
 	return maps_.size();
 }
 
-int World::max_players() const noexcept
-{
-	return spawn_service_.max_players();
-}
-
 core::PlaceableId World::next_placeable_id() noexcept
 {
 	const core::PlaceableId current = next_placeable_id_;

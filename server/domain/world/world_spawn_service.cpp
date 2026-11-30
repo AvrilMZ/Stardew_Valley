@@ -183,18 +183,6 @@ void WorldSpawnService::refresh_cabins()
 	}
 }
 
-int WorldSpawnService::max_players() const noexcept
-{
-	for (const core::MapId id : map_order_) {
-		const auto it = maps_.find(id);
-		if (it != maps_.end() &&
-		    it->second->get_type() == MapType::Farm) {
-			return it->second->get_cabin_count();
-		}
-	}
-	return 0;
-}
-
 std::optional<MapPosition>
 WorldSpawnService::find_spawn(const core::PlayerId player_id) const noexcept
 {

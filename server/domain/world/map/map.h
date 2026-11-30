@@ -319,11 +319,6 @@ class Map {
 	[[nodiscard]] bool is_blocked(math::Coordinate c) const noexcept;
 
 	/**
-	 * @brief Cuenta las cabañas del mapa.
-	 */
-	[[nodiscard]] int get_cabin_count() const noexcept;
-
-	/**
 	 * @brief Indica si el mapa contiene un tipo de elemento.
 	 */
 	[[nodiscard]] bool has_element_type(MapElementType type) const noexcept;

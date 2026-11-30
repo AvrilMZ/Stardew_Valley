@@ -82,13 +82,6 @@ class WorldSpawnService final {
 	[[nodiscard]] std::optional<MapPosition>
 	find_spawn(core::PlayerId player_id) const noexcept;
 
-	/**
-	 * @brief Obtiene la cantidad máxima de jugadores del mundo.
-	 *
-	 * @return Cantidad de cabañas del mapa de granja o cero.
-	 */
-	[[nodiscard]] int max_players() const noexcept;
-
     private:
 	struct CabinId {
 		core::MapId map_id;

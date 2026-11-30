@@ -418,14 +418,6 @@ bool Map::is_blocked(const math::Coordinate c) const noexcept
 	return blocked_cells_[index(c)] > 0;
 }
 
-int Map::get_cabin_count() const noexcept
-{
-	return static_cast<int>(
-		std::ranges::count_if(elements_, [](const MapElement &element) {
-			return element.type == MapElementType::Cabin;
-		}));
-}
-
 bool Map::has_element_type(const MapElementType type) const noexcept
 {
 	return std::ranges::any_of(elements_,

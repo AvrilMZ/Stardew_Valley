@@ -1,7 +1,3 @@
-//
-// Lógica de compra y venta con los vendedores del mercado.
-//
-
 #ifndef STARDEW_VALLEY_MARKET_SERVICE_H
 #define STARDEW_VALLEY_MARKET_SERVICE_H
 

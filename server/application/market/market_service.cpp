@@ -1,10 +1,7 @@
-//
-// Lógica de compra y venta con los vendedores del mercado.
-//
-
 #include "market_service.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <string>
@@ -15,8 +12,8 @@
 #include "server/domain/farming/quality_utils.h"
 #include "server/domain/inventory/inventory_slot.h"
 #include "server/domain/item/item.h"
-#include "../../domain/world/map/map.h"
-#include "../../domain/world/map/map_element.h"
+#include "server/domain/world/map/map.h"
+#include "server/domain/world/map/map_element.h"
 #include "server/domain/world/world.h"
 #include "server/domain/player/player.h"
 
@@ -507,25 +504,23 @@ MarketService::talking_to(const core::PlayerId player_id) const
 const domain::config::GameConfig::PriceTable *
 MarketService::price_table_for(const domain::item::Item &item) const noexcept
 {
-	switch (item.category) {
-	case domain::item::ItemCategory::Material:
-		return &prices_.materials;
-	case domain::item::ItemCategory::Crop:
-		return &prices_.crops;
-	case domain::item::ItemCategory::AnimalProduct:
-		return &prices_.animal_products;
-	case domain::item::ItemCategory::Animal:
-		return &prices_.animals;
-	case domain::item::ItemCategory::Seed:
-		return &prices_.seeds;
-	case domain::item::ItemCategory::Decoration:
-		return &prices_.decorations;
-	case domain::item::ItemCategory::Tool:
-	case domain::item::ItemCategory::Weapon:
-	case domain::item::ItemCategory::Misc:
+	const std::array<const domain::config::GameConfig::PriceTable *, 9>
+		tables{
+			nullptr, // Tool
+			nullptr, // Weapon
+			&prices_.seeds,
+			&prices_.crops,
+			&prices_.materials,
+			&prices_.animal_products,
+			&prices_.animals,
+			&prices_.decorations,
+			nullptr // Misc
+		};
+	const auto index = static_cast<std::size_t>(item.category);
+	if (index >= tables.size()) {
 		return nullptr;
 	}
-	return nullptr;
+	return tables[index];
 }
 
 std::optional<domain::config::ProductPrice>

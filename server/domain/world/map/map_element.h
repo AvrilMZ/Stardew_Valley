@@ -5,6 +5,7 @@
 #include "tile.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -94,25 +95,15 @@ struct MapElement {
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept
 	{
-		switch (type) {
-		case MapElementType::Wall:
-			return "Wall";
-		case MapElementType::Generic:
+		constexpr std::array<std::string_view, 8> names{
+			"Wall", "Generic",	   "Cabin",  "Bed",
+			"Npc",	"CommunityCenter", "Portal", "DungeonChest"
+		};
+		const auto index = static_cast<std::size_t>(type);
+		if (index >= names.size()) {
 			return "Generic";
-		case MapElementType::Cabin:
-			return "Cabin";
-		case MapElementType::Bed:
-			return "Bed";
-		case MapElementType::Npc:
-			return "Npc";
-		case MapElementType::CommunityCenter:
-			return "CommunityCenter";
-		case MapElementType::Portal:
-			return "Portal";
-		case MapElementType::DungeonChest:
-			return "DungeonChest";
 		}
-		return "Generic";
+		return names[index];
 	}
 };
 

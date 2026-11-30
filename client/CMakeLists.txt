@@ -1,7 +1,7 @@
 # add_subdirectory(connection)
 
 target_sources(sv_client
-	PRIVATE
+        PRIVATE
         src/main.cpp
         src/client.cpp
 
@@ -97,9 +97,8 @@ target_sources(sv_client
         src/lobby/character/character_options.cpp
         src/lobby/character/character_render.cpp
 
-	PUBLIC
+        PUBLIC
         src/client.h
-        src/asset_paths.h
 
         src/sound/sound_manager.h
         src/sound/sound_resources.h
@@ -203,8 +202,3 @@ target_link_libraries(sv_client
         # connection
         Qt${QT_VERSION_MAJOR}::Widgets
         tomlplusplus::tomlplusplus)
-
-target_compile_definitions(sv_client PRIVATE SV_ASSETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
-if(SV_USER_MODE)
-    target_compile_definitions(sv_client PRIVATE USER_MODE)
-endif()

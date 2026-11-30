@@ -1,9 +1,8 @@
 #include "dynamic_collision.h"
 
-#include <cstdlib>
 #include <utility>
 
-#include "common/config.h"
+#include "../map/tile_units.h"
 
 namespace domain::world
 {
@@ -18,7 +17,7 @@ bool DynamicCollision::is_occupied(const MovableEntity &self,
 				   const math::Coordinate &units) const noexcept
 {
 	const MapPosition destination{
-		.map_id = map_id, .coordinate = MovableEntity::tile_of(units)
+		.map_id = map_id, .coordinate = TileUnits::containing(units)
 	};
 
 	for (const MovableEntity *entity : entities_) {
@@ -34,9 +33,7 @@ bool DynamicCollision::is_occupied(const MovableEntity &self,
 
 		// Evito que un sprite pase por encima de otro cuando ambos están
 		// a distinto lado de la mitad de un tile.
-		const math::Coordinate other = entity->get_units();
-		if (std::abs(other.x - units.x) < UNITS_PER_TILE &&
-		    std::abs(other.y - units.y) < UNITS_PER_TILE) {
+		if (TileUnits::overlaps(entity->get_units(), units)) {
 			return true;
 		}
 	}

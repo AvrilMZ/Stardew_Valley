@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "client/src/asset_paths.h"
+#include "common/asset_paths.h"
 
 void FontManager::load(const std::string &path, int size)
 {

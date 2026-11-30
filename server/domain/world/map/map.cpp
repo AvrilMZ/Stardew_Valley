@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "common/config.h"
+#include "tile_units.h"
 
 namespace domain::world
 {
@@ -29,8 +30,15 @@ Map::Map(const core::MapId &id, const std::string &name, const int width,
 	const std::size_t tile_count = static_cast<std::size_t>(width) *
 				       static_cast<std::size_t>(height);
 	tiles_.resize(tile_count);
-	overlays_.resize(tile_count);
 	blocked_cells_.resize(tile_count);
+}
+
+math::Coordinate Map::coordinate_at(const std::size_t index) const noexcept
+{
+	return math::Coordinate{
+		static_cast<int>(index % static_cast<std::size_t>(width_)),
+		static_cast<int>(index / static_cast<std::size_t>(width_))
+	};
 }
 
 core::MapId Map::get_id() const noexcept
@@ -84,7 +92,8 @@ const Tile *Map::tile_at(const math::Coordinate c) const noexcept
 bool Map::is_walkable(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
-	if (t == nullptr || !t->properties.walkable || t->mineral.has_value()) {
+	if (t == nullptr || !t->properties.walkable ||
+	    minerals_.contains(index(c))) {
 		return false;
 	}
 
@@ -99,13 +108,11 @@ bool Map::is_area_walkable(const math::Coordinate units) const noexcept
 		return false;
 	}
 
-	const int first_x = units.x / UNITS_PER_TILE;
-	const int first_y = units.y / UNITS_PER_TILE;
-	const int last_x = (units.x + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
-	const int last_y = (units.y + UNITS_PER_TILE - 1) / UNITS_PER_TILE;
+	const math::Coordinate first = TileUnits::first(units);
+	const math::Coordinate last = TileUnits::last(units);
 
-	for (int y = first_y; y <= last_y; ++y) {
-		for (int x = first_x; x <= last_x; ++x) {
+	for (int y = first.y; y <= last.y; ++y) {
+		for (int x = first.x; x <= last.x; ++x) {
 			if (!is_walkable(math::Coordinate{ x, y })) {
 				return false;
 			}
@@ -118,8 +125,8 @@ bool Map::can_till(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
 	return is_farm() && t != nullptr && t->properties.walkable &&
-	       t->properties.tillable && !t->tilled && !t->crop.has_value() &&
-	       !is_blocked(c);
+	       t->properties.tillable && !t->tilled &&
+	       !crops_.contains(index(c)) && !is_blocked(c);
 }
 
 bool Map::till(const math::Coordinate c) noexcept
@@ -144,7 +151,7 @@ bool Map::can_plant(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
 	return t != nullptr && t->tilled && t->properties.plantable &&
-	       !t->crop.has_value();
+	       !crops_.contains(index(c));
 }
 
 bool Map::plant(const math::Coordinate c, farming::Crop crop)
@@ -153,7 +160,7 @@ bool Map::plant(const math::Coordinate c, farming::Crop crop)
 		return false;
 	}
 
-	tiles_[index(c)].crop = std::move(crop);
+	crops_.insert_or_assign(index(c), std::move(crop));
 	return true;
 }
 
@@ -163,11 +170,11 @@ farming::Crop *Map::crop_at(const math::Coordinate c) noexcept
 		return nullptr;
 	}
 
-	std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
-	if (crop.has_value()) {
-		return &*crop;
+	const auto it = crops_.find(index(c));
+	if (it == crops_.end()) {
+		return nullptr;
 	}
-	return nullptr;
+	return &it->second;
 }
 
 const farming::Crop *Map::crop_at(const math::Coordinate c) const noexcept
@@ -176,12 +183,11 @@ const farming::Crop *Map::crop_at(const math::Coordinate c) const noexcept
 		return nullptr;
 	}
 
-	const std::optional<farming::Crop> &crop = tiles_[index(c)].crop;
-	if (crop.has_value()) {
-		return &*crop;
+	const auto it = crops_.find(index(c));
+	if (it == crops_.end()) {
+		return nullptr;
 	}
-	return nullptr;
-}
+	return &it->second;}
 
 bool Map::water(const math::Coordinate c) noexcept
 {
@@ -206,30 +212,26 @@ std::optional<farming::HarvestResult> Map::harvest(const math::Coordinate c,
 	}
 
 	if (!result->regenerates) {
-		tiles_[index(c)].crop.reset();
+		crops_.erase(index(c));
 	}
 	return result;
 }
 
 void Map::advance_crops() noexcept
 {
-	for (Tile &tile : tiles_) {
-		if (tile.crop.has_value()) {
-			tile.crop->advance_day();
-		}
+	for (auto &[index, crop] : crops_) {
+		(void)index;
+		crop.advance_day();
 	}
 }
 
 std::vector<math::Coordinate> Map::crop_positions() const
 {
 	std::vector<math::Coordinate> positions;
-	for (int y = 0; y < height_; ++y) {
-		for (int x = 0; x < width_; ++x) {
-			const math::Coordinate coordinate{ x, y };
-			if (tiles_[index(coordinate)].crop.has_value()) {
-				positions.push_back(coordinate);
-			}
-		}
+	positions.reserve(crops_.size());
+	for (const auto &[index, crop] : crops_) {
+		(void)crop;
+		positions.push_back(coordinate_at(index));
 	}
 	return positions;
 }
@@ -255,19 +257,15 @@ Map::mineral_at(const math::Coordinate c) const noexcept
 		return nullptr;
 	}
 
-	const std::optional<mining::MineralNode> &mineral =
-		tiles_[index(c)].mineral;
-	if (mineral.has_value()) {
-		return &*mineral;
-	}
-	return nullptr;
+	const auto it = minerals_.find(index(c));
+	return it == minerals_.end() ? nullptr : &it->second;
 }
 
 bool Map::can_place_mineral(const math::Coordinate c) const noexcept
 {
 	const Tile *t = tile_at(c);
 	return t != nullptr && t->properties.walkable && !t->tilled &&
-	       !t->crop.has_value() && !t->mineral.has_value() &&
+	       !crops_.contains(index(c)) && !minerals_.contains(index(c)) &&
 	       !is_blocked(c) && !portal_at(c).has_value();
 }
 
@@ -278,7 +276,7 @@ bool Map::place_mineral(const math::Coordinate c,
 		return false;
 	}
 
-	tiles_[index(c)].mineral = node;
+	minerals_.insert_or_assign(index(c), node);
 	return true;
 }
 
@@ -289,14 +287,14 @@ bool Map::hit_mineral(const math::Coordinate c,
 		return false;
 	}
 
-	std::optional<mining::MineralNode> &mineral = tiles_[index(c)].mineral;
-	if (!mineral.has_value()) {
+	const auto it = minerals_.find(index(c));
+	if (it == minerals_.end()) {
 		return false;
 	}
 
-	mineral->hits_remaining -= damage;
-	if (mineral->hits_remaining <= 0) {
-		mineral.reset();
+	it->second.hits_remaining -= damage;
+	if (it->second.hits_remaining <= 0) {
+		minerals_.erase(it);
 	}
 	return true;
 }
@@ -304,22 +302,17 @@ bool Map::hit_mineral(const math::Coordinate c,
 std::vector<math::Coordinate> Map::mineral_positions() const
 {
 	std::vector<math::Coordinate> positions;
-	for (int y = 0; y < height_; ++y) {
-		for (int x = 0; x < width_; ++x) {
-			const math::Coordinate coordinate{ x, y };
-			if (tiles_[index(coordinate)].mineral.has_value()) {
-				positions.push_back(coordinate);
-			}
-		}
+	positions.reserve(minerals_.size());
+	for (const auto &[index, mineral] : minerals_) {
+		(void)mineral;
+		positions.push_back(coordinate_at(index));
 	}
 	return positions;
 }
 
 void Map::clear_minerals() noexcept
 {
-	for (Tile &tile : tiles_) {
-		tile.mineral.reset();
-	}
+	minerals_.clear();
 }
 
 bool Map::add_spawn_zone(const SpawnZone &zone) noexcept
@@ -354,20 +347,21 @@ void Map::set_overlay(const math::Coordinate c, const Tile t)
 		return;
 	}
 
-	overlays_[index(c)] = t;
+	overlays_.insert_or_assign(index(c), t);
 }
 
 bool Map::has_overlay(const math::Coordinate c) const noexcept
 {
-	return in_bounds(c) && overlays_[index(c)].has_value();
+	return in_bounds(c) && overlays_.contains(index(c));
 }
 
 const Tile *Map::get_overlay_at(const math::Coordinate c) const noexcept
 {
-	if (!has_overlay(c)) {
+	if (!in_bounds(c)) {
 		return nullptr;
 	}
-	return &*overlays_[index(c)];
+	const auto it = overlays_.find(index(c));
+	return it == overlays_.end() ? nullptr : &it->second;
 }
 
 void Map::add_element(MapElement element)
@@ -388,16 +382,16 @@ void Map::add_cell(const MapCell &cell)
 
 	Tile &tile = tiles_[index(cell.position)];
 	const TileProperties &properties = cell.properties;
-	tile.properties.tillable =
-		tile.properties.tillable && properties.tillable;
-	tile.properties.plantable =
-		tile.properties.plantable && properties.plantable;
-	tile.properties.interactable =
-		tile.properties.interactable || properties.interactable;
-	tile.properties.spawn_zone =
-		tile.properties.spawn_zone || properties.spawn_zone;
-	tile.properties.mineral_zone =
-		tile.properties.mineral_zone || properties.mineral_zone;
+	tile.properties.tillable = tile.properties.tillable &&
+				   properties.tillable;
+	tile.properties.plantable = tile.properties.plantable &&
+				    properties.plantable;
+	tile.properties.interactable = tile.properties.interactable ||
+				       properties.interactable;
+	tile.properties.spawn_zone = tile.properties.spawn_zone ||
+				     properties.spawn_zone;
+	tile.properties.mineral_zone = tile.properties.mineral_zone ||
+				       properties.mineral_zone;
 
 	if (!properties.walkable) {
 		++blocked_cells_[index(cell.position)];
@@ -465,7 +459,7 @@ bool Map::can_place_placeable(const math::Coordinate c) const noexcept
 {
 	const Tile *tile = tile_at(c);
 	return tile != nullptr && tile->properties.walkable && !tile->tilled &&
-	       !tile->crop.has_value() && !tile->mineral.has_value() &&
+	       !crops_.contains(index(c)) && !minerals_.contains(index(c)) &&
 	       !is_blocked(c) && !portal_at(c).has_value() &&
 	       !has_element_at(c) && placeable_at(c) == nullptr;
 }
@@ -473,8 +467,7 @@ bool Map::can_place_placeable(const math::Coordinate c) const noexcept
 const decoration::Placeable *
 Map::placeable_at(const math::Coordinate c) const noexcept
 {
-	for (const decoration::Placeable *placeable :
-	     placeables_.get_all()) {
+	for (const decoration::Placeable *placeable : placeables_.get_all()) {
 		if (placeable->get_position().coordinate == c) {
 			return placeable;
 		}
@@ -484,10 +477,8 @@ Map::placeable_at(const math::Coordinate c) const noexcept
 
 bool Map::has_element_at(const math::Coordinate c) const noexcept
 {
-	return std::ranges::any_of(
-		elements_, [c](const MapElement &element) {
-			return element.position == c;
-		});
+	return std::ranges::find(elements_, c, &MapElement::position) !=
+	       elements_.end();
 }
 
 std::uint64_t Map::get_layout_revision() const noexcept
@@ -560,28 +551,6 @@ Map::get_spawn_position(const core::PlayerId id) const noexcept
 		return std::nullopt;
 	}
 	return bed->get_spawn_position();
-}
-
-std::optional<math::Coordinate> Map::find_default_spawn() const noexcept
-{
-	if (tiles_.empty()) {
-		return std::nullopt;
-	}
-
-	const math::Coordinate center{ width_ / 2, height_ / 2 };
-	if (is_walkable(center)) {
-		return center;
-	}
-
-	for (int y = 0; y < height_; ++y) {
-		for (int x = 0; x < width_; ++x) {
-			const math::Coordinate coordinate{ x, y };
-			if (is_walkable(coordinate)) {
-				return coordinate;
-			}
-		}
-	}
-	return std::nullopt;
 }
 
 std::size_t Map::index(const math::Coordinate c) const noexcept

@@ -159,7 +159,9 @@ class DecorationService final {
 	 * @brief Coloca el item de un slot concreto.
 	 *
 	 * Se expone para pruebas y para usos internos; las solicitudes del
-	 * cliente usan siempre el slot seleccionado.
+	 * cliente usan siempre el slot seleccionado. Se rechaza el tile si
+	 * algún jugador lo está ocupando con su área en unidades: bloquearlo
+	 * dejaría al jugador atrapado.
 	 */
 	[[nodiscard]] PlacementResult place(core::PlayerId player_id,
 					    std::size_t slot,
@@ -189,6 +191,16 @@ class DecorationService final {
 	/** @brief Indica si el tipo de mapa permite colocar decoraciones. */
 	[[nodiscard]] static bool
 	is_decoration_map(domain::world::MapType type) noexcept;
+
+	/**
+	 * @brief ¿Algún jugador del mapa toca el tile indicado con su área?
+	 *
+	 * La comparación usa unidades, no sólo el tile de la posición, porque
+	 * un jugador detenido entre dos tiles toca ambos.
+	 */
+	[[nodiscard]] bool
+	is_tile_occupied_by_player(core::MapId map_id,
+				   const math::Coordinate &target) const;
 
 	/** @brief Máximo de apilado de un item, con fallback del catálogo. */
 	[[nodiscard]] static std::uint16_t

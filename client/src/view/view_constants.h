@@ -50,56 +50,56 @@ inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
 inline const std::string CHECK = "hud/check.png";
-inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
-inline const std::string CROPS = "Farm/crops/crops.png";
-inline const std::string ITEMS = "Farm/crops/various_items.png";
-inline const std::string ORE = "Caverns/Mining/ore.png";
-inline const std::string EGG = "Farm/animals/egg.png";
-inline const std::string MILK = "Farm/animals/milk.png";
-inline const std::string CHICKEN = "Farm/animals/chicken-brown.png";
-inline const std::string COW = "Farm/animals/calf-white.png";
-inline const std::string CRAFTABLES = "Farm/Environment/chest.png";
-inline const std::string FURNITURE = "Farm/Environment/Tilesets_Furniture.png";
+inline const std::string GROUND = "farm/environment/ground_01_16x16.png";
+inline const std::string CROPS = "farm/crops/crops.png";
+inline const std::string ITEMS = "farm/crops/various_items.png";
+inline const std::string ORE = "caverns/mining/ore.png";
+inline const std::string EGG = "farm/animals/egg.png";
+inline const std::string MILK = "farm/animals/milk.png";
+inline const std::string CHICKEN = "farm/animals/chicken-brown.png";
+inline const std::string COW = "farm/animals/calf-white.png";
+inline const std::string CRAFTABLES = "farm/environment/chest.png";
+inline const std::string FURNITURE = "farm/environment/tilesets_furniture.png";
 inline const std::string CHAT = "hud/chat_box.png";
-inline const std::string EMOTES = "Misc/misc-emotes.png";
+inline const std::string EMOTES = "misc/misc-emotes.png";
 // Dungeon traps and chests: one file per frame.
-inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
-inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
+inline const std::string SPIKES_UP = "caverns/traps/peaks_1.png";
+inline const std::string SPIKES_DOWN = "caverns/traps/peaks_3.png";
 inline const std::vector<std::string> FLAMES_DOWN = {
-	"Caverns/Traps/flamethrower_1_1.png",
-	"Caverns/Traps/flamethrower_1_2.png",
+	"caverns/traps/flamethrower_1_1.png",
+	"caverns/traps/flamethrower_1_2.png",
 };
 inline const std::vector<std::string> FLAMES_SIDE = {
-	"Caverns/Traps/flamethrower_2_1.png",
-	"Caverns/Traps/flamethrower_2_2.png",
+	"caverns/traps/flamethrower_2_1.png",
+	"caverns/traps/flamethrower_2_2.png",
 };
-inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
+inline const std::string OPEN_CHEST = "caverns/traps/chest_open_4.png";
 // Spinning gold coin: one file per frame.
 inline const std::vector<std::string> COINS = {
-	"Misc/coin/coin_1.png",
-	"Misc/coin/coin_2.png",
-	"Misc/coin/coin_3.png",
-	"Misc/coin/coin_4.png",
+	"misc/coin/coin_1.png",
+	"misc/coin/coin_2.png",
+	"misc/coin/coin_3.png",
+	"misc/coin/coin_2.png",
 };
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
-	  "Farm/Environment/Environment-Stardew-Valley-Tilesets.png" },
+	  "farm/environment/environment-stardew-valley-tilesets.png" },
 	{ MapSheet::WALLS_AND_FLOORS,
-	  "Farm/Environment/Tilesets-WallsAndFloors.png" },
-	{ MapSheet::FENCE, "Farm/Environment/Fence.png" },
+	  "farm/environment/tilesets-wallsandfloors.png" },
+	{ MapSheet::FENCE, "farm/environment/fence.png" },
 	{ MapSheet::FURNITURE, FURNITURE },
-	{ MapSheet::TREES, "Farm/Environment/Environment-Trees.png" },
-	{ MapSheet::CABINS, "Farm/Environment/Tilesets_Cabins.png" },
+	{ MapSheet::TREES, "farm/environment/environment-trees.png" },
+	{ MapSheet::CABINS, "farm/environment/tilesets_cabins.png" },
 	{ MapSheet::TOWN_BUILDINGS,
-	  "Market/World/StardewValley/PelicanTown_Buildings.png" },
-	{ MapSheet::NPC_CLINT, "Market/NPCs/NPC_Clint.png" },
-	{ MapSheet::NPC_MARNIE, "Market/NPCs/NPC_Marnie.png" },
-	{ MapSheet::NPC_PIERRE, "Market/NPCs/NPC_Pierre.png" },
-	{ MapSheet::NPC_ROBIN, "Market/NPCs/NPC_Robin.png" },
-	{ MapSheet::GRASS, "Farm/Environment/Environment-Grass.png" },
-	{ MapSheet::DUNGEON, "Caverns/Environment/Dungeon_Tileset.png" },
-	{ MapSheet::FARMHOUSE, "Farm/Environment/Tilesets_Farmhouse.png" }
+	  "market/world/stardewvalley/pelicantown_buildings.png" },
+	{ MapSheet::NPC_CLINT, "market/npcs/npc_clint.png" },
+	{ MapSheet::NPC_MARNIE, "market/npcs/npc_marnie.png" },
+	{ MapSheet::NPC_PIERRE, "market/npcs/npc_pierre.png" },
+	{ MapSheet::NPC_ROBIN, "market/npcs/npc_robin.png" },
+	{ MapSheet::GRASS, "farm/environment/environment-grass.png" },
+	{ MapSheet::DUNGEON, "caverns/environment/dungeon_tileset.png" },
+	{ MapSheet::FARMHOUSE, "farm/environment/tilesets_farmhouse.png" }
 };
 } // namespace Sheets
 
@@ -223,14 +223,14 @@ inline Look vampire(const std::string &folder)
 // Cells are 100x100, but the orc is only in the middle of them.
 inline Look orc()
 {
-	const std::string path = DIR + "orc/Orc_";
+	const std::string path = DIR + "orc/orc_";
 	return { 100,
 		 { 26, 26, 48, 32 },
 		 {
-			 { EnemyPose::IDLE, { path + "Idle.png", 6 } },
-			 { EnemyPose::WALK, { path + "Walk.png", 8 } },
-			 { EnemyPose::HURT, { path + "Hurt.png", 4 } },
-			 { EnemyPose::DEATH, { path + "Death.png", 4 } },
+			 { EnemyPose::IDLE, { path + "idle.png", 6 } },
+			 { EnemyPose::WALK, { path + "walk.png", 8 } },
+			 { EnemyPose::HURT, { path + "hurt.png", 4 } },
+			 { EnemyPose::DEATH, { path + "death.png", 4 } },
 		 } };
 }
 
@@ -663,7 +663,7 @@ namespace HudStyle
 // Pixel font: crisp only at multiples of 16 px. At 48, each pixel of the font
 // is as big as a pixel of the HUD sprites (Tiles::SCALE).
 inline const std::string FONT = "fonts/m5x7/m5x7.ttf";
-inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
+inline const std::string CHAT_FONT = "fonts/pixel_operator/pixeloperator.ttf";
 inline constexpr int FONT_PX = 48;
 inline constexpr int CHAT_FONT_PX = 28;
 inline constexpr int QUALITY_STAR_PX = 8;

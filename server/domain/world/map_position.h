@@ -13,7 +13,8 @@ struct MapPosition {
 	core::MapId map_id{};
 	math::Coordinate coordinate{};
 
-	friend bool operator==(const MapPosition&, const MapPosition&) = default;
+	friend bool operator==(const MapPosition &,
+			       const MapPosition &) = default;
 };
 } // namespace domain::world
 

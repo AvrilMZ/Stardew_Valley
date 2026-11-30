@@ -3,10 +3,10 @@
 
 namespace IMG
 {
-constexpr auto LOBBY_BACKGROUND = ":/img/Stardew-Valley-Fondo-Lobby.png";
+constexpr auto LOBBY_BACKGROUND = ":/img/stardew-valley-fondo-lobby.png";
 constexpr auto BACKGROUND = ":/img/fondo_lobby.png";
-constexpr auto BACKGROUND_CUSTOMIZATION = ":/img/Fondo-Character-Preview.png";
-constexpr auto BACKGROUND_CHARACTER_PREVIEW = ":/img/Character_Backgrounds.png";
+constexpr auto BACKGROUND_CUSTOMIZATION = ":/img/fondo-character-preview.png";
+constexpr auto BACKGROUND_CHARACTER_PREVIEW = ":/img/character_backgrounds.png";
 constexpr auto LOBBY_TILESET = ":/img/tileset-lobby.png";
 constexpr auto BUTTON_WITHOUT_TEXT = ":/img/button_without_text.png";
 

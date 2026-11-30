@@ -47,12 +47,6 @@ class MovableEntity : public capabilities::ILocatable {
 	[[nodiscard]] math::Coordinate get_units() const noexcept;
 
 	/**
-	 * @brief Tile que ocupa una posición exacta.
-	 */
-	[[nodiscard]] static math::Coordinate
-	tile_of(math::Coordinate units) noexcept;
-
-	/**
 	 * @brief Mueve a la entidad a una posición exacta del mismo mapa.
 	 *
 	 * El tile sólo se actualiza si la posición exacta coincide con el

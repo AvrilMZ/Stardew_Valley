@@ -1,5 +1,6 @@
 #include "smessage_handler.h"
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <cstdint>
@@ -229,7 +230,7 @@ void SmessageHandler::handle_player_stats(const ServerMsg &msg)
 void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 {
 	const auto &code_msg = static_cast<const MultiplayerCode &>(msg);
-	world_state.set_multiplayer_code(code_msg.get_code());
+	world_state.dialogs().show_multiplayer_code(code_msg.get_code());
 }
 
 void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
@@ -321,15 +322,14 @@ void SmessageHandler::play_snapshot_sounds(
 void SmessageHandler::play_crop_sounds(const std::vector<TilledTile> &old_tilled)
 {
 	for (const TilledTile &tile : world_state.map().get_tilled_tiles()) {
-		bool was_tilled = false;
-		bool had_crop = false;
-		for (const TilledTile &previous : old_tilled) {
-			if (previous.coordinate == tile.coordinate) {
-				was_tilled = true;
-				had_crop = !previous.crop_id.empty();
-				break;
-			}
-		}
+		auto previous = std::find_if(old_tilled.begin(),
+					     old_tilled.end(),
+					     [&tile](const TilledTile &old) {
+						     return old.coordinate ==
+							    tile.coordinate;
+					     });
+		bool was_tilled = previous != old_tilled.end();
+		bool had_crop = was_tilled && !previous->crop_id.empty();
 		if (was_tilled && !had_crop && !tile.crop_id.empty()) {
 			sounds.play_next("harvest", SoundEvents::HARVEST);
 		}
@@ -344,14 +344,15 @@ std::string SmessageHandler::animal_species_to_play()
 	const bool want_cow = next_animal_is_cow;
 	next_animal_is_cow = !next_animal_is_cow;
 
-	std::string species = animals.front().species;
-	for (const AnimalState &animal : animals) {
-		if ((animal.species == "cow") == want_cow) {
-			species = animal.species;
-			break;
-		}
+	auto wanted = std::find_if(animals.begin(), animals.end(),
+				   [want_cow](const AnimalState &animal) {
+					   return (animal.species == "cow") ==
+						  want_cow;
+				   });
+	if (wanted == animals.end()) {
+		return animals.front().species;
 	}
-	return species;
+	return wanted->species;
 }
 
 void SmessageHandler::play_animal_call(const std::string &species)
@@ -383,15 +384,17 @@ bool SmessageHandler::previous_enemy_flags(
 	const std::vector<EnemyState> &old_enemies, const EnemyState &enemy,
 	bool &was_alive, bool &was_hurt, bool &was_moving) const
 {
-	for (const EnemyState &previous : old_enemies) {
-		if (previous.id == enemy.id) {
-			was_alive = previous.alive;
-			was_hurt = previous.hurt;
-			was_moving = previous.moving;
-			return true;
-		}
+	auto previous = std::find_if(old_enemies.begin(), old_enemies.end(),
+				     [&enemy](const EnemyState &old) {
+					     return old.id == enemy.id;
+				     });
+	if (previous == old_enemies.end()) {
+		return false;
 	}
-	return false;
+	was_alive = previous->alive;
+	was_hurt = previous->hurt;
+	was_moving = previous->moving;
+	return true;
 }
 
 void SmessageHandler::play_enemy_death(const EnemyState &enemy)
@@ -432,13 +435,13 @@ void SmessageHandler::play_enemy_sounds(
 bool SmessageHandler::trap_just_activated(
 	const TrapState &trap, const std::vector<TrapState> &old_traps) const
 {
-	for (const TrapState &previous : old_traps) {
-		if (previous.coordinate == trap.coordinate &&
-		    previous.type == trap.type) {
-			return !previous.active;
-		}
-	}
-	return false;
+	auto previous = std::find_if(old_traps.begin(), old_traps.end(),
+				     [&trap](const TrapState &old) {
+					     return old.coordinate ==
+							    trap.coordinate &&
+						    old.type == trap.type;
+				     });
+	return previous != old_traps.end() && !previous->active;
 }
 
 void SmessageHandler::play_trap_sounds(const std::vector<TrapState> &old_traps)
@@ -500,13 +503,13 @@ void SmessageHandler::play_chest_sounds(
 {
 	for (const DungeonChestState &chest :
 	     world_state.map().get_dungeon_chests()) {
-		bool was_closed = false;
-		for (const DungeonChestState &previous : old_chests) {
-			if (previous.coordinate == chest.coordinate) {
-				was_closed = !previous.opened;
-				break;
-			}
-		}
+		auto previous = std::find_if(
+			old_chests.begin(), old_chests.end(),
+			[&chest](const DungeonChestState &old) {
+				return old.coordinate == chest.coordinate;
+			});
+		bool was_closed = previous != old_chests.end() &&
+				  !previous->opened;
 		if (was_closed && chest.opened) {
 			sounds.play_next("open_chest", SoundEvents::OPEN_CHEST);
 		}
@@ -517,13 +520,12 @@ void SmessageHandler::play_community_sounds(
 	const std::vector<CommunitySet> &old_sets)
 {
 	for (const CommunitySet &set : world_state.community().get_sets()) {
-		bool was_incomplete = false;
-		for (const CommunitySet &previous : old_sets) {
-			if (previous.id == set.id) {
-				was_incomplete = !previous.completed;
-				break;
-			}
-		}
+		auto previous = std::find_if(old_sets.begin(), old_sets.end(),
+					     [&set](const CommunitySet &old) {
+						     return old.id == set.id;
+					     });
+		bool was_incomplete = previous != old_sets.end() &&
+				      !previous->completed;
 		if (was_incomplete && set.completed) {
 			sounds.play_next("quest_complete",
 					 SoundEvents::QUEST_COMPLETE);

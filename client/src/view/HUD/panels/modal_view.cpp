@@ -15,8 +15,11 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 	, hud(hud)
 	, title(canvas, title_font, HudStyle::TEXT)
 	, body(canvas, text_font, HudStyle::TEXT)
+	, notice(canvas, text_font, HudStyle::SUCCESS_TEXT)
 	, kind(DialogKind::NONE)
 	, has_cancel(false)
+	, has_copy(false)
+	, copied(false)
 	, screen(0, 0)
 	, SHOW_HANDLERS({
 		  { DialogKind::GIFT_OFFER,
@@ -27,8 +30,15 @@ ModalView::ModalView(Canvas &canvas, SDL2pp::Font &title_font,
 		    [this](const DialogState &) { show_game_completed(); } },
 		  { DialogKind::SLEEP_CONFIRM,
 		    [this](const DialogState &) { show_sleep_confirm(); } },
+		  { DialogKind::MULTIPLAYER_CODE,
+		    [this](const DialogState &dialogs) {
+			    show_multiplayer_code(
+				    dialogs.get_multiplayer_code().value(),
+				    dialogs.is_code_copied());
+		    } },
 	  })
 {
+	notice.set_text(ModalText::CODE_COPIED);
 }
 
 std::string ModalView::formatted(const std::string &item_id) const
@@ -44,6 +54,7 @@ void ModalView::show_gift(const PendingGift &gift)
 	body.set_text(gift.sender + ModalText::GIFT_BODY +
 		      formatted(gift.item));
 	has_cancel = true;
+	has_copy = false;
 }
 
 void ModalView::show_game_completed()
@@ -51,6 +62,7 @@ void ModalView::show_game_completed()
 	title.set_text(ModalText::GAME_COMPLETED_TITLE);
 	body.set_text(ModalText::GAME_COMPLETED_BODY);
 	has_cancel = false;
+	has_copy = false;
 }
 
 void ModalView::show_sleep_confirm()
@@ -58,25 +70,44 @@ void ModalView::show_sleep_confirm()
 	title.set_text(ModalText::SLEEP_TITLE);
 	body.set_text(ModalText::SLEEP_BODY);
 	has_cancel = true;
+	has_copy = false;
+}
+
+void ModalView::show_multiplayer_code(const std::string &code, bool copied)
+{
+	title.set_text(ModalText::CODE_TITLE + code);
+	this->copied = copied;
+	has_cancel = false;
+	has_copy = true;
 }
 
 int ModalView::buttons_width() const
 {
-	if (!has_cancel) {
+	if (!has_cancel && !has_copy) {
 		return BUTTON_PX;
 	}
 	return 2 * BUTTON_PX + BUTTON_GAP_PX;
 }
 
+int ModalView::body_width() const
+{
+	return has_copy ? notice.width() : body.width();
+}
+
+int ModalView::body_height() const
+{
+	return has_copy ? notice.height() : body.height();
+}
+
 int ModalView::content_width() const
 {
-	return std::max({ title.width(), body.width(), buttons_width() });
+	return std::max({ title.width(), body_width(), buttons_width() });
 }
 
 // Two lines and the row of buttons, with a gap between each of them.
 int ModalView::content_height() const
 {
-	return title.height() + body.height() + BUTTON_PX + 2 * LINE_GAP_PX;
+	return title.height() + body_height() + BUTTON_PX + 2 * LINE_GAP_PX;
 }
 
 SDL2pp::Rect ModalView::panel_rect() const
@@ -88,7 +119,7 @@ SDL2pp::Rect ModalView::panel_rect() const
 
 int ModalView::buttons_y(const SDL2pp::Rect &panel) const
 {
-	return panel.y + PADDING_PX + title.height() + body.height() +
+	return panel.y + PADDING_PX + title.height() + body_height() +
 	       2 * LINE_GAP_PX;
 }
 
@@ -98,7 +129,7 @@ SDL2pp::Rect ModalView::ok_rect(const SDL2pp::Rect &panel) const
 	return SDL2pp::Rect(x, buttons_y(panel), BUTTON_PX, BUTTON_PX);
 }
 
-SDL2pp::Rect ModalView::cancel_rect(const SDL2pp::Rect &panel) const
+SDL2pp::Rect ModalView::second_rect(const SDL2pp::Rect &panel) const
 {
 	SDL2pp::Rect ok = ok_rect(panel);
 	return SDL2pp::Rect(ok.x + BUTTON_PX + BUTTON_GAP_PX, ok.y, BUTTON_PX,
@@ -115,7 +146,10 @@ void ModalView::draw_buttons(const SDL2pp::Rect &panel)
 {
 	canvas.draw(Drawable(hud.ok_button(), ok_rect(panel)));
 	if (has_cancel) {
-		canvas.draw(Drawable(hud.cancel_button(), cancel_rect(panel)));
+		canvas.draw(Drawable(hud.cancel_button(), second_rect(panel)));
+	}
+	if (has_copy) {
+		canvas.draw(Drawable(hud.copy_button(), second_rect(panel)));
 	}
 }
 
@@ -140,8 +174,11 @@ std::optional<DialogAnswer> ModalView::answer_at(int x, int y) const
 	if (ok_rect(panel).Contains(point)) {
 		return DialogAnswer::ACCEPT;
 	}
-	if (has_cancel && cancel_rect(panel).Contains(point)) {
+	if (has_cancel && second_rect(panel).Contains(point)) {
 		return DialogAnswer::CANCEL;
+	}
+	if (has_copy && second_rect(panel).Contains(point)) {
+		return DialogAnswer::COPY;
 	}
 	return std::nullopt;
 }
@@ -156,6 +193,10 @@ void ModalView::draw()
 
 	int y = panel.y + PADDING_PX;
 	y = draw_centered(title, panel, y);
-	draw_centered(body, panel, y);
+	if (!has_copy) {
+		draw_centered(body, panel, y);
+	} else if (copied) {
+		draw_centered(notice, panel, y);
+	}
 	draw_buttons(panel);
 }

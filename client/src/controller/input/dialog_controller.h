@@ -35,6 +35,7 @@ class DialogController {
 	// Any answer closes it: there is only an OK button.
 	void answer_game_completed(DialogAnswer answer);
 	void answer_sleep(DialogAnswer answer);
+	void answer_multiplayer_code(DialogAnswer answer);
 	void answer(DialogAnswer answer);
 
 	void handle_click(const SDL_Event &event);

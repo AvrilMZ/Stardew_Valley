@@ -93,6 +93,11 @@ Sprite HudCatalog::cancel_button() const
 	return cut(Sheets::HUD_PANELS, Hud::CANCEL_BUTTON);
 }
 
+Sprite HudCatalog::copy_button() const
+{
+	return cut(Sheets::HUD_PANELS, Hud::COPY_BUTTON);
+}
+
 Sprite HudCatalog::coin(int frame) const
 {
 	return cut(Sheets::COINS.at(frame), SpriteSizes::Coin::FRAME);

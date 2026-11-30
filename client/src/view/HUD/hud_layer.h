@@ -7,14 +7,16 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "chat_view.h"
-#include "clock_view.h"
-#include "community_view.h"
-#include "gold_popup_view.h"
-#include "gold_view.h"
-#include "hotbar_view.h"
-#include "modal_view.h"
-#include "vitals_view.h"
+#include "client/src/view/HUD/overlay/chat_view.h"
+#include "client/src/view/HUD/overlay/clock_view.h"
+#include "client/src/view/HUD/panels/community_view.h"
+#include "client/src/view/HUD/panels/menu_view.h"
+#include "client/src/view/HUD/overlay/gold_popup_view.h"
+#include "client/src/view/HUD/overlay/gold_view.h"
+#include "client/src/view/HUD/overlay/hotbar_view.h"
+#include "client/src/view/HUD/panels/modal_view.h"
+#include "client/src/view/HUD/panels/settings_view.h"
+#include "client/src/view/HUD/overlay/vitals_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/font_manager.h"
@@ -33,7 +35,10 @@ class HudLayer {
 	ChatView chat;
 	GoldPopupView gold_popup;
 	CommunityView community;
-	// Last: drawn over every other widget.
+	MenuView menu;
+	// Opened from the menu, in its place.
+	SettingsView settings;
+	// Last: drawn over every other widget, the menu included.
 	ModalView modal;
 
 	HudLayer(const HudLayer &) = delete;
@@ -54,6 +59,10 @@ class HudLayer {
 	std::optional<DialogAnswer> answer_at(int x, int y) const;
 	// Set whose claim button is at a point of the screen, if any.
 	std::optional<std::string> claim_at(int x, int y) const;
+	// The button of the menu at a point of the screen, if any.
+	std::optional<MenuOption> option_at(int x, int y) const;
+	// The button of the settings at a point of the screen, if any.
+	std::optional<SettingsButton> settings_button_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

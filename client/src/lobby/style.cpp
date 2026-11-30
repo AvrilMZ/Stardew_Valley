@@ -130,7 +130,13 @@ QPushButton *createSpriteButton(const QString &asset, const QRect &rect,
 	const QPixmap &tileset = loadTileset(asset);
 	QImage base = tileset.copy(rect).toImage();
 	if (mirror) {
+		// flipped exists since Qt 6.9 and deprecates mirrored, but
+		// Ubuntu 24.04 ships Qt 6.4.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+		base = base.flipped(Qt::Horizontal);
+#else
 		base = base.mirrored(true, false);
+#endif
 	}
 
 	auto scaled = [&](const QImage &img) {

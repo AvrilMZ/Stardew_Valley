@@ -6,7 +6,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "client/src/model/world_state.h"
-#include "clock_view.h"
+#include "client/src/view/HUD/overlay/clock_view.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
 

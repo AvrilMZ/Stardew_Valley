@@ -13,7 +13,7 @@
 #include "client/src/model/chat_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
-#include "text_label.h"
+#include "client/src/view/HUD/widgets/text_label.h"
 
 // Draws the last chat messages and, while the chat is open, the line being
 // written. Anchored to the bottom-left corner of the screen.

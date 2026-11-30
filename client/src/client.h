@@ -53,6 +53,8 @@ class Client {
 
 	void run();
 
+	bool lost_connection() const;
+
 	LobbyHandler &get_lobby_handler();
 
 	~Client();

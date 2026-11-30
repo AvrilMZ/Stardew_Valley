@@ -20,7 +20,7 @@
 #include "catalogs/animal_catalog.h"
 #include "catalogs/map_catalog.h"
 
-#include "HUD/cursor_view.h"
+#include "HUD/overlay/cursor_view.h"
 #include "HUD/hud_layer.h"
 #include "entities/world_layer.h"
 
@@ -67,6 +67,11 @@ class WorldView {
 	std::optional<DialogAnswer> answer_at(int screen_x, int screen_y) const;
 	// Set whose claim button is at a point of the screen, if any.
 	std::optional<std::string> claim_at(int screen_x, int screen_y) const;
+	// The button of the menu at a point of the screen, if any.
+	std::optional<MenuOption> option_at(int screen_x, int screen_y) const;
+	// The button of the settings at a point of the screen, if any.
+	std::optional<SettingsButton> settings_button_at(int screen_x,
+							 int screen_y) const;
 
 	~WorldView() = default;
 };

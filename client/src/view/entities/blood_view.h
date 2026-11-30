@@ -11,8 +11,8 @@
 #include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/render/drawable.h"
 
-// Draws the blood under the dead vampires that are going to revive: it
-// falls, stays as a puddle while they revive and dries when they do.
+// Draws the blood that makes dead vampires revive, under the wounded player:
+// it falls, stays as a puddle while they revive and dries when they do.
 class BloodView {
     private:
 	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
@@ -27,7 +27,8 @@ class BloodView {
 
 	// The blood of one vampire and how far its animation went.
 	struct Spill {
-		math::Coordinate coordinate;
+		// Where it fell: the tile of the wounded player, not the vampire.
+		math::Coordinate tile;
 		Phase phase;
 		Animation animation;
 	};

@@ -54,7 +54,7 @@ void BloodView::start_new(const MapState &map)
 			continue;
 		}
 		spills.emplace(enemy.id,
-			       Spill{ enemy.coordinate, Phase::FALLING,
+			       Spill{ enemy.blood_tile, Phase::FALLING,
 				      animation_of(Phase::FALLING) });
 	}
 }
@@ -87,8 +87,10 @@ void BloodView::advance(uint64_t it)
 Drawable BloodView::spill_drawable(const Spill &spill) const
 {
 	Sprite sprite = catalog.blood(spill.animation.current_frame());
-	int feet_x = Tiles::feet_x_px(spill.coordinate.x);
-	int feet_y = Tiles::feet_y_px(spill.coordinate.y);
+	// The tile is in tiles, not in units like the enemies: its feet are
+	// the middle of its bottom edge.
+	int feet_x = Tiles::tile_to_px(spill.tile.x) + Tiles::PX_PER_TILE / 2;
+	int feet_y = Tiles::tile_to_px(spill.tile.y) + Tiles::PX_PER_TILE;
 	return Drawable(sprite, Tiles::place_on_feet(sprite, feet_x, feet_y));
 }
 

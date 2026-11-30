@@ -94,6 +94,18 @@ struct MapElement {
 		return coordinate.distance_to(closest);
 	}
 
+	/**
+	 * @brief Tile del centro del área que ocupa el elemento.
+	 */
+	[[nodiscard]] math::Coordinate center() const noexcept
+	{
+		const math::Coordinate size = footprint_tiles();
+		return math::Coordinate{
+			position.x + footprint_offset.x + size.x / 2,
+			position.y + footprint_offset.y + size.y / 2
+		};
+	}
+
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept
 	{

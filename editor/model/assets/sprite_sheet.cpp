@@ -281,7 +281,19 @@ void SpriteSheet::preload_grass(MapType type)
 {
 	QString asset_grass = QString::fromStdString(AssetPaths::getAssetsPath(
 		"farm/environment/environment-grass.png"));
-	int num_grass = 1;
+	create_tile({ "Pasto 1", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 0, 0, TILE_SIZE, TILE_SIZE });
+	create_tile({ "Pasto 2", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 15, 0, TILE_SIZE, TILE_SIZE });
+	create_tile({ "Pasto 3", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 30, 0, TILE_SIZE, TILE_SIZE });
+	int num_grass = 4;
 	const std::vector<SpriteRegion> grass_regions = {
 		{ 0, 0, 16, 20 },   { 16, 2, 16, 18 },	 { 32, 3, 12, 17 },
 		{ 0, 20, 16, 20 },  { 16, 22, 16, 18 },	 { 32, 23, 12, 17 },
@@ -343,6 +355,38 @@ void SpriteSheet::preload_farm()
 	preload_terrain(farm);
 	preload_fences(farm);
 	preload_trees(farm);
+	QString asset_farm_buildings = QString::fromStdString(AssetPaths::getAssetsPath("farm/environment/Tilesets-Farm-Buildings.png"));
+
+	create_tile({ "Establo 1", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity, { 0, 0, 96, 107 },
+		   { CollisionType::BASE, true, 6, 3, 0, 3 },
+		   EntityType::Cowshed);
+	create_tile({ "Establo 2", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity,
+		   { 128, 0, 116, 104 },
+		   { CollisionType::BASE, true, 7, 4, 0, 3 },
+		   EntityType::Cowshed);
+	create_tile({ "Establo 3", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity,
+		   { 256, 0, 118, 112 },
+		   { CollisionType::BASE, true, 7, 4, 0, 3 },
+		   EntityType::Cowshed);
+
+	create_tile({ "Gallinero 1", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity, { 0, 124, 96, 112 },
+		   { CollisionType::BASE, true, 6, 4, 0, 3 },
+		   EntityType::Henhouse);
+	create_tile({ "Gallinero 2", farm, TileCategory::Structure,
+		     TileProperties{ true, false, false, false } },
+		   asset_farm_buildings, TileLayer::Entity,
+		   { 128, 124, 112, 112 },
+		   { CollisionType::BASE, true, 6, 4, 0, 3 },
+		   EntityType::Henhouse);
+
 	preload_cabins(farm);
 }
 
@@ -384,7 +428,7 @@ void SpriteSheet::preload_fences(MapType farm)
 		   { CollisionType::CELL, true });
 }
 
-void SpriteSheet::preload_trees(MapType farm)
+void SpriteSheet::preload_trees(MapType type)
 {
 	const QString asset_trees =
 		QString::fromStdString(AssetPaths::getAssetsPath(
@@ -412,17 +456,24 @@ void SpriteSheet::preload_trees(MapType farm)
 		{ 146, 1125, 44, 76 }, { 292, 1136, 48, 67 },
 		{ 388, 1136, 48, 67 }, { 1, 1143, 45, 59 },
 	};
-	int num_tree = 1;
+	create_tile({ "Árbol 1", type, TileCategory::Structure,
+		TileProperties{ true, false, false, false } },
+		asset_trees, TileLayer::Entity, { 0, 0, 48, 96 },
+		{ CollisionType::BASE, true, 1, 1, 1, 5 });
+	int num_tree = 2;
 	for (const SpriteRegion &region : tree_regions) {
-		create_tile({ QString("Árbol %1").arg(num_tree), farm,
+		const int cols = (region.width + TILE_SIZE - 1) / TILE_SIZE;
+		const int rows = (region.height + TILE_SIZE - 1) / TILE_SIZE;
+		create_tile({ QString("Árbol %1").arg(num_tree), type,
 			     TileCategory::Structure,
 			     TileProperties{ true, false, false, false } },
 			   asset_trees, TileLayer::Entity, region,
-			   { CollisionType::BASE, true, 2, 1, 1, 5 });
+			   { CollisionType::BASE, true, 1, 1, (cols - 1) / 2,
+			     rows - 1 });
 		num_tree++;
 	}
 	create_tile({ "Raíz del árbol",
-		     farm,
+		     type,
 		     TileCategory::Structure,
 		     { true, false, false, false } },
 		   asset_trees, TileLayer::Entity,
@@ -568,6 +619,7 @@ void SpriteSheet::preload_town()
 {
 	constexpr MapType town = MapType::Town;
 	preload_terrain(town);
+	preload_trees(town);
 	preload_npcs();
 	const QString asset_town_structures =
 		QString::fromStdString(AssetPaths::getAssetsPath(

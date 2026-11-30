@@ -8,6 +8,7 @@
 #include <map>
 #include <stdexcept>
 #include <utility>
+#include <iostream>
 
 /*
  * El servidor no debe conocer rutas de imágenes. A partir de la ruta que
@@ -31,7 +32,8 @@ int SerializerHelpers::asset_id_from_path(const QString &path)
 		{ "npc_robin.png", MapSheet::NPC_ROBIN },
 		{ "environment-grass.png", MapSheet::GRASS },
 		{ "dungeon_tileset.png", MapSheet::DUNGEON },
-		{ "tilesets_farmhouse.png", MapSheet::FARMHOUSE }
+		{ "tilesets_farmhouse.png", MapSheet::FARMHOUSE },
+		{ "Tilesets-Farm-Buildings.png", MapSheet::FARMBUILDINGS}
 	};
 
 	const std::string value = path.toStdString();
@@ -84,7 +86,8 @@ QString SerializerHelpers::asset_path_from_id(int id)
 			  "farm/environment/environment-grass.png") },
 		{ MapSheet::DUNGEON,
 		  AssetPaths::getAssetsPath(
-			  "caverns/environment/dungeon_tileset.png") }
+			  "caverns/environment/dungeon_tileset.png") },
+		{ MapSheet::FARMBUILDINGS, AssetPaths::getAssetsPath("farm/environment/Tilesets-Farm-Buildings.png")}
 	};
 	const auto found = files.find(static_cast<MapSheet>(id));
 	if (found == files.end()) {
@@ -112,6 +115,10 @@ std::string SerializerHelpers::entity_type_to_string(const EntityType type)
 		return "PierreShop";
 	case EntityType::ClintShop:
 		return "ClintShop";
+	case EntityType::Cowshed:
+		return "Cowshed";
+	case EntityType::Henhouse:
+		return "Henhouse";
 	default:
 		throw std::runtime_error("Tipo de entidad inválido");
 	}
@@ -139,6 +146,12 @@ EntityType SerializerHelpers::string_to_entity_type(const std::string &value)
 	}
 	if (value == "ClintShop") {
 		return EntityType::ClintShop;
+	}
+	if (value == "Cowshed") {
+		return EntityType::Cowshed;
+	}
+	if (value == "Henhouse") {
+		return EntityType::Henhouse;
 	}
 	throw std::runtime_error("Tipo de entidad inválido");
 }
@@ -344,6 +357,20 @@ std::vector<Cell> SerializerHelpers::expand_cells(const Tile &tile, int x, int y
 	std::vector<Cell> result;
 	const TileOption *option = sheet.find_tile(tile);
 	if (!option) {
+		std::cerr << "\n========== SPRITE NO ENCONTRADO ==========\n";
+		std::cerr << "Posicion del tile en el mapa:\n";
+		std::cerr << "X: " << x << "\n";
+		std::cerr << "Y: " << y << "\n";
+
+		std::cerr << "Asset path: "
+				<< tile.asset_path.toStdString() << "\n";
+
+		std::cerr << "Sprite X: " << tile.sprite_x << "\n";
+		std::cerr << "Sprite Y: " << tile.sprite_y << "\n";
+		std::cerr << "Sprite Width: " << tile.sprite_width << "\n";
+		std::cerr << "Sprite Height: " << tile.sprite_height << "\n";
+
+		std::cerr << "==========================================\n";
 		throw std::runtime_error(
 			"No se encontró la definición del sprite");
 	}

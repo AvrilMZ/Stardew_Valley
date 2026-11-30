@@ -49,6 +49,8 @@ class PlayersState {
 
 	void start_local_tool_use(ToolAction action);
 
+	void start_tool_use(uint16_t id, ToolAction action);
+
 	const std::unordered_map<uint16_t, Player> &get_all() const;
 	const Player &get_local() const;
 

@@ -30,6 +30,9 @@ enum class Opcode : uint8_t {
 	SLEEP_CONFIRM = 0x1E,
 	CONTAINER_OPEN = 0x1F,
 	CONTAINER_CLOSE = 0x20,
+	WORLD_OVERVIEW = 0x21,
+	PLAYER_LOCATIONS = 0x22,
+	PLAYER_ACTION = 0x23,
 	// ...
 };
 

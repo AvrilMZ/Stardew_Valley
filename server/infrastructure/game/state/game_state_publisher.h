@@ -129,6 +129,13 @@ class GameStatePublisher {
 	 */
 	void send_changed_dungeon_chests();
 
+	/**
+	 * @brief Envía las ubicaciones de todos los jugadores a quienes tienen
+	 * abierto el mapa general. El mensaje se arma una sola vez y se comparte
+	 * entre todos, como el snapshot.
+	 */
+	void send_player_locations() const;
+
     public:
 	GameStatePublisher(
 		net::ClientsMonitor &monitor,

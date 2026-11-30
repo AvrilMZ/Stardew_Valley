@@ -281,19 +281,7 @@ void SpriteSheet::preload_grass(MapType type)
 {
 	QString asset_grass = QString::fromStdString(AssetPaths::getAssetsPath(
 		"farm/environment/environment-grass.png"));
-	create_tile({ "Pasto 1", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 0, 0, TILE_SIZE, TILE_SIZE });
-	create_tile({ "Pasto 2", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 15, 0, TILE_SIZE, TILE_SIZE });
-	create_tile({ "Pasto 3", type, TileCategory::Object,
-		     TileProperties{ true, true, false, false } },
-		   asset_grass, TileLayer::Overlay,
-		   { 30, 0, TILE_SIZE, TILE_SIZE });
-	int num_grass = 4;
+	int num_grass = 1;
 	const std::vector<SpriteRegion> grass_regions = {
 		{ 0, 0, 16, 20 },   { 16, 2, 16, 18 },	 { 32, 3, 12, 17 },
 		{ 0, 20, 16, 20 },  { 16, 22, 16, 18 },	 { 32, 23, 12, 17 },
@@ -314,6 +302,18 @@ void SpriteSheet::preload_grass(MapType type)
 			   asset_grass, TileLayer::Overlay, region);
 		num_grass++;
 	}
+	create_tile({ "Pasto cortado 1", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 0, 0, TILE_SIZE, TILE_SIZE });
+	create_tile({ "Pasto cortado 2", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 15, 0, TILE_SIZE, TILE_SIZE });
+	create_tile({ "Pasto cortado 3", type, TileCategory::Object,
+		     TileProperties{ true, true, false, false } },
+		   asset_grass, TileLayer::Overlay,
+		   { 30, 0, TILE_SIZE, TILE_SIZE });
 }
 
 void SpriteSheet::preload_npcs()

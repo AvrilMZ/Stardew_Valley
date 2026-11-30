@@ -223,7 +223,7 @@ damage_flame_green = 10 # el doble
 speed_flame_blue = 1.0
 speed_flame_green = 0.5 # la mitad de rápida
 spawn_weight = 15
-min_cavern_level = 111011110
+min_cavern_level = 1
 
 # ─── IA y spawn de enemigos ─────────────────────────────────
 [enemy_ai]

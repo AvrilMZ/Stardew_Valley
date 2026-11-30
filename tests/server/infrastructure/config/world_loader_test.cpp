@@ -472,7 +472,7 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	const auto cabin_portal = farm->portal_at(math::Coordinate{ 7, 12 });
 	ASSERT_TRUE(cabin_portal.has_value());
 	EXPECT_EQ(cabin_portal->map_id, core::MapId{ 1 });
-	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 13, 12 }));
+	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 11, 11 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });

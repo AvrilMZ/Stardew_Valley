@@ -2,9 +2,14 @@
 
 #include <algorithm>
 #include <set>
+#include <vector>
 
 #include "client/src/view/sprite_layout.h"
 #include "common/config.h"
+
+using SpriteSizes::Enemies::HEALTH_BAR_GAP_PX;
+using SpriteSizes::Enemies::HEALTH_BAR_H_PX;
+using SpriteSizes::Enemies::HEALTH_BAR_W_PX;
 
 EnemyView::EnemyView(const EnemyCatalog &catalog)
 	: catalog(catalog)
@@ -92,6 +97,23 @@ Drawable EnemyView::enemy_drawable(const EnemyState &enemy) const
 	return Drawable(sprite, dst, flip);
 }
 
+bool EnemyView::has_health_bar(const EnemyState &enemy) const
+{
+	return enemy.alive && enemy.health < enemy.max_health &&
+	       SpriteSizes::Enemies::NO_HEALTH_BAR.count(enemy.kind) == 0 &&
+	       catalog.has_pose(enemy.kind, EnemyPose::IDLE);
+}
+
+HealthBar EnemyView::health_bar_of(const EnemyState &enemy) const
+{
+	SDL2pp::Rect body = enemy_drawable(enemy).dst;
+	SDL2pp::Rect area(body.x + (body.w - HEALTH_BAR_W_PX) / 2,
+			  body.y - HEALTH_BAR_GAP_PX - HEALTH_BAR_H_PX,
+			  HEALTH_BAR_W_PX, HEALTH_BAR_H_PX);
+	double fraction = static_cast<double>(enemy.health) / enemy.max_health;
+	return HealthBar{ area, fraction };
+}
+
 void EnemyView::collect(const MapState &map, std::vector<Drawable> &out) const
 {
 	for (const EnemyState &enemy : map.get_enemies()) {
@@ -102,6 +124,16 @@ void EnemyView::collect(const MapState &map, std::vector<Drawable> &out) const
 			continue;
 		}
 		out.push_back(enemy_drawable(enemy));
+	}
+}
+
+void EnemyView::collect_bars(const MapState &map,
+			     std::vector<HealthBar> &out) const
+{
+	for (const EnemyState &enemy : map.get_enemies()) {
+		if (has_health_bar(enemy)) {
+			out.push_back(health_bar_of(enemy));
+		}
 	}
 }
 

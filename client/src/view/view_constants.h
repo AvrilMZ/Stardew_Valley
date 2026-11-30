@@ -180,6 +180,15 @@ namespace Enemies
 inline constexpr uint32_t STEP_MS = 100;
 // How long a dead enemy stays on the floor after its death animation.
 inline constexpr uint32_t CORPSE_MS = 3000;
+// Health bar over the wounded enemies (screen px).
+inline constexpr int HEALTH_BAR_W_PX = 16 * Tiles::SCALE;
+inline constexpr int HEALTH_BAR_H_PX = 2 * Tiles::SCALE;
+// Space between the top of the sprite and the bar.
+inline constexpr int HEALTH_BAR_GAP_PX = 1 * Tiles::SCALE;
+inline const SDL2pp::Color HEALTH_BAR_BACK(40, 20, 20);
+inline const SDL2pp::Color HEALTH_BAR_FILL(200, 40, 40);
+// Enemies that can't be killed: a bar would never go down.
+inline const std::set<EnemyKind> NO_HEALTH_BAR = { EnemyKind::Skull };
 
 // One animation: a strip of `frames` cells.
 struct Strip {

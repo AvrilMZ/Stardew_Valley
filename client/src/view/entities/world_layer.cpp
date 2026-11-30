@@ -1,7 +1,12 @@
 #include "world_layer.h"
 
+#include <vector>
+
 #include "client/src/view/sprite_layout.h"
 #include "client/src/view/view_constants.h"
+
+using SpriteSizes::Enemies::HEALTH_BAR_BACK;
+using SpriteSizes::Enemies::HEALTH_BAR_FILL;
 
 using Layout::World::SEARCH_MARGIN_TILES;
 
@@ -195,6 +200,9 @@ void WorldLayer::collect(const WorldState &state)
 	animal_view.collect(state.map(), moving);
 	dungeon_view.collect(state.map(), moving);
 
+	health_bars.clear();
+	enemy_view.collect_bars(state.map(), health_bars);
+
 	ready_animals.clear();
 	animal_view.collect_ready(state.map(), ready_animals);
 
@@ -225,9 +233,22 @@ void WorldLayer::draw_flat(const std::vector<Drawable> &items)
 	}
 }
 
+// The back is the whole bar; the fill covers the part of the health left.
+void WorldLayer::draw_health_bars()
+{
+	for (const HealthBar &bar : health_bars) {
+		SDL2pp::Rect back = camera.to_screen(bar.area);
+		SDL2pp::Rect fill = back;
+		fill.w = static_cast<int>(back.w * bar.fraction);
+		canvas.fill(back, HEALTH_BAR_BACK);
+		canvas.fill(fill, HEALTH_BAR_FILL);
+	}
+}
+
 void WorldLayer::draw()
 {
 	map_view.draw_ground(camera);
 	draw_flat(soil);
 	z_renderer.render_in_z_order(moving, camera);
+	draw_health_bars();
 }

@@ -27,6 +27,7 @@
 #include "client/src/view/catalogs/mineral_catalog.h"
 #include "client/src/view/render/camera.h"
 #include "client/src/view/render/drawable.h"
+#include "client/src/view/render/health_bar.h"
 #include "client/src/view/render/z_renderer.h"
 #include "common/math/coordinate.h"
 
@@ -52,11 +53,14 @@ class WorldLayer {
 	std::vector<Drawable> ready_animals;
 	// Players other than the local one, who can be given a gift.
 	std::vector<Drawable> other_players;
+	// Over the wounded enemies; drawn last, above everything.
+	std::vector<HealthBar> health_bars;
 
 	void follow_local_player(const WorldState &state);
 	void collect(const WorldState &state);
 
 	void draw_flat(const std::vector<Drawable> &items);
+	void draw_health_bars();
 
 	math::Coordinate tile_of(const SDL2pp::Point &world) const;
 	// The item drawn in front at a world point, if any.

@@ -188,6 +188,7 @@ target_sources(sv_client
         src/view/render/camera.h
         src/view/render/z_renderer.h
         src/view/render/drawable.h
+        src/view/render/health_bar.h
 
         src/lobby/lobby_window.h
         src/lobby/customize_window.h

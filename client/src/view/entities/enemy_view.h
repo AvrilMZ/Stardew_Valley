@@ -9,6 +9,7 @@
 #include "client/src/model/map_state.h"
 #include "client/src/view/catalogs/enemy_catalog.h"
 #include "client/src/view/render/drawable.h"
+#include "client/src/view/render/health_bar.h"
 
 // Draws the enemies of the current map.
 class EnemyView {
@@ -37,6 +38,10 @@ class EnemyView {
 	bool corpse_visible(const EnemyState &enemy) const;
 	void track_deaths(const MapState &map);
 	Drawable enemy_drawable(const EnemyState &enemy) const;
+	// Only alive enemies that were hurt and can die have one.
+	bool has_health_bar(const EnemyState &enemy) const;
+	// Centered over the top of its sprite.
+	HealthBar health_bar_of(const EnemyState &enemy) const;
 
 	EnemyView(const EnemyView &) = delete;
 	EnemyView &operator=(const EnemyView &) = delete;
@@ -47,6 +52,8 @@ class EnemyView {
 	void update(const MapState &map, uint64_t it);
 
 	void collect(const MapState &map, std::vector<Drawable> &out) const;
+	void collect_bars(const MapState &map,
+			  std::vector<HealthBar> &out) const;
 
 	~EnemyView() = default;
 };

@@ -5,6 +5,7 @@
 
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_locations.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "server/application/player/player_manager.h"
 
@@ -19,6 +20,7 @@ class PlayerStateBuilder {
 	using Characters = Protocol::Server::Message::Characters;
 	using PlayerInventory = Protocol::Server::Message::PlayerInventory;
 	using PlayerStats = Protocol::Server::Message::PlayerStats;
+	using PlayerLocations = Protocol::Server::Message::PlayerLocations;
 
 	explicit PlayerStateBuilder(application::player::PlayerManager &players);
 
@@ -41,6 +43,12 @@ class PlayerStateBuilder {
 	 * todos los jugadores de la partida.
 	 */
 	std::shared_ptr<Characters> characters() const;
+
+	/**
+	 * @brief Arma un mensaje con la posición de cada jugador de la partida,
+	 * sin importar el mapa (para el mapa general).
+	 */
+	std::shared_ptr<PlayerLocations> locations() const;
 };
 
 } // namespace infrastructure::game

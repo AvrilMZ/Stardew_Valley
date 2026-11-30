@@ -63,6 +63,7 @@ void GameStatePublisher::publish_changes()
 	send_changed_inventories();
 	send_changed_stats();
 	send_changed_dungeon_chests();
+	send_player_locations();
 }
 
 void GameStatePublisher::send_map_to_new_player(const Player &player)
@@ -216,5 +217,24 @@ void GameStatePublisher::send_changed_dungeon_chests()
 		}
 	}
 	dungeon_chests_.clear_changed_maps();
+}
+
+void GameStatePublisher::send_player_locations() const
+{
+	std::vector<const Player *> watching;
+	for (const Player *player : players_.all()) {
+		if (player->is_map_open()) {
+			// cppcheck-suppress useStlAlgorithm
+			watching.push_back(player);
+		}
+	}
+	if (watching.empty()) {
+		return;
+	}
+	const std::shared_ptr<Protocol::Server::Message::PlayerLocations>
+		locations = player_builder_.locations();
+	for (const Player *player : watching) {
+		monitor_.send_to(player->get_id(), locations);
+	}
 }
 } // namespace infrastructure::game

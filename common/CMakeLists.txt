@@ -48,6 +48,7 @@ target_sources(sv_common
         string_utils.cpp
 
 	PUBLIC
+        asset_paths.h
         customization/accessory.h
         customization/appearance.h
         customization/character.h

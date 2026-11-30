@@ -17,6 +17,7 @@
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
 #include "client/src/model/actions/tool_action.h"
+#include "client/src/model/menu_state.h"
 #include "client/src/view/animation/enemy_pose.h"
 
 // Every constant of the view, grouped by namespace:
@@ -26,6 +27,8 @@
 //  - HudStyle: font, colors and frame of the HUD.
 //  - ModalText: texts of the dialogs shown over the game.
 //  - CommunityText: texts of the community center panel.
+//  - MenuText: texts of the pause menu.
+//  - SettingsText: texts of the settings panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -481,6 +484,8 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 inline constexpr int BUTTON_PX = 64;
 inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
 inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Same frame as OK with two sheets inside: copies to the clipboard.
+inline constexpr SheetRect COPY_BUTTON{ 274, 284, 16, 16 };
 // Green tick: a whole file.
 inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
@@ -631,6 +636,8 @@ inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
+// Messages that confirm something went well, like a copied code.
+inline const SDL2pp::Color SUCCESS_TEXT(40, 130, 40);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
@@ -657,6 +664,9 @@ inline const std::string GAME_COMPLETED_BODY =
 	"You completed the community center!";
 inline const std::string SLEEP_TITLE = "Go to sleep?";
 inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
+inline const std::string CODE_TITLE = "Invite code: ";
+// Shown below the code once the copy button is clicked.
+inline const std::string CODE_COPIED = "Code copied to clipboard!";
 } // namespace ModalText
 
 namespace CommunityText
@@ -680,6 +690,29 @@ inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
 	{ CommunityKillCondition::NoDamageInRoom, "no hit" },
 };
 } // namespace CommunityText
+
+namespace MenuText
+{
+inline const std::string TITLE = "Menu";
+// Text of each button.
+inline const std::map<MenuOption, std::string> OPTIONS = {
+	{ MenuOption::SETTINGS, "Settings" },
+	{ MenuOption::MULTIPLAYER_CODE, "Multiplayer code" },
+	{ MenuOption::EXIT, "Exit game" },
+};
+} // namespace MenuText
+
+namespace SettingsText
+{
+inline const std::string TITLE = "Settings";
+// Name of each volume row.
+inline const std::string MUSIC = "Music";
+inline const std::string EFFECTS = "Sound";
+// Buttons at each side of the value.
+inline const std::string LOWER = "-";
+inline const std::string RAISE = "+";
+inline const std::string PERCENT = "%";
+} // namespace SettingsText
 
 namespace WorldStyle
 {
@@ -746,7 +779,7 @@ namespace Modal
 // Space between the edge of the panel and the text: the border plus a gap.
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
 inline constexpr int LINE_GAP_PX = 8;
-inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_PX = 16 * Tiles::SCALE;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
 
@@ -797,6 +830,38 @@ inline constexpr int HEAD_GAP_PX = 4;
 inline constexpr int RISE_PX = 48;
 inline constexpr uint64_t DURATION_MS = 1200;
 } // namespace GoldPopup
+
+// Pause menu: a title over a column of buttons, centered on the screen.
+namespace Menu
+{
+// Space between the edge of the panel and its content: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// One button per MenuOption.
+inline constexpr std::size_t BUTTON_COUNT = 3;
+inline constexpr int BUTTON_W_PX = 420;
+inline constexpr int BUTTON_H_PX = 72;
+// Between the title and the first button, and between buttons.
+inline constexpr int GAP_PX = 16;
+} // namespace Menu
+
+// Settings: a title over one row per volume, "Music  [-] 80% [+]",
+// and the OK button below, centered on the screen.
+namespace Settings
+{
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Music and Sound.
+inline constexpr std::size_t ROW_COUNT = 2;
+inline constexpr int ROW_H_PX = 72;
+// Space for the name of the row and for "100%".
+inline constexpr int LABEL_W_PX = 200;
+inline constexpr int VALUE_W_PX = 120;
+// The - and + buttons are as big as the OK one.
+inline constexpr int BUTTON_PX = Modal::BUTTON_PX;
+// Between the title, the rows and the OK button.
+inline constexpr int GAP_PX = 16;
+// How much each - and + press changes a volume.
+inline constexpr int STEP_PERCENT = 10;
+} // namespace Settings
 
 } // namespace Layout
 

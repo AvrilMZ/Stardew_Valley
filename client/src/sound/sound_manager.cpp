@@ -22,6 +22,16 @@ void SoundManager::set_volume(const std::string &sound, int volume)
 	get(sound).SetVolume(volume);
 }
 
+void SoundManager::set_effects_volume(int percent)
+{
+	mixer.SetVolume(-1, percent * MIX_MAX_VOLUME / 100);
+}
+
+void SoundManager::set_music_volume(int percent)
+{
+	mixer.SetMusicVolume(percent * MIX_MAX_VOLUME / 100);
+}
+
 void SoundManager::load_music(const std::string &track)
 {
 	if (music.find(track) == music.end()) {

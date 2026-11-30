@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "client/src/view/HUD/nine_slice.h"
+#include "client/src/view/HUD/widgets/nine_slice.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
 #include "client/src/view/view_constants.h"
@@ -43,6 +43,7 @@ class HudCatalog {
 
 	Sprite ok_button() const;
 	Sprite cancel_button() const;
+	Sprite copy_button() const;
 	// Frame of the spinning coin, as listed in Sheets::COINS.
 	Sprite coin(int frame) const;
 	Sprite check() const;

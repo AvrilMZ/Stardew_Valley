@@ -16,6 +16,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud,
 		    items, enemies)
+	, menu(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
+	, settings(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
@@ -32,6 +34,8 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	chat.update(state, screen);
 	gold_popup.update(state, it);
 	community.update(state, screen);
+	menu.update(state, screen);
+	settings.update(state, screen);
 	modal.update(state, screen);
 }
 
@@ -55,6 +59,16 @@ std::optional<std::string> HudLayer::claim_at(int x, int y) const
 	return community.claim_at(x, y);
 }
 
+std::optional<MenuOption> HudLayer::option_at(int x, int y) const
+{
+	return menu.option_at(x, y);
+}
+
+std::optional<SettingsButton> HudLayer::settings_button_at(int x, int y) const
+{
+	return settings.button_at(x, y);
+}
+
 void HudLayer::draw()
 {
 	hotbar.draw();
@@ -64,5 +78,7 @@ void HudLayer::draw()
 	chat.draw();
 	gold_popup.draw();
 	community.draw();
+	menu.draw();
+	settings.draw();
 	modal.draw();
 }

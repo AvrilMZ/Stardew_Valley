@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <vector>
 
 #include "client/src/model/map_state.h"
@@ -25,10 +26,16 @@ class EnemyView {
 	// By priority: the first that applies and has a strip is drawn.
 	// IDLE if none does.
 	const std::vector<PoseCondition> POSE_CONDITIONS;
+	// Ticks when each dead enemy was first seen dead, by its id.
+	std::map<uint32_t, uint64_t> death_ticks;
 
+	uint64_t elapsed_ms(uint64_t since) const;
 	EnemyPose pose_of(const EnemyState &enemy) const;
-	// Frame of the strip of the pose, cycling every Enemies::STEP_MS.
 	int frame_of(const EnemyState &enemy, EnemyPose pose) const;
+	int death_frame(const EnemyState &enemy) const;
+
+	bool corpse_visible(const EnemyState &enemy) const;
+	void track_deaths(const MapState &map);
 	Drawable enemy_drawable(const EnemyState &enemy) const;
 
 	EnemyView(const EnemyView &) = delete;
@@ -37,7 +44,7 @@ class EnemyView {
     public:
 	explicit EnemyView(const EnemyCatalog &catalog);
 
-	void update(uint64_t it);
+	void update(const MapState &map, uint64_t it);
 
 	void collect(const MapState &map, std::vector<Drawable> &out) const;
 

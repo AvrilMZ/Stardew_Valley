@@ -178,6 +178,8 @@ inline const std::map<std::pair<int, int>, int> HEAD_DROP = {
 namespace Enemies
 {
 inline constexpr uint32_t STEP_MS = 100;
+// How long a dead enemy stays on the floor after its death animation.
+inline constexpr uint32_t CORPSE_MS = 3000;
 
 // One animation: a strip of `frames` cells.
 struct Strip {

@@ -1,6 +1,7 @@
 #include "enemy_view.h"
 
 #include <algorithm>
+#include <set>
 
 #include "client/src/view/sprite_layout.h"
 #include "common/config.h"
@@ -17,9 +18,9 @@ EnemyView::EnemyView(const EnemyCatalog &catalog)
 {
 }
 
-void EnemyView::update(uint64_t it)
+uint64_t EnemyView::elapsed_ms(uint64_t since) const
 {
-	ticks += it;
+	return (ticks - since) * MS_PER_SECOND / FPS;
 }
 
 EnemyPose EnemyView::pose_of(const EnemyState &enemy) const
@@ -38,15 +39,52 @@ EnemyPose EnemyView::pose_of(const EnemyState &enemy) const
 
 int EnemyView::frame_of(const EnemyState &enemy, EnemyPose pose) const
 {
-	uint64_t elapsed_ms = ticks * MS_PER_SECOND / FPS;
-	uint64_t step = elapsed_ms / SpriteSizes::Enemies::STEP_MS;
+	uint64_t step = elapsed_ms(0) / SpriteSizes::Enemies::STEP_MS;
 	return static_cast<int>(step % catalog.frames(enemy.kind, pose));
+}
+
+int EnemyView::death_frame(const EnemyState &enemy) const
+{
+	uint64_t step = elapsed_ms(death_ticks.at(enemy.id)) /
+			SpriteSizes::Enemies::STEP_MS;
+	uint64_t last = catalog.frames(enemy.kind, EnemyPose::DEATH) - 1;
+	return static_cast<int>(std::min(step, last));
+}
+
+bool EnemyView::corpse_visible(const EnemyState &enemy) const
+{
+	auto death = death_ticks.find(enemy.id);
+	if (death == death_ticks.end() ||
+	    !catalog.has_pose(enemy.kind, EnemyPose::DEATH)) {
+		return false;
+	}
+	uint64_t animation_ms = catalog.frames(enemy.kind, EnemyPose::DEATH) *
+				SpriteSizes::Enemies::STEP_MS;
+	return elapsed_ms(death->second) <
+	       animation_ms + SpriteSizes::Enemies::CORPSE_MS;
+}
+
+void EnemyView::track_deaths(const MapState &map)
+{
+	std::set<uint32_t> dead;
+	for (const EnemyState &enemy : map.get_enemies()) {
+		if (!enemy.alive) {
+			dead.insert(enemy.id);
+		}
+	}
+	std::erase_if(death_ticks, [&dead](const auto &entry) {
+		return dead.count(entry.first) == 0;
+	});
+	for (uint32_t id : dead) {
+		death_ticks.try_emplace(id, ticks);
+	}
 }
 
 Drawable EnemyView::enemy_drawable(const EnemyState &enemy) const
 {
-	EnemyPose pose = pose_of(enemy);
-	Sprite sprite = catalog.frame(enemy.kind, pose, frame_of(enemy, pose));
+	EnemyPose pose = enemy.alive ? pose_of(enemy) : EnemyPose::DEATH;
+	int frame = enemy.alive ? frame_of(enemy, pose) : death_frame(enemy);
+	Sprite sprite = catalog.frame(enemy.kind, pose, frame);
 	int feet_x = Tiles::feet_x_px(enemy.coordinate.x);
 	int feet_y = Tiles::feet_y_px(enemy.coordinate.y);
 	SDL2pp::Rect dst = Tiles::place_on_feet(sprite, feet_x, feet_y);
@@ -57,7 +95,7 @@ Drawable EnemyView::enemy_drawable(const EnemyState &enemy) const
 void EnemyView::collect(const MapState &map, std::vector<Drawable> &out) const
 {
 	for (const EnemyState &enemy : map.get_enemies()) {
-		if (!enemy.alive) {
+		if (!enemy.alive && !corpse_visible(enemy)) {
 			continue;
 		}
 		if (!catalog.has_pose(enemy.kind, EnemyPose::IDLE)) {
@@ -65,4 +103,10 @@ void EnemyView::collect(const MapState &map, std::vector<Drawable> &out) const
 		}
 		out.push_back(enemy_drawable(enemy));
 	}
+}
+
+void EnemyView::update(const MapState &map, uint64_t it)
+{
+	ticks += it;
+	track_deaths(map);
 }

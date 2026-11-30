@@ -208,7 +208,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 	player_view.update(state.players(), it);
 	crop_view.update(it);
 	animal_view.update(it);
-	enemy_view.update(it);
+	enemy_view.update(state.map(), it);
 	blood_view.update(state.map(), it);
 	dungeon_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);

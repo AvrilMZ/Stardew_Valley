@@ -11,39 +11,21 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/constant_rate_loop.h"
 #include "common/queue.h"
 #include "common/thread.h"
-#include "common/constant_rate_loop.h"
+#include "server/application/client_request.h"
+#include "server/application/player/player_manager.h"
+#include "server/application/time/time_events.h"
 #include "server/core/types.h"
-#include "server/domain/config/game_data.h"
 #include "server/domain/player/player.h"
 #include "server/domain/world/world.h"
-#include "server/application/client_request.h"
-#include "server/application/animal/animal_registry.h"
-#include "server/application/animal/animal_service.h"
-#include "server/application/community/community_center_service.h"
-#include "server/application/day/day_service.h"
-#include "server/application/decoration/decoration_service.h"
-#include "server/application/decoration/common_chest_service.h"
-#include "server/infrastructure/game/command_handlers/container_handlers.h"
-#include "server/application/dungeon/dungeon_chest_service.h"
-#include "server/application/dungeon/dungeon_service.h"
-#include "server/application/dungeon/trap_service.h"
-#include "server/application/farming/farm_service.h"
-#include "server/application/enemy/combat_service.h"
-#include "server/application/enemy/enemy_service.h"
-#include "server/application/inventory/inventory_service.h"
-#include "server/application/item/item_registry.h"
-#include "server/application/market/market_service.h"
-#include "server/application/mining/mining_service.h"
-#include "server/application/player/player_manager.h"
-#include "server/application/time/time_service.h"
-#include "server/application/time/time_events.h"
-#include "server/infrastructure/game/command_handler.h"
-#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
+#include "server/infrastructure/game/game_handlers.h"
+#include "server/infrastructure/game/game_services.h"
+#include "server/infrastructure/game/state/game_state_publisher.h"
 #include "server/infrastructure/network/clients_monitor.h"
 #include "server/infrastructure/persistence/match_restorer.h"
-#include "server/infrastructure/game/state/game_state_publisher.h"
+#include "server/infrastructure/persistence/match_storage.h"
 
 namespace infrastructure::game
 {
@@ -63,27 +45,10 @@ class GameLoop : public Thread {
 	// Username de todos los jugadores. Utilizado para persistencia.
 	std::unordered_map<core::PlayerId, std::string> usernames_;
 	application::player::PlayerManager &players_;
-	application::inventory::InventoryService inventory_service_;
-	application::decoration::DecorationService decoration_service_;
-	application::chest::CommonChestService common_chest_service_;
-	application::farming::FarmService farm_service_;
-	application::animal::AnimalService animal_service_;
-	application::mining::MiningService mining_service_;
-	application::community::CommunityCenterService community_center_service_;
-	application::enemy::EnemyService enemy_service_;
-	application::enemy::CombatService combat_service_;
-	application::dungeon::DungeonChestService dungeon_chest_service_;
-	application::dungeon::DungeonService dungeon_service_;
-	application::dungeon::TrapService trap_service_;
-	application::market::MarketService market_service_;
-	application::time::TimeEvents time_events_;
-	application::time::TimeService time_service_;
-	application::day::DayService day_service_;
-	InteractionHandlers interaction_handlers_;
-	ContainerHandlers container_handlers_;
+	GameServices services_;
+	GameHandlers handlers_;
 	persistence::MatchRestorer restorer_;
 	GameStatePublisher publisher_;
-	CommandHandler command_handler_;
 
 	/**
 	 * @brief Consume y despacha todas las solicitudes pendientes de clientes.
@@ -101,6 +66,12 @@ class GameLoop : public Thread {
 	 * ofertas de comercio y avisa al resto.
 	 */
 	void on_player_disconnected(const application::ClientRequest &request);
+
+	/**
+	 * @brief Avanza al día siguiente los servicios que dependen del día,
+	 * avisa por chat lo que hay para hacer en la granja y guarda la partida.
+	 */
+	void on_day_changed(const application::time::DayChanged &event);
 
 	/**
 	 * @brief Carga en el mundo las entidades móviles vigentes para las
@@ -139,7 +110,7 @@ class GameLoop : public Thread {
 	/**
 	 * @brief Inicializa un Player a partir de los datos persistidos en disco
 	 * y lo agrega al map `usernames_` y a la lista de desconectados.
-	 * 
+	 *
 	 * Sólo se llama al restaurar una partida guardada, antes de iniciar el loop,
 	 * por lo que no requiere mutex.
 	 */

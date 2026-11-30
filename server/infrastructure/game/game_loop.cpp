@@ -8,18 +8,9 @@
 #include <vector>
 
 #include "common/protocol/server/message/msg_chat_update.h"
-#include "server/application/client_request.h"
 #include "server/domain/animal/animal.h"
 #include "server/domain/enemy/enemy.h"
-#include "server/infrastructure/game/command_handlers/chat_handlers.h"
-#include "server/infrastructure/game/command_handlers/cheats_handlers.h"
-#include "server/infrastructure/game/command_handlers/community_center_handlers.h"
-#include "server/infrastructure/game/command_handlers/day_handlers.h"
-#include "server/infrastructure/game/command_handlers/interaction_handlers.h"
-#include "server/infrastructure/game/command_handlers/inventory_handlers.h"
-#include "server/infrastructure/game/command_handlers/market_handlers.h"
-#include "server/infrastructure/game/command_handlers/match_handlers.h"
-#include "server/infrastructure/game/command_handlers/movement_handlers.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 
 namespace infrastructure::game
 {
@@ -45,114 +36,30 @@ GameLoop::GameLoop(
 	, frame_time_(1.0 / static_cast<double>(tick_rate))
 	, world_(world)
 	, players_(players)
-	, inventory_service_(players_, items, action_energy_cost)
-	, decoration_service_(players_, items, world_)
-	, common_chest_service_(world_, inventory_service_,
-				config.player.interaction_radius)
-	, farm_service_(players_, items, world_, &crops, config)
-	, animal_service_(players_, world_, items, animals)
-	, mining_service_(players_, items, world_, config)
-	, community_center_service_(players_, items, community_sets, config)
-	, enemy_service_(players_, world_, config)
-	, combat_service_(players_, items, world_, enemy_service_, config)
-	, dungeon_chest_service_(players_, world_, enemy_service_, config)
-	, dungeon_service_(mining_service_, enemy_service_,
-			   dungeon_chest_service_)
-	, trap_service_(players_, world_, config)
-	, market_service_(players_, items, config, vendors, &world_)
-	, time_events_()
-	, time_service_(domain::time::GameClock{ domain::time::GameTime{
-							 initial_day },
-						 game_minutes_per_real_second },
-			time_events_)
-	, day_service_(time_service_, time_events_, players_, world_, config)
-	, restorer_(players_, usernames_, farm_service_, decoration_service_,
-		    animal_service_, community_center_service_)
-	, publisher_(monitor, time_service_, world_, players_, enemy_service_,
-		     animal_service_, trap_service_, dungeon_chest_service_)
-	, command_handler_()
+	, services_(players_, world_,
+		    GameServicesSetup{
+			    .items = items,
+			    .crops = crops,
+			    .animals = animals,
+			    .community_sets = community_sets,
+			    .vendors = vendors,
+			    .initial_day = initial_day,
+			    .game_minutes_per_real_second =
+				    game_minutes_per_real_second,
+			    .action_energy_cost = action_energy_cost,
+			    .config = config,
+		    })
+	, handlers_(services_, monitor, players_, world_, match_id_, config)
+	, restorer_(players_, usernames_, services_.farm, services_.decorations,
+		    services_.animals, services_.community)
+	, publisher_(monitor, services_.time, world_, players_,
+		     services_.enemies, services_.animals, services_.traps,
+		     services_.dungeon_chests)
 {
-	MatchHandlers::register_handlers(command_handler_, match_id_.value(),
-					 monitor);
-	MovementHandlers::register_handlers(command_handler_, players_);
-	InventoryHandlers::register_handlers(command_handler_, monitor,
-					     inventory_service_, &farm_service_,
-					     &mining_service_, &combat_service_,
-					     &decoration_service_);
-	DayHandlers::register_handlers(command_handler_, day_service_);
-	interaction_handlers_.register_handlers(
-		command_handler_,
-		InteractionServices{
-			.day_service = day_service_,
-			.world = world,
-			.market = market_service_,
-			.monitor = monitor,
-			.farm = &farm_service_,
-			.animals = &animal_service_,
-			.chests = &dungeon_chest_service_,
-			.common_chests = &common_chest_service_,
-			.community = &community_center_service_,
-			.inventory = &inventory_service_,
-			.config = config,
+	services_.time_events.on_day_changed(
+		[this](const application::time::DayChanged &event) {
+			on_day_changed(event);
 		});
-	container_handlers_.register_handlers(command_handler_,
-					      common_chest_service_, monitor);
-	MarketHandlers::register_handlers(command_handler_, market_service_,
-					  monitor);
-	CheatsHandlers::register_handlers(command_handler_, players_,
-					  day_service_, world_,
-					  community_center_service_,
-					  animal_service_, monitor);
-	ChatHandlers::register_handlers(command_handler_, players_, monitor);
-	CommunityCenterHandlers::register_handlers(
-		command_handler_, monitor, players_, community_center_service_);
-
-	combat_service_.add_listener(community_center_service_);
-	community_center_service_.set_market_bonus_receiver(&market_service_);
-	community_center_service_.set_animal_service(&animal_service_);
-	market_service_.set_animal_service(&animal_service_);
-	time_events_.on_day_changed([this](const application::time::DayChanged
-						   &event) {
-		market_service_.set_day(event.new_day);
-		dungeon_service_.advance_day();
-		combat_service_.advance_day();
-		const std::vector<application::farming::WateringNotice> notices =
-			farm_service_.advance_day();
-		if (!notices.empty()) {
-			this->monitor.broadcast(
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Farm",
-					std::to_string(notices.size()) +
-						" crop(s) need watering."));
-		}
-
-		const std::vector<application::animal::AnimalDayNotice>
-			animal_notices = animal_service_.advance_day();
-		for (const application::animal::AnimalDayNotice &notice :
-		     animal_notices) {
-			std::ostringstream text;
-			text << notice.ready_count << " "
-			     << notice.animal_id.value() << "(s) have "
-			     << notice.pending_count
-			     << " product(s) ready to collect.";
-
-			this->monitor.broadcast(
-				std::make_shared<
-					Protocol::Server::Message::ChatUpdate>(
-					"Farm", text.str()));
-		}
-
-		// Se guarda el estado con el que arranca el día siguiente
-		try {
-			storage_.save(match_id_, match_name_, match_world_,
-				      event.new_day, usernames_, world_,
-				      animal_service_.animals(),
-				      community_center_service_.statuses());
-		} catch (const persistence::SaveError &e) {
-			std::cerr << e.what() << std::endl;
-		}
-	});
 }
 
 void GameLoop::run()
@@ -162,29 +69,26 @@ void GameLoop::run()
 	while (should_keep_running()) {
 		process_requests();
 		// Un cofre recogido o un jugador que se aleja cierra su popup.
-		for (const auto &entry : common_chest_service_.prune_stale()) {
+		for (const auto &entry :
+		     services_.common_chests.prune_stale()) {
 			ContainerHandlers::notify_close(monitor, entry.first);
 		}
 		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
+		const std::chrono::duration<double> delta =
+			frame_time_ * static_cast<double>(elapsed_frames);
 
-		world_.update(frame_time_ *
-			      static_cast<double>(elapsed_frames));
-		animal_service_.update(frame_time_ *
-				       static_cast<double>(elapsed_frames));
-		enemy_service_.update(frame_time_ *
-				      static_cast<double>(elapsed_frames));
-		trap_service_.update(frame_time_ *
-				     static_cast<double>(elapsed_frames));
+		world_.update(delta);
+		services_.animals.update(delta);
+		services_.enemies.update(delta);
+		services_.traps.update(delta);
 
 		const std::vector<application::enemy::EnemyAttackEvent>
-			attack_events = combat_service_.update(
-				frame_time_ *
-				static_cast<double>(elapsed_frames));
+			attack_events = services_.combat.update(delta);
 		for (const application::enemy::EnemyAttackEvent &event :
 		     attack_events) {
 			if (event.damage > 0) {
-				community_center_service_.record_player_damage(
+				services_.community.record_player_damage(
 					event.player_id);
 			}
 		}
@@ -196,9 +100,9 @@ void GameLoop::run()
 
 		// Incluir los ticks perdidos para que el reloj no se atrase si el
 		// bucle tarda más que el intervalo objetivo de un frame.
-		time_service_.update(frame_duration *
-				     static_cast<double>(elapsed_frames));
-		day_service_.update();
+		services_.time.update(frame_duration *
+				      static_cast<double>(elapsed_frames));
+		services_.day.update();
 
 		publisher_.publish_changes();
 	}
@@ -221,29 +125,69 @@ Queue<application::ClientRequest> &GameLoop::get_requests_queue()
 
 void GameLoop::spawn_initial_dungeon()
 {
-	dungeon_service_.spawn_initial();
-	trap_service_.spawn_traps();
+	services_.dungeon.spawn_initial();
+	services_.traps.spawn_traps();
+}
+
+void GameLoop::on_day_changed(const application::time::DayChanged &event)
+{
+	using ChatUpdate = Protocol::Server::Message::ChatUpdate;
+
+	services_.market.set_day(event.new_day);
+	services_.dungeon.advance_day();
+	services_.combat.advance_day();
+
+	const std::vector<application::farming::WateringNotice> notices =
+		services_.farm.advance_day();
+	if (!notices.empty()) {
+		monitor.broadcast(std::make_shared<ChatUpdate>(
+			"Farm", std::to_string(notices.size()) +
+					" crop(s) need watering."));
+	}
+
+	const std::vector<application::animal::AnimalDayNotice> animal_notices =
+		services_.animals.advance_day();
+	for (const application::animal::AnimalDayNotice &notice :
+	     animal_notices) {
+		std::ostringstream text;
+		text << notice.ready_count << " " << notice.animal_id.value()
+		     << "(s) have " << notice.pending_count
+		     << " product(s) ready to collect.";
+		monitor.broadcast(
+			std::make_shared<ChatUpdate>("Farm", text.str()));
+	}
+
+	// Se guarda el estado con el que arranca el día siguiente
+	try {
+		storage_.save(match_id_, match_name_, match_world_,
+			      event.new_day, usernames_, world_,
+			      services_.animals.animals(),
+			      services_.community.statuses());
+	} catch (const persistence::SaveError &e) {
+		std::cerr << e.what() << std::endl;
+	}
 }
 
 void GameLoop::refresh_collisions() const
 {
 	const std::vector<Player *> all_players = players_.all();
 	std::vector<const domain::world::MovableEntity *> entities;
-	entities.reserve(all_players.size() + enemy_service_.count() +
-			 animal_service_.animals().size());
+	entities.reserve(all_players.size() + services_.enemies.count() +
+			 services_.animals.animals().size());
 	for (const Player *player : all_players) {
 		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(player);
 	}
 
-	for (const domain::enemy::Enemy *enemy : enemy_service_.all()) {
+	for (const domain::enemy::Enemy *enemy : services_.enemies.all()) {
 		if (enemy->is_alive()) {
 			// cppcheck-suppress useStlAlgorithm
 			entities.push_back(enemy);
 		}
 	}
 
-	for (const domain::animal::Animal &animal : animal_service_.animals()) {
+	for (const domain::animal::Animal &animal :
+	     services_.animals.animals()) {
 		// cppcheck-suppress useStlAlgorithm
 		entities.push_back(&animal);
 	}
@@ -263,7 +207,7 @@ void GameLoop::process_requests()
 			on_player_disconnected(request);
 			break;
 		case application::ClientRequest::Type::Message:
-			command_handler_.handle(request);
+			handlers_.handle(request);
 			break;
 		}
 	}
@@ -284,14 +228,14 @@ void GameLoop::on_player_disconnected(const application::ClientRequest &request)
 	const std::string name = player != nullptr ?
 					 std::string{ player->get_name() } :
 					 "A player";
-	interaction_handlers_.cancel_offers_by(request.player_id, monitor);
+	handlers_.cancel_offers_by(request.player_id, monitor);
 	players_.remove(request.player_id);
 	publisher_.on_player_left(core::PlayerId{ request.player_id }, name);
 }
 
 void GameLoop::observe_community_rooms()
 {
-	for (Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player == nullptr) {
 			continue;
 		}
@@ -301,7 +245,7 @@ void GameLoop::observe_community_rooms()
 			player->get_position();
 		bool has_skull = false;
 		for (const domain::enemy::Enemy *enemy :
-		     enemy_service_.in_map(position.map_id)) {
+		     services_.enemies.in_map(position.map_id)) {
 			if (enemy != nullptr && enemy->is_alive() &&
 			    enemy->get_kind() ==
 				    // cppcheck-suppress useStlAlgorithm
@@ -312,10 +256,9 @@ void GameLoop::observe_community_rooms()
 		}
 
 		// Actualizo el estado del jugador en la habitacion.
-		community_center_service_.observe_player_room(
+		services_.community.observe_player_room(
 			player->get_id(), position.map_id, has_skull,
 			!player->is_unconscious());
 	}
 }
-
 } // namespace infrastructure::game

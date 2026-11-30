@@ -85,7 +85,9 @@ target_sources(sv_server
         infrastructure/game/state/player_state_builder.cpp
         infrastructure/game/state/game_state_publisher.cpp
         infrastructure/game/state/world_state_builder.cpp
+        infrastructure/game/game_handlers.cpp
         infrastructure/game/game_loop.cpp
+        infrastructure/game/game_services.cpp
         infrastructure/game/match.cpp
         infrastructure/game/matches_monitor.cpp
         infrastructure/lobby/lobby_handler.cpp
@@ -206,7 +208,9 @@ target_sources(sv_server
         infrastructure/game/state/player_state_builder.h
         infrastructure/game/state/game_state_publisher.h
         infrastructure/game/state/world_state_builder.h
+        infrastructure/game/game_handlers.h
         infrastructure/game/game_loop.h
+        infrastructure/game/game_services.h
         infrastructure/game/match_handle.h
         infrastructure/game/match_info.h
         infrastructure/game/match.h

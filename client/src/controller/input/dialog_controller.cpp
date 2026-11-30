@@ -1,6 +1,7 @@
 #include "dialog_controller.h"
 
 #include <optional>
+#include <string>
 
 #include "client/src/sound/sound_constants.h"
 #include "client/src/sound/sound_manager.h"
@@ -41,6 +42,10 @@ DialogController::DialogController(
 		    [this](DialogAnswer answer) {
 			    answer_game_completed(answer);
 		    } },
+		  { DialogKind::MULTIPLAYER_CODE,
+		    [this](DialogAnswer answer) {
+			    answer_multiplayer_code(answer);
+		    } },
 	  })
 {
 }
@@ -67,6 +72,18 @@ void DialogController::answer_sleep(DialogAnswer answer)
 void DialogController::answer_game_completed(DialogAnswer)
 {
 	dialogs.close_game_completed();
+}
+
+void DialogController::answer_multiplayer_code(DialogAnswer answer)
+{
+	if (answer == DialogAnswer::COPY) {
+		const std::string &code =
+			dialogs.get_multiplayer_code().value();
+		SDL_SetClipboardText(code.c_str());
+		dialogs.mark_code_copied();
+		return;
+	}
+	dialogs.close_multiplayer_code();
 }
 
 void DialogController::answer(DialogAnswer answer)

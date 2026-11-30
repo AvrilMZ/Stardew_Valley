@@ -35,6 +35,7 @@ class GameWindow {
 	void set_fullscreen(bool on);
 	// Shown when the match starts, not while the lobby is open.
 	void show();
+	void hide();
 
 	Canvas &get_canvas();
 	TextureManager &get_textures();

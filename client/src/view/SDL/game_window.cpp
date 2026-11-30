@@ -23,6 +23,11 @@ void GameWindow::show()
 	window.Show();
 }
 
+void GameWindow::hide()
+{
+	window.Hide();
+}
+
 // Called while the window is being built.
 uint32_t GameWindow::window_flags(const WindowConfig &config) const
 {

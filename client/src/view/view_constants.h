@@ -17,6 +17,7 @@
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
 #include "client/src/model/actions/tool_action.h"
+#include "client/src/model/menu_state.h"
 #include "client/src/view/animation/enemy_pose.h"
 
 // Every constant of the view, grouped by namespace:
@@ -26,6 +27,8 @@
 //  - HudStyle: font, colors and frame of the HUD.
 //  - ModalText: texts of the dialogs shown over the game.
 //  - CommunityText: texts of the community center panel.
+//  - MenuText: texts of the pause menu.
+//  - SettingsText: texts of the settings panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -45,57 +48,56 @@ inline const std::string HUD_PANELS = CURSORS;
 inline const std::string HUD_SLOTS = "hud/menutiles.png";
 inline const std::string QUALITY_STARS = "hud/quality_stars.png";
 inline const std::string CHECK = "hud/check.png";
-inline const std::string GROUND = "Farm/Environment/ground_01_16x16.png";
-inline const std::string CROPS = "Farm/crops/crops.png";
-inline const std::string ITEMS = "Farm/crops/various_items.png";
-inline const std::string ORE = "Caverns/Mining/ore.png";
-inline const std::string EGG = "Farm/animals/egg.png";
-inline const std::string MILK = "Farm/animals/milk.png";
-inline const std::string CHICKEN = "Farm/animals/chicken-brown.png";
-inline const std::string COW = "Farm/animals/calf-white.png";
-inline const std::string CRAFTABLES = "Farm/Environment/chest.png";
-inline const std::string FURNITURE = "Farm/Environment/Tilesets_Furniture.png";
+inline const std::string GROUND = "farm/environment/ground_01_16x16.png";
+inline const std::string CROPS = "farm/crops/crops.png";
+inline const std::string ITEMS = "farm/crops/various_items.png";
+inline const std::string ORE = "caverns/mining/ore.png";
+inline const std::string EGG = "farm/animals/egg.png";
+inline const std::string MILK = "farm/animals/milk.png";
+inline const std::string CHICKEN = "farm/animals/chicken-brown.png";
+inline const std::string COW = "farm/animals/calf-white.png";
+inline const std::string CRAFTABLES = "farm/environment/chest.png";
+inline const std::string FURNITURE = "farm/environment/tilesets_furniture.png";
 inline const std::string CHAT = "hud/chat_box.png";
-inline const std::string EMOTES = "Misc/misc-emotes.png";
+inline const std::string EMOTES = "misc/misc-emotes.png";
 // Dungeon traps and chests: one file per frame.
-inline const std::string SPIKES_UP = "Caverns/Traps/peaks_1.png";
-inline const std::string SPIKES_DOWN = "Caverns/Traps/peaks_3.png";
+inline const std::string SPIKES_UP = "caverns/traps/peaks_1.png";
+inline const std::string SPIKES_DOWN = "caverns/traps/peaks_3.png";
 inline const std::vector<std::string> FLAMES_DOWN = {
-	"Caverns/Traps/flamethrower_1_1.png",
-	"Caverns/Traps/flamethrower_1_2.png",
+	"caverns/traps/flamethrower_1_1.png",
+	"caverns/traps/flamethrower_1_2.png",
 };
 inline const std::vector<std::string> FLAMES_SIDE = {
-	"Caverns/Traps/flamethrower_2_1.png",
-	"Caverns/Traps/flamethrower_2_2.png",
+	"caverns/traps/flamethrower_2_1.png",
+	"caverns/traps/flamethrower_2_2.png",
 };
-inline const std::string OPEN_CHEST = "Caverns/Traps/chest_open_4.png";
+inline const std::string OPEN_CHEST = "caverns/traps/chest_open_4.png";
 // Spinning gold coin: one file per frame.
 inline const std::vector<std::string> COINS = {
-	"Misc/coin/coin_1.png",
-	"Misc/coin/coin_2.png",
-	"Misc/coin/coin_3.png",
-	"Misc/coin/coin_4.png",
+	"misc/coin/coin_1.png",
+	"misc/coin/coin_2.png",
+	"misc/coin/coin_3.png",
+	"misc/coin/coin_2.png",
 };
 
 inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::TILESETS,
-	  "Farm/Environment/Environment-Stardew-Valley-Tilesets.png" },
+	  "farm/environment/environment-stardew-valley-tilesets.png" },
 	{ MapSheet::WALLS_AND_FLOORS,
-	  "Farm/Environment/Tilesets-WallsAndFloors.png" },
-	{ MapSheet::FENCE, "Farm/Environment/Fence.png" },
+	  "farm/environment/tilesets-wallsandfloors.png" },
+	{ MapSheet::FENCE, "farm/environment/fence.png" },
 	{ MapSheet::FURNITURE, FURNITURE },
-	{ MapSheet::TREES, "Farm/Environment/Environment-Trees.png" },
-	{ MapSheet::CABINS, "Farm/Environment/Tilesets_Cabins.png" },
+	{ MapSheet::TREES, "farm/environment/environment-trees.png" },
+	{ MapSheet::CABINS, "farm/environment/tilesets_cabins.png" },
 	{ MapSheet::TOWN_BUILDINGS,
-	  "Market/World/StardewValley/PelicanTown_Buildings.png" },
-	{ MapSheet::NPC_CLINT, "Market/NPCs/NPC_Clint.png" },
-	{ MapSheet::NPC_MARNIE, "Market/NPCs/NPC_Marnie.png" },
-	{ MapSheet::NPC_PIERRE, "Market/NPCs/NPC_Pierre.png" },
-	{ MapSheet::NPC_ROBIN, "Market/NPCs/NPC_Robin.png" },
-	{ MapSheet::GRASS, "Farm/Environment/Environment-Grass.png" },
-	{ MapSheet::DUNGEON, "Caverns/Environment/Dungeon_Tileset.png" },
-	{ MapSheet::FARMHOUSE, "Farm/Environment/Tilesets_Farmhouse.png" },
-	{ MapSheet::FARMBUILDINGS, "Farm/Environment/Tilesets-Farm-Buildings.png" }
+	  "market/world/stardewvalley/pelicantown_buildings.png" },
+	{ MapSheet::NPC_CLINT, "market/npcs/npc_clint.png" },
+	{ MapSheet::NPC_MARNIE, "market/npcs/npc_marnie.png" },
+	{ MapSheet::NPC_PIERRE, "market/npcs/npc_pierre.png" },
+	{ MapSheet::NPC_ROBIN, "market/npcs/npc_robin.png" },
+	{ MapSheet::GRASS, "farm/environment/environment-grass.png" },
+	{ MapSheet::DUNGEON, "caverns/environment/dungeon_tileset.png" },
+	{ MapSheet::FARMHOUSE, "farm/environment/tilesets_farmhouse.png" }
 };
 } // namespace Sheets
 
@@ -219,14 +221,14 @@ inline Look vampire(const std::string &folder)
 // Cells are 100x100, but the orc is only in the middle of them.
 inline Look orc()
 {
-	const std::string path = DIR + "orc/Orc_";
+	const std::string path = DIR + "orc/orc_";
 	return { 100,
 		 { 26, 26, 48, 32 },
 		 {
-			 { EnemyPose::IDLE, { path + "Idle.png", 6 } },
-			 { EnemyPose::WALK, { path + "Walk.png", 8 } },
-			 { EnemyPose::HURT, { path + "Hurt.png", 4 } },
-			 { EnemyPose::DEATH, { path + "Death.png", 4 } },
+			 { EnemyPose::IDLE, { path + "idle.png", 6 } },
+			 { EnemyPose::WALK, { path + "walk.png", 8 } },
+			 { EnemyPose::HURT, { path + "hurt.png", 4 } },
+			 { EnemyPose::DEATH, { path + "death.png", 4 } },
 		 } };
 }
 
@@ -482,6 +484,8 @@ inline constexpr SheetRect BAR_FILL{ 3, 13, 6, 41 };
 inline constexpr int BUTTON_PX = 64;
 inline constexpr SheetRect OK_BUTTON{ 128, 256, BUTTON_PX, BUTTON_PX };
 inline constexpr SheetRect CANCEL_BUTTON{ 192, 256, BUTTON_PX, BUTTON_PX };
+// Same frame as OK with two sheets inside: copies to the clipboard.
+inline constexpr SheetRect COPY_BUTTON{ 274, 284, 16, 16 };
 // Green tick: a whole file.
 inline constexpr SheetRect CHECK{ 0, 0, 12, 11 };
 } // namespace Hud
@@ -620,7 +624,7 @@ namespace HudStyle
 // Pixel font: crisp only at multiples of 16 px. At 48, each pixel of the font
 // is as big as a pixel of the HUD sprites (Tiles::SCALE).
 inline const std::string FONT = "fonts/m5x7/m5x7.ttf";
-inline const std::string CHAT_FONT = "fonts/pixel_operator/PixelOperator.ttf";
+inline const std::string CHAT_FONT = "fonts/pixel_operator/pixeloperator.ttf";
 inline constexpr int FONT_PX = 48;
 inline constexpr int CHAT_FONT_PX = 28;
 inline constexpr int QUALITY_STAR_PX = 8;
@@ -632,6 +636,8 @@ inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);
+// Messages that confirm something went well, like a copied code.
+inline const SDL2pp::Color SUCCESS_TEXT(40, 130, 40);
 inline const SDL2pp::Color HEALTH(200, 40, 40);
 inline const SDL2pp::Color ENERGY(90, 180, 60);
 
@@ -658,6 +664,9 @@ inline const std::string GAME_COMPLETED_BODY =
 	"You completed the community center!";
 inline const std::string SLEEP_TITLE = "Go to sleep?";
 inline const std::string SLEEP_BODY = "The day ends when everyone is asleep";
+inline const std::string CODE_TITLE = "Invite code: ";
+// Shown below the code once the copy button is clicked.
+inline const std::string CODE_COPIED = "Code copied to clipboard!";
 } // namespace ModalText
 
 namespace CommunityText
@@ -681,6 +690,29 @@ inline const std::map<CommunityKillCondition, std::string> CONDITIONS = {
 	{ CommunityKillCondition::NoDamageInRoom, "no hit" },
 };
 } // namespace CommunityText
+
+namespace MenuText
+{
+inline const std::string TITLE = "Menu";
+// Text of each button.
+inline const std::map<MenuOption, std::string> OPTIONS = {
+	{ MenuOption::SETTINGS, "Settings" },
+	{ MenuOption::MULTIPLAYER_CODE, "Multiplayer code" },
+	{ MenuOption::EXIT, "Exit game" },
+};
+} // namespace MenuText
+
+namespace SettingsText
+{
+inline const std::string TITLE = "Settings";
+// Name of each volume row.
+inline const std::string MUSIC = "Music";
+inline const std::string EFFECTS = "Sound";
+// Buttons at each side of the value.
+inline const std::string LOWER = "-";
+inline const std::string RAISE = "+";
+inline const std::string PERCENT = "%";
+} // namespace SettingsText
 
 namespace WorldStyle
 {
@@ -747,7 +779,7 @@ namespace Modal
 // Space between the edge of the panel and the text: the border plus a gap.
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
 inline constexpr int LINE_GAP_PX = 8;
-inline constexpr int BUTTON_PX = SpriteSizes::Hud::BUTTON_PX;
+inline constexpr int BUTTON_PX = 16 * Tiles::SCALE;
 inline constexpr int BUTTON_GAP_PX = 24;
 } // namespace Modal
 
@@ -798,6 +830,38 @@ inline constexpr int HEAD_GAP_PX = 4;
 inline constexpr int RISE_PX = 48;
 inline constexpr uint64_t DURATION_MS = 1200;
 } // namespace GoldPopup
+
+// Pause menu: a title over a column of buttons, centered on the screen.
+namespace Menu
+{
+// Space between the edge of the panel and its content: the border plus a gap.
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// One button per MenuOption.
+inline constexpr std::size_t BUTTON_COUNT = 3;
+inline constexpr int BUTTON_W_PX = 420;
+inline constexpr int BUTTON_H_PX = 72;
+// Between the title and the first button, and between buttons.
+inline constexpr int GAP_PX = 16;
+} // namespace Menu
+
+// Settings: a title over one row per volume, "Music  [-] 80% [+]",
+// and the OK button below, centered on the screen.
+namespace Settings
+{
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+// Music and Sound.
+inline constexpr std::size_t ROW_COUNT = 2;
+inline constexpr int ROW_H_PX = 72;
+// Space for the name of the row and for "100%".
+inline constexpr int LABEL_W_PX = 200;
+inline constexpr int VALUE_W_PX = 120;
+// The - and + buttons are as big as the OK one.
+inline constexpr int BUTTON_PX = Modal::BUTTON_PX;
+// Between the title, the rows and the OK button.
+inline constexpr int GAP_PX = 16;
+// How much each - and + press changes a volume.
+inline constexpr int STEP_PERCENT = 10;
+} // namespace Settings
 
 } // namespace Layout
 

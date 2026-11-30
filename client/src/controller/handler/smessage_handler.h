@@ -53,6 +53,7 @@ class SmessageHandler {
 	void handle_world_snapshot(const ServerMsg &msg);
 	void handle_world_overview(const ServerMsg &msg);
 	void handle_player_locations(const ServerMsg &msg);
+	void handle_player_action(const ServerMsg &msg);
 	void handle_player_inventory(const ServerMsg &msg);
 	void handle_player_stats(const ServerMsg &msg);
 	void handle_multiplayer_code(const ServerMsg &msg);

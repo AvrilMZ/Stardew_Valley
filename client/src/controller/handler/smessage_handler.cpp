@@ -17,6 +17,7 @@
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
@@ -35,6 +36,7 @@ using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerLocations;
@@ -66,6 +68,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_world_overview(m); } },
 		{ Opcode::PLAYER_LOCATIONS,
 		  [this](const ServerMsg &m) { handle_player_locations(m); } },
+		{ Opcode::PLAYER_ACTION,
+		  [this](const ServerMsg &m) { handle_player_action(m); } },
 		{ Opcode::PLAYER_INVENTORY,
 		  [this](const ServerMsg &m) { handle_player_inventory(m); } },
 		{ Opcode::PLAYER_STATS,
@@ -221,6 +225,16 @@ void SmessageHandler::handle_player_locations(const ServerMsg &msg)
 	// Guardar locations.get_locations() (posiciones en units que
 	// se actualizan en cada tick mientras el mapa está abierto).
 	(void)locations;
+}
+
+void SmessageHandler::handle_player_action(const ServerMsg &msg)
+{
+	const auto &player_action = static_cast<const PlayerAction &>(msg);
+	ToolAction action = tool_action_of(player_action.get_item_id());
+	if (action != ToolAction::NONE) {
+		world_state.players().start_tool_use(
+			player_action.get_player_id(), action);
+	}
 }
 
 void SmessageHandler::handle_player_inventory(const ServerMsg &msg)

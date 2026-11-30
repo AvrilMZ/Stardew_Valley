@@ -8,7 +8,6 @@
 #include <map>
 #include <stdexcept>
 #include <utility>
-#include <iostream>
 
 /*
  * El servidor no debe conocer rutas de imágenes. A partir de la ruta que

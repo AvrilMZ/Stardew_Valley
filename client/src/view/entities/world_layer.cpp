@@ -21,6 +21,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, crop_view(crops)
 	, mineral_view(minerals)
 	, enemy_view(enemies)
+	, blood_view(enemies)
 	, animal_view(animals)
 	, dungeon_view(dungeon)
 {
@@ -184,6 +185,7 @@ void WorldLayer::collect(const WorldState &state)
 	soil.clear();
 	crop_view.collect_soil(state.map(), soil);
 	dungeon_view.collect_floor(state.map(), soil);
+	blood_view.collect(soil);
 
 	moving.clear();
 	player_view.collect(state.players(), moving);
@@ -207,6 +209,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 	crop_view.update(it);
 	animal_view.update(it);
 	enemy_view.update(it);
+	blood_view.update(state.map(), it);
 	dungeon_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);

@@ -8,6 +8,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "animal_view.h"
+#include "blood_view.h"
 #include "crop_view.h"
 #include "dungeon_view.h"
 #include "enemy_view.h"
@@ -41,6 +42,7 @@ class WorldLayer {
 	CropView crop_view;
 	MineralView mineral_view;
 	EnemyView enemy_view;
+	BloodView blood_view;
 	AnimalView animal_view;
 	DungeonView dungeon_view;
 

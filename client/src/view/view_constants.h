@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -268,6 +269,9 @@ inline const std::map<FlameType, std::string> FLAMES = {
 	{ FlameType::Green, DIR + "skull/fire/flame_green.png" },
 };
 
+// Enemies that leave blood traces.
+inline const std::set<EnemyKind> BLEEDING = { EnemyKind::VampireMale,
+					      EnemyKind::VampireFemale };
 inline const std::string BLOOD = DIR + "vampire/blood.png";
 inline constexpr int BLOOD_PX = 16;
 inline constexpr int BLOOD_COLUMNS = 5;

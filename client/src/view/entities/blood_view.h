@@ -15,6 +15,8 @@
 // falls, stays as a puddle while they revive and dries when they do.
 class BloodView {
     private:
+	using EnemyState = Protocol::Server::Message::DTO::EnemyState;
+
 	enum class Phase { FALLING, PUDDLE, DRYING };
 
 	// Frames of a phase and whether they repeat.
@@ -37,6 +39,8 @@ class BloodView {
 
 	Animation animation_of(Phase phase) const;
 	void start_phase(Spill &spill, Phase phase) const;
+	// Only vampires leave blood when they revive; skeletons revive alone.
+	bool bleeds(const EnemyState &enemy) const;
 	// Ids of the enemies of the map that are waiting to revive.
 	std::set<uint32_t> reviving_ids(const MapState &map) const;
 	// Blood falls under the vampires that just started to revive.

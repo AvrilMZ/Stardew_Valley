@@ -31,11 +31,16 @@ void BloodView::start_phase(Spill &spill, Phase phase) const
 	spill.animation = animation_of(phase);
 }
 
+bool BloodView::bleeds(const EnemyState &enemy) const
+{
+	return enemy.reviving && Enemies::BLEEDING.count(enemy.kind) > 0;
+}
+
 std::set<uint32_t> BloodView::reviving_ids(const MapState &map) const
 {
 	std::set<uint32_t> ids;
-	for (const auto &enemy : map.get_enemies()) {
-		if (enemy.reviving) {
+	for (const EnemyState &enemy : map.get_enemies()) {
+		if (bleeds(enemy)) {
 			ids.insert(enemy.id);
 		}
 	}
@@ -44,8 +49,8 @@ std::set<uint32_t> BloodView::reviving_ids(const MapState &map) const
 
 void BloodView::start_new(const MapState &map)
 {
-	for (const auto &enemy : map.get_enemies()) {
-		if (!enemy.reviving || spills.count(enemy.id) > 0) {
+	for (const EnemyState &enemy : map.get_enemies()) {
+		if (!bleeds(enemy) || spills.count(enemy.id) > 0) {
 			continue;
 		}
 		spills.emplace(enemy.id,

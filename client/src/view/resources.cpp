@@ -33,6 +33,7 @@ std::vector<std::string> Resources::enemy_sheets() const
 			sheets.push_back(strip.sheet);
 		}
 	}
+	sheets.push_back(SpriteSizes::Enemies::BLOOD);
 	return sheets;
 }
 

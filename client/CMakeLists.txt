@@ -64,6 +64,7 @@ target_sources(sv_client
         src/view/entities/mineral_view.cpp
         src/view/entities/dungeon_view.cpp
         src/view/entities/enemy_view.cpp
+        src/view/entities/blood_view.cpp
         src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
         src/view/world_view.cpp
@@ -121,6 +122,7 @@ target_sources(sv_client
         src/view/entities/mineral_view.h
         src/view/entities/dungeon_view.h
         src/view/entities/enemy_view.h
+        src/view/entities/blood_view.h
         src/view/entities/animal_view.h
         src/view/entities/world_layer.h
         src/view/world_view.h

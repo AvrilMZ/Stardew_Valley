@@ -267,6 +267,14 @@ inline const std::map<FlameType, std::string> FLAMES = {
 	{ FlameType::Blue, DIR + "skull/fire/flame_blue.png" },
 	{ FlameType::Green, DIR + "skull/fire/flame_green.png" },
 };
+
+inline const std::string BLOOD = DIR + "vampire/blood.png";
+inline constexpr int BLOOD_PX = 16;
+inline constexpr int BLOOD_COLUMNS = 5;
+inline constexpr uint32_t BLOOD_STEP_MS = 100;
+inline const std::vector<int> BLOOD_FALL = { 0, 1, 2, 3, 4 };
+inline const std::vector<int> BLOOD_PUDDLE = { 5, 6, 7, 8 };
+inline const std::vector<int> BLOOD_DRY = { 10, 11, 12, 13, 14 };
 } // namespace Enemies
 
 // Script of each tool animation: what to draw on every step of the swing.

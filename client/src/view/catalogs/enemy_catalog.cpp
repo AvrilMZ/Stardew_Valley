@@ -47,3 +47,12 @@ Sprite EnemyCatalog::head(EnemyKind kind) const
 	return factory.from_rect(idle.sheet,
 				 SDL2pp::Rect(rect.x, rect.y, rect.w, rect.h));
 }
+
+Sprite EnemyCatalog::blood(int frame) const
+{
+	int col = frame % Enemies::BLOOD_COLUMNS;
+	int row = frame / Enemies::BLOOD_COLUMNS;
+	SDL2pp::Rect src(col * Enemies::BLOOD_PX, row * Enemies::BLOOD_PX,
+			 Enemies::BLOOD_PX, Enemies::BLOOD_PX);
+	return factory.from_rect(Enemies::BLOOD, src);
+}

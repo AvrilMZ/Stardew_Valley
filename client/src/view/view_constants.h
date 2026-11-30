@@ -3,8 +3,10 @@
 
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -271,7 +273,13 @@ inline const std::map<FlameType, std::string> FLAMES = {
 // Starting values: offsets and angles are meant to be tuned in game.
 namespace ToolUse
 {
-inline constexpr uint32_t STEP_MS = 100;
+// How long each step lasts: the sword swings faster than the tools.
+inline const std::map<ToolAction, uint32_t> STEP_MS = {
+	{ ToolAction::TILL, 100 },
+	{ ToolAction::WATER, 100 },
+	{ ToolAction::MINE, 100 },
+	{ ToolAction::SLASH, 50 },
+};
 
 struct Step {
 	// Pose of body and arms in the farmer sheet.
@@ -284,6 +292,8 @@ struct Step {
 	double angle;
 	// Drawn behind the body.
 	bool behind;
+	// Empty: its center.
+	std::optional<SheetPoint> pivot = std::nullopt;
 };
 
 // Rows of the base tier in tools.png (16x32 poses).
@@ -302,6 +312,10 @@ inline constexpr SheetRect CAN_TILTED{ 16, 224, 16, 16 };
 inline constexpr SheetRect CAN_SIDE{ 32, 224, 16, 16 };
 inline constexpr SheetRect CAN_POURING{ 48, 224, 16, 16 };
 inline constexpr SheetRect CAN_BACK{ 64, 224, 16, 16 };
+
+// Sword (16x16) in weapons.png, pointing up and to the right.
+inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };
+inline constexpr SheetPoint SWORD_HANDLE{ 3, 13 };
 
 inline constexpr SheetRect long_tool(int x, int tool_y)
 {
@@ -347,11 +361,28 @@ inline std::vector<Step> swing_up(int tool_y)
 	};
 }
 
+inline std::vector<Step> slash(int farmer_row, SheetPoint offset,
+			       const std::vector<double> &angles, bool behind)
+{
+	std::vector<Step> steps;
+	for (std::size_t i = 0; i < angles.size(); ++i) {
+		int column = static_cast<int>(i);
+		steps.push_back({ { column, farmer_row },
+				  SWORD,
+				  offset,
+				  angles[i],
+				  behind,
+				  SWORD_HANDLE });
+	}
+	return steps;
+}
+
 // Sheet that holds each tool.
 inline const std::map<ToolAction, std::string> SHEET = {
 	{ ToolAction::TILL, Sheets::TOOLS },
 	{ ToolAction::WATER, Sheets::TOOLS },
 	{ ToolAction::MINE, Sheets::TOOLS },
+	{ ToolAction::SLASH, Sheets::WEAPONS },
 };
 
 // Key: { action, direction row (0 down, 1 side, 2 up) }.
@@ -382,6 +413,14 @@ inline const std::map<std::pair<ToolAction, int>, std::vector<Step> > STEPS = {
 		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
 		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
 	  } },
+
+	// Sword: an arc in front of the player, around the hand.
+	{ { ToolAction::SLASH, 0 },
+	  slash(4, { 5, 5 }, { 45, 80, 115, 150, 185, 220 }, false) },
+	{ { ToolAction::SLASH, 1 },
+	  slash(5, { 8, 4 }, { -45, -10, 25, 60, 95, 130 }, false) },
+	{ { ToolAction::SLASH, 2 },
+	  slash(6, { 5, 1 }, { -135, -100, -65, -30, 5, 40 }, true) },
 };
 } // namespace ToolUse
 

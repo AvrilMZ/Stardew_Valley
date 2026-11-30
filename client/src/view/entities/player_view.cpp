@@ -128,7 +128,8 @@ void PlayerView::start_tool(Anim &anim, ToolAction action,
 
 	anim.action = action;
 	anim.dir = dir;
-	anim.tool.emplace(std::move(indices), ToolUse::STEP_MS, FPS, false);
+	anim.tool.emplace(std::move(indices), ToolUse::STEP_MS.at(action), FPS,
+			  false);
 }
 
 bool PlayerView::has_steps(ToolAction action, common::Direction dir) const
@@ -209,6 +210,17 @@ void PlayerView::add_tool_pose(const Player &player, const Look &look,
 		items.push_back(tool);
 }
 
+std::optional<SDL2pp::Point> PlayerView::pivot_on_screen(const Step &step,
+							 bool flip) const
+{
+	if (!step.pivot.has_value()) {
+		return std::nullopt;
+	}
+	SheetPoint point = step.pivot.value();
+	int pivot_x = flip ? step.tool.w - point.x : point.x;
+	return SDL2pp::Point(pivot_x * Tiles::SCALE, point.y * Tiles::SCALE);
+}
+
 Drawable PlayerView::held_tool(ToolAction action, const Step &step,
 			       const SDL2pp::Rect &body, bool flip) const
 {
@@ -224,5 +236,6 @@ Drawable PlayerView::held_tool(ToolAction action, const Step &step,
 	Drawable tool(sprite, dst, flip);
 	tool.sort_y = body.y + body.h;
 	tool.angle = flip ? -step.angle : step.angle;
+	tool.pivot = pivot_on_screen(step, flip);
 	return tool;
 }

@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-enum class ToolAction : uint8_t { NONE, TILL, WATER, MINE };
+enum class ToolAction : uint8_t { NONE, TILL, WATER, MINE, SLASH };
 
 // NONE if item can't be animated
 ToolAction tool_action_of(const std::string &item_id);

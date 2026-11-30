@@ -18,6 +18,7 @@
 class PlayerView {
     private:
 	using SheetCell = SpriteSizes::SheetCell;
+	using SheetPoint = SpriteSizes::SheetPoint;
 	using Step = SpriteSizes::ToolUse::Step;
 	// Empty until the server sends the player's character.
 	using Look = std::optional<Customization::Appearance>;
@@ -74,6 +75,9 @@ class PlayerView {
 	void add_tool_pose(const Player &player, const Look &look,
 			   const Anim &anim,
 			   std::vector<Drawable> &items) const;
+	// Where the tool rotates, if its step says; empty for its center.
+	std::optional<SDL2pp::Point> pivot_on_screen(const Step &step,
+						     bool flip) const;
 	Drawable held_tool(ToolAction action, const Step &step,
 			   const SDL2pp::Rect &body, bool flip) const;
 

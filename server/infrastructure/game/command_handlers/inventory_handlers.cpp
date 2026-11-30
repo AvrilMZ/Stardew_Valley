@@ -10,6 +10,7 @@
 #include "common/protocol/client/message/msg_move_item.h"
 #include "common/protocol/client/message/msg_tile_action.h"
 #include "common/protocol/server/message/msg_chat_update.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "server/application/command/move_item_cmd.h"
 #include "server/application/command/select_slot_cmd.h"
 #include "server/application/command/use_item_cmd.h"
@@ -108,13 +109,44 @@ void InventoryHandlers::handle_use_item(
 	command.execute();
 }
 
+void InventoryHandlers::notify_item_use(
+	const application::ClientRequest &request, net::ClientsMonitor &monitor,
+	application::player::PlayerManager *players)
+{
+	if (players == nullptr) {
+		return;
+	}
+	const domain::player::Player *actor = players->find(request.player_id);
+	if (actor == nullptr) {
+		return;
+	}
+	const domain::inventory::InventorySlot *slot =
+		actor->get_selected_item();
+	if (slot == nullptr) {
+		return;
+	}
+
+	const std::shared_ptr<Protocol::Server::Message::PlayerAction> action =
+		std::make_shared<Protocol::Server::Message::PlayerAction>(
+			actor->get_id().value(), slot->id.value());
+	const core::MapId map_id = actor->get_position().map_id;
+	for (const domain::player::Player *other : players->all()) {
+		if (other->get_id() == actor->get_id() ||
+		    other->get_position().map_id != map_id) {
+			continue;
+		}
+		monitor.send_to(other->get_id(), action);
+	}
+}
+
 void InventoryHandlers::register_handlers(
 	CommandHandler &handler, net::ClientsMonitor &monitor,
 	application::inventory::InventoryService &inventory,
 	application::farming::FarmService *farm,
 	const application::mining::MiningService *mining,
 	application::enemy::CombatService *combat,
-	application::decoration::DecorationService *decoration)
+	application::decoration::DecorationService *decoration,
+	application::player::PlayerManager *players)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::SELECT_SLOT,
@@ -130,8 +162,9 @@ void InventoryHandlers::register_handlers(
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::USE_ITEM,
-		[&inventory, &monitor, farm, mining, combat,
-		 decoration](const application::ClientRequest &request) {
+		[&inventory, &monitor, farm, mining, combat, decoration,
+		 players](const application::ClientRequest &request) {
+			notify_item_use(request, monitor, players);
 			handle_use_item(request, monitor, inventory, farm,
 					mining, combat, decoration);
 		});

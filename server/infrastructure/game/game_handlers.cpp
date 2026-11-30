@@ -24,7 +24,7 @@ GameHandlers::GameHandlers(GameServices &services, net::ClientsMonitor &monitor,
 	InventoryHandlers::register_handlers(command_handler_, monitor,
 					     services.inventory, &services.farm,
 					     &services.mining, &services.combat,
-					     &services.decorations);
+					     &services.decorations, &players);
 	DayHandlers::register_handlers(command_handler_, services.day);
 	interaction_handlers_.register_handlers(
 		command_handler_,

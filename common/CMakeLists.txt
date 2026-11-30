@@ -30,6 +30,7 @@ target_sources(sv_common
         protocol/server/message/msg_gift_offer.cpp
         protocol/server/message/msg_map_layout.cpp
         protocol/server/message/msg_multiplayer_code.cpp
+        protocol/server/message/msg_player_action.cpp
         protocol/server/message/msg_player_inventory.cpp
         protocol/server/message/msg_player_locations.cpp
         protocol/server/message/msg_player_stats.cpp
@@ -97,6 +98,7 @@ target_sources(sv_common
         protocol/server/message/msg_gift_offer.h
         protocol/server/message/msg_map_layout.h
         protocol/server/message/msg_multiplayer_code.h
+        protocol/server/message/msg_player_action.h
         protocol/server/message/msg_player_inventory.h
         protocol/server/message/msg_player_locations.h
         protocol/server/message/msg_player_stats.h

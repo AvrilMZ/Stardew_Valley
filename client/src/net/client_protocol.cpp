@@ -21,6 +21,7 @@
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_locations.h"
 #include "common/protocol/server/message/msg_player_stats.h"
@@ -39,6 +40,7 @@ using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::GiftOffer;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldOverview;
@@ -70,6 +72,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::GAME_COMPLETED, GameCompleted::deserialize },
 		  { ServOpcode::MAP, MapLayout::deserialize },
 		  { ServOpcode::WORLD_SNAPSHOT, WorldSnapshot::deserialize },
+		  { ServOpcode::PLAYER_ACTION, PlayerAction::deserialize },
 		  { ServOpcode::PLAYER_INVENTORY,
 		    PlayerInventory::deserialize },
 		  { ServOpcode::PLAYER_STATS, PlayerStats::deserialize },

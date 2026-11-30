@@ -32,6 +32,7 @@ enum class Opcode : uint8_t {
 	CONTAINER_CLOSE = 0x20,
 	WORLD_OVERVIEW = 0x21,
 	PLAYER_LOCATIONS = 0x22,
+	PLAYER_ACTION = 0x23,
 	// ...
 };
 

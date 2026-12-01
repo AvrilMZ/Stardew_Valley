@@ -6,7 +6,7 @@
 #include "client/src/view/HUD/widgets/nine_slice.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 #include "common/map/point_of_interest_kind.h"
 #include "common/quality.h"
 

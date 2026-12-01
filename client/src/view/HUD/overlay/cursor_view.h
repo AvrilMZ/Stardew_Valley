@@ -6,7 +6,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "client/src/view/SDL/system_cursor.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 
 enum class CursorType { DEFAULT, HARVEST, HAND, GIFT };
 

@@ -3,7 +3,8 @@
 
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/view_constants.h"
+#include "common/enemy_kind.h"
+#include "client/src/view/animation/enemy_pose.h"
 
 // Sprite catalog for the enemies: one strip of frames per pose.
 class EnemyCatalog {

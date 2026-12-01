@@ -1,5 +1,9 @@
 #include "menu_view.h"
 
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/texts.h"
+
 using Layout::Menu::BUTTON_H_PX;
 using Layout::Menu::BUTTON_W_PX;
 using Layout::Menu::GAP_PX;

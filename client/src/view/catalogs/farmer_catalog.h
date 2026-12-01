@@ -12,7 +12,7 @@
 #include "common/direction.h"
 #include "client/src/view/SDL/sprite_factory.h"
 #include "client/src/view/catalogs/clothes_catalog.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 
 // One sprite of the farmer: body, arms or a piece of clothing.
 struct FarmerLayer {
@@ -35,8 +35,8 @@ class FarmerCatalog {
 	const ClothesCatalog &clothes;
 	const std::map<common::Direction, int> DIRECTION_TO_ROW;
 
-	static int head_drop(SheetCell cell);
-	static SDL2pp::Color hair_color(const Appearance &look);
+	int head_drop(SheetCell cell) const;
+	SDL2pp::Color hair_color(const Appearance &look) const;
 
 	// Worn under the arms: pants and shirt.
 	void add_clothes_under_arms(SheetCell cell, common::Direction dir,

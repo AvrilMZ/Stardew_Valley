@@ -2,7 +2,9 @@
 
 #include <string>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/texts.h"
 
 using Layout::Settings::BUTTON_PX;
 using Layout::Settings::GAP_PX;

@@ -160,7 +160,12 @@ target_sources(sv_client
         src/view/SDL/font_manager.h
 
         src/view/sprite_layout.h
-        src/view/view_constants.h
+        src/view/constants/layout.h
+        src/view/constants/sheets.h
+        src/view/constants/sprite_sizes.h
+        src/view/constants/style.h
+        src/view/constants/texts.h
+        src/view/constants/tiles.h
         src/view/catalogs/farmer_catalog.h
         src/view/catalogs/clothes_catalog.h
         src/customization/clothes_sheets.h

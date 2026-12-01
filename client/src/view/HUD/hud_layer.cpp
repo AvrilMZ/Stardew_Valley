@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/style.h"
 
 HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 		   const HudCatalog &hud, const EnemyCatalog &enemies,

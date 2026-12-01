@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/style.h"
 
 using WorldStyle::DAY_START_HOUR;
 using WorldStyle::DUSK_START_HOUR;

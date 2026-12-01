@@ -6,7 +6,10 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/tiles.h"
 #include "common/map/point_of_interest_kind.h"
 
 // Constants of the world map, apart from the rest of the view. Its sprites

@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <string>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/tiles.h"
 
 using Layout::Hotbar::ICON_PX;
 using Layout::Hotbar::QUANTITY_MARGIN_PX;

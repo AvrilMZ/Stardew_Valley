@@ -1,6 +1,6 @@
 #include "chest_view.h"
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
 
 using Layout::Chest::COLUMNS;
 using Layout::Chest::GAP_PX;

@@ -9,7 +9,7 @@
 #include "client/src/view/HUD/widgets/text_label.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 
 // Top-right HUD clock: the day, the time and the moving hand. Uses screen

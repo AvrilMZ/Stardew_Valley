@@ -2,7 +2,9 @@
 
 #include <algorithm>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/texts.h"
 
 using Layout::Modal::BUTTON_GAP_PX;
 using Layout::Modal::BUTTON_PX;

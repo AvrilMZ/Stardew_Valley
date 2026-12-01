@@ -3,7 +3,8 @@
 #include <optional>
 #include <string>
 
-#include "view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
 
 using SpriteSizes::Crops::READY_STAGE;
 

@@ -2,7 +2,8 @@
 
 #include <string>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
 
 using Layout::NameTag::HEAD_GAP_PX;
 

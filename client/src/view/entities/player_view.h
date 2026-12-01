@@ -10,7 +10,7 @@
 #include "client/src/view/animation/animation.h"
 #include "client/src/view/render/drawable.h"
 #include "client/src/view/catalogs/farmer_catalog.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 #include "client/src/model/players_state.h"
 #include "common/customization/appearance.h"
 

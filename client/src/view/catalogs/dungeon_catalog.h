@@ -5,7 +5,7 @@
 
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
 
 // Sprite catalog for the dungeon: floor spikes, wall flames and open chests.
 class DungeonCatalog {

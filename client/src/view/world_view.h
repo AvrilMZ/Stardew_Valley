@@ -23,6 +23,7 @@
 #include "HUD/overlay/cursor_view.h"
 #include "HUD/hud_layer.h"
 #include "entities/world_layer.h"
+#include "render/night_filter.h"
 
 // The whole game screen: the world, and the HUD over it.
 class WorldView {
@@ -44,6 +45,7 @@ class WorldView {
 	DungeonCatalog dungeon_catalog;
 
 	WorldLayer world;
+	NightFilter night;
 	HudLayer hud;
 
 	void place_hotbar(const WorldState &state);

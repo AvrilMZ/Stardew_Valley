@@ -1,8 +1,12 @@
 #include "canvas.h"
 
+#include <string>
+
 Canvas::Canvas(SDL2pp::Renderer &renderer)
 	: renderer(renderer)
 {
+	// so fill() can make transparent colors.
+	renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
 }
 
 SDL_RendererFlip Canvas::flip_of(const Drawable &item) const

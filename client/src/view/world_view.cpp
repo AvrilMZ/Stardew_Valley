@@ -1,6 +1,7 @@
 #include "world_view.h"
 
 #include <optional>
+#include <string>
 
 #include "view_constants.h"
 
@@ -23,6 +24,7 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 	, world(canvas, config, farmer_catalog, crop_catalog, mineral_catalog,
 		enemy_catalog, animal_catalog, map_catalog, decoration_catalog,
 		dungeon_catalog)
+	, night(canvas)
 	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog,
 	      enemy_catalog)
 {
@@ -107,6 +109,7 @@ void WorldView::update(const WorldState &state, uint64_t it)
 {
 	SDL2pp::Point screen = canvas.screen_size();
 	world.update(state, it, screen);
+	night.update(state);
 	hud.update(state, screen, it);
 	place_hotbar(state);
 	place_gold_popup(state);
@@ -117,6 +120,7 @@ void WorldView::render()
 {
 	canvas.clear(WorldStyle::BACKGROUND);
 	world.draw();
+	night.draw();
 	hud.draw();
 	canvas.present();
 }

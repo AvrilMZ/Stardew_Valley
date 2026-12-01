@@ -68,6 +68,7 @@ target_sources(sv_client
         src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
         src/view/world_view.cpp
+        src/view/render/night_filter.cpp
         src/view/resources.cpp
 
         src/view/HUD/overlay/chat_view.cpp
@@ -189,6 +190,7 @@ target_sources(sv_client
         src/view/render/z_renderer.h
         src/view/render/drawable.h
         src/view/render/health_bar.h
+        src/view/render/night_filter.h
 
         src/lobby/lobby_window.h
         src/lobby/customize_window.h

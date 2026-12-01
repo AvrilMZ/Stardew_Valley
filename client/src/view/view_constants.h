@@ -784,6 +784,12 @@ inline const std::string PERCENT = "%";
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
+// Night: a dark blue over the world, from dusk to full night.
+inline const SDL2pp::Color NIGHT_COLOR(10, 10, 50);
+inline constexpr int NIGHT_MAX_ALPHA = 140;
+inline constexpr int DUSK_START_HOUR = 18;
+inline constexpr int NIGHT_FULL_HOUR = 22;
+inline constexpr int DAY_START_HOUR = 6;
 } // namespace WorldStyle
 
 namespace Layout

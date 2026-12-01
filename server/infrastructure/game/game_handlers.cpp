@@ -5,6 +5,7 @@
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
 #include "server/infrastructure/game/command_handlers/day_handlers.h"
 #include "server/infrastructure/game/command_handlers/inventory_handlers.h"
+#include "server/infrastructure/game/command_handlers/map_handlers.h"
 #include "server/infrastructure/game/command_handlers/market_handlers.h"
 #include "server/infrastructure/game/command_handlers/match_handlers.h"
 #include "server/infrastructure/game/command_handlers/movement_handlers.h"
@@ -23,7 +24,7 @@ GameHandlers::GameHandlers(GameServices &services, net::ClientsMonitor &monitor,
 	InventoryHandlers::register_handlers(command_handler_, monitor,
 					     services.inventory, &services.farm,
 					     &services.mining, &services.combat,
-					     &services.decorations);
+					     &services.decorations, &players);
 	DayHandlers::register_handlers(command_handler_, services.day);
 	interaction_handlers_.register_handlers(
 		command_handler_,
@@ -51,6 +52,8 @@ GameHandlers::GameHandlers(GameServices &services, net::ClientsMonitor &monitor,
 	ChatHandlers::register_handlers(command_handler_, players, monitor);
 	CommunityCenterHandlers::register_handlers(command_handler_, monitor,
 						   players, services.community);
+	MapHandlers::register_handlers(command_handler_, players, world,
+				       monitor);
 }
 
 void GameHandlers::handle(const application::ClientRequest &request)

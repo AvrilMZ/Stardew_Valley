@@ -1,9 +1,11 @@
 #include "player_state_builder.h"
 
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "common/protocol/server/message/dto/item_slot_dto.h"
+#include "common/protocol/server/message/dto/map_player_location_dto.h"
 #include "common/protocol/server/message/dto/player_character_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
 #include "server/domain/inventory/inventory_slot.h"
@@ -66,6 +68,25 @@ PlayerStateBuilder::characters() const
 			player->get_id().value(), player->get_character() });
 	}
 	return std::make_shared<Characters>(characters);
+}
+
+std::shared_ptr<PlayerStateBuilder::PlayerLocations>
+PlayerStateBuilder::locations() const
+{
+	using PlayerLocation = Protocol::Server::Message::DTO::PlayerLocation;
+
+	const std::vector<domain::player::Player *> all_players =
+		players_.all();
+	std::vector<PlayerLocation> locations;
+	locations.reserve(all_players.size());
+	for (const domain::player::Player *player : all_players) {
+		// cppcheck-suppress useStlAlgorithm
+		locations.push_back(
+			PlayerLocation{ player->get_id().value(),
+					player->get_position().map_id.value(),
+					player->get_units() });
+	}
+	return std::make_shared<PlayerLocations>(std::move(locations));
 }
 
 } // namespace infrastructure::game

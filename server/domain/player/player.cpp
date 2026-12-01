@@ -238,4 +238,14 @@ void Player::set_stats_changed(const bool new_stats_changed) noexcept
 	stats_changed_ = new_stats_changed;
 }
 
+bool Player::is_map_open() const noexcept
+{
+	return map_open_;
+}
+
+void Player::set_map_open(bool map_open) noexcept
+{
+	map_open_ = map_open;
+}
+
 } // namespace domain::player

@@ -81,7 +81,8 @@ WorldStateBuilder::enemies_of(const domain::world::Map &map) const
 			static_cast<uint32_t>(enemy->get_max_health()),
 			enemy->get_kind(), enemy->get_flame(),
 			enemy->is_alive(), enemy->get_movement().is_moving,
-			enemy->is_hurt(), enemy->is_attacking() });
+			enemy->is_hurt(), enemy->is_attacking(),
+			enemy->is_revive_pending() });
 	}
 	return enemies;
 }

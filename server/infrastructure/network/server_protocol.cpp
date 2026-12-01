@@ -23,6 +23,7 @@
 #include "common/protocol/client/message/msg_request_multiplayer_code.h"
 #include "common/protocol/client/message/msg_select_slot.h"
 #include "common/protocol/client/message/msg_tile_action.h"
+#include "common/protocol/client/message/msg_map_toggle.h"
 #include "common/protocol/client/message/lobby/msg_create_match.h"
 #include "common/protocol/client/message/lobby/msg_join_match.h"
 #include "common/protocol/client/message/lobby/msg_list_matches.h"
@@ -36,6 +37,7 @@
 #include "common/protocol/client/message/community/msg_donate_gold.h"
 #include "common/protocol/client/message/community/msg_donate_item.h"
 
+using Protocol::Client::Message::MapToggle;
 using Protocol::Client::Message::DayOK;
 using Protocol::Client::Message::Move;
 using Protocol::Client::Message::StopMove;
@@ -106,6 +108,16 @@ ServerProtocol::ServerProtocol(Socket &skt)
 		    ContainerClose::deserialize },
 		  { ClientOpcode::CONTAINER_MOVE_ITEM,
 		    ContainerMoveItem::deserialize },
+		  { ClientOpcode::MAP_OPEN,
+		    [](Socket &skt) {
+			    return MapToggle::deserialize(
+				    skt, ClientOpcode::MAP_OPEN);
+		    } },
+		  { ClientOpcode::MAP_CLOSE,
+		    [](Socket &skt) {
+			    return MapToggle::deserialize(
+				    skt, ClientOpcode::MAP_CLOSE);
+		    } },
 		  // Community center
 		  { ClientOpcode::CLAIM_SET, ClaimSet::deserialize },
 		  { ClientOpcode::DONATE_GOLD, DonateGold::deserialize },

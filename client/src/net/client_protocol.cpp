@@ -18,14 +18,18 @@
 #include "common/protocol/server/message/msg_container_close.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
+#include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
+#include "common/protocol/server/message/msg_player_locations.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_sleep_confirm.h"
 #include "common/protocol/server/message/msg_welcome.h"
 #include "common/protocol/server/message/msg_world_snapshot.h"
+#include "common/protocol/server/message/msg_world_overview.h"
 #include "common/protocol/server/message/lobby/msg_join_match_result.h"
 #include "common/protocol/server/message/lobby/msg_list_matches.h"
 #include "common/protocol/server/message/lobby/msg_list_worlds.h"
@@ -35,10 +39,14 @@ using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::GameCompleted;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::GiftOffer;
+using Protocol::Server::Message::GiftCancelled;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
+using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
+using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::PlayerLocations;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::CommunityStatusUpdate;
@@ -66,6 +74,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::GAME_COMPLETED, GameCompleted::deserialize },
 		  { ServOpcode::MAP, MapLayout::deserialize },
 		  { ServOpcode::WORLD_SNAPSHOT, WorldSnapshot::deserialize },
+		  { ServOpcode::PLAYER_ACTION, PlayerAction::deserialize },
 		  { ServOpcode::PLAYER_INVENTORY,
 		    PlayerInventory::deserialize },
 		  { ServOpcode::PLAYER_STATS, PlayerStats::deserialize },
@@ -79,8 +88,12 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
+		  { ServOpcode::GIFT_CANCELLED, GiftCancelled::deserialize },
 		  { ServOpcode::CONTAINER_OPEN, ContainerOpen::deserialize },
 		  { ServOpcode::CONTAINER_CLOSE, ContainerClose::deserialize },
+		  { ServOpcode::WORLD_OVERVIEW, WorldOverview::deserialize },
+		  { ServOpcode::PLAYER_LOCATIONS,
+		    PlayerLocations::deserialize },
 		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },
 		  // ...
 	  })

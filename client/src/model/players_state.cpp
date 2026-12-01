@@ -72,7 +72,12 @@ void PlayersState::remove_missing(const std::vector<uint16_t> &present)
 
 void PlayersState::start_local_tool_use(ToolAction action)
 {
-	auto it = players.find(local_id);
+	start_tool_use(local_id, action);
+}
+
+void PlayersState::start_tool_use(uint16_t id, ToolAction action)
+{
+	auto it = players.find(id);
 	if (it != players.end())
 		it->second.start_tool_use(action);
 }

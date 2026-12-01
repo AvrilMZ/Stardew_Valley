@@ -5,10 +5,14 @@
 
 namespace application::day
 {
+using domain::config::GameConfig;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::World;
+
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
-		       player::PlayerManager &players,
-		       domain::world::World &world,
-		       const domain::config::GameConfig &config)
+		       player::PlayerManager &players, World &world,
+		       const GameConfig &config)
 	: time_(time)
 	, players_(players)
 	, world_(world)
@@ -53,7 +57,7 @@ bool DayService::can_sleep(const core::PlayerId id) const
 	}
 
 	// La distancia se mide desde el área de la cama, no desde su tile.
-	const domain::world::Map *map = world_.find_map(bed_position.map_id);
+	const Map *map = world_.find_map(bed_position.map_id);
 	float distance =
 		bed_position.coordinate.distance_to(position.coordinate);
 	if (map != nullptr) {
@@ -74,7 +78,7 @@ bool DayService::sleep(const core::PlayerId id)
 	bed->sleep(*player);
 
 	// En caso de que haya algo en la posicion de spawn.
-	if (const std::optional<domain::world::MapPosition> respawn =
+	if (const std::optional<MapPosition> respawn =
 		    world_.get_respawn_position(id)) {
 		player->set_position(*respawn);
 	}
@@ -112,7 +116,7 @@ void DayService::process_day_end(const bool forced, const bool all_rested)
 
 		// Todos los jugadores reaparecen en su cama o, si no
 		// tienen una, en un lugar libre de la cabaña.
-		if (const std::optional<domain::world::MapPosition> respawn =
+		if (const std::optional<MapPosition> respawn =
 			    world_.get_respawn_position(player->get_id())) {
 			player->set_position(*respawn);
 		}

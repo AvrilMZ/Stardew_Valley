@@ -11,6 +11,13 @@
 #include <utility>
 #include <vector>
 
+using application::time::DayChanged;
+using application::time::DayEnding;
+using application::time::TimeEvents;
+using application::time::TimeService;
+using domain::time::GameClock;
+using domain::time::GameTime;
+
 namespace
 {
 constexpr double GAME_MINUTES_PER_DAY = 20 * 60;
@@ -31,8 +38,7 @@ int ticks_for_day(const double real_minutes)
 	return static_cast<int>((real_minutes * 60.0) / TICK_SECONDS);
 }
 
-void advance_to_day_end(application::time::TimeService &service,
-			const double real_minutes)
+void advance_to_day_end(TimeService &service, const double real_minutes)
 {
 	const int total_ticks = ticks_for_day(real_minutes);
 	for (int i = 0; i < total_ticks - 1; ++i) {
@@ -40,8 +46,7 @@ void advance_to_day_end(application::time::TimeService &service,
 	}
 }
 
-void advance_full_day(application::time::TimeService &service,
-		      const double real_minutes)
+void advance_full_day(TimeService &service, const double real_minutes)
 {
 	const int total_ticks = ticks_for_day(real_minutes);
 	for (int i = 0; i < total_ticks; ++i) {
@@ -53,13 +58,11 @@ void advance_full_day(application::time::TimeService &service,
 // Comprueba que la velocidad media configure una jornada de catorce minutos reales y avance a las 2:00.
 TEST(TimeServiceTest, MediumSpeedLastsFourteenRealMinutesAndEndsTheDay)
 {
-	application::time::TimeEvents events;
-	application::time::TimeService service(
-		domain::time::GameClock{ domain::time::GameTime{},
-					 rate_for_day(14.0) },
-		events);
+	TimeEvents events;
+	TimeService service(GameClock{ GameTime{}, rate_for_day(14.0) },
+			    events);
 
-	EXPECT_TRUE(service.now() == (domain::time::GameTime{ 1, 6, 0 }));
+	EXPECT_TRUE(service.now() == (GameTime{ 1, 6, 0 }));
 
 	advance_to_day_end(service, 14.0);
 
@@ -68,7 +71,7 @@ TEST(TimeServiceTest, MediumSpeedLastsFourteenRealMinutesAndEndsTheDay)
 
 	service.update(tick());
 
-	EXPECT_TRUE(service.now() == (domain::time::GameTime{ 2, 6, 0 }));
+	EXPECT_TRUE(service.now() == (GameTime{ 2, 6, 0 }));
 }
 
 // Comprueba que las velocidades lenta y rápida ajusten la duración real de la jornada.
@@ -79,11 +82,10 @@ TEST(TimeServiceTest, SlowAndFastSpeedsAdjustTheDayDuration)
 	for (const double real_minutes : day_durations) {
 		SCOPED_TRACE(real_minutes);
 
-		application::time::TimeEvents events;
-		application::time::TimeService service(
-			domain::time::GameClock{ domain::time::GameTime{},
-						 rate_for_day(real_minutes) },
-			events);
+		TimeEvents events;
+		TimeService service(GameClock{ GameTime{},
+					       rate_for_day(real_minutes) },
+				    events);
 
 		advance_to_day_end(service, real_minutes);
 
@@ -92,40 +94,35 @@ TEST(TimeServiceTest, SlowAndFastSpeedsAdjustTheDayDuration)
 
 		service.update(tick());
 
-		EXPECT_TRUE(service.now() ==
-			    (domain::time::GameTime{ 2, 6, 0 }));
+		EXPECT_TRUE(service.now() == (GameTime{ 2, 6, 0 }));
 	}
 }
 
 // Comprueba que se emitan los eventos horarios y los eventos de cambio/cierre del día.
 TEST(TimeServiceTest, EmitsHourlyEventsAndDayEndingAtTwo)
 {
-	application::time::TimeEvents events;
-	std::vector<domain::time::GameTime> day_endings;
+	TimeEvents events;
+	std::vector<GameTime> day_endings;
 	std::vector<std::pair<std::uint32_t, std::uint32_t> > day_changes;
 
-	events.on_day_ending(
-		[&day_endings](const application::time::DayEnding &event) {
-			day_endings.push_back(event.time);
-		});
-	events.on_day_changed(
-		[&day_changes](const application::time::DayChanged &event) {
-			day_changes.emplace_back(event.old_day, event.new_day);
-		});
+	events.on_day_ending([&day_endings](const DayEnding &event) {
+		day_endings.push_back(event.time);
+	});
+	events.on_day_changed([&day_changes](const DayChanged &event) {
+		day_changes.emplace_back(event.old_day, event.new_day);
+	});
 
-	application::time::TimeService service(
-		domain::time::GameClock{ domain::time::GameTime{},
-					 rate_for_day(14.0) },
-		events);
+	TimeService service(GameClock{ GameTime{}, rate_for_day(14.0) },
+			    events);
 
 	advance_full_day(service, 14.0);
 
 	ASSERT_EQ(day_endings.size(), 1U);
-	EXPECT_TRUE(day_endings.front() == (domain::time::GameTime{ 1, 2, 0 }));
+	EXPECT_TRUE(day_endings.front() == (GameTime{ 1, 2, 0 }));
 
 	ASSERT_EQ(day_changes.size(), 1U);
 	EXPECT_EQ(day_changes.front().first, 1U);
 	EXPECT_EQ(day_changes.front().second, 2U);
 
-	EXPECT_TRUE(service.now() == (domain::time::GameTime{ 2, 6, 0 }));
+	EXPECT_TRUE(service.now() == (GameTime{ 2, 6, 0 }));
 }

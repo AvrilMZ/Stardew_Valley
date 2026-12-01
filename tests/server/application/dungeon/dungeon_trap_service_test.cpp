@@ -26,6 +26,8 @@ using application::dungeon::TrapService;
 using application::dungeon::TrapType;
 using domain::config::GameConfig;
 using domain::world::Map;
+using domain::world::MapElement;
+using domain::world::MapElementType;
 using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
@@ -42,11 +44,11 @@ GameConfig make_config()
 	GameConfig config;
 	config.traps.clear();
 	config.traps.emplace("spikes", GameConfig::TrapStats{
-						   .damage = 8,
-						   .activation_ms = 100,
-						   .cooldown_ms = 50,
-						   .spawn_chance = 1.0,
-					   });
+					       .damage = 8,
+					       .activation_ms = 100,
+					       .cooldown_ms = 50,
+					       .spawn_chance = 1.0,
+				       });
 	config.traps.emplace("flamethrower", GameConfig::TrapStats{
 						     .damage = 12,
 						     .activation_ms = 100,
@@ -131,8 +133,8 @@ TEST(TrapServiceTest, WallTrapsDamageAdjacentPlayers)
 	ASSERT_NE(map, nullptr);
 
 	// Pared adyacente a la zona de spawn.
-	map->add_element(domain::world::MapElement{
-		.type = domain::world::MapElementType::Wall,
+	map->add_element(MapElement{
+		.type = MapElementType::Wall,
 		.position = { 1, 2 },
 	});
 

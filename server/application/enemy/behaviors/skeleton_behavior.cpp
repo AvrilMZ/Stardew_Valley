@@ -2,6 +2,8 @@
 
 namespace application::enemy
 {
+using domain::enemy::DeathResolution;
+
 EnemyKind SkeletonBehavior::kind() const noexcept
 {
 	return EnemyKind::Skeleton;
@@ -13,11 +15,9 @@ std::vector<EnemyKind> SkeletonBehavior::group_members(std::mt19937 &rng) const
 	return { kind() };
 }
 
-domain::enemy::DeathResolution
-SkeletonBehavior::death_effect(std::mt19937 &rng) const
+DeathResolution SkeletonBehavior::death_effect(std::mt19937 &rng) const
 {
-	domain::enemy::DeathResolution outcome =
-		StatsEnemyBehavior::death_effect(rng);
+	DeathResolution outcome = StatsEnemyBehavior::death_effect(rng);
 	outcome.revive_seconds = stats().revive_seconds;
 	return outcome;
 }

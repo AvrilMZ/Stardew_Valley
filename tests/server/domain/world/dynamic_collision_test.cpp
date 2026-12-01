@@ -16,22 +16,30 @@
 #include "tests/server/support/test_character.h"
 #include "tests/server/support/test_worlds.h"
 
+using application::animal::AnimalMovementService;
+using domain::animal::Animal;
+using domain::animal::AnimalDefinition;
+using domain::player::Player;
 using domain::world::DynamicCollision;
+using domain::world::Map;
+using domain::world::MapElement;
+using domain::world::MapElementType;
 using domain::world::MapPosition;
+using domain::world::MapType;
 using domain::world::MovableEntity;
 using domain::world::World;
 
 namespace
 {
-std::unique_ptr<domain::world::Map> make_farm()
+std::unique_ptr<Map> make_farm()
 {
 	return tests::walkable_map(core::MapId{ 1 }, "Farm", 8, 8,
-				   domain::world::MapType::Farm);
+				   MapType::Farm);
 }
 
-domain::animal::AnimalDefinition animal_definition()
+AnimalDefinition animal_definition()
 {
-	return domain::animal::AnimalDefinition{
+	return AnimalDefinition{
 		.species = core::AnimalId{ "chicken" },
 		.product_id = core::ItemId{ "egg" },
 		.move_speed_tiles_per_second = 1.0,
@@ -49,7 +57,8 @@ TEST(DynamicCollisionTest, ComparesTheTileOccupiedByEachEntity)
 	MovableEntity other_map{ MapPosition{ core::MapId{ 2 }, { 2, 2 } } };
 
 	DynamicCollision collisions;
-	collisions.set_entities({ &first, &same_tile, &other_tile, &other_map });
+	collisions.set_entities(
+		{ &first, &same_tile, &other_tile, &other_map });
 
 	const math::Coordinate occupied{ 2 * UNITS_PER_TILE,
 					 2 * UNITS_PER_TILE };
@@ -59,10 +68,9 @@ TEST(DynamicCollisionTest, ComparesTheTileOccupiedByEachEntity)
 	DynamicCollision only_first;
 	only_first.set_entities({ &first });
 	EXPECT_FALSE(only_first.is_occupied(first, core::MapId{ 1 },
-					   first.get_units()));
+					    first.get_units()));
 
-	EXPECT_TRUE(
-		collisions.is_occupied(first, core::MapId{ 2 }, occupied));
+	EXPECT_TRUE(collisions.is_occupied(first, core::MapId{ 2 }, occupied));
 	EXPECT_FALSE(
 		collisions.is_occupied(first, core::MapId{ 2 }, free_tile));
 }
@@ -72,10 +80,10 @@ TEST(DynamicCollisionTest, PlayerStopsBeforeAnOccupiedTile)
 {
 	World world{ 4.0 };
 	world.add_map(make_farm());
-	auto *mover =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
-	auto *blocker =
-		world.add_player(core::PlayerId{ 2 }, tests::make_character("B"));
+	auto *mover = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("A"));
+	auto *blocker = world.add_player(core::PlayerId{ 2 },
+					 tests::make_character("B"));
 	ASSERT_NE(mover, nullptr);
 	ASSERT_NE(blocker, nullptr);
 
@@ -96,10 +104,10 @@ TEST(DynamicCollisionTest, UsesTheCurrentPositionOfTheEntities)
 {
 	World world{ 4.0 };
 	world.add_map(make_farm());
-	auto *mover =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
-	auto *blocker =
-		world.add_player(core::PlayerId{ 2 }, tests::make_character("B"));
+	auto *mover = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("A"));
+	auto *blocker = world.add_player(core::PlayerId{ 2 },
+					 tests::make_character("B"));
 	ASSERT_NE(mover, nullptr);
 	ASSERT_NE(blocker, nullptr);
 
@@ -126,18 +134,18 @@ TEST(DynamicCollisionTest, PortalTilesIgnoreDynamicCollisions)
 {
 	World world{ 4.0 };
 	auto farm = tests::walkable_map(core::MapId{ 0 }, "Farm", 6, 6,
-					domain::world::MapType::Farm);
-	farm->add_element(domain::world::MapElement{
-		.type = domain::world::MapElementType::Portal,
+					MapType::Farm);
+	farm->add_element(MapElement{
+		.type = MapElementType::Portal,
 		.position = math::Coordinate{ 3, 2 },
 		.target = MapPosition{ core::MapId{ 9 }, { 1, 1 } },
 	});
 	world.add_map(std::move(farm));
 
-	auto *occupant =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
-	auto *mover =
-		world.add_player(core::PlayerId{ 2 }, tests::make_character("B"));
+	auto *occupant = world.add_player(core::PlayerId{ 1 },
+					  tests::make_character("A"));
+	auto *mover = world.add_player(core::PlayerId{ 2 },
+				       tests::make_character("B"));
 	ASSERT_NE(occupant, nullptr);
 	ASSERT_NE(mover, nullptr);
 
@@ -158,27 +166,27 @@ TEST(DynamicCollisionTest, PlayersCanStackOnPortalDestination)
 {
 	World world{ 4.0 };
 	auto farm = tests::walkable_map(core::MapId{ 0 }, "Farm", 5, 5,
-					domain::world::MapType::Farm);
-	farm->add_element(domain::world::MapElement{
-		.type = domain::world::MapElementType::Portal,
+					MapType::Farm);
+	farm->add_element(MapElement{
+		.type = MapElementType::Portal,
 		.position = math::Coordinate{ 3, 2 },
 		.target = MapPosition{ core::MapId{ 1 }, { 1, 1 } },
 	});
 	world.add_map(std::move(farm));
 	world.add_map(tests::walkable_map(core::MapId{ 1 }, "Town", 5, 5,
-					  domain::world::MapType::Town));
+					  MapType::Town));
 
-	auto *first =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
-	auto *second =
-		world.add_player(core::PlayerId{ 2 }, tests::make_character("B"));
+	auto *first = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("A"));
+	auto *second = world.add_player(core::PlayerId{ 2 },
+					tests::make_character("B"));
 	ASSERT_NE(first, nullptr);
 	ASSERT_NE(second, nullptr);
 	world.set_collision_entities({ first, second });
 
 	// Se aparta al segundo para que no bloquee al primero en la granja.
 	second->set_position({ core::MapId{ 0 }, { 4, 4 } });
-	for (domain::player::Player *player : { first, second }) {
+	for (Player *player : { first, second }) {
 		player->set_position({ core::MapId{ 0 }, { 2, 2 } });
 		player->set_direction(core::Direction::East);
 		player->set_moving(true);
@@ -195,15 +203,13 @@ TEST(DynamicCollisionTest, PlayerStopsBeforeAnAnimal)
 {
 	World world;
 	world.add_map(make_farm());
-	auto *mover =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	auto *mover = world.add_player(core::PlayerId{ 1 },
+				       tests::make_character("A"));
 	ASSERT_NE(mover, nullptr);
 	mover->set_position({ core::MapId{ 1 }, { 2, 2 } });
 
-	domain::animal::Animal blocker{
-		animal_definition(),
-		MapPosition{ core::MapId{ 1 }, { 3, 2 } }
-	};
+	Animal blocker{ animal_definition(),
+			MapPosition{ core::MapId{ 1 }, { 3, 2 } } };
 	world.set_collision_entities({ mover, &blocker });
 
 	mover->set_direction(core::Direction::East);
@@ -220,18 +226,16 @@ TEST(DynamicCollisionTest, PlayerDoesNotWalkOverAnAnimal)
 {
 	World world;
 	world.add_map(make_farm());
-	auto *player =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("A"));
 	ASSERT_NE(player, nullptr);
 	player->set_units(
 		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
 
-	domain::animal::Animal blocker{
-		animal_definition(),
-		MapPosition{ core::MapId{ 1 }, { 3, 2 } }
-	};
-	blocker.set_units(
-		math::Coordinate{ 2 * UNITS_PER_TILE + 15, 2 * UNITS_PER_TILE });
+	Animal blocker{ animal_definition(),
+			MapPosition{ core::MapId{ 1 }, { 3, 2 } } };
+	blocker.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 15,
+					    2 * UNITS_PER_TILE });
 	world.set_collision_entities({ player, &blocker });
 
 	player->set_direction(core::Direction::East);
@@ -248,25 +252,25 @@ TEST(DynamicCollisionTest, AnimalDoesNotWalkOverThePlayer)
 {
 	World world;
 	world.add_map(make_farm());
-	auto *player =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	auto *player = world.add_player(core::PlayerId{ 1 },
+					tests::make_character("A"));
 	ASSERT_NE(player, nullptr);
 	// Pies en la unidad 39: su tile redondeado es 2.
 	player->set_units(
 		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
 
-	std::vector<domain::animal::Animal> animals;
+	std::vector<Animal> animals;
 	animals.emplace_back(animal_definition(),
 			     MapPosition{ core::MapId{ 1 }, { 2, 2 } });
-	domain::animal::Animal &animal = animals.front();
+	Animal &animal = animals.front();
 	// Pies en la unidad 47: tile redondeado 3, a 8 unidades del jugador.
-	animal.set_units(
-		math::Coordinate{ 2 * UNITS_PER_TILE + 15, 2 * UNITS_PER_TILE });
+	animal.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 15,
+					   2 * UNITS_PER_TILE });
 	animal.set_direction(core::Direction::West);
 	world.set_collision_entities({ player, &animal });
 
 	std::mt19937 rng{ 1 };
-	application::animal::AnimalMovementService movement{ rng };
+	AnimalMovementService movement{ rng };
 	movement.update(animals, world, std::chrono::milliseconds{ 200 });
 
 	EXPECT_EQ(animals.front().get_units().x, 2 * UNITS_PER_TILE + 15);
@@ -277,23 +281,23 @@ TEST(DynamicCollisionTest, AnimalStopsBeforeAnOccupiedTile)
 {
 	World world;
 	world.add_map(make_farm());
-	auto *blocker =
-		world.add_player(core::PlayerId{ 1 }, tests::make_character("A"));
+	auto *blocker = world.add_player(core::PlayerId{ 1 },
+					 tests::make_character("A"));
 	ASSERT_NE(blocker, nullptr);
 	blocker->set_position({ core::MapId{ 1 }, { 3, 2 } });
 
-	std::vector<domain::animal::Animal> animals;
+	std::vector<Animal> animals;
 	animals.emplace_back(animal_definition(),
 			     MapPosition{ core::MapId{ 1 }, { 2, 2 } });
-	domain::animal::Animal &animal = animals.front();
+	Animal &animal = animals.front();
 	// A mitad de tile no se elige una dirección aleatoria: se mantiene el Este.
-	animal.set_units(math::Coordinate{ 2 * UNITS_PER_TILE + 7,
-					   2 * UNITS_PER_TILE });
+	animal.set_units(
+		math::Coordinate{ 2 * UNITS_PER_TILE + 7, 2 * UNITS_PER_TILE });
 	animal.set_direction(core::Direction::East);
 	world.set_collision_entities({ blocker, &animal });
 
 	std::mt19937 rng{ 1 };
-	application::animal::AnimalMovementService movement{ rng };
+	AnimalMovementService movement{ rng };
 	movement.update(animals, world, std::chrono::milliseconds{ 200 });
 
 	EXPECT_EQ(animals.front().get_position().coordinate,

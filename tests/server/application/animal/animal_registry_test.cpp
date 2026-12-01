@@ -6,6 +6,7 @@
 #include <vector>
 
 using application::animal::AnimalRegistry;
+using application::item::ItemRegistry;
 using domain::animal::AnimalDefinition;
 using domain::config::GameConfig;
 using domain::item::Item;
@@ -18,10 +19,11 @@ const core::ItemId EGG{ "egg" };
 const core::ItemId COW_ITEM{ "cow" };
 const core::ItemId MILK{ "milk" };
 
-application::item::ItemRegistry items()
+ItemRegistry items()
 {
-	return application::item::ItemRegistry{ std::vector<Item>{
-		{ CHICKEN_ITEM, "Chicken", ItemCategory::Animal, 1, false, false },
+	return ItemRegistry{ std::vector<Item>{
+		{ CHICKEN_ITEM, "Chicken", ItemCategory::Animal, 1, false,
+		  false },
 		{ COW_ITEM, "Cow", ItemCategory::Animal, 1, false, false },
 		{ EGG, "Egg", ItemCategory::AnimalProduct, 50, true, true },
 		{ MILK, "Milk", ItemCategory::AnimalProduct, 50, true, true },
@@ -57,8 +59,9 @@ TEST(AnimalRegistryTest, UsesWanderStatsFromConfig)
 {
 	const auto registry_items = items();
 	const auto config = config_with_chicken();
-	const AnimalDefinition definition{ .species = core::AnimalId{ "chicken" },
-					   .product_id = EGG };
+	const AnimalDefinition definition{
+		.species = core::AnimalId{ "chicken" }, .product_id = EGG
+	};
 	const AnimalRegistry registry{ { definition }, registry_items, config };
 
 	const auto *found = registry.find(core::AnimalId{ "chicken" });

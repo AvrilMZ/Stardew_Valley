@@ -4,7 +4,10 @@
 
 namespace application::time
 {
-TimeService::TimeService(domain::time::GameClock clock, TimeEvents &events)
+using domain::time::GameClock;
+using domain::time::GameTime;
+
+TimeService::TimeService(GameClock clock, TimeEvents &events)
 	: clock_(std::move(clock))
 	, events_(events)
 {
@@ -14,15 +17,14 @@ void TimeService::update(std::chrono::duration<double> real_dt)
 {
 	// Guardo el estado anterior para detectar los cambios producidos
 	// al avanzar el reloj.
-	const domain::time::GameTime previous_time = clock_.now();
+	const GameTime previous_time = clock_.now();
 	clock_.advance(real_dt);
-	const domain::time::GameTime current_time = clock_.now();
+	const GameTime current_time = clock_.now();
 
 	if (previous_time.day != current_time.day) {
 		events_.publish(DayChanged{ .old_day = previous_time.day,
 					    .new_day = current_time.day });
 	}
-
 
 	if (!previous_time.is_day_ending() && current_time.is_day_ending()) {
 		// El día termina sí o sí a las 2:00. Los jugadores que no estén
@@ -45,7 +47,7 @@ void TimeService::set_speed(const double game_minutes_per_real_second) noexcept
 	clock_.set_rate(game_minutes_per_real_second);
 }
 
-domain::time::GameTime TimeService::now() const noexcept
+GameTime TimeService::now() const noexcept
 {
 	return clock_.now();
 }

@@ -24,11 +24,11 @@ using application::community::CommunityActionResult;
 using application::community::CommunityActionStatus;
 using application::community::CommunityCenterService;
 using application::community::IMarketBonusReceiver;
-using domain::community::EnemyDefeat;
 using application::item::ItemRegistry;
 using core::PlayerId;
 using domain::community::AnimalReward;
 using domain::community::CommunitySet;
+using domain::community::EnemyDefeat;
 using domain::community::KillCondition;
 using domain::community::Requirement;
 using domain::community::RequirementKind;
@@ -37,6 +37,7 @@ using domain::community::RewardKind;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
 using domain::player::Player;
 using domain::player::Vitals;
 
@@ -155,7 +156,7 @@ void add_item(Player &player, const core::ItemId &item_id,
 	      const Quality quality = Quality::BASE)
 {
 	const std::uint16_t remaining = player.get_inventory().add(
-		domain::item::ItemStack{ item_id, quantity, quality }, 50);
+		ItemStack{ item_id, quantity, quality }, 50);
 	ASSERT_EQ(remaining, 0);
 }
 
@@ -505,7 +506,8 @@ TEST(CommunityCenterServiceTest, ForceCompleteGrantsRewardOnceAndClaimsSet)
 
 // Comprueba que el cheat global entregue todas las recompensas y avise una
 // sola vez de la finalización de la partida.
-TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce)
+TEST(CommunityCenterServiceTest,
+     ForceCompleteAllGrantsAllRewardsAndNotifiesOnce)
 {
 	CommunityFixture fixture{ {
 		item_set("crops", 1, 500),
@@ -613,4 +615,3 @@ TEST(CommunityCenterServiceTest, RejectsDepositsToCompletedOrClaimedSets)
 	EXPECT_EQ(fixture.service->verify(PLAYER_ONE, "crops").status,
 		  CommunityActionStatus::AlreadyClaimed);
 }
-

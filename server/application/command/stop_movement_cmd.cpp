@@ -2,6 +2,8 @@
 
 namespace application::command
 {
+using domain::player::Player;
+
 StopMovementCommand::StopMovementCommand(player::PlayerManager &players,
 					 const core::PlayerId id)
 	: players_(players)
@@ -11,7 +13,7 @@ StopMovementCommand::StopMovementCommand(player::PlayerManager &players,
 
 void StopMovementCommand::execute()
 {
-	domain::player::Player *player = players_.find(id_);
+	Player *player = players_.find(id_);
 	if (!player) {
 		return;
 	}

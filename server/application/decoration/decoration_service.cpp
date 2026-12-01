@@ -16,36 +16,46 @@
 
 namespace application::decoration
 {
+using domain::decoration::Chest;
+using domain::decoration::Placeable;
+using domain::inventory::Inventory;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::item::ItemCategory;
+using domain::item::MAX_STACK_SIZE;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapCell;
+using domain::world::MapPosition;
+using domain::world::MapType;
 using domain::world::TileUnits;
+using domain::world::World;
+
 const core::ItemId CHEST_ITEM_ID{ "chest" };
 
 DecorationService::DecorationService(player::PlayerManager &players,
 				     const item::ItemRegistry &items,
-				     domain::world::World &world)
+				     World &world)
 	: players_(players)
 	, items_(items)
 	, world_(world)
 {
 }
 
-domain::inventory::Inventory *
-DecorationService::restore(const core::MapId map_id,
-			   const math::Coordinate &position,
-			   const core::ItemId &type)
+Inventory *DecorationService::restore(const core::MapId map_id,
+				      const math::Coordinate &position,
+				      const core::ItemId &type)
 {
-	domain::world::Map *map = world_.find_map(map_id);
+	Map *map = world_.find_map(map_id);
 	if (map == nullptr) {
 		return nullptr;
 	}
-	std::unique_ptr<domain::decoration::Placeable> placeable =
-		make_placeable(world_.next_placeable_id(), type,
-			       domain::world::MapPosition{ .map_id = map_id,
-							   .coordinate =
-								   position });
+	std::unique_ptr<Placeable> placeable = make_placeable(
+		world_.next_placeable_id(), type,
+		MapPosition{ .map_id = map_id, .coordinate = position });
 
 	// Se guarda el puntero al cofre antes de mover el placeable al mapa.
-	auto *chest =
-		dynamic_cast<domain::decoration::Chest *>(placeable.get());
+	auto *chest = dynamic_cast<Chest *>(placeable.get());
 	if (!map->add_placeable(std::move(placeable))) {
 		return nullptr;
 	}
@@ -60,7 +70,7 @@ PlacementResult
 DecorationService::place_selected(const core::PlayerId player_id,
 				  const math::Coordinate &target)
 {
-	const domain::player::Player *player = players_.find(player_id);
+	const Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return failure(PlacementStatus::PlayerNotFound);
 	}
@@ -85,7 +95,7 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 					 const std::size_t slot,
 					 const math::Coordinate &target)
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return failure(PlacementStatus::PlayerNotFound);
 	}
@@ -95,8 +105,7 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 		return failure(status);
 	}
 
-	domain::world::Map *map =
-		world_.find_map(player->get_position().map_id);
+	Map *map = world_.find_map(player->get_position().map_id);
 	if (map == nullptr || !is_decoration_map(map->get_type())) {
 		return failure(PlacementStatus::InvalidMap);
 	}
@@ -108,26 +117,24 @@ PlacementResult DecorationService::place(const core::PlayerId player_id,
 		return failure(PlacementStatus::Occupied);
 	}
 
-	const domain::world::MapPosition position{ .map_id = map->get_id(),
-						   .coordinate = target };
+	const MapPosition position{ .map_id = map->get_id(),
+				    .coordinate = target };
 	return commit_placement(*player, *map, slot,
 				player->get_inventory().at(slot).id, position);
 }
 
-const domain::item::Item *
-DecorationService::resolve_source(const domain::player::Player &player,
-				  const std::size_t slot,
-				  PlacementStatus &status) const
+const Item *DecorationService::resolve_source(const Player &player,
+					      const std::size_t slot,
+					      PlacementStatus &status) const
 {
-	const domain::inventory::Inventory &inventory = player.get_inventory();
+	const Inventory &inventory = player.get_inventory();
 	if (slot >= inventory.capacity() || inventory.at(slot).empty()) {
 		status = PlacementStatus::EmptySlot;
 		return nullptr;
 	}
 
-	const domain::item::Item *definition =
-		items_.find(inventory.at(slot).id);
-	if (definition->category != domain::item::ItemCategory::Decoration) {
+	const Item *definition = items_.find(inventory.at(slot).id);
+	if (definition->category != ItemCategory::Decoration) {
 		status = PlacementStatus::NotDecoration;
 		return nullptr;
 	}
@@ -135,9 +142,8 @@ DecorationService::resolve_source(const domain::player::Player &player,
 }
 
 PlacementResult DecorationService::commit_placement(
-	domain::player::Player &player, domain::world::Map &map,
-	const std::size_t slot, const core::ItemId item_id,
-	const domain::world::MapPosition &position) const
+	Player &player, Map &map, const std::size_t slot,
+	const core::ItemId item_id, const MapPosition &position) const
 {
 	const core::PlaceableId placeable_id = world_.next_placeable_id();
 	auto placeable = make_placeable(placeable_id, item_id, position);
@@ -179,10 +185,10 @@ DecorationService::pickup_failure(const PickupStatus status) noexcept
 	return result;
 }
 
-PickupStatus DecorationService::validate_pickup(
-	const domain::player::Player &player, const math::Coordinate &target,
-	domain::world::Map *&map,
-	const domain::decoration::Placeable *&placed) const noexcept
+PickupStatus
+DecorationService::validate_pickup(const Player &player,
+				   const math::Coordinate &target, Map *&map,
+				   const Placeable *&placed) const noexcept
 {
 	map = nullptr;
 	placed = nullptr;
@@ -207,21 +213,19 @@ PickupStatus DecorationService::validate_pickup(
 	return PickupStatus::Ok;
 }
 
-bool DecorationService::stage_pickup_items(
-	domain::inventory::Inventory &inventory, const core::ItemId &item_id,
-	const domain::decoration::Placeable &placed) const
+bool DecorationService::stage_pickup_items(Inventory &inventory,
+					   const core::ItemId &item_id,
+					   const Placeable &placed) const
 {
-	const auto *chest =
-		dynamic_cast<const domain::decoration::Chest *>(&placed);
-	const std::vector<domain::inventory::InventorySlot> snapshot =
-		take_snapshot(inventory);
+	const auto *chest = dynamic_cast<const Chest *>(&placed);
+	const std::vector<InventorySlot> snapshot = take_snapshot(inventory);
 	const bool was_changed = inventory.has_changed();
 
 	// Se prueba la operación completa y se revierte si algo no cabe: ni el
 	// objeto ni su contenido se pierden.
 	bool fits = chest == nullptr || add_chest_contents(inventory, *chest);
 	if (fits) {
-		const domain::item::Item *definition = items_.find(item_id);
+		const Item *definition = items_.find(item_id);
 		fits = inventory.add({ .id = item_id, .quantity = 1 },
 				     stack_limit(definition)) == 0;
 	}
@@ -231,9 +235,9 @@ bool DecorationService::stage_pickup_items(
 	return fits;
 }
 
-bool DecorationService::commit_pickup(
-	domain::world::Map &map, const domain::decoration::Placeable &placed,
-	const math::Coordinate &target, PickupResult &result) const noexcept
+bool DecorationService::commit_pickup(Map &map, const Placeable &placed,
+				      const math::Coordinate &target,
+				      PickupResult &result) const noexcept
 {
 	const core::PlaceableId placeable_id = placed.get_id();
 	const core::ItemId item_id = placed.get_type();
@@ -246,7 +250,7 @@ bool DecorationService::commit_pickup(
 	result.picked_up = true;
 	result.placeable_id = placeable_id;
 	result.item_id = item_id;
-	result.position = domain::world::MapPosition{
+	result.position = MapPosition{
 		.map_id = map.get_id(),
 		.coordinate = target,
 	};
@@ -256,13 +260,13 @@ bool DecorationService::commit_pickup(
 PickupResult DecorationService::pick_up(const core::PlayerId player_id,
 					const math::Coordinate &target)
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return pickup_failure(PickupStatus::PlayerNotFound);
 	}
 
-	domain::world::Map *map = nullptr;
-	const domain::decoration::Placeable *placed = nullptr;
+	Map *map = nullptr;
+	const Placeable *placed = nullptr;
 	const PickupStatus status =
 		validate_pickup(*player, target, map, placed);
 	if (status != PickupStatus::Ok) {
@@ -287,7 +291,7 @@ bool DecorationService::is_tile_occupied_by_player(
 	// La decoración bloquea toda la tile, así que no puede colocarse sobre
 	// un jugador que la esté tocando aunque su tile "mayoritaria" sea otra.
 	const math::Coordinate target_units = TileUnits::origin(target);
-	for (const domain::player::Player *other : players_.all()) {
+	for (const Player *other : players_.all()) {
 		if (other != nullptr &&
 		    other->get_position().map_id == map_id &&
 		    TileUnits::overlaps(other->get_units(), target_units)) {
@@ -297,48 +301,43 @@ bool DecorationService::is_tile_occupied_by_player(
 	return false;
 }
 
-bool DecorationService::is_decoration_map(
-	const domain::world::MapType type) noexcept
+bool DecorationService::is_decoration_map(const MapType type) noexcept
 {
-	return type == domain::world::MapType::Farm ||
-	       type == domain::world::MapType::HomeInterior;
+	return type == MapType::Farm || type == MapType::HomeInterior;
 }
 
-std::uint16_t
-DecorationService::stack_limit(const domain::item::Item *definition) noexcept
+std::uint16_t DecorationService::stack_limit(const Item *definition) noexcept
 {
 	if (definition != nullptr) {
 		return definition->max_stack;
 	}
-	return domain::item::MAX_STACK_SIZE;
+	return MAX_STACK_SIZE;
 }
 
-std::unique_ptr<domain::decoration::Placeable>
+std::unique_ptr<Placeable>
 DecorationService::make_placeable(const core::PlaceableId id,
 				  const core::ItemId &item_id,
-				  const domain::world::MapPosition &position)
+				  const MapPosition &position)
 {
 	if (item_id == CHEST_ITEM_ID) {
-		return std::make_unique<domain::decoration::Chest>(id,
-								   position);
+		return std::make_unique<Chest>(id, position);
 	}
-	return std::make_unique<domain::decoration::Placeable>(id, item_id,
-							       position);
+	return std::make_unique<Placeable>(id, item_id, position);
 }
 
-domain::world::MapCell
+MapCell
 DecorationService::decoration_cell(const math::Coordinate &position) noexcept
 {
-	return domain::world::MapCell{
+	return MapCell{
 		.position = position,
 		.properties = TileProperties{ .walkable = false },
 	};
 }
 
-std::vector<domain::inventory::InventorySlot>
-DecorationService::take_snapshot(const domain::inventory::Inventory &inventory)
+std::vector<InventorySlot>
+DecorationService::take_snapshot(const Inventory &inventory)
 {
-	std::vector<domain::inventory::InventorySlot> snapshot;
+	std::vector<InventorySlot> snapshot;
 	snapshot.reserve(inventory.capacity());
 	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
 		snapshot.push_back(inventory.at(slot));
@@ -347,8 +346,7 @@ DecorationService::take_snapshot(const domain::inventory::Inventory &inventory)
 }
 
 void DecorationService::restore_snapshot(
-	domain::inventory::Inventory &inventory,
-	const std::vector<domain::inventory::InventorySlot> &snapshot,
+	Inventory &inventory, const std::vector<InventorySlot> &snapshot,
 	const bool was_changed) noexcept
 {
 	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
@@ -357,14 +355,12 @@ void DecorationService::restore_snapshot(
 	inventory.set_changed(was_changed);
 }
 
-bool DecorationService::add_chest_contents(
-	domain::inventory::Inventory &inventory,
-	const domain::decoration::Chest &chest)
+bool DecorationService::add_chest_contents(Inventory &inventory,
+					   const Chest &chest)
 {
 	const auto &contents = chest.get_inventory();
 	for (std::size_t slot = 0; slot < contents.capacity(); ++slot) {
-		const domain::inventory::InventorySlot &source =
-			contents.at(slot);
+		const InventorySlot &source = contents.at(slot);
 		if (source.empty()) {
 			continue;
 		}

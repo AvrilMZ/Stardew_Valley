@@ -13,12 +13,25 @@
 
 namespace application::mining
 {
+using domain::config::GameConfig;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::item::ItemStack;
+using domain::mining::MineralNode;
+using domain::player::Player;
+using domain::world::InteractionTargetResolver;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::PositionSearch;
+using domain::world::Tile;
+using domain::world::TileUnits;
+using domain::world::World;
+
 constexpr std::string_view PICKAXE_TOOL_KIND = "pickaxe";
 
 MiningService::MiningService(player::PlayerManager &players,
-			     const item::ItemRegistry &items,
-			     domain::world::World &world,
-			     const domain::config::GameConfig &config)
+			     const item::ItemRegistry &items, World &world,
+			     const GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
@@ -35,7 +48,7 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 {
 	MiningResult result;
 
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr || !is_pickaxe(selected_item(*player))) {
 		return result;
 	}
@@ -49,9 +62,7 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 		return result;
 	}
 
-	// Valido inventario y energía antes de tocar el mineral: hit_mineral
-	// reduce los golpes (o elimina el nodo) y no debe ejecutarse si la
-	// acción va a fallar.
+	// Valido inventario y energía antes de tocar el mineral.
 	if (mining_target->will_deplete &&
 	    !can_receive_mineral(*player, mining_target->mineral_id)) {
 		return result;
@@ -70,22 +81,21 @@ MiningService::use_selected_tool(const core::PlayerId player_id,
 }
 
 std::optional<MiningService::MiningTarget>
-MiningService::resolve_mining_target(const domain::player::Player &player,
+MiningService::resolve_mining_target(const Player &player,
 				     const math::Coordinate &target) const
 {
-	const std::optional<domain::world::MapPosition> resolved =
+	const std::optional<MapPosition> resolved =
 		resolve_target(player, target);
 	if (!resolved) {
 		return std::nullopt;
 	}
 
-	domain::world::Map *map = world_.find_map(resolved->map_id);
+	Map *map = world_.find_map(resolved->map_id);
 	if (map == nullptr) {
 		return std::nullopt;
 	}
 
-	const domain::mining::MineralNode *node =
-		map->mineral_at(resolved->coordinate);
+	const MineralNode *node = map->mineral_at(resolved->coordinate);
 	if (node == nullptr) {
 		return std::nullopt;
 	}
@@ -99,23 +109,22 @@ MiningService::resolve_mining_target(const domain::player::Player &player,
 	};
 }
 
-bool MiningService::can_receive_mineral(const domain::player::Player &player,
+bool MiningService::can_receive_mineral(const Player &player,
 					const core::ItemId &mineral_id) const
 {
-	const domain::item::Item *item = items_.find(mineral_id);
+	const Item *item = items_.find(mineral_id);
 	if (item == nullptr) {
 		return false;
 	}
 
-	const domain::item::ItemStack stack{ .id = mineral_id,
-					     .quantity = 1,
-					     .quality = Quality::BASE };
+	const ItemStack stack{ .id = mineral_id,
+			       .quantity = 1,
+			       .quality = Quality::BASE };
 	return player.get_inventory().free_space_for(stack, item->max_stack) >=
 	       1;
 }
 
-void MiningService::apply_hit(domain::player::Player &player,
-			      const MiningTarget &target,
+void MiningService::apply_hit(Player &player, const MiningTarget &target,
 			      MiningResult &result) const
 {
 	result.success = true;
@@ -127,7 +136,7 @@ void MiningService::apply_hit(domain::player::Player &player,
 		return;
 	}
 
-	const domain::config::GameConfig::MineralStats *stats =
+	const GameConfig::MineralStats *stats =
 		mineral_stats(target.mineral_id);
 
 	// Probabilidad de que el material se rompa y no pueda obtenerse.
@@ -138,14 +147,14 @@ void MiningService::apply_hit(domain::player::Player &player,
 	}
 
 	// Ya se valide si entra en el inventario con use_selected_tool.
-	const domain::item::Item *item = items_.find(target.mineral_id);
+	const Item *item = items_.find(target.mineral_id);
 	if (item == nullptr) {
 		return;
 	}
 
-	const domain::item::ItemStack stack{ .id = target.mineral_id,
-					     .quantity = 1,
-					     .quality = Quality::BASE };
+	const ItemStack stack{ .id = target.mineral_id,
+			       .quantity = 1,
+			       .quality = Quality::BASE };
 	const std::uint16_t remaining =
 		player.get_inventory().add(stack, item->max_stack);
 	result.item_obtained = remaining == 0;
@@ -165,16 +174,14 @@ double MiningService::roll() const
 
 void MiningService::spawn_minerals() const
 {
-	for (domain::world::Map *map : world_.all_maps()) {
+	for (Map *map : world_.all_maps()) {
 		spawn_in_map(*map);
 	}
 }
 
-const domain::item::Item *MiningService::selected_item(
-	const domain::player::Player &player) const noexcept
+const Item *MiningService::selected_item(const Player &player) const noexcept
 {
-	const domain::inventory::InventorySlot *slot =
-		player.get_selected_item();
+	const InventorySlot *slot = player.get_selected_item();
 	if (slot == nullptr) {
 		return nullptr;
 	}
@@ -182,14 +189,14 @@ const domain::item::Item *MiningService::selected_item(
 	return items_.find(slot->id);
 }
 
-bool MiningService::is_pickaxe(const domain::item::Item *item) noexcept
+bool MiningService::is_pickaxe(const Item *item) noexcept
 {
 	return item != nullptr && item->is_tool() &&
 	       item->tool_kind.has_value() &&
 	       *item->tool_kind == PICKAXE_TOOL_KIND;
 }
 
-const domain::config::GameConfig::MineralStats *
+const GameConfig::MineralStats *
 MiningService::mineral_stats(const core::ItemId &id) const noexcept
 {
 	const auto found = mining_.minerals.find(id.value());
@@ -199,21 +206,20 @@ MiningService::mineral_stats(const core::ItemId &id) const noexcept
 	return &found->second;
 }
 
-std::optional<domain::world::MapPosition>
-MiningService::resolve_target(const domain::player::Player &player,
+std::optional<MapPosition>
+MiningService::resolve_target(const Player &player,
 			      const math::Coordinate &clicked) const
 {
-	return domain::world::InteractionTargetResolver::resolve(
-		player, world_, clicked, interaction_radius_);
+	return InteractionTargetResolver::resolve(player, world_, clicked,
+						  interaction_radius_);
 }
 
 std::vector<MiningService::MineralOption>
-MiningService::options_for(const domain::world::Map &map) const
+MiningService::options_for(const Map &map) const
 {
 	std::vector<MineralOption> options;
 	for (const auto &entry : mining_.minerals) {
-		const domain::config::GameConfig::MineralStats &stats =
-			entry.second;
+		const GameConfig::MineralStats &stats = entry.second;
 		if (stats.spawn_weight <= 0 ||
 		    stats.min_cavern_level > map.get_cavern_level()) {
 			continue;
@@ -229,7 +235,7 @@ MiningService::options_for(const domain::world::Map &map) const
 	return options;
 }
 
-void MiningService::spawn_in_map(domain::world::Map &map) const
+void MiningService::spawn_in_map(Map &map) const
 {
 	map.clear_minerals();
 	if (mining_.spawn_density <= 0.0 || mining_.max_nodes_per_zone == 0) {
@@ -243,19 +249,18 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 
 	std::vector<math::Coordinate> candidates;
 	for (const math::Coordinate &candidate :
-	     domain::world::PositionSearch::find_free_tiles(map)) {
-		const domain::world::Tile *tile = map.tile_at(candidate);
+	     PositionSearch::find_free_tiles(map)) {
+		const Tile *tile = map.tile_at(candidate);
 		if (tile == nullptr || !tile->properties.mineral_zone ||
 		    !map.can_place_mineral(candidate)) {
 			continue;
 		}
 
 		bool blocked_by_player = false;
-		for (const domain::player::Player *player : players_.all()) {
+		for (const Player *player : players_.all()) {
 			if (player != nullptr &&
 			    player->get_position().map_id == map.get_id() &&
-			    domain::world::TileUnits::covers(
-				    player->get_units(), candidate)) {
+			    TileUnits::covers(player->get_units(), candidate)) {
 				blocked_by_player = true;
 				break;
 			}
@@ -289,8 +294,7 @@ MiningService::nodes_to_spawn(const std::size_t candidate_count) const noexcept
 }
 
 void MiningService::place_minerals(
-	domain::world::Map &map,
-	const std::vector<math::Coordinate> &candidates,
+	Map &map, const std::vector<math::Coordinate> &candidates,
 	const std::vector<MineralOption> &options,
 	const std::size_t count) const
 {
@@ -314,7 +318,7 @@ void MiningService::place_minerals(
 
 		(void)map.place_mineral(
 			candidates[index],
-			domain::mining::MineralNode{
+			MineralNode{
 				.mineral_id = core::ItemId{ option.id },
 				.hits_remaining = hits,
 			});

@@ -26,10 +26,14 @@ using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using application::player::PlayerInitializer;
 using application::player::PlayerManager;
+using domain::decoration::Chest;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
+using domain::player::Player;
 using domain::world::Map;
 using domain::world::MapType;
+using domain::world::Tile;
 using domain::world::World;
 
 const core::PlayerId PLAYER_ID{ 1 };
@@ -43,7 +47,7 @@ std::unique_ptr<Map> make_map()
 	auto map = std::make_unique<Map>(FARM_ID, "Farm", 5, 5, MapType::Farm);
 	for (int y = 0; y < map->get_height(); ++y) {
 		for (int x = 0; x < map->get_width(); ++x) {
-			domain::world::Tile tile{};
+			Tile tile{};
 			tile.properties.walkable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
@@ -68,7 +72,7 @@ struct Fixture {
 	DecorationService decoration{ players, items, world };
 	InventoryService inventory{ players, items, 0 };
 	CommonChestService service{ world, inventory, 2.0 };
-	domain::player::Player *player{ nullptr };
+	Player *player{ nullptr };
 
 	Fixture()
 	{
@@ -79,11 +83,10 @@ struct Fixture {
 
 	void give(const core::ItemId &item_id, const std::uint16_t quantity = 1)
 	{
-		const domain::item::Item *definition = items.find(item_id);
+		const Item *definition = items.find(item_id);
 		ASSERT_NE(definition, nullptr);
 		(void)player->get_inventory().add(
-			domain::item::ItemStack{ item_id, quantity },
-			definition->max_stack);
+			ItemStack{ item_id, quantity }, definition->max_stack);
 		(void)player->select_slot(0);
 	}
 
@@ -96,12 +99,11 @@ struct Fixture {
 		return result.placeable_id;
 	}
 
-	domain::decoration::Chest *chest_at(const core::PlaceableId id)
+	Chest *chest_at(const core::PlaceableId id)
 	{
 		Map *map = world.find_map(FARM_ID);
 		EXPECT_NE(map, nullptr);
-		auto *chest = dynamic_cast<domain::decoration::Chest *>(
-			map->find_placeable(id));
+		auto *chest = dynamic_cast<Chest *>(map->find_placeable(id));
 		EXPECT_NE(chest, nullptr);
 		return chest;
 	}

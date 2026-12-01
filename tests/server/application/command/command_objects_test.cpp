@@ -17,6 +17,7 @@ using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::player::Player;
 
 namespace
 {
@@ -31,7 +32,7 @@ class CommandObjectsTest : public ::testing::Test {
 		{ ITEM, "Item", ItemCategory::Material, 5, false, false },
 	} };
 	InventoryService inventory{ players, items };
-	domain::player::Player &player = players.add(PLAYER, "Player");
+	Player &player = players.add(PLAYER, "Player");
 };
 
 // Comprueba que empezar a mover cambie la dirección y el estado de movimiento.

@@ -11,14 +11,29 @@
 
 namespace application::farming
 {
+using domain::config::GameConfig;
+using domain::farming::Crop;
+using domain::farming::CropDefinition;
+using domain::farming::CropState;
+using domain::farming::HarvestResult;
+using domain::farming::QualityUtils;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::item::ItemCategory;
+using domain::item::ItemStack;
+using domain::player::Player;
+using domain::world::InteractionTargetResolver;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::World;
+
 constexpr std::string_view SHOVEL_TOOL_KIND = "shovel";
 constexpr std::string_view HOE_TOOL_KIND = "hoe";
 constexpr std::string_view WATERING_CAN_TOOL_KIND = "watering_can";
 
 FarmService::FarmService(player::PlayerManager &players,
-			 const item::ItemRegistry &items,
-			 domain::world::World &world, const CropRegistry *crops,
-			 const domain::config::GameConfig &config)
+			 const item::ItemRegistry &items, World &world,
+			 const CropRegistry *crops, const GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, world_(world)
@@ -32,18 +47,18 @@ FarmService::FarmService(player::PlayerManager &players,
 }
 
 std::optional<FarmService::FarmTile>
-FarmService::resolve_farm_tile(const domain::player::Player &player,
+FarmService::resolve_farm_tile(const Player &player,
 			       const math::Coordinate &target) const
 {
 	// Valido alcance + existencia del mapa.
-	const std::optional<domain::world::MapPosition> resolved =
+	const std::optional<MapPosition> resolved =
 		resolve_target(player, target);
 	if (!resolved) {
 		return std::nullopt;
 	}
 
 	// Verifico que el mapa sea de granja.
-	domain::world::Map *map = world_.find_map(resolved->map_id);
+	Map *map = world_.find_map(resolved->map_id);
 	if (map == nullptr || !map->is_farm()) {
 		return std::nullopt;
 	}
@@ -55,7 +70,7 @@ std::optional<FarmService::HarvestContext>
 FarmService::resolve_harvest_context(const core::PlayerId player_id,
 				     const math::Coordinate &target) const
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return std::nullopt;
 	}
@@ -67,7 +82,7 @@ FarmService::resolve_harvest_context(const core::PlayerId player_id,
 	}
 
 	// Verifico si hay cultivo en la tile para cosechar.
-	const domain::farming::Crop *crop = tile->map.crop_at(tile->coordinate);
+	const Crop *crop = tile->map.crop_at(tile->coordinate);
 	if (crop == nullptr) {
 		return std::nullopt;
 	}
@@ -81,12 +96,12 @@ FarmService::resolve_harvest_context(const core::PlayerId player_id,
 bool FarmService::till(const core::PlayerId player_id,
 		       const math::Coordinate &target) const
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return false;
 	}
 
-	const domain::item::Item *item = selected_item(*player);
+	const Item *item = selected_item(*player);
 	if (!is_tool(item, SHOVEL_TOOL_KIND) && !is_tool(item, HOE_TOOL_KIND)) {
 		return false;
 	}
@@ -97,7 +112,7 @@ bool FarmService::till(const core::PlayerId player_id,
 bool FarmService::water(const core::PlayerId player_id,
 			const math::Coordinate &target) const
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -115,12 +130,12 @@ FarmService::use_selected_tool(const core::PlayerId player_id,
 {
 	constexpr ToolUseResult result;
 
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return result;
 	}
 
-	const domain::item::Item *item = selected_item(*player);
+	const Item *item = selected_item(*player);
 
 	if (is_tool(item, SHOVEL_TOOL_KIND) || is_tool(item, HOE_TOOL_KIND)) {
 		return use_shovel_or_hoe(*player, target);
@@ -130,8 +145,7 @@ FarmService::use_selected_tool(const core::PlayerId player_id,
 		return use_watering_can(*player, target);
 	}
 
-	if (item != nullptr &&
-	    item->category == domain::item::ItemCategory::Seed) {
+	if (item != nullptr && item->category == ItemCategory::Seed) {
 		return use_seed(*player, target);
 	}
 
@@ -139,7 +153,7 @@ FarmService::use_selected_tool(const core::PlayerId player_id,
 }
 
 ToolUseResult
-FarmService::use_shovel_or_hoe(domain::player::Player &player,
+FarmService::use_shovel_or_hoe(Player &player,
 			       const math::Coordinate &target) const
 {
 	ToolUseResult result;
@@ -163,7 +177,7 @@ FarmService::use_shovel_or_hoe(domain::player::Player &player,
 }
 
 ToolUseResult
-FarmService::use_watering_can(domain::player::Player &player,
+FarmService::use_watering_can(Player &player,
 			      const math::Coordinate &target) const
 {
 	ToolUseResult result;
@@ -177,7 +191,7 @@ FarmService::use_watering_can(domain::player::Player &player,
 	}
 
 	// Riego solo si el cultivo lo necesita.
-	const domain::farming::Crop *crop = tile->map.crop_at(tile->coordinate);
+	const Crop *crop = tile->map.crop_at(tile->coordinate);
 	if (crop == nullptr || !crop->needs_water()) {
 		result.success = false;
 		return result;
@@ -193,7 +207,7 @@ FarmService::use_watering_can(domain::player::Player &player,
 	return result;
 }
 
-ToolUseResult FarmService::use_seed(domain::player::Player &player,
+ToolUseResult FarmService::use_seed(Player &player,
 				    const math::Coordinate &target) const
 {
 	ToolUseResult result;
@@ -212,15 +226,13 @@ ToolUseResult FarmService::use_seed(domain::player::Player &player,
 		return result;
 	}
 
-	const domain::inventory::InventorySlot *selected =
-		player.get_selected_item();
+	const InventorySlot *selected = player.get_selected_item();
 	if (selected == nullptr || selected->empty()) {
 		result.success = false;
 		return result;
 	}
 
-	const domain::farming::CropDefinition *definition =
-		crops_->find_by_seed(selected->id);
+	const CropDefinition *definition = crops_->find_by_seed(selected->id);
 	if (definition == nullptr) {
 		result.success = false;
 		return result;
@@ -236,7 +248,7 @@ ToolUseResult FarmService::use_seed(domain::player::Player &player,
 	return result;
 }
 
-std::optional<domain::farming::HarvestResult>
+std::optional<HarvestResult>
 FarmService::harvest_with_random_luck(const core::PlayerId player_id,
 				      const math::Coordinate &target) const
 {
@@ -245,7 +257,7 @@ FarmService::harvest_with_random_luck(const core::PlayerId player_id,
 	return harvest(player_id, target, luck(rng_));
 }
 
-std::optional<domain::farming::HarvestResult>
+std::optional<HarvestResult>
 FarmService::harvest(const core::PlayerId player_id,
 		     const math::Coordinate &target, const double luck) const
 {
@@ -256,44 +268,42 @@ FarmService::harvest(const core::PlayerId player_id,
 	}
 
 	// Previsualizo la cosecha con el `luck` actual.
-	const std::optional<domain::farming::HarvestResult> preview =
+	const std::optional<HarvestResult> preview =
 		ctx->crop.preview_harvest(luck);
 	if (!preview) {
 		return std::nullopt; // cultivo no maduro
 	}
 
 	// El producto debe existir en el catálogo de items.
-	const domain::item::Item *product = items_.find(preview->product_id);
+	const Item *product = items_.find(preview->product_id);
 	if (product == nullptr) {
 		return std::nullopt;
 	}
 
 	// Comprobar espacio en inventario con el stack previsualizado.
 	// (Uso `preview` para no modificar nada si no entra).
-	const domain::item::ItemStack preview_stack{
-		.id = preview->product_id,
-		.quantity = preview->quantity,
-		.quality = preview->quality
-	};
+	const ItemStack preview_stack{ .id = preview->product_id,
+				       .quantity = preview->quantity,
+				       .quality = preview->quality };
 	if (ctx->player.get_inventory().free_space_for(
 		    preview_stack, product->max_stack) < preview->quantity) {
 		return std::nullopt;
 	}
 
 	// Realizo la cosecha con el mismo `luck` que el preview.
-	const std::optional<domain::farming::HarvestResult> harvested =
+	const std::optional<HarvestResult> harvested =
 		ctx->map.harvest(ctx->coordinate, luck);
 	if (!harvested) {
 		return std::nullopt;
 	}
 
-	domain::farming::HarvestResult result = *harvested;
+	HarvestResult result = *harvested;
 	apply_pricing(result);
 
 	// Agrego al inventario.
-	const domain::item::ItemStack stack{ .id = result.product_id,
-					     .quantity = result.quantity,
-					     .quality = result.quality };
+	const ItemStack stack{ .id = result.product_id,
+			       .quantity = result.quantity,
+			       .quality = result.quality };
 	(void)ctx->player.get_inventory().add(stack, product->max_stack);
 	return result;
 }
@@ -301,17 +311,16 @@ FarmService::harvest(const core::PlayerId player_id,
 std::vector<WateringNotice> FarmService::advance_day() const
 {
 	const auto maps = world_.all_maps();
-	for (domain::world::Map *map : maps) {
+	for (Map *map : maps) {
 		map->advance_crops();
 	}
 
 	// Notifico sobre los cultivos que necesitan regarse
 	std::vector<WateringNotice> notices;
-	for (domain::world::Map *map : maps) {
+	for (Map *map : maps) {
 		for (const math::Coordinate coordinate :
 		     map->crop_positions()) {
-			const domain::farming::Crop *crop =
-				map->crop_at(coordinate);
+			const Crop *crop = map->crop_at(coordinate);
 			if (crop == nullptr || !crop->needs_water()) {
 				continue;
 			}
@@ -328,8 +337,7 @@ std::vector<WateringNotice> FarmService::advance_day() const
 	return notices;
 }
 
-void FarmService::apply_pricing(
-	domain::farming::HarvestResult &result) const noexcept
+void FarmService::apply_pricing(HarvestResult &result) const noexcept
 {
 	const auto price = crop_prices_.find(result.product_id.value());
 	if (price == crop_prices_.end()) {
@@ -337,21 +345,18 @@ void FarmService::apply_pricing(
 	}
 
 	result.base_price = price->second.sell;
-	result.quality_multiplier =
-		domain::farming::QualityUtils::quality_multiplier(
-			result.quality, quality_multipliers_);
-	result.unit_price = domain::farming::QualityUtils::adjusted_price(
+	result.quality_multiplier = QualityUtils::quality_multiplier(
+		result.quality, quality_multipliers_);
+	result.unit_price = QualityUtils::adjusted_price(
 		result.base_price, result.quality, quality_multipliers_);
 	result.total_price = static_cast<std::int32_t>(
 		static_cast<std::int64_t>(result.unit_price) *
 		static_cast<std::int64_t>(result.quantity));
 }
 
-const domain::item::Item *
-FarmService::selected_item(const domain::player::Player &player) const noexcept
+const Item *FarmService::selected_item(const Player &player) const noexcept
 {
-	const domain::inventory::InventorySlot *slot =
-		player.get_selected_item();
+	const InventorySlot *slot = player.get_selected_item();
 	if (slot == nullptr) {
 		return nullptr;
 	}
@@ -359,18 +364,17 @@ FarmService::selected_item(const domain::player::Player &player) const noexcept
 	return items_.find(slot->id);
 }
 
-bool FarmService::is_tool(const domain::item::Item *item,
+bool FarmService::is_tool(const Item *item,
 			  const std::string_view tool_kind) noexcept
 {
 	return item != nullptr && item->is_tool() &&
 	       item->tool_kind.has_value() && *item->tool_kind == tool_kind;
 }
 
-bool FarmService::plant_at(
-	domain::player::Player &player, const FarmTile &tile,
-	const domain::farming::CropDefinition &definition) const
+bool FarmService::plant_at(Player &player, const FarmTile &tile,
+			   const CropDefinition &definition) const
 {
-	domain::farming::Crop crop{ definition };
+	Crop crop{ definition };
 	if (!tile.map.plant(tile.coordinate, std::move(crop))) {
 		return false;
 	}
@@ -379,18 +383,18 @@ bool FarmService::plant_at(
 	return true;
 }
 
-std::optional<domain::world::MapPosition>
-FarmService::resolve_target(const domain::player::Player &player,
+std::optional<MapPosition>
+FarmService::resolve_target(const Player &player,
 			    const math::Coordinate &clicked) const
 {
-	return domain::world::InteractionTargetResolver::resolve(
-		player, world_, clicked, interaction_radius_);
+	return InteractionTargetResolver::resolve(player, world_, clicked,
+						  interaction_radius_);
 }
 
 void FarmService::restore_tilled(const core::MapId map_id,
 				 const math::Coordinate position)
 {
-	domain::world::Map *map = world_.find_map(map_id);
+	Map *map = world_.find_map(map_id);
 	if (map == nullptr) {
 		return;
 	}
@@ -400,17 +404,16 @@ void FarmService::restore_tilled(const core::MapId map_id,
 void FarmService::restore_crop(const core::MapId map_id,
 			       const math::Coordinate position,
 			       const std::string &crop_id,
-			       const domain::farming::CropState &state)
+			       const CropState &state)
 {
-	domain::world::Map *map = world_.find_map(map_id);
+	Map *map = world_.find_map(map_id);
 	if (map == nullptr || crops_ == nullptr) {
 		return;
 	}
-	const domain::farming::CropDefinition *definition =
-		crops_->find_by_id(crop_id);
+	const CropDefinition *definition = crops_->find_by_id(crop_id);
 	if (definition == nullptr) {
 		return;
 	}
-	(void)map->plant(position, domain::farming::Crop{ *definition, state });
+	(void)map->plant(position, Crop{ *definition, state });
 }
 } // namespace application::farming

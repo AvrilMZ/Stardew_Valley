@@ -17,6 +17,15 @@
 
 namespace application::enemy
 {
+using domain::config::GameConfig;
+using domain::enemy::AttackOutcome;
+using domain::enemy::DeathResolution;
+using domain::enemy::Enemy;
+using domain::player::Player;
+using domain::world::MapPosition;
+using domain::world::TileUnits;
+using domain::world::World;
+
 constexpr std::size_t MAX_STEPS_PER_UPDATE = 256;
 
 constexpr std::string_view SKELETON_ID = "skeleton";
@@ -25,9 +34,8 @@ constexpr std::string_view VAMPIRE_FEMALE_ID = "vampire_female";
 constexpr std::string_view VAMPIRE_MALE_ID = "vampire_male";
 constexpr std::string_view SKULL_ID = "skull";
 
-EnemyService::EnemyService(player::PlayerManager &players,
-			   domain::world::World &world,
-			   const domain::config::GameConfig &config)
+EnemyService::EnemyService(player::PlayerManager &players, World &world,
+			   const GameConfig &config)
 	: players_(players)
 	, nearest_player_service_(players_)
 	, world_(world)
@@ -106,14 +114,13 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 			continue;
 		}
 
-		const domain::enemy::Enemy::TickResult tick =
-			enemy.tick(seconds);
-		if (tick == domain::enemy::Enemy::TickResult::Revived) {
+		const Enemy::TickResult tick = enemy.tick(seconds);
+		if (tick == Enemy::TickResult::Revived) {
 			// Descarto el avance pendiente para que no se mueva de
 			// golpe al revivir.
 			move_accumulators_[id] = 0.0;
 		}
-		if (tick != domain::enemy::Enemy::TickResult::Active) {
+		if (tick != Enemy::TickResult::Active) {
 			continue;
 		}
 
@@ -144,16 +151,16 @@ void EnemyService::update(const std::chrono::duration<double> dt)
 	}
 }
 
-domain::enemy::AttackOutcome
-EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
+AttackOutcome EnemyService::damage_enemy(const core::EnemyId id,
+					 const std::int32_t amount)
 {
-	domain::enemy::AttackOutcome result;
+	AttackOutcome result;
 	const auto found = enemies_.find(id);
 	if (found == enemies_.end() || !found->second.is_alive()) {
 		return result;
 	}
 
-	domain::enemy::Enemy &enemy = found->second;
+	Enemy &enemy = found->second;
 	const IEnemyBehavior &behavior = behavior_for(enemy.get_kind());
 	if (!behavior.can_be_killed()) {
 		// La calavera recibe el impacto, pero no puede ser derrotada.
@@ -174,8 +181,7 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 
 	result.target_died = true;
 
-	const domain::enemy::DeathResolution outcome =
-		behavior.death_effect(rng_);
+	const DeathResolution outcome = behavior.death_effect(rng_);
 	result.gold_reward = outcome.gold_reward;
 	enemy.die(outcome.revive_seconds);
 
@@ -189,11 +195,11 @@ EnemyService::damage_enemy(const core::EnemyId id, const std::int32_t amount)
 	return result;
 }
 
-void EnemyService::apply_blood_effect(const domain::enemy::Enemy &enemy)
+void EnemyService::apply_blood_effect(const Enemy &enemy)
 {
 	// Si ya hay un jugador gravemente herido cerca, la sangre cae en ese
 	// momento y el vampiro queda a la espera de revivir.
-	for (const domain::player::Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player->get_position().map_id !=
 			    enemy.get_position().map_id ||
 		    !is_gravely_wounded(*player) ||
@@ -206,7 +212,7 @@ void EnemyService::apply_blood_effect(const domain::enemy::Enemy &enemy)
 	}
 }
 
-void EnemyService::frenzy_partner(const domain::enemy::Enemy &enemy)
+void EnemyService::frenzy_partner(const Enemy &enemy)
 {
 	const auto partner = enemies_.find(*enemy.get_partner_id());
 	if (partner != enemies_.end() && partner->second.is_alive() &&
@@ -225,16 +231,15 @@ void EnemyService::start_attack(const core::EnemyId id)
 	found->second.start_attack();
 }
 
-const domain::enemy::Enemy *
-EnemyService::find(const core::EnemyId id) const noexcept
+const Enemy *EnemyService::find(const core::EnemyId id) const noexcept
 {
 	const auto found = enemies_.find(id);
 	return found == enemies_.end() ? nullptr : &found->second;
 }
 
-std::vector<const domain::enemy::Enemy *> EnemyService::all() const
+std::vector<const Enemy *> EnemyService::all() const
 {
-	std::vector<const domain::enemy::Enemy *> result;
+	std::vector<const Enemy *> result;
 	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		// cppcheck-suppress useStlAlgorithm
@@ -243,10 +248,9 @@ std::vector<const domain::enemy::Enemy *> EnemyService::all() const
 	return result;
 }
 
-std::vector<const domain::enemy::Enemy *>
-EnemyService::in_map(const core::MapId map_id) const
+std::vector<const Enemy *> EnemyService::in_map(const core::MapId map_id) const
 {
-	std::vector<const domain::enemy::Enemy *> result;
+	std::vector<const Enemy *> result;
 	result.reserve(enemies_.size());
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map_id) {
@@ -266,10 +270,10 @@ const IEnemyBehavior &EnemyService::behavior_for(const EnemyKind kind) const
 	return *behavior_by_kind_.at(kind);
 }
 
-bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
+bool EnemyService::move_enemy(Enemy &enemy) const
 {
 	const math::Coordinate units = enemy.get_units();
-	const bool at_tile_start = domain::world::TileUnits::at_start(units);
+	const bool at_tile_start = TileUnits::at_start(units);
 	const math::Coordinate current = enemy.get_position().coordinate;
 	const auto *target = nearest_player_service_.find_nearest(
 		enemy.get_position(), units, ai_.aggro_radius);
@@ -299,8 +303,7 @@ bool EnemyService::move_enemy(domain::enemy::Enemy &enemy) const
 	return false;
 }
 
-bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
-			    const math::Coordinate &units,
+bool EnemyService::can_step(const Enemy &enemy, const math::Coordinate &units,
 			    const core::Direction direction) const
 {
 	const math::Coordinate offset = core::DirectionUtils::offset(direction);
@@ -308,8 +311,8 @@ bool EnemyService::can_step(const domain::enemy::Enemy &enemy,
 	return world_.can_occupy(enemy, next);
 }
 
-bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
-				      const domain::player::Player *target) const
+bool EnemyService::is_in_attack_range(const Enemy &enemy,
+				      const Player *target) const
 {
 	// Sin objetivo, o sin daño, el enemigo no tiene motivo para detenerse.
 	if (target == nullptr || enemy.get_damage() <= 0) {
@@ -322,10 +325,10 @@ bool EnemyService::is_in_attack_range(const domain::enemy::Enemy &enemy,
 	return distance_tiles <= ai_.attack_radius;
 }
 
-bool EnemyService::pick_direction_at_tile_start(
-	domain::enemy::Enemy &enemy, const math::Coordinate &units,
-	const math::Coordinate &current,
-	const domain::player::Player *target) const
+bool EnemyService::pick_direction_at_tile_start(Enemy &enemy,
+						const math::Coordinate &units,
+						const math::Coordinate &current,
+						const Player *target) const
 {
 	std::array<core::Direction, 4> candidates{};
 	std::size_t candidate_count = 0;
@@ -378,8 +381,7 @@ EnemyService::build_chase_candidates(const math::Coordinate &current,
 	return { towards_y, towards_x, away_y, away_x };
 }
 
-bool EnemyService::try_step(domain::enemy::Enemy &enemy,
-			    const math::Coordinate &units,
+bool EnemyService::try_step(Enemy &enemy, const math::Coordinate &units,
 			    const core::Direction direction) const
 {
 	if (!can_step(enemy, units, direction)) {
@@ -392,7 +394,7 @@ bool EnemyService::try_step(domain::enemy::Enemy &enemy,
 }
 
 bool EnemyService::try_reverse_to_tile_start(
-	domain::enemy::Enemy &enemy, const math::Coordinate &units) const
+	Enemy &enemy, const math::Coordinate &units) const
 {
 	const core::Direction reverse =
 		core::DirectionUtils::opposite(enemy.get_direction());
@@ -412,18 +414,16 @@ bool EnemyService::try_reverse_to_tile_start(
 	return true;
 }
 
-bool EnemyService::is_revive_tile_occupied(
-	const domain::enemy::Enemy &enemy) const noexcept
+bool EnemyService::is_revive_tile_occupied(const Enemy &enemy) const noexcept
 {
-	const domain::world::MapPosition position = enemy.get_position();
+	const MapPosition position = enemy.get_position();
 	const math::Coordinate enemy_units = enemy.get_units();
-	for (const domain::player::Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player == nullptr ||
 		    player->get_position().map_id != position.map_id) {
 			continue;
 		}
-		if (domain::world::TileUnits::overlaps(player->get_units(),
-						       enemy_units)) {
+		if (TileUnits::overlaps(player->get_units(), enemy_units)) {
 			return true;
 		}
 	}
@@ -432,7 +432,7 @@ bool EnemyService::is_revive_tile_occupied(
 
 void EnemyService::update_wounded_players()
 {
-	for (const domain::player::Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player == nullptr) {
 			continue;
 		}
@@ -448,8 +448,7 @@ void EnemyService::update_wounded_players()
 	}
 }
 
-bool EnemyService::is_gravely_wounded(
-	const domain::player::Player &player) const noexcept
+bool EnemyService::is_gravely_wounded(const Player &player) const noexcept
 {
 	// Verifico si la vida del jugador es menor al porcentaje considerado grave.
 	const int grave_health = static_cast<int>(
@@ -458,10 +457,10 @@ bool EnemyService::is_gravely_wounded(
 	return player.is_unconscious() || player.get_health() <= grave_health;
 }
 
-void EnemyService::trigger_blood(const domain::world::MapPosition &position)
+void EnemyService::trigger_blood(const MapPosition &position)
 {
 	for (auto &entry : enemies_) {
-		domain::enemy::Enemy &enemy = entry.second;
+		Enemy &enemy = entry.second;
 		if (enemy.is_alive() ||
 		    !behavior_for(enemy.get_kind()).revived_by_blood() ||
 		    enemy.get_position().map_id != position.map_id ||

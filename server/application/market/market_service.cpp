@@ -19,12 +19,26 @@
 
 namespace application::market
 {
+using domain::config::GameConfig;
+using domain::config::ProductPrice;
+using domain::farming::QualityUtils;
+using domain::inventory::Inventory;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::item::ItemCategory;
+using domain::item::ItemStack;
+using domain::market::Vendor;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapElement;
+using domain::world::MapElementType;
+using domain::world::MapPosition;
+using domain::world::World;
 
 MarketService::MarketService(player::PlayerManager &players,
 			     const item::ItemRegistry &items,
-			     const domain::config::GameConfig &config,
-			     std::vector<domain::market::Vendor> vendors,
-			     domain::world::World *world)
+			     const GameConfig &config,
+			     std::vector<Vendor> vendors, World *world)
 	: players_(players)
 	, action_energy_cost_(config.player.action_energy_cost)
 	, interaction_radius_(config.player.interaction_radius)
@@ -108,17 +122,16 @@ std::int32_t MarketService::effective_sell_price(
 					      current_sell_bonus())));
 }
 
-const std::vector<domain::market::Vendor> &
-MarketService::vendors() const noexcept
+const std::vector<Vendor> &MarketService::vendors() const noexcept
 {
 	return vendors_;
 }
 
-const domain::market::Vendor *
+const Vendor *
 MarketService::find_vendor(const std::string_view vendor_id) const noexcept
 {
 	// cppcheck-suppress useStlAlgorithm
-	for (const domain::market::Vendor &vendor : vendors_) {
+	for (const Vendor &vendor : vendors_) {
 		if (vendor.id == vendor_id) {
 			return &vendor;
 		}
@@ -129,7 +142,7 @@ MarketService::find_vendor(const std::string_view vendor_id) const noexcept
 std::vector<StockEntry>
 MarketService::stock(const std::string_view vendor_id) const
 {
-	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	const Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
 		return {};
 	}
@@ -143,7 +156,7 @@ MarketService::stock(const std::string_view vendor_id) const
 	for (const core::ItemId &item_id : item_ids) {
 		std::int32_t buy_price = 0;
 
-		if (const domain::item::Item *item = items_.find(item_id)) {
+		if (const Item *item = items_.find(item_id)) {
 			if (const auto price = price_for(*item)) {
 				buy_price = effective_buy_price(price->buy);
 			}
@@ -155,10 +168,10 @@ MarketService::stock(const std::string_view vendor_id) const
 	return entries;
 }
 
-std::optional<domain::world::MapPosition>
+std::optional<MapPosition>
 MarketService::vendor_position(const std::string_view vendor_id) const
 {
-	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	const Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
 		return std::nullopt;
 	}
@@ -168,7 +181,7 @@ MarketService::vendor_position(const std::string_view vendor_id) const
 		return std::nullopt;
 	}
 
-	return domain::world::MapPosition{
+	return MapPosition{
 		.map_id = location->map_id,
 		.coordinate = location->position,
 	};
@@ -183,12 +196,12 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 		return { .status = TradeStatus::INVALID_QUANTITY };
 	}
 
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return { .status = TradeStatus::ERROR };
 	}
 
-	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	const Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
 		return { .status = TradeStatus::ERROR };
 	}
@@ -197,7 +210,7 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 		return { .status = TradeStatus::TOO_FAR };
 	}
 
-	const domain::item::Item *item = items_.find(item_id);
+	const Item *item = items_.find(item_id);
 	if (item == nullptr) {
 		return { .status = TradeStatus::UNKNOWN_ITEM };
 	}
@@ -226,7 +239,7 @@ TradeResult MarketService::buy(const core::PlayerId player_id,
 	return buy_inventory_item(*player, *item, quantity, total);
 }
 
-bool MarketService::vendor_has_in_stock(const domain::market::Vendor &vendor,
+bool MarketService::vendor_has_in_stock(const Vendor &vendor,
 					const core::ItemId &item_id) const
 {
 	// `stock_for` depende del día y del catálogo.
@@ -236,10 +249,9 @@ bool MarketService::vendor_has_in_stock(const domain::market::Vendor &vendor,
 }
 
 std::optional<std::int32_t>
-MarketService::compute_buy_unit_price(const domain::item::Item &item) const
+MarketService::compute_buy_unit_price(const Item &item) const
 {
-	const std::optional<domain::config::ProductPrice> price =
-		price_for(item);
+	const std::optional<ProductPrice> price = price_for(item);
 	if (!price || price->buy <= 0) {
 		return std::nullopt;
 	}
@@ -251,7 +263,7 @@ MarketService::compute_buy_unit_price(const domain::item::Item &item) const
 	return unit_price;
 }
 
-TradeResult MarketService::buy_animal(domain::player::Player &player,
+TradeResult MarketService::buy_animal(Player &player,
 				      const core::ItemId &item_id,
 				      const std::uint16_t quantity,
 				      const std::int64_t total)
@@ -275,14 +287,13 @@ TradeResult MarketService::buy_animal(domain::player::Player &player,
 	return finalize_purchase(player, quantity, total, true);
 }
 
-TradeResult MarketService::buy_inventory_item(domain::player::Player &player,
-					      const domain::item::Item &item,
+TradeResult MarketService::buy_inventory_item(Player &player, const Item &item,
 					      const std::uint16_t quantity,
 					      const std::int64_t total)
 {
-	const domain::item::ItemStack stack{ .id = item.id,
-					     .quantity = quantity,
-					     .quality = Quality::BASE };
+	const ItemStack stack{ .id = item.id,
+			       .quantity = quantity,
+			       .quality = Quality::BASE };
 
 	if (player.get_inventory().free_space_for(stack, item.max_stack) <
 	    quantity) {
@@ -298,7 +309,7 @@ TradeResult MarketService::buy_inventory_item(domain::player::Player &player,
 	return finalize_purchase(player, quantity, total, false);
 }
 
-TradeResult MarketService::finalize_purchase(domain::player::Player &player,
+TradeResult MarketService::finalize_purchase(Player &player,
 					     const std::uint16_t quantity,
 					     const std::int64_t total,
 					     const bool is_animal)
@@ -323,12 +334,12 @@ TradeResult MarketService::sell(const core::PlayerId player_id,
 		return { .status = TradeStatus::INVALID_QUANTITY };
 	}
 
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return { .status = TradeStatus::ERROR };
 	}
 
-	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	const Vendor *vendor = find_vendor(vendor_id);
 	if (vendor == nullptr) {
 		return { .status = TradeStatus::ERROR };
 	}
@@ -351,18 +362,16 @@ bool MarketService::is_animal_item(const core::ItemId &item_id) const
 	if (animals_ == nullptr) {
 		return false;
 	}
-	const domain::item::Item *item = items_.find(item_id);
-	return item != nullptr &&
-	       item->category == domain::item::ItemCategory::Animal;
+	const Item *item = items_.find(item_id);
+	return item != nullptr && item->category == ItemCategory::Animal;
 }
 
-TradeResult MarketService::sell_animal(domain::player::Player &player,
-				       const domain::market::Vendor &vendor,
+TradeResult MarketService::sell_animal(Player &player, const Vendor &vendor,
 				       const core::ItemId &item_id,
 				       const Quality quality,
 				       const std::uint16_t quantity)
 {
-	const domain::item::Item *item = items_.find(item_id);
+	const Item *item = items_.find(item_id);
 	if (!vendor.buys_item(item_id)) {
 		return { .status = TradeStatus::NOT_BOUGHT };
 	}
@@ -392,12 +401,13 @@ TradeResult MarketService::sell_animal(domain::player::Player &player,
 	return result;
 }
 
-TradeResult MarketService::sell_inventory_item(
-	domain::player::Player &player, const domain::market::Vendor &vendor,
-	const core::ItemId &item_id, const Quality quality,
-	const std::uint16_t quantity)
+TradeResult MarketService::sell_inventory_item(Player &player,
+					       const Vendor &vendor,
+					       const core::ItemId &item_id,
+					       const Quality quality,
+					       const std::uint16_t quantity)
 {
-	domain::inventory::Inventory &inventory = player.get_inventory();
+	Inventory &inventory = player.get_inventory();
 	const std::optional<std::size_t> slot =
 		inventory.find_slot(item_id, quality);
 	if (!slot.has_value()) {
@@ -405,13 +415,12 @@ TradeResult MarketService::sell_inventory_item(
 	}
 
 	const std::size_t slot_index = slot.value();
-	const domain::inventory::InventorySlot &inventory_slot =
-		inventory.at(slot_index);
+	const InventorySlot &inventory_slot = inventory.at(slot_index);
 	if (inventory_slot.empty() || inventory_slot.quantity < quantity) {
 		return { .status = TradeStatus::NOT_ENOUGH_ITEMS };
 	}
 
-	const domain::item::Item *item = items_.find(inventory_slot.id);
+	const Item *item = items_.find(inventory_slot.id);
 	if (item == nullptr) {
 		return { .status = TradeStatus::ERROR };
 	}
@@ -439,19 +448,17 @@ TradeResult MarketService::sell_inventory_item(
 }
 
 std::optional<std::int32_t>
-MarketService::compute_sell_unit_price(const domain::item::Item &item,
+MarketService::compute_sell_unit_price(const Item &item,
 				       const Quality quality) const
 {
 	// Sin precio base no hay venta posible.
-	const std::optional<domain::config::ProductPrice> price =
-		price_for(item);
+	const std::optional<ProductPrice> price = price_for(item);
 	if (!price || price->sell <= 0) {
 		return std::nullopt;
 	}
 
-	const std::int32_t quality_price =
-		domain::farming::QualityUtils::adjusted_price(
-			price->sell, quality, quality_multipliers_);
+	const std::int32_t quality_price = QualityUtils::adjusted_price(
+		price->sell, quality, quality_multipliers_);
 	const std::int32_t unit_price = effective_sell_price(quality_price);
 	if (unit_price <= 0) {
 		return std::nullopt;
@@ -459,7 +466,7 @@ MarketService::compute_sell_unit_price(const domain::item::Item &item,
 	return unit_price;
 }
 
-TradeResult MarketService::finalize_sale(domain::player::Player &player,
+TradeResult MarketService::finalize_sale(Player &player,
 					 const std::int32_t unit_price,
 					 const std::uint16_t quantity)
 {
@@ -483,7 +490,7 @@ TradeResult MarketService::finalize_sale(domain::player::Player &player,
 bool MarketService::start_talking(const core::PlayerId player_id,
 				  const std::string_view &vendor_id)
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player != nullptr && !player->perform_action(action_energy_cost_)) {
 		return false;
 	}
@@ -501,21 +508,20 @@ MarketService::talking_to(const core::PlayerId player_id) const
 	return std::nullopt;
 }
 
-const domain::config::GameConfig::PriceTable *
-MarketService::price_table_for(const domain::item::Item &item) const noexcept
+const GameConfig::PriceTable *
+MarketService::price_table_for(const Item &item) const noexcept
 {
-	const std::array<const domain::config::GameConfig::PriceTable *, 9>
-		tables{
-			nullptr, // Tool
-			nullptr, // Weapon
-			&prices_.seeds,
-			&prices_.crops,
-			&prices_.materials,
-			&prices_.animal_products,
-			&prices_.animals,
-			&prices_.decorations,
-			nullptr // Misc
-		};
+	const std::array<const GameConfig::PriceTable *, 9> tables{
+		nullptr, // Tool
+		nullptr, // Weapon
+		&prices_.seeds,
+		&prices_.crops,
+		&prices_.materials,
+		&prices_.animal_products,
+		&prices_.animals,
+		&prices_.decorations,
+		nullptr // Misc
+	};
 	const auto index = static_cast<std::size_t>(item.category);
 	if (index >= tables.size()) {
 		return nullptr;
@@ -523,11 +529,9 @@ MarketService::price_table_for(const domain::item::Item &item) const noexcept
 	return tables[index];
 }
 
-std::optional<domain::config::ProductPrice>
-MarketService::price_for(const domain::item::Item &item) const
+std::optional<ProductPrice> MarketService::price_for(const Item &item) const
 {
-	const domain::config::GameConfig::PriceTable *table =
-		price_table_for(item);
+	const GameConfig::PriceTable *table = price_table_for(item);
 	if (table == nullptr) {
 		return std::nullopt;
 	}
@@ -540,15 +544,14 @@ MarketService::price_for(const domain::item::Item &item) const
 }
 
 std::optional<MarketService::VendorLocation>
-MarketService::locate_vendor(const domain::market::Vendor &vendor) const
+MarketService::locate_vendor(const Vendor &vendor) const
 {
 	if (world_ == nullptr) {
 		return std::nullopt;
 	}
 
-	for (const domain::world::Map *map : world_->all_maps()) {
-		for (const domain::world::MapElement &element :
-		     map->get_elements()) {
+	for (const Map *map : world_->all_maps()) {
+		for (const MapElement &element : map->get_elements()) {
 			if (!element_matches_vendor(element, vendor)) {
 				continue;
 			}
@@ -561,15 +564,15 @@ MarketService::locate_vendor(const domain::market::Vendor &vendor) const
 	return std::nullopt;
 }
 
-bool MarketService::is_near_vendor(const domain::player::Player &player,
-				   const domain::market::Vendor &vendor) const
+bool MarketService::is_near_vendor(const Player &player,
+				   const Vendor &vendor) const
 {
 	const std::optional<VendorLocation> location = locate_vendor(vendor);
 	if (!location) {
 		return false;
 	}
 
-	const domain::world::MapPosition position = player.get_position();
+	const MapPosition position = player.get_position();
 	return position.map_id == location->map_id &&
 	       position.coordinate.distance_to(location->position) <=
 		       interaction_radius_;
@@ -578,22 +581,21 @@ bool MarketService::is_near_vendor(const domain::player::Player &player,
 bool MarketService::can_trade(const core::PlayerId player_id,
 			      const std::string_view vendor_id) const
 {
-	const domain::player::Player *player = players_.find(player_id);
+	const Player *player = players_.find(player_id);
 	if (!player) {
 		return false;
 	}
-	const domain::market::Vendor *vendor = find_vendor(vendor_id);
+	const Vendor *vendor = find_vendor(vendor_id);
 	if (!vendor) {
 		return false;
 	}
 	return is_near_vendor(*player, *vendor);
 }
 
-bool MarketService::element_matches_vendor(
-	const domain::world::MapElement &element,
-	const domain::market::Vendor &vendor) const
+bool MarketService::element_matches_vendor(const MapElement &element,
+					   const Vendor &vendor) const
 {
-	if (element.type != domain::world::MapElementType::Npc) {
+	if (element.type != MapElementType::Npc) {
 		return false;
 	}
 

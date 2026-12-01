@@ -5,13 +5,14 @@
 
 using domain::player::Player;
 using domain::player::Vitals;
+using domain::world::MapPosition;
 
 namespace
 {
 Player make_player(const Vitals vitals = {})
 {
 	return Player{ core::PlayerId{ 1 }, tests::make_character("Player"),
-		       domain::world::MapPosition{}, vitals };
+		       MapPosition{}, vitals };
 }
 } // namespace
 

@@ -5,17 +5,19 @@
 
 namespace application::farming
 {
-CropRegistry::CropRegistry(std::vector<domain::farming::CropDefinition> crops,
+using domain::farming::CropDefinition;
+
+CropRegistry::CropRegistry(std::vector<CropDefinition> crops,
 			   const item::ItemRegistry &)
 {
-	for (domain::farming::CropDefinition &crop : crops) {
+	for (CropDefinition &crop : crops) {
 		const std::string id = crop.id;
 		seed_to_crop_.emplace(crop.seed_id, id);
 		crops_.emplace(id, std::move(crop));
 	}
 }
 
-const domain::farming::CropDefinition *
+const CropDefinition *
 CropRegistry::find_by_id(const std::string_view id) const noexcept
 {
 	const auto it = crops_.find(std::string{ id });
@@ -25,7 +27,7 @@ CropRegistry::find_by_id(const std::string_view id) const noexcept
 	return &it->second;
 }
 
-const domain::farming::CropDefinition *
+const CropDefinition *
 CropRegistry::find_by_seed(const core::ItemId &seed_id) const noexcept
 {
 	const auto seed_it = seed_to_crop_.find(seed_id);

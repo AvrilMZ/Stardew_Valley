@@ -28,9 +28,13 @@ using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::Map;
+using domain::world::MapCell;
+using domain::world::MapElement;
+using domain::world::MapElementType;
 using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
+using domain::world::TileUnits;
 using domain::world::World;
 
 namespace
@@ -240,7 +244,7 @@ TEST(DayServiceTest, SleepingAvoidsABlockedBedSpawn)
 	World world;
 	auto map = make_farm();
 	add_bed(*map, core::PlayerId{ 1 });
-	map->add_cell(domain::world::MapCell{
+	map->add_cell(MapCell{
 		.position = spawn_tile().coordinate,
 		.properties = TileProperties{ .walkable = false },
 	});
@@ -264,8 +268,8 @@ TEST(DayServiceTest, SleepingAvoidsABlockedBedSpawn)
 	const Map *farm = world.find_map(FARM);
 	ASSERT_NE(farm, nullptr);
 	EXPECT_TRUE(farm->is_walkable(player.get_position().coordinate));
-	EXPECT_TRUE(farm->is_area_walkable(domain::world::TileUnits::origin(
-		player.get_position().coordinate)));
+	EXPECT_TRUE(farm->is_area_walkable(
+		TileUnits::origin(player.get_position().coordinate)));
 }
 
 // Comprueba que el cierre forzado deje inconscientes a quienes están
@@ -370,8 +374,8 @@ TEST(DayServiceTest, SleepingFromTheFarSideOfTheBedWorks)
 	auto map = make_farm();
 	add_bed(*map, core::PlayerId{ 1 });
 
-	domain::world::MapElement bed_element;
-	bed_element.type = domain::world::MapElementType::Bed;
+	MapElement bed_element;
+	bed_element.type = MapElementType::Bed;
 	bed_element.position = bed_tile().coordinate;
 	bed_element.footprint = math::Coordinate{ 2, 2 };
 	map->add_element(std::move(bed_element));
@@ -415,4 +419,3 @@ TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
 	EXPECT_EQ(player.get_position().map_id, HOME);
 	EXPECT_EQ(player.get_position().coordinate, (math::Coordinate{ 4, 4 }));
 }
-

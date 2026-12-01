@@ -10,19 +10,22 @@
 #include "common/quality.h"
 #include "server/infrastructure/config/config_loader.h"
 
-using domain::farming::Crop;
-using domain::farming::HarvestResult;
 using Quality = ::Quality;
+using FarmingQualityUtils = domain::farming::QualityUtils;
+using domain::config::GameConfig;
+using domain::farming::Crop;
+using domain::farming::CropDefinition;
+using domain::farming::HarvestResult;
 
 namespace
 {
-domain::farming::CropDefinition make_crop(std::string id, const std::int32_t growth_days,
-			       const std::int32_t waterings_per_day,
-			       const std::int32_t regrow_days = 0,
-			       const std::int32_t regrow_yield = 0,
-			       const bool tolerates_skipped_watering = false)
+CropDefinition make_crop(std::string id, const std::int32_t growth_days,
+			 const std::int32_t waterings_per_day,
+			 const std::int32_t regrow_days = 0,
+			 const std::int32_t regrow_yield = 0,
+			 const bool tolerates_skipped_watering = false)
 {
-	domain::farming::CropDefinition crop;
+	CropDefinition crop;
 	crop.id = std::move(id);
 	crop.seed_id = core::ItemId{ crop.id + "_seed" };
 	crop.product_id = core::ItemId{ crop.id };
@@ -34,22 +37,22 @@ domain::farming::CropDefinition make_crop(std::string id, const std::int32_t gro
 	return crop;
 }
 
-domain::farming::CropDefinition strawberry()
+CropDefinition strawberry()
 {
 	return make_crop("strawberry", 4, 2, 2, 1);
 }
 
-domain::farming::CropDefinition green_onion()
+CropDefinition green_onion()
 {
 	return make_crop("green_onion", 2, 3);
 }
 
-domain::farming::CropDefinition potato()
+CropDefinition potato()
 {
 	return make_crop("potato", 3, 2, 0, 0, true);
 }
 
-domain::farming::CropDefinition pumpkin()
+CropDefinition pumpkin()
 {
 	return make_crop("pumpkin", 7, 1);
 }
@@ -249,19 +252,16 @@ TEST(CropTest, WateringResetsEachDayAndReadyCropsDoNotNeedWater)
 // Comprueba que cada intervalo de suerte se traduzca al nivel de calidad esperado.
 TEST(QualityTest, MapsScoresToTheFiveQualityLevels)
 {
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.0),
-		  Quality::BASE);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.44),
-		  Quality::BASE);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.45),
-		  Quality::GOOD);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.60),
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.0), Quality::BASE);
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.44), Quality::BASE);
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.45), Quality::GOOD);
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.60),
 		  Quality::EXCELLENT);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.78),
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.78),
 		  Quality::AMAZING);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(0.92),
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(0.92),
 		  Quality::PERFECT);
-	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(1.0),
+	EXPECT_EQ(FarmingQualityUtils::quality_from_score(1.0),
 		  Quality::PERFECT);
 }
 
@@ -269,23 +269,22 @@ TEST(QualityTest, MapsScoresToTheFiveQualityLevels)
 TEST(QualityTest, MultipliersComeFromTheGameConfiguration)
 {
 	infrastructure::config::TomlConfigLoader loader;
-	const domain::config::GameConfig config =
-		loader.load(SV_TEST_CONFIG_FILE);
+	const GameConfig config = loader.load(SV_TEST_CONFIG_FILE);
 
-	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(
+	EXPECT_DOUBLE_EQ(FarmingQualityUtils::quality_multiplier(
 				 Quality::BASE, config.quality_multipliers),
 			 1.0);
-	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(
+	EXPECT_DOUBLE_EQ(FarmingQualityUtils::quality_multiplier(
 				 Quality::GOOD, config.quality_multipliers),
 			 1.25);
-	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(
+	EXPECT_DOUBLE_EQ(FarmingQualityUtils::quality_multiplier(
 				 Quality::EXCELLENT,
 				 config.quality_multipliers),
 			 2.0);
-	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(
+	EXPECT_DOUBLE_EQ(FarmingQualityUtils::quality_multiplier(
 				 Quality::AMAZING, config.quality_multipliers),
 			 4.0);
-	EXPECT_DOUBLE_EQ(domain::farming::QualityUtils::quality_multiplier(
+	EXPECT_DOUBLE_EQ(FarmingQualityUtils::quality_multiplier(
 				 Quality::PERFECT, config.quality_multipliers),
 			 8.0);
 }
@@ -298,28 +297,27 @@ TEST(QualityTest, AppliesQualityMultiplierToTheBasePrice)
 		{ "amazing", 4.0 }, { "perfect", 8.0 },
 	};
 
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  12, Quality::BASE, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(12, Quality::BASE,
+						      multipliers),
 		  12);
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  12, Quality::GOOD, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(12, Quality::GOOD,
+						      multipliers),
 		  15);
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  12, Quality::EXCELLENT, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(12, Quality::EXCELLENT,
+						      multipliers),
 		  24);
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  12, Quality::AMAZING, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(12, Quality::AMAZING,
+						      multipliers),
 		  48);
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  12, Quality::PERFECT, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(12, Quality::PERFECT,
+						      multipliers),
 		  96);
 
 	// Sin configuración se usan los multiplicadores por defecto.
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  10, Quality::PERFECT, {}),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(10, Quality::PERFECT, {}),
 		  80);
-	EXPECT_EQ(domain::farming::QualityUtils::adjusted_price(
-			  0, Quality::PERFECT, multipliers),
+	EXPECT_EQ(FarmingQualityUtils::adjusted_price(0, Quality::PERFECT,
+						      multipliers),
 		  0);
 }
 

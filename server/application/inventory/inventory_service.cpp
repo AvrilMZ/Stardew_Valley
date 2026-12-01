@@ -2,6 +2,12 @@
 
 namespace application::inventory
 {
+using domain::capabilities::IContainer;
+using domain::inventory::Inventory;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::player::Player;
+
 InventoryService::InventoryService(player::PlayerManager &players,
 				   const item::ItemRegistry &items,
 				   const int action_energy_cost)
@@ -14,7 +20,7 @@ InventoryService::InventoryService(player::PlayerManager &players,
 bool InventoryService::move_item(const core::PlayerId player_id,
 				 const std::size_t from, const std::size_t to)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -22,12 +28,12 @@ bool InventoryService::move_item(const core::PlayerId player_id,
 	return player->get_inventory().move(from, to);
 }
 
-bool InventoryService::move_to_container(
-	const core::PlayerId player_id, const std::size_t player_slot,
-	domain::capabilities::IContainer &container,
-	const std::size_t container_slot)
+bool InventoryService::move_to_container(const core::PlayerId player_id,
+					 const std::size_t player_slot,
+					 IContainer &container,
+					 const std::size_t container_slot)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -36,12 +42,12 @@ bool InventoryService::move_to_container(
 					       player_slot, container_slot);
 }
 
-bool InventoryService::move_from_container(
-	const core::PlayerId player_id,
-	domain::capabilities::IContainer &container,
-	const std::size_t container_slot, const std::size_t player_slot)
+bool InventoryService::move_from_container(const core::PlayerId player_id,
+					   IContainer &container,
+					   const std::size_t container_slot,
+					   const std::size_t player_slot)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -50,13 +56,12 @@ bool InventoryService::move_from_container(
 						 container_slot, player_slot);
 }
 
-std::uint16_t
-InventoryService::store_item(const core::PlayerId player_id,
-			     const std::size_t player_slot,
-			     domain::capabilities::IContainer &container,
-			     const std::uint16_t quantity)
+std::uint16_t InventoryService::store_item(const core::PlayerId player_id,
+					   const std::size_t player_slot,
+					   IContainer &container,
+					   const std::uint16_t quantity)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return 0;
 	}
@@ -65,13 +70,12 @@ InventoryService::store_item(const core::PlayerId player_id,
 				container.get_inventory(), quantity);
 }
 
-std::uint16_t
-InventoryService::take_item(const core::PlayerId player_id,
-			    domain::capabilities::IContainer &container,
-			    const std::size_t container_slot,
-			    const std::uint16_t quantity)
+std::uint16_t InventoryService::take_item(const core::PlayerId player_id,
+					  IContainer &container,
+					  const std::size_t container_slot,
+					  const std::uint16_t quantity)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return 0;
 	}
@@ -83,7 +87,7 @@ InventoryService::take_item(const core::PlayerId player_id,
 bool InventoryService::select_slot(const core::PlayerId player_id,
 				   const std::size_t slot)
 {
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -93,7 +97,7 @@ bool InventoryService::select_slot(const core::PlayerId player_id,
 
 bool InventoryService::is_giftable(const core::ItemId &item_id) const
 {
-	const domain::item::Item *definition = items_.find(item_id);
+	const Item *definition = items_.find(item_id);
 	if (definition == nullptr) {
 		return false;
 	}
@@ -109,25 +113,23 @@ std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 		return 0;
 	}
 
-	domain::player::Player *source_player = find_player(from);
-	domain::player::Player *target_player = find_player(to);
+	Player *source_player = find_player(from);
+	Player *target_player = find_player(to);
 	if (source_player == nullptr || target_player == nullptr) {
 		return 0;
 	}
 
-	domain::inventory::Inventory &source_inventory =
-		source_player->get_inventory();
+	Inventory &source_inventory = source_player->get_inventory();
 	if (slot >= source_inventory.capacity()) {
 		return 0;
 	}
 
-	const domain::inventory::InventorySlot &source_slot =
-		source_inventory.at(slot);
+	const InventorySlot &source_slot = source_inventory.at(slot);
 	if (source_slot.empty()) {
 		return 0;
 	}
 
-	const domain::item::Item *definition = items_.find(source_slot.id);
+	const Item *definition = items_.find(source_slot.id);
 	if (definition != nullptr && !definition->is_giftable()) {
 		return 0;
 	}
@@ -139,18 +141,17 @@ std::uint16_t InventoryService::transfer_item(const core::PlayerId from,
 UseItemResult InventoryService::use_selected(const core::PlayerId player_id)
 {
 	UseItemResult result;
-	domain::player::Player *player = find_player(player_id);
+	Player *player = find_player(player_id);
 	if (player == nullptr) {
 		return result;
 	}
 
-	const domain::inventory::InventorySlot *selected =
-		player->get_selected_item();
+	const InventorySlot *selected = player->get_selected_item();
 	if (selected == nullptr) {
 		return result;
 	}
 
-	const domain::item::Item *definition = items_.find(selected->id);
+	const Item *definition = items_.find(selected->id);
 	if (definition == nullptr || !definition->usable) {
 		return result;
 	}
@@ -176,16 +177,17 @@ UseItemResult InventoryService::use_selected(const core::PlayerId player_id)
 	return result;
 }
 
-std::uint16_t InventoryService::transfer_between(
-	domain::inventory::Inventory &source, const std::size_t from,
-	domain::inventory::Inventory &destination, const std::uint16_t quantity)
+std::uint16_t InventoryService::transfer_between(Inventory &source,
+						 const std::size_t from,
+						 Inventory &destination,
+						 const std::uint16_t quantity)
 {
 	if (quantity == 0 || &source == &destination ||
 	    from >= source.capacity()) {
 		return 0;
 	}
 
-	const domain::inventory::InventorySlot &source_slot = source.at(from);
+	const InventorySlot &source_slot = source.at(from);
 	if (source_slot.empty()) {
 		return 0;
 	}
@@ -212,8 +214,7 @@ std::uint16_t InventoryService::transfer_between(
 	return static_cast<std::uint16_t>(removed - remaining);
 }
 
-domain::player::Player *
-InventoryService::find_player(const core::PlayerId id) const
+Player *InventoryService::find_player(const core::PlayerId id) const
 {
 	return players_.find(id);
 }

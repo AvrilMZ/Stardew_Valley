@@ -4,13 +4,16 @@
 
 namespace application::animal
 {
-AnimalRegistry::AnimalRegistry(
-	std::vector<domain::animal::AnimalDefinition> animals,
-	const item::ItemRegistry &, const domain::config::GameConfig &config)
+using domain::animal::AnimalDefinition;
+using domain::config::GameConfig;
+
+AnimalRegistry::AnimalRegistry(std::vector<AnimalDefinition> animals,
+			       const item::ItemRegistry &,
+			       const GameConfig &config)
 {
 	animals_.reserve(animals.size());
 
-	for (domain::animal::AnimalDefinition &animal : animals) {
+	for (AnimalDefinition &animal : animals) {
 		const core::AnimalId species = animal.species;
 		const core::ItemId item_id{ species.value() };
 
@@ -25,7 +28,7 @@ AnimalRegistry::AnimalRegistry(
 	}
 }
 
-const domain::animal::AnimalDefinition *
+const AnimalDefinition *
 AnimalRegistry::find(const core::AnimalId &id) const noexcept
 {
 	const auto found = index_by_species_.find(id);
@@ -35,9 +38,7 @@ AnimalRegistry::find(const core::AnimalId &id) const noexcept
 	return &animals_[found->second];
 }
 
-
-const std::vector<domain::animal::AnimalDefinition> &
-AnimalRegistry::all() const noexcept
+const std::vector<AnimalDefinition> &AnimalRegistry::all() const noexcept
 {
 	return animals_;
 }

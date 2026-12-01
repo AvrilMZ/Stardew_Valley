@@ -14,6 +14,7 @@
 using application::farming::CropRegistry;
 using application::item::ItemRegistry;
 using Crop = domain::farming::CropDefinition;
+using domain::config::GameData;
 using domain::item::Item;
 using domain::item::ItemCategory;
 
@@ -75,8 +76,7 @@ TEST(CropRegistryTest, FindsCropsBySeedAndProduct)
 TEST(CropRegistryTest, LoadsTheFourCropsFromBundledGameData)
 {
 	infrastructure::config::TomlGameDataLoader loader;
-	const domain::config::GameData data =
-		loader.load(SV_TEST_GAME_DATA_FILE);
+	const GameData data = loader.load(SV_TEST_GAME_DATA_FILE);
 	const ItemRegistry items{ data.items };
 	CropRegistry registry{ data.crops, items };
 
@@ -107,4 +107,3 @@ TEST(CropRegistryTest, LoadsTheFourCropsFromBundledGameData)
 	EXPECT_EQ(pumpkin->growth_days, 7);
 	EXPECT_EQ(pumpkin->waterings_per_day, 1);
 }
-

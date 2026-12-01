@@ -12,7 +12,7 @@ namespace application::enemy
  */
 class SkullBehavior : public StatsEnemyBehavior {
     public:
-	SkullBehavior(domain::config::GameConfig::SkullStats stats,
+	SkullBehavior(const domain::config::GameConfig::SkullStats &stats,
 		      std::string config_id);
 
 	[[nodiscard]] EnemyKind kind() const noexcept override;

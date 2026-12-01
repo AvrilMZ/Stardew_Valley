@@ -25,7 +25,11 @@ using application::mining::MiningService;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::mining::MineralNode;
+using domain::player::Player;
+using domain::player::Vitals;
 using domain::world::Map;
+using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
@@ -120,7 +124,7 @@ std::unique_ptr<Map> make_cavern(const int level = 1, const int size = 6)
 	return map;
 }
 
-void give_selected(InventoryService &inventory, domain::player::Player &player,
+void give_selected(InventoryService &inventory, Player &player,
 		   const core::ItemId &item_id)
 {
 	EXPECT_EQ(player.get_inventory().add({ item_id, 1, Quality::BASE }, 1),
@@ -139,8 +143,7 @@ class MiningFixture {
 		, service(players, items, world, building_config)
 	{
 		player = &players.add(PLAYER_ID, "Player");
-		player->set_position(
-			domain::world::MapPosition{ CAVERN_ID, { 2, 2 } });
+		player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 		world.add_map(make_cavern(cavern_level));
 	}
 
@@ -155,7 +158,7 @@ class MiningFixture {
 	World world;
 	InventoryService inventory;
 	MiningService service;
-	domain::player::Player *player{ nullptr };
+	Player *player{ nullptr };
 };
 } // namespace
 
@@ -279,15 +282,14 @@ TEST(MiningServiceTest, DoesNotDamageAMineralWithoutEnergy)
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 2 }));
 	give_selected(fixture.inventory, *fixture.player, PICKAXE);
-	fixture.player->set_vitals(domain::player::Vitals{ .energy = 0 });
+	fixture.player->set_vitals(Vitals{ .energy = 0 });
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_FALSE(result.success);
-	const domain::mining::MineralNode *node =
-		fixture.map()->mineral_at({ 2, 3 });
+	const MineralNode *node = fixture.map()->mineral_at({ 2, 3 });
 	ASSERT_NE(node, nullptr);
 	EXPECT_EQ(node->hits_remaining, 2);
 	EXPECT_EQ(fixture.player->get_inventory().count(LAPIS), 0);

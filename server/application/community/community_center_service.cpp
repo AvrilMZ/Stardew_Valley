@@ -14,10 +14,29 @@
 
 namespace application::community
 {
-CommunityCenterService::CommunityCenterService(
-	player::PlayerManager &players, const item::ItemRegistry &items,
-	std::vector<domain::community::CommunitySet> sets,
-	const domain::config::GameConfig &config)
+using domain::community::AnimalReward;
+using domain::community::CommunityCenter;
+using domain::community::CommunitySet;
+using domain::community::EnemyDefeat;
+using domain::community::Requirement;
+using domain::community::RequirementKind;
+using domain::community::RequirementStatus;
+using domain::community::Reward;
+using domain::community::RewardKind;
+using domain::community::SetProgress;
+using domain::community::SetStatus;
+using domain::config::GameConfig;
+using domain::inventory::Inventory;
+using domain::inventory::InventorySlot;
+using domain::item::Item;
+using domain::item::ItemStack;
+using domain::player::Player;
+using domain::player::Vitals;
+
+CommunityCenterService::CommunityCenterService(player::PlayerManager &players,
+					       const item::ItemRegistry &items,
+					       std::vector<CommunitySet> sets,
+					       const GameConfig &config)
 	: players_(players)
 	, items_(items)
 	, center_(std::move(sets))
@@ -26,9 +45,8 @@ CommunityCenterService::CommunityCenterService(
 {
 }
 
-void CommunityCenterService::restore(
-	const std::string_view &set_id,
-	const domain::community::SetProgress &progress) noexcept
+void CommunityCenterService::restore(const std::string_view &set_id,
+				     const SetProgress &progress) noexcept
 {
 	center_.restore(set_id, progress);
 }
@@ -44,7 +62,7 @@ CommunityActionResult CommunityCenterService::deposit_item(
 	const std::size_t requirement_index, const std::uint16_t quantity,
 	Quality quality)
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return { CommunityActionStatus::UnknownPlayer };
 	}
@@ -54,19 +72,16 @@ CommunityActionResult CommunityCenterService::deposit_item(
 
 	CommunityActionStatus error{};
 	const std::optional<std::size_t> set_index =
-		resolve_deposit_requirement(
-			set_id, requirement_index,
-			domain::community::RequirementKind::Item, error);
+		resolve_deposit_requirement(set_id, requirement_index,
+					    RequirementKind::Item, error);
 	if (!set_index) {
 		return { error };
 	}
 
-	const std::optional<domain::community::SetStatus> status =
-		center_.status_of(*set_index);
-	const domain::community::RequirementStatus &requirement_status =
+	const std::optional<SetStatus> status = center_.status_of(*set_index);
+	const RequirementStatus &requirement_status =
 		status->requirements[requirement_index];
-	const domain::community::Requirement &requirement =
-		*requirement_status.definition;
+	const Requirement &requirement = *requirement_status.definition;
 	if (quality < requirement.min_quality) {
 		return { CommunityActionStatus::QualityTooLow };
 	}
@@ -105,7 +120,7 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 	const core::PlayerId player_id, const std::string_view &set_id,
 	const std::size_t requirement_index, const std::int32_t amount)
 {
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return { CommunityActionStatus::UnknownPlayer };
 	}
@@ -115,16 +130,14 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 
 	CommunityActionStatus error{};
 	const std::optional<std::size_t> set_index =
-		resolve_deposit_requirement(
-			set_id, requirement_index,
-			domain::community::RequirementKind::DonateGold, error);
+		resolve_deposit_requirement(set_id, requirement_index,
+					    RequirementKind::DonateGold, error);
 	if (!set_index) {
 		return { error };
 	}
 
-	const std::optional<domain::community::SetStatus> status =
-		center_.status_of(*set_index);
-	const domain::community::RequirementStatus &requirement_status =
+	const std::optional<SetStatus> status = center_.status_of(*set_index);
+	const RequirementStatus &requirement_status =
 		status->requirements[requirement_index];
 	const std::int32_t missing =
 		requirement_status.target - requirement_status.current;
@@ -154,8 +167,7 @@ CommunityActionResult CommunityCenterService::deposit_gold(
 
 std::optional<std::size_t> CommunityCenterService::resolve_deposit_requirement(
 	const std::string_view set_id, const std::size_t requirement_index,
-	const domain::community::RequirementKind kind,
-	CommunityActionStatus &error) const
+	const RequirementKind kind, CommunityActionStatus &error) const
 {
 	const std::optional<std::size_t> set_index = center_.index_of(set_id);
 	if (!set_index) {
@@ -167,14 +179,13 @@ std::optional<std::size_t> CommunityCenterService::resolve_deposit_requirement(
 		return std::nullopt;
 	}
 
-	const std::optional<domain::community::SetStatus> status =
-		center_.status_of(*set_index);
+	const std::optional<SetStatus> status = center_.status_of(*set_index);
 	if (!status || requirement_index >= status->requirements.size()) {
 		error = CommunityActionStatus::UnknownRequirement;
 		return std::nullopt;
 	}
 
-	const domain::community::RequirementStatus &requirement_status =
+	const RequirementStatus &requirement_status =
 		status->requirements[requirement_index];
 	if (requirement_status.definition->kind != kind) {
 		error = CommunityActionStatus::WrongRequirementKind;
@@ -191,8 +202,8 @@ CommunityActionResult
 CommunityCenterService::donate_gold(core::PlayerId player_id,
 				    std::int32_t amount)
 {
-	std::optional<RequirementLocation> requirement = find_requirement(
-		domain::community::RequirementKind::DonateGold);
+	std::optional<RequirementLocation> requirement =
+		find_requirement(RequirementKind::DonateGold);
 	if (requirement.has_value()) {
 		RequirementLocation location = requirement.value();
 		return deposit_gold(player_id, location.set_id, location.index,
@@ -208,8 +219,8 @@ CommunityCenterService::donate_item(core::PlayerId player_id,
 				    const core::ItemId &item_id,
 				    std::uint16_t quantity, Quality quality)
 {
-	std::optional<RequirementLocation> requirement = find_requirement(
-		domain::community::RequirementKind::Item, item_id);
+	std::optional<RequirementLocation> requirement =
+		find_requirement(RequirementKind::Item, item_id);
 	if (requirement.has_value()) {
 		RequirementLocation location = requirement.value();
 		return deposit_item(player_id, location.set_id, location.index,
@@ -239,7 +250,7 @@ CommunityCenterService::verify(const core::PlayerId player_id,
 		return { CommunityActionStatus::SetNotComplete };
 	}
 
-	const domain::community::CommunitySet &set = center_.sets()[*set_index];
+	const CommunitySet &set = center_.sets()[*set_index];
 	if (!center_.claim(*set_index)) {
 		return { CommunityActionStatus::AlreadyClaimed };
 	}
@@ -254,8 +265,7 @@ CommunityCenterService::verify(const core::PlayerId player_id,
 	return result;
 }
 
-void CommunityCenterService::on_enemy_killed(
-	const domain::community::EnemyDefeat &event)
+void CommunityCenterService::on_enemy_killed(const EnemyDefeat &event)
 {
 	center_.record_enemy_defeat(event);
 }
@@ -274,8 +284,7 @@ void CommunityCenterService::observe_player_room(const core::PlayerId player_id,
 	center_.observe_player_room(player_id, map_id, has_skull, alive);
 }
 
-std::vector<domain::community::SetStatus>
-CommunityCenterService::statuses() const
+std::vector<SetStatus> CommunityCenterService::statuses() const
 {
 	return center_.statuses();
 }
@@ -320,8 +329,7 @@ void CommunityCenterService::force_complete_set(const std::size_t set_index)
 	apply_reward(center_.sets()[set_index].reward);
 }
 
-const domain::community::CommunityCenter &
-CommunityCenterService::center() const noexcept
+const CommunityCenter &CommunityCenterService::center() const noexcept
 {
 	return center_;
 }
@@ -338,17 +346,16 @@ void CommunityCenterService::set_animal_service(
 	animals_ = animals;
 }
 
-std::uint16_t CommunityCenterService::count_items(
-	const domain::player::Player &player,
-	const domain::community::Requirement &requirement,
-	const Quality quality) const
+std::uint16_t
+CommunityCenterService::count_items(const Player &player,
+				    const Requirement &requirement,
+				    const Quality quality) const
 {
-	const domain::inventory::Inventory &inventory = player.get_inventory();
+	const Inventory &inventory = player.get_inventory();
 	std::uint32_t total = 0;
 
 	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
-		const domain::inventory::InventorySlot &entry =
-			inventory.at(slot);
+		const InventorySlot &entry = inventory.at(slot);
 		if (entry.empty() || entry.id != requirement.item_id ||
 		    quality != entry.quality) {
 			continue;
@@ -361,21 +368,19 @@ std::uint16_t CommunityCenterService::count_items(
 }
 
 std::uint16_t CommunityCenterService::remove_items(
-	domain::player::Player &player,
-	const domain::community::Requirement &requirement,
+	Player &player, const Requirement &requirement,
 	const std::uint16_t quantity, Quality quality) const
 {
 	if (quantity == 0) {
 		return 0;
 	}
 
-	domain::inventory::Inventory &inventory = player.get_inventory();
+	Inventory &inventory = player.get_inventory();
 	std::uint16_t remaining = quantity;
 
 	for (std::size_t slot = 0; slot < inventory.capacity() && remaining > 0;
 	     ++slot) {
-		const domain::inventory::InventorySlot &entry =
-			inventory.at(slot);
+		const InventorySlot &entry = inventory.at(slot);
 		if (entry.empty() || entry.id != requirement.item_id ||
 		    quality != entry.quality) {
 			continue;
@@ -389,39 +394,38 @@ std::uint16_t CommunityCenterService::remove_items(
 	return static_cast<std::uint16_t>(quantity - remaining);
 }
 
-void CommunityCenterService::apply_reward(
-	const domain::community::Reward &reward)
+void CommunityCenterService::apply_reward(const Reward &reward)
 {
 	switch (reward.kind) {
-	case domain::community::RewardKind::Seeds:
-		for (domain::player::Player *player : players_.all()) {
+	case RewardKind::Seeds:
+		for (Player *player : players_.all()) {
 			if (player != nullptr) {
 				grant_seeds(*player, reward);
 			}
 		}
 		break;
-	case domain::community::RewardKind::Gold:
-		for (domain::player::Player *player : players_.all()) {
+	case RewardKind::Gold:
+		for (Player *player : players_.all()) {
 			if (player != nullptr) {
 				grant_gold(*player, reward.amount);
 			}
 		}
 		break;
-	case domain::community::RewardKind::Animals:
-		for (domain::player::Player *player : players_.all()) {
+	case RewardKind::Animals:
+		for (Player *player : players_.all()) {
 			if (player != nullptr) {
 				grant_animals(*player, reward);
 			}
 		}
 		break;
-	case domain::community::RewardKind::Stats:
-		for (domain::player::Player *player : players_.all()) {
+	case RewardKind::Stats:
+		for (Player *player : players_.all()) {
 			if (player != nullptr) {
 				grant_stats(*player, reward);
 			}
 		}
 		break;
-	case domain::community::RewardKind::MarketBonus:
+	case RewardKind::MarketBonus:
 		if (market_bonus_ != nullptr) {
 			market_bonus_->apply_next_day_bonus(
 				reward.next_day_discount,
@@ -431,18 +435,17 @@ void CommunityCenterService::apply_reward(
 	}
 }
 
-void CommunityCenterService::grant_seeds(
-	domain::player::Player &player,
-	const domain::community::Reward &reward) const
+void CommunityCenterService::grant_seeds(Player &player,
+					 const Reward &reward) const
 {
 	for (const core::ItemId &seed_id : reward.seeds) {
-		const domain::item::Item *seed = items_.find(seed_id);
+		const Item *seed = items_.find(seed_id);
 		if (seed == nullptr || reward.seeds_each <= 0) {
 			continue;
 		}
 
 		(void)player.get_inventory().add(
-			domain::item::ItemStack{
+			ItemStack{
 				seed_id,
 				static_cast<std::uint16_t>(reward.seeds_each),
 				Quality::BASE },
@@ -450,8 +453,8 @@ void CommunityCenterService::grant_seeds(
 	}
 }
 
-void CommunityCenterService::grant_gold(domain::player::Player &player,
-					const std::int32_t amount) const noexcept
+void CommunityCenterService::grant_gold(
+	Player &player, const std::int32_t amount) const noexcept
 {
 	if (amount <= 0) {
 		return;
@@ -464,9 +467,8 @@ void CommunityCenterService::grant_gold(domain::player::Player &player,
 	player.set_gold(static_cast<std::int32_t>(std::min(total, MAX_GOLD)));
 }
 
-void CommunityCenterService::grant_animals(
-	domain::player::Player &player,
-	const domain::community::Reward &reward) const
+void CommunityCenterService::grant_animals(Player &player,
+					   const Reward &reward) const
 {
 	if (animals_ != nullptr) {
 		grant_animals_via_service(player, reward);
@@ -476,10 +478,9 @@ void CommunityCenterService::grant_animals(
 }
 
 void CommunityCenterService::grant_animals_via_service(
-	domain::player::Player &player,
-	const domain::community::Reward &reward) const
+	Player &player, const Reward &reward) const
 {
-	for (const domain::community::AnimalReward &entry : reward.animals) {
+	for (const AnimalReward &entry : reward.animals) {
 		const std::uint16_t requested =
 			static_cast<std::uint16_t>(std::min<std::int32_t>(
 				entry.quantity,
@@ -494,13 +495,12 @@ void CommunityCenterService::grant_animals_via_service(
 	}
 }
 
-void CommunityCenterService::grant_animals_as_items(
-	domain::player::Player &player,
-	const domain::community::Reward &reward) const
+void CommunityCenterService::grant_animals_as_items(Player &player,
+						    const Reward &reward) const
 {
-	for (const domain::community::AnimalReward &entry : reward.animals) {
+	for (const AnimalReward &entry : reward.animals) {
 		const core::ItemId item_id = animal_item_id(entry.animal_id);
-		const domain::item::Item *animal = items_.find(item_id);
+		const Item *animal = items_.find(item_id);
 
 		std::int32_t cap = 0;
 		const auto configured =
@@ -517,9 +517,8 @@ void CommunityCenterService::grant_animals_as_items(
 		const std::int32_t to_add = std::min(entry.quantity, allowed);
 
 		const std::uint16_t remaining = player.get_inventory().add(
-			domain::item::ItemStack{
-				item_id, static_cast<std::uint16_t>(to_add),
-				Quality::BASE },
+			ItemStack{ item_id, static_cast<std::uint16_t>(to_add),
+				   Quality::BASE },
 			animal->max_stack);
 		const std::int32_t granted = to_add - remaining;
 		const std::int32_t missed = entry.quantity - granted;
@@ -531,9 +530,8 @@ void CommunityCenterService::grant_animals_as_items(
 	}
 }
 
-void CommunityCenterService::grant_stats(
-	domain::player::Player &player,
-	const domain::community::Reward &reward) const noexcept
+void CommunityCenterService::grant_stats(Player &player,
+					 const Reward &reward) const noexcept
 {
 	const int old_max_health = player.get_max_health();
 	const int old_max_energy = player.get_max_energy();
@@ -550,7 +548,7 @@ void CommunityCenterService::grant_stats(
 	const int health_bonus = std::max(0, new_max_health - old_max_health);
 	const int energy_bonus = std::max(0, new_max_energy - old_max_energy);
 
-	domain::player::Vitals vitals{
+	Vitals vitals{
 		.health = std::min(new_max_health,
 				   player.get_health() + health_bonus),
 		.max_health = new_max_health,
@@ -576,18 +574,16 @@ std::int32_t CommunityCenterService::animal_fallback_gold(
 }
 
 std::optional<CommunityCenterService::RequirementLocation>
-CommunityCenterService::find_requirement(
-	const domain::community::RequirementKind kind,
-	const core::ItemId &item_id) const
+CommunityCenterService::find_requirement(const RequirementKind kind,
+					 const core::ItemId &item_id) const
 {
-	for (const domain::community::CommunitySet &set : center_.sets()) {
+	for (const CommunitySet &set : center_.sets()) {
 		for (std::size_t i = 0; i < set.requirements.size(); ++i) {
-			const domain::community::Requirement &requirement =
-				set.requirements[i];
+			const Requirement &requirement = set.requirements[i];
 			if (requirement.kind != kind) {
 				continue;
 			}
-			if (kind == domain::community::RequirementKind::Item &&
+			if (kind == RequirementKind::Item &&
 			    requirement.item_id != item_id) {
 				continue;
 			}

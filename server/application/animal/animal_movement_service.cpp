@@ -4,22 +4,20 @@
 #include <array>
 
 #include "common/config.h"
-#include "../../domain/world/map/tile_units.h"
+#include "server/domain/world/map/tile_units.h"
 
 namespace application::animal
 {
+using domain::animal::Animal;
 using domain::world::TileUnits;
-namespace
-{
-} // namespace
+using domain::world::World;
 
 AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
 	: rng_(rng)
 {
 }
 
-void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
-				   domain::world::World &world,
+void AnimalMovementService::update(std::vector<Animal> &animals, World &world,
 				   const std::chrono::duration<double> dt)
 {
 	const double seconds = dt.count();
@@ -27,13 +25,12 @@ void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
 		return;
 	}
 
-	for (domain::animal::Animal &animal : animals) {
+	for (Animal &animal : animals) {
 		advance_animal(animal, world, seconds);
 	}
 }
 
-bool AnimalMovementService::consume_pause(domain::animal::Animal &animal,
-					  const double seconds)
+bool AnimalMovementService::consume_pause(Animal &animal, const double seconds)
 {
 	double pause = animal.get_pause_remaining();
 	if (pause <= 0.0) {
@@ -46,8 +43,7 @@ bool AnimalMovementService::consume_pause(domain::animal::Animal &animal,
 	return pause > 0.0;
 }
 
-bool AnimalMovementService::try_pause_at_tile_start(
-	domain::animal::Animal &animal)
+bool AnimalMovementService::try_pause_at_tile_start(Animal &animal)
 {
 	if (rng_() % 100 >= 35) {
 		return false;
@@ -70,8 +66,7 @@ bool AnimalMovementService::try_pause_at_tile_start(
 }
 
 bool AnimalMovementService::pick_direction_at_tile_start(
-	domain::animal::Animal &animal, const domain::world::World &world,
-	const math::Coordinate &units)
+	Animal &animal, const World &world, const math::Coordinate &units)
 {
 	const std::size_t start =
 		rng_() % core::DirectionUtils::ALL_DIRECTIONS.size();
@@ -99,8 +94,7 @@ bool AnimalMovementService::pick_direction_at_tile_start(
 	return false;
 }
 
-bool AnimalMovementService::try_step(domain::animal::Animal &animal,
-				     const domain::world::World &world,
+bool AnimalMovementService::try_step(Animal &animal, const World &world,
 				     const math::Coordinate &units,
 				     const core::Direction direction)
 {
@@ -120,8 +114,7 @@ bool AnimalMovementService::try_step(domain::animal::Animal &animal,
 }
 
 bool AnimalMovementService::try_reverse_to_tile_start(
-	domain::animal::Animal &animal, const domain::world::World &world,
-	const math::Coordinate &units)
+	Animal &animal, const World &world, const math::Coordinate &units)
 {
 	const core::Direction reverse =
 		core::DirectionUtils::opposite(animal.get_direction());
@@ -141,8 +134,7 @@ bool AnimalMovementService::try_reverse_to_tile_start(
 	return true;
 }
 
-void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
-					   const domain::world::World &world,
+void AnimalMovementService::advance_animal(Animal &animal, const World &world,
 					   const double seconds)
 {
 	const double speed =

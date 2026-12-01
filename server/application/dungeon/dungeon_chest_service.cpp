@@ -10,10 +10,24 @@
 
 namespace application::dungeon
 {
+using domain::config::GameConfig;
+using domain::decoration::DungeonChest;
+using domain::decoration::DungeonChestOpenResult;
+using domain::enemy::Enemy;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapElement;
+using domain::world::MapElementType;
+using domain::world::MapPosition;
+using domain::world::MapType;
+using domain::world::PositionSearch;
 using domain::world::TileUnits;
-DungeonChestService::DungeonChestService(
-	player::PlayerManager &players, domain::world::World &world,
-	enemy::EnemyService &enemies, const domain::config::GameConfig &config)
+using domain::world::World;
+
+DungeonChestService::DungeonChestService(player::PlayerManager &players,
+					 World &world,
+					 enemy::EnemyService &enemies,
+					 const GameConfig &config)
 	: players_(players)
 	, world_(world)
 	, enemies_(enemies)
@@ -27,8 +41,8 @@ void DungeonChestService::spawn_chests()
 {
 	chests_.clear();
 
-	for (domain::world::Map *map : world_.all_maps()) {
-		if (map->get_type() != domain::world::MapType::Cavern) {
+	for (Map *map : world_.all_maps()) {
+		if (map->get_type() != MapType::Cavern) {
 			continue;
 		}
 
@@ -42,7 +56,7 @@ void DungeonChestService::spawn_chests()
 
 		std::vector<math::Coordinate> candidates;
 		for (const math::Coordinate &candidate :
-		     domain::world::PositionSearch::find_free_tiles(*map)) {
+		     PositionSearch::find_free_tiles(*map)) {
 			if (is_occupied(*map, candidate)) {
 				continue;
 			}
@@ -57,12 +71,11 @@ void DungeonChestService::spawn_chests()
 	}
 }
 
-bool DungeonChestService::spawn_fixed_chests(const domain::world::Map &map)
+bool DungeonChestService::spawn_fixed_chests(const Map &map)
 {
 	bool has_fixed_chests = false;
-	for (const domain::world::MapElement &element : map.get_elements()) {
-		if (element.type !=
-		    domain::world::MapElementType::DungeonChest) {
+	for (const MapElement &element : map.get_elements()) {
+		if (element.type != MapElementType::DungeonChest) {
 			continue;
 		}
 		has_fixed_chests = true;
@@ -72,10 +85,9 @@ bool DungeonChestService::spawn_fixed_chests(const domain::world::Map &map)
 }
 
 void DungeonChestService::spawn_random_chests(
-	const domain::world::Map &map,
-	const std::vector<math::Coordinate> &candidates)
+	const Map &map, const std::vector<math::Coordinate> &candidates)
 {
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	std::uniform_real_distribution probability(0.0, 1.0);
 	std::size_t next_candidate = 0;
 
 	for (std::uint32_t index = 0;
@@ -88,57 +100,55 @@ void DungeonChestService::spawn_random_chests(
 	}
 }
 
-void DungeonChestService::add_chest(const domain::world::Map &map,
+void DungeonChestService::add_chest(const Map &map,
 				    const math::Coordinate &coordinate)
 {
 	std::uniform_int_distribution amount(config_.gold_min,
-							   config_.gold_max);
+					     config_.gold_max);
 
-	chests_.push_back(domain::decoration::DungeonChest{
+	chests_.push_back(DungeonChest{
 		.id = core::PlaceableId{ next_chest_id_++ },
-		.position =
-			domain::world::MapPosition{ .map_id = map.get_id(),
-						    .coordinate = coordinate },
+		.position = MapPosition{ .map_id = map.get_id(),
+					 .coordinate = coordinate },
 		.gold = amount(rng_),
 		.opened = false,
 	});
 }
 
-domain::decoration::DungeonChestOpenResult
+DungeonChestOpenResult
 DungeonChestService::open_at(const core::PlayerId player_id,
 			     const math::Coordinate &coordinate)
 {
-	const domain::decoration::DungeonChestOpenResult result;
+	const DungeonChestOpenResult result;
 
-	const domain::player::Player *player = players_.find(player_id);
+	const Player *player = players_.find(player_id);
 	if (player == nullptr) {
 		return result;
 	}
 
-	const domain::decoration::DungeonChest *chest =
+	const DungeonChest *chest =
 		find_at(player->get_position().map_id, coordinate);
 	if (chest == nullptr) {
 		return result;
 	}
 
-	domain::decoration::DungeonChestOpenResult opened_result =
-		open(player_id, chest->id);
+	DungeonChestOpenResult opened_result = open(player_id, chest->id);
 	opened_result.handled = true;
 	return opened_result;
 }
 
-domain::decoration::DungeonChestOpenResult
+DungeonChestOpenResult
 DungeonChestService::open(const core::PlayerId player_id,
 			  const core::PlaceableId chest_id)
 {
-	domain::decoration::DungeonChestOpenResult result;
+	DungeonChestOpenResult result;
 
-	domain::player::Player *player = players_.find(player_id);
+	Player *player = players_.find(player_id);
 	if (player == nullptr || !player->can_act()) {
 		return result;
 	}
 
-	domain::decoration::DungeonChest *chest = find_chest(chest_id);
+	DungeonChest *chest = find_chest(chest_id);
 	if (chest == nullptr) {
 		return result;
 	}
@@ -166,17 +176,16 @@ DungeonChestService::open(const core::PlayerId player_id,
 	return result;
 }
 
-const std::vector<domain::decoration::DungeonChest> &
-DungeonChestService::chests() const noexcept
+const std::vector<DungeonChest> &DungeonChestService::chests() const noexcept
 {
 	return chests_;
 }
 
-const domain::decoration::DungeonChest *
+const DungeonChest *
 DungeonChestService::find_at(const core::MapId map_id,
 			     const math::Coordinate &coordinate) const noexcept
 {
-	for (const domain::decoration::DungeonChest &chest : chests_) {
+	for (const DungeonChest &chest : chests_) {
 		if (chest.position.map_id == map_id &&
 		    // cppcheck-suppress useStlAlgorithm
 		    chest.position.coordinate == coordinate) {
@@ -186,11 +195,11 @@ DungeonChestService::find_at(const core::MapId map_id,
 	return nullptr;
 }
 
-std::vector<const domain::decoration::DungeonChest *>
+std::vector<const DungeonChest *>
 DungeonChestService::in_map(const core::MapId map_id) const
 {
-	std::vector<const domain::decoration::DungeonChest *> result;
-	for (const domain::decoration::DungeonChest &chest : chests_) {
+	std::vector<const DungeonChest *> result;
+	for (const DungeonChest &chest : chests_) {
 		if (chest.position.map_id == map_id) {
 			result.push_back(&chest);
 		}
@@ -209,10 +218,10 @@ void DungeonChestService::clear_changed_maps() noexcept
 	changed_maps_.clear();
 }
 
-domain::decoration::DungeonChest *
+DungeonChest *
 DungeonChestService::find_chest(const core::PlaceableId chest_id) noexcept
 {
-	for (domain::decoration::DungeonChest &chest : chests_) {
+	for (DungeonChest &chest : chests_) {
 		// cppcheck-suppress useStlAlgorithm
 		if (chest.id == chest_id) {
 			return &chest;
@@ -221,10 +230,10 @@ DungeonChestService::find_chest(const core::PlaceableId chest_id) noexcept
 	return nullptr;
 }
 
-bool DungeonChestService::is_occupied(const domain::world::Map &map,
+bool DungeonChestService::is_occupied(const Map &map,
 				      const math::Coordinate &coordinate) const
 {
-	for (const domain::player::Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm
@@ -233,7 +242,7 @@ bool DungeonChestService::is_occupied(const domain::world::Map &map,
 		}
 	}
 
-	for (const domain::enemy::Enemy *enemy : enemies_.all()) {
+	for (const Enemy *enemy : enemies_.all()) {
 		if (enemy != nullptr &&
 		    enemy->get_position().map_id == map.get_id() &&
 		    // cppcheck-suppress useStlAlgorithm

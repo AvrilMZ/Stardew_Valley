@@ -5,17 +5,21 @@
 
 namespace application::command
 {
-CareAllCropsCommand::CareAllCropsCommand(domain::world::World &world)
+using domain::farming::Crop;
+using domain::world::Map;
+using domain::world::World;
+
+CareAllCropsCommand::CareAllCropsCommand(World &world)
 	: world_(world)
 {
 }
 
 void CareAllCropsCommand::execute()
 {
-	for (domain::world::Map *map : world_.all_maps()) {
+	for (Map *map : world_.all_maps()) {
 		for (const math::Coordinate &coordinate :
 		     map->tilled_positions()) {
-			domain::farming::Crop *crop = map->crop_at(coordinate);
+			Crop *crop = map->crop_at(coordinate);
 			if (crop == nullptr) {
 				continue;
 			}

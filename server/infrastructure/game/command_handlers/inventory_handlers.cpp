@@ -143,24 +143,20 @@ void InventoryHandlers::notify_item_use(
 
 void InventoryHandlers::register_handlers(
 	CommandHandler &handler, net::ClientsMonitor &monitor,
-	InventoryService &inventory,
-	FarmService *farm,
-	const MiningService *mining,
-	CombatService *combat,
+	InventoryService &inventory, FarmService *farm,
+	const MiningService *mining, CombatService *combat,
 	DecorationService *decoration,
 	application::player::PlayerManager *players)
 {
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::SELECT_SLOT,
-		[&inventory](const ClientRequest &request) {
-			handle_select_slot(request, inventory);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::SELECT_SLOT,
+				 [&inventory](const ClientRequest &request) {
+					 handle_select_slot(request, inventory);
+				 });
 
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::MOVE_ITEM,
-		[&inventory](const ClientRequest &request) {
-			handle_move_item(request, inventory);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::MOVE_ITEM,
+				 [&inventory](const ClientRequest &request) {
+					 handle_move_item(request, inventory);
+				 });
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::USE_ITEM,

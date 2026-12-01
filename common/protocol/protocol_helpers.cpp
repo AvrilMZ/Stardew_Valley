@@ -97,8 +97,8 @@ Customization::Appearance Protocol::Helpers::recv_appearance(Socket &skt)
 	uint8_t hair = Protocol::Helpers::recv_uint8(skt);
 	uint8_t shirt = Protocol::Helpers::recv_uint8(skt);
 	uint8_t pants = Protocol::Helpers::recv_uint8(skt);
-	uint8_t hat = Protocol::Helpers::recv_uint8(skt);
 	uint8_t accessory = Protocol::Helpers::recv_uint8(skt);
+	uint8_t hat = Protocol::Helpers::recv_uint8(skt);
 	uint8_t r = Protocol::Helpers::recv_uint8(skt);
 	uint8_t g = Protocol::Helpers::recv_uint8(skt);
 	uint8_t b = Protocol::Helpers::recv_uint8(skt);

@@ -24,7 +24,9 @@ enum class EntityType {
 	CommunityCenter,
 	DungeonChest,
 	PierreShop,
-	ClintShop
+	ClintShop,
+	Cowshed,
+	Henhouse
 };
 
 enum class NPCName { NONE, Marnie, Clint, Pierre, Robin };

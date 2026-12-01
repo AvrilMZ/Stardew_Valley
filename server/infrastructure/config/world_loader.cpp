@@ -75,6 +75,12 @@ TomlWorldLoader::parse_entity_type(const std::string_view value)
 	if (normalized == "dungeonchest") {
 		return domain::world::MapElementType::DungeonChest;
 	}
+	if (normalized == "cowshed") {
+		return domain::world::MapElementType::Cowshed;
+	}
+	if (normalized == "henhouse") {
+		return domain::world::MapElementType::Henhouse;
+	}
 	return domain::world::MapElementType::Generic;
 }
 

@@ -16,7 +16,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 		       const EnemyCatalog &enemies,
 		       const AnimalCatalog &animals, const MapCatalog &maps,
 		       const DecorationCatalog &decorations,
-		       const DungeonCatalog &dungeon)
+		       const DungeonCatalog &dungeon, const ItemCatalog &items)
 	: canvas(canvas)
 	, z_renderer(canvas)
 	, map_view(canvas, maps, decorations)
@@ -28,7 +28,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, enemy_view(enemies)
 	, blood_view(enemies)
 	, chest_lid_view(decorations)
-	, animal_view(animals)
+	, animal_view(animals, items)
 	, dungeon_view(dungeon)
 {
 }
@@ -211,6 +211,7 @@ void WorldLayer::collect(const WorldState &state)
 	mineral_view.collect(state.map(), moving);
 	enemy_view.collect(state.map(), moving);
 	animal_view.collect(state.map(), moving);
+	animal_view.collect_bubbles(state.map(), moving);
 	dungeon_view.collect(state.map(), moving);
 	chest_lid_view.collect(moving);
 

@@ -25,8 +25,11 @@ SDL2pp::Rect SlotView::icon_rect(const SDL2pp::Rect &cell,
 				 const Sprite &icon) const
 {
 	int longest = std::max(icon.src.w, icon.src.h);
-	int w = ICON_PX * icon.src.w / longest;
-	int h = ICON_PX * icon.src.h / longest;
+	// Never bigger than the pixel scale of the game, so a small sprite
+	// (like a piece of coal) keeps its size instead of filling the slot.
+	int size = std::min(ICON_PX, longest * Tiles::SCALE);
+	int w = size * icon.src.w / longest;
+	int h = size * icon.src.h / longest;
 	return SDL2pp::Rect(cell.x + (cell.w - w) / 2,
 			    cell.y + (cell.h - h) / 2, w, h);
 }

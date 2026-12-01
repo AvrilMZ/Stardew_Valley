@@ -87,7 +87,7 @@ class WorldLayer {
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
 		   const AnimalCatalog &animals, const MapCatalog &maps,
 		   const DecorationCatalog &decorations,
-		   const DungeonCatalog &dungeon);
+		   const DungeonCatalog &dungeon, const ItemCatalog &items);
 
 	void set_map(const MapState &map);
 

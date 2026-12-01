@@ -471,13 +471,14 @@ inline constexpr SheetRect GREEN_ONION{ 240, 256, 16, 16 };
 inline constexpr SheetRect POTATO{ 0, 128, 16, 16 };
 inline constexpr SheetRect PUMPKIN{ 192, 176, 16, 16 };
 
-inline constexpr SheetRect SILVER{ 100, 17, 10, 10 };
-inline constexpr SheetRect COAL{ 100, 49, 10, 10 };
-inline constexpr SheetRect LAPIS_LAZULI{ 100, 81, 10, 10 };
-inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
+// Silver has no ore of its own in the sheet: it uses the iron one.
+inline constexpr SheetRect SILVER{ 67, 112, 10, 9 };
+inline constexpr SheetRect COAL{ 5, 114, 7, 7 };
+inline constexpr SheetRect LAPIS_LAZULI{ 356, 53, 10, 12 };
+inline constexpr SheetRect GOLD{ 98, 111, 8, 8 };
 
-inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
-inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
+inline constexpr SheetRect EGG{ 0, 0, 16, 16 };
+inline constexpr SheetRect MILK{ 3, 0, 10, 16 };
 inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
 // Furniture: the same sprite that is drawn on the map.
 inline constexpr SheetRect CHEST{ 0, 1221, 16, 27 };
@@ -543,12 +544,14 @@ inline constexpr SheetRect LANTERN = ItemIcons::LANTERN;
 inline constexpr SheetRect MUSHROOM_LAMP = ItemIcons::MUSHROOM_LAMP;
 } // namespace Decorations
 
+// Rocks in the caverns that drop each mineral. Not every one exists in the
+// sheet: each uses the node that looks the most like it.
 namespace OreRocks
 {
-inline constexpr SheetRect SILVER{ 4, 2, 26, 25 };
-inline constexpr SheetRect COAL{ 4, 34, 26, 25 };
-inline constexpr SheetRect LAPIS_LAZULI{ 4, 66, 26, 25 };
-inline constexpr SheetRect GOLD{ 4, 98, 26, 25 };
+inline constexpr SheetRect SILVER{ 0, 0, 16, 16 };
+inline constexpr SheetRect COAL{ 0, 16, 16, 16 };
+inline constexpr SheetRect LAPIS_LAZULI{ 96, 0, 16, 16 };
+inline constexpr SheetRect GOLD{ 128, 0, 16, 16 };
 } // namespace OreRocks
 
 namespace Cursor
@@ -649,6 +652,12 @@ inline constexpr int CELL_PX = 16;
 inline constexpr int WATER_ROW = 7;
 inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
 inline constexpr uint32_t STEP_MS = 150;
+// An empty bubble, shown over the animals with milk or eggs to pick up with
+// the icon of what they made inside.
+inline constexpr SheetRect EMPTY_BUBBLE{ 48, 0, 16, 16 };
+// Where the icon goes inside the bubble (sheet px, from its top-left).
+inline constexpr int BUBBLE_ICON_PX = 8;
+inline constexpr int BUBBLE_ICON_TOP = 3;
 } // namespace Emotes
 
 // Dungeon traps and chests. Each frame is a whole file.
@@ -723,6 +732,17 @@ inline const std::map<std::string, Look> LOOKS = {
 	      { common::Direction::DOWN, { 6, false } },
 	      { common::Direction::LEFT, { 3, false } },
 	      { common::Direction::RIGHT, { 1, false } } } } },
+};
+// Empty rows above the head in the cells of each animal (sheet px), so the
+// bubble sits on the head instead of on top of the cell.
+inline const std::map<std::string, int> HEAD_TOP = {
+	{ "cow", 10 },
+	{ "chicken", 0 },
+};
+// What each animal makes, as the id of the item.
+inline const std::map<std::string, std::string> PRODUCT_OF = {
+	{ "cow", "milk" },
+	{ "chicken", "egg" },
 };
 } // namespace Animals
 

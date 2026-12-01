@@ -22,7 +22,7 @@ class SlotView {
 	InventorySlot slot;
 
 	// Fits the icon in the cell keeping its proportions, so a tall one
-	// (like a lamp) is not squashed.
+	// (like a lamp) is not squashed, and a small one is not stretched.
 	SDL2pp::Rect icon_rect(const SDL2pp::Rect &cell,
 			       const Sprite &icon) const;
 	void draw_icon(const SDL2pp::Rect &cell);

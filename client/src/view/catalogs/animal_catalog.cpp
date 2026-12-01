@@ -1,5 +1,7 @@
 #include "animal_catalog.h"
 
+#include <string>
+
 #include "client/src/view/sprite_layout.h"
 
 namespace Animals = SpriteSizes::Animals;
@@ -29,4 +31,11 @@ Sprite AnimalCatalog::frame(const std::string &species, common::Direction dir,
 	return factory.from_rect(look.sheet,
 				 SDL2pp::Rect(column * size, row * size, size,
 					      size));
+}
+
+Sprite AnimalCatalog::bubble() const
+{
+	const SpriteSizes::SheetRect &rect = SpriteSizes::Emotes::EMPTY_BUBBLE;
+	return factory.from_rect(Sheets::EMOTES,
+				 SDL2pp::Rect(rect.x, rect.y, rect.w, rect.h));
 }

@@ -156,6 +156,12 @@ class TrapService final {
 	void add_trap(const domain::world::Map &map,
 		      const math::Coordinate &coordinate, TrapType type,
 		      core::Direction direction = core::Direction::South);
+
+	static const char *trap_name(TrapType type) noexcept;
+	static const domain::config::GameConfig::TrapStats &
+	trap_stats(const domain::config::GameConfig &config, TrapType type);
+	static bool affects_player(const Trap &trap,
+				   const math::Coordinate &coordinate) noexcept;
 };
 } // namespace application::dungeon
 

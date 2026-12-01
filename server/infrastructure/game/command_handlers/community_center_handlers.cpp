@@ -17,13 +17,17 @@
 #include "common/protocol/server/message/dto/community_set_dto.h"
 #include "common/protocol/server/message/dto/community_requirement_dto.h"
 
+namespace infrastructure::game
+{
 using Protocol::Server::Message::ChatUpdate;
+using application::ClientRequest;
 using application::community::CommunityActionResult;
 using application::community::CommunityActionStatus;
+using application::community::CommunityCenterService;
+using application::player::PlayerManager;
 
 namespace
 {
-
 /**
  * @brief Texto que el centro comunitario le responde al jugador cuando
  * rechaza una donación o un reclamo. El caso Ok no está: el mensaje de éxito
@@ -59,10 +63,9 @@ const std::string &action_status_text(const CommunityActionStatus status)
 	const auto it = COMMUNITY_STATUS_TEXT.find(status);
 	if (it != COMMUNITY_STATUS_TEXT.end()) {
 		return it->second;
-	} else {
-		return COMMUNITY_STATUS_TEXT.at(
-			CommunityActionStatus::UnknownRequirement);
 	}
+	return COMMUNITY_STATUS_TEXT.at(
+		CommunityActionStatus::UnknownRequirement);
 }
 
 /**
@@ -82,15 +85,10 @@ std::string target_id_of(const domain::community::Requirement &requirement)
 	}
 	return "";
 }
-
 } // namespace
 
-namespace infrastructure::game
-{
-
 std::shared_ptr<Protocol::Server::Message::CommunityStatusUpdate>
-CommunityCenterHandlers::status_message(
-	const application::community::CommunityCenterService &community)
+CommunityCenterHandlers::status_message(const CommunityCenterService &community)
 {
 	using Protocol::Server::Message::DTO::CommunitySet;
 	using Protocol::Server::Message::DTO::CommunityRequirement;
@@ -130,9 +128,8 @@ CommunityCenterHandlers::status_message(
 }
 
 void CommunityCenterHandlers::handle_donate_gold(
-	const application::ClientRequest &request,
-	infrastructure::net::ClientsMonitor &monitor,
-	application::community::CommunityCenterService &community)
+	const ClientRequest &request, net::ClientsMonitor &monitor,
+	CommunityCenterService &community)
 {
 	using Protocol::Client::Message::DonateGold;
 
@@ -165,9 +162,8 @@ void CommunityCenterHandlers::handle_donate_gold(
 }
 
 void CommunityCenterHandlers::handle_donate_item(
-	const application::ClientRequest &request,
-	infrastructure::net::ClientsMonitor &monitor,
-	application::community::CommunityCenterService &community)
+	const ClientRequest &request, net::ClientsMonitor &monitor,
+	CommunityCenterService &community)
 {
 	using Protocol::Client::Message::DonateItem;
 
@@ -204,10 +200,8 @@ void CommunityCenterHandlers::handle_donate_item(
 }
 
 void CommunityCenterHandlers::handle_claim_set(
-	const application::ClientRequest &request,
-	infrastructure::net::ClientsMonitor &monitor,
-	application::player::PlayerManager &players,
-	application::community::CommunityCenterService &community)
+	const ClientRequest &request, net::ClientsMonitor &monitor,
+	PlayerManager &players, CommunityCenterService &community)
 {
 	using Protocol::Client::Message::ClaimSet;
 	using Protocol::Server::Message::GameCompleted;
@@ -256,28 +250,23 @@ void CommunityCenterHandlers::handle_claim_set(
 }
 
 void CommunityCenterHandlers::register_handlers(
-	CommandHandler &handler, infrastructure::net::ClientsMonitor &monitor,
-	application::player::PlayerManager &players,
-	application::community::CommunityCenterService &community)
+	CommandHandler &handler, net::ClientsMonitor &monitor,
+	PlayerManager &players, CommunityCenterService &community)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::DONATE_GOLD,
-		[&monitor,
-		 &community](const application::ClientRequest &request) {
+		[&monitor, &community](const ClientRequest &request) {
 			handle_donate_gold(request, monitor, community);
 		});
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::DONATE_ITEM,
-		[&monitor,
-		 &community](const application::ClientRequest &request) {
+		[&monitor, &community](const ClientRequest &request) {
 			handle_donate_item(request, monitor, community);
 		});
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CLAIM_SET,
-		[&monitor, &community,
-		 &players](const application::ClientRequest &request) {
+		[&monitor, &community, &players](const ClientRequest &request) {
 			handle_claim_set(request, monitor, players, community);
 		});
 }
-
 } // namespace infrastructure::game

@@ -21,9 +21,7 @@ using domain::world::PositionSearch;
 using domain::world::Tile;
 using domain::world::World;
 
-namespace
-{
-const char *trap_name(const TrapType type) noexcept
+const char *TrapService::trap_name(const TrapType type) noexcept
 {
 	if (type == TrapType::FloorSpikes) {
 		return "spikes";
@@ -31,14 +29,14 @@ const char *trap_name(const TrapType type) noexcept
 	return "flamethrower";
 }
 
-const GameConfig::TrapStats &trap_stats(const GameConfig &config,
-					const TrapType type)
+const GameConfig::TrapStats &TrapService::trap_stats(const GameConfig &config,
+						     const TrapType type)
 {
 	return config.traps.at(trap_name(type));
 }
 
-bool affects_player(const Trap &trap,
-		    const math::Coordinate &coordinate) noexcept
+bool TrapService::affects_player(const Trap &trap,
+				 const math::Coordinate &coordinate) noexcept
 {
 	const math::Coordinate &trap_coordinate = trap.position.coordinate;
 	if (trap.type == TrapType::FloorSpikes) {
@@ -49,7 +47,6 @@ bool affects_player(const Trap &trap,
 		       std::abs(coordinate.y - trap_coordinate.y) ==
 	       1;
 }
-} // namespace
 
 TrapService::TrapService(player::PlayerManager &players, World &world,
 			 const GameConfig &config)

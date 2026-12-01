@@ -5,11 +5,15 @@
 #include "server/application/command/start_movement_cmd.h"
 #include "server/application/command/stop_movement_cmd.h"
 
+using application::ClientRequest;
+using application::command::StartMovementCommand;
+using application::command::StopMovementCommand;
+using application::player::PlayerManager;
+
 namespace infrastructure::game
 {
-void MovementHandlers::handle_start_movement(
-	application::player::PlayerManager &players,
-	const application::ClientRequest &request)
+void MovementHandlers::handle_start_movement(PlayerManager &players,
+					     const ClientRequest &request)
 {
 	const Protocol::Client::Message::Move *move =
 		dynamic_cast<const Protocol::Client::Message::Move *>(
@@ -18,40 +22,36 @@ void MovementHandlers::handle_start_movement(
 		return;
 	}
 
-	application::command::StartMovementCommand command(
-		players, request.player_id,
-		core::DirectionUtils::to_domain_direction(
-			move->get_direction()));
+	StartMovementCommand command(players, request.player_id,
+				     core::DirectionUtils::to_domain_direction(
+					     move->get_direction()));
 	command.execute();
 }
 
-void MovementHandlers::handle_stop_movement(
-	application::player::PlayerManager &players,
-	const application::ClientRequest &request)
+void MovementHandlers::handle_stop_movement(PlayerManager &players,
+					    const ClientRequest &request)
 {
 	if (dynamic_cast<const Protocol::Client::Message::StopMove *>(
 		    request.msg.get()) == nullptr) {
 		return;
 	}
 
-	application::command::StopMovementCommand command(players,
-							  request.player_id);
+	StopMovementCommand command(players, request.player_id);
 	command.execute();
 }
 
-void MovementHandlers::register_handlers(
-	CommandHandler &handler, application::player::PlayerManager &players)
+void MovementHandlers::register_handlers(CommandHandler &handler,
+					 PlayerManager &players)
 {
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::MOVE,
-		[&players](const application::ClientRequest &request) {
-			handle_start_movement(players, request);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::MOVE,
+				 [&players](const ClientRequest &request) {
+					 handle_start_movement(players,
+							       request);
+				 });
 
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::STOP_MOVE,
-		[&players](const application::ClientRequest &request) {
-			handle_stop_movement(players, request);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::STOP_MOVE,
+				 [&players](const ClientRequest &request) {
+					 handle_stop_movement(players, request);
+				 });
 }
 } // namespace infrastructure::game

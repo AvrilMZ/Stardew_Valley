@@ -71,7 +71,7 @@ void PlayerView::collect(const PlayersState &players,
 }
 
 void PlayerView::collect_others(const PlayersState &players,
-				std::vector<Drawable> &items) const
+				std::vector<PlayerBody> &bodies) const
 {
 	for (const auto &[id, player] : players.get_all()) {
 		if (players.is_local(id)) {
@@ -79,7 +79,8 @@ void PlayerView::collect_others(const PlayersState &players,
 		}
 		SheetCell cell{ 0, catalog.row_of(player.get_direction()) };
 		Sprite body = catalog.body_at(cell);
-		items.push_back(Drawable(body, body_dst(player, body)));
+		bodies.push_back(PlayerBody{
+			id, Drawable(body, body_dst(player, body)) });
 	}
 }
 

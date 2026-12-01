@@ -54,7 +54,7 @@ class WorldLayer {
 	// Animals with milk or eggs to pick up.
 	std::vector<Drawable> ready_animals;
 	// Players other than the local one, who can be given a gift.
-	std::vector<Drawable> other_players;
+	std::vector<PlayerBody> other_players;
 	// Over the wounded enemies; drawn last, above everything.
 	std::vector<HealthBar> health_bars;
 
@@ -99,14 +99,16 @@ class WorldLayer {
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over an animal with milk or eggs to pick up.
 	bool is_ready_animal_at(int screen_x, int screen_y) const;
+	// The other player the mouse is over, the one in front if many.
+	std::optional<uint16_t> other_player_at(int screen_x,
+						int screen_y) const;
 	// Whether the mouse is over another player.
 	bool is_other_player_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over a decoration placed by a player.
 	bool is_decoration_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
-	// Top of the head of the local player, on screen.
-	std::optional<SDL2pp::Point>
-	player_head_on_screen(const WorldState &state) const;
+	// Top of the head of a player, on screen.
+	SDL2pp::Point player_head_on_screen(const Player &player) const;
 
 	~WorldLayer() = default;
 };

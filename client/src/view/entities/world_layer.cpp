@@ -36,7 +36,6 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 void WorldLayer::set_map(const MapState &map)
 {
 	map_view.set_map(map);
-	// Decorations are sorted by depth with the rest of the map.
 	std::vector<Drawable> statics = map_view.get_elements();
 	const std::vector<Drawable> &decorations = map_view.get_decorations();
 	statics.insert(statics.end(), decorations.begin(), decorations.end());
@@ -137,11 +136,28 @@ bool WorldLayer::is_ready_animal_at(int screen_x, int screen_y) const
 	return top_at(ready_animals, world).has_value();
 }
 
-bool WorldLayer::is_other_player_at(int screen_x, int screen_y) const
+std::optional<uint16_t> WorldLayer::other_player_at(int screen_x,
+						    int screen_y) const
 {
 	SDL2pp::Point world =
 		camera.to_world(SDL2pp::Point(screen_x, screen_y));
-	return top_at(other_players, world).has_value();
+	std::optional<PlayerBody> front;
+	for (const PlayerBody &player : other_players) {
+		bool in_front = !front.has_value() ||
+				player.body.base_y() > front->body.base_y();
+		if (player.body.dst.Contains(world) && in_front) {
+			front = player;
+		}
+	}
+	if (!front.has_value()) {
+		return std::nullopt;
+	}
+	return front->id;
+}
+
+bool WorldLayer::is_other_player_at(int screen_x, int screen_y) const
+{
+	return other_player_at(screen_x, screen_y).has_value();
 }
 
 bool WorldLayer::is_decoration_at(int screen_x, int screen_y) const
@@ -161,17 +177,13 @@ WorldLayer::player_feet_on_screen(const WorldState &state) const
 	return Tiles::feet_y_px(me.get_y()) - camera.view_area().y;
 }
 
-std::optional<SDL2pp::Point>
-WorldLayer::player_head_on_screen(const WorldState &state) const
+SDL2pp::Point WorldLayer::player_head_on_screen(const Player &player) const
 {
-	if (!state.players().has_local()) {
-		return std::nullopt;
-	}
-	const Player &me = state.players().get_local();
 	const SDL2pp::Rect &view = camera.view_area();
 	int body_px = SpriteSizes::Farmer::FRAME_H * Tiles::SCALE;
-	return SDL2pp::Point(Tiles::feet_x_px(me.get_x()) - view.x,
-			     Tiles::feet_y_px(me.get_y()) - body_px - view.y);
+	return SDL2pp::Point(Tiles::feet_x_px(player.get_x()) - view.x,
+			     Tiles::feet_y_px(player.get_y()) - body_px -
+				     view.y);
 }
 
 void WorldLayer::follow_local_player(const WorldState &state)

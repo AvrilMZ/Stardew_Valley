@@ -14,6 +14,12 @@
 #include "client/src/model/players_state.h"
 #include "common/customization/appearance.h"
 
+// The body of a player and whose it is, to know which one the mouse is over.
+struct PlayerBody {
+	uint16_t id;
+	Drawable body;
+};
+
 // Draws the players in the world, with their clothes: walking, or using a
 // tool.
 class PlayerView {
@@ -102,7 +108,7 @@ class PlayerView {
 	// The body of every player but the local one, to know what the mouse
 	// is over.
 	void collect_others(const PlayersState &players,
-			    std::vector<Drawable> &items) const;
+			    std::vector<PlayerBody> &bodies) const;
 
 	~PlayerView() = default;
 };

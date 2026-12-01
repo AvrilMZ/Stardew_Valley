@@ -83,9 +83,10 @@ void WorldView::place_hotbar(const WorldState &state)
 
 void WorldView::place_gold_popup(const WorldState &state)
 {
-	std::optional<SDL2pp::Point> head = world.player_head_on_screen(state);
-	if (head.has_value())
-		hud.place_gold_popup(head.value());
+	if (state.players().has_local()) {
+		hud.place_gold_popup(world.player_head_on_screen(
+			state.players().get_local()));
+	}
 }
 
 bool WorldView::is_harvestable(const MapState &map,

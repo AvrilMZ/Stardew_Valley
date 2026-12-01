@@ -42,16 +42,11 @@ void SleepView::cover(uint8_t alpha)
 	canvas.fill(SDL2pp::Rect(0, 0, screen.x, screen.y), color);
 }
 
-void SleepView::draw_centered(TextLabel &label)
-{
-	label.draw((screen.x - label.width()) / 2,
-		   (screen.y - label.height()) / 2);
-}
-
 void SleepView::draw_waiting()
 {
 	cover(WAITING_ALPHA);
-	draw_centered(waiting);
+	waiting.draw((screen.x - waiting.width()) / 2,
+		     (screen.y - waiting.height()) / 2);
 }
 
 void SleepView::draw_new_day()

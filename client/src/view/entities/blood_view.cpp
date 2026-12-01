@@ -87,8 +87,7 @@ void BloodView::advance(uint64_t it)
 Drawable BloodView::spill_drawable(const Spill &spill) const
 {
 	Sprite sprite = catalog.blood(spill.animation.current_frame());
-	// The tile is in tiles, not in units like the enemies: its feet are
-	// the middle of its bottom edge.
+	// in tiles, not in units like the enemies
 	int feet_x = Tiles::tile_to_px(spill.tile.x) + Tiles::PX_PER_TILE / 2;
 	int feet_y = Tiles::tile_to_px(spill.tile.y) + Tiles::PX_PER_TILE;
 	return Drawable(sprite, Tiles::place_on_feet(sprite, feet_x, feet_y));

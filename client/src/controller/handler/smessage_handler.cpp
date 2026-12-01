@@ -261,6 +261,9 @@ void SmessageHandler::handle_player_stats(const ServerMsg &msg)
 	world_state.update_stats(stats_msg.get_stats());
 	if (!first) {
 		play_stats_sounds(old_stats);
+		if (world_state.get_stats().health < old_stats.health) {
+			world_state.players().local_took_hit();
+		}
 	}
 }
 

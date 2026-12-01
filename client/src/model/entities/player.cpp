@@ -5,6 +5,7 @@ Player::Player(int start_x, int start_y)
 	, y(start_y)
 	, dir(common::Direction::DOWN)
 	, moving(false)
+	, hurt_seq(0)
 {
 }
 
@@ -21,6 +22,11 @@ void Player::start_tool_use(ToolAction new_action)
 {
 	action = new_action;
 	++action_seq;
+}
+
+void Player::take_hit()
+{
+	++hurt_seq;
 }
 
 int Player::get_x() const
@@ -51,4 +57,9 @@ ToolAction Player::get_action() const
 uint8_t Player::get_action_seq() const
 {
 	return action_seq;
+}
+
+uint8_t Player::get_hurt_seq() const
+{
+	return hurt_seq;
 }

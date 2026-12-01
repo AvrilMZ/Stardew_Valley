@@ -140,6 +140,11 @@ inline constexpr int FRAME_H = 32;
 inline constexpr int ARMS_OFFSET_PX = 96;
 inline const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
 inline constexpr uint32_t STEP_MS = 133;
+// When hit: shakes sideways and blinks half transparent.
+inline constexpr uint32_t HURT_STEP_MS = 100;
+inline constexpr int HURT_STEPS = 6;
+inline constexpr int HURT_SHAKE_PX = 1;
+inline constexpr uint8_t HURT_ALPHA = 120;
 
 // How many sheet pixels the head is lower than when standing, per body cell
 // { col, row } (missing cells: 0). Clothes above the waist follow it.

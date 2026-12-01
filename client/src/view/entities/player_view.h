@@ -1,6 +1,7 @@
 #ifndef __PLAYER_VIEW_H__
 #define __PLAYER_VIEW_H__
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -43,6 +44,10 @@ class PlayerView {
 		common::Direction dir = common::Direction::DOWN;
 		// Last action_seq seen. A different one means a new swing.
 		uint8_t last_seq = 0;
+		// Only has a value while the hit effect plays.
+		std::optional<Animation> hurt;
+		// Last hurt_seq seen. A different one means a new hit.
+		uint8_t last_hurt_seq = 0;
 
 		Anim();
 	};
@@ -55,6 +60,7 @@ class PlayerView {
 
 	static void update_walk(Anim &anim, const Player &player, uint64_t it);
 	void update_tool(Anim &anim, const Player &player, uint64_t it) const;
+	void update_hurt(Anim &anim, const Player &player, uint64_t it) const;
 	void start_tool(Anim &anim, ToolAction action,
 			common::Direction dir) const;
 
@@ -80,6 +86,9 @@ class PlayerView {
 						     bool flip) const;
 	Drawable held_tool(ToolAction action, const Step &step,
 			   const SDL2pp::Rect &body, bool flip) const;
+	// Shakes the layers of a hit player and changes alpha.
+	void apply_hurt(const Anim &anim, std::vector<Drawable> &items,
+			std::size_t first) const;
 
 	PlayerView(const PlayerView &) = delete;
 	PlayerView &operator=(const PlayerView &) = delete;

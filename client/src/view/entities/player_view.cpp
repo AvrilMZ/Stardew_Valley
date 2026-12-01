@@ -4,6 +4,7 @@
 #include <iterator>
 #include <numeric>
 #include <utility>
+#include <vector>
 
 #include "client/src/view/sprite_layout.h"
 #include "common/config.h"
@@ -29,6 +30,20 @@ void PlayerView::update(const PlayersState &players, uint64_t it)
 		Anim &anim = anim_of(id, player);
 		update_walk(anim, player, it);
 		update_tool(anim, player, it);
+		update_hurt(anim, player, it);
+	}
+}
+
+void PlayerView::apply_hurt(const Anim &anim, std::vector<Drawable> &items,
+			    std::size_t first) const
+{
+	bool odd = anim.hurt.value().current_frame() % 2 == 1;
+	int shake = Farmer::HURT_SHAKE_PX * Tiles::SCALE;
+	for (std::size_t i = first; i < items.size(); ++i) {
+		items[i].dst.x += odd ? shake : -shake;
+		if (odd) {
+			items[i].alpha = Farmer::HURT_ALPHA;
+		}
 	}
 }
 
@@ -44,11 +59,14 @@ void PlayerView::collect(const PlayersState &players,
 		}
 
 		const Anim &anim = found->second;
+		std::size_t first = items.size();
 		if (anim.tool.has_value())
 			add_tool_pose(player, look, anim, items);
 		else
 			add_player(player, look, anim.walk.current_frame(),
 				   items);
+		if (anim.hurt.has_value())
+			apply_hurt(anim, items, first);
 	}
 }
 
@@ -86,6 +104,7 @@ PlayerView::Anim &PlayerView::anim_of(uint16_t id, const Player &player)
 	auto [entry, created] = anims.try_emplace(id);
 	if (created) {
 		entry->second.last_seq = player.get_action_seq();
+		entry->second.last_hurt_seq = player.get_hurt_seq();
 	}
 	return entry->second;
 }
@@ -115,6 +134,26 @@ void PlayerView::update_tool(Anim &anim, const Player &player,
 	anim.tool.value().update(it);
 	if (anim.tool.value().finished())
 		anim.tool.reset();
+}
+
+void PlayerView::update_hurt(Anim &anim, const Player &player,
+			     uint64_t it) const
+{
+	uint8_t seq = player.get_hurt_seq();
+	if (seq != anim.last_hurt_seq) {
+		anim.last_hurt_seq = seq;
+		std::vector<int> steps(Farmer::HURT_STEPS);
+		std::iota(steps.begin(), steps.end(), 0);
+		anim.hurt.emplace(std::move(steps), Farmer::HURT_STEP_MS, FPS,
+				  false);
+	}
+
+	if (!anim.hurt.has_value())
+		return;
+
+	anim.hurt.value().update(it);
+	if (anim.hurt.value().finished())
+		anim.hurt.reset();
 }
 
 void PlayerView::start_tool(Anim &anim, ToolAction action,

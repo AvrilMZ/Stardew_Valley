@@ -48,6 +48,8 @@ class PlayersState {
 	void remove_missing(const std::vector<uint16_t> &present);
 
 	void start_local_tool_use(ToolAction action);
+	// The server said the local player lost health.
+	void local_took_hit();
 
 	void start_tool_use(uint16_t id, ToolAction action);
 

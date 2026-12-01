@@ -52,6 +52,7 @@ void Canvas::draw(const Drawable &item)
 	SDL2pp::Texture &texture = item.sprite.texture.get();
 	SDL2pp::Color tint = item.tint.value_or(no_tint);
 	texture.SetColorMod(tint.GetRed(), tint.GetGreen(), tint.GetBlue());
+	texture.SetAlphaMod(item.alpha.value_or(SDL_ALPHA_OPAQUE));
 	renderer.Copy(texture, item.sprite.src, item.dst, item.angle,
 		      pivot_of(item), flip_of(item));
 }

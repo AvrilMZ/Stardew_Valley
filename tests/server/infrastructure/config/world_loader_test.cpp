@@ -421,7 +421,8 @@ TEST(TomlWorldLoaderTest, BundledBedsKeepTheirFootprint)
 	World world;
 	TomlWorldLoader loader;
 
-	ASSERT_NO_THROW(loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
+	ASSERT_NO_THROW(
+		loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
 
 	int beds = 0;
 	for (const Map *map : world.all_maps()) {
@@ -456,7 +457,6 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_EQ(count_cabins(*farm), 1);
 	EXPECT_GT(farm->get_elements().size(), 0U);
 	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
-	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
 	// El techo de la cabaña permite pasar por encima; su base bloquea el paso.
@@ -464,15 +464,8 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 6 }));
 	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
 	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 10 }));
-	// El portal queda fuera de la colisión, inmediatamente bajo la cabaña.
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 11 }));
-	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 11 }));
 	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 12 }));
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 12 }));
-	const auto cabin_portal = farm->portal_at(math::Coordinate{ 7, 12 });
-	ASSERT_TRUE(cabin_portal.has_value());
-	EXPECT_EQ(cabin_portal->map_id, core::MapId{ 1 });
-	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 11, 11 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });

@@ -86,10 +86,10 @@ TEST_F(WorldSnapshotTest, KeepsEnemies)
 	const std::vector<EnemyState> enemies = {
 		{ 9, math::Coordinate{ 40, 50 }, common::Direction::LEFT, 30,
 		  80, EnemyKind::VampireFemale, FlameType::Blue, false, false,
-		  true, false, true },
+		  true, false, true, math::Coordinate{ 41, 50 } },
 		{ 10, math::Coordinate{ 1, 2 }, common::Direction::DOWN, 80, 80,
 		  EnemyKind::Skeleton, FlameType::None, true, true, false, true,
-		  false },
+		  false, math::Coordinate{} },
 	};
 
 	server_protocol.send_message(
@@ -182,7 +182,7 @@ TEST_F(WorldSnapshotTest, KeepsEveryListTogether)
 	const std::vector<EnemyState> enemies = {
 		{ 9, math::Coordinate{ 40, 50 }, common::Direction::LEFT, 30,
 		  80, EnemyKind::Orc, FlameType::Green, true, false, false,
-		  false, false },
+		  false, false, math::Coordinate{} },
 	};
 	const std::vector<AnimalState> animals = {
 		{ "cow", math::Coordinate{ 7, 8 }, common::Direction::DOWN,

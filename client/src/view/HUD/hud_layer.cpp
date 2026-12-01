@@ -30,6 +30,7 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 		    maps, decorations)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
+	, sleep(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX))
 {
 }
 
@@ -54,6 +55,7 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	chest.update(state, screen);
 	world_map.update(state, screen);
 	modal.update(state, screen);
+	sleep.update(state, screen);
 }
 
 void HudLayer::place_hotbar(int player_feet_on_screen)
@@ -127,4 +129,5 @@ void HudLayer::draw()
 	chest.draw();
 	world_map.draw();
 	modal.draw();
+	sleep.draw();
 }

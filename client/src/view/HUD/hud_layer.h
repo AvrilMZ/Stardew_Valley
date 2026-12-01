@@ -18,6 +18,7 @@
 #include "client/src/view/HUD/panels/modal_view.h"
 #include "client/src/view/HUD/panels/chest_view.h"
 #include "client/src/view/HUD/panels/settings_view.h"
+#include "client/src/view/HUD/panels/sleep_view.h"
 #include "client/src/view/HUD/world_map/world_map_view.h"
 #include "client/src/view/HUD/overlay/vitals_view.h"
 #include "client/src/model/world_state.h"
@@ -48,6 +49,8 @@ class HudLayer {
 	WorldMapView world_map;
 	// Last: drawn over every other widget, the menu included.
 	ModalView modal;
+	// Over everything: between two days, nothing else is seen.
+	SleepView sleep;
 
 	HudLayer(const HudLayer &) = delete;
 	HudLayer &operator=(const HudLayer &) = delete;

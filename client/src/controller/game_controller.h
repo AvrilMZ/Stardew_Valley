@@ -15,10 +15,12 @@
 #include "client/src/controller/input/menu_controller.h"
 #include "client/src/controller/input/settings_controller.h"
 #include "client/src/controller/input/world_map_controller.h"
+#include "client/src/controller/input/sleep_controller.h"
 #include "client/src/model/chat_state.h"
 #include "client/src/model/chest_state.h"
 #include "client/src/model/community_state.h"
 #include "client/src/model/dialog_state.h"
+#include "client/src/model/sleep_state.h"
 #include "client/src/model/inventory.h"
 #include "client/src/model/menu_state.h"
 #include "client/src/model/players_state.h"
@@ -31,6 +33,7 @@ class GameController {
     private:
 	using ClientMsg = ClientProtocol::ClientMsg;
 
+	SleepController sleep;
 	DialogController dialog;
 	ChestController chest;
 	WorldMapController world_map;
@@ -55,7 +58,8 @@ class GameController {
 		       DialogState &dialogs, CommunityState &community_state,
 		       MenuState &menu_state, SettingsState &settings_state,
 		       const ChestState &chest_state,
-		       WorldMapState &world_map_state, SoundManager &sounds);
+		       WorldMapState &world_map_state, SleepState &sleep_state,
+		       SoundManager &sounds);
 
 	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();

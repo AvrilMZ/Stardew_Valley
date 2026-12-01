@@ -55,6 +55,7 @@ target_sources(sv_client
         src/controller/input/settings_controller.cpp
         src/controller/input/chest_controller.cpp
         src/controller/input/world_map_controller.cpp
+        src/controller/input/sleep_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -90,6 +91,7 @@ target_sources(sv_client
         src/view/HUD/panels/settings_view.cpp
         src/view/HUD/panels/chest_view.cpp
         src/view/HUD/world_map/world_map_view.cpp
+        src/view/HUD/panels/sleep_view.cpp
         src/view/HUD/world_map/world_map_layout.cpp
         src/view/HUD/world_map/map_miniature.cpp
         src/view/HUD/widgets/slot_view.cpp
@@ -182,6 +184,7 @@ target_sources(sv_client
         src/controller/input/settings_controller.h
         src/controller/input/chest_controller.h
         src/controller/input/world_map_controller.h
+        src/controller/input/sleep_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 
@@ -203,6 +206,7 @@ target_sources(sv_client
         src/view/HUD/panels/settings_view.h
         src/view/HUD/panels/chest_view.h
         src/view/HUD/world_map/world_map_view.h
+        src/view/HUD/panels/sleep_view.h
         src/view/HUD/world_map/world_map_layout.h
         src/view/HUD/world_map/map_miniature.h
         src/view/HUD/world_map/world_map_constants.h

@@ -821,6 +821,23 @@ inline const std::string CODE_TITLE = "Invite code: ";
 inline const std::string CODE_COPIED = "Code copied to clipboard!";
 } // namespace ModalText
 
+namespace SleepText
+{
+inline const std::string WAITING = "Waiting for other players...";
+} // namespace SleepText
+
+namespace SleepStyle
+{
+inline const SDL2pp::Color BACKGROUND(0, 0, 0);
+// Over the world while waiting; the new day goes all black.
+inline constexpr uint8_t WAITING_ALPHA = 200;
+inline constexpr uint8_t BLACK_ALPHA = 255;
+// Parts of the new day fade, from 0 to 1: it gets black until FADE_IN_END,
+// stays black until FADE_OUT_START, and then the world shows again.
+inline constexpr double FADE_IN_END = 0.4;
+inline constexpr double FADE_OUT_START = 0.6;
+} // namespace SleepStyle
+
 namespace CommunityText
 {
 inline const std::string TITLE = "Community Center";

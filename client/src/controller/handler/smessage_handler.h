@@ -50,6 +50,8 @@ class SmessageHandler {
 	void handle_welcome(const ServerMsg &msg);
 	void handle_characters(const ServerMsg &msg);
 	void handle_map_layout(const ServerMsg &msg);
+	// After the first snapshot, a different day shows the new day screen.
+	void check_new_day(uint32_t old_day, bool first);
 	void handle_world_snapshot(const ServerMsg &msg);
 	void handle_world_overview(const ServerMsg &msg);
 	void handle_map_preview(const ServerMsg &msg);

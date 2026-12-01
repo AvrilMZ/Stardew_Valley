@@ -1,19 +1,27 @@
 #include "sleep_state.h"
 
+#include <algorithm>
+
 SleepState::SleepState()
 	: phase(SleepPhase::AWAKE)
-	, new_day(0)
+	, day_start()
+	, NEW_DAY_DURATION(std::chrono::milliseconds(800))
 {
 }
 
 SleepPhase SleepState::get_phase() const
 {
+	if (phase == SleepPhase::NEW_DAY && new_day_progress() >= 1.0) {
+		return SleepPhase::AWAKE;
+	}
 	return phase;
 }
 
-uint32_t SleepState::get_new_day() const
+double SleepState::new_day_progress() const
 {
-	return new_day;
+	std::chrono::duration<double> elapsed = Clock::now() - day_start;
+	std::chrono::duration<double> total = NEW_DAY_DURATION;
+	return std::min(elapsed / total, 1.0);
 }
 
 void SleepState::wait_for_others()
@@ -21,13 +29,8 @@ void SleepState::wait_for_others()
 	phase = SleepPhase::WAITING;
 }
 
-void SleepState::start_day(uint32_t day)
+void SleepState::start_day()
 {
-	new_day = day;
+	day_start = Clock::now();
 	phase = SleepPhase::NEW_DAY;
-}
-
-void SleepState::wake_up()
-{
-	phase = SleepPhase::AWAKE;
 }

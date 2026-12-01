@@ -172,6 +172,14 @@ void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
 	}
 }
 
+void SmessageHandler::check_new_day(uint32_t old_day, bool first)
+{
+	uint32_t day = world_state.get_game_time().day;
+	if (!first && day != old_day) {
+		world_state.sleep().start_day();
+	}
+}
+
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 {
 	const auto &snapshot = static_cast<const WorldSnapshot &>(msg);
@@ -197,7 +205,9 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 		old_y = world_state.players().get_local().get_y();
 	}
 
+	const uint32_t old_day = world_state.get_game_time().day;
 	world_state.update_game_time(snapshot.get_game_time());
+	check_new_day(old_day, first);
 	world_state.map().update_mineral_tiles(snapshot.get_mineral_tiles());
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
 	world_state.map().update_enemies(snapshot.get_enemies());

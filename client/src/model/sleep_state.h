@@ -1,17 +1,17 @@
 #ifndef __SLEEP_STATE_H__
 #define __SLEEP_STATE_H__
 
-#include <cstdint>
+#include <chrono>
 
-// NEW_DAY: the day changed, until the player presses OK.
 enum class SleepPhase { AWAKE, WAITING, NEW_DAY };
 
-// The screens between two days: waiting for the other players to sleep, and
-// the one of the new day.
 class SleepState {
     private:
+	using Clock = std::chrono::steady_clock;
+
 	SleepPhase phase;
-	uint32_t new_day;
+	Clock::time_point day_start;
+	const Clock::duration NEW_DAY_DURATION;
 
 	SleepState(const SleepState &) = delete;
 	SleepState &operator=(const SleepState &) = delete;
@@ -20,11 +20,10 @@ class SleepState {
 	SleepState();
 
 	SleepPhase get_phase() const;
-	uint32_t get_new_day() const;
+	double new_day_progress() const;
 
 	void wait_for_others();
-	void start_day(uint32_t day);
-	void wake_up();
+	void start_day();
 
 	~SleepState() = default;
 };

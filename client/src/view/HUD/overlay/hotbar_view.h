@@ -24,6 +24,8 @@ class HotbarView {
 	int screen_width;
 	int screen_height;
 	bool on_top;
+	// While a chest is open: its panel already shows the inventory.
+	bool hidden;
 
 	int bar_height() const;
 	SDL2pp::Rect bar_rect() const;

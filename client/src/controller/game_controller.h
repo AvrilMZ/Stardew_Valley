@@ -6,6 +6,7 @@
 
 #include "common/queue.h"
 #include "client/src/controller/chat/chat_controller.h"
+#include "client/src/controller/input/chest_controller.h"
 #include "client/src/controller/input/hotbar_controller.h"
 #include "client/src/controller/input/movement_controller.h"
 #include "client/src/controller/input/click_controller.h"
@@ -14,6 +15,7 @@
 #include "client/src/controller/input/menu_controller.h"
 #include "client/src/controller/input/settings_controller.h"
 #include "client/src/model/chat_state.h"
+#include "client/src/model/chest_state.h"
 #include "client/src/model/community_state.h"
 #include "client/src/model/dialog_state.h"
 #include "client/src/model/inventory.h"
@@ -29,6 +31,9 @@ class GameController {
 
 	// First: while a dialog is shown, it takes every input.
 	DialogController dialog;
+	// While a chest is open it takes every input; Esc closes the chest
+	// instead of opening the menu.
+	ChestController chest;
 	// While open it takes every input; before the menu, so Esc goes back
 	// to it instead of closing it.
 	SettingsController settings;
@@ -54,7 +59,7 @@ class GameController {
 		       ChatState &chat_state, PlayersState &players,
 		       DialogState &dialogs, CommunityState &community_state,
 		       MenuState &menu_state, SettingsState &settings_state,
-		       SoundManager &sounds);
+		       const ChestState &chest_state, SoundManager &sounds);
 
 	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();

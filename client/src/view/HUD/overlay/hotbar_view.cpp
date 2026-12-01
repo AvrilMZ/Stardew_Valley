@@ -16,6 +16,7 @@ HotbarView::HotbarView(Canvas &canvas, SDL2pp::Font &font,
 	, screen_width(0)
 	, screen_height(0)
 	, on_top(false)
+	, hidden(false)
 {
 	for (std::size_t i = 0; i < INVENTORY_SLOTS; ++i) {
 		slots.push_back(
@@ -66,6 +67,7 @@ void HotbarView::update(const WorldState &state, const SDL2pp::Point &screen)
 {
 	screen_width = screen.x;
 	screen_height = screen.y;
+	hidden = state.chest().is_open();
 	const Inventory &inventory = state.inventory();
 	selected = inventory.get_selected();
 	for (std::size_t i = 0; i < inventory.size(); ++i) {
@@ -76,6 +78,9 @@ void HotbarView::update(const WorldState &state, const SDL2pp::Point &screen)
 // The selection frame goes over the selected slot.
 void HotbarView::draw()
 {
+	if (hidden) {
+		return;
+	}
 	hud.panel().draw(canvas, bar_rect());
 	for (std::size_t i = 0; i < slots.size(); ++i) {
 		slots[i]->draw(slot_rect(i));

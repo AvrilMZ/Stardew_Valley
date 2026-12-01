@@ -1,5 +1,7 @@
 #include "hud_layer.h"
 
+#include <string>
+
 #include "client/src/view/view_constants.h"
 
 HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
@@ -18,6 +20,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 		    items, enemies)
 	, menu(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
 	, settings(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
+	, chest(canvas, fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX),
+		items, hud)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
@@ -36,6 +40,7 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	community.update(state, screen);
 	menu.update(state, screen);
 	settings.update(state, screen);
+	chest.update(state, screen);
 	modal.update(state, screen);
 }
 
@@ -69,6 +74,16 @@ std::optional<SettingsButton> HudLayer::settings_button_at(int x, int y) const
 	return settings.button_at(x, y);
 }
 
+std::optional<ChestSlot> HudLayer::chest_slot_at(int x, int y) const
+{
+	return chest.slot_at(x, y);
+}
+
+bool HudLayer::chest_ok_at(int x, int y) const
+{
+	return chest.ok_at(x, y);
+}
+
 void HudLayer::draw()
 {
 	hotbar.draw();
@@ -80,5 +95,6 @@ void HudLayer::draw()
 	community.draw();
 	menu.draw();
 	settings.draw();
+	chest.draw();
 	modal.draw();
 }

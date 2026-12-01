@@ -27,6 +27,7 @@ WorldLayer::WorldLayer(Canvas &canvas, const WindowConfig &config,
 	, mineral_view(minerals)
 	, enemy_view(enemies)
 	, blood_view(enemies)
+	, chest_lid_view(decorations)
 	, animal_view(animals)
 	, dungeon_view(dungeon)
 {
@@ -199,6 +200,7 @@ void WorldLayer::collect(const WorldState &state)
 	enemy_view.collect(state.map(), moving);
 	animal_view.collect(state.map(), moving);
 	dungeon_view.collect(state.map(), moving);
+	chest_lid_view.collect(moving);
 
 	health_bars.clear();
 	enemy_view.collect_bars(state.map(), health_bars);
@@ -218,6 +220,7 @@ void WorldLayer::update(const WorldState &state, uint64_t it,
 	animal_view.update(it);
 	enemy_view.update(state.map(), it);
 	blood_view.update(state.map(), it);
+	chest_lid_view.update(state.chest(), it);
 	dungeon_view.update(it);
 	camera.set_screen_size(screen.x, screen.y);
 	follow_local_player(state);

@@ -9,6 +9,7 @@
 
 #include "animal_view.h"
 #include "blood_view.h"
+#include "chest_lid_view.h"
 #include "crop_view.h"
 #include "dungeon_view.h"
 #include "enemy_view.h"
@@ -44,6 +45,7 @@ class WorldLayer {
 	MineralView mineral_view;
 	EnemyView enemy_view;
 	BloodView blood_view;
+	ChestLidView chest_lid_view;
 	AnimalView animal_view;
 	DungeonView dungeon_view;
 

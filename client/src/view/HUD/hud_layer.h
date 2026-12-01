@@ -15,6 +15,7 @@
 #include "client/src/view/HUD/overlay/gold_view.h"
 #include "client/src/view/HUD/overlay/hotbar_view.h"
 #include "client/src/view/HUD/panels/modal_view.h"
+#include "client/src/view/HUD/panels/chest_view.h"
 #include "client/src/view/HUD/panels/settings_view.h"
 #include "client/src/view/HUD/overlay/vitals_view.h"
 #include "client/src/model/world_state.h"
@@ -38,6 +39,7 @@ class HudLayer {
 	MenuView menu;
 	// Opened from the menu, in its place.
 	SettingsView settings;
+	ChestView chest;
 	// Last: drawn over every other widget, the menu included.
 	ModalView modal;
 
@@ -63,6 +65,10 @@ class HudLayer {
 	std::optional<MenuOption> option_at(int x, int y) const;
 	// The button of the settings at a point of the screen, if any.
 	std::optional<SettingsButton> settings_button_at(int x, int y) const;
+	// The slot of the open chest at a point of the screen, if any.
+	std::optional<ChestSlot> chest_slot_at(int x, int y) const;
+	// Whether the OK of the open chest is at a point of the screen.
+	bool chest_ok_at(int x, int y) const;
 	void draw();
 
 	~HudLayer() = default;

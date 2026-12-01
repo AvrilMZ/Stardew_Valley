@@ -304,7 +304,12 @@ void SmessageHandler::handle_container_open(const ServerMsg &msg)
 			       return InventorySlot{ slot.name, slot.quantity,
 						     slot.quality };
 		       });
-	world_state.chest().open(slots);
+	// The server sends the chest again after every move: only the first
+	// one opens it.
+	if (!world_state.chest().is_open()) {
+		sounds.play_next("open_chest", SoundEvents::OPEN_CHEST);
+	}
+	world_state.chest().open(container.get_tile(), slots);
 }
 
 void SmessageHandler::handle_container_close()

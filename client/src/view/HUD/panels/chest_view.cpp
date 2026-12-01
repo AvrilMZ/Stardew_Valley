@@ -4,21 +4,20 @@
 
 using Layout::Chest::COLUMNS;
 using Layout::Chest::GAP_PX;
+using Layout::Chest::OK_PX;
 using Layout::Chest::PADDING_PX;
 using Layout::Chest::SLOT_PX;
+using Side = Protocol::Client::Message::ContainerMoveItem::Side;
 
-ChestView::ChestView(Canvas &canvas, SDL2pp::Font &title_font,
-		     SDL2pp::Font &quantity_font, const ItemCatalog &catalog,
-		     const HudCatalog &hud)
+ChestView::ChestView(Canvas &canvas, SDL2pp::Font &quantity_font,
+		     const ItemCatalog &catalog, const HudCatalog &hud)
 	: canvas(canvas)
 	, quantity_font(quantity_font)
 	, catalog(catalog)
 	, hud(hud)
-	, title(canvas, title_font, HudStyle::TEXT)
 	, shown(false)
 	, screen(0, 0)
 {
-	title.set_text(ChestText::TITLE);
 	for (std::size_t i = 0; i < INVENTORY_SLOTS; ++i) {
 		inventory_slots.push_back(std::make_unique<SlotView>(
 			canvas, quantity_font, catalog, hud));
@@ -39,18 +38,17 @@ int ChestView::chest_rows() const
 	return (slots + COLUMNS - 1) / COLUMNS;
 }
 
-// Title, the chest's rows and the inventory row, with a gap between them.
+// The chest's rows and the inventory row, with a gap between them.
 SDL2pp::Rect ChestView::panel_rect() const
 {
 	int w = COLUMNS * SLOT_PX + 2 * PADDING_PX;
-	int h = title.height() + GAP_PX + chest_rows() * SLOT_PX + GAP_PX +
-		SLOT_PX + 2 * PADDING_PX;
+	int h = chest_rows() * SLOT_PX + GAP_PX + SLOT_PX + 2 * PADDING_PX;
 	return SDL2pp::Rect((screen.x - w) / 2, (screen.y - h) / 2, w, h);
 }
 
 int ChestView::chest_top(const SDL2pp::Rect &panel) const
 {
-	return panel.y + PADDING_PX + title.height() + GAP_PX;
+	return panel.y + PADDING_PX;
 }
 
 SDL2pp::Rect ChestView::chest_slot_rect(const SDL2pp::Rect &panel,
@@ -65,11 +63,17 @@ SDL2pp::Rect ChestView::chest_slot_rect(const SDL2pp::Rect &panel,
 SDL2pp::Rect ChestView::inventory_slot_rect(const SDL2pp::Rect &panel,
 					    std::size_t index) const
 {
-	int row_w = static_cast<int>(INVENTORY_SLOTS) * SLOT_PX;
-	int x = panel.x + (panel.w - row_w) / 2;
+	int x = panel.x + PADDING_PX + static_cast<int>(index) * SLOT_PX;
 	int y = chest_top(panel) + chest_rows() * SLOT_PX + GAP_PX;
-	return SDL2pp::Rect(x + static_cast<int>(index) * SLOT_PX, y, SLOT_PX,
-			    SLOT_PX);
+	return SDL2pp::Rect(x, y, SLOT_PX, SLOT_PX);
+}
+
+SDL2pp::Rect ChestView::ok_rect(const SDL2pp::Rect &panel) const
+{
+	SDL2pp::Rect row = inventory_slot_rect(panel, 0);
+	int x = panel.x + panel.w - PADDING_PX - OK_PX;
+	int y = row.y + (SLOT_PX - OK_PX) / 2;
+	return SDL2pp::Rect(x, y, OK_PX, OK_PX);
 }
 
 void ChestView::update(const WorldState &state,
@@ -100,15 +104,20 @@ std::optional<ChestSlot> ChestView::slot_at(int x, int y) const
 	SDL2pp::Point point(x, y);
 	for (std::size_t i = 0; i < chest_slots.size(); ++i) {
 		if (chest_slot_rect(panel, i).Contains(point)) {
-			return ChestSlot{ ChestSide::CHEST, i };
+			return ChestSlot{ Side::CONTAINER, i };
 		}
 	}
 	for (std::size_t i = 0; i < inventory_slots.size(); ++i) {
 		if (inventory_slot_rect(panel, i).Contains(point)) {
-			return ChestSlot{ ChestSide::INVENTORY, i };
+			return ChestSlot{ Side::INVENTORY, i };
 		}
 	}
 	return std::nullopt;
+}
+
+bool ChestView::ok_at(int x, int y) const
+{
+	return shown && ok_rect(panel_rect()).Contains(SDL2pp::Point(x, y));
 }
 
 void ChestView::draw()
@@ -118,12 +127,11 @@ void ChestView::draw()
 	}
 	SDL2pp::Rect panel = panel_rect();
 	hud.panel().draw(canvas, panel);
-	title.draw(panel.x + (panel.w - title.width()) / 2,
-		   panel.y + PADDING_PX);
 	for (std::size_t i = 0; i < chest_slots.size(); ++i) {
 		chest_slots[i]->draw(chest_slot_rect(panel, i));
 	}
 	for (std::size_t i = 0; i < inventory_slots.size(); ++i) {
 		inventory_slots[i]->draw(inventory_slot_rect(panel, i));
 	}
+	canvas.draw(Drawable(hud.ok_button(), ok_rect(panel)));
 }

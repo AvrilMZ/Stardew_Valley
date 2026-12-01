@@ -1,5 +1,7 @@
 #include "decoration_catalog.h"
 
+#include <string>
+
 namespace Decorations = SpriteSizes::Decorations;
 
 DecorationCatalog::DecorationCatalog(SpriteFactory &factory)
@@ -59,4 +61,13 @@ Sprite DecorationCatalog::sprite(const std::string &item_id) const
 		decoration.sheet,
 		SDL2pp::Rect(decoration.rect.x, decoration.rect.y,
 			     decoration.rect.w, decoration.rect.h));
+}
+
+Sprite DecorationCatalog::chest_lid(int frame) const
+{
+	return factory.from_rect(Sheets::CRAFTABLES,
+				 SDL2pp::Rect(frame * Decorations::CHEST_LID_W,
+					      Decorations::CHEST_LID_Y,
+					      Decorations::CHEST_LID_W,
+					      Decorations::CHEST_LID_H));
 }

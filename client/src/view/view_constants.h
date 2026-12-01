@@ -32,7 +32,6 @@
 //  - CommunityText: texts of the community center panel.
 //  - MenuText: texts of the pause menu.
 //  - SettingsText: texts of the settings panel.
-//  - ChestText: texts of the open chest panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -511,6 +510,14 @@ inline constexpr SheetRect MUSHROOM_LAMP{ 530, 942, 16, 39 };
 namespace Decorations
 {
 inline constexpr SheetRect CHEST = ItemIcons::CHEST;
+// The chest's lid opening, drawn over the closed chest: one 16x32 cell per
+// frame, from closed to open, in the same row as the chest.
+inline constexpr int CHEST_LID_Y = 1216;
+inline constexpr int CHEST_LID_W = 16;
+inline constexpr int CHEST_LID_H = 32;
+inline const std::vector<int> CHEST_LID_OPENING = { 1, 2, 3, 4, 5 };
+inline const std::vector<int> CHEST_LID_CLOSING = { 5, 4, 3, 2, 1 };
+inline constexpr uint32_t CHEST_LID_STEP_MS = 60;
 inline constexpr SheetRect CHAIR = ItemIcons::CHAIR;
 inline constexpr SheetRect LAMP = ItemIcons::LAMP;
 inline constexpr SheetRect HOUSE_PLANT = ItemIcons::HOUSE_PLANT;
@@ -824,11 +831,6 @@ inline const std::string RAISE = "+";
 inline const std::string PERCENT = "%";
 } // namespace SettingsText
 
-namespace ChestText
-{
-inline const std::string TITLE = "Chest";
-} // namespace ChestText
-
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -990,8 +992,10 @@ namespace Chest
 inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
 inline constexpr int SLOT_PX = Hotbar::SLOT_PX;
 inline constexpr int COLUMNS = 10;
-// Between the title and the chest, and between the chest and the inventory.
+// Between the chest and the inventory.
 inline constexpr int GAP_PX = 16;
+// Right of the inventory, as big as the OK of the dialogs.
+inline constexpr int OK_PX = Modal::BUTTON_PX;
 } // namespace Chest
 
 } // namespace Layout

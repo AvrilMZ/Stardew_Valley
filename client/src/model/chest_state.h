@@ -5,13 +5,13 @@
 #include <vector>
 
 #include "inventory.h"
+#include "common/math/coordinate.h"
+#include "common/protocol/client/message/msg_container_move_item.h"
 
-// The two sides of an open chest: its own slots and the player's inventory.
-enum class ChestSide { CHEST, INVENTORY };
-
-// A slot of an open chest: which side and which slot of that side.
+// A slot of an open chest: which side (the chest or the player's
+// inventory) and which slot of that side.
 struct ChestSlot {
-	ChestSide side;
+	Protocol::Client::Message::ContainerMoveItem::Side side;
 	std::size_t index;
 };
 
@@ -19,6 +19,7 @@ struct ChestSlot {
 class ChestState {
     private:
 	bool opened;
+	math::Coordinate chest_tile;
 	std::vector<InventorySlot> slots;
 
 	ChestState(const ChestState &) = delete;
@@ -28,9 +29,12 @@ class ChestState {
 	ChestState();
 
 	bool is_open() const;
-	void open(const std::vector<InventorySlot> &new_slots);
+	void open(const math::Coordinate &tile,
+		  const std::vector<InventorySlot> &new_slots);
 	void close();
 
+	// Only valid while it's open.
+	const math::Coordinate &tile() const;
 	std::size_t size() const;
 	const InventorySlot &slot(std::size_t index) const;
 

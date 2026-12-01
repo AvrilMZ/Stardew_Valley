@@ -7,8 +7,10 @@ GameController::GameController(
 	const Inventory &inventory, const WorldView &world_view,
 	ChatState &chat_state, PlayersState &players, DialogState &dialogs,
 	CommunityState &community_state, MenuState &menu_state,
-	SettingsState &settings_state, SoundManager &sounds)
+	SettingsState &settings_state, const ChestState &chest_state,
+	SoundManager &sounds)
 	: dialog(command_queue, world_view, dialogs, sounds)
+	, chest(command_queue, world_view, chest_state, inventory)
 	, settings(world_view, settings_state, menu_state, sounds)
 	, chat(command_queue, chat_state)
 	, community(command_queue, world_view, community_state)
@@ -25,6 +27,11 @@ bool GameController::handle_event(const SDL_Event &event)
 		return false;
 
 	if (dialog.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+	// Open chest: takes every input.
+	if (chest.handle_event(event)) {
 		movement.clear();
 		return true;
 	}

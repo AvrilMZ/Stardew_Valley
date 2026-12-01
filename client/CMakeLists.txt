@@ -51,6 +51,7 @@ target_sources(sv_client
         src/controller/input/community_controller.cpp
         src/controller/input/menu_controller.cpp
         src/controller/input/settings_controller.cpp
+        src/controller/input/chest_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -66,6 +67,7 @@ target_sources(sv_client
         src/view/entities/dungeon_view.cpp
         src/view/entities/enemy_view.cpp
         src/view/entities/blood_view.cpp
+        src/view/entities/chest_lid_view.cpp
         src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
         src/view/world_view.cpp
@@ -128,6 +130,7 @@ target_sources(sv_client
         src/view/entities/dungeon_view.h
         src/view/entities/enemy_view.h
         src/view/entities/blood_view.h
+        src/view/entities/chest_lid_view.h
         src/view/entities/animal_view.h
         src/view/entities/world_layer.h
         src/view/world_view.h
@@ -168,6 +171,7 @@ target_sources(sv_client
         src/controller/input/community_controller.h
         src/controller/input/menu_controller.h
         src/controller/input/settings_controller.h
+        src/controller/input/chest_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 

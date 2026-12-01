@@ -62,6 +62,17 @@ std::optional<SettingsButton> WorldView::settings_button_at(int screen_x,
 	return hud.settings_button_at(screen_x, screen_y);
 }
 
+std::optional<ChestSlot> WorldView::chest_slot_at(int screen_x,
+						  int screen_y) const
+{
+	return hud.chest_slot_at(screen_x, screen_y);
+}
+
+bool WorldView::chest_ok_at(int screen_x, int screen_y) const
+{
+	return hud.chest_ok_at(screen_x, screen_y);
+}
+
 // The hotbar moves to the top while the player is behind it.
 void WorldView::place_hotbar(const WorldState &state)
 {

@@ -74,6 +74,11 @@ class WorldView {
 	// The button of the settings at a point of the screen, if any.
 	std::optional<SettingsButton> settings_button_at(int screen_x,
 							 int screen_y) const;
+	// The slot of the open chest at a point of the screen, if any.
+	std::optional<ChestSlot> chest_slot_at(int screen_x,
+					       int screen_y) const;
+	// Whether the OK of the open chest is at a point of the screen.
+	bool chest_ok_at(int screen_x, int screen_y) const;
 
 	~WorldView() = default;
 };

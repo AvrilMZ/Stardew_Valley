@@ -188,9 +188,11 @@ class CombatFixture {
 
 	void spawn_next_to_player()
 	{
-		ASSERT_NE(first_enemy(), nullptr);
+		const Enemy *enemy = first_enemy();
+		ASSERT_NE(enemy, nullptr);
 		player->set_position(MapPosition{
-			CAVERN_ID, adjacent_to(first_enemy()->get_position().coordinate) });
+			CAVERN_ID,
+			adjacent_to(enemy->get_position().coordinate) });
 	}
 
 	GameConfig config;
@@ -209,7 +211,8 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 {
 	GameConfig config = make_config();
 	config.player.weapon_damage = 7;
-	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -219,9 +222,8 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
 
-	const CombatResult result =
-		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->get_position().coordinate);
+	const CombatResult result = fixture.combat.player_attack(
+		PLAYER_ID, enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.hit);
@@ -234,7 +236,8 @@ TEST(CombatServiceTest, PlayerSwordUsesConfiguredDamage)
 TEST(CombatServiceTest, RequiresSelectedSwordToAttack)
 {
 	GameConfig config = make_config();
-	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -244,9 +247,8 @@ TEST(CombatServiceTest, RequiresSelectedSwordToAttack)
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
 
-	const CombatResult result =
-		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->get_position().coordinate);
+	const CombatResult result = fixture.combat.player_attack(
+		PLAYER_ID, enemy->get_position().coordinate);
 
 	EXPECT_FALSE(result.handled);
 	EXPECT_FALSE(result.hit);
@@ -258,7 +260,8 @@ TEST(CombatServiceTest, PlayerAttackRespectsRadius)
 {
 	GameConfig config = make_config();
 	config.combat.player_attack_radius = 1.0;
-	config.enemies.insert_or_assign("skeleton", stats(30, 5, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(30, 5, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -270,9 +273,8 @@ TEST(CombatServiceTest, PlayerAttackRespectsRadius)
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
 
-	const CombatResult result =
-		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->get_position().coordinate);
+	const CombatResult result = fixture.combat.player_attack(
+		PLAYER_ID, enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_FALSE(result.hit);
@@ -284,8 +286,8 @@ TEST(CombatServiceTest, KillingEnemyAwardsGold)
 {
 	GameConfig config = make_config();
 	config.player.weapon_damage = 50;
-	config.enemies.insert_or_assign("orc",
-			       stats(10, 3, 100, 1, 1, 1, 0.0, 1.0, 25));
+	config.enemies.insert_or_assign("orc", stats(10, 3, 100, 1, 1, 1, 0.0,
+						     1.0, 25));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -297,9 +299,8 @@ TEST(CombatServiceTest, KillingEnemyAwardsGold)
 	ASSERT_NE(enemy, nullptr);
 	ASSERT_EQ(enemy->get_kind(), EnemyKind::Orc);
 
-	const CombatResult result =
-		fixture.combat.player_attack(PLAYER_ID,
-					     enemy->get_position().coordinate);
+	const CombatResult result = fixture.combat.player_attack(
+		PLAYER_ID, enemy->get_position().coordinate);
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_TRUE(result.hit);
@@ -316,7 +317,8 @@ TEST(CombatServiceTest, EnemyAttackUsesConfiguredDamageAndCooldown)
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
-	config.enemies.insert_or_assign("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -349,16 +351,16 @@ TEST(CombatServiceTest, EnemyAttackCanKillPlayer)
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
 	config.enemy_ai.attack_cooldown_seconds = 1.0;
-	config.enemies.insert_or_assign("skeleton", stats(100, 10, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(100, 10, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
 	fixture.spawn_next_to_player();
-	fixture.player->set_vitals(
-		Vitals{ .health = 5,
-			.max_health = 100,
-			.energy = 100,
-			.max_energy = 100 });
+	fixture.player->set_vitals(Vitals{ .health = 5,
+					   .max_health = 100,
+					   .energy = 100,
+					   .max_energy = 100 });
 
 	const std::vector<EnemyAttackEvent> events =
 		fixture.combat.update(std::chrono::duration<double>{ 1.0 });
@@ -378,7 +380,8 @@ TEST(CombatServiceTest, EnemyAttackRespectsRadius)
 {
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
-	config.enemies.insert_or_assign("skeleton", stats(100, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(100, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -395,7 +398,8 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 {
 	GameConfig config = make_config();
 	config.enemy_ai.attack_radius = 1.5;
-	config.enemies.insert_or_assign("skeleton", stats(10, 12, 100, 1, 1, 1, 5.0));
+	config.enemies.insert_or_assign("skeleton",
+					stats(10, 12, 100, 1, 1, 1, 5.0));
 	CombatFixture fixture{ config };
 	mark_spawn_tiles(*fixture.map());
 	fixture.enemies.spawn_enemies();
@@ -403,7 +407,8 @@ TEST(CombatServiceTest, DeadEnemyDoesNotAttack)
 
 	const Enemy *enemy = fixture.first_enemy();
 	ASSERT_NE(enemy, nullptr);
-	ASSERT_TRUE(fixture.enemies.damage_enemy(enemy->get_id(), 999).target_died);
+	ASSERT_TRUE(
+		fixture.enemies.damage_enemy(enemy->get_id(), 999).target_died);
 
 	const std::vector<EnemyAttackEvent> events =
 		fixture.combat.update(std::chrono::duration<double>{ 1.0 });

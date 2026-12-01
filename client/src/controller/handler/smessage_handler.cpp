@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_map_preview.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_player_action.h"
@@ -44,6 +45,7 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerLocations;
 using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::MapPreview;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::ContainerOpen;
@@ -69,6 +71,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_world_snapshot(m); } },
 		{ Opcode::WORLD_OVERVIEW,
 		  [this](const ServerMsg &m) { handle_world_overview(m); } },
+		{ Opcode::MAP_PREVIEW,
+		  [this](const ServerMsg &m) { handle_map_preview(m); } },
 		{ Opcode::PLAYER_LOCATIONS,
 		  [this](const ServerMsg &m) { handle_player_locations(m); } },
 		{ Opcode::PLAYER_ACTION,
@@ -218,16 +222,23 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 void SmessageHandler::handle_world_overview(const ServerMsg &msg)
 {
 	const auto &overview = static_cast<const WorldOverview &>(msg);
-	// Guardar overview.get_maps() y overview.get_points()
-	(void)overview;
+	world_state.world_map().set_overview(overview.get_maps(),
+					     overview.get_points());
+}
+
+void SmessageHandler::handle_map_preview(const ServerMsg &msg)
+{
+	const auto &preview = static_cast<const MapPreview &>(msg);
+	world_state.world_map().set_preview(
+		preview.get_map_id(), preview.get_width(), preview.get_height(),
+		preview.get_tiles(), preview.get_overlays(),
+		preview.get_elements());
 }
 
 void SmessageHandler::handle_player_locations(const ServerMsg &msg)
 {
 	const auto &locations = static_cast<const PlayerLocations &>(msg);
-	// Guardar locations.get_locations() (posiciones en units que
-	// se actualizan en cada tick mientras el mapa está abierto).
-	(void)locations;
+	world_state.world_map().set_locations(locations.get_locations());
 }
 
 void SmessageHandler::handle_player_action(const ServerMsg &msg)

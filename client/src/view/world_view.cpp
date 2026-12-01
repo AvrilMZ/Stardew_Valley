@@ -26,13 +26,18 @@ WorldView::WorldView(GameWindow &window, const WindowConfig &config)
 		dungeon_catalog, item_catalog)
 	, night(canvas)
 	, hud(canvas, window.get_fonts(), item_catalog, hud_catalog,
-	      enemy_catalog)
+	      enemy_catalog, map_catalog, decoration_catalog)
 {
 }
 
 void WorldView::set_map(const MapState &map)
 {
 	world.set_map(map);
+}
+
+void WorldView::set_world_map(const WorldMapState &world_map)
+{
+	hud.set_world_map(world_map);
 }
 
 math::Coordinate WorldView::tile_at(int screen_x, int screen_y) const
@@ -133,6 +138,14 @@ void WorldView::update_name_tag(const WorldState &state)
 			  world.player_head_on_screen(player));
 }
 
+void WorldView::hover_world_map()
+{
+	int x = 0;
+	int y = 0;
+	SDL_GetMouseState(&x, &y);
+	hud.hover_world_map(SDL2pp::Point(x, y));
+}
+
 void WorldView::update(const WorldState &state, uint64_t it)
 {
 	SDL2pp::Point screen = canvas.screen_size();
@@ -143,6 +156,7 @@ void WorldView::update(const WorldState &state, uint64_t it)
 	place_gold_popup(state);
 	update_cursor(state);
 	update_name_tag(state);
+	hover_world_map();
 }
 
 void WorldView::render()

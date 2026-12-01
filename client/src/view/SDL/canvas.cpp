@@ -61,6 +61,24 @@ void Canvas::draw(const Drawable &item)
 		      pivot_of(item), flip_of(item));
 }
 
+SDL2pp::Texture Canvas::create_target(int width, int height)
+{
+	SDL2pp::Texture target(renderer, SDL_PIXELFORMAT_RGBA8888,
+			       SDL_TEXTUREACCESS_TARGET, width, height);
+	SDL_SetTextureScaleMode(target.Get(), SDL_ScaleModeLinear);
+	return target;
+}
+
+void Canvas::draw_on(SDL2pp::Texture &target)
+{
+	renderer.SetTarget(target);
+}
+
+void Canvas::draw_on_screen()
+{
+	renderer.SetTarget();
+}
+
 SDL2pp::Texture Canvas::render_text(SDL2pp::Font &font, const std::string &text,
 				    const SDL2pp::Color &color)
 {

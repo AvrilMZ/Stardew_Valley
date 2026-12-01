@@ -19,6 +19,7 @@
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
+#include "common/map/point_of_interest_kind.h"
 #include "client/src/model/actions/tool_action.h"
 #include "client/src/model/menu_state.h"
 #include "client/src/view/animation/enemy_pose.h"
@@ -55,6 +56,7 @@ inline const std::string GROUND = "farm/environment/ground_01_16x16.png";
 inline const std::string CROPS = "farm/crops/crops.png";
 inline const std::string ITEMS = "farm/crops/various_items.png";
 inline const std::string ORE = "caverns/mining/ore.png";
+inline const std::string MINE_MARKER = "caverns/mining/mine_marker.png";
 inline const std::string EGG = "farm/animals/egg.png";
 inline const std::string MILK = "farm/animals/milk.png";
 inline const std::string CHICKEN = "farm/animals/chicken-brown.png";
@@ -754,6 +756,19 @@ inline constexpr SheetRect STONE{ 160, 784, 32, 32 };
 inline constexpr SheetRect DIRT{ 128, 496, 32, 32 };
 inline constexpr SheetRect WOOD{ 64, 496, 32, 32 };
 } // namespace Floors
+
+namespace WorldMap
+{
+struct PointIcon {
+	std::string sheet;
+	SheetRect rect;
+};
+// Drawn over the points of interest shown with an icon.
+inline const std::map<PointOfInterestKind, PointIcon> POINT_ICONS = {
+	{ PointOfInterestKind::DungeonEntrance,
+	  { Sheets::MINE_MARKER, { 0, 0, 16, 16 } } },
+};
+} // namespace WorldMap
 } // namespace SpriteSizes
 
 namespace HudStyle

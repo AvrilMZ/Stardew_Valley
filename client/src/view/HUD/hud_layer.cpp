@@ -5,7 +5,8 @@
 #include "client/src/view/view_constants.h"
 
 HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
-		   const HudCatalog &hud, const EnemyCatalog &enemies)
+		   const HudCatalog &hud, const EnemyCatalog &enemies,
+		   const MapCatalog &maps, const DecorationCatalog &decorations)
 	: hotbar(canvas, fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX),
 		 items, hud)
 	, clock(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
@@ -24,9 +25,17 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	, settings(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX), hud)
 	, chest(canvas, fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX),
 		items, hud)
+	, world_map(canvas,
+		    fonts.get(HudStyle::CHAT_FONT, HudStyle::CHAT_FONT_PX), hud,
+		    maps, decorations)
 	, modal(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
 {
+}
+
+void HudLayer::set_world_map(const WorldMapState &state)
+{
+	world_map.set_previews(state);
 }
 
 // The clock goes before the gold, which is placed below it.
@@ -43,6 +52,7 @@ void HudLayer::update(const WorldState &state, const SDL2pp::Point &screen,
 	menu.update(state, screen);
 	settings.update(state, screen);
 	chest.update(state, screen);
+	world_map.update(state, screen);
 	modal.update(state, screen);
 }
 
@@ -65,6 +75,11 @@ void HudLayer::show_name_tag(const std::string &name,
 void HudLayer::hide_name_tag()
 {
 	name_tag.hide();
+}
+
+void HudLayer::hover_world_map(const SDL2pp::Point &mouse)
+{
+	world_map.hover(mouse);
 }
 
 std::optional<DialogAnswer> HudLayer::answer_at(int x, int y) const
@@ -110,5 +125,6 @@ void HudLayer::draw()
 	menu.draw();
 	settings.draw();
 	chest.draw();
+	world_map.draw();
 	modal.draw();
 }

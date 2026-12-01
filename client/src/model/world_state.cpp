@@ -109,3 +109,13 @@ const ChestState &WorldState::chest() const
 {
 	return chest_state;
 }
+
+WorldMapState &WorldState::world_map()
+{
+	return world_map_state;
+}
+
+const WorldMapState &WorldState::world_map() const
+{
+	return world_map_state;
+}

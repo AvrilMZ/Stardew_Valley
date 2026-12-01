@@ -30,6 +30,12 @@ class Canvas {
 	SDL2pp::Point screen_size() const;
 
 	void draw(const Drawable &item);
+	// A blank texture to draw on, like the screen. Drawn smaller later, it
+	// blends its pixels instead of skipping them.
+	SDL2pp::Texture create_target(int width, int height);
+	// From now on everything is drawn on the target, until draw_on_screen.
+	void draw_on(SDL2pp::Texture &target);
+	void draw_on_screen();
 	SDL2pp::Texture render_text(SDL2pp::Font &font, const std::string &text,
 				    const SDL2pp::Color &color);
 

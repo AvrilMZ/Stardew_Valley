@@ -55,6 +55,8 @@ class WorldView {
 	void update_cursor(const WorldState &state);
 	// The name of the other player the mouse is over, if any.
 	void update_name_tag(const WorldState &state);
+	// The name of the world map marker under the mouse.
+	void hover_world_map();
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;
@@ -63,6 +65,8 @@ class WorldView {
 	WorldView(GameWindow &window, const WindowConfig &config);
 
 	void set_map(const MapState &map);
+	// Draws the miniatures of the previews that changed.
+	void set_world_map(const WorldMapState &world_map);
 	void update(const WorldState &state, uint64_t it);
 	void render();
 

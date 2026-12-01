@@ -8,9 +8,10 @@ GameController::GameController(
 	ChatState &chat_state, PlayersState &players, DialogState &dialogs,
 	CommunityState &community_state, MenuState &menu_state,
 	SettingsState &settings_state, const ChestState &chest_state,
-	SoundManager &sounds)
+	WorldMapState &world_map_state, SoundManager &sounds)
 	: dialog(command_queue, world_view, dialogs, sounds)
 	, chest(command_queue, world_view, chest_state, inventory)
+	, world_map(command_queue, world_map_state)
 	, settings(world_view, settings_state, menu_state, sounds)
 	, chat(command_queue, chat_state)
 	, community(command_queue, world_view, community_state)
@@ -35,6 +36,11 @@ bool GameController::handle_event(const SDL_Event &event)
 		movement.clear();
 		return true;
 	}
+	// Open world map: takes every input.
+	if (world_map.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
 	// Open settings: takes every input.
 	if (settings.handle_event(event)) {
 		movement.clear();
@@ -51,6 +57,11 @@ bool GameController::handle_event(const SDL_Event &event)
 		return true;
 	}
 	if (community.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+	// Closed map: M opens it, unless the chat took it.
+	if (world_map.open_on_key(event)) {
 		movement.clear();
 		return true;
 	}

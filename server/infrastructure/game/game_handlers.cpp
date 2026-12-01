@@ -53,7 +53,7 @@ GameHandlers::GameHandlers(GameServices &services, net::ClientsMonitor &monitor,
 	CommunityCenterHandlers::register_handlers(command_handler_, monitor,
 						   players, services.community);
 	MapHandlers::register_handlers(command_handler_, players, world,
-				       monitor);
+				       monitor, services.dungeon_chests);
 }
 
 void GameHandlers::handle(const application::ClientRequest &request)

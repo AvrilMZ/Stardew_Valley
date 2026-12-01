@@ -15,7 +15,7 @@
 #include "enemy_view.h"
 #include "map_view.h"
 #include "mineral_view.h"
-#include "player_view.h"
+#include "farmer/player_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/window_config.h"

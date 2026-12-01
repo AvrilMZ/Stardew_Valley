@@ -64,7 +64,9 @@ target_sources(sv_client
         src/net/client_receiver.cpp
         src/net/lobby_handler.cpp
 
-        src/view/entities/player_view.cpp
+        src/view/animation/player_anim.cpp
+        src/view/entities/farmer/farmer_drawer.cpp
+        src/view/entities/farmer/player_view.cpp
         src/view/entities/map_view.cpp
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
@@ -135,7 +137,11 @@ target_sources(sv_client
         src/model/inventory.h
         src/model/entities/player.h
 
-        src/view/entities/player_view.h
+        src/view/animation/player_anim.h
+        src/view/entities/farmer/farmer_drawer.h
+        src/view/entities/farmer/farmer_pose.h
+        src/view/entities/farmer/player_body.h
+        src/view/entities/farmer/player_view.h
         src/view/entities/map_view.h
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h

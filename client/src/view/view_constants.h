@@ -483,6 +483,27 @@ inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
 inline constexpr SheetRect CHEST{ 0, 1221, 16, 27 };
 inline constexpr SheetRect CHAIR{ 0, 0, 16, 32 };
 inline constexpr SheetRect LAMP{ 496, 876, 16, 36 };
+inline constexpr SheetRect HOUSE_PLANT{ 112, 689, 16, 31 };
+inline constexpr SheetRect SMALL_PLANT{ 32, 695, 16, 25 };
+inline constexpr SheetRect FERN{ 64, 699, 16, 21 };
+inline constexpr SheetRect POTTED_CACTUS{ 208, 692, 16, 28 };
+inline constexpr SheetRect BONSAI{ 675, 681, 15, 32 };
+inline constexpr SheetRect POTTED_PINE{ 304, 864, 16, 32 };
+inline constexpr SheetRect CACTUS{ 384, 480, 16, 48 };
+inline constexpr SheetRect PALM{ 400, 480, 16, 64 };
+inline constexpr SheetRect SUNFLOWER{ 337, 979, 15, 38 };
+inline constexpr SheetRect SUNFLOWER_VASE{ 432, 640, 16, 32 };
+inline constexpr SheetRect SKELETON_STATUE{ 384, 640, 16, 32 };
+inline constexpr SheetRect TIKI_STATUE{ 240, 640, 16, 32 };
+inline constexpr SheetRect CHRISTMAS_TREE{ 144, 976, 16, 30 };
+inline constexpr SheetRect BIRDHOUSE{ 626, 412, 16, 43 };
+inline constexpr SheetRect COAT_RACK{ 610, 414, 16, 43 };
+inline constexpr SheetRect GLOBE{ 353, 672, 14, 16 };
+inline constexpr SheetRect CRYSTAL{ 387, 673, 11, 14 };
+inline constexpr SheetRect STREET_LAMP{ 128, 732, 15, 36 };
+inline constexpr SheetRect TABLE_LAMP{ 66, 733, 13, 34 };
+inline constexpr SheetRect LANTERN{ 384, 877, 15, 35 };
+inline constexpr SheetRect MUSHROOM_LAMP{ 530, 942, 16, 39 };
 } // namespace ItemIcons
 
 // Furniture as it is drawn on the map, standing on its tile.
@@ -491,6 +512,27 @@ namespace Decorations
 inline constexpr SheetRect CHEST = ItemIcons::CHEST;
 inline constexpr SheetRect CHAIR = ItemIcons::CHAIR;
 inline constexpr SheetRect LAMP = ItemIcons::LAMP;
+inline constexpr SheetRect HOUSE_PLANT = ItemIcons::HOUSE_PLANT;
+inline constexpr SheetRect SMALL_PLANT = ItemIcons::SMALL_PLANT;
+inline constexpr SheetRect FERN = ItemIcons::FERN;
+inline constexpr SheetRect POTTED_CACTUS = ItemIcons::POTTED_CACTUS;
+inline constexpr SheetRect BONSAI = ItemIcons::BONSAI;
+inline constexpr SheetRect POTTED_PINE = ItemIcons::POTTED_PINE;
+inline constexpr SheetRect CACTUS = ItemIcons::CACTUS;
+inline constexpr SheetRect PALM = ItemIcons::PALM;
+inline constexpr SheetRect SUNFLOWER = ItemIcons::SUNFLOWER;
+inline constexpr SheetRect SUNFLOWER_VASE = ItemIcons::SUNFLOWER_VASE;
+inline constexpr SheetRect SKELETON_STATUE = ItemIcons::SKELETON_STATUE;
+inline constexpr SheetRect TIKI_STATUE = ItemIcons::TIKI_STATUE;
+inline constexpr SheetRect CHRISTMAS_TREE = ItemIcons::CHRISTMAS_TREE;
+inline constexpr SheetRect BIRDHOUSE = ItemIcons::BIRDHOUSE;
+inline constexpr SheetRect COAT_RACK = ItemIcons::COAT_RACK;
+inline constexpr SheetRect GLOBE = ItemIcons::GLOBE;
+inline constexpr SheetRect CRYSTAL = ItemIcons::CRYSTAL;
+inline constexpr SheetRect STREET_LAMP = ItemIcons::STREET_LAMP;
+inline constexpr SheetRect TABLE_LAMP = ItemIcons::TABLE_LAMP;
+inline constexpr SheetRect LANTERN = ItemIcons::LANTERN;
+inline constexpr SheetRect MUSHROOM_LAMP = ItemIcons::MUSHROOM_LAMP;
 } // namespace Decorations
 
 namespace OreRocks

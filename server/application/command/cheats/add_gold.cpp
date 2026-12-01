@@ -7,6 +7,8 @@
 
 namespace application::command
 {
+using domain::player::Player;
+
 AddGoldCommand::AddGoldCommand(const core::PlayerId id,
 			       player::PlayerManager &players,
 			       const std::int32_t amount)
@@ -18,7 +20,7 @@ AddGoldCommand::AddGoldCommand(const core::PlayerId id,
 
 void AddGoldCommand::execute()
 {
-	domain::player::Player *player = players_.find(id_);
+	Player *player = players_.find(id_);
 	if (player == nullptr) {
 		return;
 	}

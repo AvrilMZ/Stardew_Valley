@@ -93,16 +93,13 @@ TEST(DayHandlersTest, DayOkMessagePutsTheConfirmingPlayerToSleep)
 	infrastructure::game::DayHandlers::register_handlers(handler, day);
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
-	ASSERT_TRUE(day.is_waiting_for_day());
 
 	// El segundo jugador todavía no se acostó: su confirmación lo acuesta.
-	EXPECT_TRUE(day.is_waiting_for_day());
 
 	handler.handle(application::ClientRequest{
 		application::ClientRequest::Type::Message, core::PlayerId{ 2 },
 		std::nullopt, std::make_shared<DayOK>() });
 
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_FALSE(first.is_sleeping());
 	EXPECT_FALSE(second.is_sleeping());
@@ -135,7 +132,6 @@ TEST(DayHandlersTest, DayOkAwayFromBedIsIgnored)
 		application::ClientRequest::Type::Message, core::PlayerId{ 1 },
 		std::nullopt, std::make_shared<DayOK>() });
 
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 1, 6, 0 }));
 	EXPECT_FALSE(player.is_sleeping());
 }

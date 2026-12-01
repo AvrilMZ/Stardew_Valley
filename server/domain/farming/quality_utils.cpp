@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "quality_utils.h"
 
 #include <array>
@@ -14,7 +10,7 @@ namespace domain::farming
 constexpr std::array<std::string_view, 5> QUALITY_KEYS{ "base", "good",
 							"excellent", "amazing",
 							"perfect" };
-constexpr std::array<double, 5> DEFAULT_MULTIPLIERS{ 1.0, 1.25, 2.0, 4.0, 8.0 };
+constexpr std::array DEFAULT_MULTIPLIERS{ 1.0, 1.25, 2.0, 4.0, 8.0 };
 
 constexpr double GOOD_THRESHOLD = 0.45;
 constexpr double EXCELLENT_THRESHOLD = 0.60;
@@ -28,11 +24,6 @@ std::size_t QualityUtils::index_of(const Quality quality) noexcept
 		return index;
 	}
 	return 0;
-}
-
-std::string_view QualityUtils::quality_key(const Quality quality) noexcept
-{
-	return QUALITY_KEYS[index_of(quality)];
 }
 
 Quality QualityUtils::quality_from_score(const double score) noexcept

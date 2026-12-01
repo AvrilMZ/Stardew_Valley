@@ -1,14 +1,11 @@
-//
-// Created by avrilmz on 11/19/26.
-//
-
 #include "movable_entity.h"
 
 #include "common/config.h"
+#include "../map/tile_units.h"
 
 namespace domain::world
 {
-MovableEntity::MovableEntity(MapPosition position) noexcept
+MovableEntity::MovableEntity(const MapPosition position) noexcept
 	: position_(position),
 	  units_(position.coordinate.x *UNITS_PER_TILE,
 		 position.coordinate.y *UNITS_PER_TILE)
@@ -32,20 +29,10 @@ math::Coordinate MovableEntity::get_units() const noexcept
 	return units_;
 }
 
-math::Coordinate MovableEntity::tile_of(const math::Coordinate units) noexcept
-{
-	// El tile es el que la entidad ocupa en su mayor parte, aunque esté
-	// detenida entre dos tiles.
-	return math::Coordinate{
-		(units.x + UNITS_PER_TILE / 2) / UNITS_PER_TILE,
-		(units.y + UNITS_PER_TILE / 2) / UNITS_PER_TILE
-	};
-}
-
 void MovableEntity::set_units(const math::Coordinate units) noexcept
 {
 	units_ = units;
-	position_.coordinate = tile_of(units_);
+	position_.coordinate = TileUnits::containing(units);
 }
 
 const MovementState &MovableEntity::get_movement() const noexcept

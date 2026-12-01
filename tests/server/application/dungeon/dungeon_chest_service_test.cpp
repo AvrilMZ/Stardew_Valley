@@ -244,7 +244,7 @@ TEST(DungeonChestServiceTest, AdvanceDayRegeneratesChests)
 		CAVERN_ID, adjacent_to(chest.position.coordinate) });
 	ASSERT_TRUE(fixture.chests.open(PLAYER_ID, chest.id).opened);
 
-	fixture.chests.advance_day();
+	fixture.chests.spawn_chests();
 
 	ASSERT_EQ(fixture.chests.chests().size(), 1U);
 	EXPECT_FALSE(fixture.chests.chests().front().opened);

@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "../../asset_paths.h"
+#include "common/asset_paths.h"
 
 TextureManager::TextureManager(SDL2pp::Renderer &rdr)
 	: renderer(rdr)

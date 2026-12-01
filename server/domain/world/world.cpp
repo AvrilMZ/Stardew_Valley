@@ -7,6 +7,7 @@
 #include <iterator>
 
 #include "common/config.h"
+#include "map/tile_units.h"
 #include <utility>
 
 namespace domain::world
@@ -72,11 +73,6 @@ Map *World::find_map(const core::MapId id) noexcept
 std::size_t World::map_count() const noexcept
 {
 	return maps_.size();
-}
-
-int World::max_players() const noexcept
-{
-	return spawn_service_.max_players();
 }
 
 core::PlaceableId World::next_placeable_id() noexcept
@@ -209,11 +205,6 @@ decoration::Bed *World::find_bed(const core::PlayerId id) noexcept
 	return spawn_service_.find_bed(id);
 }
 
-const decoration::Bed *World::find_bed(const core::PlayerId id) const noexcept
-{
-	return spawn_service_.find_bed(id);
-}
-
 std::optional<MapPosition>
 World::get_respawn_position(const core::PlayerId id) const noexcept
 {
@@ -234,10 +225,10 @@ bool World::is_occupied(const MovableEntity &entity,
 	if (map != nullptr) {
 		// En un portal no se aplica la colisión entre entidades dinamicas.
 		// Se mira el área que ocupa la entidad para poder entrar al portal.
-		const int first_x = units.x / UNITS_PER_TILE;
-		const int first_y = units.y / UNITS_PER_TILE;
-		for (int y = first_y; y <= first_y + 1; ++y) {
-			for (int x = first_x; x <= first_x + 1; ++x) {
+		const math::Coordinate first = TileUnits::first(units);
+		const math::Coordinate last = TileUnits::last(units);
+		for (int y = first.y; y <= last.y; ++y) {
+			for (int x = first.x; x <= last.x; ++x) {
 				if (map->portal_at({ x, y }).has_value()) {
 					return false;
 				}

@@ -1,7 +1,3 @@
-//
-// Cofres abandonados de las cavernas.
-//
-
 #ifndef STARDEW_VALLEY_DUNGEON_CHEST_SERVICE_H
 #define STARDEW_VALLEY_DUNGEON_CHEST_SERVICE_H
 
@@ -14,8 +10,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "../../domain/world/map/map.h"
-#include "server/domain/world/map_position.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 #include "server/domain/decoration/chest.h"
 
@@ -36,8 +31,6 @@ class DungeonChestService final {
 	/**
 	 * @brief Elimina los cofres actuales y genera los del nuevo día.
 	 */
-	void advance_day();
-
 	/**
 	 * @brief Genera cofres abandonados en las cavernas del mundo.
 	 */
@@ -139,22 +132,13 @@ class DungeonChestService final {
 	bool spawn_fixed_chests(const domain::world::Map &map);
 
 	/**
-	 * @brief Lista los tiles libres donde puede aparecer un cofre.
-	 *
-	 * @param map Mapa que se inspecciona.
-	 * @return Coordenadas disponibles.
-	 */
-	[[nodiscard]] std::vector<math::Coordinate>
-	free_tiles(const domain::world::Map &map) const;
-
-	/**
 	 * @brief Genera cofres aleatorios sobre los tiles indicados.
 	 *
 	 * @param map Mapa donde aparecen.
 	 * @param candidates Tiles disponibles ya mezclados.
 	 */
 	void spawn_random_chests(const domain::world::Map &map,
-				 std::vector<math::Coordinate> &candidates);
+			    const std::vector<math::Coordinate> &candidates);
 
 	/**
 	 * @brief Añade un cofre con oro aleatorio en una coordenada.

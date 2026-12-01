@@ -1,6 +1,8 @@
 #include "mineral_view.h"
 
 #include "client/src/view/sprite_layout.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/tiles.h"
 
 using Layout::Mining::ROCK_H_PX;
 using Layout::Mining::ROCK_OFFSET_X_PX;

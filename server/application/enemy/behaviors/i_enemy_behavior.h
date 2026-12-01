@@ -1,11 +1,6 @@
-//
-// Implementaciones concretas de cada clase de enemigo.
-//
-
 #ifndef STARDEW_VALLEY_ENEMY_BEHAVIORS_H
 #define STARDEW_VALLEY_ENEMY_BEHAVIORS_H
 
-#include <cstdint>
 #include <random>
 #include <string_view>
 #include <vector>

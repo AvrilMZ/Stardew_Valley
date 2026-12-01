@@ -11,31 +11,31 @@ inline const std::string FIREBALL = "sounds/actions/fireball.wav";
 inline const std::string STARDROP =
 	"sounds/actions/stardrop.wav"; // Win de game
 inline const std::string BIG_DESELECT =
-	"sounds/actions/bigDeSelect.wav"; // TODO: Para cerrar la pestana de config in-game
+	"sounds/actions/bigdeselect.wav"; // TODO: Para cerrar la pestana de config in-game
 inline const std::string BIG_SELECT =
-	"sounds/actions/bigSelect.wav"; // TODO: Para abrir la pestana de config in-game
+	"sounds/actions/bigselect.wav"; // TODO: Para abrir la pestana de config in-game
 inline const std::string COIN = "sounds/actions/coin.wav";
 inline const std::string DEATH = "sounds/actions/death.wav";
 inline const std::string DIALOGUE_CHARACTER =
-	"sounds/actions/dialogueCharacter.wav";
+	"sounds/actions/dialoguecharacter.wav";
 inline const std::string GIVE_GIFT = "sounds/actions/give_gift.wav";
 inline const std::string GLUG = "sounds/actions/glug.wav";
-inline const std::string GRASSY_STEP = "sounds/actions/grassyStep.wav";
+inline const std::string GRASSY_STEP = "sounds/actions/grassystep.wav";
 inline const std::string HAMMER = "sounds/actions/hammer.wav";
 inline const std::string HARVEST = "sounds/actions/harvest.wav";
-inline const std::string HIT_ENEMY = "sounds/actions/hitEnemy.wav";
-inline const std::string HEAL = "sounds/actions/healSound.wav";
-inline const std::string HOE_HIT = "sounds/actions/hoeHit.wav";
-inline const std::string OPEN_CHEST = "sounds/actions/openChest.wav";
-inline const std::string PURCHASE_CLICK = "sounds/actions/purchaseClick.wav";
+inline const std::string HIT_ENEMY = "sounds/actions/hitenemy.wav";
+inline const std::string HEAL = "sounds/actions/healsound.wav";
+inline const std::string HOE_HIT = "sounds/actions/hoehit.wav";
+inline const std::string OPEN_CHEST = "sounds/actions/openchest.wav";
+inline const std::string PURCHASE_CLICK = "sounds/actions/purchaseclick.wav";
 inline const std::string QUEST_COMPLETE = "sounds/actions/questcomplete.wav";
-inline const std::string SANDY_STEP = "sounds/actions/sandyStep.wav";
+inline const std::string SANDY_STEP = "sounds/actions/sandystep.wav";
 inline const std::string SELL = "sounds/actions/sell.wav";
 inline const std::string SMALL_SELECT =
-	"sounds/actions/smallSelect.wav"; // TODO: Usar para mover items entre inventarios
-inline const std::string STONE_STEP = "sounds/actions/stoneStep.wav";
-inline const std::string TOOL_SWAP = "sounds/actions/toolSwap.wav";
-inline const std::string WOODY_STEP = "sounds/actions/woodyStep.wav";
+	"sounds/actions/smallselect.wav"; // TODO: Usar para mover items entre inventarios
+inline const std::string STONE_STEP = "sounds/actions/stonestep.wav";
+inline const std::string TOOL_SWAP = "sounds/actions/toolswap.wav";
+inline const std::string WOODY_STEP = "sounds/actions/woodystep.wav";
 
 // Ambience: background tracks.
 inline const std::string DARK_CAVE = "sounds/ambience/dark_cave.wav";
@@ -49,9 +49,9 @@ inline const std::string COW_MOO_1 = "sounds/characters/cow_moo1.wav";
 inline const std::string COW_MOO_2 = "sounds/characters/cow_moo2.wav";
 inline const std::string COW_MOO_3 = "sounds/characters/cow_moo3.wav";
 inline const std::string MONSTER_DEAD = "sounds/characters/monsterdead.wav";
-inline const std::string SKELETON_DIE = "sounds/characters/skeletonDie.wav";
-inline const std::string SKELETON_HIT = "sounds/characters/skeletonHit.wav";
-inline const std::string SKELETON_STEP = "sounds/characters/skeletonStep.wav";
+inline const std::string SKELETON_DIE = "sounds/characters/skeletondie.wav";
+inline const std::string SKELETON_HIT = "sounds/characters/skeletonhit.wav";
+inline const std::string SKELETON_STEP = "sounds/characters/skeletonstep.wav";
 } // namespace SoundSheets
 
 // Groups of sounds for each event. SoundManager plays them in rotation, so

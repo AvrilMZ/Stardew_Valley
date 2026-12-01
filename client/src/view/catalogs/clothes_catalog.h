@@ -6,7 +6,8 @@
 #include "client/src/customization/clothes_sheets.h"
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sheets.h"
+#include "client/src/view/constants/sprite_sizes.h"
 #include "common/customization/appearance.h"
 #include "common/direction.h"
 

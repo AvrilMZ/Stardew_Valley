@@ -1,9 +1,6 @@
-//
-// Created by avril on 12/10/26.
-//
-
 #ifndef STARDEW_VALLEY_I_NAMEABLE_H
 #define STARDEW_VALLEY_I_NAMEABLE_H
+
 #include <string_view>
 
 namespace domain::capabilities

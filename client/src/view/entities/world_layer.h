@@ -8,12 +8,14 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "animal_view.h"
+#include "blood_view.h"
+#include "chest_lid_view.h"
 #include "crop_view.h"
 #include "dungeon_view.h"
 #include "enemy_view.h"
 #include "map_view.h"
 #include "mineral_view.h"
-#include "player_view.h"
+#include "farmer/player_view.h"
 #include "client/src/model/world_state.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/SDL/window_config.h"
@@ -26,6 +28,7 @@
 #include "client/src/view/catalogs/mineral_catalog.h"
 #include "client/src/view/render/camera.h"
 #include "client/src/view/render/drawable.h"
+#include "client/src/view/render/health_bar.h"
 #include "client/src/view/render/z_renderer.h"
 #include "common/math/coordinate.h"
 
@@ -41,6 +44,8 @@ class WorldLayer {
 	CropView crop_view;
 	MineralView mineral_view;
 	EnemyView enemy_view;
+	BloodView blood_view;
+	ChestLidView chest_lid_view;
 	AnimalView animal_view;
 	DungeonView dungeon_view;
 
@@ -49,12 +54,15 @@ class WorldLayer {
 	// Animals with milk or eggs to pick up.
 	std::vector<Drawable> ready_animals;
 	// Players other than the local one, who can be given a gift.
-	std::vector<Drawable> other_players;
+	std::vector<PlayerBody> other_players;
+	// Over the wounded enemies; drawn last, above everything.
+	std::vector<HealthBar> health_bars;
 
 	void follow_local_player(const WorldState &state);
 	void collect(const WorldState &state);
 
 	void draw_flat(const std::vector<Drawable> &items);
+	void draw_health_bars();
 
 	math::Coordinate tile_of(const SDL2pp::Point &world) const;
 	// The item drawn in front at a world point, if any.
@@ -79,7 +87,7 @@ class WorldLayer {
 		   const MineralCatalog &minerals, const EnemyCatalog &enemies,
 		   const AnimalCatalog &animals, const MapCatalog &maps,
 		   const DecorationCatalog &decorations,
-		   const DungeonCatalog &dungeon);
+		   const DungeonCatalog &dungeon, const ItemCatalog &items);
 
 	void set_map(const MapState &map);
 
@@ -91,14 +99,16 @@ class WorldLayer {
 	math::Coordinate tile_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over an animal with milk or eggs to pick up.
 	bool is_ready_animal_at(int screen_x, int screen_y) const;
+	// The other player the mouse is over, the one in front if many.
+	std::optional<uint16_t> other_player_at(int screen_x,
+						int screen_y) const;
 	// Whether the mouse is over another player.
 	bool is_other_player_at(int screen_x, int screen_y) const;
 	// Whether the mouse is over a decoration placed by a player.
 	bool is_decoration_at(int screen_x, int screen_y) const;
 	std::optional<int> player_feet_on_screen(const WorldState &state) const;
-	// Top of the head of the local player, on screen.
-	std::optional<SDL2pp::Point>
-	player_head_on_screen(const WorldState &state) const;
+	// Top of the head of a player, on screen.
+	SDL2pp::Point player_head_on_screen(const Player &player) const;
 
 	~WorldLayer() = default;
 };

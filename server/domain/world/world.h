@@ -1,7 +1,3 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_WORLD_H
 #define STARDEW_VALLEY_WORLD_H
 #include "map/map.h"
@@ -66,15 +62,6 @@ class World {
 	[[nodiscard]] std::size_t map_count() const noexcept;
 
 	/**
-	 * @brief Obtiene la cantidad máxima de jugadores del mundo.
-	 *
-	 * Está definida por la cantidad de cabañas de la granja.
-	 *
-	 * @return Cantidad de cabañas o cero si el mundo no tiene granja.
-	 */
-	[[nodiscard]] int max_players() const noexcept;
-
-	/**
 	 * @brief Genera un identificador de objeto colocable único en el mundo.
 	 */
 	[[nodiscard]] core::PlaceableId next_placeable_id() noexcept;
@@ -120,7 +107,7 @@ class World {
 	 * del mismo y se lo agrega al de conectados.
 	 *
 	 * @param id Identificador del jugador.
-	 * @param name Nombre del jugador.
+	 * @param character Apariencia del jugador.
 	 * @return Puntero al jugador creado o existente; nullptr si no hay una
 	 * posición de aparición disponible.
 	 */
@@ -169,15 +156,6 @@ class World {
 	 * @return La cama, o nullptr si el jugador no tiene una.
 	 */
 	[[nodiscard]] decoration::Bed *find_bed(core::PlayerId id) noexcept;
-
-	/**
-	 * @brief Busca la cama asignada a un jugador sin permitir modificarla.
-	 *
-	 * @param id Identificador del jugador.
-	 * @return Puntero constante a la cama o `nullptr` si no tiene una.
-	 */
-	[[nodiscard]] const decoration::Bed *
-	find_bed(core::PlayerId id) const noexcept;
 
 	/**
 	 * @brief Obtiene la posición donde debe reaparecer un jugador.

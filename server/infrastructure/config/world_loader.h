@@ -7,7 +7,6 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-
 #include <toml++/toml.hpp>
 
 #include "server/domain/world/world.h"
@@ -227,18 +226,6 @@ class TomlWorldLoader {
 	 */
 	static void add_spawn_zones(const toml::table &table,
 				    domain::world::Map &map);
-
-	/**
-	 * @brief Busca una celda caminable cercana a una cama.
-	 *
-	 * @pre `bed` debe pertenecer a `map`.
-	 * @param map Mapa donde buscar.
-	 * @param bed Cama cuyo spawn se quiere resolver.
-	 * @return La coordenada encontrada o el spawn por defecto del mapa.
-	 */
-	static std::optional<math::Coordinate>
-	find_bed_spawn(const domain::world::Map &map,
-		       const domain::world::MapElement &bed);
 
 	/**
 	 * @brief Instancia las camas recogidas como objetos colocables.

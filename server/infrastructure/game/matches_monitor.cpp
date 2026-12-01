@@ -1,8 +1,8 @@
-#include <algorithm>
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -30,41 +30,38 @@ MatchesMonitor::MatchesMonitor(
 						config.game.max_players))
 	, storage(config.game.saves_dir)
 {
+	// Las partidas guardadas sólo se leen como metadata.
 	for (const persistence::SavedMatch &saved : storage.load_all()) {
 		try {
-			load_match(saved);
+			find_world(saved.world);
 		} catch (const WorldNotFound &) {
 			std::cerr << "Partida ignorada (mundo inexistente): "
 				  << saved.id.value() << std::endl;
+			continue;
 		} catch (const toml::parse_error &) {
 			std::cerr << "Partida ignorada (TOML inválido): "
 				  << saved.id.value() << std::endl;
+			continue;
 		}
+		saved_matches_.try_emplace(saved.id, saved);
 	}
 }
 
 core::MatchId MatchesMonitor::generate_id()
 {
-	uint32_t id = match_counter;
-	match_counter++;
-	return core::MatchId{ std::to_string(id) };
-}
+	// Caracteres que puede tener un código de partida.
+	static constexpr std::string_view CHARS =
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	static constexpr std::size_t CODE_LENGTH = 6;
 
-void MatchesMonitor::load_match(const persistence::SavedMatch &saved)
-{
-	const config::WorldEntry &world = find_world(saved.world);
-	const MatchMode mode = saved.players.size() > 1 ?
-				       MatchMode::MULTIPLAYER :
-				       MatchMode::SINGLE_PLAYER;
+	// Elige una posición al azar entre 0 y CHARS.size() - 1.
+	std::uniform_int_distribution<std::size_t> pick(0, CHARS.size() - 1);
 
-	MatchInfo info{ saved.id, saved.name, mode,
-			WorldInfo{ world.name, world.max_players } };
-
-	matches.try_emplace(saved.id, build_match(info, world, saved.day));
-
-	Match &match = *matches.at(saved.id);
-	match.restore(saved);
-	match.start();
+	std::string code;
+	for (std::size_t i = 0; i < CODE_LENGTH; i++) {
+		code += CHARS[pick(rng_)];
+	}
+	return core::MatchId{ code };
 }
 
 std::unique_ptr<Match>
@@ -74,6 +71,101 @@ MatchesMonitor::build_match(const MatchInfo &info,
 {
 	return std::make_unique<Match>(info, world, initial_day, config,
 				       game_data, items, crops, animals);
+}
+
+Match &MatchesMonitor::ensure_loaded(const core::MatchId &match_id)
+{
+	// Ya esta cargada
+	if (Match *active = find_active(match_id)) {
+		return *active;
+	}
+
+	// Copio la metadata
+	const std::optional<persistence::SavedMatch> saved =
+		copy_saved(match_id);
+	if (!saved.has_value()) {
+		// Otro hilo pudo materializarla.
+		return require_active(match_id);
+	}
+
+	// Construcción y restauración.
+	return publish(match_id, rebuild_match(*saved));
+}
+
+Match *MatchesMonitor::find_active(const core::MatchId &match_id)
+{
+	std::lock_guard<std::mutex> lck(mtx);
+	const auto it = matches.find(match_id);
+	if (it == matches.end()) {
+		return nullptr;
+	}
+	return it->second.get();
+}
+
+Match &MatchesMonitor::require_active(const core::MatchId &match_id)
+{
+	std::lock_guard<std::mutex> lck(mtx);
+	return find_match(match_id);
+}
+
+std::optional<persistence::SavedMatch>
+MatchesMonitor::copy_saved(const core::MatchId &match_id)
+{
+	std::lock_guard<std::mutex> lck(mtx);
+	const auto it = saved_matches_.find(match_id);
+	if (it == saved_matches_.end()) {
+		return std::nullopt;
+	}
+	return it->second;
+}
+
+const persistence::SavedPlayer *
+MatchesMonitor::find_saved_player(const persistence::SavedMatch &saved,
+				  const std::string &username)
+{
+	for (const persistence::SavedPlayer &player : saved.players) {
+		if (player.username == username) {
+			return &player;
+		}
+	}
+	return nullptr;
+}
+
+MatchInfo MatchesMonitor::build_info(const persistence::SavedMatch &saved,
+				     const config::WorldEntry &world) const
+{
+	return MatchInfo{
+		.id = saved.id,
+		.name = saved.name,
+		.mode = saved.players.size() > 1 ? MatchMode::MULTIPLAYER :
+						   MatchMode::SINGLE_PLAYER,
+		.world = WorldInfo{ world.name, world.max_players },
+	};
+}
+
+std::unique_ptr<Match>
+MatchesMonitor::rebuild_match(const persistence::SavedMatch &saved)
+{
+	const config::WorldEntry &world = find_world(saved.world);
+	std::unique_ptr<Match> match =
+		build_match(build_info(saved, world), world, saved.day);
+	match->restore(saved);
+	return match;
+}
+
+Match &MatchesMonitor::publish(const core::MatchId &match_id,
+			       std::unique_ptr<Match> match)
+{
+	std::lock_guard<std::mutex> lck(mtx);
+	const auto [it, inserted] =
+		matches.try_emplace(match_id, std::move(match));
+	saved_matches_.erase(match_id);
+
+	Match &result = *it->second;
+	if (inserted) {
+		result.start();
+	}
+	return result;
 }
 
 Match &MatchesMonitor::find_match(core::MatchId match_id)
@@ -112,7 +204,7 @@ MatchHandle MatchesMonitor::create_and_join(
 	{
 		std::lock_guard<std::mutex> lck(mtx);
 		id = generate_id();
-		while (matches.contains(id)) {
+		while (matches.contains(id) || saved_matches_.contains(id)) {
 			id = generate_id();
 		}
 	}
@@ -160,7 +252,7 @@ MatchHandle MatchesMonitor::join(core::MatchId match_id,
 				 const Customization::Character &character,
 				 const PlayerHandle &player_handle)
 {
-	Match *match = nullptr;
+	Match *match = &ensure_loaded(match_id);
 	core::PlayerId player_id;
 	{
 		std::lock_guard<std::mutex> lck(mtx);
@@ -202,12 +294,26 @@ MatchesMonitor::list_matches(const std::string &username)
 		matches_info.push_back(MemberMatch{
 			match.get_info(), match.member_character(username) });
 	}
+
+	// Listo la metadata de las partidas del jugador `username`.
+	for (const auto &[id, saved] : saved_matches_) {
+		(void)id;
+		const persistence::SavedPlayer *player =
+			find_saved_player(saved, username);
+		if (player == nullptr) {
+			continue;
+		}
+		const config::WorldEntry &world = find_world(saved.world);
+		matches_info.push_back(MemberMatch{ build_info(saved, world),
+						    player->character });
+	}
 	return matches_info;
 }
 
 std::vector<WorldInfo> MatchesMonitor::list_worlds() const
 {
 	std::vector<WorldInfo> worlds_info;
+	worlds_info.reserve(worlds.size());
 	for (const auto &world : worlds) {
 		// cppcheck-suppress useStlAlgorithm
 		worlds_info.push_back(
@@ -220,7 +326,7 @@ MatchHandle MatchesMonitor::resume(core::MatchId match_id,
 				   const std::string &username,
 				   const PlayerHandle &player_handle)
 {
-	Match *match = nullptr;
+	Match *match = &ensure_loaded(match_id);
 	core::PlayerId player_id;
 	Customization::Character character;
 	{

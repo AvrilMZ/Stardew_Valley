@@ -1,21 +1,20 @@
 #include "smessage_handler.h"
 
-#include <chrono>
-#include <iostream>
+#include <algorithm>
+#include <iterator>
+#include <memory>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
-
-#include "client/src/sound/sound_constants.h"
-#include "client/src/sound/sound_manager.h"
-#include "common/config.h"
 
 #include "common/protocol/server/message/dto/item_slot_dto.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_map_preview.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
+#include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
 #include "common/protocol/server/message/msg_player_stats.h"
 #include "common/protocol/server/message/msg_welcome.h"
@@ -23,6 +22,9 @@
 #include "common/protocol/server/message/msg_community_status_update.h"
 #include "common/protocol/server/message/msg_community_status_open.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
+#include "common/protocol/server/message/msg_container_open.h"
+#include "common/protocol/server/message/msg_player_locations.h"
+#include "common/protocol/server/message/msg_world_overview.h"
 
 using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::ChatUpdate;
@@ -31,21 +33,21 @@ using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::Characters;
 using Protocol::Server::Message::PlayerInventory;
+using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
+using Protocol::Server::Message::PlayerLocations;
+using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::MapPreview;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
-
-// Snapshots arrive faster than the player can take two steps.
-constexpr auto STEP_GAP = std::chrono::milliseconds(300);
-// Animal calls are background noise: one at a time, well separated.
-constexpr auto ANIMAL_GAP = std::chrono::seconds(12);
+using Protocol::Server::Message::ContainerOpen;
 
 SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs,
 				 WorldState &world_state, SoundManager &sounds)
 	: server_messages(server_msgs)
 	, world_state(world_state)
-	, sounds(sounds)
+	, world_sounds(sounds, world_state)
 	, handlers{
 		{ Opcode::WELCOME,
 		  [this](const ServerMsg &m) { handle_welcome(m); } },
@@ -55,6 +57,14 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_map_layout(m); } },
 		{ Opcode::WORLD_SNAPSHOT,
 		  [this](const ServerMsg &m) { handle_world_snapshot(m); } },
+		{ Opcode::WORLD_OVERVIEW,
+		  [this](const ServerMsg &m) { handle_world_overview(m); } },
+		{ Opcode::MAP_PREVIEW,
+		  [this](const ServerMsg &m) { handle_map_preview(m); } },
+		{ Opcode::PLAYER_LOCATIONS,
+		  [this](const ServerMsg &m) { handle_player_locations(m); } },
+		{ Opcode::PLAYER_ACTION,
+		  [this](const ServerMsg &m) { handle_player_action(m); } },
 		{ Opcode::PLAYER_INVENTORY,
 		  [this](const ServerMsg &m) { handle_player_inventory(m); } },
 		{ Opcode::PLAYER_STATS,
@@ -73,6 +83,10 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  } },
 		{ Opcode::DUNGEON_CHESTS,
 		  [this](const ServerMsg &m) { handle_dungeon_chests(m); } },
+		{ Opcode::CONTAINER_OPEN,
+		  [this](const ServerMsg &m) { handle_container_open(m); } },
+		{ Opcode::CONTAINER_CLOSE,
+		  [this](const ServerMsg &) { handle_container_close(); } },
 		{ Opcode::GIFT_OFFER,
 		  [this](const ServerMsg &m) { handle_gift_offer(m); } },
 		{ Opcode::GIFT_CANCELLED,
@@ -82,6 +96,10 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		{ Opcode::GAME_COMPLETED,
 		  [this](const ServerMsg &) { handle_game_completed(); } },
 	}
+	, got_stats(false)
+	, got_snapshot(false)
+	, got_chests(false)
+	, got_community(false)
 {
 }
 
@@ -89,19 +107,7 @@ void SmessageHandler::handle_chat_update(const ServerMsg &msg)
 {
 	const auto &chat = static_cast<const ChatUpdate &>(msg);
 	world_state.chat().add_message(chat.get_sender_name(), chat.get_text());
-
-	// Market trades are confirmed only by a vendor chat message.
-	const std::string &text = chat.get_text();
-	const bool bought = text.starts_with("You bought ");
-	const bool sold = text.starts_with("You sold ");
-	if (bought) {
-		sounds.play_next("purchase", SoundEvents::PURCHASE);
-	} else if (sold) {
-		sounds.play_next("sell", SoundEvents::SELL);
-	} else if (chat.get_sender_name() !=
-		   world_state.chat().get_own_name()) {
-		sounds.play_next("dialogue", SoundEvents::DIALOGUE);
-	}
+	world_sounds.on_chat(chat.get_sender_name(), chat.get_text());
 }
 
 void SmessageHandler::handle_welcome(const ServerMsg &msg)
@@ -114,9 +120,9 @@ void SmessageHandler::handle_characters(const ServerMsg &msg)
 {
 	const auto &c_msg = static_cast<const Characters &>(msg);
 	world_state.players().update_characters(c_msg.get_characters());
-	const auto *own = world_state.players().get_local_character();
-	if (own) {
-		world_state.chat().set_own_name(own->name);
+	const PlayersState &players = world_state.players();
+	if (players.has_local_character()) {
+		world_state.chat().set_own_name(players.local_character().name);
 	}
 }
 
@@ -126,10 +132,7 @@ void SmessageHandler::handle_map_layout(const ServerMsg &msg)
 	world_state.map().update(map.get_width(), map.get_height(),
 				 map.get_tiles(), map.get_overlays(),
 				 map.get_elements());
-	const std::string &track = world_state.map().is_dungeon() ?
-					   SoundSheets::DARK_CAVE :
-					   SoundSheets::SPRING_DAY;
-	sounds.play_music(track);
+	world_sounds.on_map_loaded();
 }
 
 void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
@@ -142,8 +145,32 @@ void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
 
 	world_state.map().update_dungeon_chests(chests.get_chests());
 	if (!first) {
-		play_chest_sounds(old_chests);
+		world_sounds.on_chests_changed(old_chests);
 	}
+}
+
+void SmessageHandler::check_new_day(uint32_t old_day, bool first)
+{
+	uint32_t day = world_state.get_game_time().day;
+	if (!first && day != old_day) {
+		world_state.sleep().start_day();
+	}
+}
+
+SnapshotBefore SmessageHandler::capture_snapshot() const
+{
+	const PlayersState &players = world_state.players();
+	SnapshotBefore before{ world_state.map().get_tilled_tiles(),
+			       world_state.map().get_enemies(),
+			       world_state.map().get_traps(),
+			       players.has_local(),
+			       0,
+			       0 };
+	if (before.had_local) {
+		before.local_x = players.get_local().get_x();
+		before.local_y = players.get_local().get_y();
+	}
+	return before;
 }
 
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
@@ -153,25 +180,15 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	const bool first = !got_snapshot;
 	const bool new_map = world_state.map().has_changed();
 	got_snapshot = true;
-	// Don't play an animal call right after connecting.
 	if (first) {
-		last_animal_call = std::chrono::steady_clock::now();
+		world_sounds.on_first_snapshot();
 	}
 
-	const std::vector<TilledTile> old_tilled =
-		world_state.map().get_tilled_tiles();
-	const std::vector<EnemyState> old_enemies =
-		world_state.map().get_enemies();
-	const std::vector<TrapState> old_traps = world_state.map().get_traps();
-	const bool had_local = world_state.players().has_local();
-	int old_x = 0;
-	int old_y = 0;
-	if (had_local) {
-		old_x = world_state.players().get_local().get_x();
-		old_y = world_state.players().get_local().get_y();
-	}
+	const SnapshotBefore before = capture_snapshot();
 
+	const uint32_t old_day = world_state.get_game_time().day;
 	world_state.update_game_time(snapshot.get_game_time());
+	check_new_day(old_day, first);
 	world_state.map().update_mineral_tiles(snapshot.get_mineral_tiles());
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
 	world_state.map().update_enemies(snapshot.get_enemies());
@@ -188,8 +205,39 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 	world_state.players().remove_missing(present);
 
 	if (!first && !new_map) {
-		play_snapshot_sounds(old_tilled, old_enemies, old_traps,
-				     had_local, old_x, old_y);
+		world_sounds.on_snapshot(before);
+	}
+}
+
+void SmessageHandler::handle_world_overview(const ServerMsg &msg)
+{
+	const auto &overview = static_cast<const WorldOverview &>(msg);
+	world_state.world_map().set_overview(overview.get_maps(),
+					     overview.get_points());
+}
+
+void SmessageHandler::handle_map_preview(const ServerMsg &msg)
+{
+	const auto &preview = static_cast<const MapPreview &>(msg);
+	world_state.world_map().set_preview(
+		preview.get_map_id(), preview.get_width(), preview.get_height(),
+		preview.get_tiles(), preview.get_overlays(),
+		preview.get_elements());
+}
+
+void SmessageHandler::handle_player_locations(const ServerMsg &msg)
+{
+	const auto &locations = static_cast<const PlayerLocations &>(msg);
+	world_state.world_map().set_locations(locations.get_locations());
+}
+
+void SmessageHandler::handle_player_action(const ServerMsg &msg)
+{
+	const auto &player_action = static_cast<const PlayerAction &>(msg);
+	ToolAction action = tool_action_of(player_action.get_item_id());
+	if (action != ToolAction::NONE) {
+		world_state.players().start_tool_use(
+			player_action.get_player_id(), action);
 	}
 }
 
@@ -216,14 +264,17 @@ void SmessageHandler::handle_player_stats(const ServerMsg &msg)
 
 	world_state.update_stats(stats_msg.get_stats());
 	if (!first) {
-		play_stats_sounds(old_stats);
+		world_sounds.on_stats_changed(old_stats);
+		if (world_state.get_stats().health < old_stats.health) {
+			world_state.players().local_took_hit();
+		}
 	}
 }
 
 void SmessageHandler::handle_multiplayer_code(const ServerMsg &msg)
 {
 	const auto &code_msg = static_cast<const MultiplayerCode &>(msg);
-	world_state.set_multiplayer_code(code_msg.get_code());
+	world_state.dialogs().show_multiplayer_code(code_msg.get_code());
 }
 
 void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
@@ -237,8 +288,33 @@ void SmessageHandler::handle_community_status_update(const ServerMsg &msg)
 
 	world_state.community().update_sets(community_msg.get_sets());
 	if (!first) {
-		play_community_sounds(old_sets);
+		world_sounds.on_community_changed(old_sets);
 	}
+}
+
+void SmessageHandler::handle_container_open(const ServerMsg &msg)
+{
+	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
+
+	const auto &container = static_cast<const ContainerOpen &>(msg);
+	const std::vector<ItemSlot> &received = container.get_inventory();
+	std::vector<InventorySlot> slots;
+	slots.reserve(received.size());
+	std::transform(received.begin(), received.end(),
+		       std::back_inserter(slots), [](const ItemSlot &slot) {
+			       return InventorySlot{ slot.name, slot.quantity,
+						     slot.quality };
+		       });
+
+	if (!world_state.chest().is_open()) {
+		world_sounds.on_chest_opened();
+	}
+	world_state.chest().open(container.get_tile(), slots);
+}
+
+void SmessageHandler::handle_container_close()
+{
+	world_state.chest().close();
 }
 
 void SmessageHandler::handle_community_status_open()
@@ -261,253 +337,13 @@ void SmessageHandler::handle_gift_cancelled()
 
 void SmessageHandler::handle_sleep_confirm()
 {
-	// La coordenada no se usa: el server ya sabe cuál es la cama.
 	world_state.dialogs().ask_sleep(math::Coordinate{});
 }
 
 void SmessageHandler::handle_game_completed()
 {
 	world_state.dialogs().complete_game();
-	sounds.play_next("stardrop", SoundEvents::STARDROP);
-}
-
-void SmessageHandler::play_stats_sounds(const Stats &before)
-{
-	const Stats &after = world_state.get_stats();
-	if (after.health == 0 && before.health > 0) {
-		sounds.play_next("death", SoundEvents::DEATH);
-	} else if (after.health > before.health) {
-		sounds.play_next("heal", SoundEvents::HEAL);
-	}
-	if (after.gold > before.gold) {
-		sounds.play_next("coin", SoundEvents::COIN);
-	}
-}
-
-void SmessageHandler::play_snapshot_sounds(
-	const std::vector<TilledTile> &old_tilled,
-	const std::vector<EnemyState> &old_enemies,
-	const std::vector<TrapState> &old_traps, const bool had_local,
-	const int old_x, const int old_y)
-{
-	play_crop_sounds(old_tilled);
-	play_animal_sounds();
-	play_enemy_sounds(old_enemies);
-	play_trap_sounds(old_traps);
-	play_step_sounds(had_local, old_x, old_y);
-}
-
-void SmessageHandler::play_crop_sounds(const std::vector<TilledTile> &old_tilled)
-{
-	for (const TilledTile &tile : world_state.map().get_tilled_tiles()) {
-		bool was_tilled = false;
-		bool had_crop = false;
-		for (const TilledTile &previous : old_tilled) {
-			if (previous.coordinate == tile.coordinate) {
-				was_tilled = true;
-				had_crop = !previous.crop_id.empty();
-				break;
-			}
-		}
-		if (was_tilled && !had_crop && !tile.crop_id.empty()) {
-			sounds.play_next("harvest", SoundEvents::HARVEST);
-		}
-	}
-}
-
-std::string SmessageHandler::animal_species_to_play()
-{
-	const std::vector<AnimalState> &animals =
-		world_state.map().get_animals();
-	// Alternate species so chickens are not hidden behind the cows.
-	const bool want_cow = next_animal_is_cow;
-	next_animal_is_cow = !next_animal_is_cow;
-
-	std::string species = animals.front().species;
-	for (const AnimalState &animal : animals) {
-		if ((animal.species == "cow") == want_cow) {
-			species = animal.species;
-			break;
-		}
-	}
-	return species;
-}
-
-void SmessageHandler::play_animal_call(const std::string &species)
-{
-	if (species == "cow") {
-		sounds.play_next("cow", SoundEvents::COW);
-	} else if (species == "chicken") {
-		sounds.play_next("chicken", SoundEvents::CHICKEN);
-	}
-}
-
-void SmessageHandler::play_animal_sounds()
-{
-	if (world_state.map().get_animals().empty()) {
-		return;
-	}
-
-	// One call for the whole farm, spaced out to stay in the background.
-	const auto now = std::chrono::steady_clock::now();
-	if (now - last_animal_call < ANIMAL_GAP) {
-		return;
-	}
-	last_animal_call = now;
-
-	play_animal_call(animal_species_to_play());
-}
-
-bool SmessageHandler::previous_enemy_flags(
-	const std::vector<EnemyState> &old_enemies, const EnemyState &enemy,
-	bool &was_alive, bool &was_hurt, bool &was_moving) const
-{
-	for (const EnemyState &previous : old_enemies) {
-		if (previous.id == enemy.id) {
-			was_alive = previous.alive;
-			was_hurt = previous.hurt;
-			was_moving = previous.moving;
-			return true;
-		}
-	}
-	return false;
-}
-
-void SmessageHandler::play_enemy_death(const EnemyState &enemy)
-{
-	// Skeletons have their own death sound; the rest share one.
-	if (enemy.kind == EnemyKind::Skeleton) {
-		sounds.play_next("skeleton_die", SoundEvents::SKELETON_DIE);
-	} else {
-		sounds.play_next("monster_dead", SoundEvents::MONSTER_DEAD);
-	}
-}
-
-void SmessageHandler::play_enemy_sounds(
-	const std::vector<EnemyState> &old_enemies)
-{
-	for (const EnemyState &enemy : world_state.map().get_enemies()) {
-		bool was_alive = false;
-		bool was_hurt = false;
-		bool was_moving = false;
-		if (!previous_enemy_flags(old_enemies, enemy, was_alive,
-					  was_hurt, was_moving)) {
-			continue;
-		}
-		if (was_alive && !enemy.alive) {
-			play_enemy_death(enemy);
-		} else if (!was_hurt && enemy.hurt &&
-			   enemy.kind == EnemyKind::Skeleton) {
-			sounds.play_next("skeleton_hit",
-					 SoundEvents::SKELETON_HIT);
-		} else if (!was_moving && enemy.moving &&
-			   enemy.kind == EnemyKind::Skeleton) {
-			sounds.play_next("skeleton_step",
-					 SoundEvents::SKELETON_STEP);
-		}
-	}
-}
-
-bool SmessageHandler::trap_just_activated(
-	const TrapState &trap, const std::vector<TrapState> &old_traps) const
-{
-	for (const TrapState &previous : old_traps) {
-		if (previous.coordinate == trap.coordinate &&
-		    previous.type == trap.type) {
-			return !previous.active;
-		}
-	}
-	return false;
-}
-
-void SmessageHandler::play_trap_sounds(const std::vector<TrapState> &old_traps)
-{
-	for (const TrapState &trap : world_state.map().get_traps()) {
-		if (trap.type != TrapType::WallFlamethrower || !trap.active) {
-			continue;
-		}
-		if (trap_just_activated(trap, old_traps)) {
-			// Many traps can switch on at once: one sound is enough.
-			sounds.play_next("fireball", SoundEvents::FIREBALL);
-			break;
-		}
-	}
-}
-
-void SmessageHandler::play_step_for_terrain(MapState::Terrain terrain)
-{
-	if (terrain == MapState::Terrain::GRASS ||
-	    terrain == MapState::Terrain::DIRT) {
-		sounds.play_next("grassy_step", SoundEvents::GRASSY_STEP);
-	} else if (terrain == MapState::Terrain::SAND) {
-		sounds.play_next("sandy_step", SoundEvents::SANDY_STEP);
-	} else if (terrain == MapState::Terrain::STONE) {
-		sounds.play_next("stone_step", SoundEvents::STONE_STEP);
-	} else if (terrain == MapState::Terrain::WOOD) {
-		sounds.play_next("woody_step", SoundEvents::WOODY_STEP);
-	}
-}
-
-void SmessageHandler::play_step_sounds(bool had_local, int old_x, int old_y)
-{
-	// Only the local player keeps a position across snapshots.
-	if (!had_local || !world_state.players().has_local()) {
-		return;
-	}
-	const Player &current = world_state.players().get_local();
-
-	// Standing still is not a step, even if snapshots keep arriving.
-	if (current.get_x() == old_x && current.get_y() == old_y) {
-		return;
-	}
-
-	// Two snapshots can fall in the same step: space the sounds out.
-	const auto now = std::chrono::steady_clock::now();
-	if (now - last_step < STEP_GAP) {
-		return;
-	}
-	last_step = now;
-
-	// Positions are in world units; the map is indexed by tile.
-	const math::Coordinate tile{ current.get_x() / UNITS_PER_TILE,
-				     current.get_y() / UNITS_PER_TILE };
-	play_step_for_terrain(world_state.map().terrain_at(tile));
-}
-
-void SmessageHandler::play_chest_sounds(
-	const std::vector<DungeonChestState> &old_chests)
-{
-	for (const DungeonChestState &chest :
-	     world_state.map().get_dungeon_chests()) {
-		bool was_closed = false;
-		for (const DungeonChestState &previous : old_chests) {
-			if (previous.coordinate == chest.coordinate) {
-				was_closed = !previous.opened;
-				break;
-			}
-		}
-		if (was_closed && chest.opened) {
-			sounds.play_next("open_chest", SoundEvents::OPEN_CHEST);
-		}
-	}
-}
-
-void SmessageHandler::play_community_sounds(
-	const std::vector<CommunitySet> &old_sets)
-{
-	for (const CommunitySet &set : world_state.community().get_sets()) {
-		bool was_incomplete = false;
-		for (const CommunitySet &previous : old_sets) {
-			if (previous.id == set.id) {
-				was_incomplete = !previous.completed;
-				break;
-			}
-		}
-		if (was_incomplete && set.completed) {
-			sounds.play_next("quest_complete",
-					 SoundEvents::QUEST_COMPLETE);
-		}
-	}
+	world_sounds.on_game_completed();
 }
 
 void SmessageHandler::handle()

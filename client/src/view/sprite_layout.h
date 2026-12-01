@@ -5,7 +5,8 @@
 
 #include "common/config.h"
 #include "client/src/view/SDL/sprite.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/tiles.h"
 
 // Conversions from tiles / world units to screen pixels.
 namespace Tiles

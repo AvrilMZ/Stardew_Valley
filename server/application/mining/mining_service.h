@@ -1,11 +1,6 @@
-//
-// Created by avril on 15/11/26.
-//
-
 #ifndef STARDEW_VALLEY_MINING_SERVICE_H
 #define STARDEW_VALLEY_MINING_SERVICE_H
 
-#include <cstdint>
 #include <optional>
 #include <random>
 #include <string>
@@ -15,7 +10,7 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 
@@ -72,8 +67,6 @@ class MiningService final {
 	/**
 	 * @brief Elimina los minerales actuales y genera los del nuevo día.
 	 */
-	void advance_day() const;
-
 	/**
 	 * @brief Genera minerales en todas las zonas válidas del mundo.
 	 *
@@ -200,15 +193,6 @@ class MiningService final {
 	 * @param map Mapa donde se generan los nodos.
 	 */
 	void spawn_in_map(domain::world::Map &map) const;
-
-	/**
-	 * @brief Reúne tiles de mineral libres de jugadores cercanos.
-	 *
-	 * @param map Mapa que se inspecciona.
-	 * @return Coordenadas disponibles para colocar nodos.
-	 */
-	[[nodiscard]] std::vector<math::Coordinate>
-	spawn_candidates(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Calcula cuántos nodos se generan según la densidad configurada.

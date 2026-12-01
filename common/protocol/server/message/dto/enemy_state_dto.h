@@ -26,6 +26,8 @@ struct EnemyState {
 	bool moving;
 	bool hurt; // true mientras dura la animación de recibir daño
 	bool attacking; // true mientras dura la animación de atacar al jugador
+	bool reviving; // true mientras hay sangre donde los vampiros reviven
+	math::Coordinate blood_tile; // tile donde cayó esa sangre
 
 	void serialize(std::vector<uint8_t> &buffer) const
 	{
@@ -43,6 +45,11 @@ struct EnemyState {
 		buffer.push_back(static_cast<uint8_t>(moving));
 		buffer.push_back(static_cast<uint8_t>(hurt));
 		buffer.push_back(static_cast<uint8_t>(attacking));
+		buffer.push_back(static_cast<uint8_t>(reviving));
+		Protocol::Helpers::add_uint32_to_buffer(
+			buffer, static_cast<uint32_t>(blood_tile.x));
+		Protocol::Helpers::add_uint32_to_buffer(
+			buffer, static_cast<uint32_t>(blood_tile.y));
 	}
 
 	static EnemyState deserialize(Socket &skt)
@@ -59,6 +66,9 @@ struct EnemyState {
 		uint8_t moving = Protocol::Helpers::recv_uint8(skt);
 		uint8_t hurt = Protocol::Helpers::recv_uint8(skt);
 		uint8_t attacking = Protocol::Helpers::recv_uint8(skt);
+		uint8_t reviving = Protocol::Helpers::recv_uint8(skt);
+		uint32_t blood_x = Protocol::Helpers::recv_uint32(skt);
+		uint32_t blood_y = Protocol::Helpers::recv_uint32(skt);
 		return EnemyState{ id,
 				   math::Coordinate(x, y),
 				   static_cast<common::Direction>(direction),
@@ -69,7 +79,9 @@ struct EnemyState {
 				   static_cast<bool>(alive),
 				   static_cast<bool>(moving),
 				   static_cast<bool>(hurt),
-				   static_cast<bool>(attacking) };
+				   static_cast<bool>(attacking),
+				   static_cast<bool>(reviving),
+				   math::Coordinate(blood_x, blood_y) };
 	}
 
 	bool operator==(const EnemyState &) const = default;

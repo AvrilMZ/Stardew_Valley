@@ -17,7 +17,6 @@ target_sources(sv_server
         application/command/cheats/heal_player.cpp
         application/command/cheats/restore_energy.cpp
         application/community/community_center_service.cpp
-        application/community/community_center_status_formatter.cpp
         application/decoration/common_chest_service.cpp
         application/decoration/decoration_service.cpp
         application/animal/animal_registry.cpp
@@ -62,6 +61,8 @@ target_sources(sv_server
         domain/player/player.cpp
         domain/time/game_clock.cpp
         domain/world/map/map.cpp
+        domain/world/map/tile_units.cpp
+        domain/world/map/position_search.cpp
         domain/world/interaction_target.cpp
         domain/world/world_spawn_service.cpp
         domain/world/movement/world_movement_service.cpp
@@ -76,10 +77,17 @@ target_sources(sv_server
         infrastructure/game/command_handlers/day_handlers.cpp
         infrastructure/game/command_handlers/interaction_handlers.cpp
         infrastructure/game/command_handlers/inventory_handlers.cpp
+        infrastructure/game/command_handlers/map_handlers.cpp
         infrastructure/game/command_handlers/market_handlers.cpp
         infrastructure/game/command_handlers/match_handlers.cpp
         infrastructure/game/command_handlers/movement_handlers.cpp
+        infrastructure/game/state/map_layout_builder.cpp
+        infrastructure/game/state/player_state_builder.cpp
+        infrastructure/game/state/game_state_publisher.cpp
+        infrastructure/game/state/world_state_builder.cpp
+        infrastructure/game/game_handlers.cpp
         infrastructure/game/game_loop.cpp
+        infrastructure/game/game_services.cpp
         infrastructure/game/match.cpp
         infrastructure/game/matches_monitor.cpp
         infrastructure/lobby/lobby_handler.cpp
@@ -90,6 +98,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.cpp
         infrastructure/network/client_handler/server_sender.cpp
         infrastructure/network/client_handler/server_receiver.cpp
+        infrastructure/persistence/match_restorer.cpp
         infrastructure/persistence/match_storage.cpp
 
         PUBLIC
@@ -111,7 +120,6 @@ target_sources(sv_server
         application/command/move_item_cmd.h
         application/command/use_item_cmd.h
         application/community/community_center_service.h
-        application/community/community_center_status_formatter.h
         application/community/i_market_bonus_receiver.h
         application/decoration/common_chest_service.h
         application/decoration/decoration_service.h
@@ -181,6 +189,8 @@ target_sources(sv_server
         domain/world/interaction_target.h
         domain/world/map/spawn_zone.h
         domain/world/map/tile.h
+        domain/world/map/tile_units.h
+        domain/world/map/position_search.h
         domain/world/world.h
         infrastructure/game/command_handler.h
         infrastructure/game/command_handlers/chat_handlers.h
@@ -190,10 +200,17 @@ target_sources(sv_server
         infrastructure/game/command_handlers/day_handlers.h
         infrastructure/game/command_handlers/interaction_handlers.h
         infrastructure/game/command_handlers/inventory_handlers.h
+        infrastructure/game/command_handlers/map_handlers.h
         infrastructure/game/command_handlers/market_handlers.h
         infrastructure/game/command_handlers/match_handlers.h
         infrastructure/game/command_handlers/movement_handlers.h
+        infrastructure/game/state/map_layout_builder.h
+        infrastructure/game/state/player_state_builder.h
+        infrastructure/game/state/game_state_publisher.h
+        infrastructure/game/state/world_state_builder.h
+        infrastructure/game/game_handlers.h
         infrastructure/game/game_loop.h
+        infrastructure/game/game_services.h
         infrastructure/game/match_handle.h
         infrastructure/game/match_info.h
         infrastructure/game/match.h
@@ -206,6 +223,7 @@ target_sources(sv_server
         infrastructure/network/client_handler/client_handler.h
         infrastructure/network/client_handler/server_sender.h
         infrastructure/network/client_handler/server_receiver.h
+        infrastructure/persistence/match_restorer.h
         infrastructure/persistence/match_storage.h
 )
 

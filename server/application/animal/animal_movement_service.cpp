@@ -4,24 +4,20 @@
 #include <array>
 
 #include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
 
 namespace application::animal
 {
-namespace
-{
-constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
-	core::Direction::North, core::Direction::South, core::Direction::East,
-	core::Direction::West
-};
-} // namespace
+using domain::animal::Animal;
+using domain::world::TileUnits;
+using domain::world::World;
 
 AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
 	: rng_(rng)
 {
 }
 
-void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
-				   domain::world::World &world,
+void AnimalMovementService::update(std::vector<Animal> &animals, World &world,
 				   const std::chrono::duration<double> dt)
 {
 	const double seconds = dt.count();
@@ -29,13 +25,12 @@ void AnimalMovementService::update(std::vector<domain::animal::Animal> &animals,
 		return;
 	}
 
-	for (domain::animal::Animal &animal : animals) {
+	for (Animal &animal : animals) {
 		advance_animal(animal, world, seconds);
 	}
 }
 
-bool AnimalMovementService::consume_pause(domain::animal::Animal &animal,
-					  const double seconds)
+bool AnimalMovementService::consume_pause(Animal &animal, const double seconds)
 {
 	double pause = animal.get_pause_remaining();
 	if (pause <= 0.0) {
@@ -48,8 +43,7 @@ bool AnimalMovementService::consume_pause(domain::animal::Animal &animal,
 	return pause > 0.0;
 }
 
-bool AnimalMovementService::try_pause_at_tile_start(
-	domain::animal::Animal &animal)
+bool AnimalMovementService::try_pause_at_tile_start(Animal &animal)
 {
 	if (rng_() % 100 >= 35) {
 		return false;
@@ -71,20 +65,17 @@ bool AnimalMovementService::try_pause_at_tile_start(
 	return true;
 }
 
-bool AnimalMovementService::is_at_tile_start(
-	const math::Coordinate &units) noexcept
-{
-	return units.x % UNITS_PER_TILE == 0 && units.y % UNITS_PER_TILE == 0;
-}
-
 bool AnimalMovementService::pick_direction_at_tile_start(
-	domain::animal::Animal &animal, const domain::world::World &world,
-	const math::Coordinate &units)
+	Animal &animal, const World &world, const math::Coordinate &units)
 {
-	const std::size_t start = rng_() % ALL_DIRECTIONS.size();
-	for (std::size_t i = 0; i < ALL_DIRECTIONS.size(); ++i) {
+	const std::size_t start =
+		rng_() % core::DirectionUtils::ALL_DIRECTIONS.size();
+	for (std::size_t i = 0; i < core::DirectionUtils::ALL_DIRECTIONS.size();
+	     ++i) {
 		const core::Direction candidate =
-			ALL_DIRECTIONS[(start + i) % ALL_DIRECTIONS.size()];
+			core::DirectionUtils::ALL_DIRECTIONS
+				[(start + i) %
+				 core::DirectionUtils::ALL_DIRECTIONS.size()];
 		const math::Coordinate offset =
 			core::DirectionUtils::offset(candidate);
 		const math::Coordinate next{ units.x + offset.x,
@@ -103,8 +94,7 @@ bool AnimalMovementService::pick_direction_at_tile_start(
 	return false;
 }
 
-bool AnimalMovementService::try_step(domain::animal::Animal &animal,
-				     const domain::world::World &world,
+bool AnimalMovementService::try_step(Animal &animal, const World &world,
 				     const math::Coordinate &units,
 				     const core::Direction direction)
 {
@@ -124,8 +114,7 @@ bool AnimalMovementService::try_step(domain::animal::Animal &animal,
 }
 
 bool AnimalMovementService::try_reverse_to_tile_start(
-	domain::animal::Animal &animal, const domain::world::World &world,
-	const math::Coordinate &units)
+	Animal &animal, const World &world, const math::Coordinate &units)
 {
 	const core::Direction reverse =
 		core::DirectionUtils::opposite(animal.get_direction());
@@ -145,8 +134,7 @@ bool AnimalMovementService::try_reverse_to_tile_start(
 	return true;
 }
 
-void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
-					   const domain::world::World &world,
+void AnimalMovementService::advance_animal(Animal &animal, const World &world,
 					   const double seconds)
 {
 	const double speed =
@@ -168,7 +156,7 @@ void AnimalMovementService::advance_animal(domain::animal::Animal &animal,
 	std::size_t steps = 0;
 	while (accumulator >= 1.0 && steps < MAX_STEPS) {
 		const math::Coordinate units = animal.get_units();
-		const bool at_tile_start = is_at_tile_start(units);
+		const bool at_tile_start = TileUnits::at_start(units);
 
 		if (at_tile_start) {
 			if (try_pause_at_tile_start(animal)) {

@@ -2,17 +2,31 @@
 
 #include <algorithm>
 
+#include "server/domain/world/map/tile_units.h"
+#include "server/domain/world/map/position_search.h"
+
 namespace application::enemy
 {
+using domain::config::GameConfig;
+using domain::enemy::Enemy;
+using domain::enemy::EnemyStats;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::MapType;
+using domain::world::PositionSearch;
+using domain::world::Tile;
+using domain::world::TileUnits;
+using domain::world::World;
+
 EnemySpawnService::EnemySpawnService(
-	player::PlayerManager &players, domain::world::World &world,
-	const domain::config::GameConfig::EnemyAI &ai,
+	player::PlayerManager &players, World &world,
+	const GameConfig::EnemyAI &ai,
 	const std::vector<std::unique_ptr<IEnemyBehavior> > &behaviors,
 	const std::unordered_map<EnemyKind, const IEnemyBehavior *>
 		&behavior_by_kind,
-	std::unordered_map<core::EnemyId, domain::enemy::Enemy> &enemies,
-	std::mt19937 &rng, core::EnemyId &next_id,
-	core::EnemyGroupId &next_group_id)
+	std::unordered_map<core::EnemyId, Enemy> &enemies, std::mt19937 &rng,
+	core::EnemyId &next_id, core::EnemyGroupId &next_group_id)
 	: players_(players)
 	, world_(world)
 	, ai_(ai)
@@ -27,14 +41,14 @@ EnemySpawnService::EnemySpawnService(
 
 void EnemySpawnService::spawn_enemies()
 {
-	for (domain::world::Map *map : world_.all_maps()) {
+	for (Map *map : world_.all_maps()) {
 		if (map != nullptr) {
 			spawn_in_map(*map);
 		}
 	}
 }
 
-bool EnemySpawnService::has_enemy_kind(const domain::world::Map &map,
+bool EnemySpawnService::has_enemy_kind(const Map &map,
 				       const EnemyKind kind) const noexcept
 {
 	for (const auto &entry : enemies_) {
@@ -47,7 +61,7 @@ bool EnemySpawnService::has_enemy_kind(const domain::world::Map &map,
 }
 
 std::vector<const IEnemyBehavior *>
-EnemySpawnService::group_options(const domain::world::Map &map) const
+EnemySpawnService::group_options(const Map &map) const
 {
 	std::vector<const IEnemyBehavior *> options;
 	const int level = map.get_cavern_level();
@@ -63,14 +77,13 @@ EnemySpawnService::group_options(const domain::world::Map &map) const
 	return options;
 }
 
-domain::enemy::Enemy
-EnemySpawnService::make_enemy(const EnemyKind kind,
-			      const domain::world::MapPosition position)
+Enemy EnemySpawnService::make_enemy(const EnemyKind kind,
+				    const MapPosition position)
 {
-	const domain::enemy::EnemyStats stats =
+	const EnemyStats stats =
 		behavior_by_kind_.at(kind)->initial_stats(rng_);
 
-	return domain::enemy::Enemy{ ++next_id_, kind, position, stats };
+	return Enemy{ ++next_id_, kind, position, stats };
 }
 
 const IEnemyBehavior *EnemySpawnService::select_group(
@@ -87,19 +100,8 @@ const IEnemyBehavior *EnemySpawnService::select_group(
 	return options[distribution(rng_)];
 }
 
-void EnemySpawnService::sort_by_distance(
-	std::vector<math::Coordinate> &candidates)
-{
-	const auto initial_position = candidates.front();
-	std::ranges::sort(candidates, [&initial_position](const auto &left,
-							  const auto &right) {
-		return left.distance_to(initial_position) <
-		       right.distance_to(initial_position);
-	});
-}
-
 void EnemySpawnService::spawn_group(
-	const domain::world::Map &map, const IEnemyBehavior &behavior,
+	const Map &map, const IEnemyBehavior &behavior,
 	const std::vector<math::Coordinate> &candidates)
 {
 	const auto members = behavior.group_members(rng_);
@@ -112,25 +114,26 @@ void EnemySpawnService::spawn_group(
 	}
 
 	const std::size_t count = std::min(members.size(), candidates.size());
-	std::vector<domain::enemy::Enemy> group;
+	std::vector<Enemy> group;
 	group.reserve(count);
 	for (std::size_t i = 0; i < count; ++i) {
 		group.push_back(make_enemy(members[i],
 					   { map.get_id(), candidates[i] }));
 	}
 
-	for (domain::enemy::Enemy &enemy : group) {
-		enemy.set_group_id(++next_group_id_);
+	const core::EnemyGroupId group_id = ++next_group_id_;
+	for (Enemy &enemy : group) {
+		enemy.set_group_id(group_id);
 	}
 	behavior.link_group(group);
-	for (domain::enemy::Enemy &enemy : group) {
+	for (Enemy &enemy : group) {
 		enemies_.insert_or_assign(enemy.get_id(), std::move(enemy));
 	}
 }
 
-void EnemySpawnService::spawn_in_map(const domain::world::Map &map)
+void EnemySpawnService::spawn_in_map(const Map &map)
 {
-	if (map.get_type() != domain::world::MapType::Cavern) {
+	if (map.get_type() != MapType::Cavern) {
 		return;
 	}
 
@@ -143,47 +146,38 @@ void EnemySpawnService::spawn_in_map(const domain::world::Map &map)
 		if (behavior == nullptr) {
 			continue;
 		}
-		auto candidates = available_tiles(map);
+
+		std::vector<math::Coordinate> candidates;
+		for (const math::Coordinate &candidate :
+		     PositionSearch::find_free_tiles(map)) {
+			const Tile *tile = map.tile_at(candidate);
+			if (tile == nullptr || !tile->properties.spawn_zone ||
+			    is_occupied(candidate, map)) {
+				continue;
+			}
+			candidates.push_back(candidate);
+		}
 		if (candidates.empty()) {
 			return;
 		}
-		sort_by_distance(candidates);
+
 		spawn_group(map, *behavior, candidates);
 	}
 }
 
-std::vector<math::Coordinate>
-EnemySpawnService::available_tiles(const domain::world::Map &map) const
-{
-	std::vector<math::Coordinate> result;
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile != nullptr && tile->properties.spawn_zone &&
-			    map.is_walkable(coordinate) &&
-			    !is_occupied(coordinate, map)) {
-				result.push_back(coordinate);
-			}
-		}
-	}
-	return result;
-}
-
 bool EnemySpawnService::is_occupied(const math::Coordinate &coordinate,
-				    const domain::world::Map &map) const
+				    const Map &map) const
 {
-	for (const domain::player::Player *player : players_.all()) {
+	for (const Player *player : players_.all()) {
 		if (player != nullptr &&
 		    player->get_position().map_id == map.get_id() &&
-		    player->get_position().coordinate == coordinate) {
+		    TileUnits::covers(player->get_units(), coordinate)) {
 			return true;
 		}
 	}
 	for (const auto &entry : enemies_) {
 		if (entry.second.get_position().map_id == map.get_id() &&
-		    entry.second.get_position().coordinate == coordinate) {
+		    TileUnits::covers(entry.second.get_units(), coordinate)) {
 			return true;
 		}
 	}

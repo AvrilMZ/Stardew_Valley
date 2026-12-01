@@ -21,13 +21,20 @@
 
 using application::farming::CropRegistry;
 using application::farming::FarmService;
+using application::farming::WateringNotice;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using Crop = domain::farming::CropDefinition;
 using domain::config::GameConfig;
+using domain::config::ProductPrice;
+using domain::farming::HarvestResult;
+using domain::inventory::InventorySlot;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::MAX_STACK_SIZE;
+using domain::player::Player;
 using domain::world::Map;
+using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
@@ -109,11 +116,9 @@ GameConfig make_game_config()
 {
 	GameConfig config;
 	config.prices.crops.emplace("strawberry",
-				    domain::config::ProductPrice{ .buy = 25,
-								  .sell = 12 });
+				    ProductPrice{ .buy = 25, .sell = 12 });
 	config.prices.crops.emplace("green_onion",
-				    domain::config::ProductPrice{ .buy = 12,
-								  .sell = 6 });
+				    ProductPrice{ .buy = 12, .sell = 6 });
 	config.quality_multipliers = {
 		{ "base", 1.0 },    { "good", 1.25 },	{ "excellent", 2.0 },
 		{ "amazing", 4.0 }, { "perfect", 8.0 },
@@ -137,28 +142,31 @@ std::unique_ptr<Map> make_farm()
 	return map;
 }
 
-void give_seed(InventoryService &inventory, const core::ItemId &seed)
+void give_seed(InventoryService &inventory, Player &player,
+	       const core::ItemId &seed)
 {
-	EXPECT_EQ(inventory.add_item(PLAYER_ID, seed, 2, Quality::BASE), 0);
+	EXPECT_EQ(player.get_inventory().add({ seed, 2, Quality::BASE },
+					     MAX_STACK_SIZE),
+		  0);
 	ASSERT_TRUE(inventory.select_slot(PLAYER_ID, 0));
 }
 
-void give_watering_can(InventoryService &inventory)
+void give_watering_can(InventoryService &inventory, Player &player)
 {
-	EXPECT_EQ(inventory.add_item(PLAYER_ID, WATERING_CAN, 1, Quality::BASE),
+	EXPECT_EQ(player.get_inventory().add({ WATERING_CAN, 1, Quality::BASE },
+					     1),
 		  0);
 	ASSERT_TRUE(inventory.select_slot(PLAYER_ID, 1));
 }
 
-void expect_product_quality(const domain::player::Player &player,
+void expect_product_quality(const Player &player,
 			    const core::ItemId &product_id,
 			    const Quality expected_quality)
 {
 	bool found = false;
 	for (std::size_t slot = 0; slot < player.get_inventory().capacity();
 	     ++slot) {
-		const domain::inventory::InventorySlot &current =
-			player.get_inventory().at(slot);
+		const InventorySlot &current = player.get_inventory().at(slot);
 		if (current.id == product_id) {
 			found = true;
 			EXPECT_EQ(current.quality, expected_quality);
@@ -173,7 +181,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 {
 	tests::FakePlayerManager players;
 	auto &player = players.add(PLAYER_ID, "Player");
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_position(MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
 	World world{ 4.0 };
@@ -186,7 +194,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, STRAWBERRY_SEED);
+	give_seed(inventory, player, STRAWBERRY_SEED);
 	const auto used_seed = farm.use_selected_tool(PLAYER_ID, TARGET);
 	EXPECT_TRUE(used_seed.handled);
 	EXPECT_TRUE(used_seed.success);
@@ -196,13 +204,12 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_NE(map, nullptr);
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 
-	std::vector<application::farming::WateringNotice> notices =
-		farm.advance_day();
+	std::vector<WateringNotice> notices = farm.advance_day();
 	ASSERT_EQ(notices.size(), 1U);
 	EXPECT_EQ(notices.front().map_id, FARM_ID);
 	EXPECT_EQ(notices.front().coordinate, TARGET);
@@ -225,7 +232,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
-	const std::optional<domain::farming::HarvestResult> first =
+	const std::optional<HarvestResult> first =
 		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(first.has_value());
 	EXPECT_EQ(first->product_id, STRAWBERRY);
@@ -253,7 +260,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
-	const std::optional<domain::farming::HarvestResult> second =
+	const std::optional<HarvestResult> second =
 		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(second.has_value());
 	EXPECT_EQ(second->quantity, 1);
@@ -268,7 +275,7 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 {
 	tests::FakePlayerManager players;
 	auto &player = players.add(PLAYER_ID, "Player");
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_position(MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
 	World world{ 4.0 };
@@ -281,9 +288,9 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, STRAWBERRY_SEED);
+	give_seed(inventory, player, STRAWBERRY_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 
 	for (int day = 0; day < 3; ++day) {
 		SCOPED_TRACE(day);
@@ -308,7 +315,7 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 {
 	tests::FakePlayerManager players;
 	auto &player = players.add(PLAYER_ID, "Player");
-	player.set_position(domain::world::MapPosition{ FARM_ID, { 2, 2 } });
+	player.set_position(MapPosition{ FARM_ID, { 2, 2 } });
 	player.set_direction(core::Direction::East);
 
 	World world{ 4.0 };
@@ -321,14 +328,15 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, GREEN_ONION_SEED);
+	give_seed(inventory, player, GREEN_ONION_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 
 	for (int day = 0; day < 2; ++day) {
 		SCOPED_TRACE(day);
 		for (int watering = 0; watering < 3; ++watering) {
-			EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
+			EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET)
+					    .success);
 		}
 		EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 		(void)farm.advance_day();
@@ -339,7 +347,7 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 	EXPECT_TRUE(map->crop_at(TARGET)->is_ready());
 
-	const std::optional<domain::farming::HarvestResult> harvest =
+	const std::optional<HarvestResult> harvest =
 		farm.harvest(PLAYER_ID, TARGET, 1.0);
 	ASSERT_TRUE(harvest.has_value());
 	EXPECT_EQ(harvest->product_id, GREEN_ONION);

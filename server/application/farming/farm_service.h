@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #ifndef STARDEW_VALLEY_FARM_SERVICE_H
 #define STARDEW_VALLEY_FARM_SERVICE_H
 
@@ -13,7 +9,6 @@
 #include "server/domain/farming/crop.h"
 #include "server/domain/world/world.h"
 
-#include <cstdint>
 #include <optional>
 #include <random>
 #include <string>

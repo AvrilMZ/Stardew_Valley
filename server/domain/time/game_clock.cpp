@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #include "game_clock.h"
 
 #include <algorithm>

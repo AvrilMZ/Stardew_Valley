@@ -1,27 +1,15 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #ifndef STARDEW_VALLEY_QUALITY_H
 #define STARDEW_VALLEY_QUALITY_H
 
 #include "common/quality.h"
 
-#include <cstdint>
 #include <string>
-#include <string_view>
 #include <unordered_map>
 
 namespace domain::farming
 {
 class QualityUtils {
     public:
-	/**
-	 * @brief Clave usada en la configuración para una calidad.
-	 */
-	[[nodiscard]] static std::string_view
-	quality_key(Quality quality) noexcept;
-
 	/**
 	 * @brief Traduce un puntaje de 0 a 1 a una de las cinco calidades.
 	 *

@@ -84,7 +84,7 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(skeleton.health, 50);
 	EXPECT_EQ(skeleton.damage, 5);
 	EXPECT_DOUBLE_EQ(skeleton.speed_multiplier, 1.0);
-	EXPECT_EQ(skeleton.spawn_weight, 50);
+	EXPECT_EQ(skeleton.spawn_weight, 30);
 	EXPECT_EQ(skeleton.min_group, 1);
 	EXPECT_EQ(skeleton.max_group, 1);
 	EXPECT_DOUBLE_EQ(skeleton.revive_seconds, 8.0);
@@ -115,7 +115,7 @@ TEST(TomlConfigLoaderTest, LoadsBundledConfiguration)
 	EXPECT_EQ(config.skull.health, 99999);
 	EXPECT_EQ(config.skull.damage_flame_green, 10);
 	EXPECT_DOUBLE_EQ(config.skull.speed_flame_green, 0.5);
-	EXPECT_EQ(config.skull.spawn_weight, 5);
+	EXPECT_EQ(config.skull.spawn_weight, 15);
 
 	const auto spikes = config.traps.at("spikes");
 	EXPECT_EQ(spikes.damage, 8);

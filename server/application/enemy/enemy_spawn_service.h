@@ -11,7 +11,7 @@
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy
@@ -89,13 +89,6 @@ class EnemySpawnService final {
 	select_group(const std::vector<const IEnemyBehavior *> &options);
 
 	/**
-	 * @brief Ordena los candidatos por distancia desde la primera coordenada.
-	 *
-	 * @param candidates Coordenadas que se ordenarán en el mismo vector.
-	 */
-	void sort_by_distance(std::vector<math::Coordinate> &candidates);
-
-	/**
 	 * @brief Crea y registra un grupo de enemigos.
 	 *
 	 * @param map Mapa donde aparecerá el grupo.
@@ -112,15 +105,6 @@ class EnemySpawnService final {
 	 * @param map Mapa cuyas zonas de aparición se procesarán.
 	 */
 	void spawn_in_map(const domain::world::Map &map);
-
-	/**
-	 * @brief Lista las coordenadas transitables y libres de la zona de aparición.
-	 *
-	 * @param map Mapa que se inspeccionará.
-	 * @return Coordenadas disponibles para aparecer.
-	 */
-	[[nodiscard]] std::vector<math::Coordinate>
-	available_tiles(const domain::world::Map &map) const;
 
 	/**
 	 * @brief Comprueba si un jugador o enemigo ocupa una coordenada.

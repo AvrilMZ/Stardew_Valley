@@ -16,6 +16,7 @@ using domain::world::MapCell;
 using domain::world::MapElement;
 using domain::world::MapElementType;
 using domain::world::MapPosition;
+using domain::world::Tile;
 using domain::world::World;
 
 namespace
@@ -70,7 +71,7 @@ TEST(MapPlaceableTest, OccupiedCellsBlockWalkability)
 	auto map = std::make_unique<Map>(core::MapId{ 0 }, "Farm", 5, 5);
 	for (int y = 0; y < 5; ++y) {
 		for (int x = 0; x < 5; ++x) {
-			domain::world::Tile tile{};
+			Tile tile{};
 			tile.properties.walkable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
@@ -87,9 +88,9 @@ TEST(MapPlaceableTest, OccupiedCellsBlockWalkability)
 	map->add_element(MapElement{
 		.type = MapElementType::Generic,
 		.position = math::Coordinate{ 2, 2 },
-		.tile = domain::world::Tile{},
+		.tile = Tile{},
 	});
-	domain::world::Tile overlay{};
+	Tile overlay{};
 	overlay.asset_id = MapSheet::FENCE;
 	overlay.properties.walkable = true;
 	map->set_overlay(math::Coordinate{ 3, 3 }, overlay);
@@ -115,7 +116,7 @@ TEST(MapPlaceableTest, PortalsRemainWalkableInsideOccupiedCells)
 	Map map{ core::MapId{ 0 }, "Farm", 5, 5 };
 	for (int y = 0; y < 5; ++y) {
 		for (int x = 0; x < 5; ++x) {
-			domain::world::Tile tile{};
+			Tile tile{};
 			tile.properties.walkable = true;
 			map.set_tile(math::Coordinate{ x, y }, tile);
 		}
@@ -128,12 +129,12 @@ TEST(MapPlaceableTest, PortalsRemainWalkableInsideOccupiedCells)
 	map.add_element(MapElement{
 		.type = MapElementType::Cabin,
 		.position = math::Coordinate{ 1, 0 },
-		.tile = domain::world::Tile{},
+		.tile = Tile{},
 	});
 	map.add_element(MapElement{
 		.type = MapElementType::Portal,
 		.position = math::Coordinate{ 1, 0 },
-		.tile = domain::world::Tile{},
+		.tile = Tile{},
 		.target = MapPosition{ core::MapId{ 1 },
 				       math::Coordinate{ 0, 0 } },
 	});

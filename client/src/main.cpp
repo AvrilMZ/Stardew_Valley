@@ -1,43 +1,30 @@
+#include <cstdlib>
 #include <exception>
 #include <iostream>
 
-#include "client.h"
+#include "client_launcher.h"
 
 #include <QApplication>
-#include "lobby/lobby_window.h"
-#include "lobby/loading_window.h"
 
-#define ARGC_CLIENT 3
-#define HOSTNAME_INDEX 1
-#define SERVNAME_INDEX 2
+const int ARGC_CLIENT = 1;
+const char USAGE[] = "Usage: ./client";
 
 int main(int argc, char *argv[])
 {
 	if (argc != ARGC_CLIENT) {
-		std::cerr
-			<< "Invalid call: incorrect number of arguments. Expected: <hostname> <servicename/port>\n";
-		return 1;
+		std::cerr << USAGE << std::endl;
+		return EXIT_FAILURE;
 	}
 
 	QApplication app(argc, argv);
-
 	try {
-		Client client(argv[HOSTNAME_INDEX], argv[SERVNAME_INDEX]);
-
-		LobbyWindow lobby(client.get_lobby_handler());
-		lobby.show();
-		app.exec();
-		if (!lobby.entered_match()) {
-			return 0;
+		ClientLauncher launcher(app);
+		if (launcher.connect() && launcher.enter_lobby()) {
+			launcher.play();
 		}
-		LoadingWindow loading(lobby.size());
-		loading.show();
-		loading.close();
-		client.run();
 	} catch (const std::exception &e) {
 		std::cerr << "MainClient: " << e.what() << std::endl;
-		return 1;
+		return EXIT_FAILURE;
 	}
-
-	return 0;
+	return EXIT_SUCCESS;
 }

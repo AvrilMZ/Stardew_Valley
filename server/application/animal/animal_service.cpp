@@ -7,7 +7,8 @@
 #include <string>
 #include <utility>
 
-#include "common/config.h"
+#include "server/domain/world/map/tile_units.h"
+#include "server/domain/world/map/position_search.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -15,6 +16,21 @@
 
 namespace application::animal
 {
+using domain::animal::Animal;
+using domain::animal::AnimalDefinition;
+using domain::animal::AnimalState;
+using domain::animal::MilkYield;
+using domain::item::Item;
+using domain::item::ItemStack;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::MapType;
+using domain::world::MovableEntity;
+using domain::world::PositionSearch;
+using domain::world::TileUnits;
+using domain::world::World;
+
 constexpr std::uint32_t MAX_QUANTITY =
 	std::numeric_limits<std::uint16_t>::max();
 
@@ -24,8 +40,7 @@ AnimalService::clamp_quantity(const std::uint32_t quantity) const noexcept
 	return static_cast<std::uint16_t>(std::min(quantity, MAX_QUANTITY));
 }
 
-AnimalService::AnimalService(player::PlayerManager &players,
-			     domain::world::World &world,
+AnimalService::AnimalService(player::PlayerManager &players, World &world,
 			     const item::ItemRegistry &items,
 			     const AnimalRegistry &registry)
 	: players_(players)
@@ -35,13 +50,22 @@ AnimalService::AnimalService(player::PlayerManager &players,
 	, rng_(std::random_device{}())
 	, movement_(rng_)
 {
+	// El mundo guarda punteros a los animales para las colisiones. Si el
+	// vector creciera, se realocaría y esos punteros quedarían apuntando
+	// a memoria liberada. Como cada granja tiene un tope fijo por especie,
+	// se reserva ese máximo desde el principio y el vector nunca se muda.
+	std::size_t max_animals = 0;
+	for (const AnimalDefinition &definition : registry_.all()) {
+		// cppcheck-suppress useStlAlgorithm
+		max_animals += definition.max_per_farm;
+	}
+	animals_.reserve(max_animals);
 }
 
 void AnimalService::restore(const core::AnimalId &species,
-			    const domain::animal::AnimalState &state)
+			    const AnimalState &state)
 {
-	const domain::animal::AnimalDefinition *definition =
-		registry_.find(species);
+	const AnimalDefinition *definition = registry_.find(species);
 	if (definition == nullptr) {
 		return;
 	}
@@ -50,7 +74,7 @@ void AnimalService::restore(const core::AnimalId &species,
 	if (spawn_points.empty()) {
 		return;
 	}
-	domain::animal::Animal animal{ *definition, state };
+	Animal animal{ *definition, state };
 	assign_random_position(animal, spawn_points);
 	animals_.push_back(std::move(animal));
 }
@@ -63,8 +87,7 @@ AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 	}
 
 	// Verifico existencia del animal en el registro.
-	const domain::animal::AnimalDefinition *definition =
-		registry_.find(animal_id);
+	const AnimalDefinition *definition = registry_.find(animal_id);
 	if (definition == nullptr) {
 		return { .granted = 0, .rejected = quantity };
 	}
@@ -77,9 +100,8 @@ AnimalGrantResult AnimalService::add(const core::AnimalId &animal_id,
 	const std::uint16_t granted =
 		std::min(available, clamp_quantity(spawn_points.size()));
 
-	animals_.reserve(animals_.size() + granted);
 	for (std::uint16_t index = 0; index < granted; ++index) {
-		domain::animal::Animal animal{ *definition };
+		Animal animal{ *definition };
 		assign_random_position(animal, spawn_points);
 		animals_.push_back(std::move(animal));
 	}
@@ -111,39 +133,23 @@ std::vector<AnimalService::FarmSpawnCandidate>
 AnimalService::collect_farm_spawn_candidates() const
 {
 	std::vector<FarmSpawnCandidate> candidates;
-
 	if (world_ == nullptr) {
 		return candidates;
 	}
 
-	for (domain::world::Map *map : world_->all_maps()) {
-		if (map == nullptr ||
-		    map->get_type() != domain::world::MapType::Farm) {
+	for (Map *map : world_->all_maps()) {
+		if (map == nullptr || map->get_type() != MapType::Farm) {
 			continue;
 		}
 
-		// Guardo tiles transitables, sin portal y sin entidades encima.
-		for (int y = 0; y < map->get_height(); ++y) {
-			for (int x = 0; x < map->get_width(); ++x) {
-				const math::Coordinate coord{ x, y };
-				const domain::world::MapPosition position{
-					.map_id = map->get_id(),
-					.coordinate = coord
-				};
-
-				// Las vacas son más anchas que un tile: se comprueba
-				// el área que ocupa el sprite.
-				const math::Coordinate center{
-					x * UNITS_PER_TILE + UNITS_PER_TILE / 2,
-					y * UNITS_PER_TILE + UNITS_PER_TILE / 2
-				};
-
-				if (map->is_area_walkable(center) &&
-				    !is_position_occupied(position)) {
-					candidates.push_back(
-						{ .map = map, .coord = coord });
-				}
+		for (const math::Coordinate &coord :
+		     PositionSearch::find_free_area_tiles(*map)) {
+			const MapPosition position{ .map_id = map->get_id(),
+						    .coordinate = coord };
+			if (is_position_occupied(position)) {
+				continue;
 			}
+			candidates.push_back({ .map = map, .coord = coord });
 		}
 
 		// Uso el primer mapa de granja que tenga casillas libres.
@@ -151,42 +157,43 @@ AnimalService::collect_farm_spawn_candidates() const
 			return candidates;
 		}
 	}
-
 	return candidates;
 }
 
-bool AnimalService::is_position_occupied(
-	const domain::world::MapPosition &position) const
+bool AnimalService::is_position_occupied(const MapPosition &position) const
 {
 	// Los portales no aplican colisión dinámica: tampoco son lugar para
 	// aparecer.
-	const domain::world::Map *map = world_->find_map(position.map_id);
+	const Map *map = world_->find_map(position.map_id);
 	if (map != nullptr && map->portal_at(position.coordinate).has_value()) {
 		return true;
 	}
 
-	for (const domain::player::Player *player : players_.all()) {
-		if (player != nullptr && player->get_position() == position) {
+	for (const Player *player : players_.all()) {
+		if (player != nullptr &&
+		    player->get_position().map_id == position.map_id &&
+		    TileUnits::covers(player->get_units(),
+				      position.coordinate)) {
 			return true;
 		}
 	}
 
-	for (const domain::animal::Animal &animal : animals_) {
-		if (animal.get_position() == position) {
+	for (const Animal &animal : animals_) {
+		if (animal.get_position().map_id == position.map_id &&
+		    TileUnits::covers(animal.get_units(),
+				      position.coordinate)) {
 			return true;
 		}
 	}
 
 	// Enemigos y cualquier otra entidad registrada por el game loop.
-	const domain::world::MovableEntity probe{ position };
-	const math::Coordinate units{ position.coordinate.x * UNITS_PER_TILE,
-				      position.coordinate.y * UNITS_PER_TILE };
-	return world_->is_occupied(probe, units);
+	const MovableEntity probe{ position };
+	return world_->is_occupied(probe,
+				   TileUnits::origin(position.coordinate));
 }
 
 void AnimalService::assign_random_position(
-	domain::animal::Animal &animal,
-	std::vector<FarmSpawnCandidate> &candidates)
+	Animal &animal, std::vector<FarmSpawnCandidate> &candidates)
 {
 	if (candidates.empty()) {
 		return;
@@ -212,17 +219,15 @@ std::uint16_t AnimalService::remove(const core::AnimalId &animal_id,
 	}
 
 	std::uint16_t remaining = quantity;
-	const auto new_end =
-		std::ranges::remove_if(animals_, [&animal_id, &remaining](
-							 const auto &animal) {
-			if (remaining == 0 ||
-			    animal.get_species() != animal_id) {
-				return false;
-			}
+	// cppcheck-suppress useStlAlgorithm
+	for (auto animal = animals_.begin(); animal != animals_.end();) {
+		if (remaining > 0 && animal->get_species() == animal_id) {
 			--remaining;
-			return true;
-		}).begin();
-	animals_.erase(new_end, animals_.end());
+			animal = animals_.erase(animal);
+		} else {
+			++animal;
+		}
+	}
 
 	return static_cast<std::uint16_t>(quantity - remaining);
 }
@@ -231,7 +236,7 @@ std::uint16_t
 AnimalService::count(const core::AnimalId &animal_id) const noexcept
 {
 	std::uint32_t total = 0;
-	for (const domain::animal::Animal &animal : animals_) {
+	for (const Animal &animal : animals_) {
 		if (animal.get_species() == animal_id) {
 			// cppcheck-suppress useStlAlgorithm
 			++total;
@@ -243,8 +248,7 @@ AnimalService::count(const core::AnimalId &animal_id) const noexcept
 std::uint16_t
 AnimalService::capacity(const core::AnimalId &animal_id) const noexcept
 {
-	const domain::animal::AnimalDefinition *definition =
-		registry_.find(animal_id);
+	const AnimalDefinition *definition = registry_.find(animal_id);
 	if (definition == nullptr) {
 		return 0;
 	}
@@ -258,24 +262,18 @@ bool AnimalService::defines(const core::AnimalId &animal_id) const noexcept
 
 std::vector<AnimalDayNotice> AnimalService::advance_day()
 {
-	for (domain::animal::Animal &animal : animals_) {
+	for (Animal &animal : animals_) {
 		(void)animal.advance_day();
 	}
-
-	std::vector<AnimalDayNotice> result = build_day_notices(animals_);
-	std::ranges::sort(result, [](const AnimalDayNotice &left,
-				     const AnimalDayNotice &right) {
-		return left.animal_id.value() < right.animal_id.value();
-	});
-	return result;
+	return build_day_notices(animals_);
 }
 
-std::vector<AnimalDayNotice> AnimalService::build_day_notices(
-	const std::vector<domain::animal::Animal> &owned) const
+std::vector<AnimalDayNotice>
+AnimalService::build_day_notices(const std::vector<Animal> &owned) const
 {
 	std::map<std::string, AnimalDayNotice> notices;
 
-	for (const domain::animal::Animal &animal : owned) {
+	for (const Animal &animal : owned) {
 		if (!animal.is_ready_to_milk()) {
 			continue;
 		}
@@ -295,11 +293,11 @@ std::vector<AnimalDayNotice> AnimalService::build_day_notices(
 	return filtered;
 }
 
-MilkResult AnimalService::milk_ready(domain::player::Player &player)
+MilkResult AnimalService::milk_ready(Player &player)
 {
 	MilkResult result;
 
-	for (domain::animal::Animal &animal : animals_) {
+	for (Animal &animal : animals_) {
 		if (animal.is_ready_to_milk()) {
 			milk_animal(player, animal, result);
 		}
@@ -310,12 +308,11 @@ MilkResult AnimalService::milk_ready(domain::player::Player &player)
 
 MilkResult AnimalService::milk_at(const core::MapId map_id,
 				  const math::Coordinate &coordinate,
-				  domain::player::Player &player)
+				  Player &player)
 {
 	MilkResult result;
-	for (domain::animal::Animal &animal : animals_) {
-		const domain::world::MapPosition &position =
-			animal.get_position();
+	for (Animal &animal : animals_) {
+		const MapPosition &position = animal.get_position();
 		if (position.map_id != map_id ||
 		    position.coordinate != coordinate ||
 		    !animal.is_ready_to_milk()) {
@@ -328,12 +325,10 @@ MilkResult AnimalService::milk_at(const core::MapId map_id,
 	return result;
 }
 
-void AnimalService::milk_animal(domain::player::Player &player,
-				domain::animal::Animal &animal,
+void AnimalService::milk_animal(Player &player, Animal &animal,
 				MilkResult &result) const
 {
-	const domain::item::Item *product =
-		items_.find(animal.get_product_id());
+	const Item *product = items_.find(animal.get_product_id());
 	if (product == nullptr) {
 		++result.pending_ready;
 		return;
@@ -344,9 +339,9 @@ void AnimalService::milk_animal(domain::player::Player &player,
 	const std::uint32_t available = animal.pending_products();
 	const std::uint16_t requested =
 		clamp_quantity(std::min(available, MAX_QUANTITY));
-	const domain::item::ItemStack probe{ .id = animal.get_product_id(),
-					     .quantity = requested,
-					     .quality = Quality::BASE };
+	const ItemStack probe{ .id = animal.get_product_id(),
+			       .quantity = requested,
+			       .quality = Quality::BASE };
 	const std::uint16_t space = player.get_inventory().free_space_for(
 		probe, product->max_stack);
 	if (space == 0) {
@@ -354,16 +349,15 @@ void AnimalService::milk_animal(domain::player::Player &player,
 		return;
 	}
 
-	const domain::animal::MilkYield yield = animal.milk(space);
+	const MilkYield yield = animal.milk(space);
 	if (yield.quantity == 0) {
 		return;
 	}
 
-	const domain::item::ItemStack stack{
-		.id = yield.product_id,
-		.quantity = static_cast<std::uint16_t>(yield.quantity),
-		.quality = Quality::BASE
-	};
+	const ItemStack stack{ .id = yield.product_id,
+			       .quantity = static_cast<std::uint16_t>(
+				       yield.quantity),
+			       .quality = Quality::BASE };
 	const std::uint16_t remaining =
 		player.get_inventory().add(stack, product->max_stack);
 	if (remaining != 0) {
@@ -378,26 +372,14 @@ void AnimalService::milk_animal(domain::player::Player &player,
 	}
 }
 
-bool AnimalService::has_ready_animals() const noexcept
-{
-	for (const domain::animal::Animal &animal : animals_) {
-		// cppcheck-suppress useStlAlgorithm
-		if (animal.is_ready_to_milk()) {
-			return true;
-		}
-	}
-	return false;
-}
-
-const std::vector<domain::animal::Animal> &
-AnimalService::animals() const noexcept
+const std::vector<Animal> &AnimalService::animals() const noexcept
 {
 	return animals_;
 }
 
 void AnimalService::care_all()
 {
-	for (domain::player::Player *player : players_.all()) {
+	for (Player *player : players_.all()) {
 		if (player != nullptr) {
 			(void)milk_ready(*player);
 		}
@@ -412,17 +394,17 @@ void AnimalService::update(const std::chrono::duration<double> dt)
 	update(*world_, dt);
 }
 
-void AnimalService::update(domain::world::World &world,
-			   const std::chrono::duration<double> dt)
+void AnimalService::update(World &world, const std::chrono::duration<double> dt)
 {
 	movement_.update(animals_, world, dt);
 }
 
-std::vector<const domain::animal::Animal *>
+std::vector<const Animal *>
 AnimalService::in_map(const core::MapId map_id) const
 {
-	std::vector<const domain::animal::Animal *> all_animals;
-	for (const domain::animal::Animal &animal : animals_) {
+	std::vector<const Animal *> all_animals;
+	all_animals.reserve(animals_.size());
+	for (const Animal &animal : animals_) {
 		if (animal.get_position().map_id == map_id) {
 			all_animals.push_back(&animal);
 		}

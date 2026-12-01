@@ -29,10 +29,6 @@ interaction_radius = 2.5
 
 # ─── Tiempo ─────────────────────────────────────────────────
 [time]
-minutes_per_day = 1200 # 20 h × 60 min
-day_start_hour = 6
-day_end_hour = 2
-
 [time.day_speeds]
 # Duración en minutos reales de un día completo
 slow = 21
@@ -136,6 +132,90 @@ sell = 30
 buy = 80
 sell = 40
 
+[prices.decorations.house_plant]
+buy = 50
+sell = 25
+
+[prices.decorations.small_plant]
+buy = 40
+sell = 20
+
+[prices.decorations.fern]
+buy = 40
+sell = 20
+
+[prices.decorations.potted_cactus]
+buy = 50
+sell = 25
+
+[prices.decorations.bonsai]
+buy = 90
+sell = 45
+
+[prices.decorations.potted_pine]
+buy = 70
+sell = 35
+
+[prices.decorations.cactus]
+buy = 70
+sell = 35
+
+[prices.decorations.palm]
+buy = 90
+sell = 45
+
+[prices.decorations.sunflower]
+buy = 60
+sell = 30
+
+[prices.decorations.sunflower_vase]
+buy = 60
+sell = 30
+
+[prices.decorations.skeleton_statue]
+buy = 120
+sell = 60
+
+[prices.decorations.tiki_statue]
+buy = 100
+sell = 50
+
+[prices.decorations.christmas_tree]
+buy = 150
+sell = 75
+
+[prices.decorations.birdhouse]
+buy = 80
+sell = 40
+
+[prices.decorations.coat_rack]
+buy = 70
+sell = 35
+
+[prices.decorations.globe]
+buy = 80
+sell = 40
+
+[prices.decorations.crystal]
+buy = 110
+sell = 55
+
+[prices.decorations.street_lamp]
+buy = 100
+sell = 50
+
+[prices.decorations.table_lamp]
+buy = 70
+sell = 35
+
+[prices.decorations.lantern]
+buy = 80
+sell = 40
+
+[prices.decorations.mushroom_lamp]
+buy = 90
+sell = 45
+
 
 # ─── Minería ────────────────────────────────────────────────
 [mining]
@@ -177,7 +257,7 @@ min_cavern_level = 5
 [enemies.skeleton]
 health = 50
 damage = 5
-spawn_weight = 50 # Probabilidad de spawn
+spawn_weight = 30 # Probabilidad de spawn
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -186,7 +266,7 @@ revive_seconds = 8.0
 [enemies.orc]
 health = 100
 damage = 10
-spawn_weight = 30
+spawn_weight = 25
 min_group = 3
 max_group = 6
 min_cavern_level = 1
@@ -197,7 +277,7 @@ gold_reward = 10
 health = 80
 damage = 8
 speed_multiplier = 1.5
-spawn_weight = 15
+spawn_weight = 20
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -206,7 +286,7 @@ min_cavern_level = 1
 health = 120
 damage = 15
 speed_multiplier = 1.0
-spawn_weight = 15
+spawn_weight = 20
 min_group = 1
 max_group = 1
 min_cavern_level = 1
@@ -222,7 +302,7 @@ damage_flame_blue = 5
 damage_flame_green = 10 # el doble
 speed_flame_blue = 1.0
 speed_flame_green = 0.5 # la mitad de rápida
-spawn_weight = 5
+spawn_weight = 15
 min_cavern_level = 1
 
 # ─── IA y spawn de enemigos ─────────────────────────────────
@@ -255,13 +335,13 @@ gold_max = 80
 damage = 8
 activation_ms = 2000
 cooldown_ms = 1000
-spawn_chance = 0.3
+spawn_chance = 0.2
 
 [traps.flamethrower]
 damage = 12
 activation_ms = 1500
 cooldown_ms = 800
-spawn_chance = 0.2
+spawn_chance = 0.1
 
 
 # ─── Calidad ────────────────────────────────────────────────

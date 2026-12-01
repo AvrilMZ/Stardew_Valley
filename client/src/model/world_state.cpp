@@ -1,15 +1,5 @@
 #include "world_state.h"
 
-const std::string &WorldState::get_multiplayer_code() const
-{
-	return multiplayer_code;
-}
-
-void WorldState::set_multiplayer_code(const std::string &code)
-{
-	multiplayer_code = code;
-}
-
 PlayersState &WorldState::players()
 {
 	return match_players;
@@ -88,4 +78,54 @@ DialogState &WorldState::dialogs()
 const DialogState &WorldState::dialogs() const
 {
 	return dialog_state;
+}
+
+MenuState &WorldState::menu()
+{
+	return menu_state;
+}
+
+const MenuState &WorldState::menu() const
+{
+	return menu_state;
+}
+
+SettingsState &WorldState::settings()
+{
+	return settings_state;
+}
+
+const SettingsState &WorldState::settings() const
+{
+	return settings_state;
+}
+
+ChestState &WorldState::chest()
+{
+	return chest_state;
+}
+
+const ChestState &WorldState::chest() const
+{
+	return chest_state;
+}
+
+WorldMapState &WorldState::world_map()
+{
+	return world_map_state;
+}
+
+const WorldMapState &WorldState::world_map() const
+{
+	return world_map_state;
+}
+
+SleepState &WorldState::sleep()
+{
+	return sleep_state;
+}
+
+const SleepState &WorldState::sleep() const
+{
+	return sleep_state;
 }

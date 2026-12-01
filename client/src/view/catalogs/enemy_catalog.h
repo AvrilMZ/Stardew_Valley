@@ -3,7 +3,8 @@
 
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
-#include "client/src/view/view_constants.h"
+#include "common/enemy_kind.h"
+#include "client/src/view/animation/enemy_pose.h"
 
 // Sprite catalog for the enemies: one strip of frames per pose.
 class EnemyCatalog {
@@ -23,6 +24,8 @@ class EnemyCatalog {
 	bool has_head(EnemyKind kind) const;
 	// The head of the enemy standing still, for icons.
 	Sprite head(EnemyKind kind) const;
+	// Frame of the blood sheet, numbered row by row.
+	Sprite blood(int frame) const;
 
 	~EnemyCatalog() = default;
 };

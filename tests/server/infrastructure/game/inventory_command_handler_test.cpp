@@ -53,7 +53,7 @@ TEST(InventoryCommandHandlerTest, UsesTheSelectedItem)
 	infrastructure::game::InventoryHandlers::register_handlers(
 		handler, monitor, inventory);
 
-	(void)inventory.add_item(player.get_id(), CONSUMABLE, 2, Quality::BASE);
+	(void)player.get_inventory().add({ CONSUMABLE, 2, Quality::BASE }, 10);
 	ASSERT_TRUE(inventory.select_slot(player.get_id(), 0));
 
 	handler.handle(application::ClientRequest{

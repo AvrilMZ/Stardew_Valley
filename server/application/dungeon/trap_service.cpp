@@ -1,20 +1,27 @@
 #include "server/application/dungeon/trap_service.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
 #include <string>
 
 #include "server/domain/player/player.h"
-#include "../../domain/world/map/map.h"
-#include "../../domain/world/map/map_element.h"
-#include "../../domain/world/map/tile.h"
+#include "server/domain/world/map/map.h"
+#include "server/domain/world/map/map_element.h"
+#include "server/domain/world/map/tile.h"
+#include "server/domain/world/map/position_search.h"
 
 namespace application::dungeon
 {
-namespace
-{
-const char *trap_name(const TrapType type) noexcept
+using domain::config::GameConfig;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapElement;
+using domain::world::MapElementType;
+using domain::world::MapType;
+using domain::world::PositionSearch;
+using domain::world::Tile;
+using domain::world::World;
+
+const char *TrapService::trap_name(const TrapType type) noexcept
 {
 	if (type == TrapType::FloorSpikes) {
 		return "spikes";
@@ -22,14 +29,14 @@ const char *trap_name(const TrapType type) noexcept
 	return "flamethrower";
 }
 
-const domain::config::GameConfig::TrapStats &
-trap_stats(const domain::config::GameConfig &config, const TrapType type)
+const GameConfig::TrapStats &TrapService::trap_stats(const GameConfig &config,
+						     const TrapType type)
 {
 	return config.traps.at(trap_name(type));
 }
 
-bool affects_player(const Trap &trap,
-		    const math::Coordinate &coordinate) noexcept
+bool TrapService::affects_player(const Trap &trap,
+				 const math::Coordinate &coordinate) noexcept
 {
 	const math::Coordinate &trap_coordinate = trap.position.coordinate;
 	if (trap.type == TrapType::FloorSpikes) {
@@ -40,11 +47,9 @@ bool affects_player(const Trap &trap,
 		       std::abs(coordinate.y - trap_coordinate.y) ==
 	       1;
 }
-} // namespace
 
-TrapService::TrapService(player::PlayerManager &players,
-			 domain::world::World &world,
-			 const domain::config::GameConfig &config)
+TrapService::TrapService(player::PlayerManager &players, World &world,
+			 const GameConfig &config)
 	: players_(players)
 	, world_(world)
 	, config_(config)
@@ -57,41 +62,36 @@ void TrapService::spawn_traps()
 	traps_.clear();
 	next_id_ = core::TrapId{ 1 };
 
-	for (const domain::world::Map *map : world_.all_maps()) {
-		if (map->get_type() == domain::world::MapType::Cavern) {
+	for (const Map *map : world_.all_maps()) {
+		if (map->get_type() == MapType::Cavern) {
 			spawn_in_map(*map);
 		}
 	}
 }
 
-void TrapService::spawn_in_map(const domain::world::Map &map)
+void TrapService::spawn_in_map(const Map &map)
 {
 	const double floor_chance =
 		trap_stats(config_, TrapType::FloorSpikes).spawn_chance;
 	const double wall_chance =
 		trap_stats(config_, TrapType::WallFlamethrower).spawn_chance;
 
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	std::uniform_real_distribution probability(0.0, 1.0);
 
-	for (int y = 0; y < map.get_height(); ++y) {
-		for (int x = 0; x < map.get_width(); ++x) {
-			const math::Coordinate coordinate{ x, y };
-			const domain::world::Tile *tile =
-				map.tile_at(coordinate);
-			if (tile != nullptr && tile->properties.spawn_zone &&
-			    map.is_walkable(coordinate)) {
-				if (floor_chance <= 0.0 ||
-				    probability(rng_) >= floor_chance) {
-					continue;
-				}
-				add_trap(map, coordinate,
-					 TrapType::FloorSpikes);
-			}
+	for (const math::Coordinate &coordinate :
+	     PositionSearch::find_free_tiles(map)) {
+		const Tile *tile = map.tile_at(coordinate);
+		if (tile == nullptr || !tile->properties.spawn_zone) {
+			continue;
 		}
+		if (floor_chance <= 0.0 || probability(rng_) >= floor_chance) {
+			continue;
+		}
+		add_trap(map, coordinate, TrapType::FloorSpikes);
 	}
 
-	for (const domain::world::MapElement &element : map.get_elements()) {
-		if (element.type == domain::world::MapElementType::Wall &&
+	for (const MapElement &element : map.get_elements()) {
+		if (element.type == MapElementType::Wall &&
 		    map.in_bounds(element.position) &&
 		    find_at(map.get_id(), element.position) == nullptr) {
 			// Una pared que no da a ningún piso no lleva lanzallamas.
@@ -111,8 +111,7 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 }
 
 std::optional<core::Direction>
-TrapService::flame_direction(const domain::world::Map &map,
-			     const math::Coordinate &wall) const
+TrapService::flame_direction(const Map &map, const math::Coordinate &wall) const
 {
 	// Primero hacia abajo: es el caso de las paredes de arriba del cuarto.
 	constexpr core::Direction directions[] = { core::Direction::South,
@@ -131,12 +130,10 @@ TrapService::flame_direction(const domain::world::Map &map,
 	return std::nullopt;
 }
 
-void TrapService::add_trap(const domain::world::Map &map,
-			   const math::Coordinate &coordinate,
+void TrapService::add_trap(const Map &map, const math::Coordinate &coordinate,
 			   const TrapType type, const core::Direction direction)
 {
-	const domain::config::GameConfig::TrapStats &stats =
-		trap_stats(config_, type);
+	const GameConfig::TrapStats &stats = trap_stats(config_, type);
 
 	Trap trap;
 	trap.id = next_id_;
@@ -198,7 +195,7 @@ void TrapService::advance_trap_timeline(Trap &trap, double remaining,
 void TrapService::on_trap_activated(const Trap &trap,
 				    std::vector<TrapDamageEvent> &events)
 {
-	for (domain::player::Player *player : players_.all()) {
+	for (Player *player : players_.all()) {
 		if (player == nullptr ||
 		    player->get_position().map_id != trap.position.map_id ||
 		    !affects_player(trap, player->get_position().coordinate)) {
@@ -208,8 +205,7 @@ void TrapService::on_trap_activated(const Trap &trap,
 	}
 }
 
-void TrapService::apply_trap_damage(const Trap &trap,
-				    domain::player::Player &player,
+void TrapService::apply_trap_damage(const Trap &trap, Player &player,
 				    std::vector<TrapDamageEvent> &events) const
 {
 	player.take_damage(trap.damage);
@@ -237,28 +233,26 @@ std::size_t TrapService::count() const noexcept
 
 const Trap *TrapService::find(const core::TrapId id) const noexcept
 {
-	const auto trap =
-		std::ranges::find_if(traps_, [id](const Trap &candidate) {
-			return candidate.id == id;
-		});
-	if (trap == traps_.end()) {
-		return nullptr;
+	// cppcheck-suppress useStlAlgorithm
+	for (const Trap &candidate : traps_) {
+		if (candidate.id == id) {
+			return &candidate;
+		}
 	}
-	return &(*trap);
+	return nullptr;
 }
 
 const Trap *
 TrapService::find_at(const core::MapId map_id,
 		     const math::Coordinate &coordinate) const noexcept
 {
-	const auto trap = std::ranges::find_if(
-		traps_, [map_id, &coordinate](const Trap &candidate) {
-			return candidate.position.map_id == map_id &&
-			       candidate.position.coordinate == coordinate;
-		});
-	if (trap == traps_.end()) {
-		return nullptr;
+	// cppcheck-suppress useStlAlgorithm
+	for (const Trap &candidate : traps_) {
+		if (candidate.position.map_id == map_id &&
+		    candidate.position.coordinate == coordinate) {
+			return &candidate;
+		}
 	}
-	return &(*trap);
+	return nullptr;
 }
 } // namespace application::dungeon

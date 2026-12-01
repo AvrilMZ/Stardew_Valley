@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/19/26.
-//
-
 #ifndef STARDEW_VALLEY_MOVABLE_ENTITY_H
 #define STARDEW_VALLEY_MOVABLE_ENTITY_H
+
 #include "server/domain/capabilities/i_locatable.h"
 #include "server/domain/world/movement/movement_state.h"
 
@@ -45,12 +42,6 @@ class MovableEntity : public capabilities::ILocatable {
 	 * @brief Obtiene la posición exacta en unidades del mundo.
 	 */
 	[[nodiscard]] math::Coordinate get_units() const noexcept;
-
-	/**
-	 * @brief Tile que ocupa una posición exacta.
-	 */
-	[[nodiscard]] static math::Coordinate
-	tile_of(math::Coordinate units) noexcept;
 
 	/**
 	 * @brief Mueve a la entidad a una posición exacta del mismo mapa.

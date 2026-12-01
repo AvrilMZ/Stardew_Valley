@@ -1,17 +1,16 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #include "skull_behavior.h"
 
 #include <utility>
 
 namespace application::enemy
 {
-SkullBehavior::SkullBehavior(const domain::config::GameConfig::SkullStats stats,
+using domain::config::GameConfig;
+using domain::enemy::DeathResolution;
+using domain::enemy::EnemyStats;
+
+SkullBehavior::SkullBehavior(const GameConfig::SkullStats &stats,
 			     std::string config_id)
-	: StatsEnemyBehavior(domain::config::GameConfig::EnemyStats{},
-			     std::move(config_id))
+	: StatsEnemyBehavior(GameConfig::EnemyStats{}, std::move(config_id))
 	, stats_(stats)
 {
 }
@@ -49,11 +48,11 @@ std::vector<EnemyKind> SkullBehavior::group_members(std::mt19937 &rng) const
 	return { kind() };
 }
 
-domain::enemy::EnemyStats SkullBehavior::initial_stats(std::mt19937 &rng) const
+EnemyStats SkullBehavior::initial_stats(std::mt19937 &rng) const
 {
 	const bool green = (rng() % 2U) == 0U;
 
-	return domain::enemy::EnemyStats{
+	return EnemyStats{
 		.health = stats_.health,
 		.damage = green ? stats_.damage_flame_green :
 				  stats_.damage_flame_blue,
@@ -63,7 +62,7 @@ domain::enemy::EnemyStats SkullBehavior::initial_stats(std::mt19937 &rng) const
 	};
 }
 
-domain::enemy::DeathResolution SkullBehavior::death_effect(std::mt19937 &) const
+DeathResolution SkullBehavior::death_effect(std::mt19937 &) const
 {
 	return {};
 }

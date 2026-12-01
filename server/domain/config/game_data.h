@@ -1,12 +1,7 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_GAME_DATA_H
 #define STARDEW_VALLEY_GAME_DATA_H
 
 #include <cstdint>
-#include <string>
 #include <vector>
 
 #include "server/domain/community/community_set.h"

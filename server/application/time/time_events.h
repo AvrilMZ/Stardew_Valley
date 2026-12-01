@@ -10,11 +10,6 @@
 
 namespace application::time
 {
-struct HourChanged {
-	domain::time::GameTime old_time;
-	domain::time::GameTime new_time;
-};
-
 struct DayEnding {
 	domain::time::GameTime time;
 };
@@ -30,16 +25,6 @@ struct DayChanged {
 class TimeEvents {
     public:
 	TimeEvents() = default;
-
-	/**
-	 * @brief Registra un handler para cambios de hora.
-	 * 
-	 * @param handler Función que recibe el cambio de hora.
-	 */
-	void on_hour_changed(std::function<void(const HourChanged &)> handler)
-	{
-		hour_changed_.push_back(std::move(handler));
-	}
 
 	/**
 	 * @brief Registra un handler para el final del día.
@@ -59,14 +44,6 @@ class TimeEvents {
 	void on_day_changed(std::function<void(const DayChanged &)> handler)
 	{
 		day_changed_.push_back(std::move(handler));
-	}
-
-	void publish(const HourChanged &event) const
-	{
-		for (const std::function<void(const HourChanged &)> &handler :
-		     hour_changed_) {
-			handler(event);
-		}
 	}
 
 	void publish(const DayEnding &event) const
@@ -89,7 +66,6 @@ class TimeEvents {
 	TimeEvents &operator=(const TimeEvents &) = delete;
 
     private:
-	std::vector<std::function<void(const HourChanged &)> > hour_changed_;
 	std::vector<std::function<void(const DayEnding &)> > day_ending_;
 	std::vector<std::function<void(const DayChanged &)> > day_changed_;
 };

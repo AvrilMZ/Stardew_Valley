@@ -1,7 +1,3 @@
-//
-// Eventos de combate observables por otras funcionalidades.
-//
-
 #ifndef STARDEW_VALLEY_COMBAT_EVENTS_H
 #define STARDEW_VALLEY_COMBAT_EVENTS_H
 

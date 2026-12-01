@@ -32,6 +32,7 @@ using domain::world::MapType;
 using domain::world::World;
 using infrastructure::game::ContainerHandlers;
 using infrastructure::net::ClientsMonitor;
+using application::chest::ChestSide;
 
 const core::PlayerId PLAYER_ID{ 1 };
 const core::MapId FARM_ID{ 0 };
@@ -66,7 +67,8 @@ struct Fixture {
 			}
 		}
 		world.add_map(std::move(map));
-		player = &players.add(PLAYER_ID, tests::make_character("Player"));
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
 
 		const domain::item::Item *chest_def = items.find(CHEST);
 		EXPECT_NE(chest_def, nullptr);
@@ -107,7 +109,8 @@ TEST(ContainerHandlersTest, MovesTheWholeStackIntoTheChest)
 	Fixture fixture;
 	fixture.give_ore(3);
 
-	fixture.handlers.handle_move(PLAYER_ID, 0, 0, 1, 0, 0, fixture.chests,
+	fixture.handlers.handle_move(PLAYER_ID, ChestSide::Player, 0,
+				     ChestSide::Container, 0, 0, fixture.chests,
 				     fixture.monitor);
 
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 0);
@@ -120,10 +123,12 @@ TEST(ContainerHandlersTest, MovesAPartialStackBackToThePlayer)
 {
 	Fixture fixture;
 	fixture.give_ore(3);
-	fixture.handlers.handle_move(PLAYER_ID, 0, 0, 1, 0, 0, fixture.chests,
+	fixture.handlers.handle_move(PLAYER_ID, ChestSide::Player, 0,
+				     ChestSide::Container, 0, 0, fixture.chests,
 				     fixture.monitor);
 
-	fixture.handlers.handle_move(PLAYER_ID, 1, 0, 0, 0, 2, fixture.chests,
+	fixture.handlers.handle_move(PLAYER_ID, ChestSide::Container, 0,
+				     ChestSide::Player, 0, 2, fixture.chests,
 				     fixture.monitor);
 
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 2);
@@ -131,17 +136,14 @@ TEST(ContainerHandlersTest, MovesAPartialStackBackToThePlayer)
 	EXPECT_EQ(fixture.placed_chest()->get_inventory().count(ORE), 1);
 }
 
-// Cerrar con el id equivocado no cierra; con el correcto sí.
-TEST(ContainerHandlersTest, CloseRequiresTheExpectedChest)
+// Cerrar el popup deja al jugador sin cofre abierto.
+TEST(ContainerHandlersTest, CloseClosesTheOpenChest)
 {
 	Fixture fixture;
+	ASSERT_TRUE(fixture.chests.open_chest(PLAYER_ID).has_value());
 
-	fixture.handlers.handle_close(
-		PLAYER_ID, core::PlaceableId{ fixture.chest_id.value() + 1 },
-		fixture.chests, fixture.monitor);
-	EXPECT_TRUE(fixture.chests.open_chest(PLAYER_ID).has_value());
+	fixture.handlers.handle_close(PLAYER_ID, fixture.chests,
+				      fixture.monitor);
 
-	fixture.handlers.handle_close(PLAYER_ID, fixture.chest_id,
-				      fixture.chests, fixture.monitor);
 	EXPECT_FALSE(fixture.chests.open_chest(PLAYER_ID).has_value());
 }

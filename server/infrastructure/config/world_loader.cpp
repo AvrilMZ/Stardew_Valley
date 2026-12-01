@@ -17,6 +17,7 @@
 #include "server/domain/world/map/map.h"
 #include "server/domain/world/map/map_element.h"
 #include "server/domain/world/map/tile.h"
+#include "server/domain/world/map/position_search.h"
 
 namespace infrastructure::config
 {
@@ -73,6 +74,12 @@ TomlWorldLoader::parse_entity_type(const std::string_view value)
 	}
 	if (normalized == "dungeonchest") {
 		return domain::world::MapElementType::DungeonChest;
+	}
+	if (normalized == "cowshed") {
+		return domain::world::MapElementType::Cowshed;
+	}
+	if (normalized == "henhouse") {
+		return domain::world::MapElementType::Henhouse;
 	}
 	return domain::world::MapElementType::Generic;
 }
@@ -357,31 +364,6 @@ void TomlWorldLoader::add_spawn_zones(const toml::table &table,
 		});
 }
 
-std::optional<math::Coordinate>
-TomlWorldLoader::find_bed_spawn(const domain::world::Map &map,
-				const domain::world::MapElement &bed)
-{
-	const int max_radius = std::max(map.get_width(), map.get_height());
-	for (int radius = 1; radius <= max_radius; ++radius) {
-		for (int dy = -radius; dy <= radius; ++dy) {
-			for (int dx = -radius; dx <= radius; ++dx) {
-				if (std::max(std::abs(dx), std::abs(dy)) !=
-				    radius) {
-					continue;
-				}
-				const math::Coordinate candidate{
-					bed.position.x + dx,
-					bed.position.y + dy,
-				};
-				if (map.is_walkable(candidate)) {
-					return candidate;
-				}
-			}
-		}
-	}
-	return map.find_default_spawn();
-}
-
 void TomlWorldLoader::add_beds(
 	domain::world::Map &map, const core::MapId map_id,
 	const std::vector<domain::world::MapElement> &beds,
@@ -389,6 +371,14 @@ void TomlWorldLoader::add_beds(
 {
 	const core::ItemId BED_ITEM_ID{ "bed" };
 	for (const domain::world::MapElement &bed : beds) {
+		std::optional<math::Coordinate> spawn =
+			domain::world::PositionSearch::find_walkable_near(
+				map, bed.position);
+		if (!spawn.has_value()) {
+			spawn = domain::world::PositionSearch::find_default(
+				map);
+		}
+
 		const core::PlaceableId placeable_id = next_placeable_id;
 		++next_placeable_id;
 		(void)map.add_placeable(
@@ -398,8 +388,7 @@ void TomlWorldLoader::add_beds(
 					.map_id = map_id,
 					.coordinate = bed.position,
 				},
-				find_bed_spawn(map, bed).value_or(
-					bed.position)));
+				spawn.value_or(bed.position)));
 	}
 }
 

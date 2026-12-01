@@ -25,7 +25,11 @@ using application::mining::MiningService;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::mining::MineralNode;
+using domain::player::Player;
+using domain::player::Vitals;
 using domain::world::Map;
+using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
 using domain::world::World;
@@ -120,9 +124,11 @@ std::unique_ptr<Map> make_cavern(const int level = 1, const int size = 6)
 	return map;
 }
 
-void give_selected(InventoryService &inventory, const core::ItemId &item_id)
+void give_selected(InventoryService &inventory, Player &player,
+		   const core::ItemId &item_id)
 {
-	EXPECT_EQ(inventory.add_item(PLAYER_ID, item_id, 1, Quality::BASE), 0);
+	EXPECT_EQ(player.get_inventory().add({ item_id, 1, Quality::BASE }, 1),
+		  0);
 	EXPECT_TRUE(inventory.select_slot(PLAYER_ID, 0));
 }
 
@@ -137,8 +143,7 @@ class MiningFixture {
 		, service(players, items, world, building_config)
 	{
 		player = &players.add(PLAYER_ID, "Player");
-		player->set_position(
-			domain::world::MapPosition{ CAVERN_ID, { 2, 2 } });
+		player->set_position(MapPosition{ CAVERN_ID, { 2, 2 } });
 		world.add_map(make_cavern(cavern_level));
 	}
 
@@ -153,7 +158,7 @@ class MiningFixture {
 	World world;
 	InventoryService inventory;
 	MiningService service;
-	domain::player::Player *player{ nullptr };
+	Player *player{ nullptr };
 };
 } // namespace
 
@@ -210,7 +215,7 @@ TEST(MiningServiceTest, RequiresThePickaxeToBeSelected)
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
-	give_selected(fixture.inventory, SHOVEL);
+	give_selected(fixture.inventory, *fixture.player, SHOVEL);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -227,7 +232,7 @@ TEST(MiningServiceTest, CoalIsObtainedAfterOneHit)
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { COAL, 1 }));
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -249,7 +254,7 @@ TEST(MiningServiceTest, LapisRequiresSeveralHits)
 		make_config({ { LAPIS.value(), mineral(100, 2, 0.0) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 2 }));
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult first =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -276,16 +281,15 @@ TEST(MiningServiceTest, DoesNotDamageAMineralWithoutEnergy)
 		make_config({ { LAPIS.value(), mineral(100, 2) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 2 }));
-	give_selected(fixture.inventory, PICKAXE);
-	fixture.player->set_vitals(domain::player::Vitals{ .energy = 0 });
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
+	fixture.player->set_vitals(Vitals{ .energy = 0 });
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
 
 	EXPECT_TRUE(result.handled);
 	EXPECT_FALSE(result.success);
-	const domain::mining::MineralNode *node =
-		fixture.map()->mineral_at({ 2, 3 });
+	const MineralNode *node = fixture.map()->mineral_at({ 2, 3 });
 	ASSERT_NE(node, nullptr);
 	EXPECT_EQ(node->hits_remaining, 2);
 	EXPECT_EQ(fixture.player->get_inventory().count(LAPIS), 0);
@@ -298,7 +302,7 @@ TEST(MiningServiceTest, LapisCanBreakWithoutObtainingTheMaterial)
 		make_config({ { LAPIS.value(), mineral(100, 1, 1.0) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { LAPIS, 1 }));
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -318,7 +322,7 @@ TEST(MiningServiceTest, SilverCanTriggerAnOrcHerd)
 		make_config({ { SILVER.value(), mineral(100, 1, 0.0, 1.0) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 2, 3 }, { SILVER, 1 }));
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -354,7 +358,7 @@ TEST(MiningServiceTest, RejectsClicksOutsideTheActionRadius)
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
 	ASSERT_TRUE(fixture.map()->place_mineral({ 0, 0 }, { COAL, 1 }));
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 0, 0 });
@@ -369,7 +373,7 @@ TEST(MiningServiceTest, DoesNothingOnATileWithoutAMineral)
 {
 	const GameConfig config = make_config({ { "coal", mineral(100, 1) } });
 	MiningFixture fixture{ config };
-	give_selected(fixture.inventory, PICKAXE);
+	give_selected(fixture.inventory, *fixture.player, PICKAXE);
 
 	const MiningResult result =
 		fixture.service.use_selected_tool(PLAYER_ID, { 2, 3 });
@@ -395,7 +399,7 @@ TEST(MiningServiceTest, RefreshesMineralsOnANewDay)
 	}
 	ASSERT_TRUE(map->mineral_positions().empty());
 
-	fixture.service.advance_day();
+	fixture.service.spawn_minerals();
 
 	EXPECT_EQ(map->mineral_positions().size(), initial);
 }

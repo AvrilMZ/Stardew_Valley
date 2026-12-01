@@ -15,8 +15,9 @@ class Player {
 	common::Direction dir;
 	bool moving;
 
-	ToolAction action = ToolAction::NONE;
-	uint8_t action_seq = 0;
+	ToolAction action;
+	uint8_t action_seq;
+	uint8_t hurt_seq;
 
     public:
 	Player(int start_x, int start_y);
@@ -24,6 +25,7 @@ class Player {
 	void update(int new_x, int new_y, common::Direction new_dir,
 		    bool walking);
 	void start_tool_use(ToolAction new_action);
+	void take_hit();
 
 	int get_x() const;
 	int get_y() const;
@@ -32,6 +34,7 @@ class Player {
 
 	ToolAction get_action() const;
 	uint8_t get_action_seq() const;
+	uint8_t get_hurt_seq() const;
 };
 
 #endif // __PLAYER_H__

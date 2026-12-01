@@ -1,7 +1,3 @@
-//
-// Lógica de uso de los cofres que el jugador coloca en el mundo.
-//
-
 #include "common_chest_service.h"
 
 #include "server/domain/inventory/inventory.h"
@@ -10,7 +6,15 @@
 
 namespace application::chest
 {
-CommonChestService::CommonChestService(domain::world::World &world,
+using domain::decoration::Chest;
+using domain::decoration::Placeable;
+using domain::inventory::Inventory;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::World;
+
+CommonChestService::CommonChestService(World &world,
 				       inventory::InventoryService &inventory,
 				       const double interaction_radius)
 	: world_(world)
@@ -31,8 +35,7 @@ CommonChestService::failure(const ChestInteractionStatus status,
 	return result;
 }
 
-bool CommonChestService::is_near(const domain::world::MapPosition &from,
-				 const domain::world::MapPosition &to,
+bool CommonChestService::is_near(const MapPosition &from, const MapPosition &to,
 				 const double radius) noexcept
 {
 	if (from.map_id != to.map_id) {
@@ -41,11 +44,10 @@ bool CommonChestService::is_near(const domain::world::MapPosition &from,
 	return from.coordinate.distance_to(to.coordinate) <= radius;
 }
 
-bool CommonChestService::is_player_near_chest(
-	const core::PlayerId player_id,
-	const domain::decoration::Chest &chest) const noexcept
+bool CommonChestService::is_player_near_chest(const core::PlayerId player_id,
+					      const Chest &chest) const noexcept
 {
-	domain::player::Player *player = world_.find_player(player_id);
+	Player *player = world_.find_player(player_id);
 	if (player == nullptr) {
 		return false;
 	}
@@ -53,12 +55,10 @@ bool CommonChestService::is_player_near_chest(
 		       interaction_radius_);
 }
 
-domain::decoration::Chest *
-CommonChestService::find_chest(const core::PlaceableId id) noexcept
+Chest *CommonChestService::find_chest(const core::PlaceableId id) noexcept
 {
-	for (domain::world::Map *map : world_.all_maps()) {
-		auto *chest = dynamic_cast<domain::decoration::Chest *>(
-			map->find_placeable(id));
+	for (Map *map : world_.all_maps()) {
+		auto *chest = dynamic_cast<Chest *>(map->find_placeable(id));
 		if (chest != nullptr) {
 			return chest;
 		}
@@ -66,13 +66,12 @@ CommonChestService::find_chest(const core::PlaceableId id) noexcept
 	return nullptr;
 }
 
-const domain::decoration::Chest *
+const Chest *
 CommonChestService::find_chest(const core::PlaceableId id) const noexcept
 {
-	for (const domain::world::Map *map : world_.all_maps()) {
+	for (const Map *map : world_.all_maps()) {
 		const auto *chest =
-			dynamic_cast<const domain::decoration::Chest *>(
-				map->find_placeable(id));
+			dynamic_cast<const Chest *>(map->find_placeable(id));
 		if (chest != nullptr) {
 			return chest;
 		}
@@ -80,31 +79,29 @@ CommonChestService::find_chest(const core::PlaceableId id) const noexcept
 	return nullptr;
 }
 
-domain::decoration::Chest *
-CommonChestService::resolve(const core::PlayerId player_id,
-			    const math::Coordinate &target,
-			    ChestInteractionStatus &status)
+Chest *CommonChestService::resolve(const core::PlayerId player_id,
+				   const math::Coordinate &target,
+				   ChestInteractionStatus &status)
 {
-	domain::player::Player *player = world_.find_player(player_id);
+	Player *player = world_.find_player(player_id);
 	if (player == nullptr) {
 		status = ChestInteractionStatus::PlayerNotFound;
 		return nullptr;
 	}
 
-	domain::world::Map *map =
-		world_.find_map(player->get_position().map_id);
+	Map *map = world_.find_map(player->get_position().map_id);
 	if (map == nullptr) {
 		status = ChestInteractionStatus::NoChest;
 		return nullptr;
 	}
 
-	const domain::decoration::Placeable *placed = map->placeable_at(target);
+	const Placeable *placed = map->placeable_at(target);
 	if (placed == nullptr) {
 		status = ChestInteractionStatus::NoChest;
 		return nullptr;
 	}
 
-	domain::decoration::Chest *chest = find_chest(placed->get_id());
+	Chest *chest = find_chest(placed->get_id());
 	if (chest == nullptr) {
 		status = ChestInteractionStatus::NoChest;
 		return nullptr;
@@ -124,7 +121,7 @@ CommonChestService::toggle(const core::PlayerId player_id,
 			   const math::Coordinate &target)
 {
 	ChestInteractionStatus status{ ChestInteractionStatus::Ok };
-	domain::decoration::Chest *chest = resolve(player_id, target, status);
+	Chest *chest = resolve(player_id, target, status);
 	if (chest == nullptr) {
 		bool handled = false;
 		if (status == ChestInteractionStatus::TooFar) {
@@ -149,18 +146,12 @@ CommonChestService::toggle(const core::PlayerId player_id,
 	return result;
 }
 
-ChestInteractionResult
-CommonChestService::close(const core::PlayerId player_id,
-			  const core::PlaceableId expected)
+ChestInteractionResult CommonChestService::close(const core::PlayerId player_id)
 {
 	const auto it = open_by_player_.find(player_id);
 	if (it == open_by_player_.end()) {
 		return failure(ChestInteractionStatus::NoOpenChest, false,
 			       core::PlaceableId{});
-	}
-	if (expected.value() != 0 && it->second != expected) {
-		return failure(ChestInteractionStatus::NoOpenChest, true,
-			       it->second);
 	}
 
 	const core::PlaceableId chest_id = it->second;
@@ -174,21 +165,20 @@ CommonChestService::close(const core::PlayerId player_id,
 	return result;
 }
 
-const domain::decoration::Chest *
+const Chest *
 CommonChestService::chest(const core::PlaceableId id) const noexcept
 {
 	return find_chest(id);
 }
 
-domain::decoration::Chest *
-CommonChestService::open_chest_for(const core::PlayerId player_id)
+Chest *CommonChestService::open_chest_for(const core::PlayerId player_id)
 {
 	const auto it = open_by_player_.find(player_id);
 	if (it == open_by_player_.end()) {
 		return nullptr;
 	}
 
-	domain::decoration::Chest *chest = find_chest(it->second);
+	Chest *chest = find_chest(it->second);
 	const bool usable = chest != nullptr &&
 			    is_player_near_chest(player_id, *chest);
 	if (!usable) {
@@ -222,10 +212,10 @@ bool CommonChestService::is_valid_slot(const ChestSide side,
 	return false;
 }
 
-core::ItemId CommonChestService::item_at(
-	const domain::inventory::Inventory &player_inventory,
-	const domain::inventory::Inventory &chest_inventory,
-	const ChestSide side, const std::size_t slot)
+core::ItemId CommonChestService::item_at(const Inventory &player_inventory,
+					 const Inventory &chest_inventory,
+					 const ChestSide side,
+					 const std::size_t slot)
 {
 	if (side == ChestSide::Player) {
 		return player_inventory.at(slot).id;
@@ -234,10 +224,9 @@ core::ItemId CommonChestService::item_at(
 }
 
 std::uint16_t CommonChestService::transfer_between_slots(
-	domain::player::Player &player, domain::decoration::Chest &chest,
-	const ChestSide from_side, const std::size_t from_slot,
-	const ChestSide to_side, const std::size_t to_slot,
-	const std::uint16_t quantity)
+	Player &player, Chest &chest, const ChestSide from_side,
+	const std::size_t from_slot, const ChestSide to_side,
+	const std::size_t to_slot, const std::uint16_t quantity)
 {
 	if (from_side == ChestSide::Player && to_side == ChestSide::Container) {
 		if (quantity == 0) {
@@ -288,13 +277,13 @@ ChestInteractionResult CommonChestService::move(const core::PlayerId player_id,
 						const std::size_t to_slot,
 						const std::uint16_t quantity)
 {
-	domain::player::Player *player = world_.find_player(player_id);
+	Player *player = world_.find_player(player_id);
 	if (player == nullptr) {
 		return failure(ChestInteractionStatus::PlayerNotFound, false,
 			       core::PlaceableId{});
 	}
 
-	domain::decoration::Chest *chest = open_chest_for(player_id);
+	Chest *chest = open_chest_for(player_id);
 	if (chest == nullptr) {
 		return failure(ChestInteractionStatus::NoOpenChest, false,
 			       core::PlaceableId{});
@@ -339,7 +328,7 @@ CommonChestService::prune_stale()
 	std::vector<std::pair<core::PlayerId, core::PlaceableId> > closed;
 	for (auto it = open_by_player_.begin(); it != open_by_player_.end();) {
 		const core::PlaceableId chest_id = it->second;
-		domain::decoration::Chest *chest = find_chest(chest_id);
+		Chest *chest = find_chest(chest_id);
 		const bool valid = chest != nullptr &&
 				   is_player_near_chest(it->first, *chest);
 		if (valid) {

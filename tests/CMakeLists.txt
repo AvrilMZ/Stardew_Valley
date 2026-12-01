@@ -19,7 +19,6 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/heal_player.cpp
 		${CMAKE_SOURCE_DIR}/server/application/command/cheats/restore_energy.cpp
 		${CMAKE_SOURCE_DIR}/server/application/community/community_center_service.cpp
-		${CMAKE_SOURCE_DIR}/server/application/community/community_center_status_formatter.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/common_chest_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/decoration/decoration_service.cpp
 		${CMAKE_SOURCE_DIR}/server/application/animal/animal_registry.cpp
@@ -64,6 +63,8 @@ target_sources(sv_tests
 		${CMAKE_SOURCE_DIR}/server/domain/player/player.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/time/game_clock.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/map/map.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/map/tile_units.cpp
+		${CMAKE_SOURCE_DIR}/server/domain/world/map/position_search.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/interaction_target.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/world_spawn_service.cpp
 		${CMAKE_SOURCE_DIR}/server/domain/world/movement/world_movement_service.cpp

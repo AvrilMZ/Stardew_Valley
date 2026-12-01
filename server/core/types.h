@@ -1,13 +1,11 @@
-//
-// Created by avril on 12/10/26.
-//
-
 #ifndef STARDEW_VALLEY_TYPES_H
 #define STARDEW_VALLEY_TYPES_H
+
 #include "strong_id.h"
 #include "common/direction.h"
 #include "common/math/coordinate.h"
 
+#include <array>
 #include <cstdint>
 #include <string>
 
@@ -16,7 +14,6 @@ namespace core
 struct MatchTag {};
 struct PlayerTag {};
 struct MapTag {};
-struct VisualTileTag {};
 struct PlaceableTag {};
 struct ItemTag {};
 struct AnimalTag {};
@@ -28,7 +25,6 @@ struct GiftTag {};
 using MatchId = StrongId<MatchTag, std::string>;
 using PlayerId = StrongId<PlayerTag, std::uint16_t>;
 using MapId = StrongId<MapTag, std::uint16_t>;
-using VisualTileId = StrongId<VisualTileTag, std::uint16_t>;
 using PlaceableId = StrongId<PlaceableTag, std::uint32_t>;
 using ItemId = StrongId<ItemTag, std::string>;
 using AnimalId = StrongId<AnimalTag, std::string>;
@@ -45,6 +41,10 @@ enum class Direction : std::uint8_t {
 };
 
 struct DirectionUtils {
+	static constexpr std::array<Direction, 4> ALL_DIRECTIONS{
+		Direction::North, Direction::South, Direction::East, Direction::West
+	};
+
 	/**
 	 * @brief Obtiene el desplazamiento de coordenadas correspondiente a
 	 * una dirección.

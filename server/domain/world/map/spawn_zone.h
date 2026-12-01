@@ -1,7 +1,3 @@
-//
-// Zonas rectangulares declaradas por el editor para el spawn de entidades.
-//
-
 #ifndef STARDEW_VALLEY_SPAWN_ZONE_H
 #define STARDEW_VALLEY_SPAWN_ZONE_H
 
@@ -25,7 +21,8 @@ struct SpawnZone {
 	int width{ 0 };
 	int height{ 0 };
 
-	[[nodiscard]] bool contains(const math::Coordinate coordinate) const noexcept
+	[[nodiscard]] bool
+	contains(const math::Coordinate coordinate) const noexcept
 	{
 		return coordinate.x >= origin.x &&
 		       coordinate.x < origin.x + width &&

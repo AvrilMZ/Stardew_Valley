@@ -1,6 +1,7 @@
 #ifndef __DRAWABLE_H__
 #define __DRAWABLE_H__
 
+#include <cstdint>
 #include <optional>
 
 #include <SDL2pp/SDL2pp.hh>
@@ -24,6 +25,8 @@ struct Drawable {
 	// Point (relative to dst) the sprite rotates around.
 	std::optional<SDL2pp::Point> pivot;
 	std::optional<SDL2pp::Color> tint;
+	// From 0 (invisible) to 255 (opaque). Empty: opaque.
+	std::optional<uint8_t> alpha;
 
 	Drawable(const Sprite &sprite, const SDL2pp::Rect &dst,
 		 bool flip = false);

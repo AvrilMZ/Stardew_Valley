@@ -42,6 +42,10 @@ void Client::update_state_from_server(WorldView &world_view)
 		world_view.set_map(world_state.map());
 		world_state.map().known_change();
 	}
+	if (world_state.world_map().previews_changed()) {
+		world_view.set_world_map(world_state.world_map());
+		world_state.world_map().known_previews_change();
+	}
 }
 
 void Client::game_loop(WorldView &world_view, GameController &controller)
@@ -54,6 +58,11 @@ void Client::game_loop(WorldView &world_view, GameController &controller)
 		world_view.render();
 		it = loop.sleep_until_next_frame();
 	}
+}
+
+bool Client::lost_connection() const
+{
+	return started && !receiver.is_alive();
 }
 
 void Client::run()
@@ -71,9 +80,15 @@ void Client::run()
 	GameController controller(commands, world_state.inventory(), world_view,
 				  world_state.chat(), world_state.players(),
 				  world_state.dialogs(),
-				  world_state.community(), sounds);
+				  world_state.community(), world_state.menu(),
+				  world_state.settings(), world_state.chest(),
+				  world_state.world_map(), world_state.sleep(),
+				  sounds);
 
 	game_loop(world_view, controller);
+	if (lost_connection()) {
+		window.hide();
+	}
 }
 
 LobbyHandler &Client::get_lobby_handler()

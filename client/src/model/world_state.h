@@ -3,14 +3,18 @@
 
 #include <cstdint>
 #include <optional>
-#include <string>
 #include <vector>
 
 #include "chat_state.h"
+#include "chest_state.h"
 #include "community_state.h"
 #include "dialog_state.h"
 #include "inventory.h"
 #include "map_state.h"
+#include "menu_state.h"
+#include "settings_state.h"
+#include "sleep_state.h"
+#include "world_map_state.h"
 #include "players_state.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
 #include "common/protocol/server/message/dto/player_stats_dto.h"
@@ -21,7 +25,6 @@ class WorldState {
 	using GameTime = Protocol::Server::Message::DTO::GameTime;
 	using PlayerStats = Protocol::Server::Message::DTO::Stats;
 
-	std::string multiplayer_code; // "" si el código aún no se solicitó
 	PlayersState match_players;
 	MapState current_map;
 	GameTime game_time{};
@@ -30,15 +33,17 @@ class WorldState {
 	ChatState chat_state;
 	CommunityState community_state;
 	DialogState dialog_state;
+	MenuState menu_state;
+	SettingsState settings_state;
+	ChestState chest_state;
+	WorldMapState world_map_state;
+	SleepState sleep_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
 
     public:
 	WorldState() = default;
-
-	const std::string &get_multiplayer_code() const;
-	void set_multiplayer_code(const std::string &code);
 
 	const GameTime &get_game_time() const;
 	void update_game_time(const GameTime &snapshot_game_time);
@@ -63,6 +68,21 @@ class WorldState {
 
 	DialogState &dialogs();
 	const DialogState &dialogs() const;
+
+	MenuState &menu();
+	const MenuState &menu() const;
+
+	SettingsState &settings();
+	const SettingsState &settings() const;
+
+	ChestState &chest();
+	const ChestState &chest() const;
+
+	WorldMapState &world_map();
+	const WorldMapState &world_map() const;
+
+	SleepState &sleep();
+	const SleepState &sleep() const;
 
 	~WorldState() = default;
 };

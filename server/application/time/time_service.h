@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #ifndef STARDEW_VALLEY_TIME_SERVICE_H
 #define STARDEW_VALLEY_TIME_SERVICE_H
 
@@ -28,23 +24,6 @@ class TimeService {
 	void sleep_until_next_day();
 
 	/**
-	 * @brief Pausa el avance del reloj.
-	 */
-	void pause() noexcept;
-
-	/**
-	 * @brief Reanuda el avance del reloj.
-	 */
-	void resume() noexcept;
-
-	/**
-	 * @brief Indica si el servicio está pausado.
-	 *
-	 * @return `true` si está pausado; de lo contrario, `false`.
-	 */
-	[[nodiscard]] bool is_paused() const noexcept;
-
-	/**
 	 * @brief Cambia la velocidad del reloj.
 	 *
 	 * @param game_minutes_per_real_second Minutos de juego por segundo real.
@@ -64,7 +43,6 @@ class TimeService {
     private:
 	domain::time::GameClock clock_;
 	TimeEvents &events_;
-	bool paused_{ false };
 };
 } // namespace application::time
 

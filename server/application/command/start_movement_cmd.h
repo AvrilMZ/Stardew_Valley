@@ -1,9 +1,6 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_START_MOVEMENT_COMMAND_H
 #define STARDEW_VALLEY_START_MOVEMENT_COMMAND_H
+
 #include "i_command.h"
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"

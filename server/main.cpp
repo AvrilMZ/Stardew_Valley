@@ -6,10 +6,18 @@
 #include "server/infrastructure/config/config_loader.h"
 #include "server/infrastructure/config/game_data_loader.h"
 
+#ifndef SV_SERVER_CONFIG_PATH
+#define SV_SERVER_CONFIG_PATH "server/config/game.toml"
+#endif
+
+#ifndef SV_SERVER_DATA_PATH
+#define SV_SERVER_DATA_PATH "server/data/game_data.toml"
+#endif
+
 constexpr int ARGC_SERVER = 2;
 constexpr int SERVNAME_INDEX = 1;
-constexpr const char *CONFIG_PATH = "server/config/game.toml";
-constexpr const char *GAME_DATA_PATH = "server/data/game_data.toml";
+constexpr const char *CONFIG_PATH = SV_SERVER_CONFIG_PATH;
+constexpr const char *GAME_DATA_PATH = SV_SERVER_DATA_PATH;
 
 int main(int argc, char *argv[])
 {

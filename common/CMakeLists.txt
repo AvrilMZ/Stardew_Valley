@@ -4,6 +4,7 @@ target_sources(sv_common
         protocol/client/message/message.cpp
         protocol/client/message/msg_chat_private.cpp
         protocol/client/message/msg_chat_public.cpp
+        protocol/client/message/msg_container_move_item.cpp
         protocol/client/message/msg_gift_response.cpp
         protocol/client/message/msg_market_buy.cpp
         protocol/client/message/msg_market_sell.cpp
@@ -24,13 +25,18 @@ target_sources(sv_common
         protocol/server/message/msg_characters.cpp
         protocol/server/message/msg_chat_update.cpp
         protocol/server/message/msg_community_status_update.cpp
+        protocol/server/message/msg_container_open.cpp
         protocol/server/message/msg_dungeon_chests.cpp
         protocol/server/message/msg_gift_offer.cpp
         protocol/server/message/msg_map_layout.cpp
+        protocol/server/message/msg_map_preview.cpp
         protocol/server/message/msg_multiplayer_code.cpp
+        protocol/server/message/msg_player_action.cpp
         protocol/server/message/msg_player_inventory.cpp
+        protocol/server/message/msg_player_locations.cpp
         protocol/server/message/msg_player_stats.cpp
         protocol/server/message/msg_welcome.cpp
+        protocol/server/message/msg_world_overview.cpp
         protocol/server/message/msg_world_snapshot.cpp
         protocol/server/message/lobby/msg_join_match_result.cpp
         protocol/server/message/lobby/msg_list_matches.cpp
@@ -44,6 +50,7 @@ target_sources(sv_common
         string_utils.cpp
 
 	PUBLIC
+        asset_paths.h
         customization/accessory.h
         customization/appearance.h
         customization/character.h
@@ -58,6 +65,7 @@ target_sources(sv_common
         protocol/client/message/message.h
         protocol/client/message/msg_chat_private.h
         protocol/client/message/msg_chat_public.h
+        protocol/client/message/msg_container_move_item.h
         protocol/client/message/msg_day_ok.h
         protocol/client/message/msg_gift_response.h
         protocol/client/message/msg_market_buy.h
@@ -85,14 +93,19 @@ target_sources(sv_common
         protocol/server/message/msg_characters.h
         protocol/server/message/msg_chat_update.h
         protocol/server/message/msg_community_status_update.h
-        protocol/server/message/msg_dungeon_chests.cpp
+        protocol/server/message/msg_container_open.h
+        protocol/server/message/msg_dungeon_chests.h
         protocol/server/message/msg_game_completed.h
         protocol/server/message/msg_gift_offer.h
         protocol/server/message/msg_map_layout.h
+        protocol/server/message/msg_map_preview.h
         protocol/server/message/msg_multiplayer_code.h
+        protocol/server/message/msg_player_action.h
         protocol/server/message/msg_player_inventory.h
+        protocol/server/message/msg_player_locations.h
         protocol/server/message/msg_player_stats.h
         protocol/server/message/msg_welcome.h
+        protocol/server/message/msg_world_overview.h
         protocol/server/message/msg_world_snapshot.h
         protocol/server/message/lobby/join_match_status.h
         protocol/server/message/lobby/msg_join_match_result.h

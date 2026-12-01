@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -81,8 +83,12 @@ class MatchesMonitor {
 	// El Match no es movible (GameLoop y servicios con referencias al World),
 	// por eso se guarda en el heap: la dirección permanece estable.
 	std::unordered_map<core::MatchId, std::unique_ptr<Match> > matches;
-	uint32_t match_counter{ 0 };
-	// TODO: Cambiar cuando se genere código más seguro
+	// Guardo nomas la metadata de las partidas persistidas.
+	std::unordered_map<core::MatchId, persistence::SavedMatch>
+		saved_matches_;
+	// Generador de números al azar para los códigos de partida.
+	// Sólo se usa con el lock tomado.
+	std::mt19937 rng_{ std::random_device{}() };
 
 	// Data necesaria para crear una partida
 	const domain::config::GameConfig &config;
@@ -99,15 +105,67 @@ class MatchesMonitor {
 	core::MatchId generate_id();
 
 	/**
-	 * @brief Reconstruye una partida a partir de sus datos persistidos, la
-	 * agrega al diccionario de partidas e inicia su game loop.
+	 * @brief Materializa una partida persistida: construye el mundo, restaura
+	 * su estado e inicia el game loop. La partida se saca de `saved_matches_`
+	 * y pasa a `matches`.
 	 *
-	 * Se llama sólo desde el constructor, antes de aceptar conexiones, por
-	 * lo que no necesita tomar el mutex.
-	 *
+	 * @throws MatchNotFound si el id no corresponde a ninguna partida.
 	 * @throws WorldNotFound si el mundo de la partida no existe.
 	 */
-	void load_match(const persistence::SavedMatch &saved);
+	Match &ensure_loaded(const core::MatchId &match_id);
+
+	/**
+	 * @brief Busca una partida ya materializada.
+	 *
+	 * @return Puntero a la partida, o nullptr si no está cargada.
+	 */
+	Match *find_active(const core::MatchId &match_id);
+
+	/**
+	 * @brief Devuelve la partida activa.
+	 *
+	 * @throws MatchNotFound si el id no corresponde a ninguna partida.
+	 */
+	Match &require_active(const core::MatchId &match_id);
+
+	/**
+	 * @brief Copia la metadata persistida sin sacarla de `saved_matches_`.
+	 *
+	 * @return `nullopt` si la partida ya no está pendiente.
+	 */
+	std::optional<persistence::SavedMatch>
+	copy_saved(const core::MatchId &match_id);
+
+	/**
+	 * @brief Busca a `username` entre los jugadores de una partida guardada.
+	 *
+	 * @return Puntero al jugador guardado, o nullptr si no es miembro.
+	 */
+	static const persistence::SavedPlayer *
+	find_saved_player(const persistence::SavedMatch &saved,
+			  const std::string &username);
+
+	/**
+	 * @brief Traduce la metadata del archivo a la información que usa el
+	 * monitor, completando los datos del mundo con `world`.
+	 */
+	MatchInfo build_info(const persistence::SavedMatch &saved,
+			     const config::WorldEntry &world) const;
+
+	/**
+	 * @brief Construye y restaura un `Match` sin tocar el monitor.
+	 *
+	 * Lee el TOML del mundo y se ejecuta fuera del mutex.
+	 */
+	std::unique_ptr<Match>
+	rebuild_match(const persistence::SavedMatch &saved);
+
+	/**
+	 * @brief Inserta el `Match` ya construido, descarta su metadata y arranca
+	 * su game loop si este hilo ganó la carrera. Toma el mutex.
+	 */
+	Match &publish(const core::MatchId &match_id,
+		       std::unique_ptr<Match> match);
 
 	/**
 	 * @brief Construye una partida, cargando el TOML del mundo elegido.

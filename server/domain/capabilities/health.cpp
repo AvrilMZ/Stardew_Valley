@@ -1,8 +1,6 @@
-//
-// Created by avrilmz on 11/24/26.
-//
-
 #include "health.h"
+
+#include <algorithm>
 
 namespace domain::capabilities
 {
@@ -36,14 +34,6 @@ Health::take_damage(const std::int32_t amount) noexcept
 	const std::int32_t applied = std::min(current_, amount);
 	current_ -= applied;
 	return applied;
-}
-
-void Health::heal(const std::int32_t amount) noexcept
-{
-	if (amount <= 0) {
-		return;
-	}
-	current_ += std::min(amount, max_ - current_);
 }
 
 void Health::refill() noexcept

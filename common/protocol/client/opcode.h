@@ -29,10 +29,15 @@ enum class Opcode : uint8_t {
 	SELL = 0x1B,
 	STOCK = 0x1C,
 	GIFT_RESPONSE = 0x1D,
+	CONTAINER_MOVE_ITEM = 0x1E,
+	CONTAINER_CLOSE = 0x1F,
 	// Community Center
 	DONATE_ITEM = 0x20,
 	DONATE_GOLD = 0x21,
 	CLAIM_SET = 0x22,
+	// Map
+	MAP_OPEN = 0x23,
+	MAP_CLOSE = 0x24,
 	// Cheats
 	CHEAT_HEALTH = 0x50,
 	CHEAT_ENERGY = 0x51,

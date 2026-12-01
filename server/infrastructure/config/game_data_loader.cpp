@@ -1,18 +1,13 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "game_data_loader.h"
 
 #include <toml++/toml.hpp>
-
-#include "server/infrastructure/config/toml_utils.h"
-
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "server/infrastructure/config/toml_utils.h"
 
 namespace infrastructure::config
 {

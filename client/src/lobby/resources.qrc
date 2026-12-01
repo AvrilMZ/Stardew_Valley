@@ -1,22 +1,22 @@
 <RCC>
     <qresource prefix="/">
-        <file>img/Stardew-Valley-Fondo-Lobby.png</file>
-        <file>img/fondo_lobby.png</file>
-        <file>img/Fondo-Character-Preview.png</file>
-        <file>img/tileset-lobby.png</file>
-        <file>img/Character_Backgrounds.png</file>
-        <file>img/flecha_hacia_izquierda.png</file>
-        <file>img/flecha_hacia_derecha.png</file>
-        <file>img/listado_fondo.png</file>
-        <file>img/listado_item.png</file>
-        <file>img/button_without_text.png</file>
-        <file>img/Character/StardewValley_Character_Accessories.png</file>
-        <file>img/Character/StardewValley_Character_Farmer_Base.png</file>
-        <file>img/Character/StardewValley_Character_Hairstyles.png</file>
-        <file>img/Character/StardewValley_Character_Hats.png</file>
-        <file>img/Character/StardewValley_Character_Pants.png</file>
-        <file>img/Character/StardewValley_Character_Shirts.png</file>
-        <file>sound/free_sound_786273__sergequadrado__menu-music.mp3</file>
-        <file>fonts/Stay-With-Me.otf</file>
+        <file alias="img/stardew-valley-fondo-lobby.png">../../assets/lobby/img/stardew-valley-fondo-lobby.png</file>
+        <file alias="img/fondo_lobby.png">../../assets/lobby/img/fondo_lobby.png</file>
+        <file alias="img/fondo-character-preview.png">../../assets/lobby/img/fondo-character-preview.png</file>
+        <file alias="img/tileset-lobby.png">../../assets/lobby/img/tileset-lobby.png</file>
+        <file alias="img/character_backgrounds.png">../../assets/lobby/img/character_backgrounds.png</file>
+        <file alias="img/flecha_hacia_izquierda.png">../../assets/lobby/img/flecha_hacia_izquierda.png</file>
+        <file alias="img/flecha_hacia_derecha.png">../../assets/lobby/img/flecha_hacia_derecha.png</file>
+        <file alias="img/listado_fondo.png">../../assets/lobby/img/listado_fondo.png</file>
+        <file alias="img/listado_item.png">../../assets/lobby/img/listado_item.png</file>
+        <file alias="img/button_without_text.png">../../assets/lobby/img/button_without_text.png</file>
+        <file alias="img/character/stardewvalley_character_accessories.png">../../assets/farmer/clothes/accessories.png</file>
+        <file alias="img/character/stardewvalley_character_farmer_base.png">../../assets/farmer/farmer_base.png</file>
+        <file alias="img/character/stardewvalley_character_hairstyles.png">../../assets/farmer/clothes/hairstyles.png</file>
+        <file alias="img/character/stardewvalley_character_hats.png">../../assets/farmer/clothes/hats.png</file>
+        <file alias="img/character/stardewvalley_character_pants.png">../../assets/farmer/clothes/pants.png</file>
+        <file alias="img/character/stardewvalley_character_shirts.png">../../assets/farmer/clothes/shirts.png</file>
+        <file alias="sound/free_sound_786273__sergequadrado__menu-music.mp3">../../assets/lobby/sound/free_sound_786273__sergequadrado__menu-music.mp3</file>
+        <file alias="fonts/stay-with-me.otf">../../assets/lobby/fonts/stay-with-me.otf</file>
     </qresource>
 </RCC>

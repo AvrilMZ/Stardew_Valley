@@ -11,8 +11,12 @@
 
 using application::item::ItemRegistry;
 using application::player::PlayerInitializer;
+using domain::inventory::HOTBAR_SLOTS;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::player::Player;
+using domain::player::Vitals;
+using domain::world::MapPosition;
 
 namespace
 {
@@ -40,13 +44,10 @@ std::vector<core::ItemId> make_starting_items()
 	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD };
 }
 
-domain::player::Player make_player()
+Player make_player()
 {
-	return domain::player::Player{
-		core::PlayerId{ 1 },
-		tests::make_character("Player"),
-		domain::world::MapPosition{}
-	};
+	return Player{ core::PlayerId{ 1 }, tests::make_character("Player"),
+		       MapPosition{} };
 }
 } // namespace
 
@@ -61,7 +62,7 @@ TEST(PlayerInitializerTest, AddsStartingTools)
 	initializer.initialize(player);
 
 	const auto &inventory = player.get_inventory();
-	EXPECT_EQ(inventory.capacity(), domain::inventory::HOTBAR_SLOTS);
+	EXPECT_EQ(inventory.capacity(), HOTBAR_SLOTS);
 	EXPECT_EQ(inventory.count(PICKAXE), 1);
 	EXPECT_EQ(inventory.count(WATERING_CAN), 1);
 	EXPECT_EQ(inventory.count(SHOVEL), 1);
@@ -136,8 +137,7 @@ TEST(PlayerInitializerTest, AppliesConfiguredVitals)
 				       {},
 				       0,
 				       100,
-				       domain::player::Vitals{
-					       .health = 40,
+				       Vitals{ .health = 40,
 					       .max_health = 200,
 					       .energy = 30,
 					       .max_energy = 150 } };
@@ -156,24 +156,22 @@ TEST(PlayerInitializerTest, RejectsInvalidVitals)
 {
 	const ItemRegistry registry = make_registry();
 
-	EXPECT_THROW((PlayerInitializer{
-			     registry,
-			     {},
-			     0,
-			     100,
-			     domain::player::Vitals{ .health = 10,
-						     .max_health = 5,
-						     .energy = 10,
-						     .max_energy = 10 } }),
+	EXPECT_THROW((PlayerInitializer{ registry,
+					 {},
+					 0,
+					 100,
+					 Vitals{ .health = 10,
+						 .max_health = 5,
+						 .energy = 10,
+						 .max_energy = 10 } }),
 		     std::invalid_argument);
-	EXPECT_THROW((PlayerInitializer{
-			     registry,
-			     {},
-			     0,
-			     100,
-			     domain::player::Vitals{ .health = 10,
-						     .max_health = 10,
-						     .energy = 10,
-						     .max_energy = 0 } }),
+	EXPECT_THROW((PlayerInitializer{ registry,
+					 {},
+					 0,
+					 100,
+					 Vitals{ .health = 10,
+						 .max_health = 10,
+						 .energy = 10,
+						 .max_energy = 0 } }),
 		     std::invalid_argument);
 }

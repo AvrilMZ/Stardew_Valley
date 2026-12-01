@@ -9,6 +9,7 @@
 
 #include "common/queue.h"
 #include "client/src/model/dialog_state.h"
+#include "client/src/model/sleep_state.h"
 #include "client/src/net/client_protocol.h"
 #include "client/src/sound/sound_manager.h"
 #include "client/src/view/world_view.h"
@@ -24,6 +25,7 @@ class DialogController {
 	Queue<std::shared_ptr<ClientMsg> > &command_queue;
 	const WorldView &world_view;
 	DialogState &dialogs;
+	SleepState &sleep;
 	SoundManager &sounds;
 	// Every input the dialog takes: keys, clicks and the mouse wheel.
 	const std::map<Uint32, EventHandler> EVENT_HANDLERS;
@@ -35,6 +37,7 @@ class DialogController {
 	// Any answer closes it: there is only an OK button.
 	void answer_game_completed(DialogAnswer answer);
 	void answer_sleep(DialogAnswer answer);
+	void answer_multiplayer_code(DialogAnswer answer);
 	void answer(DialogAnswer answer);
 
 	void handle_click(const SDL_Event &event);
@@ -46,7 +49,7 @@ class DialogController {
     public:
 	DialogController(Queue<std::shared_ptr<ClientMsg> > &command_queue,
 			 const WorldView &world_view, DialogState &dialogs,
-			 SoundManager &sounds);
+			 SleepState &sleep, SoundManager &sounds);
 
 	// True if the event was taken by the dialog.
 	bool handle_event(const SDL_Event &event);

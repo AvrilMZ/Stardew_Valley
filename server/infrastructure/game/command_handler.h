@@ -1,7 +1,3 @@
-//
-// Created by avril on 22/10/26.
-//
-
 #ifndef STARDEW_VALLEY_COMMAND_HANDLER_H
 #define STARDEW_VALLEY_COMMAND_HANDLER_H
 

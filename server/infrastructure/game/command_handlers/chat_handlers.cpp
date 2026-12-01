@@ -8,34 +8,34 @@
 #include "common/protocol/client/message/msg_chat_public.h"
 #include "common/protocol/server/message/msg_chat_update.h"
 
+using application::ClientRequest;
+using application::player::PlayerManager;
+
 namespace infrastructure::game
 {
 
 void ChatHandlers::register_handlers(CommandHandler &handler,
-				     application::player::PlayerManager &players,
+				     PlayerManager &players,
 				     ClientsMonitor &clients_monitor)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHAT_PRIVATE,
-		[&players,
-		 &clients_monitor](const application::ClientRequest &request) {
+		[&players, &clients_monitor](const ClientRequest &request) {
 			handle_private_message(request, players,
 					       clients_monitor);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHAT_PUBLIC,
-		[&players,
-		 &clients_monitor](const application::ClientRequest &request) {
+		[&players, &clients_monitor](const ClientRequest &request) {
 			handle_public_message(request, players,
 					      clients_monitor);
 		});
 }
 
-void ChatHandlers::handle_private_message(
-	const application::ClientRequest &request,
-	application::player::PlayerManager &players,
-	ClientsMonitor &clients_monitor)
+void ChatHandlers::handle_private_message(const ClientRequest &request,
+					  PlayerManager &players,
+					  ClientsMonitor &clients_monitor)
 {
 	using Protocol::Server::Message::ChatUpdate;
 	using Protocol::Client::Message::ChatPrivate;
@@ -66,10 +66,9 @@ void ChatHandlers::handle_private_message(
 							  chat->get_target()));
 }
 
-void ChatHandlers::handle_public_message(
-	const application::ClientRequest &request,
-	application::player::PlayerManager &players,
-	ClientsMonitor &clients_monitor)
+void ChatHandlers::handle_public_message(const ClientRequest &request,
+					 PlayerManager &players,
+					 ClientsMonitor &clients_monitor)
 {
 	using Protocol::Server::Message::ChatUpdate;
 	using Protocol::Client::Message::ChatPublic;

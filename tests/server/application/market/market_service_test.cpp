@@ -29,16 +29,20 @@ using application::animal::AnimalRegistry;
 using application::animal::AnimalService;
 using application::item::ItemRegistry;
 using application::market::MarketService;
+using application::market::StockEntry;
+using application::market::TradeResult;
 using application::market::TradeStatus;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
 using domain::market::CatalogRotation;
 using domain::market::Vendor;
 using domain::player::Player;
 using domain::world::Map;
 using domain::world::MapElement;
 using domain::world::MapElementType;
+using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::World;
 
@@ -94,9 +98,9 @@ std::vector<Item> make_items()
 	return items;
 }
 
-domain::config::GameConfig make_config()
+GameConfig make_config()
 {
-	domain::config::GameConfig config;
+	GameConfig config;
 	config.prices.animals["cow"] = { 80, 40 };
 	config.prices.animals["chicken"] = { 20, 10 };
 	config.prices.materials["coal"] = { 10, 5 };
@@ -104,11 +108,12 @@ domain::config::GameConfig make_config()
 	config.prices.animal_products["egg"] = { 3, 1 };
 	config.prices.animal_products["milk"] = { 6, 3 };
 	config.prices.seeds["strawberry_seed"] = { 15, 7 };
-	config.animals["cow"] = GameConfig::AnimalStats{ .max_per_farm = 5,
-							.production_days = 2,
-							.move_speed_tiles_per_second = 1.0,
-							.pause_min_seconds = 1.0,
-							.pause_max_seconds = 3.0 };
+	config.animals["cow"] =
+		GameConfig::AnimalStats{ .max_per_farm = 5,
+					 .production_days = 2,
+					 .move_speed_tiles_per_second = 1.0,
+					 .pause_min_seconds = 1.0,
+					 .pause_max_seconds = 3.0 };
 	config.animals["chicken"] = GameConfig::AnimalStats{
 		.max_per_farm = 10,
 		.production_days = 1,
@@ -180,7 +185,7 @@ void add_npc(Map &map, const math::Coordinate position,
 struct MarketFixture {
 	tests::FakePlayerManager players;
 	ItemRegistry items{ make_items() };
-	domain::config::GameConfig config{ make_config() };
+	GameConfig config{ make_config() };
 	World world{ 4.0 };
 	std::vector<Vendor> vendors{ make_vendors() };
 	std::unique_ptr<MarketService> market;
@@ -188,8 +193,8 @@ struct MarketFixture {
 
 	explicit MarketFixture(const bool with_npcs = true)
 	{
-		market = std::make_unique<MarketService>(
-			players, items, config, vendors, &world);
+		market = std::make_unique<MarketService>(players, items, config,
+							 vendors, &world);
 		player = &players.add(PLAYER_ID, "Player");
 		player->set_gold(1000);
 
@@ -203,8 +208,7 @@ struct MarketFixture {
 			add_npc(*town, math::Coordinate{ 5, 5 }, vendor.id);
 		}
 		world.add_map(std::move(town));
-		player->set_position(
-			domain::world::MapPosition{ TOWN_ID, { 5, 5 } });
+		player->set_position(MapPosition{ TOWN_ID, { 5, 5 } });
 	}
 
 	[[nodiscard]] Player &get_player() const
@@ -253,7 +257,7 @@ TEST(MarketServiceTest, BuysAnimalsFromMarnie)
 	AnimalMarketFixture fixture;
 	const core::AnimalId cow_id{ COW.value() };
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 
 	EXPECT_EQ(result.status, TradeStatus::OK);
@@ -270,8 +274,7 @@ TEST(MarketServiceTest, StockIncludesBuyPrices)
 {
 	MarketFixture fixture;
 
-	const std::vector<application::market::StockEntry> stock =
-		fixture.service().stock("marnie");
+	const std::vector<StockEntry> stock = fixture.service().stock("marnie");
 
 	ASSERT_EQ(stock.size(), 2U);
 	EXPECT_EQ(stock[0].item_id, COW);
@@ -287,7 +290,7 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutEnoughGold)
 	const core::AnimalId cow_id{ COW.value() };
 	fixture.get_player().set_gold(10);
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_ENOUGH_GOLD);
@@ -301,15 +304,12 @@ TEST(MarketServiceTest, RejectsPurchaseWithoutInventorySpace)
 	MarketFixture fixture;
 	auto &inventory = fixture.get_player().get_inventory();
 	for (std::size_t slot = 0; slot < inventory.capacity(); ++slot) {
-		EXPECT_EQ(
-			inventory.add(domain::item::ItemStack{ BED, 1,
-							       Quality::BASE },
-				      1),
-			0);
+		EXPECT_EQ(inventory.add(ItemStack{ BED, 1, Quality::BASE }, 1),
+			  0);
 	}
 	ASSERT_TRUE(inventory.is_full());
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "pierre", STRAWBERRY_SEED);
 
 	EXPECT_EQ(result.status, TradeStatus::INVENTORY_FULL);
@@ -322,7 +322,7 @@ TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotSell)
 {
 	MarketFixture fixture;
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COAL);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_SOLD);
@@ -334,13 +334,11 @@ TEST(MarketServiceTest, SellsMineralsToClintUsingSlotQuality)
 {
 	MarketFixture fixture;
 	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(inventory.add(domain::item::ItemStack{ COAL, 3,
-							 Quality::EXCELLENT },
-				50),
+	ASSERT_EQ(inventory.add(ItemStack{ COAL, 3, Quality::EXCELLENT }, 50),
 		  0);
 	fixture.get_player().set_gold(100);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COAL, Quality::EXCELLENT, 2);
 
 	EXPECT_EQ(result.status, TradeStatus::OK);
@@ -357,7 +355,7 @@ TEST(MarketServiceTest, RejectsItemsThatVendorDoesNotBuy)
 	const core::AnimalId cow_id{ COW.value() };
 	ASSERT_EQ(fixture.animals.add(cow_id, 1).granted, 1U);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COW, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
@@ -373,7 +371,7 @@ TEST(MarketServiceTest, RejectsSellingAnimalsToVendorsThatDoNotBuyThem)
 	const core::AnimalId cow_id{ COW.value() };
 	ASSERT_EQ(fixture.animals.add(cow_id, 1).granted, 1U);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COW, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_BOUGHT);
@@ -388,7 +386,7 @@ TEST(MarketServiceTest, SellsAnimalsBackToMarnie)
 	const core::AnimalId chicken_id{ CHICKEN.value() };
 	ASSERT_EQ(fixture.animals.add(chicken_id, 2).granted, 2U);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "marnie", CHICKEN, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::OK);
@@ -403,12 +401,9 @@ TEST(MarketServiceTest, RejectsSellingMoreThanTheSlotContains)
 {
 	MarketFixture fixture;
 	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(
-		inventory.add(domain::item::ItemStack{ COAL, 1, Quality::BASE },
-			      50),
-		0);
+	ASSERT_EQ(inventory.add(ItemStack{ COAL, 1, Quality::BASE }, 50), 0);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COAL, Quality::BASE, 2);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_ENOUGH_ITEMS);
@@ -420,7 +415,7 @@ TEST(MarketServiceTest, RejectsInvalidInventorySlots)
 {
 	MarketFixture fixture;
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "clint", COAL, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_IN_INVENTORY);
@@ -432,11 +427,9 @@ TEST(MarketServiceTest, RejectsNonSellableItems)
 {
 	MarketFixture fixture;
 	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(inventory.add(
-			  domain::item::ItemStack{ BED, 1, Quality::BASE }, 1),
-		  0);
+	ASSERT_EQ(inventory.add(ItemStack{ BED, 1, Quality::BASE }, 1), 0);
 
-	const application::market::TradeResult result = fixture.service().sell(
+	const TradeResult result = fixture.service().sell(
 		PLAYER_ID, "pierre", BED, Quality::BASE, 1);
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_SELLABLE);
@@ -448,19 +441,17 @@ TEST(MarketServiceTest, PierreTradesCropsAndSeeds)
 {
 	MarketFixture fixture;
 	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(inventory.add(domain::item::ItemStack{ STRAWBERRY, 2,
-							 Quality::BASE },
-				50),
+	ASSERT_EQ(inventory.add(ItemStack{ STRAWBERRY, 2, Quality::BASE }, 50),
 		  0);
 	fixture.get_player().set_gold(30);
 
-	const application::market::TradeResult sale = fixture.service().sell(
+	const TradeResult sale = fixture.service().sell(
 		PLAYER_ID, "pierre", STRAWBERRY, Quality::BASE, 1);
 	EXPECT_EQ(sale.status, TradeStatus::OK);
 	EXPECT_EQ(sale.total, 12);
 	EXPECT_EQ(fixture.get_player().get_gold(), 42);
 
-	const application::market::TradeResult purchase =
+	const TradeResult purchase =
 		fixture.service().buy(PLAYER_ID, "pierre", STRAWBERRY_SEED, 2);
 	EXPECT_EQ(purchase.status, TradeStatus::OK);
 	EXPECT_EQ(purchase.total, 30);
@@ -495,7 +486,7 @@ TEST(MarketServiceTest, RejectsItemsOutsideTheDailyRotation)
 
 	// decor_0 vuelve a aparecer en el segundo día (rotación circular),
 	// así que se usa decor_5, que sólo está en el primer bloque.
-	const application::market::TradeResult result = fixture.service().buy(
+	const TradeResult result = fixture.service().buy(
 		PLAYER_ID, "robin", core::ItemId{ "decor_5" });
 
 	EXPECT_EQ(result.status, TradeStatus::NOT_SOLD);
@@ -507,16 +498,15 @@ TEST(MarketServiceTest, RequiresProximityToVendorNpc)
 	AnimalMarketFixture fixture;
 	const core::AnimalId cow_id{ COW.value() };
 	auto &player = fixture.get_player();
-	player.set_position(domain::world::MapPosition{ TOWN_ID, { 0, 0 } });
+	player.set_position(MapPosition{ TOWN_ID, { 0, 0 } });
 
-	const application::market::TradeResult far =
-		fixture.service().buy(PLAYER_ID, "marnie", COW);
+	const TradeResult far = fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(far.status, TradeStatus::TOO_FAR);
 	EXPECT_EQ(player.get_gold(), 1000);
 	EXPECT_EQ(fixture.animals.count(cow_id), 0U);
 
-	player.set_position(domain::world::MapPosition{ TOWN_ID, { 5, 5 } });
-	const application::market::TradeResult near =
+	player.set_position(MapPosition{ TOWN_ID, { 5, 5 } });
+	const TradeResult near =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(near.status, TradeStatus::OK);
 	EXPECT_EQ(player.get_gold(), 920);
@@ -528,7 +518,7 @@ TEST(MarketServiceTest, RejectsTradesWithoutVendorNpc)
 {
 	MarketFixture fixture{ false };
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(result.status, TradeStatus::TOO_FAR);
 	EXPECT_FALSE(fixture.service().can_trade(PLAYER_ID, "marnie"));
@@ -572,11 +562,11 @@ TEST(MarketServiceTest, RejectsUnknownVendorsAndPlayers)
 {
 	MarketFixture fixture;
 
-	const application::market::TradeResult unknown_vendor =
+	const TradeResult unknown_vendor =
 		fixture.service().buy(PLAYER_ID, "missing", COW);
 	EXPECT_EQ(unknown_vendor.status, TradeStatus::ERROR);
 
-	const application::market::TradeResult unknown_player =
+	const TradeResult unknown_player =
 		fixture.service().buy(core::PlayerId{ 42 }, "marnie", COW);
 	EXPECT_EQ(unknown_player.status, TradeStatus::ERROR);
 }
@@ -586,7 +576,7 @@ TEST(MarketServiceTest, RejectsZeroQuantity)
 {
 	MarketFixture fixture;
 
-	const application::market::TradeResult result =
+	const TradeResult result =
 		fixture.service().buy(PLAYER_ID, "marnie", COW, 0);
 
 	EXPECT_EQ(result.status, TradeStatus::INVALID_QUANTITY);
@@ -612,7 +602,7 @@ TEST(MarketServiceTest, AppliesNextDayMarketBonus)
 	ASSERT_EQ(stock.size(), 2U);
 	EXPECT_EQ(stock[0].buy_price, 40);
 
-	const application::market::TradeResult purchase =
+	const TradeResult purchase =
 		fixture.service().buy(PLAYER_ID, "marnie", COW);
 	EXPECT_EQ(purchase.status, TradeStatus::OK);
 	EXPECT_EQ(purchase.total, 40);
@@ -620,11 +610,9 @@ TEST(MarketServiceTest, AppliesNextDayMarketBonus)
 	EXPECT_EQ(fixture.animals.count(cow_id), 1U);
 
 	auto &inventory = fixture.get_player().get_inventory();
-	ASSERT_EQ(inventory.add(domain::item::ItemStack{ STRAWBERRY, 1,
-							 Quality::BASE },
-				50),
+	ASSERT_EQ(inventory.add(ItemStack{ STRAWBERRY, 1, Quality::BASE }, 50),
 		  0);
-	const application::market::TradeResult sale = fixture.service().sell(
+	const TradeResult sale = fixture.service().sell(
 		PLAYER_ID, "pierre", STRAWBERRY, Quality::BASE, 1);
 	EXPECT_EQ(sale.status, TradeStatus::OK);
 	// 12 de venta base * 2.0 del bonus = 24 por unidad.

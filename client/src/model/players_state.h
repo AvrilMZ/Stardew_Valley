@@ -16,38 +16,33 @@ class PlayersState {
 
 	std::unordered_map<uint16_t, Customization::Character> characters;
 	std::unordered_map<uint16_t, Player> players;
-	uint16_t local_id = 0;
+	uint16_t local_id;
 
 	PlayersState(const PlayersState &) = delete;
 	PlayersState &operator=(const PlayersState &) = delete;
 
     public:
-	PlayersState() = default;
+	PlayersState();
 
 	void set_local(uint16_t id);
 	bool has_local() const;
 	bool is_local(uint16_t id) const;
 
-	/**
-	 * @brief Busca el personaje asociado al id del jugador.
-	 * 
-	 * @return Character del jugador, o nullptr si no existe.
-	 */
-	const Customization::Character *get_character(uint16_t id) const;
 	// True once the server sent the character of player `id`.
 	bool has_character(uint16_t id) const;
-	// Only valid if has_character(id).
 	const Customization::Character &character_of(uint16_t id) const;
+	bool has_local_character() const;
+	const Customization::Character &local_character() const;
 	void
+
 	update_characters(const std::vector<PlayerCharacter> &new_characters);
-
-	const Customization::Character *get_local_character() const;
-
 	void update(uint16_t id, int x, int y, common::Direction dir,
 		    bool moving);
 	void remove_missing(const std::vector<uint16_t> &present);
 
+	void start_tool_use(uint16_t id, ToolAction action);
 	void start_local_tool_use(ToolAction action);
+	void local_took_hit();
 
 	const std::unordered_map<uint16_t, Player> &get_all() const;
 	const Player &get_local() const;

@@ -15,8 +15,8 @@ class Player {
 	common::Direction dir;
 	bool moving;
 
-	ToolAction action = ToolAction::NONE;
-	uint8_t action_seq = 0;
+	ToolAction action;
+	uint8_t action_seq;
 	uint8_t hurt_seq;
 
     public:

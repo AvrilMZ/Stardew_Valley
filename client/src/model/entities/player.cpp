@@ -5,6 +5,8 @@ Player::Player(int start_x, int start_y)
 	, y(start_y)
 	, dir(common::Direction::DOWN)
 	, moving(false)
+	, action(ToolAction::NONE)
+	, action_seq(0)
 	, hurt_seq(0)
 {
 }

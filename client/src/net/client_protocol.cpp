@@ -18,6 +18,7 @@
 #include "common/protocol/server/message/msg_container_close.h"
 #include "common/protocol/server/message/msg_dungeon_chests.h"
 #include "common/protocol/server/message/msg_game_completed.h"
+#include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
@@ -38,6 +39,7 @@ using Protocol::Server::Message::Welcome;
 using Protocol::Server::Message::GameCompleted;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::GiftOffer;
+using Protocol::Server::Message::GiftCancelled;
 using Protocol::Server::Message::MapLayout;
 using Protocol::Server::Message::MultiplayerCode;
 using Protocol::Server::Message::PlayerAction;
@@ -86,6 +88,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		    CommunityStatusOpen::deserialize },
 		  { ServOpcode::DUNGEON_CHESTS, DungeonChests::deserialize },
 		  { ServOpcode::GIFT_OFFER, GiftOffer::deserialize },
+		  { ServOpcode::GIFT_CANCELLED, GiftCancelled::deserialize },
 		  { ServOpcode::CONTAINER_OPEN, ContainerOpen::deserialize },
 		  { ServOpcode::CONTAINER_CLOSE, ContainerClose::deserialize },
 		  { ServOpcode::WORLD_OVERVIEW, WorldOverview::deserialize },

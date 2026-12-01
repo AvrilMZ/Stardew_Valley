@@ -119,3 +119,13 @@ const WorldMapState &WorldState::world_map() const
 {
 	return world_map_state;
 }
+
+SleepState &WorldState::sleep()
+{
+	return sleep_state;
+}
+
+const SleepState &WorldState::sleep() const
+{
+	return sleep_state;
+}

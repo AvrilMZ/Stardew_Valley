@@ -13,6 +13,7 @@
 #include "map_state.h"
 #include "menu_state.h"
 #include "settings_state.h"
+#include "sleep_state.h"
 #include "world_map_state.h"
 #include "players_state.h"
 #include "common/protocol/server/message/dto/game_time_dto.h"
@@ -36,6 +37,7 @@ class WorldState {
 	SettingsState settings_state;
 	ChestState chest_state;
 	WorldMapState world_map_state;
+	SleepState sleep_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -78,6 +80,9 @@ class WorldState {
 
 	WorldMapState &world_map();
 	const WorldMapState &world_map() const;
+
+	SleepState &sleep();
+	const SleepState &sleep() const;
 
 	~WorldState() = default;
 };

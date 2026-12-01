@@ -14,6 +14,7 @@ target_sources(sv_client
         src/model/settings_state.cpp
         src/model/chest_state.cpp
         src/model/world_map_state.cpp
+        src/model/sleep_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -126,6 +127,7 @@ target_sources(sv_client
         src/model/settings_state.h
         src/model/chest_state.h
         src/model/world_map_state.h
+        src/model/sleep_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h

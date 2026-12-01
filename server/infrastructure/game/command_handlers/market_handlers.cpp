@@ -12,7 +12,12 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "server/application/market/trade_status.h"
 
-using TradeStatus = application::market::TradeStatus;
+namespace infrastructure::game
+{
+using application::ClientRequest;
+using application::market::MarketService;
+using application::market::TradeResult;
+using application::market::TradeStatus;
 using ChatUpdate = Protocol::Server::Message::ChatUpdate;
 
 namespace
@@ -42,10 +47,9 @@ const std::unordered_map<TradeStatus, std::string> TRADE_STATUS_TEXT = {
  * @brief Devuelve el comerciante con el que habla el jugador.
  * Si no habla con ninguno, se lo avisa por chat y devuelve nullptr.
  */
-const domain::market::Vendor *
-current_vendor(const core::PlayerId player_id,
-	       application::market::MarketService &market,
-	       infrastructure::net::ClientsMonitor &monitor)
+const domain::market::Vendor *current_vendor(const core::PlayerId player_id,
+					     MarketService &market,
+					     net::ClientsMonitor &monitor)
 {
 	const std::optional<std::string> vendor_id =
 		market.talking_to(player_id);
@@ -68,11 +72,8 @@ const std::string &trade_status_text(const TradeStatus status)
 }
 } // namespace
 
-namespace infrastructure::game
-{
-
-void MarketHandlers::handle_sell(const application::ClientRequest &request,
-				 application::market::MarketService &market,
+void MarketHandlers::handle_sell(const ClientRequest &request,
+				 MarketService &market,
 				 net::ClientsMonitor &monitor)
 {
 	const auto *sell =
@@ -86,7 +87,7 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 	if (!vendor) {
 		return;
 	}
-	const application::market::TradeResult trade_result =
+	const TradeResult trade_result =
 		market.sell(request.player_id, vendor->id,
 			    core::ItemId{ sell->get_item_id() },
 			    sell->get_quality(), sell->get_quantity());
@@ -107,8 +108,8 @@ void MarketHandlers::handle_sell(const application::ClientRequest &request,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));
 }
 
-void MarketHandlers::handle_buy(const application::ClientRequest &request,
-				application::market::MarketService &market,
+void MarketHandlers::handle_buy(const ClientRequest &request,
+				MarketService &market,
 				net::ClientsMonitor &monitor)
 {
 	const auto *buy = dynamic_cast<const Protocol::Client::Message::Buy *>(
@@ -121,7 +122,7 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 	if (!vendor) {
 		return;
 	}
-	const application::market::TradeResult trade_result = market.buy(
+	const TradeResult trade_result = market.buy(
 		request.player_id, vendor->id,
 		core::ItemId{ buy->get_item_id() }, buy->get_quantity());
 
@@ -141,8 +142,8 @@ void MarketHandlers::handle_buy(const application::ClientRequest &request,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));
 }
 
-void MarketHandlers::handle_stock(const application::ClientRequest &request,
-				  application::market::MarketService &market,
+void MarketHandlers::handle_stock(const ClientRequest &request,
+				  MarketService &market,
 				  net::ClientsMonitor &monitor)
 {
 	const domain::market::Vendor *vendor =
@@ -168,26 +169,26 @@ void MarketHandlers::handle_stock(const application::ClientRequest &request,
 			std::make_shared<ChatUpdate>(vendor->name, text.str()));
 }
 
-void MarketHandlers::register_handlers(
-	CommandHandler &handler, application::market::MarketService &market,
-	net::ClientsMonitor &monitor)
+void MarketHandlers::register_handlers(CommandHandler &handler,
+				       MarketService &market,
+				       net::ClientsMonitor &monitor)
 {
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::SELL,
-		[&market, &monitor](const application::ClientRequest &request) {
-			handle_sell(request, market, monitor);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::SELL,
+				 [&market,
+				  &monitor](const ClientRequest &request) {
+					 handle_sell(request, market, monitor);
+				 });
 
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::BUY,
-		[&market, &monitor](const application::ClientRequest &request) {
-			handle_buy(request, market, monitor);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::BUY,
+				 [&market,
+				  &monitor](const ClientRequest &request) {
+					 handle_buy(request, market, monitor);
+				 });
 
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::STOCK,
-		[&market, &monitor](const application::ClientRequest &request) {
-			handle_stock(request, market, monitor);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::STOCK,
+				 [&market,
+				  &monitor](const ClientRequest &request) {
+					 handle_stock(request, market, monitor);
+				 });
 }
 } // namespace infrastructure::game

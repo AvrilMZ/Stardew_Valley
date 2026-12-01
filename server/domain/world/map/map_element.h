@@ -1,13 +1,11 @@
-//
-// Elementos grandes del mapa cargados desde el editor.
-//
-
 #ifndef STARDEW_VALLEY_MAP_ELEMENT_H
 #define STARDEW_VALLEY_MAP_ELEMENT_H
-#include "../map_position.h"
+
+#include "server/domain/world/map_position.h"
 #include "tile.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -111,29 +109,16 @@ struct MapElement {
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept
 	{
-		switch (type) {
-		case MapElementType::Wall:
-			return "Wall";
-		case MapElementType::Generic:
+		constexpr std::array<std::string_view, 10> names{
+			"Wall",	   "Generic",	      "Cabin",	"Bed",
+			"Npc",	   "CommunityCenter", "Portal", "DungeonChest",
+			"Cowshed", "Henhouse"
+		};
+		const auto index = static_cast<std::size_t>(type);
+		if (index >= names.size()) {
 			return "Generic";
-		case MapElementType::Cabin:
-			return "Cabin";
-		case MapElementType::Bed:
-			return "Bed";
-		case MapElementType::Npc:
-			return "Npc";
-		case MapElementType::CommunityCenter:
-			return "CommunityCenter";
-		case MapElementType::Portal:
-			return "Portal";
-		case MapElementType::DungeonChest:
-			return "DungeonChest";
-		case MapElementType::Cowshed:
-			return "Cowshed";
-		case MapElementType::Henhouse:
-			return "Henhouse";
 		}
-		return "Generic";
+		return names[index];
 	}
 };
 

@@ -1,7 +1,3 @@
-//
-// Combate entre jugadores y enemigos.
-//
-
 #ifndef STARDEW_VALLEY_COMBAT_SERVICE_H
 #define STARDEW_VALLEY_COMBAT_SERVICE_H
 
@@ -17,7 +13,7 @@
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/player/player.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/world.h"
 
 namespace application::enemy

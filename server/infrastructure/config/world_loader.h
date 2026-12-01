@@ -7,7 +7,6 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
-
 #include <toml++/toml.hpp>
 
 #include "server/domain/world/world.h"

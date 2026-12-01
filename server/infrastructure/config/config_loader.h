@@ -1,7 +1,3 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #ifndef STARDEW_VALLEY_CONFIG_LOADER_H
 #define STARDEW_VALLEY_CONFIG_LOADER_H
 

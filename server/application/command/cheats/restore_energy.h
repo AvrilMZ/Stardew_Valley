@@ -1,7 +1,3 @@
-//
-// Created by avrilmz on 11/17/26.
-//
-
 #ifndef STARDEW_VALLEY_RESTORE_ENERGY_H
 #define STARDEW_VALLEY_RESTORE_ENERGY_H
 

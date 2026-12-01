@@ -1,7 +1,3 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #include "map.h"
 
 #include <algorithm>
@@ -418,20 +414,27 @@ bool Map::is_blocked(const math::Coordinate c) const noexcept
 	return blocked_cells_[index(c)] > 0;
 }
 
-int Map::get_cabin_count() const noexcept
-{
-	return static_cast<int>(
-		std::ranges::count_if(elements_, [](const MapElement &element) {
-			return element.type == MapElementType::Cabin;
-		}));
-}
-
 bool Map::has_element_type(const MapElementType type) const noexcept
 {
-	return std::ranges::any_of(elements_,
-				   [type](const MapElement &element) {
-					   return element.type == type;
-				   });
+	// cppcheck-suppress useStlAlgorithm
+	for (const MapElement &element : elements_) {
+		if (element.type == type) {
+			return true;
+		}
+	}
+	return false;
+}
+
+float Map::bed_area_distance(const math::Coordinate bed_position,
+			     const math::Coordinate target) const noexcept
+{
+	for (const MapElement &element : elements_) {
+		if (element.type == MapElementType::Bed &&
+		    element.position == bed_position) {
+			return element.distance_to(target);
+		}
+	}
+	return bed_position.distance_to(target);
 }
 
 std::optional<MapPosition>

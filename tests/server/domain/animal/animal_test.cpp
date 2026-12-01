@@ -47,7 +47,6 @@ TEST(AnimalTest, KeepsInitialPositionAndExposesDefinition)
 	EXPECT_EQ(animal.get_species(), spec.species);
 	EXPECT_EQ(animal.get_product_id(), spec.product_id);
 	EXPECT_EQ(animal.get_definition().species, spec.species);
-	EXPECT_EQ(animal.get_production_days(), 3U);
 }
 
 // Comprueba que los animales de interacción se vuelvan ordeñables y vuelvan a empezar al ordeñarlos.

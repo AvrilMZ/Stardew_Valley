@@ -1,7 +1,3 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_SELECT_SLOT_CMD_H
 #define STARDEW_VALLEY_SELECT_SLOT_CMD_H
 

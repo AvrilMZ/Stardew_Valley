@@ -1,13 +1,8 @@
-//
-// Created by avril on 25/9/26.
-//
-
 #ifndef STARDEW_VALLEY_PLAYER_H
 #define STARDEW_VALLEY_PLAYER_H
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <string_view>
 
 #include "common/customization/character.h"
@@ -131,14 +126,6 @@ class Player : public world::MovableEntity,
 	 * en caso contrario.
 	 */
 	[[nodiscard]] double get_effectiveness_multiplier() const noexcept;
-
-	/**
-	 * @brief Aplica el multiplicador de efectividad a un valor base.
-	 *
-	 * @param base_value Valor original de la acción.
-	 * @return El valor efectivo de la acción.
-	 */
-	[[nodiscard]] int effective_value(int base_value) const noexcept;
 
 	/**
 	 * @brief Reemplaza los valores de vida y energía y actualiza la consciencia.

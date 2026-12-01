@@ -119,7 +119,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *bed = find_item("bed");
 	ASSERT_NE(bed, nullptr);
 	EXPECT_EQ(bed->category, ItemCategory::Decoration);
-	EXPECT_EQ(bed->max_stack, 1);
+	EXPECT_EQ(bed->max_stack, domain::item::MAX_STACK_SIZE);
 	EXPECT_FALSE(bed->is_sellable());
 	EXPECT_FALSE(bed->is_discardable());
 
@@ -202,7 +202,7 @@ TEST(TomlGameDataLoaderTest, LoadsBundledGameData)
 	const auto *chair = find_item("chair");
 	ASSERT_NE(chair, nullptr);
 	EXPECT_EQ(chair->category, ItemCategory::Decoration);
-	EXPECT_EQ(chair->max_stack, 1);
+	EXPECT_EQ(chair->max_stack, domain::item::MAX_STACK_SIZE);
 
 	ASSERT_EQ(data.community_sets.size(), 5U);
 

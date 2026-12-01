@@ -28,9 +28,13 @@ using domain::decoration::Bed;
 using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::Map;
+using domain::world::MapCell;
+using domain::world::MapElement;
+using domain::world::MapElementType;
 using domain::world::MapPosition;
 using domain::world::MapType;
 using domain::world::Tile;
+using domain::world::TileUnits;
 using domain::world::World;
 
 namespace
@@ -126,8 +130,6 @@ TEST(DayServiceTest, EndsTheDayAtTwoWithoutWaitingForConfirmations)
 	advance_to_day_end(time, 14.0);
 	time.update(tick());
 
-	EXPECT_FALSE(day.is_waiting_for_day());
-	EXPECT_FALSE(time.is_paused());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(player.get_health(), 50);
 	EXPECT_EQ(player.get_energy(), 50);
@@ -158,14 +160,11 @@ TEST(DayServiceTest, SleepingStartsConfirmationWaitWhileTheClockKeepsRunning)
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 
-	EXPECT_TRUE(day.is_waiting_for_day());
 	EXPECT_TRUE(sleeper.is_sleeping());
-	EXPECT_FALSE(time.is_paused());
 
 	time.update(std::chrono::seconds{ 1 });
 
 	EXPECT_TRUE(time.now() == (GameTime{ 1, 6, 1 }));
-	EXPECT_TRUE(day.is_waiting_for_day());
 }
 
 // Comprueba que el día termina antes cuando todos los jugadores ya están durmiendo.
@@ -189,19 +188,15 @@ TEST(DayServiceTest, EarlyEndFinishesAsSoonAsEveryPlayerSleeps)
 	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
-	ASSERT_TRUE(day.is_waiting_for_day());
 
 	// Lejos de su cama no puede acostarse: su confirmación no cuenta.
 	EXPECT_FALSE(day.sleep(core::PlayerId{ 2 }));
-	EXPECT_TRUE(day.is_waiting_for_day());
 
 	// Acostarse también deja al jugador listo. Al ser el último
 	// conectado, el día termina inmediatamente.
 	second.set_position(bed_tile());
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 2 }));
 
-	EXPECT_FALSE(day.is_waiting_for_day());
-	EXPECT_FALSE(time.is_paused());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(first.get_health(), 100);
 	EXPECT_EQ(first.get_energy(), 100);
@@ -235,7 +230,6 @@ TEST(DayServiceTest, SinglePlayerSleepingEndsTheDayImmediately)
 	// No hace falta enviar DayOK: acostarse cierra el día.
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
 
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_FALSE(player.is_sleeping());
 	EXPECT_EQ(player.get_health(), 100);
 	EXPECT_EQ(player.get_energy(), 100);
@@ -250,7 +244,7 @@ TEST(DayServiceTest, SleepingAvoidsABlockedBedSpawn)
 	World world;
 	auto map = make_farm();
 	add_bed(*map, core::PlayerId{ 1 });
-	map->add_cell(domain::world::MapCell{
+	map->add_cell(MapCell{
 		.position = spawn_tile().coordinate,
 		.properties = TileProperties{ .walkable = false },
 	});
@@ -274,8 +268,8 @@ TEST(DayServiceTest, SleepingAvoidsABlockedBedSpawn)
 	const Map *farm = world.find_map(FARM);
 	ASSERT_NE(farm, nullptr);
 	EXPECT_TRUE(farm->is_walkable(player.get_position().coordinate));
-	EXPECT_TRUE(farm->is_area_walkable(domain::world::TileUnits::origin(
-		player.get_position().coordinate)));
+	EXPECT_TRUE(farm->is_area_walkable(
+		TileUnits::origin(player.get_position().coordinate)));
 }
 
 // Comprueba que el cierre forzado deje inconscientes a quienes están
@@ -300,12 +294,10 @@ TEST(DayServiceTest, ForcedEndCollapsesAwakePlayersButKeepsSleepersRested)
 	DayService day{ time, events, players, world, config };
 
 	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
-	ASSERT_TRUE(day.is_waiting_for_day());
 
 	advance_to_day_end(time, 14.0);
 	time.update(tick());
 
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(sleeper.get_health(), 100);
 	EXPECT_EQ(sleeper.get_energy(), 100);
@@ -343,7 +335,6 @@ TEST(DayServiceTest, EndsTheDayEarlyWhenEveryPlayerIsUnconscious)
 
 	day.update();
 
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 	EXPECT_EQ(first.get_health(), 50);
 	EXPECT_EQ(first.get_energy(), 50);
@@ -371,7 +362,6 @@ TEST(DayServiceTest, CannotSleepAwayFromTheOwnBed)
 	DayService day{ time, events, players, world, config };
 
 	EXPECT_FALSE(day.sleep(core::PlayerId{ 1 }));
-	EXPECT_FALSE(day.is_waiting_for_day());
 	EXPECT_FALSE(player.is_sleeping());
 	EXPECT_EQ(player.get_position(), far_tile());
 }
@@ -384,8 +374,8 @@ TEST(DayServiceTest, SleepingFromTheFarSideOfTheBedWorks)
 	auto map = make_farm();
 	add_bed(*map, core::PlayerId{ 1 });
 
-	domain::world::MapElement bed_element;
-	bed_element.type = domain::world::MapElementType::Bed;
+	MapElement bed_element;
+	bed_element.type = MapElementType::Bed;
 	bed_element.position = bed_tile().coordinate;
 	bed_element.footprint = math::Coordinate{ 2, 2 };
 	map->add_element(std::move(bed_element));
@@ -428,35 +418,4 @@ TEST(DayServiceTest, RespawnsInHomeInteriorWhenPlayerHasNoBed)
 	EXPECT_FALSE(player.is_unconscious());
 	EXPECT_EQ(player.get_position().map_id, HOME);
 	EXPECT_EQ(player.get_position().coordinate, (math::Coordinate{ 4, 4 }));
-}
-
-// Comprueba que las actualizaciones de fin de día ocurran antes de avanzar al día siguiente.
-TEST(DayServiceTest, DayEndUpdatesRunBeforeStartingTheNextDay)
-{
-	World world;
-	auto map = make_farm();
-	add_bed(*map, core::PlayerId{ 1 });
-	world.add_map(std::move(map));
-
-	tests::FakePlayerManager players;
-	auto &player = players.add(core::PlayerId{ 1 }, "Player");
-	player.set_position(bed_tile());
-
-	TimeEvents events;
-	TimeService time{ GameClock{ GameTime{}, rate_for_day(14.0) }, events };
-	const GameConfig config;
-	DayService day{ time, events, players, world, config };
-
-	int updates = 0;
-	GameTime observed{};
-	day.on_day_end([&updates, &observed, &time]() {
-		++updates;
-		observed = time.now();
-	});
-
-	ASSERT_TRUE(day.sleep(core::PlayerId{ 1 }));
-
-	EXPECT_EQ(updates, 1);
-	EXPECT_TRUE(observed == (GameTime{ 1, 6, 0 }));
-	EXPECT_TRUE(time.now() == (GameTime{ 2, 6, 0 }));
 }

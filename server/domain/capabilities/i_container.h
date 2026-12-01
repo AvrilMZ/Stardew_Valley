@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_I_CONTAINER_H
 #define STARDEW_VALLEY_I_CONTAINER_H
 

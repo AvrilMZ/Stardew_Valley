@@ -31,14 +31,11 @@ TEST(HealthTest, TakeDamageReturnsAppliedDamageAndNeverGoesBelowZero)
 	EXPECT_EQ(health.take_damage(1), 0);
 }
 
-TEST(HealthTest, HealAndRefillRespectTheMaximum)
+TEST(HealthTest, RefillRespectsTheMaximum)
 {
 	Health health{ 5, 10 };
 
-	health.heal(8);
-	EXPECT_EQ(health.current(), 10);
-
-	EXPECT_EQ(health.take_damage(10), 10);
+	EXPECT_EQ(health.take_damage(5), 5);
 	health.refill();
 	EXPECT_EQ(health.current(), 10);
 }

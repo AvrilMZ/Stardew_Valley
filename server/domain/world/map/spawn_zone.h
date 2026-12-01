@@ -1,7 +1,3 @@
-//
-// Zonas rectangulares declaradas por el editor para el spawn de entidades.
-//
-
 #ifndef STARDEW_VALLEY_SPAWN_ZONE_H
 #define STARDEW_VALLEY_SPAWN_ZONE_H
 

@@ -5,16 +5,16 @@
 #include "server/domain/enemy/enemy_stats.h"
 
 using domain::enemy::Enemy;
+using domain::enemy::EnemyKind;
 using domain::enemy::EnemyStats;
+using domain::world::MapPosition;
 
 namespace
 {
-Enemy make_enemy(const std::int32_t health = 10,
-		 const std::int32_t damage = 5)
+Enemy make_enemy(const std::int32_t health = 10, const std::int32_t damage = 5)
 {
-	return Enemy{ core::EnemyId{ 1 }, domain::enemy::EnemyKind::Skeleton,
-		      domain::world::MapPosition{ core::MapId{ 1 },
-						  math::Coordinate{ 1, 1 } },
+	return Enemy{ core::EnemyId{ 1 }, EnemyKind::Skeleton,
+		      MapPosition{ core::MapId{ 1 }, math::Coordinate{ 1, 1 } },
 		      EnemyStats{ .health = health, .damage = damage } };
 }
 } // namespace

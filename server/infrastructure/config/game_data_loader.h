@@ -1,14 +1,9 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_GAME_DATA_LOADER_H
 #define STARDEW_VALLEY_GAME_DATA_LOADER_H
 
 #include <string>
 #include <string_view>
 #include <vector>
-
 #include <toml++/toml.hpp>
 
 #include "server/domain/config/game_data.h"

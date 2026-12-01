@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #ifndef STARDEW_VALLEY_SKULL_BEHAVIOR_H
 #define STARDEW_VALLEY_SKULL_BEHAVIOR_H
+
 #include <string>
 
 #include "stats_enemy_behavior.h"
@@ -15,7 +12,7 @@ namespace application::enemy
  */
 class SkullBehavior : public StatsEnemyBehavior {
     public:
-	SkullBehavior(domain::config::GameConfig::SkullStats stats,
+	SkullBehavior(const domain::config::GameConfig::SkullStats &stats,
 		      std::string config_id);
 
 	[[nodiscard]] EnemyKind kind() const noexcept override;

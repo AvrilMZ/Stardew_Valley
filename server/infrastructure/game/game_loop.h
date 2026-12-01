@@ -1,7 +1,3 @@
-//
-// Created by avril on 15/10/26.
-//
-
 #ifndef STARDEW_VALLEY_GAME_LOOP_H
 #define STARDEW_VALLEY_GAME_LOOP_H
 

@@ -1,11 +1,6 @@
-//
-// Definición de los comerciantes del mercado.
-//
-
 #ifndef STARDEW_VALLEY_VENDOR_H
 #define STARDEW_VALLEY_VENDOR_H
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -42,12 +37,6 @@ struct Vendor {
 	 */
 	[[nodiscard]] bool
 	buys_item(const core::ItemId &item_id) const noexcept;
-
-	/**
-	 * @brief Indica si el vendedor vende un item.
-	 */
-	[[nodiscard]] bool
-	sells_item(const core::ItemId &item_id) const noexcept;
 
 	/**
 	 * @brief Obtiene el catálogo de venta disponible para un día.

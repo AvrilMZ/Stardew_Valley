@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #ifndef STARDEW_VALLEY_VAMPIRE_BEHAVIOR_H
 #define STARDEW_VALLEY_VAMPIRE_BEHAVIOR_H
+
 #include "stats_enemy_behavior.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
@@ -32,7 +29,7 @@ struct VampireSpawnConfig {
 class VampireBehavior : public StatsEnemyBehavior {
     public:
 	VampireBehavior(EnemyKind kind,
-			domain::config::GameConfig::EnemyStats stats,
+			const domain::config::GameConfig::EnemyStats &stats,
 			EnemyKind partner_kind,
 			const domain::config::GameConfig::Frenzy &frenzy,
 			bool leader, VampireSpawnConfig spawn,

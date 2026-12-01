@@ -11,7 +11,7 @@ namespace infrastructure::game
 {
 class MatchHandlers final {
     private:
-	using ClientsMonitor = infrastructure::net::ClientsMonitor;
+	using ClientsMonitor = net::ClientsMonitor;
 
     public:
 	static void register_handlers(CommandHandler &handler,

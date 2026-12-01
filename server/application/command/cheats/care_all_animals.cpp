@@ -1,7 +1,3 @@
-//
-// Created by avrilmz on 11/21/26.
-//
-
 #include "care_all_animals.h"
 
 namespace application::command

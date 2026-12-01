@@ -1,9 +1,6 @@
-//
-// Created by avril on 19/10/26.
-//
-
 #ifndef STARDEW_VALLEY_BED_H
 #define STARDEW_VALLEY_BED_H
+
 #include "placeable.h"
 #include "server/domain/capabilities/i_sleepable.h"
 

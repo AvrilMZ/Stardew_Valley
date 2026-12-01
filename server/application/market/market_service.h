@@ -1,7 +1,3 @@
-//
-// Lógica de compra y venta con los vendedores del mercado.
-//
-
 #ifndef STARDEW_VALLEY_MARKET_SERVICE_H
 #define STARDEW_VALLEY_MARKET_SERVICE_H
 
@@ -68,13 +64,6 @@ class MarketService final : public community::IMarketBonusReceiver {
 	 * @return No devuelve valor.
 	 */
 	void set_day(std::uint32_t day) noexcept;
-
-	/**
-	 * @brief Obtiene el día actual del mercado.
-	 *
-	 * @return Día actual normalizado.
-	 */
-	[[nodiscard]] std::uint32_t get_day() const noexcept;
 
 	/**
 	 * @brief Programa la bonificación del mercado para el día siguiente.

@@ -17,16 +17,22 @@
 #include "server/domain/world/world.h"
 #include "tests/server/support/test_character.h"
 
+using application::command::UseItemCommand;
 using application::decoration::DecorationService;
+using application::decoration::PickupStatus;
 using application::decoration::PlacementStatus;
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using application::player::PlayerInitializer;
 using application::player::PlayerManager;
+using domain::decoration::Chest;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
+using domain::player::Player;
 using domain::world::Map;
 using domain::world::MapType;
+using domain::world::Tile;
 using domain::world::World;
 
 namespace
@@ -44,7 +50,7 @@ std::unique_ptr<Map> make_map(const core::MapId id, const MapType type)
 	auto map = std::make_unique<Map>(id, "Map", 5, 5, type);
 	for (int y = 0; y < map->get_height(); ++y) {
 		for (int x = 0; x < map->get_width(); ++x) {
-			domain::world::Tile tile{};
+			Tile tile{};
 			tile.properties.walkable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
@@ -70,7 +76,7 @@ struct Fixture {
 	PlayerManager players{ world, initializer };
 	DecorationService service{ players, items, world };
 	InventoryService inventory{ players, items, 0 };
-	domain::player::Player *player{ nullptr };
+	Player *player{ nullptr };
 
 	explicit Fixture(const MapType type = MapType::Farm)
 	{
@@ -78,17 +84,16 @@ struct Fixture {
 		if (type != MapType::Farm) {
 			world.add_map(make_map(TOWN_ID, MapType::Farm));
 		}
-		player = &players.add(PLAYER_ID, tests::make_character("Player"));
+		player = &players.add(PLAYER_ID,
+				      tests::make_character("Player"));
 	}
 
-	void give(const core::ItemId &item_id,
-		  const std::uint16_t quantity = 1)
+	void give(const core::ItemId &item_id, const std::uint16_t quantity = 1)
 	{
-		const domain::item::Item *definition = items.find(item_id);
+		const Item *definition = items.find(item_id);
 		ASSERT_NE(definition, nullptr);
 		(void)player->get_inventory().add(
-			domain::item::ItemStack{ item_id, quantity },
-			definition->max_stack);
+			ItemStack{ item_id, quantity }, definition->max_stack);
 		(void)player->select_slot(0);
 	}
 };
@@ -100,8 +105,7 @@ TEST(DecorationServiceTest, PlacesSelectedDecorationAndConsumesOneUnit)
 	Fixture fixture;
 	fixture.give(CHAIR, 3);
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 
 	ASSERT_TRUE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::Ok);
@@ -123,13 +127,11 @@ TEST(DecorationServiceTest, KeepsItemWhenPositionIsOccupied)
 	Fixture fixture;
 	fixture.give(CHAIR, 2);
 
-	ASSERT_TRUE(
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	ASSERT_TRUE(fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
 
 	// El mueble no se apila: la segunda unidad quedó en otro slot.
 	ASSERT_TRUE(fixture.player->select_slot(1));
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::Occupied);
@@ -142,8 +144,7 @@ TEST(DecorationServiceTest, RejectsItemsThatAreNotDecorations)
 	Fixture fixture;
 	fixture.give(TOOL);
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::NotDecoration);
@@ -156,8 +157,7 @@ TEST(DecorationServiceTest, RejectsMapsThatCannotBeDecorated)
 	Fixture fixture{ MapType::Town };
 	fixture.give(CHAIR);
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::InvalidMap);
@@ -197,10 +197,11 @@ TEST(DecorationServiceTest, UseItemCommandPlacesSelectedDecoration)
 	Fixture fixture;
 	fixture.give(CHAIR);
 
-	application::command::UseItemCommand command{
-		PLAYER_ID, fixture.inventory, { 1, 1 }, nullptr,
-		&fixture.service
-	};
+	UseItemCommand command{ PLAYER_ID,
+				fixture.inventory,
+				{ 1, 1 },
+				nullptr,
+				&fixture.service };
 	command.execute();
 
 	const Map *map = fixture.world.find_map(FARM_ID);
@@ -215,14 +216,14 @@ TEST(DecorationServiceTest, UseItemCommandKeepsDecorationWhenPlacementFails)
 	Fixture fixture;
 	fixture.give(CHAIR, 2);
 
-	ASSERT_TRUE(
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	ASSERT_TRUE(fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
 	ASSERT_TRUE(fixture.player->select_slot(1));
 
-	application::command::UseItemCommand command{
-		PLAYER_ID, fixture.inventory, { 1, 1 }, nullptr,
-		&fixture.service
-	};
+	UseItemCommand command{ PLAYER_ID,
+				fixture.inventory,
+				{ 1, 1 },
+				nullptr,
+				&fixture.service };
 	command.execute();
 
 	EXPECT_EQ(fixture.player->get_inventory().count(CHAIR), 1);
@@ -234,8 +235,7 @@ TEST(DecorationServiceTest, PlacesChestAsAContainer)
 	Fixture fixture;
 	fixture.give(CHEST);
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 	ASSERT_TRUE(result.placed);
 
 	const Map *map = fixture.world.find_map(FARM_ID);
@@ -243,11 +243,9 @@ TEST(DecorationServiceTest, PlacesChestAsAContainer)
 	const auto *placed = map->placeable_at({ 1, 1 });
 	ASSERT_NE(placed, nullptr);
 
-	const auto *chest =
-		dynamic_cast<const domain::decoration::Chest *>(placed);
+	const auto *chest = dynamic_cast<const Chest *>(placed);
 	ASSERT_NE(chest, nullptr);
-	EXPECT_EQ(chest->get_inventory().capacity(),
-		  domain::decoration::Chest::CHEST_SLOTS);
+	EXPECT_EQ(chest->get_inventory().capacity(), Chest::CHEST_SLOTS);
 	EXPECT_EQ(chest->get_type(), CHEST);
 }
 
@@ -257,15 +255,13 @@ TEST(DecorationServiceTest, PlacesOtherDecorationsAsPlainPlaceables)
 	Fixture fixture;
 	fixture.give(CHAIR);
 
-	ASSERT_TRUE(
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	ASSERT_TRUE(fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
 
 	const Map *map = fixture.world.find_map(FARM_ID);
 	ASSERT_NE(map, nullptr);
 	const auto *placed = map->placeable_at({ 1, 1 });
 	ASSERT_NE(placed, nullptr);
-	EXPECT_EQ(dynamic_cast<const domain::decoration::Chest *>(placed),
-		  nullptr);
+	EXPECT_EQ(dynamic_cast<const Chest *>(placed), nullptr);
 }
 
 // Recoger devuelve el objeto y vuelca el contenido del cofre al jugador.
@@ -279,7 +275,7 @@ TEST(DecorationServiceTest, PicksUpChestAndReturnsItsContents)
 
 	Map *map = fixture.world.find_map(FARM_ID);
 	ASSERT_NE(map, nullptr);
-	auto *chest = dynamic_cast<domain::decoration::Chest *>(
+	auto *chest = dynamic_cast<Chest *>(
 		map->find_placeable(placed_result.placeable_id));
 	ASSERT_NE(chest, nullptr);
 	ASSERT_EQ(chest->get_inventory().add({ ORE, 3 }, 5), 0);
@@ -287,7 +283,7 @@ TEST(DecorationServiceTest, PicksUpChestAndReturnsItsContents)
 	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
 
 	ASSERT_TRUE(result.picked_up);
-	EXPECT_EQ(result.status, application::decoration::PickupStatus::Ok);
+	EXPECT_EQ(result.status, PickupStatus::Ok);
 	EXPECT_EQ(result.item_id, CHEST);
 	EXPECT_EQ(fixture.player->get_inventory().count(CHEST), 1);
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 3);
@@ -301,7 +297,7 @@ TEST(DecorationServiceTest, KeepsChestWhenItsContentsDoNotFit)
 	Fixture fixture;
 	fixture.give(CHEST);
 	{
-		const domain::item::Item *definition = fixture.items.find(ORE);
+		const Item *definition = fixture.items.find(ORE);
 		ASSERT_NE(definition, nullptr);
 		for (std::size_t slot = 1; slot < 9; ++slot) {
 			EXPECT_EQ(fixture.player->get_inventory().add(
@@ -316,7 +312,7 @@ TEST(DecorationServiceTest, KeepsChestWhenItsContentsDoNotFit)
 
 	Map *map = fixture.world.find_map(FARM_ID);
 	ASSERT_NE(map, nullptr);
-	auto *chest = dynamic_cast<domain::decoration::Chest *>(
+	auto *chest = dynamic_cast<Chest *>(
 		map->find_placeable(placed_result.placeable_id));
 	ASSERT_NE(chest, nullptr);
 	for (std::size_t slot = 0; slot < 9; ++slot) {
@@ -326,7 +322,7 @@ TEST(DecorationServiceTest, KeepsChestWhenItsContentsDoNotFit)
 	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.picked_up);
-	EXPECT_EQ(result.status, application::decoration::PickupStatus::NoSpace);
+	EXPECT_EQ(result.status, PickupStatus::NoSpace);
 	EXPECT_NE(map->placeable_at({ 1, 1 }), nullptr);
 	EXPECT_EQ(fixture.player->get_inventory().count(CHEST), 0);
 	EXPECT_EQ(fixture.player->get_inventory().count(ORE), 40);
@@ -337,16 +333,14 @@ TEST(DecorationServiceTest, RejectsPickupWithAnItemSelected)
 {
 	Fixture fixture;
 	fixture.give(CHAIR, 2);
-	ASSERT_TRUE(
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	ASSERT_TRUE(fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
 	// Las sillas no apilan: queda una en el slot 1. Hay que seleccionarla.
 	ASSERT_TRUE(fixture.player->select_slot(1));
 
 	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.picked_up);
-	EXPECT_EQ(result.status,
-		  application::decoration::PickupStatus::NotEmptySlot);
+	EXPECT_EQ(result.status, PickupStatus::NotEmptySlot);
 	const Map *map = fixture.world.find_map(FARM_ID);
 	ASSERT_NE(map, nullptr);
 	EXPECT_NE(map->placeable_at({ 1, 1 }), nullptr);
@@ -357,8 +351,7 @@ TEST(DecorationServiceTest, PicksUpPlainDecorations)
 {
 	Fixture fixture;
 	fixture.give(CHAIR);
-	ASSERT_TRUE(
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
+	ASSERT_TRUE(fixture.service.place_selected(PLAYER_ID, { 1, 1 }).placed);
 
 	const auto result = fixture.service.pick_up(PLAYER_ID, { 1, 1 });
 
@@ -378,8 +371,7 @@ TEST(DecorationServiceTest, RejectsTileWherePlayerStands)
 	fixture.player->set_units(
 		math::Coordinate{ 2 * UNITS_PER_TILE, 1 * UNITS_PER_TILE });
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 2, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 2, 1 });
 
 	EXPECT_FALSE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::Occupied);
@@ -399,8 +391,7 @@ TEST(DecorationServiceTest, RejectsTileTouchedByStraddlingPlayer)
 	fixture.player->set_units(math::Coordinate{
 		1 * UNITS_PER_TILE + UNITS_PER_TILE / 2, 1 * UNITS_PER_TILE });
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 1, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 1, 1 });
 
 	EXPECT_FALSE(result.placed);
 	EXPECT_EQ(result.status, PlacementStatus::Occupied);
@@ -418,8 +409,7 @@ TEST(DecorationServiceTest, PlacesDecorationNextToPlayer)
 	fixture.player->set_units(
 		math::Coordinate{ 2 * UNITS_PER_TILE, 1 * UNITS_PER_TILE });
 
-	const auto result =
-		fixture.service.place_selected(PLAYER_ID, { 4, 1 });
+	const auto result = fixture.service.place_selected(PLAYER_ID, { 4, 1 });
 
 	ASSERT_TRUE(result.placed);
 	const Map *map = fixture.world.find_map(FARM_ID);

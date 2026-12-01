@@ -1,19 +1,21 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #include "vampire_behavior.h"
 
 #include <utility>
 
 namespace application::enemy
 {
-VampireBehavior::VampireBehavior(
-	const EnemyKind kind, domain::config::GameConfig::EnemyStats stats,
-	const EnemyKind partner_kind,
-	const domain::config::GameConfig::Frenzy &frenzy, const bool leader,
-	const VampireSpawnConfig spawn, std::string config_id)
-	: StatsEnemyBehavior(std::move(stats), std::move(config_id))
+using domain::config::GameConfig;
+using domain::enemy::DeathResolution;
+using domain::enemy::Enemy;
+
+VampireBehavior::VampireBehavior(const EnemyKind kind,
+				 const GameConfig::EnemyStats &stats,
+				 const EnemyKind partner_kind,
+				 const GameConfig::Frenzy &frenzy,
+				 const bool leader,
+				 const VampireSpawnConfig spawn,
+				 std::string config_id)
+	: StatsEnemyBehavior(stats, std::move(config_id))
 	, kind_(kind)
 	, partner_kind_(partner_kind)
 	, frenzy_(frenzy)
@@ -60,7 +62,7 @@ std::vector<EnemyKind> VampireBehavior::group_members(std::mt19937 &rng) const
 	return { kind_, partner_kind_ };
 }
 
-void VampireBehavior::link_group(std::vector<domain::enemy::Enemy> &group) const
+void VampireBehavior::link_group(std::vector<Enemy> &group) const
 {
 	if (group.size() < 2) {
 		return;
@@ -70,17 +72,15 @@ void VampireBehavior::link_group(std::vector<domain::enemy::Enemy> &group) const
 	group[1].set_partner_id(group[0].get_id());
 }
 
-domain::enemy::DeathResolution
-VampireBehavior::death_effect(std::mt19937 &rng) const
+DeathResolution VampireBehavior::death_effect(std::mt19937 &rng) const
 {
-	domain::enemy::DeathResolution outcome =
-		StatsEnemyBehavior::death_effect(rng);
+	DeathResolution outcome = StatsEnemyBehavior::death_effect(rng);
 	outcome.request_blood_effect = true;
 	outcome.frenzy_partner = true;
 	return outcome;
 }
 
-void VampireBehavior::apply_frenzy(domain::enemy::Enemy &enemy) const noexcept
+void VampireBehavior::apply_frenzy(Enemy &enemy) const noexcept
 {
 	if (enemy.get_kind() == EnemyKind::VampireFemale) {
 		enemy.apply_frenzy(frenzy_.female_speed_multiplier, 1.0);

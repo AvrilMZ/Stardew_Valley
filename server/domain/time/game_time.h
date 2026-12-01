@@ -1,9 +1,6 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #ifndef STARDEW_VALLEY_GAME_TIME_H
 #define STARDEW_VALLEY_GAME_TIME_H
+
 #include <cstdint>
 
 namespace domain::time

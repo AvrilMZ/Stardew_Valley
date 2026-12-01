@@ -33,8 +33,10 @@ using application::enemy::EnemyService;
 using application::item::ItemRegistry;
 using application::mining::MiningService;
 using domain::config::GameConfig;
+using domain::decoration::DungeonChest;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::player::Player;
 using domain::world::Map;
 using domain::world::MapPosition;
 using domain::world::MapType;
@@ -55,15 +57,16 @@ GameConfig make_config()
 		(void)kind;
 		enemy_stats.spawn_weight = 0;
 	}
-	config.enemies.insert_or_assign("skeleton", GameConfig::EnemyStats{
-						   .health = 10,
-						   .damage = 1,
-						   .speed_multiplier = 1.0,
-						   .spawn_weight = 100,
-						   .min_group = 1,
-						   .max_group = 1,
-						   .min_cavern_level = 1,
-					   });
+	config.enemies.insert_or_assign("skeleton",
+					GameConfig::EnemyStats{
+						.health = 10,
+						.damage = 1,
+						.speed_multiplier = 1.0,
+						.spawn_weight = 100,
+						.min_group = 1,
+						.max_group = 1,
+						.min_cavern_level = 1,
+					});
 	config.skull.spawn_weight = 0;
 	config.mining.spawn_density = 0.5;
 	config.mining.max_nodes_per_zone = 4;
@@ -170,7 +173,7 @@ class DungeonFixture {
 	EnemyService enemies;
 	DungeonChestService chests;
 	DungeonService dungeon;
-	domain::player::Player *player{ nullptr };
+	Player *player{ nullptr };
 };
 } // namespace
 
@@ -195,8 +198,7 @@ TEST(DungeonServiceTest, AdvanceDayRegeneratesAllElements)
 	fixture.dungeon.spawn_initial();
 	ASSERT_EQ(fixture.chests.chests().size(), 1U);
 
-	const domain::decoration::DungeonChest chest =
-		fixture.chests.chests().front();
+	const DungeonChest chest = fixture.chests.chests().front();
 	fixture.player->set_position(MapPosition{
 		CAVERN_ID,
 		chest.position.coordinate.y + 1 < MAP_SIZE ?

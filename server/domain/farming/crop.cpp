@@ -1,13 +1,8 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "crop.h"
 
 #include "server/domain/farming/quality_utils.h"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <utility>
 
@@ -150,11 +145,6 @@ bool Crop::was_harvested() const noexcept
 std::int32_t Crop::get_growth_days_done() const noexcept
 {
 	return growth_days_done_;
-}
-
-std::int32_t Crop::get_growth_days_required() const noexcept
-{
-	return growth_target_;
 }
 
 std::uint8_t Crop::stage() const noexcept

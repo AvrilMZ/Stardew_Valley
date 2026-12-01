@@ -24,6 +24,7 @@ using domain::community::Requirement;
 using domain::community::RequirementKind;
 using domain::community::Reward;
 using domain::community::RewardKind;
+using domain::community::SetStatus;
 
 namespace
 {
@@ -85,12 +86,12 @@ CommunitySet make_set(std::string id, std::string name,
 	return set;
 }
 
-EnemyDefeat make_defeat(const PlayerId player_id, const EnemyId enemy_id,
-			std::string enemy_type,
-			const std::optional<core::EnemyGroupId> group_id =
-				std::nullopt,
-			const std::optional<EnemyId> partner_id = std::nullopt,
-			const std::int32_t cavern_level = 0)
+EnemyDefeat
+make_defeat(const PlayerId player_id, const EnemyId enemy_id,
+	    std::string enemy_type,
+	    const std::optional<core::EnemyGroupId> group_id = std::nullopt,
+	    const std::optional<EnemyId> partner_id = std::nullopt,
+	    const std::int32_t cavern_level = 0)
 {
 	return EnemyDefeat{
 		.player_id = player_id,
@@ -104,9 +105,10 @@ EnemyDefeat make_defeat(const PlayerId player_id, const EnemyId enemy_id,
 
 CommunityCenter make_single_item_center(const std::int32_t target)
 {
-	return CommunityCenter{ { make_set(
-		"crops", "Crops",
-		{ make_item_requirement(STRAWBERRY, target) }) } };
+	return CommunityCenter{
+		{ make_set("crops", "Crops",
+			   { make_item_requirement(STRAWBERRY, target) }) }
+	};
 }
 
 void expect_invalid_center(std::vector<CommunitySet> sets)
@@ -128,9 +130,8 @@ TEST(CommunityCenterTest, RejectsInvalidSetDefinitions)
 
 	expect_invalid_center({ make_set("empty", "Empty", {}) });
 
-	expect_invalid_center(
-		{ make_set("zero", "Zero",
-			   { make_item_requirement(STRAWBERRY, 0) }) });
+	expect_invalid_center({ make_set(
+		"zero", "Zero", { make_item_requirement(STRAWBERRY, 0) }) });
 }
 
 // Comprueba que los requisitos de item acumulen progreso entre jugadores.
@@ -167,8 +168,8 @@ TEST(CommunityCenterTest, ClampsItemProgressToTarget)
 // Comprueba que las donaciones de oro usen el campo amount como objetivo.
 TEST(CommunityCenterTest, AccumulatesGoldDonations)
 {
-	CommunityCenter center{ { make_set(
-		"money", "Money", { make_gold_requirement(100) }) } };
+	CommunityCenter center{ { make_set("money", "Money",
+					   { make_gold_requirement(100) }) } };
 
 	EXPECT_EQ(center.add_progress(0, 0, 60), 60);
 	EXPECT_EQ(center.add_progress(0, 0, 40), 40);
@@ -237,10 +238,11 @@ TEST(CommunityCenterTest, KeepsConsecutiveProgressAcrossPlayers)
 // Comprueba que las muertes de otros enemigos no cuenten para el requisito.
 TEST(CommunityCenterTest, IgnoresUnrelatedEnemyTypes)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_kill_requirement("skeleton", 1,
-					KillCondition::None) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_kill_requirement("skeleton", 1,
+						   KillCondition::None) }) }
+	};
 
 	center.record_enemy_defeat(
 		make_defeat(PLAYER_ONE, EnemyId{ 1 }, "orc"));
@@ -255,17 +257,18 @@ TEST(CommunityCenterTest, IgnoresUnrelatedEnemyTypes)
 // dos parejas distintas.
 TEST(CommunityCenterTest, CountsDistinctVampirePairs)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_kill_requirement("vampire_female", 2,
-					KillCondition::SamePair) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_kill_requirement("vampire_female", 2,
+						   KillCondition::SamePair) }) }
+	};
 
 	center.record_enemy_defeat(make_defeat(PLAYER_ONE, EnemyId{ 10 },
-					       "vampire_female",
-					       std::nullopt, EnemyId{ 20 }));
+					       "vampire_female", std::nullopt,
+					       EnemyId{ 20 }));
 	center.record_enemy_defeat(make_defeat(PLAYER_TWO, EnemyId{ 20 },
-					       "vampire_male",
-					       std::nullopt, EnemyId{ 10 }));
+					       "vampire_male", std::nullopt,
+					       EnemyId{ 10 }));
 
 	auto status = center.status_of(0);
 	ASSERT_TRUE(status.has_value());
@@ -273,16 +276,16 @@ TEST(CommunityCenterTest, CountsDistinctVampirePairs)
 	EXPECT_FALSE(status->complete);
 
 	// Un vampiro sin pareja registrada no completa nada.
-	center.record_enemy_defeat(make_defeat(PLAYER_ONE, EnemyId{ 30 },
-					       "vampire_female"));
+	center.record_enemy_defeat(
+		make_defeat(PLAYER_ONE, EnemyId{ 30 }, "vampire_female"));
 	EXPECT_EQ(center.status_of(0)->requirements[0].current, 1);
 
 	center.record_enemy_defeat(make_defeat(PLAYER_ONE, EnemyId{ 11 },
-					       "vampire_female",
-					       std::nullopt, EnemyId{ 21 }));
+					       "vampire_female", std::nullopt,
+					       EnemyId{ 21 }));
 	center.record_enemy_defeat(make_defeat(PLAYER_ONE, EnemyId{ 21 },
-					       "vampire_male",
-					       std::nullopt, EnemyId{ 11 }));
+					       "vampire_male", std::nullopt,
+					       EnemyId{ 11 }));
 	EXPECT_TRUE(center.set_complete(0));
 }
 
@@ -291,21 +294,20 @@ TEST(CommunityCenterTest, CountsOrcsFromTheSameGroup)
 {
 	CommunityCenter center{ { make_set(
 		"combat", "Combat",
-		{ make_kill_requirement("orc", 4, KillCondition::SameGroup) }) } };
+		{ make_kill_requirement("orc", 4,
+					KillCondition::SameGroup) }) } };
 
 	for (std::uint32_t id = 1; id <= 3; ++id) {
-		center.record_enemy_defeat(make_defeat(
-			PLAYER_ONE, EnemyId{ id }, "orc",
-			core::EnemyGroupId{ 100 }));
+		center.record_enemy_defeat(
+			make_defeat(PLAYER_ONE, EnemyId{ id }, "orc",
+				    core::EnemyGroupId{ 100 }));
 	}
-	center.record_enemy_defeat(make_defeat(PLAYER_TWO, EnemyId{ 4 },
-					       "orc",
+	center.record_enemy_defeat(make_defeat(PLAYER_TWO, EnemyId{ 4 }, "orc",
 					       core::EnemyGroupId{ 200 }));
 	EXPECT_EQ(center.status_of(0)->requirements[0].current, 3);
 	EXPECT_FALSE(center.set_complete(0));
 
-	center.record_enemy_defeat(make_defeat(PLAYER_TWO, EnemyId{ 5 },
-					       "orc",
+	center.record_enemy_defeat(make_defeat(PLAYER_TWO, EnemyId{ 5 }, "orc",
 					       core::EnemyGroupId{ 100 }));
 	EXPECT_EQ(center.status_of(0)->requirements[0].current, 4);
 	EXPECT_TRUE(center.set_complete(0));
@@ -314,9 +316,10 @@ TEST(CommunityCenterTest, CountsOrcsFromTheSameGroup)
 // Comprueba que sobrevivir a una sala con calavera sin daño complete el set.
 TEST(CommunityCenterTest, CompletesSurvivalWithoutDamage)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_survival_requirement("skull", 1) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_survival_requirement("skull", 1) }) }
+	};
 
 	center.observe_player_room(PLAYER_ONE, MapId{ 1 }, false, true);
 	center.observe_player_room(PLAYER_ONE, MapId{ 2 }, true, true);
@@ -328,9 +331,10 @@ TEST(CommunityCenterTest, CompletesSurvivalWithoutDamage)
 // Comprueba que recibir daño en la sala con calavera invalide la supervivencia.
 TEST(CommunityCenterTest, DamagePreventsSurvivalCompletion)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_survival_requirement("skull", 1) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_survival_requirement("skull", 1) }) }
+	};
 
 	center.observe_player_room(PLAYER_ONE, MapId{ 1 }, true, true);
 	center.record_player_damage(PLAYER_ONE);
@@ -343,9 +347,10 @@ TEST(CommunityCenterTest, DamagePreventsSurvivalCompletion)
 // Comprueba que salir inconsciente de la sala no cuente como supervivencia.
 TEST(CommunityCenterTest, UnconsciousPlayerDoesNotCompleteSurvival)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_survival_requirement("skull", 1) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_survival_requirement("skull", 1) }) }
+	};
 
 	center.observe_player_room(PLAYER_ONE, MapId{ 1 }, true, true);
 	center.observe_player_room(PLAYER_ONE, MapId{ 2 }, false, false);
@@ -356,14 +361,14 @@ TEST(CommunityCenterTest, UnconsciousPlayerDoesNotCompleteSurvival)
 // Comprueba que un requisito de supervivencia acumule varias salas.
 TEST(CommunityCenterTest, AccumulatesMultipleSurvivedRooms)
 {
-	CommunityCenter center{ { make_set(
-		"combat", "Combat",
-		{ make_survival_requirement("skull", 2) }) } };
+	CommunityCenter center{
+		{ make_set("combat", "Combat",
+			   { make_survival_requirement("skull", 2) }) }
+	};
 
 	for (std::uint16_t room = 1; room <= 4; ++room) {
 		center.observe_player_room(PLAYER_ONE, MapId{ room },
-					   room % 2 == 1 ? true : false,
-					   true);
+					   room % 2 == 1 ? true : false, true);
 	}
 
 	EXPECT_TRUE(center.set_complete(0));
@@ -417,8 +422,7 @@ TEST(CommunityCenterTest, ExposesSetLookupAndGlobalState)
 	ASSERT_TRUE(center.claim(1));
 	EXPECT_TRUE(center.all_claimed());
 
-	const std::vector<domain::community::SetStatus> statuses =
-		center.statuses();
+	const std::vector<SetStatus> statuses = center.statuses();
 	ASSERT_EQ(statuses.size(), 2U);
 	EXPECT_EQ(statuses[0].definition->id, "one");
 	EXPECT_TRUE(statuses[0].complete);

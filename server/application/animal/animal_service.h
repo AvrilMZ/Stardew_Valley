@@ -12,7 +12,6 @@
 #include "server/application/player/player_manager.h"
 #include "server/core/types.h"
 #include "server/domain/animal/animal.h"
-#include "server/domain/config/game_config.h"
 #include "server/domain/world/world.h"
 
 namespace application::animal
@@ -155,13 +154,6 @@ class AnimalService final {
 	[[nodiscard]] MilkResult milk_at(core::MapId map_id,
 					 const math::Coordinate &coordinate,
 					 domain::player::Player &player);
-
-	/**
-	 * @brief Indica si hay animales listos para ordeñar en la granja.
-	 *
-	 * @return true si al menos un animal está listo.
-	 */
-	[[nodiscard]] bool has_ready_animals() const noexcept;
 
 	/**
 	 * @brief Actualiza el movimiento (divague) de todos los animales.

@@ -39,12 +39,14 @@ bool ClientHandler::is_dead() const
 ClientHandler::~ClientHandler()
 {
 	if (!is_dead())
-		socket.shutdown(RDWR); // TODO: CAMBIAR POR CONSTANTE
+		socket.shutdown(RDWR);
 	socket.close();
-	server_messages.close();
+	// El receiver saca la cola del monitor de la partida al terminar: se lo
+	// espera antes de cerrarla para que el GameLoop no lea queues cerradas.
 	receiver.stop();
-	sender.stop();
 	receiver.join();
+	server_messages.close();
+	sender.stop();
 	sender.join();
 }
 

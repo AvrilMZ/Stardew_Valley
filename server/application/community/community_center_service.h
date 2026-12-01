@@ -1,13 +1,8 @@
-//
-// Casos de uso del centro comunitario.
-//
-
 #ifndef STARDEW_VALLEY_COMMUNITY_CENTER_SERVICE_H
 #define STARDEW_VALLEY_COMMUNITY_CENTER_SERVICE_H
 
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -20,7 +15,6 @@
 #include "server/application/item/item_registry.h"
 #include "server/application/player/player_manager.h"
 #include "server/application/animal/animal_service.h"
-#include "server/application/community/community_center_status_formatter.h"
 #include "server/core/types.h"
 #include "server/domain/community/community_center.h"
 #include "server/domain/config/game_config.h"
@@ -185,13 +179,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	statuses() const;
 
 	/**
-	 * @brief Construye un resumen legible del estado de todos los sets.
-	 *
-	 * @return Texto formateado del progreso.
-	 */
-	[[nodiscard]] std::string status_text() const;
-
-	/**
 	 * @brief Indica si todos los sets están completos.
 	 *
 	 * @return true si todos los sets están completos.
@@ -241,13 +228,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 */
 	void set_animal_service(animal::AnimalService *animals) noexcept;
 
-	/**
-	 * @brief Registra una acción para ejecutar al completarse la partida.
-	 *
-	 * @param handler Función que se invoca al reclamar el último set.
-	 */
-	void set_completion_handler(std::function<void()> handler);
-
 	CommunityCenterService(const CommunityCenterService &) = delete;
 	CommunityCenterService &
 	operator=(const CommunityCenterService &) = delete;
@@ -270,8 +250,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
 	domain::config::GameConfig::PriceTable animal_prices_;
-	std::function<void()> completion_handler_;
-	CommunityCenterStatusFormatter status_formatter_;
 
 	/**
 	 * @brief Convierte el identificador de especie al ítem que la representa.
@@ -407,11 +385,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 */
 	[[nodiscard]] std::int32_t
 	animal_fallback_gold(const core::AnimalId &animal_id) const noexcept;
-
-	/**
-	 * @brief Ejecuta el callback de partida completada, si está conectado.
-	 */
-	void notify_completion() const;
 
 	/**
 	 * @brief Busca el primer requisito del tipo solicitado.

@@ -1,7 +1,3 @@
-//
-// Estado compartido del centro comunitario.
-//
-
 #include "community_center.h"
 
 #include <algorithm>

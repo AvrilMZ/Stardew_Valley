@@ -1,11 +1,5 @@
-//
-// Estadísticas iniciales de un enemigo, separadas de la configuración.
-//
-
 #ifndef STARDEW_VALLEY_ENEMY_STATS_H
 #define STARDEW_VALLEY_ENEMY_STATS_H
-
-#include <cstdint>
 
 #include "common/flame_type.h"
 

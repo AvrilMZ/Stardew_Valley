@@ -24,12 +24,25 @@ using application::command::CompleteAllBundlesCommand;
 using application::command::CompleteBundleCommand;
 using application::command::HealPlayerCommand;
 using application::command::RestoreEnergyCommand;
-using domain::config::GameConfig;
+using application::community::CommunityCenterService;
+using application::day::DayService;
+using application::item::ItemRegistry;
+using application::time::DayChanged;
+using application::time::TimeEvents;
+using application::time::TimeService;
 using domain::community::CommunitySet;
+using domain::community::KillCondition;
+using domain::community::Requirement;
+using domain::community::RequirementKind;
+using domain::community::Reward;
+using domain::community::RewardKind;
+using domain::config::GameConfig;
 using domain::farming::Crop;
 using domain::farming::CropDefinition;
+using domain::time::GameClock;
 using domain::time::GameTime;
 using domain::world::MapType;
+using domain::world::Tile;
 using domain::world::World;
 
 namespace
@@ -38,23 +51,21 @@ const core::PlayerId PLAYER{ 1 };
 const core::MapId CAVERN_ONE{ 10 };
 const core::MapId CAVERN_TWO{ 11 };
 
-domain::community::Requirement gold_requirement()
+Requirement gold_requirement()
 {
-	return domain::community::Requirement{
-		.kind = domain::community::RequirementKind::DonateGold,
-		.item_id = {},
-		.min_quality = Quality::BASE,
-		.quantity = 0,
-		.amount = 100,
-		.enemy_id = {},
-		.condition = domain::community::KillCondition::None
-	};
+	return Requirement{ .kind = RequirementKind::DonateGold,
+			    .item_id = {},
+			    .min_quality = Quality::BASE,
+			    .quantity = 0,
+			    .amount = 100,
+			    .enemy_id = {},
+			    .condition = KillCondition::None };
 }
 
-domain::community::Reward gold_reward(const std::int32_t amount)
+Reward gold_reward(const std::int32_t amount)
 {
-	domain::community::Reward reward;
-	reward.kind = domain::community::RewardKind::Gold;
+	Reward reward;
+	reward.kind = RewardKind::Gold;
 	reward.amount = amount;
 	return reward;
 }
@@ -125,7 +136,8 @@ TEST(CheatCommandsTest, AdvanceDungeonLevelMovesToNextLevel)
 					  MapType::Cavern, 2));
 	world.add_map(tests::walkable_map(core::MapId{ 12 }, "Town", 4, 4,
 					  MapType::Town));
-	auto *player = world.add_player(PLAYER, tests::make_character("Player"));
+	auto *player =
+		world.add_player(PLAYER, tests::make_character("Player"));
 	ASSERT_NE(player, nullptr);
 	player->set_position({ CAVERN_ONE, { 1, 1 } });
 
@@ -149,7 +161,7 @@ TEST(CheatCommandsTest, CareAllCropsWatersEveryPlantedCrop)
 	World world{ 4.0 };
 	auto map = tests::walkable_map(core::MapId{ 0 }, "Farm", 4, 4,
 				       MapType::Farm);
-	domain::world::Tile tile{};
+	Tile tile{};
 	tile.properties.walkable = true;
 	tile.properties.tillable = true;
 	tile.properties.plantable = true;
@@ -157,7 +169,8 @@ TEST(CheatCommandsTest, CareAllCropsWatersEveryPlantedCrop)
 	ASSERT_TRUE(map->till({ 1, 1 }));
 
 	const CropDefinition definition{ .id = "potato",
-					 .seed_id = core::ItemId{ "potato_seed" },
+					 .seed_id =
+						 core::ItemId{ "potato_seed" },
 					 .product_id = core::ItemId{ "potato" },
 					 .growth_days = 4,
 					 .waterings_per_day = 2,
@@ -178,16 +191,16 @@ TEST(CheatCommandsTest, CareAllCropsWatersEveryPlantedCrop)
 TEST(CheatCommandsTest, CompleteBundleAffectsOnlyTheRequestedSet)
 {
 	tests::FakePlayerManager players;
-	const application::item::ItemRegistry items;
+	const ItemRegistry items;
 	const std::vector<CommunitySet> sets{
 		{ "crops", "Crops", { gold_requirement() }, gold_reward(500) },
-		{ "animals", "Animals", { gold_requirement() },
+		{ "animals",
+		  "Animals",
+		  { gold_requirement() },
 		  gold_reward(300) },
 	};
 	const GameConfig config;
-	application::community::CommunityCenterService community{ players,
-								  items, sets,
-								  config };
+	CommunityCenterService community{ players, items, sets, config };
 	auto &player = players.add(PLAYER, "Player");
 	player.set_gold(100);
 
@@ -210,16 +223,16 @@ TEST(CheatCommandsTest, CompleteBundleAffectsOnlyTheRequestedSet)
 TEST(CheatCommandsTest, CompleteAllBundlesCompletesEverySet)
 {
 	tests::FakePlayerManager players;
-	const application::item::ItemRegistry items;
+	const ItemRegistry items;
 	const std::vector<CommunitySet> sets{
 		{ "crops", "Crops", { gold_requirement() }, gold_reward(500) },
-		{ "animals", "Animals", { gold_requirement() },
+		{ "animals",
+		  "Animals",
+		  { gold_requirement() },
 		  gold_reward(300) },
 	};
 	const GameConfig config;
-	application::community::CommunityCenterService community{ players,
-								  items, sets,
-								  config };
+	CommunityCenterService community{ players, items, sets, config };
 	auto &player = players.add(PLAYER, "Player");
 	player.set_gold(100);
 
@@ -252,19 +265,14 @@ TEST(CheatCommandsTest, AdvanceDaySkipsToNextDayFullyRested)
 	ASSERT_TRUE(fainted.is_unconscious());
 
 	World world{ 4.0 };
-	application::time::TimeEvents events;
-	application::time::TimeService time{
-		domain::time::GameClock{ GameTime{}, 1.0 }, events
-	};
+	TimeEvents events;
+	TimeService time{ GameClock{ GameTime{}, 1.0 }, events };
 	const GameConfig config;
-	application::day::DayService day{ time, events, players, world,
-					 config };
+	DayService day{ time, events, players, world, config };
 
 	int day_changes = 0;
 	events.on_day_changed(
-		[&day_changes](const application::time::DayChanged &) {
-			++day_changes;
-		});
+		[&day_changes](const DayChanged &) { ++day_changes; });
 
 	AdvanceDayCommand(day).execute();
 

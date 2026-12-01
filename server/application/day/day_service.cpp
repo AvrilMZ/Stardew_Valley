@@ -5,10 +5,14 @@
 
 namespace application::day
 {
+using domain::config::GameConfig;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::World;
+
 DayService::DayService(time::TimeService &time, time::TimeEvents &events,
-		       player::PlayerManager &players,
-		       domain::world::World &world,
-		       const domain::config::GameConfig &config)
+		       player::PlayerManager &players, World &world,
+		       const GameConfig &config)
 	: time_(time)
 	, players_(players)
 	, world_(world)
@@ -53,20 +57,12 @@ bool DayService::can_sleep(const core::PlayerId id) const
 	}
 
 	// La distancia se mide desde el área de la cama, no desde su tile.
+	const Map *map = world_.find_map(bed_position.map_id);
 	float distance =
-		position.coordinate.distance_to(bed_position.coordinate);
-	const domain::world::Map *map = world_.find_map(bed_position.map_id);
+		bed_position.coordinate.distance_to(position.coordinate);
 	if (map != nullptr) {
-		for (const domain::world::MapElement &element :
-		     map->get_elements()) {
-			if (element.type ==
-				    domain::world::MapElementType::Bed &&
-			    element.position == bed_position.coordinate) {
-				distance = element.distance_to(
-					position.coordinate);
-				break;
-			}
-		}
+		distance = map->bed_area_distance(bed_position.coordinate,
+						  position.coordinate);
 	}
 	return distance <= interaction_radius_;
 }
@@ -82,7 +78,7 @@ bool DayService::sleep(const core::PlayerId id)
 	bed->sleep(*player);
 
 	// En caso de que haya algo en la posicion de spawn.
-	if (const std::optional<domain::world::MapPosition> respawn =
+	if (const std::optional<MapPosition> respawn =
 		    world_.get_respawn_position(id)) {
 		player->set_position(*respawn);
 	}
@@ -94,16 +90,6 @@ bool DayService::sleep(const core::PlayerId id)
 	update();
 
 	return true;
-}
-
-void DayService::on_day_end(DayEndHandler handler)
-{
-	day_end_handlers_.push_back(std::move(handler));
-}
-
-bool DayService::is_waiting_for_day() const noexcept
-{
-	return waiting_;
 }
 
 void DayService::skip_to_next_day()
@@ -123,11 +109,6 @@ void DayService::process_day_end(const bool forced, const bool all_rested)
 		}
 	}
 
-	// Actualizo los eventos del final del dia (cultivos, animales, etc.)
-	for (const auto &handler : day_end_handlers_) {
-		handler();
-	}
-
 	for (auto *player : players_.all()) {
 		// Me fijo si el jugador llegó a dormir. El cheat de avance de
 		// día trata a todos como descansados para no dejarlos a medias.
@@ -135,7 +116,7 @@ void DayService::process_day_end(const bool forced, const bool all_rested)
 
 		// Todos los jugadores reaparecen en su cama o, si no
 		// tienen una, en un lugar libre de la cabaña.
-		if (const std::optional<domain::world::MapPosition> respawn =
+		if (const std::optional<MapPosition> respawn =
 			    world_.get_respawn_position(player->get_id())) {
 			player->set_position(*respawn);
 		}

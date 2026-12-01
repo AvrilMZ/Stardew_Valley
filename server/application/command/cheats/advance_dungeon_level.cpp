@@ -5,8 +5,15 @@
 
 namespace application::command
 {
-AdvanceDungeonLevelCommand::AdvanceDungeonLevelCommand(
-	const core::PlayerId id, domain::world::World &world)
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapPosition;
+using domain::world::MapType;
+using domain::world::PositionSearch;
+using domain::world::World;
+
+AdvanceDungeonLevelCommand::AdvanceDungeonLevelCommand(const core::PlayerId id,
+						       World &world)
 	: id_(id)
 	, world_(world)
 {
@@ -14,27 +21,25 @@ AdvanceDungeonLevelCommand::AdvanceDungeonLevelCommand(
 
 void AdvanceDungeonLevelCommand::execute()
 {
-	domain::player::Player *player = world_.find_player(id_);
+	Player *player = world_.find_player(id_);
 	if (player == nullptr) {
 		return;
 	}
-	const domain::world::MapPosition position = player->get_position();
-	const domain::world::Map *map = world_.find_map(position.map_id);
-	if (map == nullptr ||
-	    map->get_type() != domain::world::MapType::Cavern) {
+	const MapPosition position = player->get_position();
+	const Map *map = world_.find_map(position.map_id);
+	if (map == nullptr || map->get_type() != MapType::Cavern) {
 		return;
 	}
 	const int current_level = map->get_cavern_level();
-	for (const domain::world::Map *candidate : world_.all_maps()) {
-		if (candidate->get_type() != domain::world::MapType::Cavern) {
+	for (const Map *candidate : world_.all_maps()) {
+		if (candidate->get_type() != MapType::Cavern) {
 			continue;
 		}
 		if (candidate->get_cavern_level() == current_level + 1) {
 			const std::optional<math::Coordinate> spawn =
-				domain::world::PositionSearch::find_default(
-					*candidate);
+				PositionSearch::find_default(*candidate);
 			if (spawn) {
-				player->set_position(domain::world::MapPosition{
+				player->set_position(MapPosition{
 					.map_id = candidate->get_id(),
 					.coordinate = *spawn });
 			}

@@ -1,11 +1,10 @@
 #include "config_loader.h"
 
 #include <toml++/toml.hpp>
-
-#include "server/infrastructure/config/toml_utils.h"
-
 #include <string>
 #include <string_view>
+
+#include "server/infrastructure/config/toml_utils.h"
 
 namespace infrastructure::config
 {

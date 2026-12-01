@@ -17,6 +17,7 @@ using application::inventory::InventoryService;
 using application::item::ItemRegistry;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::player::Player;
 
 namespace
 {
@@ -31,7 +32,7 @@ class CommandObjectsTest : public ::testing::Test {
 		{ ITEM, "Item", ItemCategory::Material, 5, false, false },
 	} };
 	InventoryService inventory{ players, items };
-	domain::player::Player &player = players.add(PLAYER, "Player");
+	Player &player = players.add(PLAYER, "Player");
 };
 
 // Comprueba que empezar a mover cambie la dirección y el estado de movimiento.
@@ -74,7 +75,7 @@ TEST_F(CommandObjectsTest, SelectSlotChangesOnlyValidSlots)
 // Comprueba que mover un item vacíe el origen y llene el destino.
 TEST_F(CommandObjectsTest, MoveItemRelocatesTheStack)
 {
-	(void)inventory.add_item(PLAYER, ITEM, 3, Quality::BASE);
+	(void)player.get_inventory().add({ ITEM, 3, Quality::BASE }, 5);
 	ASSERT_EQ(player.get_inventory().at(0).quantity, 3);
 
 	MoveItemCommand(PLAYER, inventory, 0, 6).execute();

@@ -1,7 +1,3 @@
-//
-// Created by avril on 22/10/26.
-//
-
 #include "command_handler.h"
 
 #include <utility>

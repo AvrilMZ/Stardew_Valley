@@ -1,7 +1,3 @@
-//
-// Reglas compartidas de alcance para acciones sobre tiles cliqueados.
-//
-
 #ifndef STARDEW_VALLEY_INTERACTION_TARGET_H
 #define STARDEW_VALLEY_INTERACTION_TARGET_H
 

@@ -3,14 +3,17 @@
 
 #include <gtest/gtest.h>
 
+using domain::capabilities::IContainer;
+using domain::inventory::HOTBAR_SLOTS;
 using domain::player::Player;
+using domain::world::MapPosition;
 
 // Comprueba que el inventario del jugador implemente la interfaz común de contenedores.
 TEST(PlayerInventoryTest, ImplementsTheContainerCapability)
 {
 	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
-		       domain::world::MapPosition{} };
-	domain::capabilities::IContainer &container = player;
+		       MapPosition{} };
+	IContainer &container = player;
 
 	EXPECT_EQ(&container.get_inventory(), &player.get_inventory());
 }
@@ -19,10 +22,9 @@ TEST(PlayerInventoryTest, ImplementsTheContainerCapability)
 TEST(PlayerInventoryTest, StartsWithNineSlotsAndFirstSlotSelected)
 {
 	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
-		       domain::world::MapPosition{} };
+		       MapPosition{} };
 
-	EXPECT_EQ(player.get_inventory().capacity(),
-		  domain::inventory::HOTBAR_SLOTS);
+	EXPECT_EQ(player.get_inventory().capacity(), HOTBAR_SLOTS);
 	EXPECT_EQ(player.get_inventory().capacity(), 9U);
 	EXPECT_EQ(player.get_selected_slot(), 0U);
 	EXPECT_EQ(player.get_selected_item(), nullptr);
@@ -32,20 +34,19 @@ TEST(PlayerInventoryTest, StartsWithNineSlotsAndFirstSlotSelected)
 TEST(PlayerInventoryTest, SelectsOnlySlotsBelongingToTheInventory)
 {
 	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
-		       domain::world::MapPosition{} };
+		       MapPosition{} };
 
 	EXPECT_TRUE(player.select_slot(0));
-	EXPECT_TRUE(player.select_slot(domain::inventory::HOTBAR_SLOTS - 1));
-	EXPECT_FALSE(player.select_slot(domain::inventory::HOTBAR_SLOTS));
-	EXPECT_EQ(player.get_selected_slot(),
-		  domain::inventory::HOTBAR_SLOTS - 1);
+	EXPECT_TRUE(player.select_slot(HOTBAR_SLOTS - 1));
+	EXPECT_FALSE(player.select_slot(HOTBAR_SLOTS));
+	EXPECT_EQ(player.get_selected_slot(), HOTBAR_SLOTS - 1);
 }
 
 // Comprueba que la selección devuelva el artículo cuando el espacio no está vacío.
 TEST(PlayerInventoryTest, ReturnsSelectedItemWhenSlotIsNotEmpty)
 {
 	Player player{ core::PlayerId{ 1 }, tests::make_character("Player"),
-		       domain::world::MapPosition{} };
+		       MapPosition{} };
 	const core::ItemId hoe{ "hoe" };
 
 	(void)player.get_inventory().add({ hoe, 1 }, 1);

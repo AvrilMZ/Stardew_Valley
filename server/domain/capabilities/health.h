@@ -1,11 +1,6 @@
-//
-// Vida de una entidad, con sus invariantes en un único lugar.
-//
-
 #ifndef STARDEW_VALLEY_HEALTH_H
 #define STARDEW_VALLEY_HEALTH_H
 
-#include <algorithm>
 #include <cstdint>
 
 namespace domain::capabilities
@@ -15,12 +10,6 @@ namespace domain::capabilities
  */
 class Health {
     public:
-	/**
-	 * @brief Crea la vida recortando los valores a un rango válido.
-	 *
-	 * @param current Vida inicial.
-	 * @param max Vida máxima; se fuerza a al menos uno.
-	 */
 	Health(std::int32_t current, std::int32_t max) noexcept;
 
 	/**
@@ -45,13 +34,6 @@ class Health {
 	 * @return Daño efectivamente aplicado.
 	 */
 	[[nodiscard]] std::int32_t take_damage(std::int32_t amount) noexcept;
-
-	/**
-	 * @brief Restaura vida sin superar el máximo.
-	 *
-	 * @param amount Vida que se desea recuperar.
-	 */
-	void heal(std::int32_t amount) noexcept;
 
 	/**
 	 * @brief Llena la vida hasta el máximo.

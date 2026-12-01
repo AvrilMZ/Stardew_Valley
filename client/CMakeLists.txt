@@ -104,6 +104,7 @@ target_sources(sv_client
         src/view/render/drawable.cpp
 
         src/lobby/lobby_window.cpp
+        src/lobby/connect_window.cpp
         src/lobby/customize_window.cpp
         src/lobby/settings_window.cpp
         src/lobby/games_window.cpp
@@ -222,6 +223,7 @@ target_sources(sv_client
         src/view/render/night_filter.h
 
         src/lobby/lobby_window.h
+        src/lobby/connect_window.h
         src/lobby/customize_window.h
         src/lobby/settings_window.h
         src/lobby/games_window.h

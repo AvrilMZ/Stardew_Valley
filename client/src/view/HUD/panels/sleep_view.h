@@ -29,7 +29,6 @@ class SleepView {
 	// Darker from the waiting screen to black, then back to the world.
 	uint8_t fade_alpha() const;
 	void cover(uint8_t alpha);
-	void draw_centered(TextLabel &label);
 	void draw_waiting();
 	void draw_new_day();
 

@@ -658,6 +658,9 @@ inline constexpr SheetRect SAND{ 0, 528, 32, 32 };
 inline constexpr SheetRect STONE{ 160, 784, 32, 32 };
 inline constexpr SheetRect DIRT{ 128, 496, 32, 32 };
 inline constexpr SheetRect WOOD{ 64, 496, 32, 32 };
+// Floors of the cabins in other worlds.
+inline constexpr SheetRect PARQUET{ 192, 432, 32, 32 };
+inline constexpr SheetRect BRICK{ 160, 528, 32, 32 };
 } // namespace Floors
 
 namespace WorldMap

@@ -23,6 +23,7 @@ target_sources(sv_client
 
         src/sound/sound_manager.cpp
         src/sound/sound_resources.cpp
+        src/sound/world_sounds.cpp
 
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
@@ -122,6 +123,8 @@ target_sources(sv_client
         src/sound/sound_manager.h
         src/sound/sound_resources.h
         src/sound/sound_constants.h
+        src/sound/snapshot_before.h
+        src/sound/world_sounds.h
 
         src/model/world_state.h
         src/model/players_state.h

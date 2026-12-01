@@ -22,6 +22,12 @@ MapState::MapState()
 		  { { MapSheet::WALLS_AND_FLOORS, Floors::DIRT.x,
 		      Floors::DIRT.y },
 		    Terrain::DIRT },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::PARQUET.x,
+		      Floors::PARQUET.y },
+		    Terrain::WOOD },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::BRICK.x,
+		      Floors::BRICK.y },
+		    Terrain::STONE },
 	  })
 	, width(0)
 	, height(0)

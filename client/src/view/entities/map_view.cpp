@@ -112,6 +112,11 @@ int MapView::height_px() const
 	return tile_to_px(height_tiles);
 }
 
+const std::vector<Drawable> &MapView::get_ground() const
+{
+	return ground;
+}
+
 const std::vector<Drawable> &MapView::get_elements() const
 {
 	return elements;

@@ -21,6 +21,7 @@
 #include "common/protocol/server/message/msg_gift_cancelled.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_map_preview.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_player_action.h"
 #include "common/protocol/server/message/msg_player_inventory.h"
@@ -46,6 +47,7 @@ using Protocol::Server::Message::PlayerAction;
 using Protocol::Server::Message::PlayerInventory;
 using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::MapPreview;
 using Protocol::Server::Message::PlayerLocations;
 using Protocol::Server::Message::ChatUpdate;
 using Protocol::Server::Message::Characters;
@@ -92,6 +94,7 @@ ClientProtocol::ClientProtocol(Socket &skt)
 		  { ServOpcode::CONTAINER_OPEN, ContainerOpen::deserialize },
 		  { ServOpcode::CONTAINER_CLOSE, ContainerClose::deserialize },
 		  { ServOpcode::WORLD_OVERVIEW, WorldOverview::deserialize },
+		  { ServOpcode::MAP_PREVIEW, MapPreview::deserialize },
 		  { ServOpcode::PLAYER_LOCATIONS,
 		    PlayerLocations::deserialize },
 		  { ServOpcode::SLEEP_CONFIRM, SleepConfirm::deserialize },

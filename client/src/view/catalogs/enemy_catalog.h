@@ -23,6 +23,8 @@ class EnemyCatalog {
 	bool has_head(EnemyKind kind) const;
 	// The head of the enemy standing still, for icons.
 	Sprite head(EnemyKind kind) const;
+	// Frame of the blood sheet, numbered row by row.
+	Sprite blood(int frame) const;
 
 	~EnemyCatalog() = default;
 };

@@ -418,6 +418,7 @@ bool EnemyService::is_revive_tile_occupied(const Enemy &enemy) const noexcept
 {
 	const MapPosition position = enemy.get_position();
 	const math::Coordinate enemy_units = enemy.get_units();
+	// cppcheck-suppress useStlAlgorithm
 	for (const Player *player : players_.all()) {
 		if (player == nullptr ||
 		    player->get_position().map_id != position.map_id) {
@@ -473,7 +474,8 @@ void EnemyService::trigger_blood(const MapPosition &position)
 			continue;
 		}
 
-		enemy.revive_after(ai_.blood_revive_seconds);
+		enemy.revive_after(ai_.blood_revive_seconds,
+				   position.coordinate);
 	}
 }
 } // namespace application::enemy

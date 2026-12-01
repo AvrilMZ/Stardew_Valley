@@ -104,6 +104,11 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	[[nodiscard]] bool is_revive_pending() const noexcept;
 
 	/**
+	 * @brief Obtiene el tile donde cayó la sangre que lo hace revivir.
+	 */
+	[[nodiscard]] math::Coordinate get_blood_tile() const noexcept;
+
+	/**
 	 * @brief Obtiene el identificador de la pareja vinculada, si existe.
 	 */
 	[[nodiscard]] const std::optional<core::EnemyId> &
@@ -140,8 +145,9 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	 * @brief Programa la reaparición del enemigo muerto.
 	 *
 	 * @param seconds Cero o negativo revive inmediatamente.
+	 * @param blood_tile Tile donde cayó la sangre que lo hace revivir.
 	 */
-	void revive_after(double seconds) noexcept;
+	void revive_after(double seconds, math::Coordinate blood_tile) noexcept;
 
 	/**
 	 * @brief Marca un ataque para la animación del cliente.
@@ -186,6 +192,7 @@ class Enemy : public world::MovableEntity, public capabilities::IDamageable {
 	bool alive_{ true };
 	bool frenzied_{ false };
 	double revive_remaining_{ 0.0 };
+	math::Coordinate blood_tile_{};
 	double hurt_remaining_{ 0.0 };
 	double attack_remaining_{ 0.0 };
 	std::optional<core::EnemyId> partner_id_{};

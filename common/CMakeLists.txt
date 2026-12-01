@@ -29,6 +29,7 @@ target_sources(sv_common
         protocol/server/message/msg_dungeon_chests.cpp
         protocol/server/message/msg_gift_offer.cpp
         protocol/server/message/msg_map_layout.cpp
+        protocol/server/message/msg_map_preview.cpp
         protocol/server/message/msg_multiplayer_code.cpp
         protocol/server/message/msg_player_action.cpp
         protocol/server/message/msg_player_inventory.cpp
@@ -97,6 +98,7 @@ target_sources(sv_common
         protocol/server/message/msg_game_completed.h
         protocol/server/message/msg_gift_offer.h
         protocol/server/message/msg_map_layout.h
+        protocol/server/message/msg_map_preview.h
         protocol/server/message/msg_multiplayer_code.h
         protocol/server/message/msg_player_action.h
         protocol/server/message/msg_player_inventory.h

@@ -22,7 +22,23 @@ enum class Shirt : uint8_t {
 	SHIRT_13,
 	SHIRT_14,
 	SHIRT_15,
-	SHIRT_16
+	SHIRT_16,
+	SHIRT_17,
+	SHIRT_18,
+	SHIRT_19,
+	SHIRT_20,
+	SHIRT_21,
+	SHIRT_22,
+	SHIRT_23,
+	SHIRT_24,
+	SHIRT_25,
+	SHIRT_26,
+	SHIRT_27,
+	SHIRT_28,
+	SHIRT_29,
+	SHIRT_30,
+	SHIRT_31,
+	SHIRT_32
 };
 
 } // Customization

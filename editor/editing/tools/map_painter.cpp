@@ -1,6 +1,7 @@
 #include "map_painter.h"
 #include <exception>
 #include "map_geometry.h"
+#include <QMessageBox>
 
 void MapPainter::configure_portal(Map &map, const Brush &brush, const int x,
 				  const int y)
@@ -100,8 +101,8 @@ void MapPainter::paint_cell(Map &map, const Brush &brush, const bool erase,
 		if (allow_portal) {
 			configure_portal(map, brush, x, y);
 		}
-	} catch (const std::exception &) {
-		// Colocaciones inválidas (fuera de límites, NPC duplicado...)
+	} catch (const std::exception &e) {
+		QMessageBox::warning(nullptr, "Error al pintar", QString::fromStdString(e.what()));
 	}
 }
 

@@ -3,8 +3,11 @@
 
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -16,6 +19,7 @@
 #include "common/enemy_kind.h"
 #include "common/flame_type.h"
 #include "common/map_sheet.h"
+#include "common/map/point_of_interest_kind.h"
 #include "client/src/model/actions/tool_action.h"
 #include "client/src/model/menu_state.h"
 #include "client/src/view/animation/enemy_pose.h"
@@ -52,6 +56,7 @@ inline const std::string GROUND = "farm/environment/ground_01_16x16.png";
 inline const std::string CROPS = "farm/crops/crops.png";
 inline const std::string ITEMS = "farm/crops/various_items.png";
 inline const std::string ORE = "caverns/mining/ore.png";
+inline const std::string MINE_MARKER = "caverns/mining/mine_marker.png";
 inline const std::string EGG = "farm/animals/egg.png";
 inline const std::string MILK = "farm/animals/milk.png";
 inline const std::string CHICKEN = "farm/animals/chicken-brown.png";
@@ -97,7 +102,8 @@ inline const std::map<MapSheet, std::string> MAP = {
 	{ MapSheet::NPC_ROBIN, "market/npcs/npc_robin.png" },
 	{ MapSheet::GRASS, "farm/environment/environment-grass.png" },
 	{ MapSheet::DUNGEON, "caverns/environment/dungeon_tileset.png" },
-	{ MapSheet::FARMHOUSE, "farm/environment/tilesets_farmhouse.png" }
+	{ MapSheet::FARMHOUSE, "farm/environment/tilesets_farmhouse.png" },
+	{ MapSheet::FARMBUILDINGS, "farm/environment/Tilesets-Farm-Buildings.png"}
 };
 } // namespace Sheets
 
@@ -137,6 +143,11 @@ inline constexpr int FRAME_H = 32;
 inline constexpr int ARMS_OFFSET_PX = 96;
 inline const std::vector<int> WALK_COLUMNS = { 0, 1, 0, 2 };
 inline constexpr uint32_t STEP_MS = 133;
+// When hit: shakes sideways and blinks half transparent.
+inline constexpr uint32_t HURT_STEP_MS = 100;
+inline constexpr int HURT_STEPS = 6;
+inline constexpr int HURT_SHAKE_PX = 1;
+inline constexpr uint8_t HURT_ALPHA = 120;
 
 // How many sheet pixels the head is lower than when standing, per body cell
 // { col, row } (missing cells: 0). Clothes above the waist follow it.
@@ -175,6 +186,17 @@ inline const std::map<std::pair<int, int>, int> HEAD_DROP = {
 namespace Enemies
 {
 inline constexpr uint32_t STEP_MS = 100;
+// How long a dead enemy stays on the floor after its death animation.
+inline constexpr uint32_t CORPSE_MS = 3000;
+// Health bar over the wounded enemies (screen px).
+inline constexpr int HEALTH_BAR_W_PX = 16 * Tiles::SCALE;
+inline constexpr int HEALTH_BAR_H_PX = 2 * Tiles::SCALE;
+// Space between the top of the sprite and the bar.
+inline constexpr int HEALTH_BAR_GAP_PX = 1 * Tiles::SCALE;
+inline const SDL2pp::Color HEALTH_BAR_BACK(40, 20, 20);
+inline const SDL2pp::Color HEALTH_BAR_FILL(200, 40, 40);
+// Enemies that can't be killed: a bar would never go down.
+inline const std::set<EnemyKind> NO_HEALTH_BAR = { EnemyKind::Skull };
 
 // One animation: a strip of `frames` cells.
 struct Strip {
@@ -265,13 +287,30 @@ inline const std::map<FlameType, std::string> FLAMES = {
 	{ FlameType::Blue, DIR + "skull/fire/flame_blue.png" },
 	{ FlameType::Green, DIR + "skull/fire/flame_green.png" },
 };
+
+// Enemies that leave blood traces.
+inline const std::set<EnemyKind> BLEEDING = { EnemyKind::VampireMale,
+					      EnemyKind::VampireFemale };
+inline const std::string BLOOD = DIR + "vampire/blood.png";
+inline constexpr int BLOOD_PX = 16;
+inline constexpr int BLOOD_COLUMNS = 5;
+inline constexpr uint32_t BLOOD_STEP_MS = 100;
+inline const std::vector<int> BLOOD_FALL = { 0, 1, 2, 3, 4 };
+inline const std::vector<int> BLOOD_PUDDLE = { 5, 6, 7, 8 };
+inline const std::vector<int> BLOOD_DRY = { 10, 11, 12, 13, 14 };
 } // namespace Enemies
 
 // Script of each tool animation: what to draw on every step of the swing.
 // Starting values: offsets and angles are meant to be tuned in game.
 namespace ToolUse
 {
-inline constexpr uint32_t STEP_MS = 100;
+// How long each step lasts: the sword swings faster than the tools.
+inline const std::map<ToolAction, uint32_t> STEP_MS = {
+	{ ToolAction::TILL, 100 },
+	{ ToolAction::WATER, 100 },
+	{ ToolAction::MINE, 100 },
+	{ ToolAction::SLASH, 50 },
+};
 
 struct Step {
 	// Pose of body and arms in the farmer sheet.
@@ -284,6 +323,8 @@ struct Step {
 	double angle;
 	// Drawn behind the body.
 	bool behind;
+	// Empty: its center.
+	std::optional<SheetPoint> pivot = std::nullopt;
 };
 
 // Rows of the base tier in tools.png (16x32 poses).
@@ -302,6 +343,10 @@ inline constexpr SheetRect CAN_TILTED{ 16, 224, 16, 16 };
 inline constexpr SheetRect CAN_SIDE{ 32, 224, 16, 16 };
 inline constexpr SheetRect CAN_POURING{ 48, 224, 16, 16 };
 inline constexpr SheetRect CAN_BACK{ 64, 224, 16, 16 };
+
+// Sword (16x16) in weapons.png, pointing up and to the right.
+inline constexpr SheetRect SWORD{ 0, 0, 16, 16 };
+inline constexpr SheetPoint SWORD_HANDLE{ 3, 13 };
 
 inline constexpr SheetRect long_tool(int x, int tool_y)
 {
@@ -347,11 +392,28 @@ inline std::vector<Step> swing_up(int tool_y)
 	};
 }
 
+inline std::vector<Step> slash(int farmer_row, SheetPoint offset,
+			       const std::vector<double> &angles, bool behind)
+{
+	std::vector<Step> steps;
+	for (std::size_t i = 0; i < angles.size(); ++i) {
+		int column = static_cast<int>(i);
+		steps.push_back({ { column, farmer_row },
+				  SWORD,
+				  offset,
+				  angles[i],
+				  behind,
+				  SWORD_HANDLE });
+	}
+	return steps;
+}
+
 // Sheet that holds each tool.
 inline const std::map<ToolAction, std::string> SHEET = {
 	{ ToolAction::TILL, Sheets::TOOLS },
 	{ ToolAction::WATER, Sheets::TOOLS },
 	{ ToolAction::MINE, Sheets::TOOLS },
+	{ ToolAction::SLASH, Sheets::WEAPONS },
 };
 
 // Key: { action, direction row (0 down, 1 side, 2 up) }.
@@ -382,6 +444,14 @@ inline const std::map<std::pair<ToolAction, int>, std::vector<Step> > STEPS = {
 		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
 		  { { 3, 10 }, CAN_BACK, { 0, 6 }, 0.0, true },
 	  } },
+
+	// Sword: an arc in front of the player, around the hand.
+	{ { ToolAction::SLASH, 0 },
+	  slash(4, { 5, 5 }, { 45, 80, 115, 150, 185, 220 }, false) },
+	{ { ToolAction::SLASH, 1 },
+	  slash(5, { 8, 4 }, { -45, -10, 25, 60, 95, 130 }, false) },
+	{ { ToolAction::SLASH, 2 },
+	  slash(6, { 5, 1 }, { -135, -100, -65, -30, 5, 40 }, true) },
 };
 } // namespace ToolUse
 
@@ -404,34 +474,87 @@ inline constexpr SheetRect GREEN_ONION{ 240, 256, 16, 16 };
 inline constexpr SheetRect POTATO{ 0, 128, 16, 16 };
 inline constexpr SheetRect PUMPKIN{ 192, 176, 16, 16 };
 
-inline constexpr SheetRect SILVER{ 100, 17, 10, 10 };
-inline constexpr SheetRect COAL{ 100, 49, 10, 10 };
-inline constexpr SheetRect LAPIS_LAZULI{ 100, 81, 10, 10 };
-inline constexpr SheetRect GOLD{ 100, 113, 10, 10 };
+// Silver has no ore of its own in the sheet: it uses the iron one.
+inline constexpr SheetRect SILVER{ 67, 112, 10, 9 };
+inline constexpr SheetRect COAL{ 5, 114, 7, 7 };
+inline constexpr SheetRect LAPIS_LAZULI{ 356, 53, 10, 12 };
+inline constexpr SheetRect GOLD{ 98, 111, 8, 8 };
 
-inline constexpr SheetRect EGG{ 0, 0, 10, 11 };
-inline constexpr SheetRect MILK{ 0, 0, 10, 12 };
+inline constexpr SheetRect EGG{ 0, 0, 16, 16 };
+inline constexpr SheetRect MILK{ 3, 0, 10, 16 };
 inline constexpr SheetRect CHICKEN{ 0, 0, 16, 16 };
 // Furniture: the same sprite that is drawn on the map.
 inline constexpr SheetRect CHEST{ 0, 1221, 16, 27 };
 inline constexpr SheetRect CHAIR{ 0, 0, 16, 32 };
 inline constexpr SheetRect LAMP{ 496, 876, 16, 36 };
+inline constexpr SheetRect HOUSE_PLANT{ 112, 689, 16, 31 };
+inline constexpr SheetRect SMALL_PLANT{ 32, 695, 16, 25 };
+inline constexpr SheetRect FERN{ 64, 699, 16, 21 };
+inline constexpr SheetRect POTTED_CACTUS{ 208, 692, 16, 28 };
+inline constexpr SheetRect BONSAI{ 675, 681, 15, 32 };
+inline constexpr SheetRect POTTED_PINE{ 304, 864, 16, 32 };
+inline constexpr SheetRect CACTUS{ 384, 480, 16, 48 };
+inline constexpr SheetRect PALM{ 400, 480, 16, 64 };
+inline constexpr SheetRect SUNFLOWER{ 337, 979, 15, 38 };
+inline constexpr SheetRect SUNFLOWER_VASE{ 432, 640, 16, 32 };
+inline constexpr SheetRect SKELETON_STATUE{ 384, 640, 16, 32 };
+inline constexpr SheetRect TIKI_STATUE{ 240, 640, 16, 32 };
+inline constexpr SheetRect CHRISTMAS_TREE{ 144, 976, 16, 30 };
+inline constexpr SheetRect BIRDHOUSE{ 626, 412, 16, 43 };
+inline constexpr SheetRect COAT_RACK{ 610, 414, 16, 43 };
+inline constexpr SheetRect GLOBE{ 353, 672, 14, 16 };
+inline constexpr SheetRect CRYSTAL{ 387, 673, 11, 14 };
+inline constexpr SheetRect STREET_LAMP{ 128, 732, 15, 36 };
+inline constexpr SheetRect TABLE_LAMP{ 66, 733, 13, 34 };
+inline constexpr SheetRect LANTERN{ 384, 877, 15, 35 };
+inline constexpr SheetRect MUSHROOM_LAMP{ 530, 942, 16, 39 };
 } // namespace ItemIcons
 
 // Furniture as it is drawn on the map, standing on its tile.
 namespace Decorations
 {
 inline constexpr SheetRect CHEST = ItemIcons::CHEST;
+// The chest's lid opening, drawn over the closed chest: one 16x32 cell per
+// frame, from closed to open, in the same row as the chest.
+inline constexpr int CHEST_LID_Y = 1216;
+inline constexpr int CHEST_LID_W = 16;
+inline constexpr int CHEST_LID_H = 32;
+inline const std::vector<int> CHEST_LID_OPENING = { 1, 2, 3, 4, 5 };
+inline const std::vector<int> CHEST_LID_CLOSING = { 5, 4, 3, 2, 1 };
+inline constexpr uint32_t CHEST_LID_STEP_MS = 60;
 inline constexpr SheetRect CHAIR = ItemIcons::CHAIR;
 inline constexpr SheetRect LAMP = ItemIcons::LAMP;
+inline constexpr SheetRect HOUSE_PLANT = ItemIcons::HOUSE_PLANT;
+inline constexpr SheetRect SMALL_PLANT = ItemIcons::SMALL_PLANT;
+inline constexpr SheetRect FERN = ItemIcons::FERN;
+inline constexpr SheetRect POTTED_CACTUS = ItemIcons::POTTED_CACTUS;
+inline constexpr SheetRect BONSAI = ItemIcons::BONSAI;
+inline constexpr SheetRect POTTED_PINE = ItemIcons::POTTED_PINE;
+inline constexpr SheetRect CACTUS = ItemIcons::CACTUS;
+inline constexpr SheetRect PALM = ItemIcons::PALM;
+inline constexpr SheetRect SUNFLOWER = ItemIcons::SUNFLOWER;
+inline constexpr SheetRect SUNFLOWER_VASE = ItemIcons::SUNFLOWER_VASE;
+inline constexpr SheetRect SKELETON_STATUE = ItemIcons::SKELETON_STATUE;
+inline constexpr SheetRect TIKI_STATUE = ItemIcons::TIKI_STATUE;
+inline constexpr SheetRect CHRISTMAS_TREE = ItemIcons::CHRISTMAS_TREE;
+inline constexpr SheetRect BIRDHOUSE = ItemIcons::BIRDHOUSE;
+inline constexpr SheetRect COAT_RACK = ItemIcons::COAT_RACK;
+inline constexpr SheetRect GLOBE = ItemIcons::GLOBE;
+inline constexpr SheetRect CRYSTAL = ItemIcons::CRYSTAL;
+inline constexpr SheetRect STREET_LAMP = ItemIcons::STREET_LAMP;
+inline constexpr SheetRect TABLE_LAMP = ItemIcons::TABLE_LAMP;
+inline constexpr SheetRect LANTERN = ItemIcons::LANTERN;
+inline constexpr SheetRect MUSHROOM_LAMP = ItemIcons::MUSHROOM_LAMP;
 } // namespace Decorations
 
+// Rocks in the caverns that drop each mineral. Not every one exists in the
+// sheet: each uses the node that looks the most like it.
 namespace OreRocks
 {
-inline constexpr SheetRect SILVER{ 4, 2, 26, 25 };
-inline constexpr SheetRect COAL{ 4, 34, 26, 25 };
-inline constexpr SheetRect LAPIS_LAZULI{ 4, 66, 26, 25 };
-inline constexpr SheetRect GOLD{ 4, 98, 26, 25 };
+inline constexpr SheetRect SILVER{ 0, 0, 16, 16 };
+inline constexpr SheetRect COAL{ 0, 16, 16, 16 };
+inline constexpr SheetRect LAPIS_LAZULI{ 96, 0, 16, 16 };
+inline constexpr SheetRect GOLD{ 128, 0, 16, 16 };
 } // namespace OreRocks
 
 namespace Cursor
@@ -532,6 +655,12 @@ inline constexpr int CELL_PX = 16;
 inline constexpr int WATER_ROW = 7;
 inline const std::vector<int> WATER_FRAMES = { 0, 1, 2, 3 };
 inline constexpr uint32_t STEP_MS = 150;
+// An empty bubble, shown over the animals with milk or eggs to pick up with
+// the icon of what they made inside.
+inline constexpr SheetRect EMPTY_BUBBLE{ 48, 0, 16, 16 };
+// Where the icon goes inside the bubble (sheet px, from its top-left).
+inline constexpr int BUBBLE_ICON_PX = 8;
+inline constexpr int BUBBLE_ICON_TOP = 3;
 } // namespace Emotes
 
 // Dungeon traps and chests. Each frame is a whole file.
@@ -607,6 +736,17 @@ inline const std::map<std::string, Look> LOOKS = {
 	      { common::Direction::LEFT, { 3, false } },
 	      { common::Direction::RIGHT, { 1, false } } } } },
 };
+// Empty rows above the head in the cells of each animal (sheet px), so the
+// bubble sits on the head instead of on top of the cell.
+inline const std::map<std::string, int> HEAD_TOP = {
+	{ "cow", 10 },
+	{ "chicken", 0 },
+};
+// What each animal makes, as the id of the item.
+inline const std::map<std::string, std::string> PRODUCT_OF = {
+	{ "cow", "milk" },
+	{ "chicken", "egg" },
+};
 } // namespace Animals
 
 namespace Floors
@@ -617,6 +757,19 @@ inline constexpr SheetRect STONE{ 160, 784, 32, 32 };
 inline constexpr SheetRect DIRT{ 128, 496, 32, 32 };
 inline constexpr SheetRect WOOD{ 64, 496, 32, 32 };
 } // namespace Floors
+
+namespace WorldMap
+{
+struct PointIcon {
+	std::string sheet;
+	SheetRect rect;
+};
+// Drawn over the points of interest shown with an icon.
+inline const std::map<PointOfInterestKind, PointIcon> POINT_ICONS = {
+	{ PointOfInterestKind::DungeonEntrance,
+	  { Sheets::MINE_MARKER, { 0, 0, 16, 16 } } },
+};
+} // namespace WorldMap
 } // namespace SpriteSizes
 
 namespace HudStyle
@@ -669,6 +822,23 @@ inline const std::string CODE_TITLE = "Invite code: ";
 inline const std::string CODE_COPIED = "Code copied to clipboard!";
 } // namespace ModalText
 
+namespace SleepText
+{
+inline const std::string WAITING = "Waiting for other players...";
+} // namespace SleepText
+
+namespace SleepStyle
+{
+inline const SDL2pp::Color BACKGROUND(0, 0, 0);
+// Over the world while waiting; the new day goes all black.
+inline constexpr uint8_t WAITING_ALPHA = 200;
+inline constexpr uint8_t BLACK_ALPHA = 255;
+// Parts of the new day fade, from 0 to 1: it gets black until FADE_IN_END,
+// stays black until FADE_OUT_START, and then the world shows again.
+inline constexpr double FADE_IN_END = 0.4;
+inline constexpr double FADE_OUT_START = 0.6;
+} // namespace SleepStyle
+
 namespace CommunityText
 {
 inline const std::string TITLE = "Community Center";
@@ -717,6 +887,12 @@ inline const std::string PERCENT = "%";
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
+// Night: a dark blue over the world, from dusk to full night.
+inline const SDL2pp::Color NIGHT_COLOR(10, 10, 50);
+inline constexpr int NIGHT_MAX_ALPHA = 140;
+inline constexpr int DUSK_START_HOUR = 18;
+inline constexpr int NIGHT_FULL_HOUR = 22;
+inline constexpr int DAY_START_HOUR = 6;
 } // namespace WorldStyle
 
 namespace Layout
@@ -831,6 +1007,13 @@ inline constexpr int RISE_PX = 48;
 inline constexpr uint64_t DURATION_MS = 1200;
 } // namespace GoldPopup
 
+// Name of the player the mouse is over, above their head.
+namespace NameTag
+{
+// Between the head of the player and the name.
+inline constexpr int HEAD_GAP_PX = 4;
+} // namespace NameTag
+
 // Pause menu: a title over a column of buttons, centered on the screen.
 namespace Menu
 {
@@ -862,6 +1045,18 @@ inline constexpr int GAP_PX = 16;
 // How much each - and + press changes a volume.
 inline constexpr int STEP_PERCENT = 10;
 } // namespace Settings
+
+// Open chest: its slots in a grid, and the player's inventory below.
+namespace Chest
+{
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int SLOT_PX = Hotbar::SLOT_PX;
+inline constexpr int COLUMNS = 10;
+// Between the chest and the inventory.
+inline constexpr int GAP_PX = 16;
+// Right of the inventory, as big as the OK of the dialogs.
+inline constexpr int OK_PX = Modal::BUTTON_PX;
+} // namespace Chest
 
 } // namespace Layout
 

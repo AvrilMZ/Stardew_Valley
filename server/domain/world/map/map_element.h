@@ -22,6 +22,8 @@ enum class MapElementType : std::uint8_t {
 	CommunityCenter,
 	Portal,
 	DungeonChest,
+	Cowshed,
+	Henhouse
 };
 
 /**
@@ -107,9 +109,10 @@ struct MapElement {
 	[[nodiscard]] static constexpr std::string_view
 	to_string(const MapElementType type) noexcept
 	{
-		constexpr std::array<std::string_view, 8> names{
-			"Wall", "Generic",	   "Cabin",  "Bed",
-			"Npc",	"CommunityCenter", "Portal", "DungeonChest"
+		constexpr std::array<std::string_view, 10> names{
+			"Wall",	   "Generic",	      "Cabin",	"Bed",
+			"Npc",	   "CommunityCenter", "Portal", "DungeonChest",
+			"Cowshed", "Henhouse"
 		};
 		const auto index = static_cast<std::size_t>(type);
 		if (index >= names.size()) {

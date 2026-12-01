@@ -4,6 +4,7 @@
 #include <iterator>
 #include <numeric>
 #include <utility>
+#include <vector>
 
 #include "client/src/view/sprite_layout.h"
 #include "common/config.h"
@@ -29,6 +30,20 @@ void PlayerView::update(const PlayersState &players, uint64_t it)
 		Anim &anim = anim_of(id, player);
 		update_walk(anim, player, it);
 		update_tool(anim, player, it);
+		update_hurt(anim, player, it);
+	}
+}
+
+void PlayerView::apply_hurt(const Anim &anim, std::vector<Drawable> &items,
+			    std::size_t first) const
+{
+	bool odd = anim.hurt.value().current_frame() % 2 == 1;
+	int shake = Farmer::HURT_SHAKE_PX * Tiles::SCALE;
+	for (std::size_t i = first; i < items.size(); ++i) {
+		items[i].dst.x += odd ? shake : -shake;
+		if (odd) {
+			items[i].alpha = Farmer::HURT_ALPHA;
+		}
 	}
 }
 
@@ -44,16 +59,19 @@ void PlayerView::collect(const PlayersState &players,
 		}
 
 		const Anim &anim = found->second;
+		std::size_t first = items.size();
 		if (anim.tool.has_value())
 			add_tool_pose(player, look, anim, items);
 		else
 			add_player(player, look, anim.walk.current_frame(),
 				   items);
+		if (anim.hurt.has_value())
+			apply_hurt(anim, items, first);
 	}
 }
 
 void PlayerView::collect_others(const PlayersState &players,
-				std::vector<Drawable> &items) const
+				std::vector<PlayerBody> &bodies) const
 {
 	for (const auto &[id, player] : players.get_all()) {
 		if (players.is_local(id)) {
@@ -61,7 +79,8 @@ void PlayerView::collect_others(const PlayersState &players,
 		}
 		SheetCell cell{ 0, catalog.row_of(player.get_direction()) };
 		Sprite body = catalog.body_at(cell);
-		items.push_back(Drawable(body, body_dst(player, body)));
+		bodies.push_back(PlayerBody{
+			id, Drawable(body, body_dst(player, body)) });
 	}
 }
 
@@ -86,6 +105,7 @@ PlayerView::Anim &PlayerView::anim_of(uint16_t id, const Player &player)
 	auto [entry, created] = anims.try_emplace(id);
 	if (created) {
 		entry->second.last_seq = player.get_action_seq();
+		entry->second.last_hurt_seq = player.get_hurt_seq();
 	}
 	return entry->second;
 }
@@ -117,6 +137,26 @@ void PlayerView::update_tool(Anim &anim, const Player &player,
 		anim.tool.reset();
 }
 
+void PlayerView::update_hurt(Anim &anim, const Player &player,
+			     uint64_t it) const
+{
+	uint8_t seq = player.get_hurt_seq();
+	if (seq != anim.last_hurt_seq) {
+		anim.last_hurt_seq = seq;
+		std::vector<int> steps(Farmer::HURT_STEPS);
+		std::iota(steps.begin(), steps.end(), 0);
+		anim.hurt.emplace(std::move(steps), Farmer::HURT_STEP_MS, FPS,
+				  false);
+	}
+
+	if (!anim.hurt.has_value())
+		return;
+
+	anim.hurt.value().update(it);
+	if (anim.hurt.value().finished())
+		anim.hurt.reset();
+}
+
 void PlayerView::start_tool(Anim &anim, ToolAction action,
 			    common::Direction dir) const
 {
@@ -128,7 +168,8 @@ void PlayerView::start_tool(Anim &anim, ToolAction action,
 
 	anim.action = action;
 	anim.dir = dir;
-	anim.tool.emplace(std::move(indices), ToolUse::STEP_MS, FPS, false);
+	anim.tool.emplace(std::move(indices), ToolUse::STEP_MS.at(action), FPS,
+			  false);
 }
 
 bool PlayerView::has_steps(ToolAction action, common::Direction dir) const
@@ -209,6 +250,17 @@ void PlayerView::add_tool_pose(const Player &player, const Look &look,
 		items.push_back(tool);
 }
 
+std::optional<SDL2pp::Point> PlayerView::pivot_on_screen(const Step &step,
+							 bool flip) const
+{
+	if (!step.pivot.has_value()) {
+		return std::nullopt;
+	}
+	SheetPoint point = step.pivot.value();
+	int pivot_x = flip ? step.tool.w - point.x : point.x;
+	return SDL2pp::Point(pivot_x * Tiles::SCALE, point.y * Tiles::SCALE);
+}
+
 Drawable PlayerView::held_tool(ToolAction action, const Step &step,
 			       const SDL2pp::Rect &body, bool flip) const
 {
@@ -224,5 +276,6 @@ Drawable PlayerView::held_tool(ToolAction action, const Step &step,
 	Drawable tool(sprite, dst, flip);
 	tool.sort_y = body.y + body.h;
 	tool.angle = flip ? -step.angle : step.angle;
+	tool.pivot = pivot_on_screen(step, flip);
 	return tool;
 }

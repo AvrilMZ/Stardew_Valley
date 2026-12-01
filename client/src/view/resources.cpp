@@ -12,7 +12,7 @@ std::vector<std::string> Resources::loose_sheets() const
 		Sheets::GROUND,	   Sheets::CROPS,	  Sheets::ITEMS,
 		Sheets::ORE,	   Sheets::CHAT,	  Sheets::EMOTES,
 		Sheets::COW,	   Sheets::CHICKEN,	  Sheets::EGG,
-		Sheets::MILK,	   Sheets::CRAFTABLES,
+		Sheets::MILK,	   Sheets::CRAFTABLES,	  Sheets::MINE_MARKER,
 	};
 }
 
@@ -33,6 +33,7 @@ std::vector<std::string> Resources::enemy_sheets() const
 			sheets.push_back(strip.sheet);
 		}
 	}
+	sheets.push_back(SpriteSizes::Enemies::BLOOD);
 	return sheets;
 }
 

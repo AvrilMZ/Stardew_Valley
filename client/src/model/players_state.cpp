@@ -75,6 +75,14 @@ void PlayersState::start_local_tool_use(ToolAction action)
 	start_tool_use(local_id, action);
 }
 
+void PlayersState::local_took_hit()
+{
+	auto it = players.find(local_id);
+	if (it != players.end()) {
+		it->second.take_hit();
+	}
+}
+
 void PlayersState::start_tool_use(uint16_t id, ToolAction action)
 {
 	auto it = players.find(id);

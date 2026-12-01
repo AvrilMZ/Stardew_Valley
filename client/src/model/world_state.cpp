@@ -99,3 +99,33 @@ const SettingsState &WorldState::settings() const
 {
 	return settings_state;
 }
+
+ChestState &WorldState::chest()
+{
+	return chest_state;
+}
+
+const ChestState &WorldState::chest() const
+{
+	return chest_state;
+}
+
+WorldMapState &WorldState::world_map()
+{
+	return world_map_state;
+}
+
+const WorldMapState &WorldState::world_map() const
+{
+	return world_map_state;
+}
+
+SleepState &WorldState::sleep()
+{
+	return sleep_state;
+}
+
+const SleepState &WorldState::sleep() const
+{
+	return sleep_state;
+}

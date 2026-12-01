@@ -1,6 +1,8 @@
 #ifndef __CHARACTER_OPTIONS_H__
 #define __CHARACTER_OPTIONS_H__
 
+#include <array>
+#include <cstddef>
 #include <QPixmap>
 #include <QRect>
 #include <QPoint>
@@ -8,6 +10,7 @@
 #include <map>
 #include <QString>
 #include "utils.h"
+#include "client/src/customization/clothes_sheets.h"
 #include "common/customization/appearance.h"
 
 #define HAIR_WIDTH 16
@@ -22,81 +25,72 @@
 #define ACCESORIES_HEIGHT 16
 
 class CharacterOptions {
-private:
-    std::vector<SpriteAsset> assets;
-    std::vector<CroppedSprite> sprites;
-    CharacterAppearance appearance;
+    private:
+	std::vector<SpriteAsset> assets;
+	std::vector<CroppedSprite> sprites;
+	CharacterAppearance appearance;
 
-    /*
+	/*
     * Crea la opción pasada por parámetro
     */
-    void createOption(CustomType type, const QRect& rect, const QPoint& destination);
+	void createOption(CustomType type, const QRect &rect,
+			  const QPoint &destination);
 
-    /*
-    * Carga las opciones del pelo
+	/*
+    * Crea una opción por cada celda de picks, con la misma ubicación en la
+    * hoja que usa el juego, así el lobby y el juego no se desincronizan
     */
-    void loadhairOptions();
+	template <std::size_t N>
+	void createOptions(CustomType type, const ClothesSheets::Sheet &sheet,
+			   const std::array<int, N> &picks, int width,
+			   int height);
 
-    /*
-    * Carga las opciones de las remeras
-    */
-    void loadShirtOptions();
-
-    /*
-    * Carga los sombreros
-    */
-    void loadHatsOptions();
-
-    /*
-    * Carga las opciones de accesorios
-    */
-    void loadAccesories();
-
-    /*
+	/*
     * Carga la opción de una de las categorías
     */
-    void loadOptions(SpriteAsset& asset);
+	void loadOptions(const SpriteAsset &asset);
 
-    /*
+	/*
     * Carga los sprites de la costumización
     */
-    void loadSprites();
+	void loadSprites();
 
-public:
-    /*
+    public:
+	/*
     * Crea las opciones de costumización
     */
-    CharacterOptions();
+	CharacterOptions();
 
-    /*
+	/*
     * Obtiene la apariencia del personaje
     */
-    CharacterAppearance getCharacterAppearance() const;
+	CharacterAppearance getCharacterAppearance() const;
 
-    /*
+	/*
     * Seteamos la apariencia
     */
-    void setCustomization(const Customization::Appearance &appearance);
+	void setCustomization(const Customization::Appearance &appearance);
 
-    /*
+	/*
     * Obtiene la imagen del asset  
     */
-    const QPixmap& getSpritesheet(CustomType type) const;
+	const QPixmap &getSpritesheet(CustomType type) const;
 
-    /*
+	/*
     * Devuelve los sprites recortados
     */
-    const std::vector<CroppedSprite> getSprites(CustomType type) const;
+	const std::vector<CroppedSprite> getSprites(CustomType type) const;
 
-    /*
+	/*
     * Obtiene el sprite dado por la imagen
     */
-    QPixmap getSprite(CustomType type, int x, int y, int width, int height) const;
+	QPixmap getSprite(CustomType type, int x, int y, int width,
+			  int height) const;
 
-    /*
+	/*
     * Cambio el color del pelo
     */
-    QPixmap colorizeHair(const QPixmap& hair, const QColor& color) const;
+	QPixmap colorizeHair(const QPixmap &hair, const QColor &color) const;
 };
 
 #endif // __CHARACTER_OPTIONS_H__

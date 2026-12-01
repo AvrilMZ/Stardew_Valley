@@ -8,6 +8,7 @@ ToolAction tool_action_of(const std::string &item_id)
 		{ "shovel", ToolAction::TILL },
 		{ "watering_can", ToolAction::WATER },
 		{ "pickaxe", ToolAction::MINE },
+		{ "sword", ToolAction::SLASH },
 	};
 
 	auto it = ACTIONS.find(item_id);

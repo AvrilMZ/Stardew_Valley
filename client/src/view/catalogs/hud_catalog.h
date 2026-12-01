@@ -7,6 +7,7 @@
 #include "client/src/view/SDL/sprite.h"
 #include "client/src/view/SDL/sprite_factory.h"
 #include "client/src/view/view_constants.h"
+#include "common/map/point_of_interest_kind.h"
 #include "common/quality.h"
 
 // Sprite catalog for the HUD: panels, inventory slots, the clock with the
@@ -44,9 +45,11 @@ class HudCatalog {
 	Sprite ok_button() const;
 	Sprite cancel_button() const;
 	Sprite copy_button() const;
-	// Frame of the spinning coin, as listed in Sheets::COINS.
+
 	Sprite coin(int frame) const;
 	Sprite check() const;
+	// Only valid for SpriteSizes::WorldMap::POINT_ICONS.
+	Sprite point_icon(PointOfInterestKind kind) const;
 
 	NineSlice chat_history_box() const;
 	NineSlice chat_input_box() const;

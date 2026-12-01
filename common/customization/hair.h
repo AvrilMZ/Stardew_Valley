@@ -22,7 +22,23 @@ enum class Hair : uint8_t {
 	HAIR_13,
 	HAIR_14,
 	HAIR_15,
-	HAIR_16
+	HAIR_16,
+	HAIR_17,
+	HAIR_18,
+	HAIR_19,
+	HAIR_20,
+	HAIR_21,
+	HAIR_22,
+	HAIR_23,
+	HAIR_24,
+	HAIR_25,
+	HAIR_26,
+	HAIR_27,
+	HAIR_28,
+	HAIR_29,
+	HAIR_30,
+	HAIR_31,
+	HAIR_32
 };
 
 } // Customization

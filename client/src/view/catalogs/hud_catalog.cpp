@@ -1,5 +1,7 @@
 #include "hud_catalog.h"
 
+#include <string>
+
 #include "client/src/view/sprite_layout.h"
 
 namespace Hud = SpriteSizes::Hud;
@@ -106,6 +108,13 @@ Sprite HudCatalog::coin(int frame) const
 Sprite HudCatalog::check() const
 {
 	return cut(Sheets::CHECK, Hud::CHECK);
+}
+
+Sprite HudCatalog::point_icon(PointOfInterestKind kind) const
+{
+	const SpriteSizes::WorldMap::PointIcon &icon =
+		SpriteSizes::WorldMap::POINT_ICONS.at(kind);
+	return cut(icon.sheet, icon.rect);
 }
 
 NineSlice HudCatalog::chat_history_box() const

@@ -102,6 +102,11 @@ bool Enemy::is_revive_pending() const noexcept
 	return revive_remaining_ > 0.0;
 }
 
+math::Coordinate Enemy::get_blood_tile() const noexcept
+{
+	return blood_tile_;
+}
+
 const std::optional<core::EnemyId> &Enemy::get_partner_id() const noexcept
 {
 	return partner_id_;
@@ -159,8 +164,10 @@ void Enemy::revive() noexcept
 	revive_remaining_ = 0.0;
 }
 
-void Enemy::revive_after(const double seconds) noexcept
+void Enemy::revive_after(const double seconds,
+			 const math::Coordinate blood_tile) noexcept
 {
+	blood_tile_ = blood_tile;
 	if (seconds <= 0.0) {
 		revive();
 		return;

@@ -160,6 +160,111 @@ name = "Lamp"
 category = "decoration"
 
 [[items]]
+id = "house_plant"
+name = "House Plant"
+category = "decoration"
+
+[[items]]
+id = "small_plant"
+name = "Small Plant"
+category = "decoration"
+
+[[items]]
+id = "fern"
+name = "Fern"
+category = "decoration"
+
+[[items]]
+id = "potted_cactus"
+name = "Potted Cactus"
+category = "decoration"
+
+[[items]]
+id = "bonsai"
+name = "Bonsai"
+category = "decoration"
+
+[[items]]
+id = "potted_pine"
+name = "Potted Pine"
+category = "decoration"
+
+[[items]]
+id = "cactus"
+name = "Cactus"
+category = "decoration"
+
+[[items]]
+id = "palm"
+name = "Palm"
+category = "decoration"
+
+[[items]]
+id = "sunflower"
+name = "Sunflower"
+category = "decoration"
+
+[[items]]
+id = "sunflower_vase"
+name = "Sunflower Vase"
+category = "decoration"
+
+[[items]]
+id = "skeleton_statue"
+name = "Skeleton Statue"
+category = "decoration"
+
+[[items]]
+id = "tiki_statue"
+name = "Tiki Statue"
+category = "decoration"
+
+[[items]]
+id = "christmas_tree"
+name = "Christmas Tree"
+category = "decoration"
+
+[[items]]
+id = "birdhouse"
+name = "Birdhouse"
+category = "decoration"
+
+[[items]]
+id = "coat_rack"
+name = "Coat Rack"
+category = "decoration"
+
+[[items]]
+id = "globe"
+name = "Globe"
+category = "decoration"
+
+[[items]]
+id = "crystal"
+name = "Crystal"
+category = "decoration"
+
+[[items]]
+id = "street_lamp"
+name = "Street Lamp"
+category = "decoration"
+
+[[items]]
+id = "table_lamp"
+name = "Table Lamp"
+category = "decoration"
+
+[[items]]
+id = "lantern"
+name = "Lantern"
+category = "decoration"
+
+[[items]]
+id = "mushroom_lamp"
+name = "Mushroom Lamp"
+category = "decoration"
+
+[[items]]
 id = "bed"
 name = "Bed"
 category = "decoration"
@@ -345,7 +450,30 @@ id = "robin"
 name = "Robin"
 role = "carpenter"
 buys = []
-sells = ["chest", "chair", "lamp"]
+sells = [
+	"chest", "chair", "lamp",
+	"house_plant",
+	"small_plant",
+	"fern",
+	"potted_cactus",
+	"bonsai",
+	"potted_pine",
+	"cactus",
+	"palm",
+	"sunflower",
+	"sunflower_vase",
+	"skeleton_statue",
+	"tiki_statue",
+	"christmas_tree",
+	"birdhouse",
+	"coat_rack",
+	"globe",
+	"crystal",
+	"street_lamp",
+	"table_lamp",
+	"lantern",
+	"mushroom_lamp",
+]
 catalogRotation = "daily"
 
 

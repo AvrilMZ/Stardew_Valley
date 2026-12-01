@@ -53,6 +53,8 @@ class MapView {
 	int width_px() const;
 	int height_px() const;
 
+	// Tiles and overlays, drawn below everything.
+	const std::vector<Drawable> &get_ground() const;
 	const std::vector<Drawable> &get_elements() const;
 	const std::vector<Drawable> &get_decorations() const;
 

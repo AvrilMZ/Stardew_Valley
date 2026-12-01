@@ -138,7 +138,7 @@ class DungeonChestService final {
 	 * @param candidates Tiles disponibles ya mezclados.
 	 */
 	void spawn_random_chests(const domain::world::Map &map,
-				 std::vector<math::Coordinate> &candidates);
+			    const std::vector<math::Coordinate> &candidates);
 
 	/**
 	 * @brief Añade un cofre con oro aleatorio en una coordenada.

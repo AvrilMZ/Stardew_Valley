@@ -8,7 +8,7 @@
 #include <utility>
 
 #include "server/domain/world/map/tile_units.h"
-#include "../../domain/world/map/position_search.h"
+#include "server/domain/world/map/position_search.h"
 #include "common/quality.h"
 #include "server/domain/inventory/inventory.h"
 #include "server/domain/item/item.h"
@@ -369,17 +369,6 @@ void AnimalService::milk_animal(domain::player::Player &player,
 	if (yield.quantity < available) {
 		++result.pending_ready;
 	}
-}
-
-bool AnimalService::has_ready_animals() const noexcept
-{
-	for (const domain::animal::Animal &animal : animals_) {
-		// cppcheck-suppress useStlAlgorithm
-		if (animal.is_ready_to_milk()) {
-			return true;
-		}
-	}
-	return false;
 }
 
 const std::vector<domain::animal::Animal> &

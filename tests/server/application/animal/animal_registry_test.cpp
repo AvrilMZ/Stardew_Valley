@@ -84,12 +84,6 @@ TEST(AnimalRegistryTest, FindsDefinitionsBySpeciesItemAndProduct)
 	const auto *found = registry.find(core::AnimalId{ "chicken" });
 	ASSERT_NE(found, nullptr);
 	EXPECT_EQ(found->species.value(), "chicken");
-	EXPECT_EQ(registry.find_by_id("chicken"), found);
-	EXPECT_EQ(registry.find_by_item(CHICKEN_ITEM), found);
-	EXPECT_EQ(registry.find_by_product(EGG), found);
 
 	EXPECT_EQ(registry.find(core::AnimalId{ "cow" }), nullptr);
-	EXPECT_EQ(registry.find_by_id("missing"), nullptr);
-	EXPECT_EQ(registry.find_by_item(COW_ITEM), nullptr);
-	EXPECT_EQ(registry.find_by_product(MILK), nullptr);
 }

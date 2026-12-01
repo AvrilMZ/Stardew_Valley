@@ -456,10 +456,6 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 		item_set("first", 1, 10),
 		item_set("second", 1, 10),
 	} };
-	int completions = 0;
-	fixture.service->set_completion_handler(
-		[&completions]() { ++completions; });
-
 	add_item(*fixture.first, STRAWBERRY, 2);
 	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "first", 0, std::uint16_t{ 1 })
 			  .status,
@@ -472,13 +468,11 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 		fixture.service->verify(PLAYER_ONE, "first");
 	EXPECT_EQ(first.status, CommunityActionStatus::Ok);
 	EXPECT_FALSE(first.game_completed);
-	EXPECT_EQ(completions, 0);
 
 	const CommunityActionResult second =
 		fixture.service->verify(PLAYER_ONE, "second");
 	EXPECT_EQ(second.status, CommunityActionStatus::Ok);
 	EXPECT_TRUE(second.game_completed);
-	EXPECT_EQ(completions, 1);
 	EXPECT_TRUE(fixture.service->all_complete());
 	EXPECT_TRUE(fixture.service->all_claimed());
 }
@@ -517,9 +511,6 @@ TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce
 		item_set("crops", 1, 500),
 		item_set("other", 1, 300),
 	} };
-	int completions = 0;
-	fixture.service->set_completion_handler(
-		[&completions]() { ++completions; });
 	fixture.first->set_gold(100);
 	fixture.second->set_gold(100);
 
@@ -529,7 +520,6 @@ TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce
 	EXPECT_TRUE(fixture.service->all_claimed());
 	EXPECT_EQ(fixture.first->get_gold(), 900);
 	EXPECT_EQ(fixture.second->get_gold(), 900);
-	EXPECT_EQ(completions, 1);
 }
 
 // Comprueba que las muertes de enemigos notificadas al servicio avancen los

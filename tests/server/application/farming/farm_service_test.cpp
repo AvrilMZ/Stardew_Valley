@@ -99,7 +99,9 @@ class FarmServiceTest : public ::testing::Test {
 
 	void select(const core::ItemId &item)
 	{
-		ASSERT_EQ(inventory.add_item(PLAYER, item, 1, Quality::BASE), 0);
+		ASSERT_EQ(player.get_inventory().add({ item, 1, Quality::BASE },
+						   items.find(item)->max_stack),
+			  0);
 		ASSERT_TRUE(inventory.select_slot(PLAYER, 0));
 	}
 

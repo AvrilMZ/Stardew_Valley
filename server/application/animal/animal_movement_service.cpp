@@ -11,10 +11,6 @@ namespace application::animal
 using domain::world::TileUnits;
 namespace
 {
-constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
-	core::Direction::North, core::Direction::South, core::Direction::East,
-	core::Direction::West
-};
 } // namespace
 
 AnimalMovementService::AnimalMovementService(std::mt19937 &rng) noexcept
@@ -77,10 +73,14 @@ bool AnimalMovementService::pick_direction_at_tile_start(
 	domain::animal::Animal &animal, const domain::world::World &world,
 	const math::Coordinate &units)
 {
-	const std::size_t start = rng_() % ALL_DIRECTIONS.size();
-	for (std::size_t i = 0; i < ALL_DIRECTIONS.size(); ++i) {
+	const std::size_t start =
+		rng_() % core::DirectionUtils::ALL_DIRECTIONS.size();
+	for (std::size_t i = 0; i < core::DirectionUtils::ALL_DIRECTIONS.size();
+	     ++i) {
 		const core::Direction candidate =
-			ALL_DIRECTIONS[(start + i) % ALL_DIRECTIONS.size()];
+			core::DirectionUtils::ALL_DIRECTIONS
+				[(start + i) %
+				 core::DirectionUtils::ALL_DIRECTIONS.size()];
 		const math::Coordinate offset =
 			core::DirectionUtils::offset(candidate);
 		const math::Coordinate next{ units.x + offset.x,

@@ -24,11 +24,6 @@ class ItemRegistry final {
 	[[nodiscard]] const domain::item::Item *
 	find(const core::ItemId &id) const noexcept;
 
-	[[nodiscard]] const domain::item::Item *
-	find_by_name(std::string_view name) const noexcept;
-
-	[[nodiscard]] std::size_t size() const noexcept;
-
 	ItemRegistry(const ItemRegistry &) = delete;
 	ItemRegistry &operator=(const ItemRegistry &) = delete;
 

@@ -1,6 +1,6 @@
 #include "care_all_crops.h"
 
-#include "../../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/farming/crop.h"
 
 namespace application::command

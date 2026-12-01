@@ -15,8 +15,7 @@ std::vector<EnemyKind> OrcBehavior::group_members(std::mt19937 &rng) const
 		std::max<std::int32_t>(1, stats().min_group);
 	const std::int32_t max_group = std::max(min_group, stats().max_group);
 
-	std::uniform_int_distribution<std::int32_t> count(min_group, max_group);
-	return std::vector<EnemyKind>(static_cast<std::size_t>(count(rng)),
-				      kind());
+	std::uniform_int_distribution count(min_group, max_group);
+	return std::vector(static_cast<std::size_t>(count(rng)), kind());
 }
 } // namespace application::enemy

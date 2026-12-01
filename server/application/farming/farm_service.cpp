@@ -113,7 +113,7 @@ ToolUseResult
 FarmService::use_selected_tool(const core::PlayerId player_id,
 			       const math::Coordinate &target) const
 {
-	ToolUseResult result;
+	constexpr ToolUseResult result;
 
 	domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {
@@ -241,7 +241,7 @@ FarmService::harvest_with_random_luck(const core::PlayerId player_id,
 				      const math::Coordinate &target) const
 {
 	// Multiplicador de "suerte" del enunciado.
-	std::uniform_real_distribution<double> luck(0.0, 1.0);
+	std::uniform_real_distribution luck(0.0, 1.0);
 	return harvest(player_id, target, luck(rng_));
 }
 

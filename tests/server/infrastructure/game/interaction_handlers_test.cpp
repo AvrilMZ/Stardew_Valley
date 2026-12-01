@@ -125,7 +125,7 @@ class InteractionHandlersTest : public ::testing::Test {
 
 	void give_selected_apple()
 	{
-		ASSERT_EQ(inventory.add_item(GIVER, APPLE, 2, Quality::BASE), 0);
+		ASSERT_EQ(players.find(GIVER)->get_inventory().add({ APPLE, 2, Quality::BASE }, 20), 0);
 		ASSERT_TRUE(inventory.select_slot(GIVER, 0));
 	}
 

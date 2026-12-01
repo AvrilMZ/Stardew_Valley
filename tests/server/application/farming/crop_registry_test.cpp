@@ -67,11 +67,8 @@ TEST(CropRegistryTest, FindsCropsBySeedAndProduct)
 	ASSERT_NE(registry.find_by_id("strawberry"), nullptr);
 	ASSERT_NE(registry.find_by_seed(core::ItemId{ "strawberry_seed" }),
 		  nullptr);
-	ASSERT_NE(registry.find_by_product(core::ItemId{ "strawberry" }),
-		  nullptr);
 	EXPECT_EQ(registry.find_by_id("missing"), nullptr);
 	EXPECT_EQ(registry.find_by_seed(core::ItemId{ "missing" }), nullptr);
-	EXPECT_EQ(registry.find_by_product(core::ItemId{ "missing" }), nullptr);
 }
 
 // Comprueba que los cultivos de los datos del juego quedan disponibles para búsqueda.

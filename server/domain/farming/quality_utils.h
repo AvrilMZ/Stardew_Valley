@@ -4,19 +4,12 @@
 #include "common/quality.h"
 
 #include <string>
-#include <string_view>
 #include <unordered_map>
 
 namespace domain::farming
 {
 class QualityUtils {
     public:
-	/**
-	 * @brief Clave usada en la configuración para una calidad.
-	 */
-	[[nodiscard]] static std::string_view
-	quality_key(Quality quality) noexcept;
-
 	/**
 	 * @brief Traduce un puntaje de 0 a 1 a una de las cinco calidades.
 	 *

@@ -106,7 +106,6 @@ TEST(CropTest, StrawberryIsReadyAfterFourWateredDaysAndRegrowsEveryTwoDays)
 	EXPECT_TRUE(first->regenerates);
 	EXPECT_TRUE(crop.is_regrowing());
 	EXPECT_FALSE(crop.is_ready());
-	EXPECT_EQ(crop.get_growth_days_required(), 2);
 	EXPECT_TRUE(crop.needs_water());
 
 	for (std::int32_t day = 1; day <= 2; ++day) {
@@ -264,18 +263,6 @@ TEST(QualityTest, MapsScoresToTheFiveQualityLevels)
 		  Quality::PERFECT);
 	EXPECT_EQ(domain::farming::QualityUtils::quality_from_score(1.0),
 		  Quality::PERFECT);
-
-	EXPECT_EQ(domain::farming::QualityUtils::quality_key(Quality::BASE),
-		  "base");
-	EXPECT_EQ(domain::farming::QualityUtils::quality_key(Quality::GOOD),
-		  "good");
-	EXPECT_EQ(
-		domain::farming::QualityUtils::quality_key(Quality::EXCELLENT),
-		"excellent");
-	EXPECT_EQ(domain::farming::QualityUtils::quality_key(Quality::AMAZING),
-		  "amazing");
-	EXPECT_EQ(domain::farming::QualityUtils::quality_key(Quality::PERFECT),
-		  "perfect");
 }
 
 // Comprueba que el precio use los multiplicadores de calidad provistos por la configuración.

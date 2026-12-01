@@ -56,8 +56,7 @@ void PlayerInitializer::initialize(domain::player::Player &player)
 			definition->max_stack);
 	}
 
-	std::uniform_int_distribution<std::int32_t> distribution{ gold_min_,
-								  gold_max_ };
+	std::uniform_int_distribution distribution{ gold_min_, gold_max_ };
 	player.set_gold(distribution(rng_));
 }
 } // namespace application::player

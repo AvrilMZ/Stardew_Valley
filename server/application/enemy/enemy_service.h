@@ -6,7 +6,6 @@
 #include <memory>
 #include <random>
 #include <string_view>
-#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -18,7 +17,7 @@
 #include "server/core/types.h"
 #include "server/domain/config/game_config.h"
 #include "server/domain/enemy/enemy.h"
-#include "../../domain/world/map/map.h"
+#include "server/domain/world/map/map.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
 
@@ -65,13 +64,6 @@ class EnemyService final {
 	 * @param id Identificador del enemigo.
 	 */
 	void start_attack(core::EnemyId id);
-
-	/**
-	 * @brief Registra que un jugador murió o está gravemente herido.
-	 *
-	 * @param player_id Identificador del jugador.
-	 */
-	void notify_player_gravely_wounded(core::PlayerId player_id);
 
 	/**
 	 * @brief Obtiene el identificador de configuración de un tipo de enemigo.

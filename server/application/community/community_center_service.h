@@ -3,7 +3,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -229,13 +228,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 */
 	void set_animal_service(animal::AnimalService *animals) noexcept;
 
-	/**
-	 * @brief Registra una acción para ejecutar al completarse la partida.
-	 *
-	 * @param handler Función que se invoca al reclamar el último set.
-	 */
-	void set_completion_handler(std::function<void()> handler);
-
 	CommunityCenterService(const CommunityCenterService &) = delete;
 	CommunityCenterService &
 	operator=(const CommunityCenterService &) = delete;
@@ -258,7 +250,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	std::unordered_map<std::string, domain::config::GameConfig::AnimalStats>
 		animal_caps_;
 	domain::config::GameConfig::PriceTable animal_prices_;
-	std::function<void()> completion_handler_;
 
 	/**
 	 * @brief Convierte el identificador de especie al ítem que la representa.
@@ -394,11 +385,6 @@ class CommunityCenterService final : public enemy::ICombatEventListener {
 	 */
 	[[nodiscard]] std::int32_t
 	animal_fallback_gold(const core::AnimalId &animal_id) const noexcept;
-
-	/**
-	 * @brief Ejecuta el callback de partida completada, si está conectado.
-	 */
-	void notify_completion() const;
 
 	/**
 	 * @brief Busca el primer requisito del tipo solicitado.

@@ -101,14 +101,9 @@ TEST(TimeServiceTest, SlowAndFastSpeedsAdjustTheDayDuration)
 TEST(TimeServiceTest, EmitsHourlyEventsAndDayEndingAtTwo)
 {
 	application::time::TimeEvents events;
-	std::vector<domain::time::GameTime> hour_changes;
 	std::vector<domain::time::GameTime> day_endings;
 	std::vector<std::pair<std::uint32_t, std::uint32_t> > day_changes;
 
-	events.on_hour_changed(
-		[&hour_changes](const application::time::HourChanged &event) {
-			hour_changes.push_back(event.new_time);
-		});
 	events.on_day_ending(
 		[&day_endings](const application::time::DayEnding &event) {
 			day_endings.push_back(event.time);
@@ -124,14 +119,6 @@ TEST(TimeServiceTest, EmitsHourlyEventsAndDayEndingAtTwo)
 		events);
 
 	advance_full_day(service, 14.0);
-
-	ASSERT_EQ(hour_changes.size(), 20U);
-	for (std::size_t i = 0; i < hour_changes.size(); ++i) {
-		EXPECT_EQ(hour_changes[i].day, 1U);
-		EXPECT_EQ(hour_changes[i].hour,
-			  (7U + static_cast<std::uint32_t>(i)) % 24U);
-		EXPECT_EQ(hour_changes[i].minute, 0U);
-	}
 
 	ASSERT_EQ(day_endings.size(), 1U);
 	EXPECT_TRUE(day_endings.front() == (domain::time::GameTime{ 1, 2, 0 }));

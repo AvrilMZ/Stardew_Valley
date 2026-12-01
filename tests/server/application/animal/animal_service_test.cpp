@@ -149,14 +149,12 @@ TEST_F(AnimalServiceTest, EggsWaitForInteractionAndAreAllCollected)
 	ASSERT_EQ(second.size(), 1U);
 	EXPECT_EQ(second[0].pending_count, 2U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 0U);
-	EXPECT_TRUE(service.has_ready_animals());
 
 	const auto collected = service.milk_ready(*players.find(PLAYER));
 	EXPECT_EQ(collected.product_id, EGG);
 	EXPECT_EQ(collected.collected, 2U);
 	EXPECT_EQ(collected.pending_ready, 0U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 	EXPECT_EQ(service.milk_ready(*players.find(PLAYER)).collected, 0U);
 }
 
@@ -170,7 +168,6 @@ TEST_F(AnimalServiceTest, CollectsAccumulatedEggsFromEveryChicken)
 
 	EXPECT_EQ(service.milk_ready(*players.find(PLAYER)).collected, 6U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 6U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Comprueba que, si falta espacio, el excedente siga pendiente en la gallina.
@@ -222,7 +219,6 @@ TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFul
 	EXPECT_EQ(player->get_inventory().count(EGG), 2U);
 	ASSERT_EQ(service.animals().size(), 1U);
 	EXPECT_EQ(service.animals().front().pending_products(), 1U);
-	EXPECT_TRUE(service.has_ready_animals());
 }
 
 // Comprueba que los animales de interacción se reporten listos y se ordeñen una vez.
@@ -235,14 +231,12 @@ TEST_F(AnimalServiceTest, ReportsAndMilksReadyAnimals)
 	EXPECT_EQ(notices[0].ready_count, 1U);
 	EXPECT_EQ(notices[0].pending_count, 1U);
 	EXPECT_EQ(service.count(COW), 1U);
-	EXPECT_TRUE(service.has_ready_animals());
 
 	const auto milked = service.milk_ready(*players.find(PLAYER));
 	EXPECT_EQ(milked.collected, 1U);
 	EXPECT_EQ(milked.product_id, MILK);
 	EXPECT_EQ(milked.pending_ready, 0U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(MILK), 1U);
-	EXPECT_FALSE(service.has_ready_animals());
 	EXPECT_FALSE(service.milk_ready(*players.find(PLAYER)).collected);
 }
 
@@ -257,7 +251,6 @@ TEST_F(AnimalServiceTest, CareAllMilksEveryReadyAnimal)
 		players.find(PLAYER)->get_inventory().count(MILK) +
 		players.find(OTHER)->get_inventory().count(MILK);
 	EXPECT_EQ(total_milk, 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Comprueba que los animales sigan en la granja aunque un jugador se desconecte.
@@ -291,7 +284,6 @@ TEST_F(AnimalServiceTest, CareAllAnimalsCommandMilksEveryReadyAnimal)
 		players.find(PLAYER)->get_inventory().count(MILK) +
 		players.find(OTHER)->get_inventory().count(MILK);
 	EXPECT_EQ(total_milk, 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Un clic sobre una vaca entrega solo leche de esa vaca, nunca los huevos de

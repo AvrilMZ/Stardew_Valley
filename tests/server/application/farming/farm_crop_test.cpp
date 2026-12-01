@@ -137,15 +137,17 @@ std::unique_ptr<Map> make_farm()
 	return map;
 }
 
-void give_seed(InventoryService &inventory, const core::ItemId &seed)
+void give_seed(InventoryService &inventory, domain::player::Player &player,
+	       const core::ItemId &seed)
 {
-	EXPECT_EQ(inventory.add_item(PLAYER_ID, seed, 2, Quality::BASE), 0);
+	EXPECT_EQ(player.get_inventory().add({ seed, 2, Quality::BASE }, domain::item::MAX_STACK_SIZE), 0);
 	ASSERT_TRUE(inventory.select_slot(PLAYER_ID, 0));
 }
 
-void give_watering_can(InventoryService &inventory)
+void give_watering_can(InventoryService &inventory,
+		       domain::player::Player &player)
 {
-	EXPECT_EQ(inventory.add_item(PLAYER_ID, WATERING_CAN, 1, Quality::BASE),
+	EXPECT_EQ(player.get_inventory().add({ WATERING_CAN, 1, Quality::BASE }, 1),
 		  0);
 	ASSERT_TRUE(inventory.select_slot(PLAYER_ID, 1));
 }
@@ -186,7 +188,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, STRAWBERRY_SEED);
+	give_seed(inventory, player, STRAWBERRY_SEED);
 	const auto used_seed = farm.use_selected_tool(PLAYER_ID, TARGET);
 	EXPECT_TRUE(used_seed.handled);
 	EXPECT_TRUE(used_seed.success);
@@ -196,7 +198,7 @@ TEST(FarmCropServiceTest, PlantsWatersGrowsHarvestsAndRegrowsStrawberry)
 	ASSERT_NE(map, nullptr);
 	ASSERT_NE(map->crop_at(TARGET), nullptr);
 
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	EXPECT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
 	EXPECT_FALSE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
@@ -281,9 +283,9 @@ TEST(FarmCropServiceTest, CannotHarvestBeforeTheCropIsReady)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, STRAWBERRY_SEED);
+	give_seed(inventory, player, STRAWBERRY_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 
 	for (int day = 0; day < 3; ++day) {
 		SCOPED_TRACE(day);
@@ -321,9 +323,9 @@ TEST(FarmCropServiceTest, GreenOnionIsRemovedAfterHarvest)
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, &crops, config };
 
-	give_seed(inventory, GREEN_ONION_SEED);
+	give_seed(inventory, player, GREEN_ONION_SEED);
 	ASSERT_TRUE(farm.use_selected_tool(PLAYER_ID, TARGET).success);
-	give_watering_can(inventory);
+	give_watering_can(inventory, player);
 
 	for (int day = 0; day < 2; ++day) {
 		SCOPED_TRACE(day);

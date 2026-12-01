@@ -15,13 +15,13 @@ constexpr double ATTACK_ANIMATION_SECONDS = 0.67;
 
 Enemy::Enemy(const core::EnemyId id, const EnemyKind kind,
 	     const world::MapPosition position, const EnemyStats stats) noexcept
-	: MovableEntity(position)
-	, id_(id)
-	, kind_(kind)
-	, health_(stats.health, stats.health)
-	, damage_(stats.damage)
-	, speed_multiplier_(std::max(0.0, stats.speed_multiplier))
-	, flame_(stats.flame)
+	: MovableEntity(position),
+	  id_(id),
+	  kind_(kind),
+	  health_(stats.health, stats.health),
+	  damage_(stats.damage),
+	  speed_multiplier_(std::max(0.0, stats.speed_multiplier)),
+	  flame_(stats.flame)
 {
 }
 
@@ -107,9 +107,10 @@ const std::optional<core::EnemyId> &Enemy::get_partner_id() const noexcept
 	return partner_id_;
 }
 
-void Enemy::set_partner_id(std::optional<core::EnemyId> partner_id) noexcept
+void Enemy::set_partner_id(
+	const std::optional<core::EnemyId> partner_id) noexcept
 {
-	partner_id_ = std::move(partner_id);
+	partner_id_ = partner_id;
 }
 
 const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
@@ -117,9 +118,10 @@ const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
 	return group_id_;
 }
 
-void Enemy::set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept
+void Enemy::set_group_id(
+	const std::optional<core::EnemyGroupId> group_id) noexcept
 {
-	group_id_ = std::move(group_id);
+	group_id_ = group_id;
 }
 
 Enemy::TickResult Enemy::tick(const double seconds) noexcept
@@ -177,8 +179,7 @@ void Enemy::apply_frenzy(const double speed_factor,
 	frenzied_ = true;
 	speed_multiplier_ = std::max(0.0, speed_multiplier_ * speed_factor);
 	damage_ = std::max<std::int32_t>(
-		1, static_cast<std::int32_t>(
-			   std::lround(static_cast<double>(damage_) *
-				       damage_factor)));
+		1, static_cast<std::int32_t>(std::lround(
+			   static_cast<double>(damage_) * damage_factor)));
 }
 } // namespace domain::enemy

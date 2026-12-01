@@ -5,6 +5,7 @@
 #include "common/direction.h"
 #include "common/math/coordinate.h"
 
+#include <array>
 #include <cstdint>
 #include <string>
 
@@ -40,6 +41,10 @@ enum class Direction : std::uint8_t {
 };
 
 struct DirectionUtils {
+	static constexpr std::array<Direction, 4> ALL_DIRECTIONS{
+		Direction::North, Direction::South, Direction::East, Direction::West
+	};
+
 	/**
 	 * @brief Obtiene el desplazamiento de coordenadas correspondiente a
 	 * una dirección.

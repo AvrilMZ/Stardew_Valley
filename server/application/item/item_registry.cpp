@@ -42,23 +42,4 @@ ItemRegistry::find(const core::ItemId &id) const noexcept
 	}
 	return &it->second;
 }
-
-const domain::item::Item *
-ItemRegistry::find_by_name(const std::string_view name) const noexcept
-{
-	for (const std::unordered_map<
-		     core::ItemId,
-		     domain::item::Item>::value_type &entry :
-	     items_) {
-		if (entry.second.name == name) {
-			return &entry.second;
-		}
-	}
-	return nullptr;
-}
-
-std::size_t ItemRegistry::size() const noexcept
-{
-	return items_.size();
-}
 } // namespace application::item

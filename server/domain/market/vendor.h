@@ -39,12 +39,6 @@ struct Vendor {
 	buys_item(const core::ItemId &item_id) const noexcept;
 
 	/**
-	 * @brief Indica si el vendedor vende un item.
-	 */
-	[[nodiscard]] bool
-	sells_item(const core::ItemId &item_id) const noexcept;
-
-	/**
 	 * @brief Obtiene el catálogo de venta disponible para un día.
 	 *
 	 * Los vendedores con rotación diaria muestran bloques consecutivos de

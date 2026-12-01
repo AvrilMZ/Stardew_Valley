@@ -15,15 +15,6 @@
 #include "common/config.h"
 #include "server/domain/world/map/tile_units.h"
 
-namespace
-{
-constexpr std::array<core::Direction, 4> ALL_DIRECTIONS{
-	core::Direction::North, core::Direction::South, core::Direction::East,
-	core::Direction::West
-};
-
-} // namespace
-
 namespace application::enemy
 {
 constexpr std::size_t MAX_STEPS_PER_UPDATE = 256;
@@ -234,17 +225,6 @@ void EnemyService::start_attack(const core::EnemyId id)
 	found->second.start_attack();
 }
 
-void EnemyService::notify_player_gravely_wounded(const core::PlayerId player_id)
-{
-	domain::player::Player *player = players_.find(player_id);
-	if (player == nullptr) {
-		return;
-	}
-
-	wounded_players_.insert(player_id);
-	trigger_blood(player->get_position());
-}
-
 const domain::enemy::Enemy *
 EnemyService::find(const core::EnemyId id) const noexcept
 {
@@ -357,7 +337,9 @@ bool EnemyService::pick_direction_at_tile_start(
 	} else {
 		// Sin jugador cerca avanzo una posicion aleatoria
 		candidates[candidate_count++] =
-			ALL_DIRECTIONS[rng_() % ALL_DIRECTIONS.size()];
+			core::DirectionUtils::ALL_DIRECTIONS
+				[rng_() %
+				 core::DirectionUtils::ALL_DIRECTIONS.size()];
 	}
 
 	// Primera candidata transitable gana.

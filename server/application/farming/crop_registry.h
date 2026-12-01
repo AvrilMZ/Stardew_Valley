@@ -45,16 +45,6 @@ class CropRegistry final {
 	find_by_seed(const core::ItemId &seed_id) const noexcept;
 
 	/**
-	 * @brief Busca el cultivo que produce un item cosechado.
-	 *
-	 * @param product_id Identificador del objeto obtenido al cosechar.
-	 * @return Un puntero constante al cultivo que produce ese objeto, o
-	 * nullptr si no existe un cultivo asociado.
-	 */
-	[[nodiscard]] const domain::farming::CropDefinition *
-	find_by_product(const core::ItemId &product_id) const noexcept;
-
-	/**
 	 * @brief Obtiene la cantidad de cultivos registrados.
 	 *
 	 * @return Número de cultivos almacenados en el registro.
@@ -67,8 +57,6 @@ class CropRegistry final {
     private:
 	std::unordered_map<std::string, domain::farming::CropDefinition> crops_;
 	std::unordered_map<core::ItemId, std::string> seed_to_crop_;
-	std::unordered_map<core::ItemId, std::string> product_to_crop_;
-
 };
 } // namespace application::farming
 

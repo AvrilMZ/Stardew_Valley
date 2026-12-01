@@ -85,13 +85,6 @@ class Animal : public world::MovableEntity {
 	[[nodiscard]] bool accumulates_products() const noexcept;
 
 	/**
-	 * @brief Devuelve la cantidad de días necesarios para generar un producto.
-	 *
-	 * @return Días de producción configurados en la definición.
-	 */
-	[[nodiscard]] std::uint32_t get_production_days() const noexcept;
-
-	/**
 	 * @brief Devuelve cuántos días lleva acumulados el animal desde el último producto.
 	 *
 	 * @return Contador de días desde la última producción.

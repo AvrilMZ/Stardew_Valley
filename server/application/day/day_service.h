@@ -31,8 +31,6 @@ namespace application::day
  */
 class DayService {
     public:
-	using DayEndHandler = std::function<void()>;
-
 	DayService(time::TimeService &time, time::TimeEvents &events,
 		   player::PlayerManager &players, domain::world::World &world,
 		   const domain::config::GameConfig &config);
@@ -68,14 +66,6 @@ class DayService {
 	 * @brief Registra una actualización que debe ejecutarse antes de
 	 * comenzar el día siguiente (cultivos, animales, etc.).
 	 */
-	void on_day_end(DayEndHandler handler);
-
-	/**
-	 * @return `true` mientras se espera que los jugadores confirmen el
-	 * final del día.
-	 */
-	[[nodiscard]] bool is_waiting_for_day() const noexcept;
-
 	/**
 	 * @brief Fuerza el cierre del día actual y avanza al siguiente.
 	 *
@@ -134,7 +124,6 @@ class DayService {
 	player::PlayerManager &players_;
 	domain::world::World &world_;
 	double interaction_radius_{ 2.5 };
-	std::vector<DayEndHandler> day_end_handlers_;
 	std::unordered_set<core::PlayerId> ready_players_;
 	bool waiting_{ false };
 };

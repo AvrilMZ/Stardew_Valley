@@ -70,7 +70,7 @@ void TrapService::spawn_in_map(const domain::world::Map &map)
 	const double wall_chance =
 		trap_stats(config_, TrapType::WallFlamethrower).spawn_chance;
 
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	std::uniform_real_distribution probability(0.0, 1.0);
 
 	for (const math::Coordinate &coordinate :
 	     domain::world::PositionSearch::find_free_tiles(map)) {

@@ -74,7 +74,7 @@ TEST_F(CommandObjectsTest, SelectSlotChangesOnlyValidSlots)
 // Comprueba que mover un item vacíe el origen y llene el destino.
 TEST_F(CommandObjectsTest, MoveItemRelocatesTheStack)
 {
-	(void)inventory.add_item(PLAYER, ITEM, 3, Quality::BASE);
+	(void)player.get_inventory().add({ ITEM, 3, Quality::BASE }, 5);
 	ASSERT_EQ(player.get_inventory().at(0).quantity, 3);
 
 	MoveItemCommand(PLAYER, inventory, 0, 6).execute();

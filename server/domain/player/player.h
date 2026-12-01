@@ -128,14 +128,6 @@ class Player : public world::MovableEntity,
 	[[nodiscard]] double get_effectiveness_multiplier() const noexcept;
 
 	/**
-	 * @brief Aplica el multiplicador de efectividad a un valor base.
-	 *
-	 * @param base_value Valor original de la acción.
-	 * @return El valor efectivo de la acción.
-	 */
-	[[nodiscard]] int effective_value(int base_value) const noexcept;
-
-	/**
 	 * @brief Reemplaza los valores de vida y energía y actualiza la consciencia.
 	 *
 	 * @param vitals Nuevos valores; los máximos se limitan a un mínimo de uno

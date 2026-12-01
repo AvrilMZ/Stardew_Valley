@@ -29,27 +29,6 @@ class InventoryService {
 			 int action_energy_cost = 0);
 
 	/**
-	 * @brief Agrega un item con una calidad determinada.
-	 *
-	 * Sólo se apila con otros stacks del mismo item y la misma calidad.
-	 *
-	 * @return La cantidad que no pudo agregarse (0 si entró todo).
-	 */
-	[[nodiscard]] std::uint16_t add_item(core::PlayerId player_id,
-					     const core::ItemId &item_id,
-					     std::uint16_t quantity,
-					     Quality quality = Quality::BASE);
-
-	/**
-	 * @brief Quita unidades de un slot.
-	 *
-	 * @return La cantidad realmente quitada.
-	 */
-	[[nodiscard]] std::uint16_t remove_item(core::PlayerId player_id,
-						std::size_t slot,
-						std::uint16_t quantity);
-
-	/**
 	 * @brief Mueve/intercambia el contenido de dos slots.
 	 */
 	[[nodiscard]] bool move_item(core::PlayerId player_id, std::size_t from,
@@ -97,15 +76,6 @@ class InventoryService {
 	 */
 	[[nodiscard]] bool select_slot(core::PlayerId player_id,
 				       std::size_t slot);
-
-	/**
-	 * @brief Quita un item del inventario
-	 *
-	 * @return El stack quitado, o nullopt si no se pudo quitar nada.
-	 */
-	[[nodiscard]] std::optional<domain::item::ItemStack>
-	drop_item(core::PlayerId player_id, std::size_t slot,
-		  std::uint16_t quantity);
 
 	/**
 	 * @brief Transfiere unidades de un slot a otro jugador.

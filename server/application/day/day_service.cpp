@@ -54,11 +54,11 @@ bool DayService::can_sleep(const core::PlayerId id) const
 
 	// La distancia se mide desde el área de la cama, no desde su tile.
 	const domain::world::Map *map = world_.find_map(bed_position.map_id);
-	float distance = bed_position.coordinate.distance_to(
-		position.coordinate);
+	float distance =
+		bed_position.coordinate.distance_to(position.coordinate);
 	if (map != nullptr) {
-		distance = map->bed_area_distance(
-			bed_position.coordinate, position.coordinate);
+		distance = map->bed_area_distance(bed_position.coordinate,
+						  position.coordinate);
 	}
 	return distance <= interaction_radius_;
 }
@@ -88,16 +88,6 @@ bool DayService::sleep(const core::PlayerId id)
 	return true;
 }
 
-void DayService::on_day_end(DayEndHandler handler)
-{
-	day_end_handlers_.push_back(std::move(handler));
-}
-
-bool DayService::is_waiting_for_day() const noexcept
-{
-	return waiting_;
-}
-
 void DayService::skip_to_next_day()
 {
 	process_day_end(false, true);
@@ -113,11 +103,6 @@ void DayService::process_day_end(const bool forced, const bool all_rested)
 				player->collapse();
 			}
 		}
-	}
-
-	// Actualizo los eventos del final del dia (cultivos, animales, etc.)
-	for (const auto &handler : day_end_handlers_) {
-		handler();
 	}
 
 	for (auto *player : players_.all()) {

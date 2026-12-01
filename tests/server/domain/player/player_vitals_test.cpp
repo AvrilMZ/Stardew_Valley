@@ -113,14 +113,12 @@ TEST(PlayerVitalsTest, LowHealthHalvesEffectivenessAtTwentyPercent)
 				  .energy = 100,
 				  .max_energy = 100 });
 	EXPECT_DOUBLE_EQ(player.get_effectiveness_multiplier(), 1.0);
-	EXPECT_EQ(player.effective_value(10), 10);
 
 	player.set_vitals(Vitals{ .health = 20,
 				  .max_health = 100,
 				  .energy = 100,
 				  .max_energy = 100 });
 	EXPECT_DOUBLE_EQ(player.get_effectiveness_multiplier(), 0.5);
-	EXPECT_EQ(player.effective_value(10), 5);
 }
 
 // Comprueba que recibir daño letal deje inconsciente al jugador.

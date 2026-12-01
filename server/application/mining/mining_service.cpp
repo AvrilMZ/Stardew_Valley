@@ -159,7 +159,7 @@ void MiningService::apply_hit(domain::player::Player &player,
 
 double MiningService::roll() const
 {
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	std::uniform_real_distribution probability(0.0, 1.0);
 	return probability(rng_);
 }
 
@@ -270,8 +270,7 @@ void MiningService::spawn_in_map(domain::world::Map &map) const
 	}
 
 	// Para que no sigan el mismo orden siempre y que sea mas aleatorio
-	std::shuffle(candidates.begin(), candidates.end(), rng_);
-
+	std::ranges::shuffle(candidates, rng_);
 	place_minerals(map, candidates, options,
 		       nodes_to_spawn(candidates.size()));
 }
@@ -298,7 +297,7 @@ void MiningService::place_minerals(
 	std::vector<double> weights;
 	weights.reserve(options.size());
 	for (const MineralOption &option : options) {
-		weights.push_back(static_cast<double>(option.weight));
+		weights.push_back(option.weight);
 	}
 	std::discrete_distribution<std::size_t> pick(weights.begin(),
 						     weights.end());

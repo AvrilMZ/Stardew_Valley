@@ -105,7 +105,6 @@ class Crop {
 	[[nodiscard]] std::int32_t get_waterings_today() const noexcept;
 	[[nodiscard]] std::int32_t get_waterings_per_day() const noexcept;
 	[[nodiscard]] std::int32_t get_growth_days_done() const noexcept;
-	[[nodiscard]] std::int32_t get_growth_days_required() const noexcept;
 	[[nodiscard]] std::int32_t get_cycle_days() const noexcept;
 	[[nodiscard]] std::int32_t get_watered_days() const noexcept;
 	[[nodiscard]] std::int32_t get_days_ready() const noexcept;

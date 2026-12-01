@@ -197,11 +197,10 @@ CommunityCenterService::donate_gold(core::PlayerId player_id,
 		RequirementLocation location = requirement.value();
 		return deposit_gold(player_id, location.set_id, location.index,
 				    amount);
-	} else {
-		return CommunityActionResult{
-			CommunityActionStatus::UnknownRequirement
-		};
 	}
+	return CommunityActionResult{
+		CommunityActionStatus::UnknownRequirement
+	};
 }
 
 CommunityActionResult
@@ -215,11 +214,10 @@ CommunityCenterService::donate_item(core::PlayerId player_id,
 		RequirementLocation location = requirement.value();
 		return deposit_item(player_id, location.set_id, location.index,
 				    quantity, quality);
-	} else {
-		return CommunityActionResult{
-			CommunityActionStatus::UnknownRequirement
-		};
 	}
+	return CommunityActionResult{
+		CommunityActionStatus::UnknownRequirement
+	};
 }
 
 CommunityActionResult
@@ -253,9 +251,6 @@ CommunityCenterService::verify(const core::PlayerId player_id,
 	result.set_completed = true;
 	result.set_name = set.name;
 	result.game_completed = center_.all_claimed();
-	if (result.game_completed) {
-		notify_completion();
-	}
 	return result;
 }
 
@@ -323,9 +318,6 @@ void CommunityCenterService::force_complete_set(const std::size_t set_index)
 	}
 
 	apply_reward(center_.sets()[set_index].reward);
-	if (center_.all_claimed()) {
-		notify_completion();
-	}
 }
 
 const domain::community::CommunityCenter &
@@ -346,16 +338,10 @@ void CommunityCenterService::set_animal_service(
 	animals_ = animals;
 }
 
-void CommunityCenterService::set_completion_handler(
-	std::function<void()> handler)
-{
-	completion_handler_ = std::move(handler);
-}
-
 std::uint16_t CommunityCenterService::count_items(
 	const domain::player::Player &player,
 	const domain::community::Requirement &requirement,
-	Quality quality) const
+	const Quality quality) const
 {
 	const domain::inventory::Inventory &inventory = player.get_inventory();
 	std::uint32_t total = 0;
@@ -587,13 +573,6 @@ std::int32_t CommunityCenterService::animal_fallback_gold(
 		return price->second.buy;
 	}
 	return std::max(0, price->second.sell);
-}
-
-void CommunityCenterService::notify_completion() const
-{
-	if (completion_handler_) {
-		completion_handler_();
-	}
 }
 
 std::optional<CommunityCenterService::RequirementLocation>

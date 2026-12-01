@@ -36,14 +36,6 @@ Health::take_damage(const std::int32_t amount) noexcept
 	return applied;
 }
 
-void Health::heal(const std::int32_t amount) noexcept
-{
-	if (amount <= 0) {
-		return;
-	}
-	current_ += std::min(amount, max_ - current_);
-}
-
 void Health::refill() noexcept
 {
 	current_ = max_;

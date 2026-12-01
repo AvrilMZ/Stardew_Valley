@@ -23,10 +23,6 @@ void TimeService::update(std::chrono::duration<double> real_dt)
 					    .new_day = current_time.day });
 	}
 
-	if (previous_time.hour != current_time.hour) {
-		events_.publish(HourChanged{ .old_time = previous_time,
-					     .new_time = current_time });
-	}
 
 	if (!previous_time.is_day_ending() && current_time.is_day_ending()) {
 		// El día termina sí o sí a las 2:00. Los jugadores que no estén

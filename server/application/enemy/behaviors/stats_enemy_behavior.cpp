@@ -63,7 +63,7 @@ std::int32_t StatsEnemyBehavior::roll_gold(std::mt19937 &rng) const
 		return 0;
 	}
 
-	std::uniform_real_distribution<double> probability(0.0, 1.0);
+	std::uniform_real_distribution probability(0.0, 1.0);
 	return probability(rng) < stats_.drop_chance ? stats_.gold_reward : 0;
 }
 } // namespace application::enemy

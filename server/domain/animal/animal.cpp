@@ -44,11 +44,6 @@ bool Animal::accumulates_products() const noexcept
 	return definition_.accumulates_products;
 }
 
-std::uint32_t Animal::get_production_days() const noexcept
-{
-	return definition_.production_days;
-}
-
 std::uint32_t Animal::get_days_since_production() const noexcept
 {
 	return days_since_production_;

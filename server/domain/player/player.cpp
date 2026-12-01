@@ -24,7 +24,6 @@ Player::Player(const core::PlayerId id,
 	, health_(vitals.health, vitals.max_health)
 	, energy_(std::max(vitals.energy, 0))
 	, max_energy_(std::max(vitals.max_energy, 1))
-	, unconscious_(false)
 {
 	energy_ = clamp_to_max(energy_, max_energy_);
 	unconscious_ = health_.is_empty() || energy_ == 0;
@@ -101,13 +100,6 @@ double Player::get_speed_multiplier() const noexcept
 double Player::get_effectiveness_multiplier() const noexcept
 {
 	return is_low_health() ? 0.5 : 1.0;
-}
-
-int Player::effective_value(const int base_value) const noexcept
-{
-	const auto non_negative = std::max(base_value, 0);
-	return static_cast<int>(static_cast<double>(non_negative) *
-				get_effectiveness_multiplier());
 }
 
 void Player::set_vitals(const Vitals &vitals) noexcept
@@ -241,7 +233,7 @@ bool Player::stats_have_changed() const noexcept
 	return stats_changed_;
 }
 
-void Player::set_stats_changed(bool new_stats_changed) noexcept
+void Player::set_stats_changed(const bool new_stats_changed) noexcept
 {
 	stats_changed_ = new_stats_changed;
 }

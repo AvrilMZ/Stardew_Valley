@@ -540,37 +540,6 @@ TEST(EnemyServiceTest, VampirePartnerEntersFrenzy)
 	EXPECT_EQ(frenzied->get_damage(), base_damage * 3);
 }
 
-// Comprueba que un vampiro muerto reviva si cae sangre cerca.
-TEST(EnemyServiceTest, DeadVampireRevivesAfterNearbyBlood)
-{
-	GameConfig config = make_config();
-	config.enemies.insert_or_assign("vampire_female", stats(10, 4, 50));
-	config.enemies.insert_or_assign("vampire_male", stats(10, 6, 50));
-	EnemyFixture fixture{ config };
-	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
-	fixture.service.spawn_enemies();
-
-	const Enemy *female = fixture.first_of(EnemyKind::VampireFemale);
-	ASSERT_NE(female, nullptr);
-	const core::EnemyId female_id = female->get_id();
-	const core::EnemyId male_id =
-		fixture.first_of(EnemyKind::VampireMale)->get_id();
-
-	ASSERT_TRUE(fixture.service.damage_enemy(female_id, 999).target_died);
-	ASSERT_FALSE(fixture.service.find(female_id)->is_alive());
-
-	// La sangre de un jugador herido cerca alcanza a la vampira muerta.
-	fixture.player->set_position(female->get_position());
-	fixture.service.notify_player_gravely_wounded(PLAYER_ID);
-	// La sangre ya programó el revive: el jugador se aparta para no
-	// ocupar la tile donde debe reaparecer.
-	fixture.player->set_position(domain::world::MapPosition{
-		CAVERN_ID, { MAP_SIZE - 2, MAP_SIZE - 2 } });
-	fixture.service.update(std::chrono::duration<double>{ 5.5 });
-
-	EXPECT_TRUE(fixture.service.find(female_id)->is_alive());
-	EXPECT_TRUE(fixture.service.find(male_id)->is_alive());
-}
 
 // Comprueba que la sangre de un jugador ya herido al morir el vampiro también
 // alcance para revivirlo.

@@ -52,7 +52,7 @@ void DungeonChestService::spawn_chests()
 			continue;
 		}
 
-		std::shuffle(candidates.begin(), candidates.end(), rng_);
+		std::ranges::shuffle(candidates, rng_);
 		spawn_random_chests(*map, candidates);
 	}
 }
@@ -73,7 +73,7 @@ bool DungeonChestService::spawn_fixed_chests(const domain::world::Map &map)
 
 void DungeonChestService::spawn_random_chests(
 	const domain::world::Map &map,
-	std::vector<math::Coordinate> &candidates)
+	const std::vector<math::Coordinate> &candidates)
 {
 	std::uniform_real_distribution<double> probability(0.0, 1.0);
 	std::size_t next_candidate = 0;
@@ -91,7 +91,7 @@ void DungeonChestService::spawn_random_chests(
 void DungeonChestService::add_chest(const domain::world::Map &map,
 				    const math::Coordinate &coordinate)
 {
-	std::uniform_int_distribution<std::int32_t> amount(config_.gold_min,
+	std::uniform_int_distribution amount(config_.gold_min,
 							   config_.gold_max);
 
 	chests_.push_back(domain::decoration::DungeonChest{
@@ -108,7 +108,7 @@ domain::decoration::DungeonChestOpenResult
 DungeonChestService::open_at(const core::PlayerId player_id,
 			     const math::Coordinate &coordinate)
 {
-	domain::decoration::DungeonChestOpenResult result;
+	const domain::decoration::DungeonChestOpenResult result;
 
 	const domain::player::Player *player = players_.find(player_id);
 	if (player == nullptr) {

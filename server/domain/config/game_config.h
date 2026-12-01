@@ -34,9 +34,6 @@ struct GameConfig {
 	} player;
 
 	struct TimeConfig {
-		std::uint32_t minutes_per_day{ 1200 };
-		std::uint32_t day_start_hour{ 6 };
-		std::uint32_t day_end_hour{ 2 };
 		std::uint32_t real_minutes_per_day{ 14 };
 
 		/**
@@ -47,8 +44,7 @@ struct GameConfig {
 		[[nodiscard]] double
 		game_minutes_per_real_second() const noexcept
 		{
-			return static_cast<double>(minutes_per_day) /
-			       (real_minutes_per_day * 60.0);
+			return 1200.0 / (real_minutes_per_day * 60.0);
 		}
 	} time;
 

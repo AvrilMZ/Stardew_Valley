@@ -29,10 +29,6 @@ interaction_radius = 2.5
 
 # ─── Tiempo ─────────────────────────────────────────────────
 [time]
-minutes_per_day = 1200 # 20 h × 60 min
-day_start_hour = 6
-day_end_hour = 2
-
 [time.day_speeds]
 # Duración en minutos reales de un día completo
 slow = 21

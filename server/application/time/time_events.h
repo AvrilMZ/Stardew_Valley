@@ -10,11 +10,6 @@
 
 namespace application::time
 {
-struct HourChanged {
-	domain::time::GameTime old_time;
-	domain::time::GameTime new_time;
-};
-
 struct DayEnding {
 	domain::time::GameTime time;
 };

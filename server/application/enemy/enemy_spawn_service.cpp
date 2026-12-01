@@ -121,8 +121,9 @@ void EnemySpawnService::spawn_group(
 					   { map.get_id(), candidates[i] }));
 	}
 
+	const core::EnemyGroupId group_id = ++next_group_id_;
 	for (Enemy &enemy : group) {
-		enemy.set_group_id(++next_group_id_);
+		enemy.set_group_id(group_id);
 	}
 	behavior.link_group(group);
 	for (Enemy &enemy : group) {

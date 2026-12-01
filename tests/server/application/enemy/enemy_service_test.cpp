@@ -164,6 +164,27 @@ TEST(EnemyServiceTest, SpawnsOnlyOnMarkedTiles)
 	EXPECT_LT(enemy->get_position().coordinate.y, 10);
 }
 
+// Todos los integrantes de un grupo generado comparten su identificador.
+TEST(EnemyServiceTest, SpawnedOrcsShareGroupId)
+{
+	GameConfig config = make_config();
+	config.enemies.insert_or_assign("orc", stats(10, 1, 100, 3, 3));
+	EnemyFixture fixture{ config };
+	mark_spawn_tiles(*fixture.map(), SpawnZoneType::Monsters);
+
+	fixture.service.spawn_enemies();
+
+	const auto enemies = fixture.enemies();
+	ASSERT_EQ(enemies.size(), 3U);
+	ASSERT_TRUE(enemies.front()->get_group_id().has_value());
+	const core::EnemyGroupId group_id = *enemies.front()->get_group_id();
+	for (const Enemy *enemy : enemies) {
+		ASSERT_EQ(enemy->get_kind(), EnemyKind::Orc);
+		ASSERT_TRUE(enemy->get_group_id().has_value());
+		EXPECT_EQ(*enemy->get_group_id(), group_id);
+	}
+}
+
 // Comprueba que los tiles marcados sólo para minerales no generen enemigos.
 TEST(EnemyServiceTest, IgnoresMineralZones)
 {

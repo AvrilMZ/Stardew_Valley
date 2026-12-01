@@ -26,6 +26,8 @@ inline constexpr int QUALITY_STAR_PX = 8;
 inline const std::array<std::string, 7> WEEKDAYS = { "Mon.", "Tue.", "Wed.",
 						     "Thu.", "Fri.", "Sat.",
 						     "Sun." };
+// Every month lasts 4 weeks, so it always starts on a Monday.
+inline constexpr uint32_t DAYS_PER_MONTH = 28;
 
 inline const SDL2pp::Color TEXT(86, 22, 12);
 inline const SDL2pp::Color CHAT_TEXT(230, 230, 210);

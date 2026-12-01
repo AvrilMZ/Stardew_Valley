@@ -2,6 +2,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -48,9 +49,19 @@ MatchesMonitor::MatchesMonitor(
 
 core::MatchId MatchesMonitor::generate_id()
 {
-	std::uint32_t id = match_counter;
-	++match_counter;
-	return core::MatchId{ std::to_string(id) };
+	// Caracteres que puede tener un código de partida.
+	static constexpr std::string_view CHARS =
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	static constexpr std::size_t CODE_LENGTH = 6;
+
+	// Elige una posición al azar entre 0 y CHARS.size() - 1.
+	std::uniform_int_distribution<std::size_t> pick(0, CHARS.size() - 1);
+
+	std::string code;
+	for (std::size_t i = 0; i < CODE_LENGTH; i++) {
+		code += CHARS[pick(rng_)];
+	}
+	return core::MatchId{ code };
 }
 
 std::unique_ptr<Match>

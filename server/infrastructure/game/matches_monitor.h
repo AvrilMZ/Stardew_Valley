@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -85,8 +86,9 @@ class MatchesMonitor {
 	// Guardo nomas la metadata de las partidas persistidas.
 	std::unordered_map<core::MatchId, persistence::SavedMatch>
 		saved_matches_;
-	uint32_t match_counter{ 0 };
-	// TODO: Cambiar cuando se genere código más seguro
+	// Generador de números al azar para los códigos de partida.
+	// Sólo se usa con el lock tomado.
+	std::mt19937 rng_{ std::random_device{}() };
 
 	// Data necesaria para crear una partida
 	const domain::config::GameConfig &config;

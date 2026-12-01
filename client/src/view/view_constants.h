@@ -954,6 +954,13 @@ inline constexpr int RISE_PX = 48;
 inline constexpr uint64_t DURATION_MS = 1200;
 } // namespace GoldPopup
 
+// Name of the player the mouse is over, above their head.
+namespace NameTag
+{
+// Between the head of the player and the name.
+inline constexpr int HEAD_GAP_PX = 4;
+} // namespace NameTag
+
 // Pause menu: a title over a column of buttons, centered on the screen.
 namespace Menu
 {

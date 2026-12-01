@@ -79,6 +79,7 @@ target_sources(sv_client
         src/view/HUD/overlay/cursor_view.cpp
         src/view/HUD/overlay/gold_view.cpp
         src/view/HUD/overlay/gold_popup_view.cpp
+        src/view/HUD/overlay/name_tag_view.cpp
         src/view/HUD/overlay/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
         src/view/HUD/panels/modal_view.cpp
@@ -185,6 +186,7 @@ target_sources(sv_client
         src/view/HUD/overlay/cursor_view.h
         src/view/HUD/overlay/gold_view.h
         src/view/HUD/overlay/gold_popup_view.h
+        src/view/HUD/overlay/name_tag_view.h
         src/view/HUD/overlay/hotbar_view.h
         src/view/HUD/hud_layer.h
         src/view/HUD/panels/modal_view.h

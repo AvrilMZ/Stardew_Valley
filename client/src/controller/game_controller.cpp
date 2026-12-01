@@ -1,5 +1,6 @@
 #include "game_controller.h"
 
+#include <algorithm>
 #include <memory>
 
 GameController::GameController(
@@ -21,69 +22,69 @@ GameController::GameController(
 	, movement(command_queue)
 	, hotbar(command_queue, inventory, sounds)
 	, click(command_queue, world_view, inventory, players, sounds)
+	, PANELS{
+		[this](const SDL_Event &e) { return sleep.handle_event(e); },
+		[this](const SDL_Event &e) { return dialog.handle_event(e); },
+		[this](const SDL_Event &e) { return chest.handle_event(e); },
+		[this](const SDL_Event &e) {
+			return world_map.handle_event(e);
+		},
+		[this](const SDL_Event &e) { return settings.handle_event(e); },
+	}
+	, PANELS_AFTER_CHAT{
+		[this](const SDL_Event &e) {
+			return community.handle_event(e);
+		},
+		// Closed map: M opens it.
+		[this](const SDL_Event &e) { return world_map.open_on_key(e); },
+		// Closed menu: Esc opens it.
+		[this](const SDL_Event &e) { return menu.open_on_escape(e); },
+	}
+	, GAMEPLAY{
+		[this](const SDL_Event &e) { return movement.handle_event(e); },
+		[this](const SDL_Event &e) { return hotbar.handle_event(e); },
+		[this](const SDL_Event &e) { return click.handle_event(e); },
+	}
 {
+}
+
+bool GameController::any_takes(const std::vector<InputHandler> &handlers,
+			       const SDL_Event &event) const
+{
+	return std::any_of(handlers.begin(), handlers.end(),
+			   [&event](const InputHandler &handler) {
+				   return handler(event);
+			   });
 }
 
 bool GameController::handle_event(const SDL_Event &event)
 {
-	if (event.type == SDL_QUIT)
+	if (event.type == SDL_QUIT) {
 		return false;
-
-	// Between two days: takes every input.
-	if (sleep.handle_event(event)) {
-		movement.clear();
-		return true;
 	}
 
-	if (dialog.handle_event(event)) {
+	if (any_takes(PANELS, event)) {
 		movement.clear();
 		return true;
 	}
-	// Open chest: takes every input.
-	if (chest.handle_event(event)) {
-		movement.clear();
-		return true;
-	}
-	// Open world map: takes every input.
-	if (world_map.handle_event(event)) {
-		movement.clear();
-		return true;
-	}
-	// Open settings: takes every input.
-	if (settings.handle_event(event)) {
-		movement.clear();
-		return true;
-	}
-	// Open menu: takes every input. False ends the game loop.
+
 	if (menu.handle_event(event)) {
 		movement.clear();
 		return !menu.wants_to_quit();
 	}
+
 	if (chat.handle_event(event)) {
-		if (chat.is_open())
+		if (chat.is_open()) {
 			movement.clear();
+		}
 		return true;
 	}
-	if (community.handle_event(event)) {
+
+	if (any_takes(PANELS_AFTER_CHAT, event)) {
 		movement.clear();
 		return true;
 	}
-	// Closed map: M opens it, unless the chat took it.
-	if (world_map.open_on_key(event)) {
-		movement.clear();
-		return true;
-	}
-	// Closed menu: Esc opens it, unless the chat or the panel took it.
-	if (menu.open_on_escape(event)) {
-		movement.clear();
-		return true;
-	}
-	if (movement.handle_event(event))
-		return true;
-	if (hotbar.handle_event(event))
-		return true;
-	if (click.handle_event(event))
-		return true;
+	any_takes(GAMEPLAY, event);
 	return true;
 }
 
@@ -91,8 +92,9 @@ bool GameController::process_events()
 {
 	SDL_Event event;
 	while (SDL_PollEvent(&event)) {
-		if (!handle_event(event))
+		if (!handle_event(event)) {
 			return false;
+		}
 	}
 	return true;
 }

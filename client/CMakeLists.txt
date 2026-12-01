@@ -4,6 +4,7 @@ target_sources(sv_client
         PRIVATE
         src/main.cpp
         src/client.cpp
+        src/client_launcher.cpp
 
         src/model/world_state.cpp
         src/model/players_state.cpp
@@ -119,6 +120,7 @@ target_sources(sv_client
 
         PUBLIC
         src/client.h
+        src/client_launcher.h
 
         src/sound/sound_manager.h
         src/sound/sound_resources.h

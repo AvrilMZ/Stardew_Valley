@@ -25,24 +25,9 @@
 namespace
 {
 
-using LoginStatus = LobbyHandler::LoginStatus;
 using JoinMatchStatus = LobbyHandler::JoinMatchStatus;
 using MatchesAndWorlds = std::pair<std::vector<LobbyHandler::MatchSummary>,
 				   std::vector<LobbyHandler::WorldSummary> >;
-
-const std::unordered_map<LoginStatus, const char *> LOGIN_ERRORS = {
-	{ LoginStatus::INVALID_USERNAME, "El nombre de usuario no es válido." },
-	{ LoginStatus::ALREADY_CONNECTED, "Ese usuario ya está conectado." },
-};
-
-QString login_error_text(const LoginStatus status)
-{
-	const auto it = LOGIN_ERRORS.find(status);
-	if (it == LOGIN_ERRORS.end()) {
-		return QString::fromUtf8("No se pudo iniciar sesión.");
-	}
-	return QString::fromUtf8(it->second);
-}
 
 const std::unordered_map<JoinMatchStatus, const char *> JOIN_ERRORS = {
 	{ JoinMatchStatus::WORLD_NOT_FOUND, "No existe ese mundo." },
@@ -65,12 +50,13 @@ QString join_error_text(const JoinMatchStatus status)
 }
 } // namespace
 
-LobbyWindow::LobbyWindow(LobbyHandler &handler)
+LobbyWindow::LobbyWindow(LobbyHandler &handler, const QString &username)
 	: handler(handler)
 	, screens(new QStackedWidget(this))
 	, games(nullptr)
 	, customize(nullptr)
 	, settings(nullptr)
+	, username(username)
 	, lobbyMusic(new QMediaPlayer(this))
 	, audioOutput(new QAudioOutput(this))
 {
@@ -86,7 +72,7 @@ LobbyWindow::LobbyWindow(LobbyHandler &handler)
 	screens->addWidget(mainScreen);
 	setCentralWidget(screens);
 	showMainScreen();
-	askUsername();
+	lobbyMusic->play();
 }
 
 bool LobbyWindow::entered_match() const
@@ -111,55 +97,6 @@ void LobbyWindow::addBackground(QWidget *screen, const QString &img,
 	)").arg(nameScreen, img));
 	// clang-format on
 	screen->setAttribute(Qt::WA_StyledBackground, true);
-}
-
-void LobbyWindow::askUsername()
-{
-	QDialog dialog(this);
-	dialog.setWindowTitle("Bienvenido a Stardew Valley");
-	dialog.setFixedSize(350, 180);
-
-	QLabel *label = new QLabel("Inserte un nombre de usuario:");
-	QLineEdit *usernameInput = new QLineEdit();
-	usernameInput->setPlaceholderText("Nombre de usuario...");
-
-	QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok);
-	QVBoxLayout *layout = new QVBoxLayout(&dialog);
-	layout->addWidget(label);
-	layout->addWidget(usernameInput);
-	layout->addWidget(buttons);
-
-	connect(buttons, &QDialogButtonBox::accepted, &dialog,
-		&QDialog::accept);
-
-	Style::stylizeDialog(dialog);
-	while (true) {
-		if (dialog.exec() != QDialog::Accepted) {
-			// Se cierra cuando vuelva el event loop: este método
-			// también se llama desde el constructor.
-			QTimer::singleShot(0, this, &QWidget::close);
-			return;
-		}
-		username = usernameInput->text().trimmed();
-		if (!username.isEmpty()) {
-			break;
-		}
-		QMessageBox::warning(&dialog, "Nombre inválido",
-				     "Debes ingresar un nombre de usuario.");
-	}
-	runRequest<LoginStatus>(
-		[&lobby = handler, name = username.toStdString()]() {
-			return lobby.login(name);
-		},
-		[this](const LoginStatus &status) {
-			if (status == LoginStatus::OK) {
-				lobbyMusic->play();
-				return;
-			}
-			QMessageBox::warning(this, "No se pudo ingresar",
-					     login_error_text(status));
-			askUsername();
-		});
 }
 
 void LobbyWindow::cancelPendingAction()

@@ -47,8 +47,10 @@ sv_server <port>
 ### Cliente
 
 ```bash
-sv_client <hostname> <port>
+sv_client
 ```
+
+El host, el puerto y el nombre de usuario se ingresan en la primera pantalla.
 
 ### Editor
 

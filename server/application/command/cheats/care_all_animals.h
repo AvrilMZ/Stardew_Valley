@@ -1,9 +1,6 @@
-//
-// Created by avrilmz on 11/21/26.
-//
-
 #ifndef STARDEW_VALLEY_CARE_ALL_ANIMALS_H
 #define STARDEW_VALLEY_CARE_ALL_ANIMALS_H
+
 #include "i_cheat_command.h"
 #include "server/application/animal/animal_service.h"
 

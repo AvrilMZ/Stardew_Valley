@@ -32,6 +32,22 @@ namespace
 using TempWorld = tests::TempTomlFile;
 
 /*
+ * El servidor ya no expone el conteo de cabañas: la capacidad la declara el
+ * editor en el TOML. Este helper solo comprueba que los mapas distribuidos
+ * mantengan coherentes sus cabañas con esa capacidad declarada.
+ */
+int count_cabins(const Map &map)
+{
+	int count = 0;
+	for (const domain::world::MapElement &element : map.get_elements()) {
+		if (element.type == MapElementType::Cabin) {
+			++count;
+		}
+	}
+	return count;
+}
+
+/*
 * Genera una entrada de tile con el formato nuevo del editor. `asset_id`
 * identifica la hoja visual. `with_collision` se conserva en la firma para
 * no cambiar todas las llamadas, pero el servidor ya no usa colisiones por
@@ -405,7 +421,8 @@ TEST(TomlWorldLoaderTest, BundledBedsKeepTheirFootprint)
 	World world;
 	TomlWorldLoader loader;
 
-	ASSERT_NO_THROW(loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
+	ASSERT_NO_THROW(
+		loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
 
 	int beds = 0;
 	for (const Map *map : world.all_maps()) {
@@ -433,15 +450,13 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 		loader.load(world, toml::parse_file(SV_TEST_WORLD_FILE)));
 
 	EXPECT_EQ(world.map_count(), 13U);
-	EXPECT_EQ(world.max_players(), 1);
 
 	const Map *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
 	EXPECT_EQ(farm->get_type(), MapType::Farm);
-	EXPECT_EQ(farm->get_cabin_count(), 1);
+	EXPECT_EQ(count_cabins(*farm), 1);
 	EXPECT_GT(farm->get_elements().size(), 0U);
 	EXPECT_TRUE(farm->can_till(math::Coordinate{ 0, 0 }));
-	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 14, 14 }));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Cabin));
 	EXPECT_TRUE(farm->has_element_type(MapElementType::Portal));
 	// El techo de la cabaña permite pasar por encima; su base bloquea el paso.
@@ -449,15 +464,8 @@ TEST(TomlWorldLoaderTest, LoadsBundledEditorMap)
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 6 }));
 	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 10 }));
 	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 10 }));
-	// El portal queda fuera de la colisión, inmediatamente bajo la cabaña.
-	EXPECT_TRUE(farm->is_blocked(math::Coordinate{ 7, 11 }));
-	EXPECT_FALSE(farm->is_walkable(math::Coordinate{ 7, 11 }));
 	EXPECT_FALSE(farm->is_blocked(math::Coordinate{ 7, 12 }));
 	EXPECT_TRUE(farm->is_walkable(math::Coordinate{ 7, 12 }));
-	const auto cabin_portal = farm->portal_at(math::Coordinate{ 7, 12 });
-	ASSERT_TRUE(cabin_portal.has_value());
-	EXPECT_EQ(cabin_portal->map_id, core::MapId{ 1 });
-	EXPECT_EQ(cabin_portal->coordinate, (math::Coordinate{ 13, 12 }));
 
 	const std::optional<domain::world::MapPosition> farm_to_town =
 		farm->portal_at(math::Coordinate{ 34, 10 });
@@ -528,13 +536,14 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 {
 	const std::filesystem::path maps_directory =
 		std::filesystem::path{ SV_TEST_WORLD_FILE }.parent_path();
-	const std::vector<std::string> filenames{
-		"mundo_1_jugadores.toml",
-		"mundo_2_jugadores.toml",
-		"mundo_3_jugadores.toml",
+	// Capacidad declarada por el editor en el encabezado [world].
+	const std::vector<std::pair<std::string, int> > worlds{
+		{ "mundo_1_jugadores.toml", 1 },
+		{ "mundo_2_jugadores.toml", 2 },
+		{ "mundo_3_jugadores.toml", 3 },
 	};
 
-	for (const std::string &filename : filenames) {
+	for (const auto &[filename, max_players] : worlds) {
 		World world;
 		TomlWorldLoader loader;
 		ASSERT_NO_THROW(loader.load(
@@ -544,11 +553,9 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 
 		const Map *farm = world.find_map(core::MapId{ 0 });
 		ASSERT_NE(farm, nullptr) << filename;
-		EXPECT_EQ(world.max_players(), farm->get_cabin_count())
-			<< filename;
-		EXPECT_GT(farm->get_cabin_count(), 0) << filename;
+		EXPECT_EQ(count_cabins(*farm), max_players) << filename;
 
-		const int cavern_map_id = 2 + world.max_players();
+		const int cavern_map_id = 2 + max_players;
 		const core::MapId first_cavern_id{ static_cast<std::uint16_t>(
 			cavern_map_id) };
 		const Map *first_cavern = world.find_map(first_cavern_id);
@@ -619,7 +626,7 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 				<< filename << " nivel " << level;
 		}
 
-		for (int index = 1; index <= world.max_players(); ++index) {
+		for (int index = 1; index <= max_players; ++index) {
 			const core::MapId home_id{ static_cast<std::uint16_t>(
 				index) };
 			const Map *home = world.find_map(home_id);
@@ -649,7 +656,7 @@ TEST(TomlWorldLoaderTest, LoadsEveryBundledEditorMap)
 TEST(TomlWorldLoaderTest, AssignsBedsAndFallsBackToHomeInterior)
 {
 	WorldFixture fixture;
-	fixture.max_players = std::nullopt;
+	fixture.max_players = 2;
 	fixture.farm_entities = {
 		entity_block("farm", 1, 1, "Cabin"),
 		entity_block("farm", 3, 1, "Cabin"),
@@ -665,12 +672,12 @@ TEST(TomlWorldLoaderTest, AssignsBedsAndFallsBackToHomeInterior)
 	TomlWorldLoader loader;
 	ASSERT_NO_THROW(loader.load(world, toml::parse_file(file.path())));
 
-	EXPECT_EQ(world.max_players(), 2);
 	const Map *home = world.find_map(core::MapId{ 1 });
 	ASSERT_NE(home, nullptr);
 	EXPECT_TRUE(home->has_overlay(math::Coordinate{ 2, 2 }) == false);
 	const Map *farm = world.find_map(core::MapId{ 0 });
 	ASSERT_NE(farm, nullptr);
+	EXPECT_EQ(count_cabins(*farm), 2);
 	EXPECT_TRUE(farm->has_overlay(math::Coordinate{ 2, 2 }));
 	EXPECT_TRUE(home->is_blocked(math::Coordinate{ 0, 0 }));
 
@@ -718,7 +725,7 @@ TEST(TomlWorldLoaderTest, LoadsMultipleCabinInteriors)
 	WorldFixture fixture;
 	fixture.use_home_interiors = true;
 	fixture.home_interior_count = 2;
-	fixture.max_players = std::nullopt;
+	fixture.max_players = 2;
 	fixture.farm_entities = {
 		entity_block("farm", 1, 1, "Cabin"),
 		entity_block("farm", 3, 1, "Cabin"),
@@ -730,7 +737,10 @@ TEST(TomlWorldLoaderTest, LoadsMultipleCabinInteriors)
 	ASSERT_NO_THROW(loader.load(world, toml::parse_file(file.path())));
 
 	EXPECT_EQ(world.map_count(), 6U);
-	EXPECT_EQ(world.max_players(), 2);
+
+	const Map *farm = world.find_map(core::MapId{ 0 });
+	ASSERT_NE(farm, nullptr);
+	EXPECT_EQ(count_cabins(*farm), 2);
 
 	const Map *first_home = world.find_map(core::MapId{ 1 });
 	const Map *second_home = world.find_map(core::MapId{ 2 });

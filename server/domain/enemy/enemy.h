@@ -1,7 +1,3 @@
-//
-// Enemigos que habitan las cavernas.
-//
-
 #ifndef STARDEW_VALLEY_ENEMY_H
 #define STARDEW_VALLEY_ENEMY_H
 

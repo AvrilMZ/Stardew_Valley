@@ -1,7 +1,3 @@
-//
-// Created by avril on 2/11/26.
-//
-
 #include "crop_registry.h"
 
 #include <string>
@@ -9,18 +5,19 @@
 
 namespace application::farming
 {
-CropRegistry::CropRegistry(std::vector<domain::farming::CropDefinition> crops,
+using domain::farming::CropDefinition;
+
+CropRegistry::CropRegistry(std::vector<CropDefinition> crops,
 			   const item::ItemRegistry &)
 {
-	for (domain::farming::CropDefinition &crop : crops) {
+	for (CropDefinition &crop : crops) {
 		const std::string id = crop.id;
 		seed_to_crop_.emplace(crop.seed_id, id);
-		product_to_crop_.emplace(crop.product_id, id);
 		crops_.emplace(id, std::move(crop));
 	}
 }
 
-const domain::farming::CropDefinition *
+const CropDefinition *
 CropRegistry::find_by_id(const std::string_view id) const noexcept
 {
 	const auto it = crops_.find(std::string{ id });
@@ -30,7 +27,7 @@ CropRegistry::find_by_id(const std::string_view id) const noexcept
 	return &it->second;
 }
 
-const domain::farming::CropDefinition *
+const CropDefinition *
 CropRegistry::find_by_seed(const core::ItemId &seed_id) const noexcept
 {
 	const auto seed_it = seed_to_crop_.find(seed_id);
@@ -38,16 +35,6 @@ CropRegistry::find_by_seed(const core::ItemId &seed_id) const noexcept
 		return nullptr;
 	}
 	return find_by_id(seed_it->second);
-}
-
-const domain::farming::CropDefinition *
-CropRegistry::find_by_product(const core::ItemId &product_id) const noexcept
-{
-	const auto product_it = product_to_crop_.find(product_id);
-	if (product_it == product_to_crop_.end()) {
-		return nullptr;
-	}
-	return find_by_id(product_it->second);
 }
 
 std::size_t CropRegistry::size() const noexcept

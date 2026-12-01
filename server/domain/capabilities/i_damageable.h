@@ -1,7 +1,3 @@
-//
-// Created by avril on 12/10/26.
-//
-
 #ifndef STARDEW_VALLEY_I_DAMAGEABLE_H
 #define STARDEW_VALLEY_I_DAMAGEABLE_H
 

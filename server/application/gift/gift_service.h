@@ -36,14 +36,6 @@ class GiftService {
 				  std::size_t slot, const core::ItemId &item);
 
 	/**
-	 * @brief Obtiene una oferta pendiente sin consumirla.
-	 *
-	 * @param id Identificador de la oferta.
-	 * @return La oferta si existe; std::nullopt en caso contrario.
-	 */
-	std::optional<Offer> get_offer(core::GiftId id) const;
-
-	/**
 	 * @brief Obtiene y elimina una oferta pendiente.
 	 *
 	 * @param id Identificador de la oferta.

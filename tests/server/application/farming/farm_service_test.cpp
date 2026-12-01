@@ -25,6 +25,7 @@ using application::item::ItemRegistry;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::player::Player;
 using domain::world::Map;
 using domain::world::MapType;
 using domain::world::Tile;
@@ -89,7 +90,7 @@ class FarmServiceTest : public ::testing::Test {
 	GameConfig config;
 	InventoryService inventory{ players, items };
 	FarmService farm{ players, items, world, nullptr, config };
-	domain::player::Player &player = players.add(PLAYER, "Player");
+	Player &player = players.add(PLAYER, "Player");
 
 	FarmServiceTest()
 	{
@@ -99,7 +100,10 @@ class FarmServiceTest : public ::testing::Test {
 
 	void select(const core::ItemId &item)
 	{
-		ASSERT_EQ(inventory.add_item(PLAYER, item, 1, Quality::BASE), 0);
+		ASSERT_EQ(
+			player.get_inventory().add({ item, 1, Quality::BASE },
+						   items.find(item)->max_stack),
+			0);
 		ASSERT_TRUE(inventory.select_slot(PLAYER, 0));
 	}
 

@@ -5,10 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+using Quality = ::Quality;
+using domain::inventory::HOTBAR_SLOTS;
 using domain::inventory::Inventory;
 using domain::inventory::InventorySlot;
 using domain::item::ItemStack;
-using Quality = ::Quality;
+using domain::item::MAX_STACK_SIZE;
 
 namespace
 {
@@ -83,8 +85,8 @@ TEST(InventoryTest, MovesBetweenEmptySlotsAndSwapsDifferentItems)
 TEST(InventoryTest, MergesSameItemRespectingMaxStack)
 {
 	Inventory inventory{ 2 };
-	inventory.at(0) = domain::inventory::InventorySlot{ ITEM_A, 8, 10 };
-	inventory.at(1) = domain::inventory::InventorySlot{ ITEM_A, 6, 10 };
+	inventory.at(0) = InventorySlot{ ITEM_A, 8, 10 };
+	inventory.at(1) = InventorySlot{ ITEM_A, 6, 10 };
 
 	ASSERT_EQ(inventory.at(0).quantity, 8);
 	ASSERT_EQ(inventory.at(1).quantity, 6);
@@ -101,9 +103,9 @@ TEST(InventoryTest, MergesSameItemRespectingMaxStack)
 // Comprueba que el inventario de jugador limite a nueve los stacks distintos.
 TEST(InventoryTest, HoldsAtMostNineDistinctStacks)
 {
-	Inventory inventory{ domain::inventory::HOTBAR_SLOTS };
+	Inventory inventory{ HOTBAR_SLOTS };
 
-	for (std::size_t i = 0; i < domain::inventory::HOTBAR_SLOTS; ++i) {
+	for (std::size_t i = 0; i < HOTBAR_SLOTS; ++i) {
 		const core::ItemId id{ "item_" + std::to_string(i) };
 		EXPECT_EQ(inventory.add(ItemStack{ id, 1 }, 1), 0);
 	}
@@ -119,8 +121,8 @@ TEST(InventoryTest, CapsStacksAtFiftyUnits)
 	Inventory inventory{ 2 };
 
 	EXPECT_EQ(inventory.add(ItemStack{ ITEM_A, 51 }, 99), 0);
-	EXPECT_EQ(inventory.at(0).quantity, domain::item::MAX_STACK_SIZE);
-	EXPECT_EQ(inventory.at(0).max_stack, domain::item::MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(0).quantity, MAX_STACK_SIZE);
+	EXPECT_EQ(inventory.at(0).max_stack, MAX_STACK_SIZE);
 	EXPECT_EQ(inventory.at(1).quantity, 1);
 	EXPECT_EQ(inventory.count(ITEM_A), 51);
 }
@@ -143,21 +145,17 @@ TEST(InventoryTest, KeepsDifferentQualitiesInSeparateStacks)
 	EXPECT_EQ(inventory.at(0).quantity, 7);
 	EXPECT_EQ(inventory.at(1).quantity, 4);
 
-	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
-						     Quality::PERFECT },
-					   10),
+	EXPECT_EQ(inventory.free_space_for(
+			  ItemStack{ ITEM_A, 10, Quality::PERFECT }, 10),
 		  10);
-	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
-						     Quality::GOOD },
-					   10),
+	EXPECT_EQ(inventory.free_space_for(
+			  ItemStack{ ITEM_A, 10, Quality::GOOD }, 10),
 		  10);
-	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 1,
-						     Quality::GOOD },
-					   10),
+	EXPECT_EQ(inventory.free_space_for(
+			  ItemStack{ ITEM_A, 1, Quality::GOOD }, 10),
 		  1);
-	EXPECT_EQ(inventory.free_space_for(ItemStack{ ITEM_A, 10,
-						     Quality::BASE },
-					   10),
+	EXPECT_EQ(inventory.free_space_for(
+			  ItemStack{ ITEM_A, 10, Quality::BASE }, 10),
 		  10);
 }
 

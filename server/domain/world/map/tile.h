@@ -1,14 +1,8 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #ifndef STARDEW_VALLEY_TILE_H
 #define STARDEW_VALLEY_TILE_H
-#include "common/map_sheet.h"
-#include "common/math/coordinate.h"
-#include "common/tile_properties.h"
 
-#include <cstdint>
+#include "common/map_sheet.h"
+#include "common/tile_properties.h"
 
 namespace domain::world
 {

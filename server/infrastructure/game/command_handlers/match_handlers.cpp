@@ -5,6 +5,8 @@
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 
+using application::ClientRequest;
+
 namespace infrastructure::game
 {
 
@@ -14,15 +16,14 @@ void MatchHandlers::register_handlers(CommandHandler &handler,
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::MULTIPLAYER_CODE,
-		[code,
-		 &clients_monitor](const application::ClientRequest &request) {
+		[code, &clients_monitor](const ClientRequest &request) {
 			handle_multiplayer_code_request(request, code,
 							clients_monitor);
 		});
 }
 
 void MatchHandlers::handle_multiplayer_code_request(
-	const application::ClientRequest &request, const std::string &code,
+	const ClientRequest &request, const std::string &code,
 	ClientsMonitor &clients_monitor)
 {
 	using Protocol::Server::Message::MultiplayerCode;

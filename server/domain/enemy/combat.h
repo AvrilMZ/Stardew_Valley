@@ -1,10 +1,5 @@
-//
-// Created by avrilmz on 11/16/26.
-//
-
 #ifndef STARDEW_VALLEY_COMBAT_H
 #define STARDEW_VALLEY_COMBAT_H
-#include <cstdint>
 
 namespace domain::enemy
 {

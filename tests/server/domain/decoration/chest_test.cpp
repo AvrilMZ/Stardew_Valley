@@ -11,25 +11,26 @@
 
 using application::inventory::InventoryService;
 using application::item::ItemRegistry;
+using domain::capabilities::IContainer;
 using domain::decoration::Chest;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::world::MapPosition;
 
 // Comprueba que un cofre use la capacidad predeterminada cuando no se especifica otra.
 TEST(ChestTest, UsesTheDefaultCapacity)
 {
-	Chest chest{ core::PlaceableId{ 1 }, domain::world::MapPosition{} };
+	Chest chest{ core::PlaceableId{ 1 }, MapPosition{} };
 
 	EXPECT_EQ(chest.get_type(), core::ItemId{ "chest" });
-	EXPECT_EQ(chest.get_inventory().capacity(),
-		  Chest::CHEST_SLOTS);
+	EXPECT_EQ(chest.get_inventory().capacity(), Chest::CHEST_SLOTS);
 	EXPECT_FALSE(chest.get_inventory().is_full());
 }
 
 // Comprueba que los artículos agregados queden almacenados en el inventario propio del cofre.
 TEST(ChestTest, StoresItemsInItsOwnInventory)
 {
-	Chest chest{ core::PlaceableId{ 1 }, domain::world::MapPosition{}, 2 };
+	Chest chest{ core::PlaceableId{ 1 }, MapPosition{}, 2 };
 	const core::ItemId item{ "item_a" };
 
 	EXPECT_EQ(chest.get_inventory().add({ item, 3 }, 5), 0);
@@ -40,8 +41,8 @@ TEST(ChestTest, StoresItemsInItsOwnInventory)
 // Comprueba que el cofre exponga la interfaz común de contenedores.
 TEST(ChestTest, ImplementsTheContainerCapability)
 {
-	Chest chest{ core::PlaceableId{ 1 }, domain::world::MapPosition{} };
-	domain::capabilities::IContainer &container = chest;
+	Chest chest{ core::PlaceableId{ 1 }, MapPosition{} };
+	IContainer &container = chest;
 
 	EXPECT_EQ(&container.get_inventory(), &chest.get_inventory());
 }
@@ -56,9 +57,9 @@ TEST(ChestTest, WorksAsAContainerForThePlayerInventory)
 		{ item, "A", ItemCategory::Material, 5, false, false },
 	} };
 	InventoryService service{ players, items };
-	Chest chest{ core::PlaceableId{ 1 }, domain::world::MapPosition{}, 2 };
+	Chest chest{ core::PlaceableId{ 1 }, MapPosition{}, 2 };
 
-	(void)service.add_item(player.get_id(), item, 7, Quality::BASE);
+	(void)player.get_inventory().add({ item, 7, Quality::BASE }, 5);
 
 	EXPECT_EQ(service.store_item(player.get_id(), 0, chest, 3), 3);
 	EXPECT_EQ(player.get_inventory().count(item), 4);

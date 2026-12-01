@@ -1,7 +1,3 @@
-//
-// Created by avril on 19/10/26.
-//
-
 #include "placeable.h"
 
 #include <utility>

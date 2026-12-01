@@ -19,6 +19,9 @@ using application::player::PlayerInitializer;
 using application::player::PlayerManager;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::world::Map;
+using domain::world::Tile;
+using domain::world::World;
 
 namespace
 {
@@ -49,13 +52,12 @@ std::vector<core::ItemId> make_starting_items()
 	return { PICKAXE, WATERING_CAN, SHOVEL, SWORD };
 }
 
-std::unique_ptr<domain::world::Map> make_farm()
+std::unique_ptr<Map> make_farm()
 {
-	auto map = std::make_unique<domain::world::Map>(core::MapId{ 0 },
-							"Farm", 5, 5);
+	auto map = std::make_unique<Map>(core::MapId{ 0 }, "Farm", 5, 5);
 	for (int y = 0; y < 5; ++y) {
 		for (int x = 0; x < 5; ++x) {
-			domain::world::Tile tile{};
+			Tile tile{};
 			tile.properties.walkable = true;
 			map->set_tile(math::Coordinate{ x, y }, tile);
 		}
@@ -67,7 +69,7 @@ std::unique_ptr<domain::world::Map> make_farm()
 // Comprueba que un jugador nuevo aparezca en la granja y reciba su estado inicial.
 TEST(PlayerManagerTest, SpawnsNewPlayerOnFarmWithStartingState)
 {
-	domain::world::World world{ 4.0 };
+	World world{ 4.0 };
 	world.add_map(make_farm());
 	const ItemRegistry registry = make_registry();
 	PlayerInitializer initializer{ registry, make_starting_items(), 0,
@@ -99,7 +101,7 @@ TEST(PlayerManagerTest, SpawnsNewPlayerOnFarmWithStartingState)
 // Comprueba que volver a registrar al mismo jugador conserve su estado existente.
 TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 {
-	domain::world::World world{ 4.0 };
+	World world{ 4.0 };
 	world.add_map(make_farm());
 	const ItemRegistry registry = make_registry();
 	PlayerInitializer initializer{ registry, make_starting_items(), 0,
@@ -127,7 +129,7 @@ TEST(PlayerManagerTest, DoesNotReinitializeExistingPlayer)
 // Comprueba que un jugador que regresa use el punto de aparición.
 TEST(PlayerManagerTest, KeepsPlayerStateAfterRejoin)
 {
-	domain::world::World world{ 4.0 };
+	World world{ 4.0 };
 	world.add_map(make_farm());
 	const ItemRegistry registry = make_registry();
 	PlayerInitializer initializer{ registry, make_starting_items(), 0,
@@ -160,7 +162,7 @@ TEST(PlayerManagerTest, KeepsPlayerStateAfterRejoin)
 // Comprueba que el alta falle si ningún mapa ofrece una posición de aparición válida.
 TEST(PlayerManagerTest, FailsWhenThereIsNoSpawn)
 {
-	domain::world::World world{ 4.0 };
+	World world{ 4.0 };
 	const ItemRegistry registry = make_registry();
 	PlayerInitializer initializer{ registry, make_starting_items(), 0,
 				       100 };

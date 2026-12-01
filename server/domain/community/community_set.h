@@ -1,7 +1,3 @@
-//
-// Definición de los sets del centro comunitario.
-//
-
 #ifndef STARDEW_VALLEY_COMMUNITY_SET_H
 #define STARDEW_VALLEY_COMMUNITY_SET_H
 

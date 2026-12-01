@@ -103,7 +103,8 @@ TEST_F(ServerGameMessagesTest, ContainerOpenKeepsInventory)
 		{ "", 0, Quality::BASE },
 	};
 
-	server_protocol.send_message(ContainerOpen{ chest });
+	server_protocol.send_message(
+		ContainerOpen{ math::Coordinate(3, 4), chest });
 	auto msg = client_protocol.recv_message();
 	auto *open = dynamic_cast<ContainerOpen *>(msg.get());
 

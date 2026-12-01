@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "item_registry.h"
 
 #include <stdexcept>
@@ -10,9 +6,12 @@
 
 namespace application::item
 {
-ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
+using domain::item::Item;
+using domain::item::MAX_STACK_SIZE;
+
+ItemRegistry::ItemRegistry(std::vector<Item> items)
 {
-	for (domain::item::Item &item : items) {
+	for (Item &item : items) {
 		if (item.id.value().empty()) {
 			throw std::invalid_argument(
 				"Un item no puede tener ID vacío");
@@ -21,11 +20,10 @@ ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
 			throw std::invalid_argument(
 				"Un item no puede tener nombre vacío");
 		}
-		if (item.max_stack == 0 ||
-		    item.max_stack > domain::item::MAX_STACK_SIZE) {
+		if (item.max_stack == 0 || item.max_stack > MAX_STACK_SIZE) {
 			throw std::invalid_argument(
 				"El stack máximo de un item debe estar entre 1 y " +
-				std::to_string(domain::item::MAX_STACK_SIZE));
+				std::to_string(MAX_STACK_SIZE));
 		}
 		if (items_.contains(item.id)) {
 			throw std::invalid_argument(
@@ -36,33 +34,13 @@ ItemRegistry::ItemRegistry(std::vector<domain::item::Item> items)
 	}
 }
 
-const domain::item::Item *
-ItemRegistry::find(const core::ItemId &id) const noexcept
+const Item *ItemRegistry::find(const core::ItemId &id) const noexcept
 {
-	const std::unordered_map<core::ItemId, domain::item::Item>::const_iterator it =
+	const std::unordered_map<core::ItemId, Item>::const_iterator it =
 		items_.find(id);
 	if (it == items_.end()) {
 		return nullptr;
 	}
 	return &it->second;
-}
-
-const domain::item::Item *
-ItemRegistry::find_by_name(const std::string_view name) const noexcept
-{
-	for (const std::unordered_map<
-		     core::ItemId,
-		     domain::item::Item>::value_type &entry :
-	     items_) {
-		if (entry.second.name == name) {
-			return &entry.second;
-		}
-	}
-	return nullptr;
-}
-
-std::size_t ItemRegistry::size() const noexcept
-{
-	return items_.size();
 }
 } // namespace application::item

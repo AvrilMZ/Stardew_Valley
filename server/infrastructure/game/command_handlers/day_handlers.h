@@ -1,7 +1,3 @@
-//
-// Created by avril on 29/10/26.
-//
-
 #ifndef STARDEW_VALLEY_DAY_HANDLERS_H
 #define STARDEW_VALLEY_DAY_HANDLERS_H
 

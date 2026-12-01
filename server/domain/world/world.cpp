@@ -75,11 +75,6 @@ std::size_t World::map_count() const noexcept
 	return maps_.size();
 }
 
-int World::max_players() const noexcept
-{
-	return spawn_service_.max_players();
-}
-
 core::PlaceableId World::next_placeable_id() noexcept
 {
 	const core::PlaceableId current = next_placeable_id_;
@@ -206,11 +201,6 @@ std::vector<player::Player *> World::all_connected_players()
 }
 
 decoration::Bed *World::find_bed(const core::PlayerId id) noexcept
-{
-	return spawn_service_.find_bed(id);
-}
-
-const decoration::Bed *World::find_bed(const core::PlayerId id) const noexcept
 {
 	return spawn_service_.find_bed(id);
 }

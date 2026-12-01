@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "inventory.h"
 
 #include <algorithm>
@@ -43,9 +39,13 @@ InventorySlot &Inventory::at(const std::size_t slot)
 
 bool Inventory::is_full() const noexcept
 {
-	return std::ranges::all_of(slots_, [](const InventorySlot &slot) {
-		return !slot.empty();
-	});
+	// cppcheck-suppress useStlAlgorithm
+	for (const InventorySlot &slot : slots_) {
+		if (slot.empty()) {
+			return false;
+		}
+	}
+	return true;
 }
 
 std::uint16_t Inventory::count(const core::ItemId &id) const noexcept

@@ -1,11 +1,6 @@
-//
-// Lógica de colocación de muebles y objetos decorativos.
-//
-
 #ifndef STARDEW_VALLEY_DECORATION_SERVICE_H
 #define STARDEW_VALLEY_DECORATION_SERVICE_H
 
-#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -16,12 +11,8 @@
 #include "server/core/types.h"
 #include "server/domain/world/map_position.h"
 #include "server/domain/world/world.h"
-
-namespace domain::decoration
-{
-class Chest;
-class Placeable;
-} // namespace domain::decoration
+#include "server/domain/decoration/chest.h"
+#include "server/domain/decoration/placeable.h"
 
 namespace application::decoration
 {

@@ -1,7 +1,3 @@
-//
-// Instancia de un animal de granja.
-//
-
 #ifndef STARDEW_VALLEY_ANIMAL_H
 #define STARDEW_VALLEY_ANIMAL_H
 
@@ -87,13 +83,6 @@ class Animal : public world::MovableEntity {
 	 * @return true si sigue produciendo aunque tenga productos pendientes.
 	 */
 	[[nodiscard]] bool accumulates_products() const noexcept;
-
-	/**
-	 * @brief Devuelve la cantidad de días necesarios para generar un producto.
-	 *
-	 * @return Días de producción configurados en la definición.
-	 */
-	[[nodiscard]] std::uint32_t get_production_days() const noexcept;
 
 	/**
 	 * @brief Devuelve cuántos días lleva acumulados el animal desde el último producto.

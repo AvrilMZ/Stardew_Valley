@@ -1,7 +1,3 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #include "use_item_cmd.h"
 
 #include "server/application/farming/farm_service.h"

@@ -1,7 +1,3 @@
-//
-// Enemigos que habitan las cavernas.
-//
-
 #include "enemy.h"
 
 #include <algorithm>
@@ -116,9 +112,10 @@ const std::optional<core::EnemyId> &Enemy::get_partner_id() const noexcept
 	return partner_id_;
 }
 
-void Enemy::set_partner_id(std::optional<core::EnemyId> partner_id) noexcept
+void Enemy::set_partner_id(
+	const std::optional<core::EnemyId> partner_id) noexcept
 {
-	partner_id_ = std::move(partner_id);
+	partner_id_ = partner_id;
 }
 
 const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
@@ -126,9 +123,10 @@ const std::optional<core::EnemyGroupId> &Enemy::get_group_id() const noexcept
 	return group_id_;
 }
 
-void Enemy::set_group_id(std::optional<core::EnemyGroupId> group_id) noexcept
+void Enemy::set_group_id(
+	const std::optional<core::EnemyGroupId> group_id) noexcept
 {
-	group_id_ = std::move(group_id);
+	group_id_ = group_id;
 }
 
 Enemy::TickResult Enemy::tick(const double seconds) noexcept

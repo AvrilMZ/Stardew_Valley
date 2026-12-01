@@ -16,12 +16,25 @@
 #include "server/application/animal/animal_service.h"
 #include "server/domain/player/player.h"
 #include "server/infrastructure/game/command_handlers/community_center_handlers.h"
+#include "server/infrastructure/game/command_handlers/container_handlers.h"
 
 namespace infrastructure::game
 {
-void InteractionHandlers::handle_interact(
-	const InteractionServices &services,
-	const application::ClientRequest &request)
+using application::ClientRequest;
+using application::animal::AnimalService;
+using application::animal::MilkResult;
+using application::chest::ChestInteractionResult;
+using application::chest::CommonChestService;
+using application::community::CommunityCenterService;
+using application::day::DayService;
+using application::dungeon::DungeonChestService;
+using application::farming::FarmService;
+using application::gift::GiftService;
+using application::inventory::InventoryService;
+using application::market::MarketService;
+
+void InteractionHandlers::handle_interact(const InteractionServices &services,
+					  const ClientRequest &request)
 {
 	const auto *interact =
 		dynamic_cast<const Protocol::Client::Message::TileAction *>(
@@ -87,19 +100,18 @@ void InteractionHandlers::handle_interact(
 }
 
 bool InteractionHandlers::try_open_chest(
-	application::dungeon::DungeonChestService &chests,
-	const core::PlayerId player_id,
+	DungeonChestService &chests, const core::PlayerId player_id,
 	const math::Coordinate &clicked_coordinate)
 {
 	return chests.open_at(player_id, clicked_coordinate).handled;
 }
 
 bool InteractionHandlers::try_use_common_chest(
-	application::chest::CommonChestService &chests,
-	net::ClientsMonitor &monitor, const core::PlayerId player_id,
+	CommonChestService &chests, net::ClientsMonitor &monitor,
+	const core::PlayerId player_id,
 	const math::Coordinate &clicked_coordinate)
 {
-	const application::chest::ChestInteractionResult result =
+	const ChestInteractionResult result =
 		chests.toggle(player_id, clicked_coordinate);
 	if (result.opened) {
 		const domain::decoration::Chest *chest =
@@ -116,18 +128,16 @@ bool InteractionHandlers::try_use_common_chest(
 	return result.handled;
 }
 
-bool InteractionHandlers::try_harvest(
-	const application::farming::FarmService &farm,
-	const core::PlayerId player_id,
-	const math::Coordinate &clicked_coordinate)
+bool InteractionHandlers::try_harvest(const FarmService &farm,
+				      const core::PlayerId player_id,
+				      const math::Coordinate &clicked_coordinate)
 {
 	return farm.harvest_with_random_luck(player_id, clicked_coordinate)
 		.has_value();
 }
 
 void InteractionHandlers::try_milk(
-	domain::world::World &world,
-	application::animal::AnimalService &animals,
+	domain::world::World &world, AnimalService &animals,
 	net::ClientsMonitor &monitor, const core::PlayerId player_id,
 	const domain::world::MapPosition &player_position,
 	const math::Coordinate &clicked_coordinate)
@@ -147,8 +157,8 @@ void InteractionHandlers::try_milk(
 		return;
 	}
 
-	const application::animal::MilkResult milked = animals.milk_at(
-		player_position.map_id, clicked_coordinate, *player);
+	const MilkResult milked = animals.milk_at(player_position.map_id,
+						  clicked_coordinate, *player);
 	if (milked.pending_ready > 0) {
 		monitor.send_to(
 			player_id,
@@ -175,7 +185,7 @@ bool InteractionHandlers::is_near(
 }
 
 bool InteractionHandlers::try_sleep(
-	application::day::DayService &day_service, domain::world::World &world,
+	DayService &day_service, domain::world::World &world,
 	const core::PlayerId player_id,
 	const domain::world::MapPosition &player_position,
 	const math::Coordinate &clicked_coordinate,
@@ -190,20 +200,15 @@ bool InteractionHandlers::try_sleep(
 	bool clicked_bed = clicked_coordinate == bed_position.coordinate;
 	const domain::world::Map *map = world.find_map(bed_position.map_id);
 	if (map != nullptr) {
-		for (const domain::world::MapElement &element :
-		     map->get_elements()) {
-			if (element.type == domain::world::MapElementType::Bed &&
-			    element.position == bed_position.coordinate &&
-			    element.distance_to(clicked_coordinate) == 0.0f) {
-				clicked_bed = true;
-				break;
-			}
-		}
+		clicked_bed = clicked_bed ||
+			      map->bed_area_distance(bed_position.coordinate,
+						     clicked_coordinate) ==
+				      0.0f;
 	}
 
 	// Caso de que el jugador este tapando la cama.
-	const bool clicked_player =
-		clicked_coordinate == player_position.coordinate;
+	const bool clicked_player = clicked_coordinate ==
+				    player_position.coordinate;
 	if (bed_position.map_id != player_position.map_id ||
 	    (!clicked_bed && !clicked_player)) {
 		return false;
@@ -222,8 +227,7 @@ bool InteractionHandlers::try_sleep(
 bool InteractionHandlers::try_talk_to_merchant(
 	const core::PlayerId player_id,
 	const domain::world::MapPosition &player_position,
-	const math::Coordinate &clicked_coordinate,
-	application::market::MarketService &market,
+	const math::Coordinate &clicked_coordinate, MarketService &market,
 	net::ClientsMonitor &monitor)
 {
 	for (const auto &vendor : market.vendors()) {
@@ -266,8 +270,7 @@ bool InteractionHandlers::try_use_community_center(
 	const core::PlayerId player_id, domain::world::World &world,
 	const domain::world::MapPosition &player_position,
 	const math::Coordinate &clicked_coordinate,
-	const application::community::CommunityCenterService &community,
-	net::ClientsMonitor &monitor)
+	const CommunityCenterService &community, net::ClientsMonitor &monitor)
 {
 	const domain::world::Map *map = world.find_map(player_position.map_id);
 	if (map == nullptr) {
@@ -309,8 +312,7 @@ bool InteractionHandlers::try_use_community_center(
 
 bool InteractionHandlers::try_gift(
 	const core::PlayerId player_id, domain::world::World &world,
-	application::inventory::InventoryService *inventory,
-	net::ClientsMonitor &monitor,
+	InventoryService *inventory, net::ClientsMonitor &monitor,
 	const domain::world::MapPosition &player_position,
 	const math::Coordinate &clicked_coordinate)
 {
@@ -373,15 +375,15 @@ bool InteractionHandlers::try_gift(
 
 void InteractionHandlers::handle_gift_response(
 	const Protocol::Client::Message::GiftResponse &response,
-	application::inventory::InventoryService *inventory,
-	net::ClientsMonitor &monitor, domain::world::World &world)
+	InventoryService *inventory, net::ClientsMonitor &monitor,
+	domain::world::World &world)
 {
 	const auto offer_opt = gift_service_.take_offer(
 		core::GiftId{ response.get_offer_id() });
 	if (!offer_opt.has_value()) {
 		return;
 	}
-	const application::gift::GiftService::Offer offer = offer_opt.value();
+	const GiftService::Offer offer = offer_opt.value();
 
 	const domain::player::Player *giver = world.find_player(offer.giver);
 	const domain::player::Player *target = world.find_player(offer.target);
@@ -462,15 +464,15 @@ void InteractionHandlers::register_handlers(CommandHandler &handler,
 {
 	interaction_radius_ = services.config.player.interaction_radius;
 
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::INTERACT,
-		[this, services](const application::ClientRequest &request) {
-			handle_interact(services, request);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::INTERACT,
+				 [this,
+				  services](const ClientRequest &request) {
+					 handle_interact(services, request);
+				 });
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::GIFT_RESPONSE,
-		[this, services](const application::ClientRequest &request) {
+		[this, services](const ClientRequest &request) {
 			const auto *response = dynamic_cast<
 				const Protocol::Client::Message::GiftResponse *>(
 				request.msg.get());

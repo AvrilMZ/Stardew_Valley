@@ -1,7 +1,3 @@
-//
-// Created by avril on 23/10/26.
-//
-
 #ifndef STARDEW_VALLEY_MOVEMENT_HANDLERS_H
 #define STARDEW_VALLEY_MOVEMENT_HANDLERS_H
 

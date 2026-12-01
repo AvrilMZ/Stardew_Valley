@@ -2,7 +2,7 @@
 
 namespace application::command
 {
-AdvanceDayCommand::AdvanceDayCommand(application::day::DayService &day)
+AdvanceDayCommand::AdvanceDayCommand(day::DayService &day)
 	: day_(day)
 {
 }

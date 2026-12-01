@@ -1,7 +1,3 @@
-//
-// Created by avril on 13/10/26.
-//
-
 #ifndef STARDEW_VALLEY_PLAYER_MANAGER_H
 #define STARDEW_VALLEY_PLAYER_MANAGER_H
 

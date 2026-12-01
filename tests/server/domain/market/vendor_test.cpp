@@ -97,14 +97,11 @@ TEST(VendorTest, DailyRotationKeepsSmallCatalogsComplete)
 }
 
 // Comprueba las consultas de compra y venta del vendedor.
-TEST(VendorTest, ReportsWhichItemsItBuysAndSells)
+TEST(VendorTest, ReportsWhichItemsItBuys)
 {
 	Vendor vendor;
 	vendor.buys = make_items(2);
-	vendor.sells = make_items(3);
 
 	EXPECT_TRUE(vendor.buys_item(core::ItemId{ "item_1" }));
 	EXPECT_FALSE(vendor.buys_item(core::ItemId{ "item_2" }));
-	EXPECT_TRUE(vendor.sells_item(core::ItemId{ "item_2" }));
-	EXPECT_FALSE(vendor.sells_item(core::ItemId{ "other" }));
 }

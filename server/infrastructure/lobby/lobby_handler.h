@@ -2,7 +2,6 @@
 #define LOBBY_HANDLER_H
 
 #include <functional>
-#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -105,8 +104,8 @@ class LobbyHandler {
 	 * @brief Envía al cliente un mensaje ListWorlds con un resumen de
 	 * los mundos disponibles para elegir al crear una partida.
 	 * - Nombre del mundo
-	 * - Cantidad máxima de jugadores admitidos de acuerdo a la cantidad
-	 *   de cabañas disponibles en el mundo.
+	 * - Cantidad máxima de jugadores admitidos, según el campo
+	 *   `max_players` declarado en el archivo del mundo.
 	 */
 	void list_worlds();
 

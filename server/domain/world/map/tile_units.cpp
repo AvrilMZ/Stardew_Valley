@@ -1,7 +1,3 @@
-//
-// Implementación de las conversiones entre tiles y unidades del mundo.
-//
-
 #include "tile_units.h"
 
 #include "common/config.h"

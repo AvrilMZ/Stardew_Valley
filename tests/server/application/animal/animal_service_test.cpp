@@ -15,11 +15,22 @@
 
 using application::animal::AnimalRegistry;
 using application::animal::AnimalService;
+using application::command::CareAllAnimalsCommand;
+using application::item::ItemRegistry;
+using domain::animal::Animal;
 using domain::animal::AnimalDefinition;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
+using domain::player::Player;
+using domain::world::Map;
+using domain::world::MapCell;
+using domain::world::MapElement;
+using domain::world::MapElementType;
+using domain::world::MapPosition;
 using domain::world::MapType;
+using domain::world::MovableEntity;
 using domain::world::World;
 
 namespace
@@ -42,8 +53,7 @@ AnimalDefinition chicken(const core::ItemId &product,
 				 .production_days = days };
 }
 
-AnimalDefinition cow(const core::ItemId &product,
-		     const std::uint32_t days = 1)
+AnimalDefinition cow(const core::ItemId &product, const std::uint32_t days = 1)
 {
 	return AnimalDefinition{ .species = COW,
 				 .product_id = product,
@@ -70,7 +80,7 @@ GameConfig config_with_animals()
 class AnimalServiceTest : public ::testing::Test {
     protected:
 	tests::FakePlayerManager players;
-	application::item::ItemRegistry items{ std::vector<Item>{
+	ItemRegistry items{ std::vector<Item>{
 		{ core::ItemId{ "chicken" }, "Chicken", ItemCategory::Animal, 1,
 		  false, false },
 		{ core::ItemId{ "cow" }, "Cow", ItemCategory::Animal, 1, false,
@@ -85,8 +95,8 @@ class AnimalServiceTest : public ::testing::Test {
 
 	AnimalServiceTest()
 	{
-		world.add_map(tests::walkable_map(FARM, "Farm", 4, 4,
-						  MapType::Farm));
+		world.add_map(
+			tests::walkable_map(FARM, "Farm", 4, 4, MapType::Farm));
 		players.add(PLAYER, "Player");
 		players.add(OTHER, "Other");
 	}
@@ -149,14 +159,12 @@ TEST_F(AnimalServiceTest, EggsWaitForInteractionAndAreAllCollected)
 	ASSERT_EQ(second.size(), 1U);
 	EXPECT_EQ(second[0].pending_count, 2U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 0U);
-	EXPECT_TRUE(service.has_ready_animals());
 
 	const auto collected = service.milk_ready(*players.find(PLAYER));
 	EXPECT_EQ(collected.product_id, EGG);
 	EXPECT_EQ(collected.collected, 2U);
 	EXPECT_EQ(collected.pending_ready, 0U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 	EXPECT_EQ(service.milk_ready(*players.find(PLAYER)).collected, 0U);
 }
 
@@ -170,11 +178,11 @@ TEST_F(AnimalServiceTest, CollectsAccumulatedEggsFromEveryChicken)
 
 	EXPECT_EQ(service.milk_ready(*players.find(PLAYER)).collected, 6U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(EGG), 6U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Comprueba que, si falta espacio, el excedente siga pendiente en la gallina.
-TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFull)
+TEST(AnimalServicePartialCollectionTest,
+     LeavesRemainderWhenInventoryIsAlmostFull)
 {
 	const core::PlayerId player_id{ 1 };
 	const core::MapId farm{ 0 };
@@ -186,13 +194,12 @@ TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFul
 		{ EGG, "Egg", ItemCategory::AnimalProduct, 2, true, true },
 	};
 	for (int index = 0; index < 8; ++index) {
-		definitions.push_back({ core::ItemId{ "filler" +
-						      std::to_string(index) },
-					"Filler", ItemCategory::Misc, 1, false,
-					false });
+		definitions.push_back(
+			{ core::ItemId{ "filler" + std::to_string(index) },
+			  "Filler", ItemCategory::Misc, 1, false, false });
 	}
 
-	application::item::ItemRegistry items{ definitions };
+	ItemRegistry items{ definitions };
 	GameConfig config = config_with_animals();
 	AnimalRegistry registry{ { chicken(EGG) }, items, config };
 	World world{ 4.0 };
@@ -200,10 +207,10 @@ TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFul
 	world.add_map(tests::walkable_map(farm, "Farm", 4, 4, MapType::Farm));
 	players.add(player_id, "Player");
 
-	domain::player::Player *player = players.find(player_id);
+	Player *player = players.find(player_id);
 	ASSERT_NE(player, nullptr);
 	for (int index = 0; index < 8; ++index) {
-		const domain::item::ItemStack stack{
+		const ItemStack stack{
 			.id = core::ItemId{ "filler" + std::to_string(index) },
 			.quantity = 1,
 			.quality = Quality::BASE
@@ -222,7 +229,6 @@ TEST(AnimalServicePartialCollectionTest, LeavesRemainderWhenInventoryIsAlmostFul
 	EXPECT_EQ(player->get_inventory().count(EGG), 2U);
 	ASSERT_EQ(service.animals().size(), 1U);
 	EXPECT_EQ(service.animals().front().pending_products(), 1U);
-	EXPECT_TRUE(service.has_ready_animals());
 }
 
 // Comprueba que los animales de interacción se reporten listos y se ordeñen una vez.
@@ -235,14 +241,12 @@ TEST_F(AnimalServiceTest, ReportsAndMilksReadyAnimals)
 	EXPECT_EQ(notices[0].ready_count, 1U);
 	EXPECT_EQ(notices[0].pending_count, 1U);
 	EXPECT_EQ(service.count(COW), 1U);
-	EXPECT_TRUE(service.has_ready_animals());
 
 	const auto milked = service.milk_ready(*players.find(PLAYER));
 	EXPECT_EQ(milked.collected, 1U);
 	EXPECT_EQ(milked.product_id, MILK);
 	EXPECT_EQ(milked.pending_ready, 0U);
 	EXPECT_EQ(players.find(PLAYER)->get_inventory().count(MILK), 1U);
-	EXPECT_FALSE(service.has_ready_animals());
 	EXPECT_FALSE(service.milk_ready(*players.find(PLAYER)).collected);
 }
 
@@ -257,7 +261,6 @@ TEST_F(AnimalServiceTest, CareAllMilksEveryReadyAnimal)
 		players.find(PLAYER)->get_inventory().count(MILK) +
 		players.find(OTHER)->get_inventory().count(MILK);
 	EXPECT_EQ(total_milk, 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Comprueba que los animales sigan en la granja aunque un jugador se desconecte.
@@ -272,7 +275,7 @@ TEST_F(AnimalServiceTest, KeepsAnimalsAfterAPlayerDisconnects)
 	EXPECT_EQ(service.animals().size(), 2U);
 	EXPECT_EQ(service.in_map(FARM).size(), 2U);
 
-	domain::player::Player *other = players.find(OTHER);
+	Player *other = players.find(OTHER);
 	ASSERT_NE(other, nullptr);
 	EXPECT_EQ(service.milk_ready(*other).collected, 2U);
 }
@@ -283,7 +286,7 @@ TEST_F(AnimalServiceTest, CareAllAnimalsCommandMilksEveryReadyAnimal)
 	ASSERT_EQ(service.add(COW, 2).granted, 2U);
 	(void)service.advance_day();
 
-	application::command::CareAllAnimalsCommand command{ service };
+	CareAllAnimalsCommand command{ service };
 	EXPECT_EQ(command.name(), "care_all_animals");
 	command.execute();
 
@@ -291,7 +294,6 @@ TEST_F(AnimalServiceTest, CareAllAnimalsCommandMilksEveryReadyAnimal)
 		players.find(PLAYER)->get_inventory().count(MILK) +
 		players.find(OTHER)->get_inventory().count(MILK);
 	EXPECT_EQ(total_milk, 2U);
-	EXPECT_FALSE(service.has_ready_animals());
 }
 
 // Un clic sobre una vaca entrega solo leche de esa vaca, nunca los huevos de
@@ -305,13 +307,12 @@ TEST_F(AnimalServiceTest, MilksOnlyTheClickedReadyAnimal)
 
 	// El servicio expone los animales sólo para lectura; se acomodan las
 	// posiciones para que cada especie quede en un tile conocido.
-	auto &animals = const_cast<std::vector<domain::animal::Animal> &>(
-		service.animals());
+	auto &animals = const_cast<std::vector<Animal> &>(service.animals());
 	ASSERT_EQ(animals.size(), 2U);
 	animals[0].set_position({ FARM, { 1, 1 } });
 	animals[1].set_position({ FARM, { 3, 3 } });
 
-	domain::player::Player *player = players.find(PLAYER);
+	Player *player = players.find(PLAYER);
 	ASSERT_NE(player, nullptr);
 
 	const auto clicked_cow = service.milk_at(FARM, { 1, 1 }, *player);
@@ -340,8 +341,8 @@ TEST_F(AnimalServiceTest, MilksOnlyTheClickedReadyAnimal)
 // El spawn no debe superponer animales con jugadores ni entre sí.
 TEST_F(AnimalServiceTest, SpawnsOnlyOnFreeTiles)
 {
-	domain::player::Player *first = players.find(PLAYER);
-	domain::player::Player *second = players.find(OTHER);
+	Player *first = players.find(PLAYER);
+	Player *second = players.find(OTHER);
 	ASSERT_NE(first, nullptr);
 	ASSERT_NE(second, nullptr);
 	first->set_position({ FARM, { 1, 1 } });
@@ -367,9 +368,7 @@ TEST_F(AnimalServiceTest, SpawnsOnlyOnFreeTiles)
 // La colisión dinámica del mundo también se respeta al elegir el spawn.
 TEST_F(AnimalServiceTest, AvoidsTilesOccupiedByDynamicEntities)
 {
-	const domain::world::MovableEntity blocker{
-		domain::world::MapPosition{ FARM, { 3, 3 } }
-	};
+	const MovableEntity blocker{ MapPosition{ FARM, { 3, 3 } } };
 	world.set_collision_entities({ &blocker });
 
 	ASSERT_EQ(service.add(CHICKEN, 1).granted, 1U);
@@ -381,13 +380,12 @@ TEST_F(AnimalServiceTest, AvoidsTilesOccupiedByDynamicEntities)
 // para hacer aparecer a un animal.
 TEST_F(AnimalServiceTest, AvoidsPortalTiles)
 {
-	domain::world::Map *map = world.find_map(FARM);
+	Map *map = world.find_map(FARM);
 	ASSERT_NE(map, nullptr);
-	map->add_element(domain::world::MapElement{
-		.type = domain::world::MapElementType::Portal,
+	map->add_element(MapElement{
+		.type = MapElementType::Portal,
 		.position = math::Coordinate{ 0, 0 },
-		.target = domain::world::MapPosition{ core::MapId{ 99 },
-						      { 0, 0 } },
+		.target = MapPosition{ core::MapId{ 99 }, { 0, 0 } },
 	});
 
 	ASSERT_EQ(service.add(COW, 1).granted, 1U);
@@ -399,9 +397,9 @@ TEST_F(AnimalServiceTest, AvoidsPortalTiles)
 // atravesando un árbol del tile vecino.
 TEST_F(AnimalServiceTest, SpawnsCowsWithoutOverlappingTrees)
 {
-	domain::world::Map *map = world.find_map(FARM);
+	Map *map = world.find_map(FARM);
 	ASSERT_NE(map, nullptr);
-	domain::world::MapCell tree;
+	MapCell tree;
 	tree.position = math::Coordinate{ 3, 2 };
 	tree.properties.walkable = false;
 	map->add_cell(tree);

@@ -55,12 +55,6 @@ class AnimalMovementService final {
 	try_pause_at_tile_start(domain::animal::Animal &animal);
 
 	/**
-	 * @brief Comprueba si las unidades están al comienzo de un tile.
-	 */
-	[[nodiscard]] static bool is_at_tile_start(
-		const math::Coordinate &units) noexcept;
-
-	/**
 	 * @brief Elige la primera dirección transitable desde un orden aleatorio.
 	 *
 	 * Igual que los enemigos: no fija una dirección que no se pueda recorrer.

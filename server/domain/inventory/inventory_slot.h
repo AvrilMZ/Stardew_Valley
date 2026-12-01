@@ -1,9 +1,6 @@
-//
-// Created by avril on 28/10/26.
-//
-
 #ifndef STARDEW_VALLEY_INVENTORY_SLOT_H
 #define STARDEW_VALLEY_INVENTORY_SLOT_H
+
 #include <cstdint>
 
 #include "common/quality.h"

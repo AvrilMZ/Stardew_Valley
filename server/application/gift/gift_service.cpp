@@ -18,16 +18,6 @@ core::GiftId GiftService::create_offer(const core::PlayerId giver,
 	return id;
 }
 
-std::optional<GiftService::Offer>
-GiftService::get_offer(const core::GiftId id) const
-{
-	const auto it = offers_.find(id);
-	if (it == offers_.end()) {
-		return std::nullopt;
-	}
-	return it->second;
-}
-
 std::optional<GiftService::Offer> GiftService::take_offer(const core::GiftId id)
 {
 	const auto it = offers_.find(id);

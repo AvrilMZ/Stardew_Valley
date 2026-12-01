@@ -1,7 +1,3 @@
-//
-// Puertos usados por las recompensas del centro comunitario.
-//
-
 #ifndef STARDEW_VALLEY_I_MARKET_BONUS_RECEIVER_H
 #define STARDEW_VALLEY_I_MARKET_BONUS_RECEIVER_H
 

@@ -16,6 +16,8 @@
 
 namespace infrastructure::game
 {
+using application::ClientRequest;
+using application::animal::AnimalService;
 using Protocol::Client::Message::Cheats::CheatAmount;
 using Protocol::Client::Message::Cheats::CompleteBundle;
 using application::command::AddGoldCommand;
@@ -50,7 +52,7 @@ void notify_community_state(const CommunityCenterService &community,
 }
 } // namespace
 
-void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
+void CheatsHandlers::handle_add_gold(const ClientRequest &request,
 				     PlayerManager &players)
 {
 	const auto *cheat =
@@ -63,55 +65,54 @@ void CheatsHandlers::handle_add_gold(const application::ClientRequest &request,
 	command.execute();
 }
 
-void CheatsHandlers::handle_heal_player(
-	const application::ClientRequest &request, PlayerManager &players)
+void CheatsHandlers::handle_heal_player(const ClientRequest &request,
+					PlayerManager &players)
 {
 	HealPlayerCommand command{ request.player_id, players };
 	command.execute();
 }
 
-void CheatsHandlers::handle_restore_energy(
-	const application::ClientRequest &request, PlayerManager &players)
+void CheatsHandlers::handle_restore_energy(const ClientRequest &request,
+					   PlayerManager &players)
 {
 	RestoreEnergyCommand command{ request.player_id, players };
 	command.execute();
 }
 
-void CheatsHandlers::handle_advance_day(
-	const application::ClientRequest &request, DayService &day)
+void CheatsHandlers::handle_advance_day(const ClientRequest &request,
+					DayService &day)
 {
 	(void)request;
 	AdvanceDayCommand command{ day };
 	command.execute();
 }
 
-void CheatsHandlers::handle_advance_dungeon_level(
-	const application::ClientRequest &request, World &world)
+void CheatsHandlers::handle_advance_dungeon_level(const ClientRequest &request,
+						  World &world)
 {
 	AdvanceDungeonLevelCommand command{ request.player_id, world };
 	command.execute();
 }
 
-void CheatsHandlers::handle_care_all_crops(
-	const application::ClientRequest &request, World &world)
+void CheatsHandlers::handle_care_all_crops(const ClientRequest &request,
+					   World &world)
 {
 	(void)request;
 	CareAllCropsCommand command{ world };
 	command.execute();
 }
 
-void CheatsHandlers::handle_care_all_animals(
-	const application::ClientRequest &request,
-	application::animal::AnimalService &animals)
+void CheatsHandlers::handle_care_all_animals(const ClientRequest &request,
+					     AnimalService &animals)
 {
 	(void)request;
 	CareAllAnimalsCommand command{ animals };
 	command.execute();
 }
 
-void CheatsHandlers::handle_complete_bundle(
-	const application::ClientRequest &request,
-	CommunityCenterService &community, net::ClientsMonitor &monitor)
+void CheatsHandlers::handle_complete_bundle(const ClientRequest &request,
+					    CommunityCenterService &community,
+					    net::ClientsMonitor &monitor)
 {
 	const auto *cheat =
 		dynamic_cast<const CompleteBundle *>(request.msg.get());
@@ -125,8 +126,8 @@ void CheatsHandlers::handle_complete_bundle(
 }
 
 void CheatsHandlers::handle_complete_all_bundles(
-	const application::ClientRequest &request,
-	CommunityCenterService &community, net::ClientsMonitor &monitor)
+	const ClientRequest &request, CommunityCenterService &community,
+	net::ClientsMonitor &monitor)
 {
 	(void)request;
 	const bool was_completed = community.all_claimed();
@@ -135,66 +136,63 @@ void CheatsHandlers::handle_complete_all_bundles(
 	notify_community_state(community, monitor, was_completed);
 }
 
-void CheatsHandlers::register_handlers(
-	CommandHandler &handler, PlayerManager &players, DayService &day,
-	World &world, CommunityCenterService &community,
-	application::animal::AnimalService &animals,
-	net::ClientsMonitor &monitor)
+void CheatsHandlers::register_handlers(CommandHandler &handler,
+				       PlayerManager &players, DayService &day,
+				       World &world,
+				       CommunityCenterService &community,
+				       AnimalService &animals,
+				       net::ClientsMonitor &monitor)
 {
-	(void)animals;
-	handler.register_handler(
-		Protocol::Client::Message::Opcode::CHEAT_GOLD,
-		[&players](const application::ClientRequest &request) {
-			handle_add_gold(request, players);
-		});
+	handler.register_handler(Protocol::Client::Message::Opcode::CHEAT_GOLD,
+				 [&players](const ClientRequest &request) {
+					 handle_add_gold(request, players);
+				 });
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_HEALTH,
-		[&players](const application::ClientRequest &request) {
+		[&players](const ClientRequest &request) {
 			handle_heal_player(request, players);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_ENERGY,
-		[&players](const application::ClientRequest &request) {
+		[&players](const ClientRequest &request) {
 			handle_restore_energy(request, players);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_ADVANCE_DAY,
-		[&day](const application::ClientRequest &request) {
+		[&day](const ClientRequest &request) {
 			handle_advance_day(request, day);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_NEXT_DUNGEON_LEVEL,
-		[&world](const application::ClientRequest &request) {
+		[&world](const ClientRequest &request) {
 			handle_advance_dungeon_level(request, world);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_CROPS,
-		[&world](const application::ClientRequest &request) {
+		[&world](const ClientRequest &request) {
 			handle_care_all_crops(request, world);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_CARE_ALL_ANIMALS,
-		[&animals](const application::ClientRequest &request) {
+		[&animals](const ClientRequest &request) {
 			handle_care_all_animals(request, animals);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_COMPLETE_BUNDLE,
-		[&community,
-		 &monitor](const application::ClientRequest &request) {
+		[&community, &monitor](const ClientRequest &request) {
 			handle_complete_bundle(request, community, monitor);
 		});
 
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::CHEAT_COMPLETE_ALL_BUNDLES,
-		[&community,
-		 &monitor](const application::ClientRequest &request) {
+		[&community, &monitor](const ClientRequest &request) {
 			handle_complete_all_bundles(request, community,
 						    monitor);
 		});

@@ -24,11 +24,11 @@ using application::community::CommunityActionResult;
 using application::community::CommunityActionStatus;
 using application::community::CommunityCenterService;
 using application::community::IMarketBonusReceiver;
-using domain::community::EnemyDefeat;
 using application::item::ItemRegistry;
 using core::PlayerId;
 using domain::community::AnimalReward;
 using domain::community::CommunitySet;
+using domain::community::EnemyDefeat;
 using domain::community::KillCondition;
 using domain::community::Requirement;
 using domain::community::RequirementKind;
@@ -37,6 +37,7 @@ using domain::community::RewardKind;
 using domain::config::GameConfig;
 using domain::item::Item;
 using domain::item::ItemCategory;
+using domain::item::ItemStack;
 using domain::player::Player;
 using domain::player::Vitals;
 
@@ -155,7 +156,7 @@ void add_item(Player &player, const core::ItemId &item_id,
 	      const Quality quality = Quality::BASE)
 {
 	const std::uint16_t remaining = player.get_inventory().add(
-		domain::item::ItemStack{ item_id, quantity, quality }, 50);
+		ItemStack{ item_id, quantity, quality }, 50);
 	ASSERT_EQ(remaining, 0);
 }
 
@@ -456,10 +457,6 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 		item_set("first", 1, 10),
 		item_set("second", 1, 10),
 	} };
-	int completions = 0;
-	fixture.service->set_completion_handler(
-		[&completions]() { ++completions; });
-
 	add_item(*fixture.first, STRAWBERRY, 2);
 	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "first", 0, std::uint16_t{ 1 })
 			  .status,
@@ -472,13 +469,11 @@ TEST(CommunityCenterServiceTest, NotifiesCompletionAfterLastSetIsClaimed)
 		fixture.service->verify(PLAYER_ONE, "first");
 	EXPECT_EQ(first.status, CommunityActionStatus::Ok);
 	EXPECT_FALSE(first.game_completed);
-	EXPECT_EQ(completions, 0);
 
 	const CommunityActionResult second =
 		fixture.service->verify(PLAYER_ONE, "second");
 	EXPECT_EQ(second.status, CommunityActionStatus::Ok);
 	EXPECT_TRUE(second.game_completed);
-	EXPECT_EQ(completions, 1);
 	EXPECT_TRUE(fixture.service->all_complete());
 	EXPECT_TRUE(fixture.service->all_claimed());
 }
@@ -511,15 +506,13 @@ TEST(CommunityCenterServiceTest, ForceCompleteGrantsRewardOnceAndClaimsSet)
 
 // Comprueba que el cheat global entregue todas las recompensas y avise una
 // sola vez de la finalización de la partida.
-TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce)
+TEST(CommunityCenterServiceTest,
+     ForceCompleteAllGrantsAllRewardsAndNotifiesOnce)
 {
 	CommunityFixture fixture{ {
 		item_set("crops", 1, 500),
 		item_set("other", 1, 300),
 	} };
-	int completions = 0;
-	fixture.service->set_completion_handler(
-		[&completions]() { ++completions; });
 	fixture.first->set_gold(100);
 	fixture.second->set_gold(100);
 
@@ -529,7 +522,6 @@ TEST(CommunityCenterServiceTest, ForceCompleteAllGrantsAllRewardsAndNotifiesOnce
 	EXPECT_TRUE(fixture.service->all_claimed());
 	EXPECT_EQ(fixture.first->get_gold(), 900);
 	EXPECT_EQ(fixture.second->get_gold(), 900);
-	EXPECT_EQ(completions, 1);
 }
 
 // Comprueba que las muertes de enemigos notificadas al servicio avancen los
@@ -622,37 +614,4 @@ TEST(CommunityCenterServiceTest, RejectsDepositsToCompletedOrClaimedSets)
 		  CommunityActionStatus::AlreadyClaimed);
 	EXPECT_EQ(fixture.service->verify(PLAYER_ONE, "crops").status,
 		  CommunityActionStatus::AlreadyClaimed);
-}
-
-// Comprueba que el resumen de estado incluya el progreso y los marcadores de
-// completo y reclamado.
-TEST(CommunityCenterServiceTest, BuildsReadableStatusText)
-{
-	CommunityFixture fixture{ { make_set("crops", "Crops",
-					     { item_requirement(STRAWBERRY, 1),
-					       gold_requirement(10) },
-					     gold_reward(0)) } };
-	add_item(*fixture.first, STRAWBERRY, 1);
-	fixture.first->set_gold(10);
-
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 0, std::uint16_t{ 1 })
-			  .status,
-		  CommunityActionStatus::Ok);
-
-	std::string text = fixture.service->status_text();
-	EXPECT_NE(text.find("Community Center"), std::string::npos);
-	EXPECT_NE(text.find("Crops (1/2)"), std::string::npos);
-	EXPECT_NE(text.find("strawberry (base): 1/1 [ok]"), std::string::npos);
-	EXPECT_NE(text.find("gold: 0/10"), std::string::npos);
-
-	ASSERT_EQ(fixture.deposit(PLAYER_ONE, "crops", 1, std::int32_t{ 10 })
-			  .status,
-		  CommunityActionStatus::Ok);
-	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [completed]"), std::string::npos);
-
-	ASSERT_EQ(fixture.service->verify(PLAYER_ONE, "crops").status,
-		  CommunityActionStatus::Ok);
-	text = fixture.service->status_text();
-	EXPECT_NE(text.find("Crops (2/2) [claimed]"), std::string::npos);
 }

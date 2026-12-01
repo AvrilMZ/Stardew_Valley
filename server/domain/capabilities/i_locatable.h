@@ -1,9 +1,6 @@
-//
-// Created by avril on 12/10/26.
-//
-
 #ifndef STARDEW_VALLEY_I_LOCATABLE_H
 #define STARDEW_VALLEY_I_LOCATABLE_H
+
 #include "server/domain/world/map_position.h"
 
 namespace domain::capabilities

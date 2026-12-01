@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "chat_state.h"
+#include "chest_state.h"
 #include "community_state.h"
 #include "dialog_state.h"
 #include "inventory.h"
@@ -32,6 +33,7 @@ class WorldState {
 	DialogState dialog_state;
 	MenuState menu_state;
 	SettingsState settings_state;
+	ChestState chest_state;
 
 	WorldState(const WorldState &) = delete;
 	WorldState &operator=(const WorldState &) = delete;
@@ -68,6 +70,9 @@ class WorldState {
 
 	SettingsState &settings();
 	const SettingsState &settings() const;
+
+	ChestState &chest();
+	const ChestState &chest() const;
 
 	~WorldState() = default;
 };

@@ -99,3 +99,13 @@ const SettingsState &WorldState::settings() const
 {
 	return settings_state;
 }
+
+ChestState &WorldState::chest()
+{
+	return chest_state;
+}
+
+const ChestState &WorldState::chest() const
+{
+	return chest_state;
+}

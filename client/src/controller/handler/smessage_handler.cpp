@@ -1,6 +1,9 @@
 #include "smessage_handler.h"
 
 #include <algorithm>
+#include <iterator>
+#include <memory>
+#include <string>
 #include <chrono>
 #include <iostream>
 #include <cstdint>
@@ -293,14 +296,20 @@ void SmessageHandler::handle_container_open(const ServerMsg &msg)
 	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
 
 	const auto &container = static_cast<const ContainerOpen &>(msg);
-	const std::vector<ItemSlot> &slots = container.get_inventory();
-	(void)slots;
-	// guardar los slots del cofre
+	const std::vector<ItemSlot> &received = container.get_inventory();
+	std::vector<InventorySlot> slots;
+	slots.reserve(received.size());
+	std::transform(received.begin(), received.end(),
+		       std::back_inserter(slots), [](const ItemSlot &slot) {
+			       return InventorySlot{ slot.name, slot.quantity,
+						     slot.quality };
+		       });
+	world_state.chest().open(slots);
 }
 
 void SmessageHandler::handle_container_close()
 {
-	// cerrar el popup
+	world_state.chest().close();
 }
 
 void SmessageHandler::handle_community_status_open()

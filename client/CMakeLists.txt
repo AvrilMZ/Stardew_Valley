@@ -12,6 +12,7 @@ target_sources(sv_client
         src/model/community_state.cpp
         src/model/menu_state.cpp
         src/model/settings_state.cpp
+        src/model/chest_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -81,6 +82,8 @@ target_sources(sv_client
         src/view/HUD/panels/modal_view.cpp
         src/view/HUD/panels/menu_view.cpp
         src/view/HUD/panels/settings_view.cpp
+        src/view/HUD/panels/chest_view.cpp
+        src/view/HUD/widgets/slot_view.cpp
         src/view/HUD/panels/community_view.cpp
         src/view/HUD/widgets/nine_slice.cpp
         src/view/HUD/widgets/text_label.cpp
@@ -113,6 +116,7 @@ target_sources(sv_client
         src/model/community_state.h
         src/model/menu_state.h
         src/model/settings_state.h
+        src/model/chest_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h
@@ -182,6 +186,8 @@ target_sources(sv_client
         src/view/HUD/panels/modal_view.h
         src/view/HUD/panels/menu_view.h
         src/view/HUD/panels/settings_view.h
+        src/view/HUD/panels/chest_view.h
+        src/view/HUD/widgets/slot_view.h
         src/view/HUD/panels/community_view.h
         src/view/HUD/widgets/nine_slice.h
         src/view/HUD/widgets/text_label.h

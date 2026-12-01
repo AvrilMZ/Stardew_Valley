@@ -32,6 +32,7 @@
 //  - CommunityText: texts of the community center panel.
 //  - MenuText: texts of the pause menu.
 //  - SettingsText: texts of the settings panel.
+//  - ChestText: texts of the open chest panel.
 //  - WorldStyle: colors of the world.
 //  - Layout: where each part of the screen goes.
 
@@ -823,6 +824,11 @@ inline const std::string RAISE = "+";
 inline const std::string PERCENT = "%";
 } // namespace SettingsText
 
+namespace ChestText
+{
+inline const std::string TITLE = "Chest";
+} // namespace ChestText
+
 namespace WorldStyle
 {
 inline const SDL2pp::Color BACKGROUND(0, 0, 0);
@@ -977,6 +983,16 @@ inline constexpr int GAP_PX = 16;
 // How much each - and + press changes a volume.
 inline constexpr int STEP_PERCENT = 10;
 } // namespace Settings
+
+// Open chest: its slots in a grid, and the player's inventory below.
+namespace Chest
+{
+inline constexpr int PADDING_PX = HudStyle::BORDER_PX + 16;
+inline constexpr int SLOT_PX = Hotbar::SLOT_PX;
+inline constexpr int COLUMNS = 10;
+// Between the title and the chest, and between the chest and the inventory.
+inline constexpr int GAP_PX = 16;
+} // namespace Chest
 
 } // namespace Layout
 

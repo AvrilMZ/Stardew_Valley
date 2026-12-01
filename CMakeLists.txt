@@ -41,7 +41,7 @@ function(sv_set_assets_dir target)
     elseif (SV_ASSETS_INSTALL_DIR)
         target_compile_definitions(${target} PRIVATE SV_ASSETS_DIR="${SV_ASSETS_INSTALL_DIR}")
     else ()
-        target_compile_definitions(${target} PRIVATE SV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
+        target_compile_definitions(${target} PRIVATE SV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/client/assets")
     endif ()
 endfunction()
 
@@ -310,7 +310,7 @@ if (SV_EDITOR)
 endif ()
 
 if (SV_CLIENT OR SV_EDITOR)
-    install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION share/stardew_valley/assets)
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/client/assets/ DESTINATION share/stardew_valley/assets)
 endif ()
 
 if (SV_CLIENT OR SV_SERVER)

@@ -73,6 +73,10 @@ void GameLoop::run()
 		     services_.common_chests.prune_stale()) {
 			ContainerHandlers::notify_close(monitor, entry.first);
 		}
+		// Al empezar un día nuevo se borran los enemigos, y eso pasa al final
+		// del tick, después del refresh de abajo. Sin este, el mundo usaría
+		// punteros a enemigos borrados.
+		refresh_collisions();
 		const uint64_t elapsed_frames = loop_.sleep_until_next_frame();
 		const std::chrono::duration<double> delta =
 			frame_time_ * static_cast<double>(elapsed_frames);

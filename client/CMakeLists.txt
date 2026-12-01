@@ -4,6 +4,7 @@ target_sources(sv_client
         PRIVATE
         src/main.cpp
         src/client.cpp
+        src/client_launcher.cpp
 
         src/model/world_state.cpp
         src/model/players_state.cpp
@@ -23,6 +24,7 @@ target_sources(sv_client
 
         src/sound/sound_manager.cpp
         src/sound/sound_resources.cpp
+        src/sound/world_sounds.cpp
 
         src/view/animation/animation.cpp
         src/view/SDL/texture_manager.cpp
@@ -64,7 +66,9 @@ target_sources(sv_client
         src/net/client_receiver.cpp
         src/net/lobby_handler.cpp
 
-        src/view/entities/player_view.cpp
+        src/view/animation/player_anim.cpp
+        src/view/entities/farmer/farmer_drawer.cpp
+        src/view/entities/farmer/player_view.cpp
         src/view/entities/map_view.cpp
         src/view/entities/crop_view.cpp
         src/view/entities/mineral_view.cpp
@@ -116,10 +120,13 @@ target_sources(sv_client
 
         PUBLIC
         src/client.h
+        src/client_launcher.h
 
         src/sound/sound_manager.h
         src/sound/sound_resources.h
         src/sound/sound_constants.h
+        src/sound/snapshot_before.h
+        src/sound/world_sounds.h
 
         src/model/world_state.h
         src/model/players_state.h
@@ -135,7 +142,11 @@ target_sources(sv_client
         src/model/inventory.h
         src/model/entities/player.h
 
-        src/view/entities/player_view.h
+        src/view/animation/player_anim.h
+        src/view/entities/farmer/farmer_drawer.h
+        src/view/entities/farmer/farmer_pose.h
+        src/view/entities/farmer/player_body.h
+        src/view/entities/farmer/player_view.h
         src/view/entities/map_view.h
         src/view/entities/crop_view.h
         src/view/entities/mineral_view.h
@@ -160,7 +171,12 @@ target_sources(sv_client
         src/view/SDL/font_manager.h
 
         src/view/sprite_layout.h
-        src/view/view_constants.h
+        src/view/constants/layout.h
+        src/view/constants/sheets.h
+        src/view/constants/sprite_sizes.h
+        src/view/constants/style.h
+        src/view/constants/texts.h
+        src/view/constants/tiles.h
         src/view/catalogs/farmer_catalog.h
         src/view/catalogs/clothes_catalog.h
         src/customization/clothes_sheets.h

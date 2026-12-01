@@ -1,6 +1,6 @@
 #include "map_catalog.h"
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sheets.h"
 
 MapCatalog::MapCatalog(SpriteFactory &factory)
 	: factory(factory)

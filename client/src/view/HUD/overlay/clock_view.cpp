@@ -4,7 +4,10 @@
 #include <string>
 
 #include "client/src/view/sprite_layout.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/tiles.h"
 
 namespace Hud = SpriteSizes::Hud;
 
@@ -80,11 +83,13 @@ std::string ClockView::shown_time(const GameTime &time,
 	return time_text(time, "");
 }
 
-// The weekday repeats every 7 days, starting on day 1.
+// The weekday repeats every 7 days, starting on day 1. The number shown is the
+// day of the month, so it goes back to 1 after DAYS_PER_MONTH.
 std::string ClockView::day_text(const GameTime &time) const
 {
 	std::size_t weekday = (time.day + 6) % HudStyle::WEEKDAYS.size();
-	return HudStyle::WEEKDAYS[weekday] + " " + std::to_string(time.day);
+	uint32_t day_of_month = (time.day - 1) % HudStyle::DAYS_PER_MONTH + 1;
+	return HudStyle::WEEKDAYS[weekday] + " " + std::to_string(day_of_month);
 }
 
 void ClockView::update_labels()

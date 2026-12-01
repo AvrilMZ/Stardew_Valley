@@ -3,7 +3,8 @@
 #include <algorithm>
 #include <vector>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/tiles.h"
 
 MapMiniature::MapMiniature(Canvas &canvas, const MapCatalog &maps,
 			   const DecorationCatalog &decorations)

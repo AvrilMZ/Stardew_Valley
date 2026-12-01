@@ -4,7 +4,9 @@
 #include <string>
 
 #include "client/src/view/sprite_layout.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/tiles.h"
 
 namespace Hud = SpriteSizes::Hud;
 

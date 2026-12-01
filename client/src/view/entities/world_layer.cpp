@@ -3,7 +3,9 @@
 #include <vector>
 
 #include "client/src/view/sprite_layout.h"
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/tiles.h"
 
 using SpriteSizes::Enemies::HEALTH_BAR_BACK;
 using SpriteSizes::Enemies::HEALTH_BAR_FILL;

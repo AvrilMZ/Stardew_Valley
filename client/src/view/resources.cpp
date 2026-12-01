@@ -1,6 +1,8 @@
 #include "resources.h"
 
-#include "view_constants.h"
+#include "client/src/view/constants/sheets.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
 
 std::vector<std::string> Resources::loose_sheets() const
 {

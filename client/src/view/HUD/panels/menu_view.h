@@ -11,6 +11,7 @@
 #include "client/src/view/HUD/widgets/text_label.h"
 #include "client/src/view/SDL/canvas.h"
 #include "client/src/view/catalogs/hud_catalog.h"
+#include "client/src/view/constants/layout.h"
 
 // A button of the menu: what it does and the text inside it.
 struct MenuButton {

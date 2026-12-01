@@ -3,7 +3,8 @@
 #include <sstream>
 #include <string>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/style.h"
 
 using Layout::SCREEN_MARGIN_PX;
 using Layout::Chat::EMPTY_INPUT;

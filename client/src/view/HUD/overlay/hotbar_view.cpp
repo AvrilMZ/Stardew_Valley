@@ -2,7 +2,9 @@
 
 #include <memory>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
+#include "client/src/view/constants/sprite_sizes.h"
+#include "client/src/view/constants/style.h"
 
 using Layout::SCREEN_MARGIN_PX;
 using Layout::Hotbar::GAP_PX;

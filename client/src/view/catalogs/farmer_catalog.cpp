@@ -47,7 +47,7 @@ Sprite FarmerCatalog::arms(int column, common::Direction dir) const
 	return arms_at({ column, row_of(dir) });
 }
 
-int FarmerCatalog::head_drop(SheetCell cell)
+int FarmerCatalog::head_drop(SheetCell cell) const
 {
 	auto found = Farmer::HEAD_DROP.find({ cell.col, cell.row });
 	if (found == Farmer::HEAD_DROP.end())
@@ -55,7 +55,7 @@ int FarmerCatalog::head_drop(SheetCell cell)
 	return found->second;
 }
 
-SDL2pp::Color FarmerCatalog::hair_color(const Appearance &look)
+SDL2pp::Color FarmerCatalog::hair_color(const Appearance &look) const
 {
 	const Customization::Color &color = look.hair_color;
 	return SDL2pp::Color(color.r, color.g, color.b);

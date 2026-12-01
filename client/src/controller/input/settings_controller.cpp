@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/layout.h"
 
 using Layout::Settings::STEP_PERCENT;
 

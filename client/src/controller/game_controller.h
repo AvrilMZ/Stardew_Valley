@@ -1,7 +1,9 @@
 #ifndef __GAME_CONTROLLER_H__
 #define __GAME_CONTROLLER_H__
 
+#include <functional>
 #include <memory>
+#include <vector>
 #include <SDL2/SDL.h>
 
 #include "common/queue.h"
@@ -32,6 +34,8 @@
 class GameController {
     private:
 	using ClientMsg = ClientProtocol::ClientMsg;
+	// True if it took the event.
+	using InputHandler = std::function<bool(const SDL_Event &)>;
 
 	SleepController sleep;
 	DialogController dialog;
@@ -45,6 +49,16 @@ class GameController {
 	HotbarController hotbar;
 	ClickController click;
 
+	// Open panels take every input, before the menu and the chat.
+	const std::vector<InputHandler> PANELS;
+	// Asked after the chat.
+	const std::vector<InputHandler> PANELS_AFTER_CHAT;
+	// Playing: walking, picking a slot, clicking the world.
+	const std::vector<InputHandler> GAMEPLAY;
+
+	// True if one of the handlers took the event.
+	bool any_takes(const std::vector<InputHandler> &handlers,
+		       const SDL_Event &event) const;
 	// False if the event closes the game.
 	bool handle_event(const SDL_Event &event);
 
@@ -61,7 +75,6 @@ class GameController {
 		       WorldMapState &world_map_state, SleepState &sleep_state,
 		       SoundManager &sounds);
 
-	// Handles every pending SDL event. False once the player closes the game.
 	bool process_events();
 
 	~GameController() = default;

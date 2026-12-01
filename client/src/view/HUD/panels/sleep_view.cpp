@@ -1,6 +1,7 @@
 #include "sleep_view.h"
 
-#include "client/src/view/view_constants.h"
+#include "client/src/view/constants/style.h"
+#include "client/src/view/constants/texts.h"
 
 using SleepStyle::BLACK_ALPHA;
 using SleepStyle::FADE_IN_END;

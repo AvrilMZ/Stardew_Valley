@@ -33,6 +33,7 @@ enum class Opcode : uint8_t {
 	WORLD_OVERVIEW = 0x21,
 	PLAYER_LOCATIONS = 0x22,
 	PLAYER_ACTION = 0x23,
+	MAP_PREVIEW = 0x24,
 	// ...
 };
 

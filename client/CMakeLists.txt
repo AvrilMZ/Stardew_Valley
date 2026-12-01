@@ -12,6 +12,9 @@ target_sources(sv_client
         src/model/community_state.cpp
         src/model/menu_state.cpp
         src/model/settings_state.cpp
+        src/model/chest_state.cpp
+        src/model/world_map_state.cpp
+        src/model/sleep_state.cpp
         src/model/dialog_state.cpp
         src/model/inventory.cpp
 
@@ -50,6 +53,9 @@ target_sources(sv_client
         src/controller/input/community_controller.cpp
         src/controller/input/menu_controller.cpp
         src/controller/input/settings_controller.cpp
+        src/controller/input/chest_controller.cpp
+        src/controller/input/world_map_controller.cpp
+        src/controller/input/sleep_controller.cpp
         src/controller/chat/chat_controller.cpp
         src/controller/handler/smessage_handler.cpp
 
@@ -64,9 +70,12 @@ target_sources(sv_client
         src/view/entities/mineral_view.cpp
         src/view/entities/dungeon_view.cpp
         src/view/entities/enemy_view.cpp
+        src/view/entities/blood_view.cpp
+        src/view/entities/chest_lid_view.cpp
         src/view/entities/animal_view.cpp
         src/view/entities/world_layer.cpp
         src/view/world_view.cpp
+        src/view/render/night_filter.cpp
         src/view/resources.cpp
 
         src/view/HUD/overlay/chat_view.cpp
@@ -74,11 +83,18 @@ target_sources(sv_client
         src/view/HUD/overlay/cursor_view.cpp
         src/view/HUD/overlay/gold_view.cpp
         src/view/HUD/overlay/gold_popup_view.cpp
+        src/view/HUD/overlay/name_tag_view.cpp
         src/view/HUD/overlay/hotbar_view.cpp
         src/view/HUD/hud_layer.cpp
         src/view/HUD/panels/modal_view.cpp
         src/view/HUD/panels/menu_view.cpp
         src/view/HUD/panels/settings_view.cpp
+        src/view/HUD/panels/chest_view.cpp
+        src/view/HUD/world_map/world_map_view.cpp
+        src/view/HUD/panels/sleep_view.cpp
+        src/view/HUD/world_map/world_map_layout.cpp
+        src/view/HUD/world_map/map_miniature.cpp
+        src/view/HUD/widgets/slot_view.cpp
         src/view/HUD/panels/community_view.cpp
         src/view/HUD/widgets/nine_slice.cpp
         src/view/HUD/widgets/text_label.cpp
@@ -111,6 +127,9 @@ target_sources(sv_client
         src/model/community_state.h
         src/model/menu_state.h
         src/model/settings_state.h
+        src/model/chest_state.h
+        src/model/world_map_state.h
+        src/model/sleep_state.h
         src/model/dialog_state.h
         src/model/inventory.h
         src/model/entities/player.h
@@ -121,6 +140,8 @@ target_sources(sv_client
         src/view/entities/mineral_view.h
         src/view/entities/dungeon_view.h
         src/view/entities/enemy_view.h
+        src/view/entities/blood_view.h
+        src/view/entities/chest_lid_view.h
         src/view/entities/animal_view.h
         src/view/entities/world_layer.h
         src/view/world_view.h
@@ -161,6 +182,9 @@ target_sources(sv_client
         src/controller/input/community_controller.h
         src/controller/input/menu_controller.h
         src/controller/input/settings_controller.h
+        src/controller/input/chest_controller.h
+        src/controller/input/world_map_controller.h
+        src/controller/input/sleep_controller.h
         src/controller/chat/chat_controller.h
         src/controller/handler/smessage_handler.h
 
@@ -174,11 +198,19 @@ target_sources(sv_client
         src/view/HUD/overlay/cursor_view.h
         src/view/HUD/overlay/gold_view.h
         src/view/HUD/overlay/gold_popup_view.h
+        src/view/HUD/overlay/name_tag_view.h
         src/view/HUD/overlay/hotbar_view.h
         src/view/HUD/hud_layer.h
         src/view/HUD/panels/modal_view.h
         src/view/HUD/panels/menu_view.h
         src/view/HUD/panels/settings_view.h
+        src/view/HUD/panels/chest_view.h
+        src/view/HUD/world_map/world_map_view.h
+        src/view/HUD/panels/sleep_view.h
+        src/view/HUD/world_map/world_map_layout.h
+        src/view/HUD/world_map/map_miniature.h
+        src/view/HUD/world_map/world_map_constants.h
+        src/view/HUD/widgets/slot_view.h
         src/view/HUD/panels/community_view.h
         src/view/HUD/widgets/nine_slice.h
         src/view/HUD/widgets/text_label.h
@@ -186,6 +218,8 @@ target_sources(sv_client
         src/view/render/camera.h
         src/view/render/z_renderer.h
         src/view/render/drawable.h
+        src/view/render/health_bar.h
+        src/view/render/night_filter.h
 
         src/lobby/lobby_window.h
         src/lobby/customize_window.h

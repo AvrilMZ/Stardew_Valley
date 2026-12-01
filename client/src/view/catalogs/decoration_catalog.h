@@ -27,6 +27,8 @@ class DecorationCatalog {
 
 	bool has_decoration(const std::string &item_id) const;
 	Sprite sprite(const std::string &item_id) const;
+	// Frame of the chest's lid, from 1 (closed) to 5 (open).
+	Sprite chest_lid(int frame) const;
 
 	~DecorationCatalog() = default;
 };

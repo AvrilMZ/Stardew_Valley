@@ -16,6 +16,8 @@ class AnimalCatalog {
     public:
 	explicit AnimalCatalog(SpriteFactory &factory);
 
+	// The empty speech bubble over the animals ready to be picked up.
+	Sprite bubble() const;
 	bool has_species(const std::string &species) const;
 	bool is_flipped(const std::string &species,
 			common::Direction dir) const;

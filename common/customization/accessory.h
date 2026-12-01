@@ -6,13 +6,17 @@
 namespace Customization
 {
 
-enum class Accessory : uint8_t { 
-    NONE, 
-    ACCESSORY_1,
-    ACCESSORY_2,
-    ACCESSORY_3,
-    ACCESSORY_4,
-    ACCESSORY_5
+enum class Accessory : uint8_t {
+	NONE,
+	ACCESSORY_1,
+	ACCESSORY_2,
+	ACCESSORY_3,
+	ACCESSORY_4,
+	ACCESSORY_5,
+	ACCESSORY_6,
+	ACCESSORY_7,
+	ACCESSORY_8,
+	ACCESSORY_9
 };
 
 } // Customization

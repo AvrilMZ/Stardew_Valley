@@ -1,6 +1,9 @@
 #include "smessage_handler.h"
 
 #include <algorithm>
+#include <iterator>
+#include <memory>
+#include <string>
 #include <chrono>
 #include <iostream>
 #include <cstdint>
@@ -15,6 +18,7 @@
 #include "common/protocol/server/message/msg_chat_update.h"
 #include "common/protocol/server/message/msg_gift_offer.h"
 #include "common/protocol/server/message/msg_map_layout.h"
+#include "common/protocol/server/message/msg_map_preview.h"
 #include "common/protocol/server/message/msg_multiplayer_code.h"
 #include "common/protocol/server/message/msg_characters.h"
 #include "common/protocol/server/message/msg_player_action.h"
@@ -41,6 +45,7 @@ using Protocol::Server::Message::PlayerStats;
 using Protocol::Server::Message::WorldSnapshot;
 using Protocol::Server::Message::PlayerLocations;
 using Protocol::Server::Message::WorldOverview;
+using Protocol::Server::Message::MapPreview;
 using Protocol::Server::Message::CommunityStatusUpdate;
 using Protocol::Server::Message::DungeonChests;
 using Protocol::Server::Message::ContainerOpen;
@@ -66,6 +71,8 @@ SmessageHandler::SmessageHandler(Queue<std::shared_ptr<ServerMsg> > &server_msgs
 		  [this](const ServerMsg &m) { handle_world_snapshot(m); } },
 		{ Opcode::WORLD_OVERVIEW,
 		  [this](const ServerMsg &m) { handle_world_overview(m); } },
+		{ Opcode::MAP_PREVIEW,
+		  [this](const ServerMsg &m) { handle_map_preview(m); } },
 		{ Opcode::PLAYER_LOCATIONS,
 		  [this](const ServerMsg &m) { handle_player_locations(m); } },
 		{ Opcode::PLAYER_ACTION,
@@ -165,6 +172,14 @@ void SmessageHandler::handle_dungeon_chests(const ServerMsg &msg)
 	}
 }
 
+void SmessageHandler::check_new_day(uint32_t old_day, bool first)
+{
+	uint32_t day = world_state.get_game_time().day;
+	if (!first && day != old_day) {
+		world_state.sleep().start_day();
+	}
+}
+
 void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 {
 	const auto &snapshot = static_cast<const WorldSnapshot &>(msg);
@@ -190,7 +205,9 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 		old_y = world_state.players().get_local().get_y();
 	}
 
+	const uint32_t old_day = world_state.get_game_time().day;
 	world_state.update_game_time(snapshot.get_game_time());
+	check_new_day(old_day, first);
 	world_state.map().update_mineral_tiles(snapshot.get_mineral_tiles());
 	world_state.map().update_tilled_tiles(snapshot.get_tilled_tiles());
 	world_state.map().update_enemies(snapshot.get_enemies());
@@ -215,16 +232,23 @@ void SmessageHandler::handle_world_snapshot(const ServerMsg &msg)
 void SmessageHandler::handle_world_overview(const ServerMsg &msg)
 {
 	const auto &overview = static_cast<const WorldOverview &>(msg);
-	// Guardar overview.get_maps() y overview.get_points()
-	(void)overview;
+	world_state.world_map().set_overview(overview.get_maps(),
+					     overview.get_points());
+}
+
+void SmessageHandler::handle_map_preview(const ServerMsg &msg)
+{
+	const auto &preview = static_cast<const MapPreview &>(msg);
+	world_state.world_map().set_preview(
+		preview.get_map_id(), preview.get_width(), preview.get_height(),
+		preview.get_tiles(), preview.get_overlays(),
+		preview.get_elements());
 }
 
 void SmessageHandler::handle_player_locations(const ServerMsg &msg)
 {
 	const auto &locations = static_cast<const PlayerLocations &>(msg);
-	// Guardar locations.get_locations() (posiciones en units que
-	// se actualizan en cada tick mientras el mapa está abierto).
-	(void)locations;
+	world_state.world_map().set_locations(locations.get_locations());
 }
 
 void SmessageHandler::handle_player_action(const ServerMsg &msg)
@@ -261,6 +285,9 @@ void SmessageHandler::handle_player_stats(const ServerMsg &msg)
 	world_state.update_stats(stats_msg.get_stats());
 	if (!first) {
 		play_stats_sounds(old_stats);
+		if (world_state.get_stats().health < old_stats.health) {
+			world_state.players().local_took_hit();
+		}
 	}
 }
 
@@ -290,14 +317,25 @@ void SmessageHandler::handle_container_open(const ServerMsg &msg)
 	using ItemSlot = Protocol::Server::Message::DTO::ItemSlot;
 
 	const auto &container = static_cast<const ContainerOpen &>(msg);
-	const std::vector<ItemSlot> &slots = container.get_inventory();
-	(void)slots;
-	// guardar los slots del cofre
+	const std::vector<ItemSlot> &received = container.get_inventory();
+	std::vector<InventorySlot> slots;
+	slots.reserve(received.size());
+	std::transform(received.begin(), received.end(),
+		       std::back_inserter(slots), [](const ItemSlot &slot) {
+			       return InventorySlot{ slot.name, slot.quantity,
+						     slot.quality };
+		       });
+	// The server sends the chest again after every move: only the first
+	// one opens it.
+	if (!world_state.chest().is_open()) {
+		sounds.play_next("open_chest", SoundEvents::OPEN_CHEST);
+	}
+	world_state.chest().open(container.get_tile(), slots);
 }
 
 void SmessageHandler::handle_container_close()
 {
-	// cerrar el popup
+	world_state.chest().close();
 }
 
 void SmessageHandler::handle_community_status_open()

@@ -30,6 +30,7 @@ namespace infrastructure::game
 {
 void ContainerHandlers::notify_open(net::ClientsMonitor &monitor,
 				    const core::PlayerId player_id,
+				    const math::Coordinate &tile,
 				    const domain::inventory::Inventory &contents)
 {
 	std::vector<Protocol::Server::Message::DTO::ItemSlot> slots;
@@ -42,7 +43,7 @@ void ContainerHandlers::notify_open(net::ClientsMonitor &monitor,
 	monitor.send_to(
 		player_id,
 		std::make_shared<Protocol::Server::Message::ContainerOpen>(
-			slots));
+			tile, slots));
 }
 
 void ContainerHandlers::notify_close(net::ClientsMonitor &monitor,
@@ -123,7 +124,9 @@ void ContainerHandlers::handle_move(
 	if (open_id.has_value()) {
 		const domain::decoration::Chest *chest = chests.chest(*open_id);
 		if (chest != nullptr) {
-			notify_open(monitor, player_id, chest->get_inventory());
+			notify_open(monitor, player_id,
+				    chest->get_position().coordinate,
+				    chest->get_inventory());
 		}
 	}
 }

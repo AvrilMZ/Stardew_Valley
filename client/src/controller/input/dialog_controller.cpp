@@ -13,10 +13,12 @@ using Protocol::Client::Message::GiftResponse;
 
 DialogController::DialogController(
 	Queue<std::shared_ptr<ClientMsg> > &command_queue,
-	const WorldView &world_view, DialogState &dialogs, SoundManager &sounds)
+	const WorldView &world_view, DialogState &dialogs, SleepState &sleep,
+	SoundManager &sounds)
 	: command_queue(command_queue)
 	, world_view(world_view)
 	, dialogs(dialogs)
+	, sleep(sleep)
 	, sounds(sounds)
 	, EVENT_HANDLERS({
 		  { SDL_KEYDOWN,
@@ -65,6 +67,7 @@ void DialogController::answer_sleep(DialogAnswer answer)
 {
 	if (answer == DialogAnswer::ACCEPT) {
 		command_queue.push(std::make_shared<DayOK>());
+		sleep.wait_for_others();
 	}
 	dialogs.close_sleep();
 }

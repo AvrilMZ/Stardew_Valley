@@ -1,6 +1,7 @@
 #ifndef __PLAYER_VIEW_H__
 #define __PLAYER_VIEW_H__
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -13,11 +14,18 @@
 #include "client/src/model/players_state.h"
 #include "common/customization/appearance.h"
 
+// The body of a player and whose it is, to know which one the mouse is over.
+struct PlayerBody {
+	uint16_t id;
+	Drawable body;
+};
+
 // Draws the players in the world, with their clothes: walking, or using a
 // tool.
 class PlayerView {
     private:
 	using SheetCell = SpriteSizes::SheetCell;
+	using SheetPoint = SpriteSizes::SheetPoint;
 	using Step = SpriteSizes::ToolUse::Step;
 	// Empty until the server sends the player's character.
 	using Look = std::optional<Customization::Appearance>;
@@ -42,6 +50,10 @@ class PlayerView {
 		common::Direction dir = common::Direction::DOWN;
 		// Last action_seq seen. A different one means a new swing.
 		uint8_t last_seq = 0;
+		// Only has a value while the hit effect plays.
+		std::optional<Animation> hurt;
+		// Last hurt_seq seen. A different one means a new hit.
+		uint8_t last_hurt_seq = 0;
 
 		Anim();
 	};
@@ -54,6 +66,7 @@ class PlayerView {
 
 	static void update_walk(Anim &anim, const Player &player, uint64_t it);
 	void update_tool(Anim &anim, const Player &player, uint64_t it) const;
+	void update_hurt(Anim &anim, const Player &player, uint64_t it) const;
 	void start_tool(Anim &anim, ToolAction action,
 			common::Direction dir) const;
 
@@ -74,8 +87,14 @@ class PlayerView {
 	void add_tool_pose(const Player &player, const Look &look,
 			   const Anim &anim,
 			   std::vector<Drawable> &items) const;
+	// Where the tool rotates, if its step says; empty for its center.
+	std::optional<SDL2pp::Point> pivot_on_screen(const Step &step,
+						     bool flip) const;
 	Drawable held_tool(ToolAction action, const Step &step,
 			   const SDL2pp::Rect &body, bool flip) const;
+	// Shakes the layers of a hit player and changes alpha.
+	void apply_hurt(const Anim &anim, std::vector<Drawable> &items,
+			std::size_t first) const;
 
 	PlayerView(const PlayerView &) = delete;
 	PlayerView &operator=(const PlayerView &) = delete;
@@ -89,7 +108,7 @@ class PlayerView {
 	// The body of every player but the local one, to know what the mouse
 	// is over.
 	void collect_others(const PlayersState &players,
-			    std::vector<Drawable> &items) const;
+			    std::vector<PlayerBody> &bodies) const;
 
 	~PlayerView() = default;
 };

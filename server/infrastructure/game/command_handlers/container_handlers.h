@@ -23,6 +23,7 @@ class ContainerHandlers final {
 	 */
 	static void notify_open(net::ClientsMonitor &monitor,
 				core::PlayerId player_id,
+				const math::Coordinate &tile,
 				const domain::inventory::Inventory &contents);
 
 	/**

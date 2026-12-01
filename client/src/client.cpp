@@ -42,6 +42,10 @@ void Client::update_state_from_server(WorldView &world_view)
 		world_view.set_map(world_state.map());
 		world_state.map().known_change();
 	}
+	if (world_state.world_map().previews_changed()) {
+		world_view.set_world_map(world_state.world_map());
+		world_state.world_map().known_previews_change();
+	}
 }
 
 void Client::game_loop(WorldView &world_view, GameController &controller)
@@ -77,7 +81,9 @@ void Client::run()
 				  world_state.chat(), world_state.players(),
 				  world_state.dialogs(),
 				  world_state.community(), world_state.menu(),
-				  world_state.settings(), sounds);
+				  world_state.settings(), world_state.chest(),
+				  world_state.world_map(), world_state.sleep(),
+				  sounds);
 
 	game_loop(world_view, controller);
 	if (lost_connection()) {

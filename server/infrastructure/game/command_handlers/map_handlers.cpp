@@ -8,21 +8,24 @@
 #include "common/map/point_of_interest_kind.h"
 #include "common/protocol/client/opcode.h"
 #include "common/protocol/server/message/dto/map_info_dto.h"
+#include "common/protocol/server/message/msg_map_preview.h"
 #include "server/domain/player/player.h"
 
 namespace infrastructure::game
 {
 
-void MapHandlers::register_handlers(CommandHandler &handler,
-				    application::player::PlayerManager &players,
-				    const domain::world::World &world,
-				    net::ClientsMonitor &monitor)
+void MapHandlers::register_handlers(
+	CommandHandler &handler, application::player::PlayerManager &players,
+	const domain::world::World &world, net::ClientsMonitor &monitor,
+	const application::dungeon::DungeonChestService &dungeon_chests)
 {
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::MAP_OPEN,
-		[&players, &world,
-		 &monitor](const application::ClientRequest &request) {
-			handle_map_open(request, players, world, monitor);
+		[&players, &world, &monitor,
+		 layouts = MapLayoutBuilder(dungeon_chests)](
+			const application::ClientRequest &request) {
+			handle_map_open(request, players, world, monitor,
+					layouts);
 		});
 	handler.register_handler(
 		Protocol::Client::Message::Opcode::MAP_CLOSE,
@@ -34,7 +37,8 @@ void MapHandlers::register_handlers(CommandHandler &handler,
 void MapHandlers::handle_map_open(const application::ClientRequest &request,
 				  application::player::PlayerManager &players,
 				  const domain::world::World &world,
-				  net::ClientsMonitor &monitor)
+				  net::ClientsMonitor &monitor,
+				  const MapLayoutBuilder &layouts)
 {
 	domain::player::Player *player = players.find(request.player_id);
 	if (!player) {
@@ -42,6 +46,7 @@ void MapHandlers::handle_map_open(const application::ClientRequest &request,
 	}
 	player->set_map_open(true);
 	monitor.send_to(request.player_id, overview_message(world));
+	send_previews(request.player_id, world, monitor, layouts);
 }
 
 void MapHandlers::handle_map_close(const application::ClientRequest &request,
@@ -74,6 +79,33 @@ MapHandlers::overview_message(const domain::world::World &world)
 	}
 	return std::make_shared<Protocol::Server::Message::WorldOverview>(
 		std::move(maps), std::move(points));
+}
+
+bool MapHandlers::is_previewed(const domain::world::Map &map)
+{
+	return map.get_type() == MapType::Farm ||
+	       map.get_type() == MapType::Town;
+}
+
+void MapHandlers::send_previews(core::PlayerId player_id,
+				const domain::world::World &world,
+				net::ClientsMonitor &monitor,
+				const MapLayoutBuilder &layouts)
+{
+	for (const domain::world::Map *map : world.all_maps()) {
+		if (!is_previewed(*map)) {
+			continue;
+		}
+		std::shared_ptr<MapLayoutBuilder::MapLayout> layout =
+			layouts.layout_of(*map);
+		monitor.send_to(
+			player_id,
+			std::make_shared<Protocol::Server::Message::MapPreview>(
+				map->get_id().value(), layout->get_width(),
+				layout->get_height(), layout->get_tiles(),
+				layout->get_overlays(),
+				layout->get_elements()));
+	}
 }
 
 std::vector<MapHandlers::PointOfInterest>

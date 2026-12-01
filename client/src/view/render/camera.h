@@ -22,7 +22,6 @@ class Camera {
 
 	int clamp_axis(int position, int map_size, int screen_size) const;
 	void clamp_to_map();
-	SDL2pp::Rect to_screen(const SDL2pp::Rect &world) const;
 
     public:
 	Camera(int screen_width, int screen_height, int search_margin_px);
@@ -43,6 +42,7 @@ class Camera {
 	bool is_visible(const Drawable &item) const;
 	// The item moved to screen coordinates.
 	Drawable project(const Drawable &item) const;
+	SDL2pp::Rect to_screen(const SDL2pp::Rect &world) const;
 
 	SDL2pp::Point to_world(const SDL2pp::Point &screen) const;
 };

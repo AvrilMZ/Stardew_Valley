@@ -7,8 +7,13 @@ GameController::GameController(
 	const Inventory &inventory, const WorldView &world_view,
 	ChatState &chat_state, PlayersState &players, DialogState &dialogs,
 	CommunityState &community_state, MenuState &menu_state,
-	SettingsState &settings_state, SoundManager &sounds)
-	: dialog(command_queue, world_view, dialogs, sounds)
+	SettingsState &settings_state, const ChestState &chest_state,
+	WorldMapState &world_map_state, SleepState &sleep_state,
+	SoundManager &sounds)
+	: sleep(sleep_state)
+	, dialog(command_queue, world_view, dialogs, sleep_state, sounds)
+	, chest(command_queue, world_view, chest_state, inventory)
+	, world_map(command_queue, world_map_state)
 	, settings(world_view, settings_state, menu_state, sounds)
 	, chat(command_queue, chat_state)
 	, community(command_queue, world_view, community_state)
@@ -24,7 +29,23 @@ bool GameController::handle_event(const SDL_Event &event)
 	if (event.type == SDL_QUIT)
 		return false;
 
+	// Between two days: takes every input.
+	if (sleep.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+
 	if (dialog.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+	// Open chest: takes every input.
+	if (chest.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+	// Open world map: takes every input.
+	if (world_map.handle_event(event)) {
 		movement.clear();
 		return true;
 	}
@@ -44,6 +65,11 @@ bool GameController::handle_event(const SDL_Event &event)
 		return true;
 	}
 	if (community.handle_event(event)) {
+		movement.clear();
+		return true;
+	}
+	// Closed map: M opens it, unless the chat took it.
+	if (world_map.open_on_key(event)) {
 		movement.clear();
 		return true;
 	}

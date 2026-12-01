@@ -136,6 +136,90 @@ sell = 30
 buy = 80
 sell = 40
 
+[prices.decorations.house_plant]
+buy = 50
+sell = 25
+
+[prices.decorations.small_plant]
+buy = 40
+sell = 20
+
+[prices.decorations.fern]
+buy = 40
+sell = 20
+
+[prices.decorations.potted_cactus]
+buy = 50
+sell = 25
+
+[prices.decorations.bonsai]
+buy = 90
+sell = 45
+
+[prices.decorations.potted_pine]
+buy = 70
+sell = 35
+
+[prices.decorations.cactus]
+buy = 70
+sell = 35
+
+[prices.decorations.palm]
+buy = 90
+sell = 45
+
+[prices.decorations.sunflower]
+buy = 60
+sell = 30
+
+[prices.decorations.sunflower_vase]
+buy = 60
+sell = 30
+
+[prices.decorations.skeleton_statue]
+buy = 120
+sell = 60
+
+[prices.decorations.tiki_statue]
+buy = 100
+sell = 50
+
+[prices.decorations.christmas_tree]
+buy = 150
+sell = 75
+
+[prices.decorations.birdhouse]
+buy = 80
+sell = 40
+
+[prices.decorations.coat_rack]
+buy = 70
+sell = 35
+
+[prices.decorations.globe]
+buy = 80
+sell = 40
+
+[prices.decorations.crystal]
+buy = 110
+sell = 55
+
+[prices.decorations.street_lamp]
+buy = 100
+sell = 50
+
+[prices.decorations.table_lamp]
+buy = 70
+sell = 35
+
+[prices.decorations.lantern]
+buy = 80
+sell = 40
+
+[prices.decorations.mushroom_lamp]
+buy = 90
+sell = 45
+
 
 # ─── Minería ────────────────────────────────────────────────
 [mining]

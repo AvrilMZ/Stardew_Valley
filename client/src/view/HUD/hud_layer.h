@@ -12,6 +12,7 @@
 #include "client/src/view/HUD/panels/community_view.h"
 #include "client/src/view/HUD/panels/menu_view.h"
 #include "client/src/view/HUD/overlay/gold_popup_view.h"
+#include "client/src/view/HUD/overlay/name_tag_view.h"
 #include "client/src/view/HUD/overlay/gold_view.h"
 #include "client/src/view/HUD/overlay/hotbar_view.h"
 #include "client/src/view/HUD/panels/modal_view.h"
@@ -35,6 +36,7 @@ class HudLayer {
 	VitalsView vitals;
 	ChatView chat;
 	GoldPopupView gold_popup;
+	NameTagView name_tag;
 	CommunityView community;
 	MenuView menu;
 	// Opened from the menu, in its place.
@@ -57,6 +59,10 @@ class HudLayer {
 	void place_hotbar(int player_feet_on_screen);
 	// Puts the gold popup over the head of the local player.
 	void place_gold_popup(const SDL2pp::Point &player_head_on_screen);
+	// Shows the name of the player the mouse is over, above their head.
+	void show_name_tag(const std::string &name,
+			   const SDL2pp::Point &head_on_screen);
+	void hide_name_tag();
 	// The button of the dialog at a point of the screen, if any.
 	std::optional<DialogAnswer> answer_at(int x, int y) const;
 	// Set whose claim button is at a point of the screen, if any.

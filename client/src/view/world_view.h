@@ -53,6 +53,8 @@ class WorldView {
 	bool is_harvestable(const MapState &map,
 			    const math::Coordinate &tile) const;
 	void update_cursor(const WorldState &state);
+	// The name of the other player the mouse is over, if any.
+	void update_name_tag(const WorldState &state);
 
 	WorldView(const WorldView &) = delete;
 	WorldView &operator=(const WorldView &) = delete;

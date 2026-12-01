@@ -15,6 +15,8 @@ HudLayer::HudLayer(Canvas &canvas, FontManager &fonts, const ItemCatalog &items,
 	       hud)
 	, gold_popup(canvas,
 		     fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud)
+	, name_tag(canvas,
+		   fonts.get(HudStyle::CHAT_FONT, HudStyle::CHAT_FONT_PX))
 	, community(canvas, fonts.get(HudStyle::FONT, HudStyle::FONT_PX),
 		    fonts.get(HudStyle::FONT, HudStyle::QUANTITY_FONT_PX), hud,
 		    items, enemies)
@@ -52,6 +54,17 @@ void HudLayer::place_hotbar(int player_feet_on_screen)
 void HudLayer::place_gold_popup(const SDL2pp::Point &player_head_on_screen)
 {
 	gold_popup.set_head(player_head_on_screen);
+}
+
+void HudLayer::show_name_tag(const std::string &name,
+			     const SDL2pp::Point &head_on_screen)
+{
+	name_tag.show(name, head_on_screen);
+}
+
+void HudLayer::hide_name_tag()
+{
+	name_tag.hide();
 }
 
 std::optional<DialogAnswer> HudLayer::answer_at(int x, int y) const
@@ -92,6 +105,7 @@ void HudLayer::draw()
 	vitals.draw();
 	chat.draw();
 	gold_popup.draw();
+	name_tag.draw();
 	community.draw();
 	menu.draw();
 	settings.draw();

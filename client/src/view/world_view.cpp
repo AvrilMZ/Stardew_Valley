@@ -116,7 +116,23 @@ void WorldView::update_cursor(const WorldState &state)
 	cursor.set(ready ? CursorType::HARVEST : CursorType::DEFAULT);
 }
 
-// The window is resizable, so the size is read every frame.
+void WorldView::update_name_tag(const WorldState &state)
+{
+	int x = 0;
+	int y = 0;
+	SDL_GetMouseState(&x, &y);
+
+	const PlayersState &players = state.players();
+	std::optional<uint16_t> id = world.other_player_at(x, y);
+	if (!id.has_value() || !players.has_character(id.value())) {
+		hud.hide_name_tag();
+		return;
+	}
+	const Player &player = players.get_all().at(id.value());
+	hud.show_name_tag(players.character_of(id.value()).name,
+			  world.player_head_on_screen(player));
+}
+
 void WorldView::update(const WorldState &state, uint64_t it)
 {
 	SDL2pp::Point screen = canvas.screen_size();
@@ -126,6 +142,7 @@ void WorldView::update(const WorldState &state, uint64_t it)
 	place_hotbar(state);
 	place_gold_popup(state);
 	update_cursor(state);
+	update_name_tag(state);
 }
 
 void WorldView::render()

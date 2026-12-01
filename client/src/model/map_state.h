@@ -2,7 +2,9 @@
 #define __MAP_STATE_H__
 
 #include <cstdint>
+#include <map>
 #include <optional>
+#include <tuple>
 #include <vector>
 
 #include "common/map_sheet.h"
@@ -32,6 +34,10 @@ class MapState {
 	using DungeonChestState =
 		Protocol::Server::Message::DTO::DungeonChestState;
 
+	// Sheet and top-left corner of a floor sprite.
+	using FloorSprite = std::tuple<MapSheet, int, int>;
+
+	const std::map<FloorSprite, Terrain> FLOOR_TERRAINS;
 	uint32_t width;
 	uint32_t height;
 	bool changed;

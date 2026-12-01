@@ -1,9 +1,29 @@
 #include "map_state.h"
 
-#include "client/src/view/view_constants.h"
+#include <algorithm>
+
+#include "client/src/view/constants/sprite_sizes.h"
+
+namespace Floors = SpriteSizes::Floors;
 
 MapState::MapState()
-	: width(0)
+	: FLOOR_TERRAINS({
+		  { { MapSheet::TILESETS, Floors::GRASS.x, Floors::GRASS.y },
+		    Terrain::GRASS },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::SAND.x,
+		      Floors::SAND.y },
+		    Terrain::SAND },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::STONE.x,
+		      Floors::STONE.y },
+		    Terrain::STONE },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::WOOD.x,
+		      Floors::WOOD.y },
+		    Terrain::WOOD },
+		  { { MapSheet::WALLS_AND_FLOORS, Floors::DIRT.x,
+		      Floors::DIRT.y },
+		    Terrain::DIRT },
+	  })
+	, width(0)
 	, height(0)
 	, changed(false)
 {
@@ -42,29 +62,6 @@ void MapState::known_change()
 	changed = false;
 }
 
-bool MapState::is_dungeon() const
-{
-	for (const MapTile &tile : tiles) {
-		if (sheet_of(tile) == MapSheet::DUNGEON) {
-			return true;
-		}
-	}
-
-	for (const MapTile &tile : overlays) {
-		if (sheet_of(tile) == MapSheet::DUNGEON) {
-			return true;
-		}
-	}
-
-	for (const MapElementTile &element : elements) {
-		if (sheet_of(element.tile) == MapSheet::DUNGEON) {
-			return true;
-		}
-	}
-
-	return false;
-}
-
 MapSheet MapState::sheet_of(const MapTile &tile) const
 {
 	if (tile.asset_id > static_cast<uint32_t>(MapSheet::LAST)) {
@@ -73,50 +70,51 @@ MapSheet MapState::sheet_of(const MapTile &tile) const
 	return static_cast<MapSheet>(tile.asset_id);
 }
 
+bool MapState::is_dungeon() const
+{
+	auto from_dungeon = [this](const MapTile &tile) {
+		return sheet_of(tile) == MapSheet::DUNGEON;
+	};
+	auto element_from_dungeon =
+		[&from_dungeon](const MapElementTile &element) {
+			return from_dungeon(element.tile);
+		};
+
+	return std::any_of(tiles.begin(), tiles.end(), from_dungeon) ||
+	       std::any_of(overlays.begin(), overlays.end(), from_dungeon) ||
+	       std::any_of(elements.begin(), elements.end(),
+			   element_from_dungeon);
+}
+
 MapState::Terrain MapState::material_of(const MapTile &tile) const
 {
 	const MapSheet sheet = sheet_of(tile);
 	if (sheet == MapSheet::GRASS) {
 		return Terrain::GRASS;
 	}
-	if (sheet == MapSheet::TILESETS &&
-	    tile.sprite_x == SpriteSizes::Floors::GRASS.x &&
-	    tile.sprite_y == SpriteSizes::Floors::GRASS.y) {
-		return Terrain::GRASS;
-	}
-	if (sheet != MapSheet::WALLS_AND_FLOORS) {
+	auto found =
+		FLOOR_TERRAINS.find({ sheet, static_cast<int>(tile.sprite_x),
+				      static_cast<int>(tile.sprite_y) });
+	if (found == FLOOR_TERRAINS.end()) {
 		return Terrain::NONE;
 	}
-	if (tile.sprite_x == SpriteSizes::Floors::SAND.x &&
-	    tile.sprite_y == SpriteSizes::Floors::SAND.y) {
-		return Terrain::SAND;
-	}
-	if (tile.sprite_x == SpriteSizes::Floors::STONE.x &&
-	    tile.sprite_y == SpriteSizes::Floors::STONE.y) {
-		return Terrain::STONE;
-	}
-	if (tile.sprite_x == SpriteSizes::Floors::WOOD.x &&
-	    tile.sprite_y == SpriteSizes::Floors::WOOD.y) {
-		return Terrain::WOOD;
-	}
-	if (tile.sprite_x == SpriteSizes::Floors::DIRT.x &&
-	    tile.sprite_y == SpriteSizes::Floors::DIRT.y) {
-		return Terrain::DIRT;
-	}
-	return Terrain::NONE;
+	return found->second;
 }
 
 MapState::Terrain MapState::terrain_at(const math::Coordinate &coordinate) const
 {
-	for (const MapTile &tile : overlays) {
-		if (tile.coordinate == coordinate) {
-			return material_of(tile);
-		}
+	auto at_coordinate = [&coordinate](const MapTile &tile) {
+		return tile.coordinate == coordinate;
+	};
+
+	auto overlay =
+		std::find_if(overlays.begin(), overlays.end(), at_coordinate);
+	if (overlay != overlays.end()) {
+		return material_of(*overlay);
 	}
-	for (const MapTile &tile : tiles) {
-		if (tile.coordinate == coordinate) {
-			return material_of(tile);
-		}
+	auto tile = std::find_if(tiles.begin(), tiles.end(), at_coordinate);
+	if (tile != tiles.end()) {
+		return material_of(*tile);
 	}
 	return Terrain::NONE;
 }

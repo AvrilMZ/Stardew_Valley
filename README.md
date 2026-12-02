@@ -1,6 +1,6 @@
 # Stardew_Valley
 
-[Trailer completo](link)
+[Trailer completo](https://www.youtube.com/watch?v=1SJ7cw8v7RA)
 
 ## Integrantes
 
